@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import tempfile
+import os
 import unittest
 from pathlib import Path
 
@@ -49,6 +50,25 @@ class ReleaseComparisonTests(unittest.TestCase):
         result = self.compare()
         self.assertEqual(result["verdict"], "HOLD")
         self.assertEqual(result["artifacts"][0]["state"], "DIFFERENT")
+
+    @unittest.skipIf(os.name == "nt", "POSIX execute permission not meaningful on Windows")
+    def test_identical_bytes_with_different_execute_modes_hold(self):
+        (self.left / "bin/app").chmod(0o644)
+        (self.right / "bin/app").chmod(0o755)
+        result = self.compare()
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertEqual(result["artifacts"][0]["state"], "DIFFERENT")
+        self.assertFalse(result["artifacts"][0]["left"]["executable"])
+        self.assertTrue(result["artifacts"][0]["right"]["executable"])
+        (self.left / "bin/app").chmod(0o744)
+        result = self.compare()
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertEqual(result["artifacts"][0]["left"]["execute_mode"], "100")
+        self.assertEqual(result["artifacts"][0]["right"]["execute_mode"], "111")
+        self.assertTrue(result["artifacts"][0]["left"]["executable"])
+        self.assertTrue(result["artifacts"][0]["right"]["executable"])
+        (self.left / "bin/app").chmod(0o755)
+        self.assertEqual(self.compare()["verdict"], "MATCH")
 
     def test_missing_and_unexpected(self):
         (self.right / "bin/app").unlink()

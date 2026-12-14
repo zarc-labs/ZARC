@@ -33,13 +33,11 @@ class StudioReviewTests(unittest.TestCase):
     def test_trace_view_uses_current_revision_and_existing_register(self):
         with patch.object(review, "require_revision") as revision, \
                 patch.object(review, "make", return_value={"register": True}) as make, \
-                patch.object(review, "read", return_value={}) as read, \
-                patch.object(review, "build_trace", return_value=self.report) as trace:
+                patch.object(review, "make_bidirectional_trace", return_value=self.report) as trace:
             result = review.trace_view(self.project, Path("checkout"), "R1")
             self.assertEqual(revision.call_count, 2)
             make.assert_called_once_with(Path("checkout"))
-            self.assertEqual(read.call_count, 4)
-            trace.assert_called_once_with({"register": True}, {}, {}, {}, {})
+            trace.assert_called_once_with(Path("checkout"), {"register": True})
             self.assertEqual(result, studio.seal(result["record"]))
             self.assertEqual(result["record"]["execution"], "NOT JOINED")
             self.assertEqual(result["record"]["acceptance"], "NOT RUN")

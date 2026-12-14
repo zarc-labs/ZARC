@@ -2,7 +2,8 @@
 import hashlib
 import unittest
 
-from engineering.platform.continuous_indicators import canonical_row, compare_stream
+from engineering.platform.continuous_indicators import compare_stream
+from engineering.platform.physical_records import canonical_row
 
 
 class ContinuousIndicatorTests(unittest.TestCase):

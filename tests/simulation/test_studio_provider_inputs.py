@@ -3,9 +3,8 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 
-from engineering.simulation.studio_provider_inputs import dbc_database, decode_dbc, ldf_observations
+from engineering.simulation.studio_provider_inputs import dbc_database, decode_dbc
 from engineering.simulation.studio_virtual_graph import VirtualGraphRoutes, verify_virtual_graph, PAYLOAD
 from engineering.simulation.reference_vehicle_demo import run_demo
 from engineering.simulation.reference_topology import fingerprint

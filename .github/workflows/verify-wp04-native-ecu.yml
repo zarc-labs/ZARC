@@ -72,7 +72,7 @@ jobs:
               bash "$GITHUB_WORKSPACE/simulation/renode/peripherals/build.sh" "$case" || exit 1
               cd "$GITHUB_WORKSPACE" || exit 1
               sha256sum -c "build/renode-matrix/$case/elf.sha256" || exit 1
-              python3 simulation/virtual-lab/native-ecu/run-renode.py --source "$GITHUB_WORKSPACE" --image "build/renode-matrix/$case/zephyr/zephyr.elf" --runner "$RUNNER_TEMP/renode/renode-test" --output "$RUNNER_TEMP/wp04-native-cases/$case" --commit "$commit" --case "$case" --toolchain "Zephyr SDK 0.17.2" || exit 1
+              python3 simulation/virtual-lab/native-ecu/run_renode.py --source "$GITHUB_WORKSPACE" --image "build/renode-matrix/$case/zephyr/zephyr.elf" --runner "$RUNNER_TEMP/renode/renode-test" --output "$RUNNER_TEMP/wp04-native-cases/$case" --commit "$commit" --case "$case" --toolchain "Zephyr SDK 0.17.2" || exit 1
               sha256sum -c "build/renode-matrix/$case/elf.sha256" || exit 1
             ) > "$RUNNER_TEMP/wp04-native-cases/$case.log" 2>&1 || {
               status=1

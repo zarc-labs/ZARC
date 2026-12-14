@@ -80,13 +80,13 @@ def build(configuration, *, source_commit, expected_configuration_sha256,
         require(record["configuration_sha256"] == expected_configuration_sha256
                 and record["source_commit"] == source_commit, "evidence scope mismatch")
         digest = record["artifact_sha256"]
-        require(pin(digest) and digest in artifacts, "unresolved evidence artifact")
+        require(pin(digest) and digest in artifacts, "unresolved supporting artifact")
         require(isinstance(record["source_result"], str) and record["source_result"] in RESULTS
                 and isinstance(record["finding"], str) and 1 <= len(record["finding"].strip()) <= 4096,
                 "invalid domain conclusion")
         supplied[domain, product] = record
         used.add(digest)
-    require(used == set(artifacts), "unallocated evidence artifact")
+    require(used == set(artifacts), "unallocated supporting artifact")
     packs = {}
     for domain in selected:
         rows = []

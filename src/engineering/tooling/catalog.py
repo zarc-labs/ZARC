@@ -107,7 +107,7 @@ TOOLS = {
     "verify_vhal_release": Tool("simulation", "engineering.tooling.simulation.verify_vhal_release", True),
     "vhl_completion_dashboard": Tool("simulation", "engineering.tooling.simulation.vhl_completion_dashboard", True),
     "vhl_orchestrator": Tool("simulation", "engineering.tooling.simulation.vhl_orchestrator", True),
-    "generate_implementation_register": Tool("pipeline", "engineering.pipeline.generate_implementation_register", True),
+    "generate_implementation_register": Tool("pipeline", "engineering.pipeline.implementation_register_cli", True),
     "generate_independent_review_pack": Tool("pipeline", "engineering.pipeline.generate_independent_review_pack", True),
     "reconcile_completion": Tool("pipeline", "engineering.pipeline.reconcile_completion", True),
     "record_unit_execution": Tool("pipeline", "engineering.pipeline.record_unit_execution", True),

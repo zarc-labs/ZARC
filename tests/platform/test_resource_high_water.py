@@ -2,7 +2,7 @@
 import hashlib
 import unittest
 
-from engineering.platform.continuous_indicators import canonical_row
+from engineering.platform.physical_records import canonical_row
 from engineering.platform.resource_high_water import reconcile
 
 

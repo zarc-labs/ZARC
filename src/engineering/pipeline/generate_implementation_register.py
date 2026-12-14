@@ -1,14 +1,12 @@
 """Generate traceable implementation-gap register and component/ICD design worklists."""
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
-import argparse
 import ast
-import csv
 import json
 import subprocess
 from collections import Counter
 from pathlib import Path
-from .generate_independent_review_pack import ARC, ROOT, pack, read
+from .generate_independent_review_pack import ARC, REQ, pack, read
 from .workflow_test_refs import validate_candidate_workflow, validate_workflow_test_refs
 from .workflow_test_refs import validate_native_source_anchors
 from ..tooling.pipeline.bidirectional_trace import build_trace
@@ -238,60 +236,11 @@ def explicit_mapping_summary(rows):
             "unmapped_ids": unmapped, "acceptance": "NOT RUN"}
 
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out",type=Path,required=True)
-    parser.add_argument("--execution",type=Path,help="Exact-revision unit execution report")
-    args=parser.parse_args()
-    result=make(ROOT)
-    out = args.out.resolve()
-    if not out.is_relative_to((ROOT / "build").resolve()):
-        parser.error("output must be under build/")
-    args.out = out
-    args.out.mkdir(parents=True,exist_ok=False)
-    (args.out/"implementation-register.json").write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-    trace = make_test_trace(result)
-    (args.out / "requirement-test-trace.json").write_text(
-        json.dumps(trace, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    controlled = Path("docs/requirements/5.0.0")
-    bidirectional = build_trace(
-        result, read(ROOT, controlled / "needs.csv", "ID"),
-        read(ROOT, controlled / "requirements.csv", "ID"),
-        read(ROOT, controlled / "clauses.csv", "Clause_ID"),
-        read(ROOT, controlled / "trace.csv", "Requirement_ID"),
+def make_bidirectional_trace(root, register):
+    """Build the controlled trace used by the register CLI and Studio."""
+    return build_trace(
+        register, read(root, REQ / "needs.csv", "ID"),
+        read(root, REQ / "requirements.csv", "ID"),
+        read(root, REQ / "clauses.csv", "Clause_ID"),
+        read(root, REQ / "trace.csv", "Requirement_ID"),
     )
-    (args.out / "bidirectional-trace.json").write_text(
-        json.dumps(bidirectional, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8")
-    # Derive a deeper ledger from the same authoritative inputs, with exact
-    # tracked blob identities and separately scoped clause work items.
-    from ..tooling.pipeline.deep_obligation_trace import audit
-    from ..tooling.pipeline.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH, review_trees
-    allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
-    blobs = tracked_blobs(ROOT)
-    document = json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8"))
-    reviews = reviewed_rows(result, document, blobs, review_trees(ROOT, document))
-    completion = None
-    if args.execution:
-        from .reconcile_completion import reconcile
-        completion = reconcile(result, json.loads(args.execution.read_text(encoding="utf-8")))
-    deep = audit(bidirectional, allocations, blobs, reviews, completion)
-    (args.out / "deep-obligation-trace.json").write_text(
-        json.dumps(deep, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    fields=["id","kind","parent_id","scope","gate","requirement","acceptance_criteria","component",
-            "interfaces","adrs","verification_strategy","candidate","implementation_state",
-            "verification_state","semantic_review","acceptance","review_finding","reviewer","actual_evidence"]
-    with (args.out/"implementation-register.csv").open("w",encoding="utf-8-sig",newline="") as out:
-        writer=csv.DictWriter(out,fieldnames=fields);writer.writeheader()
-        for row in result["rows"]:
-            writer.writerow({k:json.dumps(v,ensure_ascii=False,sort_keys=True) if isinstance(v,(dict,list)) else v for k,v in row.items()})
-    counts = Counter(row["kind"] for row in result["rows"])
-    print(json.dumps({"requirements":counts["requirement"],"clauses":counts["clause"],
-                      "components":len(result["component_worklists"]),
-                      "interfaces":len(result["interface_worklists"]),
-                      "summary":result["summary"],
-                      "explicit_candidate_mapping":result["explicit_candidate_mapping"],
-                      "accepted":0},sort_keys=True))
-
-if __name__=="__main__":
-    main()

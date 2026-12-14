@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 from . import __version__
-from .serialization import load_json, sha256_file
+from .serialization import load_json
 
 MAX_FILES = 256
 MAX_BYTES = 64 * 1024 * 1024

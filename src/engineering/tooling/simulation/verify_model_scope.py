@@ -3,7 +3,7 @@
 The virtual lab keeps two similarly named things: the candidate host model tree
 under ``simulation/virtual-lab/models/`` and the genuinely consumed
 ``src/engineering/simulation/virtual_lab.py`` functional lab. This tool reads
-``simulation/virtual-lab/models/SCOPE.json`` and reports a finding for every drift
+``simulation/virtual-lab/models/model-scope.json`` and reports a finding for every drift
 between the declared integration status and the importers found in the repository,
 so a stale "candidate only" or "integrated" statement cannot survive a commit.
 """
@@ -16,7 +16,7 @@ import re
 SCHEMA = "zarc.vhl-model-scope/1"
 SCOPE_MARKER = "behavioural-approximation, not protocol-conformant"
 MODELS_DIR = "simulation/virtual-lab/models"
-MANIFEST = MODELS_DIR + "/SCOPE.json"
+MANIFEST = MODELS_DIR + "/model-scope.json"
 # The guard names the paths and strings it checks, so it is excluded from its own scan,
 # as are the two scope records whose purpose is to name every subtree.
 SELF = "src/engineering/tooling/simulation/verify_model_scope.py"

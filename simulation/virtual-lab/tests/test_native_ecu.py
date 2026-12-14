@@ -1,6 +1,5 @@
 """WP04 host regression tests; synthetic ELF does not establish native execution."""
 # SPDX-License-Identifier: MIT
-import copy
 from pathlib import Path
 import struct
 import tempfile

@@ -4,7 +4,7 @@
   "package_commit": "88b4c24d6cc326a2728a52a55839cb502b414cfc",
   "purpose": "Machine-readable coverage statement for the published interface package. Every file in the package carries exactly one status and every record type the two repositories genuinely share carries an entry. It is authored rather than derived from code, so a change to the package has to be recorded deliberately and a gate refuses an unrecorded change.",
   "status_definitions": {
-    "authoritative-schema-consumed": "ZARC-Studio loads the vendored file mechanically, verifies its integrity pin, and validates records or policy against it. The Studio gate refuses drift.",
+    "authoritative-schema-consumed": "ZARC-Studio loads the vendored file mechanically, verifies its integrity pin, and validates records or policy against it. The Studio gate refuses drift. This legacy status counts contract-level consumption; a record marked test-only does not count as a verified product workflow.",
     "ad-hoc-pending": "The record type is exchanged between the two repositories but no definition is published, so each side restates the shape in hand-written assertions. Declared as a defect instead of counted as coverage.",
     "not-shared": "A definition is published, but ZARC-Studio handles no record of that type today, so there is nothing there to consume. Not counted as coverage."
   },
@@ -208,11 +208,11 @@
       "platform_validator": "supported",
       "status": "authoritative-schema-consumed",
       "studio_handles_record": true,
-      "basis": "docs/design/local-engineering/candidate-exchange-contract.md names this schema as the shape of the recipient-side delivery file and ZARC writes one per recipient as recipients/<RECIPIENT>/delivery.json. ZARC-Studio loads the vendored copy under contracts/ and validates the record against it instead of restating the shape.",
+      "basis": "ZARC writes one delivery per recipient. Studio's contract loader and named tests validate candidate records against the vendored schema. No application import entry point or runtime execution is established by these checks. This is test-only candidate compatibility, not product consumption.",
+      "studio_execution_scope": "test-only",
       "studio_consumers": [
         "contracts/contract-package.mjs",
-        "tests/zarc-contract-package.test.mjs",
-        "tests/zarc-contract-consumption.test.mjs"
+        "tests/zarc-contract-package.test.mjs"
       ]
     },
     {
@@ -232,8 +232,7 @@
       "basis": "ZARC-Studio vendors this manifest byte-identically and its gate refuses a vendored package whose file set, status or pin differs from it.",
       "studio_consumers": [
         "contracts/contract-package.mjs",
-        "tests/zarc-contract-package.test.mjs",
-        "tests/zarc-contract-consumption.test.mjs"
+        "tests/zarc-contract-package.test.mjs"
       ]
     },
     {
@@ -688,8 +687,10 @@
   ],
   "coverage_claim": {
     "published_schemas_consumed_by_studio": 1,
+    "published_schemas_checked_by_studio_tests": 1,
+    "published_schemas_confirmed_in_studio_product": 0,
     "published_files_in_package": 16,
     "shared_record_types_unified": "1 of 23",
-    "statement": "The package is consumed, not complete. One shared record type now has a single authoritative definition used by both repositories; the remaining shared record types are listed as ad-hoc-pending defects."
+    "statement": "One published record schema is exercised by the Studio contract tests. No product-level recipient delivery import is established by that evidence. The 22 ad-hoc shared record types remain defects."
   }
 }

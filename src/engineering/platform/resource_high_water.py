@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Streaming cumulative resource-peak reconciliation for a fixed campaign epoch."""
 import hashlib
-from .continuous_indicators import canonical_row
+
+from .physical_records import canonical_row, digest, exact, identity, integer, require
 
 
 def reconcile(allocations, summaries, rows, *, start, stop, interval, epoch, expected_sha256,
@@ -12,7 +13,6 @@ def reconcile(allocations, summaries, rows, *, start, stop, interval, epoch, exp
     The collector must cover every mutation and latch resets or loss. The
     verifier checks evidence consistency, not physical provenance.
     """
-    from .physical_campaign import digest, exact, identity, integer, require
     require(integer(start) and integer(stop) and start < stop and integer(interval, 1)
             and integer(epoch, 1) and digest(expected_sha256), "invalid resource trace binding")
     require(isinstance(allocations, dict) and 1 <= len(allocations) <= 4096,

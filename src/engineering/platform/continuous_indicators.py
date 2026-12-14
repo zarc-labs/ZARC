@@ -1,12 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Streaming comparison of allocated indicators for a complete campaign window."""
 import hashlib
-import json
 
-
-def canonical_row(row):
-    return json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
-                      allow_nan=False).encode("ascii") + b"\n"
+from .physical_records import canonical_row, digest, exact, identity, integer, require
 
 
 def compare_stream(plan, rows, *, start, stop, expected_sha256):
@@ -17,7 +13,6 @@ def compare_stream(plan, rows, *, start, stop, expected_sha256):
     domain, regardless of campaign duration. Missing data, stale readings,
     counter losses or excessive disagreement cannot yield PASS.
     """
-    from .physical_campaign import digest, exact, identity, integer, require
     require(digest(expected_sha256), "indicator trace digest required")
     require(integer(start) and integer(stop) and start < stop, "invalid indicator window")
     active = {key: allocation for key, allocation in plan.items() if allocation["allocated"] is True}

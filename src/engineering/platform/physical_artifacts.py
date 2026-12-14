@@ -2,7 +2,7 @@
 """Reconcile actual physical campaign supporting artifact bytes and timing analysis."""
 import hashlib
 import json
-from .physical_campaign import digest, exact, identity, require
+from .physical_records import digest, exact, identity, require
 from .response_time_analysis import analyze
 
 PLAN_ARTIFACTS = ("workload", "configuration", "response_time_analysis")

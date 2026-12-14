@@ -228,12 +228,13 @@ def extract(rel, data):
     return "text-lines", data.decode("utf-8-sig").splitlines(), ()
 
 
-def normalized(text):
+def normalized(text, *, preserve_commas=False):
     """Fold identifiers and acronym runs into a comparable phrase form."""
     # Separate a trailing acronym from a following capitalised word: "SDVStack".
     text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", text)
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
-    return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+    separator = (lambda match: "|" if "," in match.group() else " ") if preserve_commas else " "
+    return re.sub(r"[^a-z0-9]+", separator, text.casefold()).strip(" |")
 
 
 def load_policy(raw):
@@ -653,14 +654,15 @@ def scan(root, revision="HEAD"):
                     # terms are not instances of their use as project names.
                     if rel == POLICY and number:
                         continue
-                    value = normalized(line)
+                    mapped_value = normalized(line, preserve_commas=True)
                     for entry, pattern in patterns:
                         # Every occurrence is recorded with its position, so a reviewed
                         # line does not hide the remaining instances.
-                        for match in pattern.finditer(value):
+                        for match in pattern.finditer(mapped_value):
                             findings.append({"path": rel, "line": number, "column": match.start(),
                                              "term": entry["term"], "preferred": entry["preferred"],
                                              "action": entry["action"]})
+                    value = normalized(line)
                     for word, pattern in review:
                         for match in pattern.finditer(value):
                             findings.append({"path": rel, "line": number, "column": match.start(),

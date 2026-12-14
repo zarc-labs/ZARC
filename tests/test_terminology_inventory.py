@@ -13,6 +13,8 @@ from unittest.mock import patch
 import engineering.tooling.publication.check_terminology as terminology
 
 POLICY = "docs/standards/terminology.json"
+MAPPED_TERM = ("Capability "
+               "Node")
 
 
 def commit_all(root):
@@ -33,7 +35,11 @@ class TerminologyInventoryTests(unittest.TestCase):
         (root / "assets").mkdir()
         # Extraction refuses a binary body, so the member cannot be digested.
         (root / "assets" / "blob.bin").write_bytes(b"\x00\x01binary payload")
-        (root / "assets" / "notes.md").write_text("assurance is a review word\n", encoding="utf-8")
+        (root / "assets" / "notes.md").write_text(
+            "assurance is a review word\n"
+            "Pin browser capability, Node/Python and dependencies.\n"
+            "Replace the capability_"
+            "node identifier.\n", encoding="utf-8")
         commit_all(root)
         cls.root = root
         cls.report = terminology.scan(root)
@@ -94,6 +100,11 @@ class TerminologyInventoryTests(unittest.TestCase):
         self.assertEqual(self.report["review_status"], "INCOMPLETE")
         self.assertIn("contextual dispositions", self.report["enforcement"]["does_not_establish"])
         self.assertFalse(self.report["semantic_review_complete"])
+
+    def test_mapped_terms_do_not_cross_list_commas(self):
+        hits = [row["line"] for row in self.report["findings"]
+                if row["path"] == "assets/notes.md" and row["term"] == MAPPED_TERM]
+        self.assertEqual(hits, [3])
 
     def test_unresolved_dispositions_are_printed(self):
         # The report must be written inside the scanned tree, so it is placed in build/.

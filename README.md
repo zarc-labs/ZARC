@@ -45,11 +45,34 @@ python -m engineering architecture trace --check
 python -m engineering architecture verify
 python -m engineering publication check-terminology --enforce
 python -m engineering publication verify-publications
-python -m unittest discover -s tests -t . -v
 python -m engineering publication build --output build/requirements-site
 python -m engineering publication verify build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 ```
+
+### Full Python verification campaign
+
+The commands above verify the controlled workspace and publication; they do not execute the full Python test inventory. The full discovery command below includes optional provider and browser tests and needs a provisioned Linux x86-64 runner (CPython 3.12, as used in the verification workflows), a full Git checkout, native build tools, working local TCP and Unix-domain sockets, and an actual Chromium installation, not merely a launcher on PATH. A restricted container that denies these socket operations cannot supply the corresponding execution results.
+
+Use a dedicated Python environment and the same dependency inputs as [native review](.github/workflows/native-review.yml) and [requirement execution recording](.github/workflows/record-requirement-execution.yml). Keep installation reports with the test log:
+
+```sh
+mkdir -p build
+python3.12 -m venv build/venv-verification
+. build/venv-verification/bin/activate
+export PYTHONPATH="$PWD/src:$PWD"
+bash .github/scripts/provision-full-python-campaign.sh
+```
+
+Install the host build tools using [the CI provisioning script](.github/scripts/install-native-host-tools.sh) on its supported host. Provision a working Chromium executable discoverable as `chromium` (the Python browser tests explicitly use that name); a Playwright-managed browser download alone does not satisfy this lookup. Record the browser and Python package versions. The provisioning script resolves the full set of direct and transitive wheels together, records the candidate lock and resolver report, preserves the existing native wheel hashes, downloads the exact hashed wheel set, and installs it from the wheelhouse without index access. It retains the replay installation report and package check. The generated lock is a review candidate for this runner and revision; it is not an admitted or permanently pinned release lock. Keep the candidate lock and wheelhouse to reproduce that resolution rather than resolving again.
+
+Run this prerequisite check and full test command from a clean repository checkout in the activated environment:
+
+```sh
+bash .github/scripts/full-python-campaign.sh
+```
+
+The shared campaign script retains the exact source revision, clean worktree status, runner details, browser version, package versions, prerequisite log and complete test log in a new `build/full-python-campaign` directory. The [native review workflow](.github/workflows/native-review.yml) provisions and runs the same script and retains its dependency installation reports. A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. Additional native/provider campaigns use their dedicated verification workflows and toolchain provisioning. This command is not a substitute for those campaigns or for independent qualification.
 
 Use an empty output directory for each portal build; if `build/requirements-site` already contains a generated site, choose a new output directory and use that same path for verification and serving. Open [the local engineering portal](http://127.0.0.1:8760/).
 

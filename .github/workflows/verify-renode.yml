@@ -143,7 +143,7 @@ jobs:
       - name: Exercise configurable native ECU with unchanged Renode smoke ELF
         run: |
           set -euxo pipefail
-          python3 simulation/virtual-lab/native-ecu/run-renode.py --source "$GITHUB_WORKSPACE" --image build/renode/zephyr/zephyr.elf --runner "$RUNNER_TEMP/renode/renode-test" --output "$RUNNER_TEMP/zarc-wp04-renode-smoke" --commit "$(git rev-parse HEAD)" --case smoke --toolchain "Zephyr SDK 0.17.2"
+          python3 simulation/virtual-lab/native-ecu/run_renode.py --source "$GITHUB_WORKSPACE" --image build/renode/zephyr/zephyr.elf --runner "$RUNNER_TEMP/renode/renode-test" --output "$RUNNER_TEMP/zarc-wp04-renode-smoke" --commit "$(git rev-parse HEAD)" --case smoke --toolchain "Zephyr SDK 0.17.2"
       - name: Build P01 target application once
         run: |
           set -euxo pipefail

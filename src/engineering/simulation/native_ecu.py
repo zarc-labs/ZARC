@@ -4,13 +4,12 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
-import re
 import shutil
 import struct
 
 from ._utilities import require
 from .virtual_lab import FunctionalVehicleLab
-from .qemu_native_evidence import verify, file_identity, hex_value
+from .qemu_native_evidence import verify, file_identity
 from .cross_provider import qemu_observations, read_bounded
 
 # Fixed machine windows, not measured memory or dynamically resized hardware.

@@ -7,29 +7,12 @@ import re
 from engineering.local_exchange.serialization import sha256_object
 from engineering.services.observation_catalog import observation_catalog
 
+from .continuous_indicators import compare_stream
+from .physical_records import digest, exact, identity, integer, require
+from .resource_high_water import reconcile
+
 DAY_NS = 86_400_000_000_000
 DOMAINS = {"cpu", "memory", "task", "communication", "io", "power", "storage", "update", "health"}
-
-
-def require(condition, reason):
-    if not condition:
-        raise ValueError(reason)
-
-
-def integer(value, minimum=0):
-    return type(value) is int and minimum <= value <= 2**63 - 1
-
-
-def digest(value):
-    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
-
-
-def identity(value):
-    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", value) is not None
-
-
-def exact(rows, fields):
-    require(isinstance(rows, dict) and set(rows) == set(fields), "allocation mismatch")
 
 
 def placement_binding(plan, evidence, observation):
@@ -179,7 +162,6 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal,
         q["result"] == "PASS" for q in queues.values()) else "HOLD", "queues": queues}
 
     # Summary arithmetic cannot establish a full-window high-water observation.
-    from .resource_high_water import reconcile
     resource_sources = plan.get("resource_sources")
     if "resource_sources" in plan:
         exact(resource_sources, ("memory", "queue"))
@@ -248,7 +230,6 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal,
         results["SVC-029"]["result"] = "HOLD"
         results["SVC-029"]["coverage"] = "NOT RUN"
     else:
-        from .continuous_indicators import compare_stream
         coverage = compare_stream(plan["indicators"], indicator_rows, start=start, stop=stop,
                                   expected_sha256=evidence["indicator_trace_sha256"])
         results["SVC-029"]["coverage"] = coverage

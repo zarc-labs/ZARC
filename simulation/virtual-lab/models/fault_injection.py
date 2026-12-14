@@ -45,14 +45,14 @@ class FaultEvent:
     parameters: dict = field(default_factory=dict)
     resolved: bool = False
     resolution_time: Optional[float] = None
-    
+
     @property
     def end_time(self) -> Optional[float]:
         """Get fault end time."""
         if self.duration is not None:
             return self.start_time + self.duration
         return None
-    
+
     def resolve(self, current_time: float):
         """Mark fault as resolved."""
         self.resolved = True
@@ -70,12 +70,12 @@ class FaultInjectionResult:
 
 class FaultInjectionFramework:
     """Framework for injecting and managing faults in VHL."""
-    
+
     def __init__(self):
         self.active_faults: dict[str, FaultEvent] = {}
         self.fault_history: list[FaultEvent] = []
         self.fault_counter = 0
-    
+
     def inject_fault(
         self,
         fault_type: FaultType,
@@ -87,7 +87,7 @@ class FaultInjectionFramework:
         """Inject a fault into the system."""
         self.fault_counter += 1
         fault_id = f"FAULT-{self.fault_counter:04d}"
-        
+
         fault = FaultEvent(
             fault_id=fault_id,
             fault_type=fault_type,
@@ -97,55 +97,55 @@ class FaultInjectionFramework:
             duration=duration,
             parameters=parameters or {}
         )
-        
+
         self.active_faults[fault_id] = fault
         self.fault_history.append(fault)
-        
+
         return FaultInjectionResult(
             fault_id=fault_id,
             success=True,
             message=f"Fault {fault_type.value} injected into {target_component}",
             component_state={"fault_active": True}
         )
-    
+
     def resolve_fault(self, fault_id: str) -> bool:
         """Resolve an active fault."""
         if fault_id not in self.active_faults:
             return False
-        
+
         fault = self.active_faults[fault_id]
         fault.resolve(time.time())
         del self.active_faults[fault_id]
-        
+
         return True
-    
+
     def resolve_all_faults(self):
         """Resolve all active faults."""
         current_time = time.time()
         for fault in list(self.active_faults.values()):
             fault.resolve(current_time)
         self.active_faults.clear()
-    
+
     def get_active_faults(self) -> list[FaultEvent]:
         """Get list of active faults."""
         return list(self.active_faults.values())
-    
+
     def get_fault_history(self) -> list[FaultEvent]:
         """Get complete fault history."""
         return self.fault_history.copy()
-    
+
     def check_fault_expiration(self):
         """Check and expire faults that have exceeded their duration."""
         current_time = time.time()
         expired = []
-        
+
         for fault_id, fault in self.active_faults.items():
             if fault.end_time is not None and current_time >= fault.end_time:
                 expired.append(fault_id)
-        
+
         for fault_id in expired:
             self.resolve_fault(fault_id)
-    
+
     def inject_sensor_fault(
         self,
         sensor_id: str,
@@ -162,7 +162,7 @@ class FaultInjectionFramework:
             duration=duration,
             parameters=parameters
         )
-    
+
     def inject_actuator_fault(
         self,
         actuator_id: str,
@@ -179,7 +179,7 @@ class FaultInjectionFramework:
             duration=duration,
             parameters=parameters
         )
-    
+
     def inject_can_fault(
         self,
         bus_id: str,
@@ -196,7 +196,7 @@ class FaultInjectionFramework:
             duration=duration,
             parameters=parameters
         )
-    
+
     def inject_ecu_fault(
         self,
         ecu_id: str,
@@ -213,7 +213,7 @@ class FaultInjectionFramework:
             duration=duration,
             parameters=parameters
         )
-    
+
     def generate_fault_report(self) -> dict:
         """Generate a comprehensive fault report."""
         return {
@@ -234,7 +234,7 @@ class FaultInjectionFramework:
                 for f in self.active_faults.values()
             ]
         }
-    
+
     def _count_faults_by_type(self) -> dict:
         """Count faults by type."""
         counts = {}
@@ -242,7 +242,7 @@ class FaultInjectionFramework:
             fault_type = fault.fault_type.value
             counts[fault_type] = counts.get(fault_type, 0) + 1
         return counts
-    
+
     def _count_faults_by_severity(self) -> dict:
         """Count faults by severity."""
         counts = {}
@@ -255,7 +255,7 @@ class FaultInjectionFramework:
 # Predefined fault scenarios
 class FaultScenarios:
     """Predefined fault scenarios for testing."""
-    
+
     @staticmethod
     def sensor_degradation(framework: FaultInjectionFramework, sensor_id: str):
         """Inject sensor degradation fault."""
@@ -266,7 +266,7 @@ class FaultScenarios:
             duration=10.0,
             drift_rate=0.1
         )
-    
+
     @staticmethod
     def sensor_failure(framework: FaultInjectionFramework, sensor_id: str):
         """Inject sensor failure fault."""
@@ -276,7 +276,7 @@ class FaultScenarios:
             severity=FaultSeverity.MAJOR,
             duration=5.0
         )
-    
+
     @staticmethod
     def actuator_stuck(framework: FaultInjectionFramework, actuator_id: str):
         """Inject actuator stuck fault."""
@@ -286,7 +286,7 @@ class FaultScenarios:
             severity=FaultSeverity.MAJOR,
             duration=5.0
         )
-    
+
     @staticmethod
     def can_bus_error(framework: FaultInjectionFramework, bus_id: str):
         """Inject CAN bus error."""
@@ -296,7 +296,7 @@ class FaultScenarios:
             severity=FaultSeverity.MAJOR,
             duration=2.0
         )
-    
+
     @staticmethod
     def ecu_reset(framework: FaultInjectionFramework, ecu_id: str):
         """Inject ECU reset."""

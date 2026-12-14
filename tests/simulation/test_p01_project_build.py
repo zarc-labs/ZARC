@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from engineering.simulation import p01_project_build as build
 from engineering.simulation import p01_project as contract
