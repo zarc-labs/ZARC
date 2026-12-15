@@ -101,3 +101,15 @@ checks, four checks each under GCC C11 and Clang C11); see the exact
 blob and synthetic digest evidence in the provider feature mapping review.
 The combined runner now pins 0c8dd06e927bfcd01edd5a7c9e8893846acf9a8b and allows only the three
 named runner/documentation modifications beyond that exact source.
+
+## Governed lifecycle history consolidation
+
+The candidate now retains the exact-digest provider mapping increment
+(#1304) and the governed history replay source at f5de719c22f0740e230a4d2290a48194a3d887f3. The combined
+runner permits only the named review documentation and runner changes
+beyond that source. It executes the governed history campaign, validates
+its three-history/32-request/17-invalid-transcript summary and retains
+the independent native-execution NOT RUN, authorization NOT_GRANTED and
+acceptance NOT RUN states. Six source/vector blob identities matched
+in the isolated run; the full checkout and browser campaigns remain
+outstanding. No production pin, native ABI or service mutation.

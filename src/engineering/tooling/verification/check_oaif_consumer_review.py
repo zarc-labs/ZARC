@@ -13,7 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ZARC_SOURCE = "0c8dd06e927bfcd01edd5a7c9e8893846acf9a8b"
+ZARC_SOURCE = "f5de719c22f0740e230a4d2290a48194a3d887f3"
 OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
@@ -21,7 +21,7 @@ STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
 ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
-    "docs/design/engineering-services/oaif-provider-feature-mapping-review.md",
+    "docs/design/engineering-services/oaif-governed-history-review.md",
 }
 
 # Invoke ZARC producers in a separate interpreter. Reuse committed test
@@ -258,6 +258,17 @@ def run(zarc, oaif, studio, cc, cxx, node):
         zarc, env=zen, timeout=300))
     if numeric.get("status") != "PASS" or numeric.get("acceptance") != "NOT RUN":
         raise ValueError("unexpected numeric review result")
+    governed = json.loads(call([sys.executable,
+        zarc / "src/engineering/tooling/verification/check_oaif_governed_history.py",
+        oaif], zarc, env=zen))
+    if (governed.get("status") != "PASS" or governed.get("oaif_commit") != OAIF_SOURCE or
+            governed.get("trace_cases") != 3 or governed.get("request_steps") != 32 or
+            governed.get("accepted") != 21 or governed.get("refused") != 11 or
+            governed.get("invalid_trace_cases") != 17 or
+            governed.get("native_execution") != "NOT RUN" or
+            governed.get("authorization") != "NOT_GRANTED" or
+            governed.get("acceptance") != "NOT RUN" or governed.get("normative_admission") is not False):
+        raise ValueError("unexpected governed lifecycle review result")
     evidence = []
     with TemporaryDirectory(prefix="oaif-consumer-review-") as directory:
         work = Path(directory)
@@ -301,6 +312,7 @@ def run(zarc, oaif, studio, cc, cxx, node):
             "studio_suite":"PASS","numeric":numeric,"cross_repository_cases":evidence,
             "native_compatibility_campaign":compatibility,
             "provider_mapping_review":provider_mapping,
+            "governed_history_review":governed,
             "oaif_contract_reference":OAIF_CONTRACT_REFERENCE,
             "status":"PASS","acceptance":"NOT RUN","normative_admission":False,
             "independent_qualification":"NOT RUN"}
