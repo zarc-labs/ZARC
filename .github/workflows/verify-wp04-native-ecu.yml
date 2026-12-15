@@ -1,16 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify WP04 native ECU peripheral mappings
-on:
-  pull_request:
-    paths:
-      - '.github/scripts/**'
-      - '.github/workflows/verify-wp04-native-ecu.yml'
-      - 'simulation/renode/**'
-      - 'simulation/virtual-lab/**'
-      - 'src/engineering/simulation/**'
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 env:

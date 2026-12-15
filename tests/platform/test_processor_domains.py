@@ -51,5 +51,35 @@ class ProcessorDomainTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Composition('r1',domains,resources)
 
+    def test_transitive_dependency_reinitialization(self):
+        c=Domain('c','3','c'*64,(('b','2'),))
+        p=Composition('r1',(self.a,self.b,c),self.resources)
+        a,b,ce=self.boot(p,self.a),self.boot(p,self.b),self.boot(p,c)
+        self.assertTrue(p.available('c',ce))
+        self.assertTrue(p.lose('a',a,trusted=True))
+        self.assertFalse(p.available('b',b))
+        self.assertFalse(p.available('c',ce))
+        a2=self.boot(p,self.a)
+        self.assertTrue(p.available('a',a2))
+        with self.assertRaises(ValueError):
+            self.boot(p,c)
+        b2=self.boot(p,self.b)
+        self.assertTrue(p.available('b',b2))
+        self.assertFalse(p.available('c',ce))
+        ce2=self.boot(p,c)
+        self.assertEqual(ce2,ce+1)
+        self.assertFalse(p.available('c',ce))
+        self.assertTrue(p.available('c',ce2))
+
+    def test_cycle_and_canonical_manifest(self):
+        a=Domain('a','1','a'*64,(('b','2'),))
+        with self.assertRaisesRegex(ValueError,'cyclic initialization dependency'):
+            Composition('r1',(a,self.b,self.c),self.resources)
+        reordered=Composition('r1',(self.c,self.b,self.a),tuple(reversed(self.resources)))
+        self.assertEqual(self.make().manifest,reordered.manifest)
+        self.assertEqual(self.make().manifest_sha256,reordered.manifest_sha256)
+        self.assertNotEqual(self.make().manifest_sha256,
+                            Composition('r2',(self.a,self.b,self.c),self.resources).manifest_sha256)
+
 if __name__ == "__main__":
     unittest.main()

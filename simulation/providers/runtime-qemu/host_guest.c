@@ -1,9 +1,13 @@
 /* SPDX-License-Identifier: MIT */
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE
+#endif
 #include "grant_protocol.h"
 #include <stdio.h>
 #include "../../../src/runtime/core/tests/test_check.h"
 #include <string.h>
 #include <stdlib.h>
+#include <sys/mman.h>
 #include <sys/resource.h>
 #include <errno.h>
 static int selftest(void) {
@@ -53,6 +57,19 @@ int main(int argc,char **argv) {
         }
         if (errno!=ENOMEM) {
             fprintf(stderr,"host guest: allocation failed unexpectedly: %s\n",strerror(errno));
+            return 1;
+        }
+        /* Probe the kernel's address-space limit without allocator policy. */
+        const size_t size = 128u * 1024u * 1024u;
+        errno=0;
+        void *mapping = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (mapping != MAP_FAILED) {
+            munmap(mapping, size);
+            fputs("host guest: over-budget address mapping was not refused\n", stderr);
+            return 1;
+        }
+        if (errno != ENOMEM) {
+            perror("host guest: unexpected address mapping error");
             return 1;
         }
     }

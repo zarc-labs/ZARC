@@ -40,7 +40,9 @@ class ToolingLayoutTests(unittest.TestCase):
     def test_current_ci_modules_import(self):
         for name in ("dependency_review", "collect_vhl_evidence", "verify_binary_identity",
                      "generate_build_manifest", "trace_vhl_verification",
-                     "validate_vhl_inventory", "vhl_orchestrator"):
+                     "validate_vhl_inventory", "vhl_orchestrator",
+                     "check_oaif_consumer_review", "check_oaif_governed_history",
+                     "check_oaif_numeric", "oaif_governed_history", "oaif_provider_graph_native"):
             with self.subTest(name=name):
                 self.assertEqual(importlib.import_module(TOOLS[name].module).__name__,
                                  TOOLS[name].module)
@@ -75,7 +77,13 @@ class ToolingLayoutTests(unittest.TestCase):
         with patch.object(cli, "_execute", return_value=3) as execute:
             self.assertEqual(cli.main(["requirements", "verify"]), 3)
             execute.assert_called_once_with([str(ROOT / "docs/verify_requirements_5.py")], [])
+        with patch.object(cli, "_execute", return_value=0) as execute:
+            self.assertEqual(cli.main(["verification", "check-oaif-consumer-review", "--help"]), 0)
+            execute.assert_called_once_with(
+                ["-m", "engineering.tooling.verification.check_oaif_consumer_review"], ["--help"])
         with patch.object(cli, "_execute") as execute:
+            self.assertEqual(cli.main(["verification", "oaif-governed-history"]), 2)
+            self.assertEqual(cli.main(["verification", "oaif-provider-graph-native"]), 2)
             self.assertEqual(cli.main(["verification", "acceptance-verdict"]), 2)
             self.assertEqual(cli.main(["bogus", "run"]), 2)
             execute.assert_not_called()

@@ -1,6 +1,7 @@
 """Inspect the provisioned P01 vehicle fixture build inventory."""
 # SPDX-License-Identifier: MIT
 from .lockstep_native_campaign import hash_file, require
+from .synchronized_campaign import digest, read
 
 ROLES = ("front", "rear", "body", "power")
 
@@ -28,8 +29,9 @@ def verify_build_inventory(source, commit):
                 and identity.read_text().strip() == commit, "build source identity mismatch")
         require(manifest.is_file() and 0 < manifest.stat().st_size <= 65536,
                 "missing build manifest")
+        raw = read(manifest, 65536)
         seen = set()
-        for line in manifest.read_text().splitlines():
+        for line in raw.decode("utf-8").splitlines():
             parts = line.split(maxsplit=1)
             require(len(parts) == 2, "invalid image manifest row")
             sha, relative = parts[0], parts[1].lstrip("*")
@@ -38,5 +40,6 @@ def verify_build_inventory(source, commit):
             identities[relative] = sha
             seen.add(relative)
         require(seen == expected, "incomplete native image inventory")
-        identities[str(manifest.relative_to(source))] = hash_file(manifest)
+        require(read(manifest, 65536) == raw, "build manifest changed during inspection")
+        identities[str(manifest.relative_to(source))] = digest(raw)
     return identities
