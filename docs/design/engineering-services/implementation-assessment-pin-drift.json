@@ -342,7 +342,7 @@
     "ZARC-SUP-011": 4,
     "ZARC-SUP-014": 6,
     "ZARC-SUP-015": 7,
-    "ZARC-SUP-016": 8,
+    "ZARC-SUP-016": 9,
     "ZARC-SUP-017": 2,
     "ZARC-SUP-018": 3,
     "ZARC-SVC-001": 2,
@@ -425,8 +425,8 @@
     "ZARC-VER-023": 4,
     "ZARC-VER-024": 7
   },
-  "drift_manifest_sha256": "ff816469672c5636592356fc3167103f28b3f9b21289ee956723e25cbf11f58b",
-  "drifted_pins": 1995,
+  "drift_manifest_sha256": "e1ea7c236f820cbe1465da374e9615eedcd5e8f87561f3dd6bad6ca9606ad0b2",
+  "drifted_pins": 1996,
   "drifted_records": 423,
   "meaning": "Assessment pins whose recorded bytes differ from this commit. This is an inventory of current content that has NOT been reviewed at these pins, not a verification result, not a pass, and not evidence of readiness.",
   "not_evidence_of": [
@@ -444,7 +444,7 @@
   "records": 426,
   "schema": "zarc.assessment-pin-drift-ledger/1",
   "states": {
-    "CONTENT_CHANGED_AT_HEAD": 1931,
+    "CONTENT_CHANGED_AT_HEAD": 1932,
     "PATH_ABSENT_AT_HEAD": 64
   }
 }

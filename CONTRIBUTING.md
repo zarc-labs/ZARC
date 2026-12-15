@@ -16,3 +16,7 @@ For repository cleanup, record the purpose of each affected file, the reason for
 Run the [workspace checks](README.md#verify-the-workspace) before submitting changes. Use [private reporting](SECURITY.md) for suspected vulnerabilities.
 
 Follow the [change and review process](docs/guides/change-and-review-process.md) and [candidate project plan](docs/overview/project-plan.md). The [measurement plan](docs/verification/measurement-plan.md), [qualification plan](docs/verification/qualification-plan.md), [dependency maintenance](docs/guides/dependency-maintenance.md) and [release criteria](docs/verification/release-plan.md) define development controls and outstanding approval boundaries.
+
+## Licensing
+
+Follow [the licensing policy](LICENSING.md). Use Apache-2.0 for eligible new first-party contributions after confirming contribution rights. Retain the applicable licenses and notices for existing and third-party material. Do not change historical or file-specific license grants without individual rights clearance.

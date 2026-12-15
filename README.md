@@ -4,7 +4,7 @@
 
 *Concept artwork illustrating the project vision; not a product screenshot or acceptance claim.*
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
 ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/5.0.0/baseline.json) and [review record](docs/architecture/5.0.0/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding.
 
@@ -78,7 +78,7 @@ Use an empty output directory for each portal build; if `build/requirements-site
 
 The terminology audit scans the active requirements, Word and PDF publications as well as all other tracked files. Install Poppler (`pdftotext`) locally before running the audit. No signed or unsigned file is exempt from terminology review.
 
-ZARC is distributed under the [MIT license](LICENSE).
+The default license for eligible new first-party ZARC material is [Apache-2.0](LICENSE). Existing material remains under its original applicable terms, including [MIT](LICENSE-MIT) for MIT-identified files, until rights and provenance have been reviewed and the individual artifact is explicitly relicensed. Prior grants, third-party notices, controlled baselines and published releases are preserved. See [licensing policy](LICENSING.md).
 
 ## Script retention
 
