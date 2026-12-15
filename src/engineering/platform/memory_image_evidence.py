@@ -53,7 +53,7 @@ def reconcile_memory_image(review, *, expected_review_sha256, expected_source_co
         if flags is not None:
             require(not (flags & 1) or bank["flags"]["executable"], "ELF executable capability unavailable")
             require(not (flags & 2) or bank["flags"]["writable"], "ELF writable capability unavailable")
-            virtual_ranges[bank["id"]].append((start, stop))
+            virtual_ranges[bank["id"]].append((start, stop, flags))
         used[bank["id"]].append((start, stop))
         return bank["id"]
 
@@ -62,15 +62,23 @@ def reconcile_memory_image(review, *, expected_review_sha256, expected_source_co
         vbank = charge(segment["virtual_address"], segment["memory_bytes"], flags=segment["flags"])
         lbank = charge(segment["physical_address"], segment["file_bytes"])
         segments.append({**segment, "virtual_bank": vbank, "load_bank": lbank})
-    # Every selected VMA must be fully covered; adjacent ranges and overlap
-    # count exactly once. This checks ranges, not ELF section names or LMAs
-    # printed by the linker. The map evidence retains its original scope.
+    # Each selected VMA must be fully covered. Required writable/executable
+    # capabilities also need full coverage by segments declaring those flags.
+    # This is static ELF evidence, not proof of runtime memory permissions.
     for placement in matched["placements"]:
         start, stop = placement["address"], placement["address"] + placement["bytes"]
-        intersections = [(max(a, start), min(b, stop)) for a, b in virtual_ranges[placement["bank"]]
+        ranges = virtual_ranges[placement["bank"]]
+        intersections = [(max(a, start), min(b, stop)) for a, b, _ in ranges
                          if max(a, start) < min(b, stop)]
         require(union_size(intersections) == placement["bytes"],
                 "selected linker placement not fully covered by ELF VMA: " + placement["id"])
+        for capability, flag in (("writable", 2), ("executable", 1)):
+            if not placement["flags"][capability]:
+                continue
+            covered = [(max(a, start), min(b, stop)) for a, b, flags in ranges
+                       if flags & flag and max(a, start) < min(b, stop)]
+            require(union_size(covered) == placement["bytes"],
+                    "selected linker placement lacks ELF " + capability + " coverage: " + placement["id"])
     accounting = []
     for name, bank in sorted(banks.items()):
         occupied = union_size(used[name])
