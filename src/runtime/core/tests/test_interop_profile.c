@@ -149,8 +149,43 @@ static void test_exchange_and_loss(void)
     CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, &limit) == ZARC_OK);
 }
 
+/* A refusal of a new proposal is not loss of an existing local link.
+ * Characterize the native policy before introducing exact-digest negotiation. */
+static void test_oaif_provider_boundaries(void)
+{
+    struct zarc_interop_binding binding;
+    uint32_t missing = 99u, limit = 99u;
+    memset(&binding, 0, sizeof(binding));
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_FILE, 1u,
+        ZARC_INTEROP_SEND, 1u, 3u, 3u, 16u, 7u) == ZARC_OK);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_FILE, 2u,
+        ZARC_INTEROP_SEND, 1u, 3u, 1u, 32u, 8u) == ZARC_OK);
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 1u, 1u, &missing) == ZARC_OK);
+    const uint8_t active = binding.active;
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 2u, 1u, &missing)
+          == ZARC_INCOMPATIBLE);
+    CHECK(missing == 2u && binding.linked && binding.active == active);
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 3u, 1u, &missing)
+          == ZARC_INCOMPATIBLE);
+    CHECK(missing == 0u && binding.linked && binding.active == active);
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 1u, 2u, &missing)
+          == ZARC_DENIED);
+    CHECK(binding.linked && binding.active == active);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_RECEIVE, &limit) == ZARC_DENIED);
+    CHECK(limit == 99u);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, &limit) == ZARC_OK);
+    CHECK(limit == 16u);
+    CHECK(zarc_interop_lost(&binding) == ZARC_OK);
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 2u, 1u, &missing)
+          == ZARC_INCOMPATIBLE);
+    CHECK(!binding.linked && binding.lost);
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 1u, 1u, &missing) == ZARC_OK);
+    CHECK(binding.linked && !binding.lost && binding.recoveries == 1u);
+}
+
 int main(void)
 {
+    test_oaif_provider_boundaries();
     test_publication();
     test_admission();
     test_exchange_and_loss();

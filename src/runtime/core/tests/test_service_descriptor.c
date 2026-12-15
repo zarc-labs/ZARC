@@ -245,8 +245,54 @@ static void test_capacity(void)
     CHECK(registry.count == ZARC_DESCRIPTOR_MAX);
 }
 
+/* Characterization, not a normative mapping: OAIF's governed-service
+ * DEADLINE preserves state, whereas this ZARC API applies local policy. */
+static void test_oaif_lifecycle_boundaries(void)
+{
+    struct zarc_registry registry;
+    struct zarc_service_descriptor service;
+    const struct zarc_service_descriptor *resolved = NULL;
+    const enum zarc_failure_disposition policy[] = {
+        ZARC_ON_FAILURE_STOP, ZARC_ON_FAILURE_HOLD, ZARC_ON_FAILURE_RESTART
+    };
+    for (size_t i = 0; i < sizeof(policy)/sizeof(policy[0]); ++i) {
+        CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+        service = descriptor(1u, "sensor", 1u);
+        service.health = ZARC_HEALTH_READY;
+        service.on_failure = policy[i];
+        service.transition_deadline_ms = 10u;
+        CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+        CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_DEGRADED,
+                                      true, 100u, 111u) == ZARC_EXPIRED);
+        CHECK(zarc_registry_resolve(&registry, 1u, &resolved) == ZARC_OK);
+        if (resolved != NULL) {
+            CHECK(resolved->health == (policy[i] == ZARC_ON_FAILURE_HOLD
+                   ? ZARC_HEALTH_READY : ZARC_HEALTH_STOPPED));
+            CHECK(resolved->restarts == (policy[i] == ZARC_ON_FAILURE_RESTART ? 1u : 0u));
+        }
+        CHECK(registry.refusals == 1u);
+    }
+    /* A denied READY transition preserves health, but counts the refusal. */
+    CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+    service = descriptor(1u, "sensor", 1u);
+    service.health = ZARC_HEALTH_STOPPED;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_READY,
+                                  false, 100u, 110u) == ZARC_DENIED);
+    CHECK(registry.services[0].health == ZARC_HEALTH_STOPPED);
+    CHECK(registry.refusals == 1u);
+    /* Non-READY preconditions differ from OAIF's all-transition check. */
+    CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_DEGRADED,
+                                  false, 100u, 110u) == ZARC_OK);
+    CHECK(registry.services[0].health == ZARC_HEALTH_DEGRADED);
+    CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_READY,
+                                  true, 100u, 200u) == ZARC_OK);
+    CHECK(registry.services[0].health == ZARC_HEALTH_READY);
+}
+
 int main(void)
 {
+    test_oaif_lifecycle_boundaries();
     test_registration();
     test_readiness();
     test_transitions();
