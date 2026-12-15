@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/interop_profile.h"
+#include "oaif_compatibility_preview.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -183,8 +184,60 @@ static void test_oaif_provider_boundaries(void)
     CHECK(binding.linked && !binding.lost && binding.recoveries == 1u);
 }
 
+static void test_oaif_provider_preview(void)
+{
+    struct zarc_interop_binding binding, before;
+    memset(&binding, 0, sizeof(binding));
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_FILE, 1u,
+        ZARC_INTEROP_SEND, 3u, 3u, 3u, 16u, 7u) == ZARC_OK);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_FILE, 2u,
+        ZARC_INTEROP_EXCHANGE, 1u, 3u, 1u, 32u, 8u) == ZARC_OK);
+    struct review_provider_request req = {binding.profiles[0], 3u, ZARC_INTEROP_SEND};
+    memcpy(&before, &binding, sizeof(binding));
+    struct review_result r = review_provider_preview(&binding, &req);
+    CHECK(r.status == REVIEW_PREVIEW_ONLY && r.native_called && r.native_status == ZARC_OK && r.value == 16u);
+    CHECK(memcmp(&before, &binding, sizeof(binding)) == 0 && !binding.linked);
+    /* Every requested role, not just one overlapping bit. */
+    for (uint32_t roles = 0u; roles < 16u; ++roles) {
+        req.roles = roles;
+        r = review_provider_preview(&binding, &req);
+        enum review_status expected = roles == 0u ? REVIEW_INVALID :
+            ((roles & 3u) == roles ? REVIEW_PREVIEW_ONLY : REVIEW_ROLE);
+        CHECK(r.status == expected);
+        if (expected != REVIEW_PREVIEW_ONLY) CHECK(!r.native_called && r.value == 0u);
+        CHECK(memcmp(&before, &binding, sizeof(binding)) == 0);
+    }
+    req.roles = 1u;
+    req.direction = ZARC_INTEROP_RECEIVE;
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_DIRECTION);
+    req.direction = ZARC_INTEROP_EXCHANGE;
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_DIRECTION);
+    req.direction = ZARC_INTEROP_NONE;
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_INVALID);
+    req.direction = ZARC_INTEROP_SEND;
+    req.expected.semantics++;
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_IDENTITY);
+    req.expected = binding.profiles[0]; req.expected.limit++;
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_IDENTITY);
+    req.expected = binding.profiles[1];
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_FEATURES);
+    req.expected = binding.profiles[0];
+    uint32_t missing = 0u;
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 1u, 1u, &missing) == ZARC_OK);
+    CHECK(zarc_interop_lost(&binding) == ZARC_OK);
+    memcpy(&before, &binding, sizeof(binding));
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_PREVIEW_ONLY);
+    CHECK(memcmp(&before, &binding, sizeof(binding)) == 0 && binding.lost);
+    binding.profiles[1] = binding.profiles[0];
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_INVALID);
+    binding.count = ZARC_INTEROP_PROFILES + 1u;
+    CHECK(review_provider_preview(&binding, &req).status == REVIEW_INVALID);
+    CHECK(review_provider_preview(NULL, &req).status == REVIEW_INVALID);
+}
+
 int main(void)
 {
+    test_oaif_provider_preview();
     test_oaif_provider_boundaries();
     test_publication();
     test_admission();
