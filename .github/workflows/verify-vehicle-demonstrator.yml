@@ -1,23 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify integrated virtual vehicle demonstrator
-on:
-  pull_request:
-    paths:
-      - '.github/scripts/verify-dependency-source.sh'
-      - '.github/scripts/install-native-host-tools.sh'
-      - 'simulation/vehicle/**'
-      - 'src/engineering/simulation/**'
-      - 'src/engineering/local_exchange/**'
-      - 'tests/fixtures/local-engineering/**'
-      - 'tests/local_exchange/**'
-      - 'tests/simulation/**'
-      - '.github/workflows/verify-vehicle-demonstrator.yml'
-      - 'simulation/renode/nucleo_h743zi.repl'
-      - 'simulation/renode/lab.py'
-  push:
-    branches: [main]
-  workflow_dispatch:
-  workflow_call:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 concurrency:
