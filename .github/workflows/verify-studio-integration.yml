@@ -1,17 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Studio integrated regression evidence
-on:
-  pull_request:
-    paths:
-      - 'src/engineering/**'
-      - 'src/website/**'
-      - 'website/**'
-      - 'tests/**'
-      - 'docs/requirements/5.0.0/**'
-      - '.github/workflows/verify-studio-integration.yml'
-  workflow_dispatch:
-  push:
-    branches: [main]
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

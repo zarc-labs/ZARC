@@ -1,8 +1,14 @@
 # SPDX-License-Identifier: MIT
 name: Verify Renode virtual prototype
 on:
-  push:
-    branches: [main]
+  workflow_call:
+    inputs:
+      studio_native_soak_grants:
+        type: number
+        default: 0
+      studio_native_browser:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       studio_native_soak_grants:

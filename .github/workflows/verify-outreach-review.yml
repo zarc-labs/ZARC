@@ -1,28 +1,10 @@
 # SPDX-License-Identifier: MIT
 name: Verify offline outreach review
-on:
-  pull_request:
-    paths:
-      - 'src/engineering/tooling/governance/outreach_gate.py'
-      - 'tests/test_outreach_gate.py'
-      - '.github/workflows/verify-outreach-review.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'src/engineering/tooling/governance/outreach_gate.py'
-      - 'tests/test_outreach_gate.py'
-      - '.github/workflows/verify-outreach-review.yml'
-  workflow_dispatch:
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   synthetic:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    env:
-      PYTHONPATH: src
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - run: python3 -B -m unittest discover -s tests -t . -p test_outreach_gate.py -v
+    uses: ./.github/workflows/verify-offline-review-gates.yml
+    with:
+      selection: verify-outreach-review

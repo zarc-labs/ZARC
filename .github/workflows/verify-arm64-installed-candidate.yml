@@ -1,16 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify ARM64 CPU-only installed native candidate
-on:
-  pull_request:
-    paths:
-      - 'src/runtime/core/**'
-      - '.github/workflows/verify-arm64-installed-candidate.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'src/runtime/core/**'
-      - '.github/workflows/verify-arm64-installed-candidate.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:
