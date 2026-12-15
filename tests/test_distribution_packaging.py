@@ -65,7 +65,7 @@ EXPECTED_PACKAGES = frozenset({
 # A source distribution is allowed to carry the checkout documents below and
 # the package tree. ``tests/test*.py`` arrives through the distutils sdist
 # default; the wheel, which is the install artifact, carries none of it.
-SDIST_EXTRA_ALLOWANCE = ("pyproject.toml", "README.md", "AUTHORS.md", "LICENSE",
+SDIST_EXTRA_ALLOWANCE = ("pyproject.toml", "README.md", "AUTHORS.md", "LICENSE", "LICENSE-MIT",
                          "PKG-INFO", "setup.cfg")
 
 ARTIFACTS = {}
