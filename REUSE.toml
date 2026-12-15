@@ -39,3 +39,11 @@ path = ["website/vendor/three.min.js", "website/vendor/gltf-loader.min.js", "web
 precedence = "override"
 SPDX-FileCopyrightText = "2010-2023 Three.js Authors"
 SPDX-License-Identifier = "MIT"
+
+# Newly authored first-party licensing policy and its regression test.
+# Retain aggregate MIT annotations on legacy material until artifact-level review.
+[[annotations]]
+path = ["LICENSING.md", "tests/test_apache_policy.py"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 ZARC contributors"
+SPDX-License-Identifier = "Apache-2.0"
