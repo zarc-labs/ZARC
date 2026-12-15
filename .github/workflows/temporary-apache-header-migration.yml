@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+name: One-time owner-approved Apache header migration
+on:
+  push:
+    branches:
+      - licensing/first-party-apache-headers
+    paths:
+      - '.github/workflows/temporary-apache-header-migration.yml'
+permissions:
+  contents: write
+jobs:
+  migrate:
+    if: github.repository == 'zarc-labs/ZARC' && github.ref == 'refs/heads/licensing/first-party-apache-headers'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Apply conservative first-party migration on candidate branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git branch --show-current)" = "licensing/first-party-apache-headers"
+          python3 tools/apache_migrate_first_party.py --apply --report build/apache-migration/report.json
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add -u
+            git commit -m "Migrate screened first-party SPDX headers to Apache-2.0"
+            PYTHONPATH=src:. python3 -m engineering pipeline verify-assessment-pins --refresh-ledger
+            git add docs/design/engineering-services/implementation-assessment-pin-drift.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Record actual assessment drift without changing historical pins"
+            fi
+            git push origin HEAD:refs/heads/licensing/first-party-apache-headers
+          fi
+      - name: Retain migration and residual report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apache-header-migration-report
+          path: build/apache-migration/
+          if-no-files-found: warn
