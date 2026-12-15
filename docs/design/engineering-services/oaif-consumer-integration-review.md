@@ -10,7 +10,7 @@ API, or release authority changes.
 
 Review peers:
 - OAIF PR #92, exact source 0741c52b534628dc2db5bd291031c0db177e5a1f.
-- Studio PR #554, exact source 2dd455cdcfd98fac26e88a125dbb13925542ef3f.
+- Studio consolidated PR #556, exact source be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c.
 
 ## Combined offline verification
 
@@ -52,3 +52,14 @@ qualification, rights and release admission require separate evidence.
 Studio remains an offline inspection tool, not a browser workspace feature.
 No requirement acceptance, production cutover or normative admission is
 claimed.
+
+## Visual candidate peer update — 2026-12-15
+
+The Studio peer now pins the consolidated #556 candidate, which retains
+#554 and #555 and adds trusted-host static routes and browser-smoke
+checks. The combined runner invokes both Studio review Node suites.
+Seven methods passed separately against the four exact Studio module/test
+blobs retained in #556. Actual browser execution was blocked at local
+navigation by the preparation environment. The full three-checkout run
+remains NOT RUN. The changed peer is a review reference, not a change
+to the product candidate pin or normative authority.

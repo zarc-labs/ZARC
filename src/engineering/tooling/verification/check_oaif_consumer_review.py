@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 ZARC_SOURCE = "a1ed090e09d91a74e3f21c2b0172aee47cc33021"
 OAIF_SOURCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
-STUDIO_SOURCE = "2dd455cdcfd98fac26e88a125dbb13925542ef3f"
+STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
 ALLOWED_ADDITIONS = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
@@ -187,7 +187,8 @@ def run(zarc, oaif, studio, cc, cxx, node):
               "tests.simulation.test_oaif_host_review",
               "tests.simulation.test_oaif_collection_review"]
     call([sys.executable, "-m", "unittest", "-v", *suites], zarc, env=zen)
-    call([node, "--test", "tests/oaif-review-inspection.test.mjs"], studio)
+    call([node, "--test", "tests/oaif-review-inspection.test.mjs",
+          "tests/oaif-review-panel.test.mjs"], studio)
     numeric = json.loads(call([sys.executable,
         zarc / "src/engineering/tooling/verification/check_oaif_numeric.py",
         "--zarc-root", zarc, "--oaif-root", oaif, "--cc", cc, "--cxx", cxx],
