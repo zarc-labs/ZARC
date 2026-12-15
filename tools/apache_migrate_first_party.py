@@ -43,6 +43,10 @@ def tracked():
 
 
 def in_scope(path):
+    # The runner can write source files but cannot modify Actions definitions.
+    # Workflow headers are an explicit residual for authorized manual review.
+    if path.startswith('.github/workflows/'):
+        return False
     parts = Path(path).parts
     return (path.startswith(PREFIXES) or path == "docs/verify_requirements_5.py") and not any(
         p.lower() in EXCLUDED for p in parts
@@ -51,7 +55,8 @@ def in_scope(path):
 
 def transform(path, data):
     if b"\0" in data or not in_scope(path):
-        return None, "outside approved source scope"
+        return None, ("workflow definition requires separate authorized update"
+                      if path.startswith(".github/workflows/") else "outside approved source scope")
     lines = data.splitlines(keepends=True)
     head = b"".join(lines[:40])
     matches = list(HEADER.finditer(head))

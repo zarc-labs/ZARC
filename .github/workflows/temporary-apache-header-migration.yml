@@ -25,6 +25,11 @@ jobs:
           test "$(git branch --show-current)" = "licensing/first-party-apache-headers"
           python3 tools/apache_migrate_first_party.py --apply --report build/apache-migration/report.json
           git diff --check
+          # Never attempt to change workflow definitions with the runner token.
+          if ! git diff --quiet -- .github/workflows; then
+            echo 'Refuse workflow definition changes in automated migration' >&2
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet; then

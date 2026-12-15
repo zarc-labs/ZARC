@@ -77,8 +77,21 @@ class ClockSdkPreflightTests(unittest.TestCase):
 @unittest.skipUnless(WORKFLOW.is_file(),
                      f"{WORKFLOW.name} is not in the tree")
 class ClockWorkflowCoverageTests(unittest.TestCase):
-    def test_native_campaign_inputs_trigger_pull_request_verification(self):
-        trigger = WORKFLOW.read_text(encoding="utf-8").split("  push:", 1)[0]
+    def test_native_campaign_is_reached_by_unfiltered_main_verification(self):
+        # The approved consolidation replaced direct path-filtered PR triggers
+        # with reusable jobs called by the unfiltered main verification workflow.
+        root = WORKFLOW.parents[2]
+        leaf = WORKFLOW.read_text(encoding="utf-8")
+        parent = (root / ".github/workflows/verify-studio-journeys.yml").read_text(encoding="utf-8")
+        entry = (root / ".github/workflows/main-verification.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_call", leaf.split("permissions:", 1)[0])
+        self.assertIn("workflow_call", parent.split("permissions:", 1)[0])
+        self.assertIn("uses: ./.github/workflows/verify-synchronized-simulation.yml", parent)
+        self.assertIn("uses: ./.github/workflows/verify-studio-journeys.yml", entry)
+        trigger = entry.split("permissions:", 1)[0]
+        self.assertIn("  push:\n    branches: [main]", trigger)
+        self.assertNotIn("paths:", trigger)
+        self.assertNotIn("paths-ignore:", trigger)
         for path in (
             "src/engineering/simulation/synchronized_campaign.py",
             "src/engineering/simulation/lockstep_native_campaign.py",
@@ -86,11 +99,11 @@ class ClockWorkflowCoverageTests(unittest.TestCase):
             "tests/simulation/test_clock_sdk_preflight.py",
             "simulation/renode/install-sdk.sh",
             "simulation/renode/record-workspace.sh",
-            "simulation/renode/firmware/**",
+            "simulation/renode/firmware",
             "simulation/renode/nucleo_h743zi.repl",
         ):
             with self.subTest(path=path):
-                self.assertIn(f"      - '{path}'", trigger)
+                self.assertTrue((root / path).exists(), path)
 
 if __name__ == "__main__":
     unittest.main()
