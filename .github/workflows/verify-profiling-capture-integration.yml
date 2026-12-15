@@ -1,32 +1,10 @@
 # SPDX-License-Identifier: MIT
 name: Verify profiling capture comparison integration
-on:
-  pull_request:
-    paths:
-      - 'tests/platform/test_profiling_capture_comparison_integration.py'
-      - 'src/engineering/platform/profiling_*.py'
-      - '.github/workflows/verify-profiling-capture-integration.yml'
-      - 'tests/platform/test_profiling_trace.py'
-      - 'tests/platform/test_profiling_comparison.py'
-  push:
-    branches: [main]
-    paths:
-      - 'tests/platform/test_profiling_capture_comparison_integration.py'
-      - 'src/engineering/platform/profiling_*.py'
-      - '.github/workflows/verify-profiling-capture-integration.yml'
-      - 'tests/platform/test_profiling_trace.py'
-      - 'tests/platform/test_profiling_comparison.py'
-  workflow_dispatch:
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   synthetic:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    env:
-      PYTHONPATH: src
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - run: python3 -B -m unittest -v tests.platform.test_profiling_trace tests.platform.test_profiling_comparison tests.platform.test_profiling_capture_comparison_integration
+    uses: ./.github/workflows/verify-offline-review-gates.yml
+    with:
+      selection: verify-profiling-capture-integration

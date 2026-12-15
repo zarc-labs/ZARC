@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: MIT
+name: Offline review verification gates
+on:
+  workflow_call:
+    inputs:
+      selection:
+        type: string
+        default: all
+  workflow_dispatch:
+    inputs:
+      selection:
+        type: choice
+        default: all
+        options:
+          - all
+          - verify-free-quota-gate
+          - verify-hosting-capacity
+          - verify-outreach-review
+          - verify-physical-readiness-inventory
+          - verify-profiling-capture-integration
+permissions:
+  contents: read
+jobs:
+  admit-selection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    env:
+      SELECTION: ${{ inputs.selection }}
+    steps:
+      - name: Require an existing selected gate
+        run: |
+          case "$SELECTION" in
+            all|verify-free-quota-gate|verify-hosting-capacity|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
+            *) echo "Invalid offline gate selection" >&2; exit 1 ;;
+          esac
+  verify-free-quota-gate:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-free-quota-gate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -t . -p test_free_quota_gate.py -v
+  verify-hosting-capacity:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-hosting-capacity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -t . -p test_hosting_capacity.py -v
+  verify-outreach-review:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-outreach-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -t . -p test_outreach_gate.py -v
+  verify-physical-readiness-inventory:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-physical-readiness-inventory'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -t . -p test_physical_sourcing_inventory.py -v
+  verify-profiling-capture-integration:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-profiling-capture-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v tests.platform.test_profiling_trace tests.platform.test_profiling_comparison tests.platform.test_profiling_capture_comparison_integration
