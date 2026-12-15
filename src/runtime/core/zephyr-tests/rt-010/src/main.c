@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include <zephyr/ztest.h>
 #include "zarc/zephyr_periodic.h"
 #include "zarc/zephyr_resource_measurement.h"

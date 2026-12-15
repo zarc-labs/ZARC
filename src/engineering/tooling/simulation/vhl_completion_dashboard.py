@@ -6,7 +6,7 @@ Nothing here is an admitted full-scope observation, so an item can be INCOMPLETE
 NOT ESTABLISHED (the fields that would make the claim are absent). Use
 simulation/virtual-lab/verification/p01_gate.py for the native evidence gate.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

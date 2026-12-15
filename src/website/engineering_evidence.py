@@ -1,5 +1,5 @@
 """Publish only the authored synthetic campaign's allowlisted development evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 from engineering.local_exchange.engineering_studio import build_preview

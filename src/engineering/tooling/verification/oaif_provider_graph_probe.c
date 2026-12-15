@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Synthetic four-profile inventory; all previews operate on copies. */
 #include "oaif_compatibility_preview.h"
 #include <stdio.h>

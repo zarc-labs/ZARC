@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected vehicle communication model integration.
 
 Reuses the existing logical CAN FD/Ethernet session, LIN cluster, FlexRay

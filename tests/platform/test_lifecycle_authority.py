@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 from engineering.platform.lifecycle_authority import PHASES, validate_lifecycle_authority

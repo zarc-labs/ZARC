@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/native_request.h"
 #include <string.h>
 static void count_outcome(struct zarc_native_request_link *l,uint64_t *value)

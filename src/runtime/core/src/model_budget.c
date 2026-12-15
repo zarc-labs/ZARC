@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/model_budget.h"
 
 static bool profile_zero(const struct zarc_budget_profile *profile)

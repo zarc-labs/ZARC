@@ -1,5 +1,5 @@
 """Exercise the Renode ECU adapter using a previously built exact case image."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

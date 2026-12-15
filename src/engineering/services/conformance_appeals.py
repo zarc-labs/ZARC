@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Immutable conformance observation / appeal / reassessment chain (STD-038).
 
 This is a governance record projection, not assessor qualification or a test

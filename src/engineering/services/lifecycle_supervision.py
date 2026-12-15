@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Logical readiness supervision above the engine, for virtual fixtures only.
 
 Single serialized owner; time and observations are supplied by a trusted

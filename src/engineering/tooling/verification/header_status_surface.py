@@ -28,7 +28,7 @@ Reachability from a compiled translation unit would be the stronger claim, but i
 depends on the native build graph rather than this surface, so it is left to
 that build rather than approximated here.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

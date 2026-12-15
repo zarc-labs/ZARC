@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Two coordinated participants; no claim that Renode is lockstep-coupled.
 #include <atomic>
 #include <chrono>

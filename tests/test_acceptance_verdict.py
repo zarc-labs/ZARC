@@ -1,5 +1,5 @@
 """Hardware-free reviewer metadata and gate matching tests."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.tooling.verification.acceptance_verdict import validate_verdict
 

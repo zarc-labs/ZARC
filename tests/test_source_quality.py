@@ -1,5 +1,5 @@
 """Test quality evidence scope, rejection paths and analyzer command inventory."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import subprocess
 from threading import Barrier

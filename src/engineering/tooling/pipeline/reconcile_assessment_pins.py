@@ -14,7 +14,7 @@ run that writes only under build/. The controlled candidate link register is wri
 only with an explicit --apply from a clean tracked checkout, and only when a candidate
 mapping is genuinely missing.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from collections import Counter
 import csv

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """The planning dashboard must never convert absent evidence into a determinate claim."""
 import json
 from pathlib import Path

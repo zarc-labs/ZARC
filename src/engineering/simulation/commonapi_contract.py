@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Host deployment contract for generated CommonAPI bindings; no generator."""
 from dataclasses import dataclass
 

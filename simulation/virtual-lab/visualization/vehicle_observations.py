@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Product evidence: read retained native-role and model-level observations."""
 import argparse
 import json

@@ -1,5 +1,5 @@
 """Public portal entry point for the separately maintained Studio application."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .layout import page, page_head, section, status_tags
 
 

@@ -1,5 +1,5 @@
 """Export selected Zephyr workspace and installed host packages as partial CycloneDX evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

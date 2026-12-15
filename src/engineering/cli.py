@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Discover and execute the explicitly registered ZARC checkout commands."""
 from __future__ import annotations
 

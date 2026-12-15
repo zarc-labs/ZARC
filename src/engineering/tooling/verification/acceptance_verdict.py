@@ -1,5 +1,5 @@
 """Validate candidate acceptance-verdict reviewer metadata (ZARC-VER-022)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from datetime import date
 import re
 

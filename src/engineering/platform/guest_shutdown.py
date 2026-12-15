@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded read-only aggregation of guest shutdown readiness (ZARC-HOST-008).
 
 A trusted local owner provides clock and already-authenticated guest

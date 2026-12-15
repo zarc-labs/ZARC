@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import sys
 import unittest
 from engineering.simulation.lin import SlotResult, SlotStatus

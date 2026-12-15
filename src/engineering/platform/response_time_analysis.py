@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Conservative single-core fixed-priority response-time analysis candidate."""
 import re
 

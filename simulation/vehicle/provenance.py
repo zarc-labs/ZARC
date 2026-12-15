@@ -1,5 +1,5 @@
 """Record actual candidate execution artifacts after the Robot suite passes."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import shutil
 from pathlib import Path

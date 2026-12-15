@@ -5,7 +5,7 @@ The explicit native-p01 mode delegates to the existing revision-bound, five-node
 P01 Renode/QEMU runner; it does not substitute host observations for guest data.
 Full acceptance remains governed by simulation/virtual-lab/verification/p01_gate.py.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import subprocess
 import sys

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Validate candidate source links and expose unmapped controlled obligations.
 
 A source marker is not a test execution or criterion-level coverage verdict.

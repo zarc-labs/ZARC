@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fixed staged receive-only virtual migration exercise; no bus access or control."""
 from decimal import Decimal, localcontext
 import hashlib

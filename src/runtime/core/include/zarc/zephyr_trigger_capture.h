@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* ZARC-SURFACE: candidate (ZARC-RT-024)
  * No translation unit includes this header and it is not in the installed
  * native SDK set. Held synchronized capture adapter awaiting the hardware

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Capture selected VSS release-pair compatibility from official release assets.
 
 The release metadata and bytes are retrieved by the CI workflow over HTTPS.

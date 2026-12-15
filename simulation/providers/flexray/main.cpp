@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* ZARC MODEL_SCOPE: behavioural-approximation, not protocol-conformant.
  *
  * This program is a SIL Kit event-injection fixture for the observer adapter in

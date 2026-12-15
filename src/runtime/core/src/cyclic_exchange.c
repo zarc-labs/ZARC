@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/cyclic_exchange.h"
 
 /* Half the counter range is the largest unambiguous interval. */

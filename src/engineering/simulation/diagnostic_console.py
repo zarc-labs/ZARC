@@ -1,5 +1,5 @@
 """Offline diagnostic console: synthetic campaign or scoped recorded fixture only."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from html import escape
 import json

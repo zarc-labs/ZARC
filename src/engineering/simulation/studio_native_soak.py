@@ -1,5 +1,5 @@
 """Run a bounded native P01 campaign and record its actual application grants."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import hashlib
 import json

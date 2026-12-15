@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected host process isolation fixture; no vehicle or arbitrary code execution."""
 import multiprocessing as mp
 from time import monotonic_ns, sleep

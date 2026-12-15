@@ -1,5 +1,5 @@
 """Explicit, bounded precedence for selected benign shared-resource intents."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 MAX_REQUESTERS = 64

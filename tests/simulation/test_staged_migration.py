@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fixed in-process migration campaign regression; no real bus access."""
 import unittest
 from unittest.mock import patch

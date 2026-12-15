@@ -1,5 +1,5 @@
 """Independent local client cases over synthetic captures; no native run claim."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

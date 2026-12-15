@@ -1,5 +1,5 @@
 """Revision-bound selected native vehicle project, no arbitrary provider commands."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import json
 from pathlib import Path

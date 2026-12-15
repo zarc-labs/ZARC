@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Reconcile a measured, single-line/single-processor transport window."""
 from hashlib import sha256
 import json

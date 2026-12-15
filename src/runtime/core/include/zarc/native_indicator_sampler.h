@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_NATIVE_INDICATOR_SAMPLER_H
 #define ZARC_NATIVE_INDICATOR_SAMPLER_H
 #include "zarc/core.h"

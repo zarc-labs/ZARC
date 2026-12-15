@@ -1,5 +1,5 @@
 """Validate generated need and qualification planning coverage."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import subprocess
 import tempfile
 from pathlib import Path

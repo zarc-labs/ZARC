@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only reconciliation of separately sourced configuration identity stages."""
 import argparse
 from copy import deepcopy

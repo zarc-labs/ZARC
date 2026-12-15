@@ -1,5 +1,5 @@
 """Test need coverage projection without implying validation."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 

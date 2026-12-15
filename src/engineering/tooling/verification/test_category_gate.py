@@ -1,5 +1,5 @@
 """Check scoped positive, negative and boundary unit evidence without granting acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

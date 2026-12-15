@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Local diagnostic audit retention; no active ECU or write authority."""
 import json
 import os

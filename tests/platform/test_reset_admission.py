@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import unittest
 from engineering.platform.reset_admission import MAX_EPOCH, MAX_PAYLOAD, assess_reset

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Reconcile two selected configuration variants and their supplied native artifacts."""
 from hashlib import sha256
 import json

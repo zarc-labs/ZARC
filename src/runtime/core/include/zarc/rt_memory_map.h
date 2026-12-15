@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_RT_MEMORY_MAP_H
 #define ZARC_RT_MEMORY_MAP_H
 #include "zarc/rt_measurement.h"

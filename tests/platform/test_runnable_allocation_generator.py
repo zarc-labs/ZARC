@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Check generation against the actual selected native fixture input."""
 import json
 from pathlib import Path

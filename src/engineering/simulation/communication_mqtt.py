@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Optional upstream MQTT 3.1.1 fixture using an isolated loopback broker."""
 from importlib.metadata import version
 from threading import Event

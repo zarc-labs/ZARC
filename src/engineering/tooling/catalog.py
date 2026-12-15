@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Explicit inventory of engineering tools and their command entry points."""
 
 from dataclasses import dataclass

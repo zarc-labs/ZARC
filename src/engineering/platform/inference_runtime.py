@@ -1,5 +1,5 @@
 """Optional upstream inference for the declared linear fixture only."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import math
 from .virtual_mobility import evaluate_model
 

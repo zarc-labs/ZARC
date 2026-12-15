@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_HAL_MAPPING_H
 #define ZARC_HAL_MAPPING_H
 #include "zarc/core.h"

@@ -1,5 +1,5 @@
 """CR-006: candidate retention decisions, not deletion or disclosure authority."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 CLASSES = frozenset((
     "engineering-facts", "configuration-records", "runtime-observations",

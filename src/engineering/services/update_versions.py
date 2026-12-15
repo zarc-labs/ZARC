@@ -1,5 +1,5 @@
 """Offline version-policy decisions for selected update artifacts."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import sha256_object
 from engineering.platform.oci_layout import json_object
 from .composition import validate_exact_fields, is_valid_identifier, is_bounded_integer

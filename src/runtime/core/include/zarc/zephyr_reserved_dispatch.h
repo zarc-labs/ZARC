@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ZEPHYR_RESERVED_DISPATCH_H
 #define ZARC_ZEPHYR_RESERVED_DISPATCH_H
 #include <zephyr/kernel.h>

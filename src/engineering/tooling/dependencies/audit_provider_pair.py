@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """PL-002 candidate audit of compiler-reported transitive dependencies."""
 from hashlib import sha256
 from pathlib import Path

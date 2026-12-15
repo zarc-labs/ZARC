@@ -1,5 +1,5 @@
 """Native fixture checks; absence of a tool is an explicit skip."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import shutil
 import unittest
 from engineering.simulation.native_models import run_cpp_peer, run_openmodelica, run_verilator

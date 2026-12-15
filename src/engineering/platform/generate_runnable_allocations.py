@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Compile selected runnable allocations into native declarations and retain build identities."""
 import argparse
 import hashlib

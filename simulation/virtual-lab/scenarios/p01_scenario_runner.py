@@ -7,7 +7,7 @@ evidence contradicts it, and NOT_RUN when the artifact or record is absent, the
 recorded Robot test was skipped, or the step is unbound. This tool cannot execute
 firmware, promote acceptance, or close a requirement.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

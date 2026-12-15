@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "recovery.h"
 #include "../../tests/test_check.h"
 int main(void)

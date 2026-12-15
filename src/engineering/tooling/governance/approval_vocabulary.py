@@ -27,7 +27,7 @@ about what has and has not happened.
 
 Run:  python -m engineering governance approval-vocabulary
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

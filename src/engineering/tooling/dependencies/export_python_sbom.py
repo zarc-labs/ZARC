@@ -4,7 +4,7 @@ Run inside the selected clean environment. This covers installed Python
 distributions only; native, OS, SDK, assets and dependency graph are not
 resolved. Reconcile with pip install reports and build evidence before release.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import importlib.metadata as md
 import json

@@ -1,5 +1,5 @@
 """Non-unittest references must be exact and cannot imply execution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 from pathlib import Path
 from tempfile import TemporaryDirectory

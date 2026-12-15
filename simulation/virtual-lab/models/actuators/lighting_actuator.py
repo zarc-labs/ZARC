@@ -3,7 +3,7 @@
 Brightness and colour temperature are numbers on the development host. The
 model executes no target instruction, drives no lamp and admits nothing.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .base_actuator import ActuatorModel
 
 

@@ -1,5 +1,5 @@
 """Virtual filesystem regression for the clock workflow SDK preflight."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import os
 from pathlib import Path
 import shutil

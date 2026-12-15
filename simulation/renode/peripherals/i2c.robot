@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Board I2C1 Receives Known Mock Peripheral Bytes
     Execute Command    mach create "i2c"

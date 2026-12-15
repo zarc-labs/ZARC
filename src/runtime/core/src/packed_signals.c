@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/packed_signals.h"
 
 static enum zarc_result check_layout(const struct zarc_packed_signal *signal)

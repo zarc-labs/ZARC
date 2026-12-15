@@ -1,5 +1,5 @@
 """Detached Ed25519 verification using an admitted local OpenSSL provider."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 import subprocess
 from pathlib import Path

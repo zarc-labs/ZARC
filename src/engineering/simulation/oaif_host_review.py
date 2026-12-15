@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Project pinned host measurements for offline OAIF review only."""
 from base64 import b32encode
 from copy import deepcopy

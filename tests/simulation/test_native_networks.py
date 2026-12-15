@@ -1,5 +1,5 @@
 """Optional real SDK fixture tests; CARLA network is never contacted implicitly."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import shutil
 import unittest
 from engineering.simulation.native_networks import (

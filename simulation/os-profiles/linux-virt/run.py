@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Execute a Linux guest with only a newly created virtual scratch disk."""
 import argparse
 import hashlib

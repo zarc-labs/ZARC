@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_NETWORK_MANAGEMENT_H
 #define ZARC_NETWORK_MANAGEMENT_H
 #include "zarc/core.h"

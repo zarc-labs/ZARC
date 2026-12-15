@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_DIAGNOSTIC_JOURNAL_H
 #define ZARC_DIAGNOSTIC_JOURNAL_H
 #include "zarc/native_records.h"

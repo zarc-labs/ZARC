@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected LIN monitor consuming the existing cluster SlotResult contract."""
 from .lin import SlotResult, SlotStatus
 

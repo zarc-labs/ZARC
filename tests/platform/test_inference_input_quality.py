@@ -1,5 +1,5 @@
 """Exercise candidate observation quality without granting inference authority."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import unittest
 

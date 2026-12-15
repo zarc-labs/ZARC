@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only local observation exchange using shared memory and upstream gRPC."""
 import hashlib
 import json

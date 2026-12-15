@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """An inventory must disclose what it could not read and what nobody reviewed."""
 import contextlib
 import io

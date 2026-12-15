@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Offline review of a proposed free-only operation, not a provider enforcement control."""
 
 MAX_QUANTITY = (1 << 63) - 1

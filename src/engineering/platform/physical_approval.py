@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Verify an externally trusted, configuration-bound physical campaign plan decision."""
 import json
 from engineering.local_exchange.serialization import sha256_object

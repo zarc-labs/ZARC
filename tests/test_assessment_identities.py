@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Historical content pins can be re-encoded only when reproduced."""
 from copy import deepcopy
 import hashlib

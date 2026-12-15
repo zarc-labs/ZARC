@@ -7,7 +7,7 @@ under ``simulation/virtual-lab/models/`` and the genuinely consumed
 between the declared integration status and the importers found in the repository,
 so a stale "candidate only" or "integrated" statement cannot survive a commit.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

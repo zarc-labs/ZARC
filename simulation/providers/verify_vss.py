@@ -1,5 +1,5 @@
 """Validate the one candidate standard projection against the official VSS export."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import sys
 from pathlib import Path

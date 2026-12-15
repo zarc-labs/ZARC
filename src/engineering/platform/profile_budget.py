@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Configuration-bound profile budget admission candidate (ZARC-ADOPT-053).
 
 This evaluates declared, pinned inputs. It does not authenticate approvers,

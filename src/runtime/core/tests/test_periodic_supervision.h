@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_PERIODIC_SUPERVISION_TEST_H
 #define ZARC_PERIODIC_SUPERVISION_TEST_H
 #include "zarc/periodic_supervision.h"

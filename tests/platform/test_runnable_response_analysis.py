@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected periodic preemptive allocation projection, not native timing proof."""
 import copy
 import unittest

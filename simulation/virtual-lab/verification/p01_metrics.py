@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Verify selected native owner-loop observations, not physical WCET."""
 import re
 ROLES=("front","rear","body","power")

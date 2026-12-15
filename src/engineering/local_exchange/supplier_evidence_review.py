@@ -1,5 +1,5 @@
 """Offline scoped supplier evidence and separately signed recipient decisions."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .serialization import sha256_bytes, sha256_object
 from engineering.platform.oci_layout import json_object
 from engineering.services.composition import validate_exact_fields, is_valid_identifier

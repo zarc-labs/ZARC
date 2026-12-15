@@ -1,5 +1,5 @@
 """Install a revision-bound Engineering Studio launcher from a local checkout."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

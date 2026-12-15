@@ -1,5 +1,5 @@
 """Compare the native restricted codec against real upstream Protobuf."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import ctypes as c
 from hashlib import sha256
 from importlib.metadata import version as distribution_version

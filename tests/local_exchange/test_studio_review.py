@@ -1,5 +1,5 @@
 """Local Studio review navigation and conservative assessment tests."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import tempfile
 import unittest

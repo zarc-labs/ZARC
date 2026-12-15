@@ -1,5 +1,5 @@
 """Offline 3D replay projection and browser smoke check."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import shutil
 import unittest

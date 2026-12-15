@@ -1,5 +1,5 @@
 """Bounded provider lifecycle for recorded native observations, never live control."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 from copy import deepcopy

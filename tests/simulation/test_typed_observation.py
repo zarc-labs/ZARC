@@ -1,5 +1,5 @@
 """Cross-binding, actual library peer and refusal tests for the fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util
 from pathlib import Path
 import unittest

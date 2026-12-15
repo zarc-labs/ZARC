@@ -6,7 +6,7 @@ installed. A missing ``__init__.py`` used to remove a whole subpackage from the
 wheel silently, so this gate pins the boundary positively and proves that it
 fails on a breach. See ``docs/guides/python-packaging-boundary.md``.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import ast
 import atexit
 from contextlib import contextmanager

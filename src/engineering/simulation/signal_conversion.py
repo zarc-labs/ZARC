@@ -1,5 +1,5 @@
 """Convert selected signed integer typed observations with an explicit scale contract."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from fractions import Fraction
 import re
 from .typed_observation import validate

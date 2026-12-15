@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_P01_THERMAL_H
 #define ZARC_P01_THERMAL_H
 #include <stdbool.h>

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Strict STM32H743 ELF32/Intel HEX/BIN file-backed load image equivalence.
 
 The link-time load address (LMA), not the initialized RAM VMA, identifies

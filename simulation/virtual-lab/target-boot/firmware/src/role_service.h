@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef VHL_ROLE_SERVICE_H
 #define VHL_ROLE_SERVICE_H
 #include <stdbool.h>

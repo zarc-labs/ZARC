@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Connect actual native role observations to the virtual vehicle reference.
 
 Only the isolated QEMU UART sessions are native participants. CAN FD,

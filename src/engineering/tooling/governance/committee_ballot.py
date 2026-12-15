@@ -1,5 +1,5 @@
 """Candidate organization-level committee ballot evaluation (ZARC-STD-002)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from collections import defaultdict
 from dataclasses import dataclass
 import re

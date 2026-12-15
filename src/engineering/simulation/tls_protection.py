@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Opt-in TLS 1.3 provider using OpenSSL; trust material belongs to the caller."""
 import ssl
 

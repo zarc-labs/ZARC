@@ -3,7 +3,7 @@
 External service readiness is deliberately unavailable until an actual transport
 binding has been qualified. Building or staging an image is not deployment.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

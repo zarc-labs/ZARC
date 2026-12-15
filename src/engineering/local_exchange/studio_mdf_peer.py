@@ -1,5 +1,5 @@
 """Independent reader check for the scoped Studio MDF 4.10 export."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 from importlib.metadata import version, PackageNotFoundError
 import json

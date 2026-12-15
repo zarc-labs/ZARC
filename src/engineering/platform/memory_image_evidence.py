@@ -1,5 +1,5 @@
 """Join pinned memory declarations, selected linker sections and ARM ELF load ranges."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .memory_linker_evidence import DIGEST, review_digest, reconcile_memory_linker
 from .memory_placement import require
 from engineering.simulation.ecu_resources import ADDRESS_LIMIT, measure_elf, union_size

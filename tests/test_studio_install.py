@@ -1,5 +1,5 @@
 """Exercise the local source-checkout launcher against a temporary Git repository."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import subprocess
 import sys

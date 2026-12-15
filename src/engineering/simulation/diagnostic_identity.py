@@ -1,5 +1,5 @@
 """Metadata-only diagnostic record identity and correlation reconciliation."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import sha256_object
 from engineering.services.composition import validate_exact_fields, is_valid_identifier
 from engineering.services.deployment import valid_digest

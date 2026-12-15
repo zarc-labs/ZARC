@@ -31,7 +31,7 @@ Integration status of this directory is recorded in
 ``simulation/virtual-lab/models/model-scope.json`` and enforced by
 ``python -m engineering.tooling.simulation.verify_model_scope``.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass, field
 from typing import Optional
 from collections import deque

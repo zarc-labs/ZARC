@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Check owner decision trace completeness without granting technical approval."""
 import json
 from pathlib import Path

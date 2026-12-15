@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """ZARC synthetic E2E reference, not AUTOSAR E2E or a safety/security claim."""
 import struct
 from zlib import crc32

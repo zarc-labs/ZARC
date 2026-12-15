@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Offline synthetic characterization; no hardware, transport or authority. */
 #include "oaif_compatibility_preview.h"
 #include <stdio.h>

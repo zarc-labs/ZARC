@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Placement-independent reusable component contract and composition admission."""
 from engineering.local_exchange.serialization import sha256_object
 from .composition import (validate_exact_fields as exact, is_valid_identifier as ident,

@@ -1,5 +1,5 @@
 """Native P01 observation adapter regressions (fixture records, not native execution)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 from copy import deepcopy

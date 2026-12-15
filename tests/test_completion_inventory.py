@@ -1,5 +1,5 @@
 """Ensure complete structural reconciliation without inherited acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 from collections import Counter
 import unittest

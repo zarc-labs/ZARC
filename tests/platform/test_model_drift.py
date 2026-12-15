@@ -1,5 +1,5 @@
 """Exercise the selected bounded observation-only monitoring candidate."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import unittest
 

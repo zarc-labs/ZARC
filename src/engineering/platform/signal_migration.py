@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Strict, read-only migration of a deliberately small DBC signal subset."""
 from decimal import Decimal, localcontext
 import hashlib

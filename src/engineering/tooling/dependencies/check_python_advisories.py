@@ -1,5 +1,5 @@
 """Query OSV for the exact installed Python inventory (development evidence only)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from datetime import datetime, timezone
 import importlib.metadata as md

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Check candidate clause review inventory; never grant acceptance.
 
 `check()` returns every error; importing this module verifies nothing. A review

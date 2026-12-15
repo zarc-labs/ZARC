@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Run the full Python discovery suite without suppressing provider failures.
 set -euo pipefail
 

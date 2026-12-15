@@ -1,5 +1,5 @@
 """Validate the bounded four-ECU virtual topology against its coverage matrix."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 from ._utilities import exact, require
 

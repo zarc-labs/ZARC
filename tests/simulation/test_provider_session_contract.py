@@ -1,5 +1,5 @@
 """Exercise the real functional facade and native admission/error boundaries."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest

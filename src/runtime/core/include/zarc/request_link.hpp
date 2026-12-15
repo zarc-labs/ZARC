@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_REQUEST_LINK_HPP
 #define ZARC_REQUEST_LINK_HPP
 #include "zarc/core.h"

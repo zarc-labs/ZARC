@@ -1,5 +1,5 @@
 """Functional virtual lab tests, not native execution evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.simulation.virtual_lab import FunctionalVehicleLab
 

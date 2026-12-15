@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Native P01 Controller Drives Physical Pin Mapping Through Runtime
     Execute Command    mach create "p01"

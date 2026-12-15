@@ -4,7 +4,7 @@ Only the mapped ZARC profile is admitted; no external resources, animation,
 skin, arbitrary scene hierarchy, or executable content. Imported meshes do
 not establish physical fidelity and cannot change observation bindings.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import base64
 import binascii
 import json

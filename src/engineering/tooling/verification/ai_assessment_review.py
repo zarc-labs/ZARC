@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Reconcile AI-generated assessment, scoped tests and accountable human review."""
 from copy import deepcopy
 

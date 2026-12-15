@@ -1,5 +1,5 @@
 """Deterministic proposal gate; no actuation, execution, or self-approval authority."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import sha256_object
 from .composition import validate_exact_fields, is_bounded_integer, is_valid_identifier
 

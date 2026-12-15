@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_SESSION_RESET_H
 #define ZARC_SESSION_RESET_H
 

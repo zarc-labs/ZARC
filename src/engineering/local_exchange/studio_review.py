@@ -1,5 +1,5 @@
 """Local Studio projections of existing trace and dependency review engines."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 from pathlib import Path

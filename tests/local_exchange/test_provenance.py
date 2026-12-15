@@ -1,5 +1,5 @@
 """Candidate provenance tests using synthetic engineering facts."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.local_exchange.provenance import assess_provenance
 

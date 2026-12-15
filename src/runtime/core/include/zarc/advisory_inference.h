@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ADVISORY_INFERENCE_H
 #define ZARC_ADVISORY_INFERENCE_H
 #include "zarc/core.h"

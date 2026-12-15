@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 // Selected isolated CAN scalar exchange; QEMU time is guest logical time only.
 #include "zarc/execution_wire.hpp"
 #include "../runtime-qemu/provider.hpp"

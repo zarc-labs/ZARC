@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fixed original software-only media reference. No device or external input."""
 import hashlib
 import json

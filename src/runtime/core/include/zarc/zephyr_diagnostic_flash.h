@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ZEPHYR_DIAGNOSTIC_FLASH_H
 #define ZARC_ZEPHYR_DIAGNOSTIC_FLASH_H
 /* Candidate Zephyr provider for an explicitly allocated dedicated flash area.

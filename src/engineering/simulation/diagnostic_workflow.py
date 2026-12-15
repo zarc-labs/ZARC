@@ -3,7 +3,7 @@
 No CAN/Ethernet sockets, routing, vehicle addressing, security access, writes,
 calibration changes, or live ECU operations. Wire examples are local byte arrays.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from html import escape
 import struct

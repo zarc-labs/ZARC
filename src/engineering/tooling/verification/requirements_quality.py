@@ -1,5 +1,5 @@
 """Deterministic requirements-quality triage; flags are review prompts, not verdicts."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import csv
 import json
 import re

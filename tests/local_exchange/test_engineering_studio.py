@@ -1,5 +1,5 @@
 """Interoperability and offline preview regression tests."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import json
 from pathlib import Path

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fixed synthetic graph over dedicated virtual CAN FD and private loopback IP."""
 from contextlib import ExitStack
 import socket

@@ -1,5 +1,5 @@
 """Positive and negative bounded data capture oracles; synthetic inputs only."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import tempfile
 import unittest
 from pathlib import Path

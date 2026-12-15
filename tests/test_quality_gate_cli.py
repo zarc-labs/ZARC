@@ -1,5 +1,5 @@
 """Exercise quality gate entry points and report/exit contracts in Git fixtures."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from contextlib import redirect_stderr, redirect_stdout
 import io
 import json

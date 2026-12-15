@@ -1,5 +1,5 @@
 """Binary twin asset export and optional upstream OpenUSD parse."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import base64

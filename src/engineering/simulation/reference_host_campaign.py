@@ -1,5 +1,5 @@
 """Compile and execute the fixed whole-vehicle fixture as host-native processes."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 from pathlib import Path
 import platform

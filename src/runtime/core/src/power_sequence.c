@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/power_sequence.h"
 
 #define ZARC_POWER_TIME_MAX 0x7FFFFFFFu

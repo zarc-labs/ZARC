@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Shared cross-variant engineering exchange for CI and the local SIL lab.
 set -euo pipefail
 mode=${1:?Specify local or isolated}

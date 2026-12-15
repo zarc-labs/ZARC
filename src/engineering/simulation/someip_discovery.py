@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected loopback SOME/IP discovery consumer; uses existing SD wire codec."""
 from dataclasses import dataclass
 

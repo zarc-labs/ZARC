@@ -1,5 +1,5 @@
 """Hardware-free anti-capture ballot regression tests."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.tooling.governance.committee_ballot import Seat, evaluate_ballot
 

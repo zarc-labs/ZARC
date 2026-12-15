@@ -1,5 +1,5 @@
 """Deterministic functional virtual ECU lab; no native firmware or timing claim."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from heapq import heappop, heappush
 

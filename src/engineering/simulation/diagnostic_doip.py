@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded DoIP generic-header stream candidate for local synthetic fixtures."""
 import struct
 from time import monotonic_ns

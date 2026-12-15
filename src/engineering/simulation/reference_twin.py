@@ -1,5 +1,5 @@
 """Observation-only glTF replay of the completed compiled reference vehicle."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from base64 import b64encode
 from copy import deepcopy
 from pathlib import Path

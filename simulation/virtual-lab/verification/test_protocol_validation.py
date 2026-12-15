@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Model-consistency suite for the lab's behavioural protocol stand-ins.
 
 MODEL_SCOPE: behavioural-approximation, not protocol-conformant. The name of this

@@ -1,5 +1,5 @@
 """Host contract tests for the Studio P01 native demo; no emulator substitution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import sys
 from copy import deepcopy
 import json

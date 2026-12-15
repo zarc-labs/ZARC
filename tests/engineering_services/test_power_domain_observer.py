@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.local_exchange.serialization import sha256_object
 from engineering.services.power_domain_observer import PowerDomainObserver

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Local, trusted-host service fixture; proposed adapter, not a wire standard."""
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor

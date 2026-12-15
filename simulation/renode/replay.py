@@ -1,5 +1,5 @@
 """Replay independently asserted GPIO observations; not raw UART or physical evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import hashlib
 import html

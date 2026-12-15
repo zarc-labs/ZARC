@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected Linux CAN XL ABI record codec; no physical bus access."""
 import struct
 from dataclasses import dataclass

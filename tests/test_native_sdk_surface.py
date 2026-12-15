@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Keep the installed native SDK complete for what it actually ships."""
 import re
 import importlib.util

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Compile the selected rational conversion contract into bounded native C data."""
 from math import gcd, lcm
 

@@ -1,5 +1,5 @@
 """Offline, default-denied observation catalog for a declared configuration."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import sha256_object
 from .composition import validate_exact_fields, is_valid_identifier
 from .deployment import valid_digest

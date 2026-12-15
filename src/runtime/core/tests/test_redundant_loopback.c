@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Two independent native Linux UDP loopback paths, no physical bus or
  * external peer. A trusted local fixture controls path availability. */
 #define _POSIX_C_SOURCE 200809L

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fail the lab if self-certifying tooling or completion claims return.
 
 The P01 integrity regression arrived with tooling that wrote verdicts from

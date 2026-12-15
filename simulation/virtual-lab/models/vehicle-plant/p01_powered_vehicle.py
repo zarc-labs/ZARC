@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """One-battery, one-clock simulation of power and longitudinal vehicle I/O.
 
 The domain sees the previous completed electrical observation. Commands

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected passive CANopen CC heartbeat observation; never sends NMT commands."""
 from dataclasses import dataclass
 

@@ -1,5 +1,5 @@
 """Offline maintenance turnaround measurement for a declared benign fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 import re

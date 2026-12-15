@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/power_loss_response.h"
 struct power_loss_fixture {
     struct zarc_power_loss_response *owner;

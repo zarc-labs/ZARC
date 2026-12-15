@@ -1,5 +1,5 @@
 """Functional twin export checks with optional independent glTF geometry reader."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import base64
 import io
 import json

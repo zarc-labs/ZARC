@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded FlexRay static-slot observation contract, not a controller or PHY."""
 from dataclasses import dataclass
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Same Target ELF Boots And Executes Fixture
     Execute Command          mach create "zarc-h743"

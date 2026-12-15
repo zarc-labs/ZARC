@@ -5,7 +5,7 @@ using arrays is not POSIX shell and `sh -n` would reject it. When that
 interpreter cannot be used on this host the file is reported as skipped, not as
 passing: an unchecked file must not read as a checked one.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from collections import Counter
 import hashlib

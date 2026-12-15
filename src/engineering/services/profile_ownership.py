@@ -1,5 +1,5 @@
 """Validate a candidate requirement-ownership catalog; no release approval."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 MAX_REQUIREMENTS = 4096

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Optional development-only direct pins; resolved closure and hashes retained by pip report.
 asammdf==8.8.35
 mdfreader[fallback]==4.8.1

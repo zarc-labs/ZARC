@@ -1,5 +1,5 @@
 """WP05: bounded independent provider coordination, without a shared native clock."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from threading import RLock
 from uuid import uuid4

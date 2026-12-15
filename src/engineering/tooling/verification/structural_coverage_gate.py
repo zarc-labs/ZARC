@@ -1,5 +1,5 @@
 """Reconcile scoped Python statement coverage; never grant acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 import json
 from pathlib import PurePosixPath

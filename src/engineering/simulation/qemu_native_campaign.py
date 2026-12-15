@@ -1,5 +1,5 @@
 """Execute and retain a bounded ARM/RISC-V QEMU logical regression campaign."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

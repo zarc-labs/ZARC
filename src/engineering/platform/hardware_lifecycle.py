@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """ZARC-ADOPT-010: bounded hardware lifecycle change assessment.
 
 Inputs are declared inventories and review records, not authenticated vendor

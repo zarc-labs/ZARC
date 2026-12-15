@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Robot-side plant and application-time grant client; no firmware replacement."""
 import importlib.util
 import json

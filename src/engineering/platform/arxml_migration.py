@@ -1,5 +1,5 @@
 """Strict selected ARXML interface migration; unsupported semantics block output."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from fractions import Fraction
 import hashlib
 import re

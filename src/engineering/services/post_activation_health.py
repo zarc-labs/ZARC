@@ -1,5 +1,5 @@
 """Durable scoped health decisions for a selected host deployment fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import sqlite3
 from pathlib import Path
 from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object

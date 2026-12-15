@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Generated ECU composition matches local expected result
     Execute Command    mach create "generated-ecu"

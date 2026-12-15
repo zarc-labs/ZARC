@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded, run-scoped observation registry for local SIL providers.
 
 Arrival order is not a synchronized provider clock. This registry neither

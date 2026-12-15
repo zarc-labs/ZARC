@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Prepared-environment first-build and porting pilot measurements.
 
 ZARC-ADOPT-081 / ZARC-TEC-009. Exact declared scope, not independently

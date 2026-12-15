@@ -4,7 +4,7 @@ The source checkout must already contain the selected provisioned native
 builds. Only the exact combined Robot scenario is executed. QEMU acknowledges
 guest logical grants, not an absolute emulator clock.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import os
 from pathlib import Path
 import runpy

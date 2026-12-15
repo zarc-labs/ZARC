@@ -1,5 +1,5 @@
 """Bounded lock-policy and selected trace reconciliation (ZARC-RT-007)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 MAX_LOCKS = 64
 MAX_EVENTS = 100000

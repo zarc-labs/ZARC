@@ -1,5 +1,5 @@
 """Studio-owned selected five-node P01 native campaign; no physical authority."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from copy import deepcopy
 import json

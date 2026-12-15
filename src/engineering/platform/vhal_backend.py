@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only VHAL provider boundary for explicitly selected float and power properties."""
 from copy import deepcopy
 import re

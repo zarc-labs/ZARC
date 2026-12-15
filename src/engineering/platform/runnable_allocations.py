@@ -1,5 +1,5 @@
 """Validate explicit runnable allocations and project a reconciliation inventory."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 MAX_CONTEXTS = 4096

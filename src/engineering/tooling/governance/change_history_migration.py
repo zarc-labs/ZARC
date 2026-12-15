@@ -1,5 +1,5 @@
 """Bounded change-history migration with explicit loss and rollback (R3-CH-03)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import hashlib
 import json

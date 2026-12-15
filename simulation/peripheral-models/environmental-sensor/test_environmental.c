@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "environmental.h"
 #include <stdio.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "environmental failure line %d\n", __LINE__); return 1; } } while (0)

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Bounded classic-CAN virtual experiment; no physical bus or transport admission.
 #include <algorithm>
 #include <atomic>

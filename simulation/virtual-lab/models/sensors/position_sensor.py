@@ -5,7 +5,7 @@ velocity: positive opens (or drives up) and negative closes (or drives down).
 It runs on the development host only, executes no target instruction and
 admits nothing.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .base_sensor import SensorModel
 
 

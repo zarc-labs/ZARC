@@ -1,5 +1,5 @@
 """Run the existing native QEMU logical fixture on a provisioned host."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import hashlib

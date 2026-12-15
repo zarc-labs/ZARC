@@ -1,5 +1,5 @@
 """Offline observation-only 3D mesh replay for the internally generated scene profiles."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import base64

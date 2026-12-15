@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/sensor_sample.h"
 
 static uint16_t crc16(const uint8_t *data, size_t length)

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """ZARC-ENG-029: versioned stakeholder evidence and explicit coverage gaps."""
 import argparse
 import csv

@@ -1,5 +1,5 @@
 """Generate revision-bound stakeholder linkage and qualification planning records."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import csv
 import json

@@ -1,5 +1,5 @@
 """The assessment reconciliation tool must report staleness and never forge review state."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from contextlib import redirect_stderr, redirect_stdout
 import copy
 import hashlib

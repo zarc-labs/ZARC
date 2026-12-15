@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Candidate multi-controller composition and declared resource ownership."""
 from copy import deepcopy
 import re

@@ -1,5 +1,5 @@
 """Scoped tests for the published Studio provider-bridge protocol advertisement."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 import tempfile

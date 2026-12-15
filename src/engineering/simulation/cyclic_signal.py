@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected cyclic signal timing gate on one declared local observation clock.
 
 Development reference for ZARC-CON-030. No transport driver, electrical timing

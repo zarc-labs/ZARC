@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import multiprocessing as mp
 from importlib.metadata import PackageNotFoundError
 from pathlib import Path

@@ -1,5 +1,5 @@
 """Bind functional graph execution to a selected ECU topology and route inventory."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from hashlib import sha256
 

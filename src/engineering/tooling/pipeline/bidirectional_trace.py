@@ -1,5 +1,5 @@
 """Build forward and reverse trace indexes from controlled records and candidate links."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from collections import defaultdict
 
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only admission of a selected contiguous PLCA node profile."""
 from dataclasses import dataclass
 

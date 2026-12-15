@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Independent offline CAN description check of actual staged native host results."""
 from decimal import Decimal
 from importlib.metadata import version

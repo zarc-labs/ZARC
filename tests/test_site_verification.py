@@ -1,5 +1,5 @@
 """Regression tests for the portal verifier's structural rules."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import csv
 from pathlib import Path
 import unittest

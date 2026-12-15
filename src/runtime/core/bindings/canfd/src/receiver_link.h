@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_FIXTURE_RECEIVER_LINK_H
 #define ZARC_FIXTURE_RECEIVER_LINK_H
 #include "zarc/core.h"

@@ -1,5 +1,5 @@
 """Compare exact matched profiling-on/off observations, without claiming physical qualification."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 METRICS = ("elapsed_ns", "cpu_ns", "ram_bytes", "flash_bytes", "collection_bytes")

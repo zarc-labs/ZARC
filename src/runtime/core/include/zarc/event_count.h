@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_EVENT_COUNT_H
 #define ZARC_EVENT_COUNT_H
 #include "zarc/core.h"

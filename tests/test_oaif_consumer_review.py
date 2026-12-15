@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Regression checks for the offline OAIF consumer checkout boundary."""
 from pathlib import Path
 import re

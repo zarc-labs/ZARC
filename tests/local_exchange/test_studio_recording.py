@@ -1,5 +1,5 @@
 """Scoped recording regression and load checks; synthetic workload, not native evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import tempfile
 import unittest

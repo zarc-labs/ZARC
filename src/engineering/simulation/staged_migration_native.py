@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Compile the existing generated receive decoder for the fixed migration exercise."""
 from decimal import Decimal, localcontext
 import json

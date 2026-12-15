@@ -1,5 +1,5 @@
 """Keep the generated realization gap analysis in step with the registers."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest

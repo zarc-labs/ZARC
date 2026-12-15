@@ -1,5 +1,5 @@
 """Validate explicit device writers, snapshot owners and shared-state synchronization."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 MAX_RECORDS = 4096

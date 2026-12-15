@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Reconcile actual physical campaign supporting artifact bytes and timing analysis."""
 import hashlib
 import json

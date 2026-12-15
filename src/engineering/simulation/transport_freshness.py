@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Conservative selected transport freshness contract; not clock synchronization."""
 from dataclasses import dataclass
 import re

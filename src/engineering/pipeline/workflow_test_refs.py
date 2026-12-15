@@ -1,5 +1,5 @@
 """Validate explicit non-unittest evidence selectors without claiming execution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import re

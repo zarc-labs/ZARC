@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/native_app.h"
 #include "zarc/native_diagnostic_gate.h"
 #include <string.h>
