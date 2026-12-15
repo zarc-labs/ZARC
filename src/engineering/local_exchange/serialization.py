@@ -24,9 +24,9 @@ def canonical_bytes(value: Any) -> bytes:
             ensure_ascii=False,
             allow_nan=False,
         )
+        return text.encode("utf-8")
     except (TypeError, ValueError) as exc:
         raise CanonicalError(f"value is not canonically encodable: {exc}") from exc
-    return text.encode("utf-8")
 
 
 def sha256_bytes(data: bytes) -> str:
