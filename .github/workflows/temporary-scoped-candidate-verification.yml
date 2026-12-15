@@ -1,0 +1,24 @@
+name: Scoped memory startup capacity verification
+on:
+  push:
+    branches: [ops/verify-memory-startup-capacity-20261215]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: eec8b6484deea37b3a0914eae76c3f126c8ef704
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "eec8b6484deea37b3a0914eae76c3f126c8ef704"
+          PYTHONPATH=src:. python -m unittest tests.platform.test_memory_image_evidence tests.platform.test_memory_runtime_evidence tests.platform.test_memory_placement tests.platform.test_memory_linker_evidence tests.simulation.test_runtime_memory -v
+          git diff --exit-code
