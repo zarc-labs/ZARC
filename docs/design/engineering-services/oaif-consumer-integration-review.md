@@ -63,3 +63,24 @@ blobs retained in #556. Actual browser execution was blocked at local
 navigation by the preparation environment. The full three-checkout run
 remains NOT RUN. The changed peer is a review reference, not a change
 to the product candidate pin or normative authority.
+
+## Consolidated compatibility candidate update
+
+The latest candidate includes the complete #1301 and #1302 ancestry at
+92bfdbf66105adb2eb6d5178f23aa47e58d068e9. The combined runner now verifies this source and permits only
+the two named runner/documentation modifications beyond it. The OAIF
+peer is consolidated PR #95 at aa953038764687409b049ccb39cabbefcc76cfc5;
+the older OAIF contract reference embedded in producer output is retained.
+The runner checks that the original registry, relevant validators, profile
+and numeric fixture Git blobs are unchanged. Studio remains PR #556 at
+be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c.
+
+The native compatibility matrix is now part of the combined run (1,728
+lifecycle and 11,520 provider cases per selected C compiler). It is a
+local synthetic preview, not complete OAIF lifecycle or endpoint negotiation.
+The separate GCC/Clang results in the preview review document are not a
+pass of this updated combined campaign. The current runner still requires
+three clean trusted Git checkouts with history; direct clone access failed
+DNS resolution. No production pin or authority changes and no additional
+automatic workflow is introduced, in accordance with the existing
+aggregate verification policy. Full checkout execution remains NOT RUN.

@@ -13,10 +13,12 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ZARC_SOURCE = "a1ed090e09d91a74e3f21c2b0172aee47cc33021"
-OAIF_SOURCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
+ZARC_SOURCE = "92bfdbf66105adb2eb6d5178f23aa47e58d068e9"
+OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
+# Older artifact identity embedded in the already-reviewed producer reports.
+OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
 STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
-ALLOWED_ADDITIONS = {
+ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
 }
@@ -134,8 +136,8 @@ def clean_checkout(root, reference, *, allow_runner=False):
     if allow_runner:
         git(root, "merge-base", "--is-ancestor", reference, head)
         changes = git(root, "diff", "--name-status", reference, head)
-        if any(line.split("\t", 1)[0] != "A" or
-               line.split("\t", 1)[1] not in ALLOWED_ADDITIONS
+        if any(line.split("\t", 1)[0] != "M" or
+               line.split("\t", 1)[1] not in ALLOWED_RUNNER_UPDATES
                for line in changes.splitlines()):
             raise ValueError("ZARC source changed after integration snapshot")
     elif head != reference:
@@ -172,7 +174,16 @@ def native_checks(zarc, work, cc, cxx):
               core / "tests" / ("test_"+name+".c"), "-o", executable], zarc)
         call([executable], zarc)
         suites.append(name)
-    return suites
+    executable = work / "oaif-compatibility-campaign"
+    call([cc, "-std=c11", *flags, "-I"+str(core / "tests"),
+          core / "src/service_descriptor.c", core / "src/interop_profile.c",
+          zarc / "src/engineering/tooling/verification/oaif_compatibility_campaign.c",
+          "-o", executable], zarc)
+    campaign = call([executable], zarc).strip()
+    if campaign != "lifecycle=1728 provider=11520 total=13248 PASS":
+        raise ValueError("unexpected native compatibility campaign output")
+    suites.append("oaif-compatibility-campaign")
+    return suites, campaign
 
 
 def run(zarc, oaif, studio, cc, cxx, node):
@@ -181,6 +192,19 @@ def run(zarc, oaif, studio, cc, cxx, node):
         "oaif": clean_checkout(oaif, OAIF_SOURCE),
         "studio": clean_checkout(studio, STUDIO_SOURCE),
     }
+    # Keep the older reviewed contract bytes fixed while allowing additional
+    # discovery, scope and CI material in the consolidated OAIF checkout.
+    git(oaif, "merge-base", "--is-ancestor", OAIF_CONTRACT_REFERENCE, OAIF_SOURCE)
+    contract_paths = (
+        "registry/draft-interfaces.json",
+        "specifications/draft-measurement-diagnostic-profiles.md",
+        "conformance/measurement.py", "conformance/observation.py",
+        "conformance/stateful.py",
+        "test-vectors/draft-numeric-v1.json", "test-vectors/draft-binary32-v1.json",
+    )
+    for path in contract_paths:
+        if git(oaif, "rev-parse", OAIF_CONTRACT_REFERENCE + ":" + path) != git(oaif, "rev-parse", OAIF_SOURCE + ":" + path):
+            raise ValueError("original OAIF contract reference changed: " + path)
     zen = python_env(zarc, zarc=True)
     oen = python_env(oaif)
     suites = ["tests.simulation.test_oaif_review",
@@ -198,7 +222,7 @@ def run(zarc, oaif, studio, cc, cxx, node):
     evidence = []
     with TemporaryDirectory(prefix="oaif-consumer-review-") as directory:
         work = Path(directory)
-        native = native_checks(zarc, work, cc, cxx)
+        native, compatibility = native_checks(zarc, work, cc, cxx)
         inventory = json.loads(call([sys.executable, "-c", PRODUCE, work], zarc, env=zen))
         if len(inventory) != 7:
             raise ValueError("incomplete producer inventory")
@@ -209,6 +233,8 @@ def run(zarc, oaif, studio, cc, cxx, node):
             if digest != entry["record_sha256"]:
                 raise ValueError("producer record byte digest mismatch")
             record = json.loads(data)
+            if record["target"]["commit"] != OAIF_CONTRACT_REFERENCE:
+                raise ValueError("unexpected producer contract reference")
             if record["normative_admission"] is not False or record["acceptance"] != "NOT RUN":
                 raise ValueError("review authority mismatch")
             upstream = json.loads(call([sys.executable, "-c", VALIDATE, path], oaif, env=oen))
@@ -233,6 +259,8 @@ def run(zarc, oaif, studio, cc, cxx, node):
             "scope":"HOST_REVIEW_ONLY","revisions":revisions,
             "python_suites":suites,"native_suites":native,
             "studio_suite":"PASS","numeric":numeric,"cross_repository_cases":evidence,
+            "native_compatibility_campaign":compatibility,
+            "oaif_contract_reference":OAIF_CONTRACT_REFERENCE,
             "status":"PASS","acceptance":"NOT RUN","normative_admission":False,
             "independent_qualification":"NOT RUN"}
 
