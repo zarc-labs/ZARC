@@ -46,3 +46,32 @@ This was isolated JavaScript execution with placeholder digests, not
 an exact-byte SHA-256, full Node CLI, native handoff or checkout run.
 The combined runner now requires both the 49 logic cases and seven
 byte cases to pass; those seven byte cases remain NOT RUN.
+
+## Exact-byte and native handoff verification
+
+The Node 22.16.0 campaign passed all 56 cases (49 logic plus seven
+real SHA-256/UTF-8/inventory checks) with four Git-blob-verified
+JavaScript files. The full-checkout guard alone was replaced by a
+local resolver path; the resolver byte check was retained. Synthetic
+graph SHA-256: 5bceebc5343afc1adee186cf82e287cab6b59141dfbbb083d951201f62b590d3.
+
+The pinned graph emits plans for all 15 nonempty root subsets, with
+42 selected contract rows in total. The Python native campaign checks
+each closure and dependency order against the independent fixed
+fixture and passes each detached request to the C11 probe, along
+with identity, role and direction refusal variants. Each variant is
+evaluated against unlinked, previously linked to another profile,
+and explicitly lost synthetic binding states. The probe checks all
+original struct bytes remain unchanged. GCC and Clang each passed
+504 preview evaluations with strict warnings and UBSan (1,008 total).
+The underlying six native source/header blobs match the earlier
+compatibility campaign. The final Node runner, native probe and Python
+driver were authored and executed locally; their source identities
+are checked on GitHub readback.
+
+The native binding represents only one active profile at a time.
+These are independent previews, not simultaneous multi-provider
+activation or a transaction. No authorization, native runtime API,
+actual dependency mapping or production pin changes. Full checkout,
+browser, requirement acceptance and independent qualification remain
+NOT RUN.

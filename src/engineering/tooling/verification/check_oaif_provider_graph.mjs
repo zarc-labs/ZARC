@@ -95,4 +95,11 @@ assert.throws(()=>make(raw,pin,[artifacts[0],...artifacts.slice(0,3)]),TypeError
 assert.throws(()=>make(raw,pin,[{...artifacts[0],contractBytes:bytes("changed")},...artifacts.slice(1)]),TypeError);
 assert.throws(()=>make(raw,pin,[{...artifacts[0],representationBytes:bytes("changed")},...artifacts.slice(1)]),TypeError);
 const malformed=Buffer.from([255]);assert.throws(()=>make(malformed,sha256(malformed)),TypeError);
-console.log(JSON.stringify({status:"PASS",scope:"SYNTHETIC_REVIEW_ONLY",logic_cases:cases,byte_cases:7,oaif_commit:OAIF_COMMIT,resolver_blob:RESOLVER_BLOB,graph_sha256:pin,native_execution:"NOT_RUN",authorization:"NOT_GRANTED",normative_admission:false}));
+const pinnedEngine=make(),native_plans=[];
+for(let root_mask=1;root_mask<16;root_mask++){
+ const selected=graph.entries.filter((_,i)=>root_mask&(1<<i)).map(({mapping:m})=>({contract:m.contract,revisions:[m.revision],features:[]}));
+ const result=pinnedEngine.preview(local,requests,remote,selected);
+ assert.equal(result.status,"LOCAL_GRAPH_PREVIEW_INPUT");
+ native_plans.push({root_mask,native_requests:result.native_requests});
+}
+console.log(JSON.stringify({status:"PASS",scope:"SYNTHETIC_REVIEW_ONLY",logic_cases:cases,byte_cases:7,native_plans,oaif_commit:OAIF_COMMIT,resolver_blob:RESOLVER_BLOB,graph_sha256:pin,native_execution:"NOT_RUN",authorization:"NOT_GRANTED",normative_admission:false}));
