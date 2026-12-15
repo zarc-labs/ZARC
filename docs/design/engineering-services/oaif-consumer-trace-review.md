@@ -23,7 +23,7 @@ Source identities:
 | ZARC-SVC-028 / V-ZARC-SVC-028 | Studio isolated review import and explicit visibility limits; no actual authority grant. | Complete allocated object catalog, validity and access classification; authorized local view, browser and project verification. |
 | ZARC-SVC-008 / V-ZARC-SVC-008 | Diagnostic projection and collector source committed; original OAIF diagnostic validator covered by standalone CI. | Complete actual ZARC producer/validator comparison; multi-service approved allocation, protected-data exclusion and explicit missing synchronization. |
 | ZARC-CON-032 / V-ZARC-CON-032 | Diagnostic capture loss/clock source preservation implemented; portable clock ordering explicitly not established. | At least two actual selected endpoints, restart/loss/uncertainty, allocated control budgets and protected data constraints. |
-| ZARC-RT-025 / V-ZARC-RT-025 | Prior isolated native numeric campaign: 64,820 case executions across four configurations. | Approved selected CPU/compiler configurations and floating context; full target evidence. |
+| ZARC-RT-025 / V-ZARC-RT-025 | Native numeric fixture and exact-reference campaign source are present. The previously reported isolated execution count was not independently reproduced by this baseline audit; complete current-revision numeric execution remains NOT RUN. | Approved selected CPU/compiler configurations and floating context; full target evidence. |
 | ZARC-RT-012 / V-ZARC-RT-012 | Memory review projection of supplied/host observations only; no target budget conclusion. | Approved G1-C-LAB linker map, flash and RAM budgets, reserved sections, stack/pool high water and separate 20% headroom calculations. |
 
 The requirements README makes the current register authoritative and

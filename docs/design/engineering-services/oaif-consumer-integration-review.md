@@ -137,3 +137,16 @@ scoped nine-obligation trace review (see oaif-consumer-trace-review.md).
 The requirements and trace remain unchanged, DRAFT / NOT RUN, and the
 terminology revision is PENDING signature. The native graph checks are
 independent per-request previews, never a multi-provider activation.
+
+## Whole-baseline closure worklist consolidation
+
+The candidate now includes the derived 426-row baseline worklist and its
+source-pinned companion report. The 380 requirement/trace pairs, 46
+clauses, 54 needs, 426 allocations, candidate links and assessment rows
+were joined at the exact #1306 head. This was a metadata audit, not a
+full semantic review or full checkout execution. The existing
+bidirectional trace and assessment tools remain authoritative for their
+generated outputs. All controlled records and the committed pin-drift
+ledger are unchanged. The updated runner pins 921c0c5aae439487b390ae4aa062faebb87a0eb4, allowing only
+the named documentation and runner modifications beyond that source.
+No product acceptance or independent qualification is asserted.

@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 from oaif_provider_graph_native import verify_native_graph
 
-ZARC_SOURCE = "a81db7c93f431601d84022d34a6f1864c88468fa"
+ZARC_SOURCE = "921c0c5aae439487b390ae4aa062faebb87a0eb4"
 OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
@@ -23,7 +23,8 @@ STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
 ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
-    "docs/design/engineering-services/oaif-provider-graph-review.md",
+    "docs/design/engineering-services/oaif-consumer-trace-review.md",
+    "docs/design/engineering-services/oaif-baseline-review-worklist-2026-12-15.md",
 }
 
 # Invoke ZARC producers in a separate interpreter. Reuse committed test

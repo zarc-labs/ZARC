@@ -137,3 +137,16 @@ coverage percentage increase.
 All input registers, controlled trace, assessments, ledger, production
 pins, signatures and published tags are left unchanged. This worklist
 does not claim semantic completeness or certify any product.
+
+## Targeted inspection of the two test-linked, selectorless entries
+
+| Obligation | Inspected candidate | Decision |
+| --- | --- | --- |
+| ZARC-TEC-007 | test_diagnostic_event.h (7ce55c7776df575a697729d2997d691dc4f4ef15) | Diagnostic qualification, storage and history tests do not establish authorized repair/data-access, retrofit or multistage vehicle responsibilities. Keep the route open for qualified responsible-party review of selected-market/product rights, obligations, exclusions and non-applicability. No selector assigned. |
+| ZARC-TEC-001.1 | test_core.c (5b2487361118e2cc98c5cf883ad9fdd372cceda9), test_cbor_schema.h (06889da3c97ef7a2b832deac571dd51eae5321a2), CTest manifest (acd178c351a22744612297d6d194a316efd85845) | Native core/CBOR fixtures are a contribution, but their existence does not establish two implementations of the same bound engineering contract without shared proprietary runtime/hosted service/ZARC-specific OS. Keep the explicit two-implementation route open, pin the common contract and fixtures, review the independent tool/runtime boundaries and execute both. No selector assigned. |
+
+This is a focused inspection of the declared test artifacts and controlled
+criteria, not a complete review of every source in the candidate lists.
+Earlier native numeric execution counts were not independently reproduced
+during this audit. No execution verdict, candidate mapping or assessment
+pin was changed to account for these findings.
