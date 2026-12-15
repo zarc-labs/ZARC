@@ -78,15 +78,38 @@ class WorkflowTriggerTests(unittest.TestCase):
                     violations.append(f"{workflow.name}: {path}")
         self.assertEqual(violations, [])
 
-    def test_the_filter_scan_sees_the_workflows_it_protects(self):
-        filtered = [w.name for w in sorted(WORKFLOWS.glob("*.yml"))
-                    if path_filters(w.read_text(encoding="utf-8")) is not None]
-        self.assertTrue(filtered, "no workflow declares path filters")
-        boot = path_filters((WORKFLOWS / "verify-vhl-target-boot.yml").read_text(encoding="utf-8"))
+    def test_filter_scan_detects_filtered_workflow_and_rejects_uncovered_paths(self):
+        fixture = """on:
+  pull_request:
+    paths:
+      - 'simulation/virtual-lab/**'
+      - '.github/scripts/install-native-host-tools.sh'
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - run: python3 simulation/virtual-lab/verification/test_p01_images.py
+"""
+        filters = path_filters(fixture)
+        self.assertIsNotNone(filters)
+        self.assertTrue(covered("simulation/virtual-lab/verification/test_p01_images.py", filters))
+        self.assertTrue(covered(".github/scripts/install-native-host-tools.sh", filters))
+        self.assertFalse(covered("docs/glossary.md", filters))
+        self.assertIn("simulation/virtual-lab/verification/test_p01_images.py", referenced(fixture))
+
+    def test_consolidated_entrypoint_reaches_target_boot_without_path_filters(self):
+        entry = (WORKFLOWS / "main-verification.yml").read_text(encoding="utf-8")
+        trigger = entry.split("permissions:", 1)[0]
+        self.assertIn("  push:\n    branches: [main]", trigger)
+        self.assertNotIn("paths:", trigger)
+        self.assertNotIn("paths-ignore:", trigger)
+        self.assertIn("uses: ./.github/workflows/verify-vhl-target-boot.yml", entry)
+        boot = (WORKFLOWS / "verify-vhl-target-boot.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_call", boot.split("permissions:", 1)[0])
+        self.assertIsNone(path_filters(boot))
         for path in (".github/scripts/install-native-host-tools.sh",
                      "simulation/virtual-lab/verification/test_p01_images.py"):
-            self.assertTrue(covered(path, boot), path)
-        self.assertFalse(covered("docs/glossary.md", boot))
+            self.assertTrue((ROOT / path).is_file(), path)
 
 
 if __name__ == "__main__":

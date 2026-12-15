@@ -74,7 +74,10 @@ distribution and asserts:
    `src/runtime/` content, the installed entries are Python modules only, and
    the `zarc` console script target resolves inside the wheel.
 5. The source distribution contains the same package tree, excludes
-   `src/runtime/`, and adds nothing beyond the documented allowance.
+   `src/runtime/`, and adds nothing beyond the documented allowance. The
+   source archive may include `LICENSE-MIT`, the retained notice for legacy
+   material distributed under the original MIT grant; it is not an installed
+   source package or an additional import surface.
 
 The gate deletes stale `build/lib` and egg-info output before each build.
 `bdist_wheel` archives whatever is under `build/lib`, so a module left by an
