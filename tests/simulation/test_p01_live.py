@@ -5,6 +5,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 from engineering.simulation.p01_live import publish, run_observed
 
@@ -81,6 +82,57 @@ class LiveTest(unittest.TestCase):
             run_observed(Demo(), Path("unused"), "a" * 64)
         with self.assertRaises(ValueError):
             run_observed(Demo(), Path("unused"), "invalid")
+
+
+    def test_failed_publication_preserves_previous_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.json"
+            publish(path, {"frames": [1]})
+            before = path.read_bytes()
+            with patch("engineering.simulation.p01_live.os.replace", side_effect=OSError("failed")):
+                with self.assertRaises(OSError):
+                    publish(path, {"frames": [1, 2]})
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(list(Path(tmp).iterdir()), [path])
+            publish(path, {"frames": [1, 2]})
+            self.assertEqual(json.loads(path.read_text()), {"frames": [1, 2]})
+
+    def test_final_projection_must_extend_published_prefix(self):
+        first = {"outputs": {"body": {"demand": 1}, "power": {"demand": 0}}}
+        second = {"outputs": {"body": {"demand": 0}, "power": {"demand": 1}}}
+        for final_frames, expected in (([first, second], [first, second]),
+                                       ([second, first], [first]),
+                                       ([first], [first]),
+                                       ([first, second, first], [first]),
+                                       ([first, {"outputs": {"body": {}, "power": {"demand": 1}}}], [first])):
+            with self.subTest(final_frames=final_frames), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "live.json"
+                published = threading.Event()
+                completed = threading.Event()
+
+                class Demo:
+                    scenario = {"demands": [1, 0]}
+
+                    def snapshot(self):
+                        return {"quality": "NATIVE_CAPTURE_MATCHED",
+                                "frames": final_frames if completed.is_set() else [first]}
+
+                    def run(self):
+                        if not published.wait(2):
+                            raise AssertionError("initial publication missing")
+                        completed.set()
+                        return {"state": "COMPLETED"}
+
+                def record(path, value):
+                    publish(path, value)
+                    published.set()
+
+                with patch("engineering.simulation.p01_live.publish", side_effect=record):
+                    self.assertEqual(run_observed(Demo(), path, "a" * 64, 5), {"state": "COMPLETED"})
+                value = json.loads(path.read_text())
+                self.assertEqual(value["frames"], expected)
+                self.assertEqual(value["acceptance"], "NOT RUN")
+                self.assertNotIn("campaign_sha256", value)
 
 
 if __name__ == "__main__":
