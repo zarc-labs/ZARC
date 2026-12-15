@@ -84,3 +84,14 @@ three clean trusted Git checkouts with history; direct clone access failed
 DNS resolution. No production pin or authority changes and no additional
 automatic workflow is introduced, in accordance with the existing
 aggregate verification policy. Full checkout execution remains NOT RUN.
+
+## Synthetic exact-digest provider mapping increment
+
+The provider mapping candidate extends the #1303 source with a synthetic
+one-contract two-endpoint resolver bridge. The combined runner now invokes
+the 69-case Node byte/logic campaign, passes its detached native request to
+a fixed-profile offline C11 preview, and checks three refusal variants.
+The original live binding is not used; the native probe checks its own
+local object remains byte-identical. No real provider artifact, dependency
+graph mapping, identity authorization or production claim is added.
+The combined run remains NOT RUN pending clean trusted checkouts.

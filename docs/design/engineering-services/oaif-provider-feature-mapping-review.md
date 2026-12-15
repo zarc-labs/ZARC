@@ -23,10 +23,15 @@ A successful result is explicitly LOCAL_PREVIEW_INPUT, with a detached
 native preview request; this module does not call the native preview
 or grant authorization. No automatic migration or production pin change.
 The synthetic high-bit fixture exercises unsigned 32-bit mask handling.
-The isolated logic campaign passed 62 cases using the exact
-retrieved OAIF resolver and placeholder digest strings. The committed Node
-runner adds seven real SHA-256/UTF-8/size checks and verifies the pinned
-resolver's bytes before import; that complete checkout run remains NOT RUN.
+The isolated logic campaign passed 62 cases using the exact retrieved
+OAIF resolver and placeholder digest strings. The full 69-case Node
+campaign then passed on Node 22.16.0 with three reconstructed exact
+Git-blob-verified files; only the full-checkout guard was replaced by a
+local file reference, while the resolver byte check was retained. The
+full checkout command remains NOT RUN. The combined runner additionally
+passes the generated synthetic preview request to a fixed-profile C11
+probe, and checks identity, role and direction refusals. It preserves
+native execution as NOT_RUN in the Node-only report.
 
     node src/engineering/tooling/verification/check_oaif_provider_mapping.mjs ../OAIF
 

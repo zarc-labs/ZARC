@@ -69,11 +69,12 @@ const result=runCases(compileProviderMapping,factory,sha256(contract),sha256(rep
 const mappingBytes=Buffer.from(JSON.stringify(result.mapping)),pin=sha256(mappingBytes);
 const make=(b=mappingBytes,p=pin,c=contract,r=representation)=>compilePinnedProviderMapping(b,p,c,r,factory);
 const engine=make();
-assert.equal(engine.preview([result.mapping.local_profile],{roles:3,direction:2},result.remote).status,"LOCAL_PREVIEW_INPUT");
+const handoff=engine.preview([result.mapping.local_profile],{roles:3,direction:2},result.remote);
+assert.equal(handoff.status,"LOCAL_PREVIEW_INPUT");
 assert.throws(()=>make(mappingBytes,"0".repeat(64)),TypeError);
 assert.throws(()=>make(Buffer.concat([mappingBytes,Buffer.from(" ")])),TypeError);
 assert.throws(()=>make(mappingBytes,pin,Buffer.from("changed")),TypeError);
 assert.throws(()=>make(mappingBytes,pin,contract,Buffer.from("changed")),TypeError);
 const malformed=Buffer.from([0xff]);assert.throws(()=>make(malformed,sha256(malformed)),TypeError);
 assert.throws(()=>make(Buffer.alloc(1024*1024+1)),TypeError);
-console.log(JSON.stringify({scope:"SYNTHETIC_REVIEW_ONLY",oaif_commit:OAIF_COMMIT,resolver_blob:RESOLVER_BLOB,cases:result.cases+7,mapping_sha256:pin,contract_sha256:sha256(contract),representation_sha256:sha256(representation),status:"PASS",authorization:"NOT_GRANTED",native_execution:"NOT_RUN",normative_admission:false}));
+console.log(JSON.stringify({scope:"SYNTHETIC_REVIEW_ONLY",oaif_commit:OAIF_COMMIT,resolver_blob:RESOLVER_BLOB,cases:result.cases+7,mapping_sha256:pin,contract_sha256:sha256(contract),representation_sha256:sha256(representation),status:"PASS",authorization:"NOT_GRANTED",native_execution:"NOT_RUN",normative_admission:false,native_request:handoff.native_request}));

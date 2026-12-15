@@ -13,7 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ZARC_SOURCE = "92bfdbf66105adb2eb6d5178f23aa47e58d068e9"
+ZARC_SOURCE = "69ce0258bcb450916595e2aac902c97f0a84263e"
 OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
@@ -21,6 +21,9 @@ STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
 ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
+    "src/engineering/tooling/verification/check_oaif_provider_mapping.mjs",
+    "docs/design/engineering-services/oaif-provider-feature-mapping-review.md",
+    "src/engineering/tooling/verification/oaif_provider_mapping_probe.c",
 }
 
 # Invoke ZARC producers in a separate interpreter. Reuse committed test
@@ -136,7 +139,7 @@ def clean_checkout(root, reference, *, allow_runner=False):
     if allow_runner:
         git(root, "merge-base", "--is-ancestor", reference, head)
         changes = git(root, "diff", "--name-status", reference, head)
-        if any(line.split("\t", 1)[0] != "M" or
+        if any(line.split("\t", 1)[0] not in ("A", "M") or
                line.split("\t", 1)[1] not in ALLOWED_RUNNER_UPDATES
                for line in changes.splitlines()):
             raise ValueError("ZARC source changed after integration snapshot")
@@ -186,6 +189,44 @@ def native_checks(zarc, work, cc, cxx):
     return suites, campaign
 
 
+def provider_mapping_checks(zarc, oaif, work, cc, node):
+    report = json.loads(call([node,
+        zarc / "src/engineering/tooling/verification/check_oaif_provider_mapping.mjs",
+        oaif], zarc))
+    if (report.get("status") != "PASS" or report.get("cases") != 69 or
+            report.get("oaif_commit") != OAIF_SOURCE or
+            report.get("authorization") != "NOT_GRANTED" or
+            report.get("normative_admission") is not False or
+            report.get("native_execution") != "NOT_RUN"):
+        raise ValueError("unexpected provider mapping review result")
+    request = report["native_request"]
+    fields = ("peer", "version", "direction", "role_mask", "mandatory",
+              "realized", "limit", "semantics")
+    values = [request["expected"][k] for k in fields] + [
+        request["roles"], request["direction"]]
+    if values != [4, 1, 2, 3, 2147483649, 2147483649, 16, 7, 3, 2]:
+        raise ValueError("unexpected synthetic native request")
+    core = zarc / "src/runtime/core"
+    executable = work / "oaif-provider-mapping-probe"
+    call([cc, "-std=c11", "-O2", "-Wall", "-Wextra", "-Wpedantic",
+          "-Werror", "-fsanitize=undefined", "-fno-sanitize-recover=all",
+          "-I"+str(core / "include"), "-I"+str(core / "tests"),
+          core / "src/service_descriptor.c", core / "src/interop_profile.c",
+          zarc / "src/engineering/tooling/verification/oaif_provider_mapping_probe.c",
+          "-o", executable], zarc)
+    checks = [
+        (values, "PREVIEW_ONLY limit=16 original_unchanged=true"),
+        (values[:7] + [8] + values[8:], "REFUSED identity"),
+        (values[:8] + [4, 2], "REFUSED role"),
+        (values[:9] + [1], "REFUSED direction"),
+    ]
+    for args, expected in checks:
+        if call([executable, *args], zarc).strip() != expected:
+            raise ValueError("native provider handoff mismatch")
+    return {"node_review": report, "native_synthetic_checks": len(checks),
+            "status": "PASS", "authorization": "NOT_GRANTED"}
+
+
 def run(zarc, oaif, studio, cc, cxx, node):
     revisions = {
         "zarc": clean_checkout(zarc, ZARC_SOURCE, allow_runner=True),
@@ -223,6 +264,7 @@ def run(zarc, oaif, studio, cc, cxx, node):
     with TemporaryDirectory(prefix="oaif-consumer-review-") as directory:
         work = Path(directory)
         native, compatibility = native_checks(zarc, work, cc, cxx)
+        provider_mapping = provider_mapping_checks(zarc, oaif, work, cc, node)
         inventory = json.loads(call([sys.executable, "-c", PRODUCE, work], zarc, env=zen))
         if len(inventory) != 7:
             raise ValueError("incomplete producer inventory")
@@ -260,6 +302,7 @@ def run(zarc, oaif, studio, cc, cxx, node):
             "python_suites":suites,"native_suites":native,
             "studio_suite":"PASS","numeric":numeric,"cross_repository_cases":evidence,
             "native_compatibility_campaign":compatibility,
+            "provider_mapping_review":provider_mapping,
             "oaif_contract_reference":OAIF_CONTRACT_REFERENCE,
             "status":"PASS","acceptance":"NOT RUN","normative_admission":False,
             "independent_qualification":"NOT RUN"}
