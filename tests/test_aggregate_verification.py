@@ -8,7 +8,13 @@ from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 from engineering.tooling.verification.aggregate_verification import (
+    CONSOLIDATED_FILE,
+    CONSOLIDATED_NAME,
+    VERDICT_JOB_NAME,
     EXPECTED,
+    aggregate_consolidated,
+    consolidated_gate_inventory,
+    fetch_run_jobs,
     GATE_WORKFLOWS,
     absent_gate_workflows,
     aggregate,
@@ -39,6 +45,84 @@ class AggregateVerificationTests(unittest.TestCase):
                  "status": "completed", "conclusion": "success", "id": index,
                  "run_number": 1, "html_url": "https://github.com/zarc-labs/ZARC/actions"}
                 for index, name in enumerate(EXPECTED)]
+
+
+    def consolidated_fixture(self):
+        run = {"name": CONSOLIDATED_NAME, "path": ".github/workflows/" + CONSOLIDATED_FILE,
+               "head_sha": "a", "head_branch": "main", "event": "push",
+               "status": "completed", "conclusion": "success", "id": 41,
+               "run_number": 1, "run_attempt": 2, "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/41"}
+        job = {"name": VERDICT_JOB_NAME, "id": 42, "run_id": 41, "run_attempt": 2,
+               "head_sha": "a", "status": "completed", "conclusion": "success"}
+        return run, job, set(GATE_WORKFLOWS.values())
+
+    def test_consolidated_verdict_requires_exact_successful_run_and_actual_verdict_job(self):
+        run, job, coverage = self.consolidated_fixture()
+        report = aggregate_consolidated("a", [run], [job], coverage)
+        self.assertEqual(report["verdict"], "PASS")
+        self.assertEqual(report["consolidated_run"]["required_verdict_job_id"], 42)
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        self.assertTrue(all(row["state"] == "PASS" for row in report["workflows"]))
+        for changed in ({"head_sha": "b"}, {"event": "workflow_dispatch"},
+                        {"head_branch": "pre-main"}, {"path": ".github/workflows/other.yml"}):
+            self.assertEqual(aggregate_consolidated("a", [{**run, **changed}], [job], coverage)["verdict"],
+                             "INCOMPLETE")
+        for changed in ({"head_sha": "b"}, {"run_attempt": 1}, {"run_id": 40},
+                        {"conclusion": "skipped"}, {"status": "queued"}, {"name": "other"}):
+            self.assertEqual(aggregate_consolidated("a", [run], [{**job, **changed}], coverage)["verdict"],
+                             "INCOMPLETE")
+        for jobs in ([], [job, {**job, "id": 43}]):
+            self.assertEqual(aggregate_consolidated("a", [run], jobs, coverage)["verdict"], "INCOMPLETE")
+        self.assertEqual(aggregate_consolidated("a", [run], [job], set())["verdict"], "INCOMPLETE")
+
+    def test_consolidated_failure_is_not_attributed_as_individual_gate_failures(self):
+        run, job, coverage = self.consolidated_fixture()
+        failed = aggregate_consolidated("a", [{**run, "conclusion": "failure"}], [job], coverage)
+        self.assertEqual(failed["verdict"], "FAIL")
+        self.assertTrue(all(row["state"] == "INCOMPLETE" for row in failed["workflows"]))
+        queued = aggregate_consolidated("a", [{**run, "status": "queued", "conclusion": None}], [], coverage)
+        self.assertEqual(queued["verdict"], "INCOMPLETE")
+        self.assertFalse(queued["terminal"])
+        retry = aggregate_consolidated("a", [run, {**run, "run_attempt": 3}], [job], coverage)
+        self.assertEqual(retry["verdict"], "INCOMPLETE")
+
+    def test_consolidated_job_pagination_is_bound_to_attempt(self):
+        run, job, _ = self.consolidated_fixture()
+        payloads = [{"total_count": 2, "jobs": [job]},
+                    {"total_count": 2, "jobs": [{**job, "id": 43}]}]
+        with patch("engineering.tooling.verification.aggregate_verification.urlopen",
+                   side_effect=[io.BytesIO(json.dumps(p).encode()) for p in payloads]) as call:
+            self.assertEqual(len(fetch_run_jobs("owner/repo", run, "fixture")), 2)
+        urls = [args.args[0].full_url for args in call.call_args_list]
+        self.assertTrue(all("/actions/runs/41/attempts/2/jobs?" in url for url in urls))
+        self.assertEqual([parse_qs(urlsplit(url).query)["page"] for url in urls], [["1"], ["2"]])
+        with self.assertRaises(ValueError):
+            fetch_run_jobs("owner/repo", {**run, "id": "41/other"}, "fixture")
+
+    def test_consolidated_graph_rejects_missing_call_and_extra_automatic_trigger(self):
+        import shutil
+        import tempfile
+        root = Path(__file__).resolve().parents[1]
+        source = root / ".github" / "workflows"
+        if not (source / CONSOLIDATED_FILE).exists():
+            self.skipTest("legacy trigger layout")
+        self.assertLessEqual(len(consolidated_gate_inventory(root)), 50)
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(source, copy)
+            caller = copy / CONSOLIDATED_FILE
+            text = caller.read_text(encoding="utf-8")
+            self.assertIn("      - verify-architecture\n", text)
+            caller.write_text(text.replace("      - verify-architecture\n", ""), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "verdict"):
+                consolidated_gate_inventory(directory)
+            caller.write_text(text, encoding="utf-8")
+            leaf = copy / "verify-architecture.yml"
+            leaf.write_text(leaf.read_text(encoding="utf-8").replace(
+                "on: [workflow_call, workflow_dispatch]", "on: [push, workflow_call, workflow_dispatch]"),
+                encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "additional automatic workflow"):
+                consolidated_gate_inventory(directory)
 
     def test_display_name_cannot_substitute_for_workflow_identity(self):
         for wrong in ("other/" + GATE_WORKFLOWS[EXPECTED[0]],
