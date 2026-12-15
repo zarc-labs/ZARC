@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: MIT
+name: Consolidated main verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zarc-main-verification-${{ github.ref }}
+  cancel-in-progress: true
+# All original checks remain callable; five lightweight gates share one reusable
+# workflow to respect the limit of 50 unique called workflows (including nested).
+# Publication remains a separate explicit manual operation.
+jobs:
+  native-review:
+    uses: ./.github/workflows/native-review.yml
+  prepare-implementation-register:
+    uses: ./.github/workflows/prepare-implementation-register.yml
+  prepare-independent-review:
+    uses: ./.github/workflows/prepare-independent-review.yml
+  record-requirement-execution:
+    uses: ./.github/workflows/record-requirement-execution.yml
+  smoke-test:
+    uses: ./.github/workflows/smoke-test.yml
+  terminology-check:
+    uses: ./.github/workflows/terminology-check.yml
+  verify-architecture:
+    uses: ./.github/workflows/verify-architecture.yml
+  verify-arm64-installed-candidate:
+    uses: ./.github/workflows/verify-arm64-installed-candidate.yml
+  verify-assessment-pins:
+    uses: ./.github/workflows/verify-assessment-pins.yml
+  verify-canopen-virtual:
+    uses: ./.github/workflows/verify-canopen-virtual.yml
+  verify-canxl-virtual:
+    uses: ./.github/workflows/verify-canxl-virtual.yml
+  verify-clause-review:
+    uses: ./.github/workflows/verify-clause-review.yml
+  verify-diagnostic-independent-decode:
+    uses: ./.github/workflows/verify-diagnostic-independent-decode.yml
+  verify-distribution-packaging:
+    uses: ./.github/workflows/verify-distribution-packaging.yml
+  verify-engineering-services:
+    uses: ./.github/workflows/verify-engineering-services.yml
+  verify-environmental-candidate:
+    uses: ./.github/workflows/verify-environmental-candidate.yml
+  verify-flexray-silkit:
+    uses: ./.github/workflows/verify-flexray-silkit.yml
+  verify-h1-candidate-rehearsal:
+    uses: ./.github/workflows/verify-h1-candidate-rehearsal.yml
+  verify-host-guest-compatibility:
+    uses: ./.github/workflows/verify-host-guest-compatibility.yml
+  verify-isobus-virtual:
+    uses: ./.github/workflows/verify-isobus-virtual.yml
+  verify-isotp-virtual:
+    uses: ./.github/workflows/verify-isotp-virtual.yml
+  verify-j1939-virtual:
+    uses: ./.github/workflows/verify-j1939-virtual.yml
+  verify-local-engineering:
+    uses: ./.github/workflows/verify-local-engineering.yml
+  verify-mdf-source-boundary:
+    uses: ./.github/workflows/verify-mdf-source-boundary.yml
+  verify-native-binding:
+    uses: ./.github/workflows/verify-native-binding.yml
+  verify-native-core:
+    uses: ./.github/workflows/verify-native-core.yml
+  verify-offline-review-gates:
+    uses: ./.github/workflows/verify-offline-review-gates.yml
+    with:
+      selection: all
+  verify-package-layering:
+    uses: ./.github/workflows/verify-package-layering.yml
+  verify-priority-batch:
+    uses: ./.github/workflows/verify-priority-batch.yml
+  verify-renode-host:
+    uses: ./.github/workflows/verify-renode-host.yml
+  verify-renode-peripherals:
+    uses: ./.github/workflows/verify-renode-peripherals.yml
+  verify-renode:
+    uses: ./.github/workflows/verify-renode.yml
+  verify-repository-inventory:
+    uses: ./.github/workflows/verify-repository-inventory.yml
+  verify-requirement-review:
+    uses: ./.github/workflows/verify-requirement-review.yml
+  verify-rk3588-host-reference:
+    uses: ./.github/workflows/verify-rk3588-host-reference.yml
+  verify-signed-records:
+    uses: ./.github/workflows/verify-signed-records.yml
+  verify-simulator-readiness:
+    uses: ./.github/workflows/verify-simulator-readiness.yml
+  verify-staged-migration-peer:
+    uses: ./.github/workflows/verify-staged-migration-peer.yml
+  verify-studio-integration:
+    uses: ./.github/workflows/verify-studio-integration.yml
+  verify-studio-journeys:
+    uses: ./.github/workflows/verify-studio-journeys.yml
+  verify-studio-paired-native:
+    uses: ./.github/workflows/verify-studio-paired-native.yml
+  verify-studio-recordings:
+    uses: ./.github/workflows/verify-studio-recordings.yml
+  verify-tsn-taprio:
+    uses: ./.github/workflows/verify-tsn-taprio.yml
+  verify-vhl-target-boot:
+    uses: ./.github/workflows/verify-vhl-target-boot.yml
+  verify-wp04-native-ecu:
+    uses: ./.github/workflows/verify-wp04-native-ecu.yml
+  verify-zephyr-runtime-virtual:
+    uses: ./.github/workflows/verify-zephyr-runtime-virtual.yml
+  verify:
+    uses: ./.github/workflows/verify.yml
+  required-verdict:
+    name: Required consolidated verification verdict
+    if: always()
+    needs:
+      - native-review
+      - prepare-implementation-register
+      - prepare-independent-review
+      - record-requirement-execution
+      - smoke-test
+      - terminology-check
+      - verify-architecture
+      - verify-arm64-installed-candidate
+      - verify-assessment-pins
+      - verify-canopen-virtual
+      - verify-canxl-virtual
+      - verify-clause-review
+      - verify-diagnostic-independent-decode
+      - verify-distribution-packaging
+      - verify-engineering-services
+      - verify-environmental-candidate
+      - verify-flexray-silkit
+      - verify-h1-candidate-rehearsal
+      - verify-host-guest-compatibility
+      - verify-isobus-virtual
+      - verify-isotp-virtual
+      - verify-j1939-virtual
+      - verify-local-engineering
+      - verify-mdf-source-boundary
+      - verify-native-binding
+      - verify-native-core
+      - verify-offline-review-gates
+      - verify-package-layering
+      - verify-priority-batch
+      - verify-renode-host
+      - verify-renode-peripherals
+      - verify-renode
+      - verify-repository-inventory
+      - verify-requirement-review
+      - verify-rk3588-host-reference
+      - verify-signed-records
+      - verify-simulator-readiness
+      - verify-staged-migration-peer
+      - verify-studio-integration
+      - verify-studio-journeys
+      - verify-studio-paired-native
+      - verify-studio-recordings
+      - verify-tsn-taprio
+      - verify-vhl-target-boot
+      - verify-wp04-native-ecu
+      - verify-zephyr-runtime-virtual
+      - verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CALL_RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - name: Require every admitted verification call to succeed
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          results = json.loads(os.environ["CALL_RESULTS"])
+          if len(results) != 47:
+              raise SystemExit("Incomplete consolidated verification inventory")
+          incomplete = {name: result.get("result") for name, result in results.items()
+                        if result.get("result") != "success"}
+          if incomplete:
+              raise SystemExit("Consolidated verification incomplete: " + json.dumps(incomplete, sort_keys=True))
+          print("All admitted verification calls succeeded; product acceptance NOT RUN")
+          PY
