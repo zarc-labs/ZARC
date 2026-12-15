@@ -40,6 +40,11 @@ def reconcile_memory_image(review, *, expected_review_sha256, expected_source_co
     used = {name: [] for name in banks}
     virtual_ranges = {name: [] for name in banks}
 
+    def available_in_profile(bank):
+        # Eligibility is a declaration check, not proof of completed startup.
+        dependency = bank["startup_dependency"]
+        return bank["available"] and (dependency is None or dependency in plan["startup_dependencies"])
+
     def charge(start, length, *, flags=None):
         if not length:
             return None
@@ -48,8 +53,7 @@ def reconcile_memory_image(review, *, expected_review_sha256, expected_source_co
                    if bank["address"] <= start < stop <= bank["address"] + bank["bytes"]]
         require(len(matches) == 1, "ELF load range outside a single declared bank")
         bank = matches[0]
-        require(bank["available"] and (bank["startup_dependency"] is None or
-                bank["startup_dependency"] in plan["startup_dependencies"]), "ELF load bank unavailable")
+        require(available_in_profile(bank), "ELF load bank unavailable")
         if flags is not None:
             require(not (flags & 1) or bank["flags"]["executable"], "ELF executable capability unavailable")
             require(not (flags & 2) or bank["flags"]["writable"], "ELF writable capability unavailable")
@@ -82,9 +86,10 @@ def reconcile_memory_image(review, *, expected_review_sha256, expected_source_co
     accounting = []
     for name, bank in sorted(banks.items()):
         occupied = union_size(used[name])
-        capacity = bank["bytes"] if bank["available"] else 0
+        available = available_in_profile(bank)
+        capacity = bank["bytes"] if available else 0
         remaining = capacity - occupied
-        accounting.append({"bank": name, "kind": bank["kind"], "available": bank["available"],
+        accounting.append({"bank": name, "kind": bank["kind"], "available": available,
                            "declared_available_bytes": capacity, "static_load_bytes": occupied,
                            "remaining_before_other_allocations": remaining})
     return {"schema": SCHEMA, "source_commit": commit, "review_sha256": expected_review_sha256,
