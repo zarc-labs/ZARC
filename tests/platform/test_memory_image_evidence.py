@@ -108,6 +108,27 @@ class MemoryImageEvidenceTests(unittest.TestCase):
         self.assertEqual(result["selected_placement_vma_coverage"], "MATCH_SCOPED")
         self.assertEqual(result["physical_verification"], "NOT RUN")
 
+    def test_unused_bank_capacity_respects_declared_startup_dependency(self):
+        def add_external(plan):
+            external = deepcopy(plan["banks"][0])
+            external.update(id="external", kind="external", address=12288,
+                            bytes=512, startup_dependency="external-init", available=True)
+            plan["banks"].append(external)
+
+        for declare, available, capacity in ((False, False, 0), (True, True, 512)):
+            def configure(plan):
+                add_external(plan)
+                if declare:
+                    plan["startup_dependencies"].append("external-init")
+            with self.subTest(declared=declare):
+                report = self.run_review(*fixture(change=configure))
+                row = next(b for b in report["bank_accounting"] if b["bank"] == "external")
+                self.assertIs(row["available"], available)
+                self.assertEqual(row["declared_available_bytes"], capacity)
+                self.assertEqual(row["static_load_bytes"], 0)
+                self.assertEqual(row["remaining_before_other_allocations"], capacity)
+                self.assertEqual(report["physical_verification"], "NOT RUN")
+
     def test_zero_file_and_overlapping_load_ranges(self):
         segments = [(1, 0, 4096, 0, 0, 192, 6, 1), (1, 256, 4224, 8192, 128, 128, 6, 1)]
         report = self.run_review(*fixture(segments))
