@@ -113,3 +113,14 @@ the independent native-execution NOT RUN, authorization NOT_GRANTED and
 acceptance NOT RUN states. Six source/vector blob identities matched
 in the isolated run; the full checkout and browser campaigns remain
 outstanding. No production pin, native ABI or service mutation.
+
+## Multi-contract dependency review
+
+The candidate extends #1305 with a bounded synthetic dependency graph
+at 3a511d5d6038009e364f5e516c0266a53925a876. The combined runner invokes the graph campaign and checks
+its 49 logic and seven byte-case counts, exact OAIF checkout reference
+and non-authorizing status. Only the named runner/documentation changes
+are permitted beyond that source. The 49 logic cases passed twice in
+isolation; the full Node graph byte campaign and three-repository
+verification remain NOT RUN. The graph emits detached native preview
+requests, not actual multi-provider execution or production activation.

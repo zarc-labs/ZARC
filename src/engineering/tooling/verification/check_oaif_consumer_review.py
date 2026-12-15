@@ -13,7 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ZARC_SOURCE = "f5de719c22f0740e230a4d2290a48194a3d887f3"
+ZARC_SOURCE = "3a511d5d6038009e364f5e516c0266a53925a876"
 OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
@@ -21,7 +21,7 @@ STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
 ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
-    "docs/design/engineering-services/oaif-governed-history-review.md",
+    "docs/design/engineering-services/oaif-provider-graph-review.md",
 }
 
 # Invoke ZARC producers in a separate interpreter. Reuse committed test
@@ -269,6 +269,16 @@ def run(zarc, oaif, studio, cc, cxx, node):
             governed.get("authorization") != "NOT_GRANTED" or
             governed.get("acceptance") != "NOT RUN" or governed.get("normative_admission") is not False):
         raise ValueError("unexpected governed lifecycle review result")
+    graph_review = json.loads(call([node,
+        zarc / "src/engineering/tooling/verification/check_oaif_provider_graph.mjs",
+        oaif], zarc))
+    if (graph_review.get("status") != "PASS" or
+            graph_review.get("oaif_commit") != OAIF_SOURCE or
+            graph_review.get("logic_cases") != 49 or graph_review.get("byte_cases") != 7 or
+            graph_review.get("native_execution") != "NOT_RUN" or
+            graph_review.get("authorization") != "NOT_GRANTED" or
+            graph_review.get("normative_admission") is not False):
+        raise ValueError("unexpected provider graph review result")
     evidence = []
     with TemporaryDirectory(prefix="oaif-consumer-review-") as directory:
         work = Path(directory)
@@ -313,6 +323,7 @@ def run(zarc, oaif, studio, cc, cxx, node):
             "native_compatibility_campaign":compatibility,
             "provider_mapping_review":provider_mapping,
             "governed_history_review":governed,
+            "provider_graph_review":graph_review,
             "oaif_contract_reference":OAIF_CONTRACT_REFERENCE,
             "status":"PASS","acceptance":"NOT RUN","normative_admission":False,
             "independent_qualification":"NOT RUN"}

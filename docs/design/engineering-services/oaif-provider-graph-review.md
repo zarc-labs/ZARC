@@ -33,3 +33,16 @@ The trusted OAIF peer must be aa953038764687409b049ccb39cabbefcc76cfc5. Native m
 execution, real provider identity, arbitrary dependency/revision mappings,
 full consumer regression and independent qualification remain outstanding.
 No production pin, authorization, requirement acceptance or release changes.
+
+## Isolated committed-source replay
+
+The 49 logic cases were run a second time against the committed
+graph module (Git blob 74b651b48955e0eac3721a4f40e63a046770412c)
+and campaign (d2fbcc4774421a295c84441062293b9500a9ebf1), together
+with the existing single-contract mapping
+(f3d7ebef66ae62751ca5c8176086bb0533448c52) and the OAIF resolver
+(e6b1d566ea4eeb650b9927ca114dd3875204da77). All passed.
+This was isolated JavaScript execution with placeholder digests, not
+an exact-byte SHA-256, full Node CLI, native handoff or checkout run.
+The combined runner now requires both the 49 logic cases and seven
+byte cases to pass; those seven byte cases remain NOT RUN.
