@@ -91,6 +91,23 @@ class MemoryImageEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "load bank unavailable"):
             self.run_review(*fixture(change=lambda p: p["banks"][1].update(available=False)))
 
+    def test_required_placement_flags_need_full_segment_coverage(self):
+        # A retained range alone is not evidence that the required access
+        # capability is declared by its ELF load segment.
+        first = SEGMENTS[0]
+        read_only = first[:6] + (4, first[7])
+        with self.assertRaisesRegex(ValueError, "lacks ELF writable coverage: buffer"):
+            self.run_review(*fixture([read_only, SEGMENTS[1]]))
+        def require_execution(plan):
+            plan["banks"][0]["flags"]["executable"] = True
+            plan["placements"][0]["flags"]["executable"] = True
+        with self.assertRaisesRegex(ValueError, "lacks ELF executable coverage: buffer"):
+            self.run_review(*fixture(change=require_execution))
+        executable = first[:6] + (7, first[7])
+        result = self.run_review(*fixture([executable, SEGMENTS[1]], change=require_execution))
+        self.assertEqual(result["selected_placement_vma_coverage"], "MATCH_SCOPED")
+        self.assertEqual(result["physical_verification"], "NOT RUN")
+
     def test_zero_file_and_overlapping_load_ranges(self):
         segments = [(1, 0, 4096, 0, 0, 192, 6, 1), (1, 256, 4224, 8192, 128, 128, 6, 1)]
         report = self.run_review(*fixture(segments))
