@@ -95,3 +95,9 @@ The original live binding is not used; the native probe checks its own
 local object remains byte-identical. No real provider artifact, dependency
 graph mapping, identity authorization or production claim is added.
 The combined run remains NOT RUN pending clean trusted checkouts.
+
+The isolated Node and C handoff campaigns passed separately (69 Node
+checks, four checks each under GCC C11 and Clang C11); see the exact
+blob and synthetic digest evidence in the provider feature mapping review.
+The combined runner now pins 0c8dd06e927bfcd01edd5a7c9e8893846acf9a8b and allows only the three
+named runner/documentation modifications beyond that exact source.

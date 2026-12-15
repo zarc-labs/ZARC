@@ -13,7 +13,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ZARC_SOURCE = "69ce0258bcb450916595e2aac902c97f0a84263e"
+ZARC_SOURCE = "0c8dd06e927bfcd01edd5a7c9e8893846acf9a8b"
 OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
@@ -21,9 +21,7 @@ STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
 ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
-    "src/engineering/tooling/verification/check_oaif_provider_mapping.mjs",
     "docs/design/engineering-services/oaif-provider-feature-mapping-review.md",
-    "src/engineering/tooling/verification/oaif_provider_mapping_probe.c",
 }
 
 # Invoke ZARC producers in a separate interpreter. Reuse committed test
@@ -139,7 +137,7 @@ def clean_checkout(root, reference, *, allow_runner=False):
     if allow_runner:
         git(root, "merge-base", "--is-ancestor", reference, head)
         changes = git(root, "diff", "--name-status", reference, head)
-        if any(line.split("\t", 1)[0] not in ("A", "M") or
+        if any(line.split("\t", 1)[0] != "M" or
                line.split("\t", 1)[1] not in ALLOWED_RUNNER_UPDATES
                for line in changes.splitlines()):
             raise ValueError("ZARC source changed after integration snapshot")
