@@ -5,12 +5,7 @@
 # per-obligation table decide whether that evidence passes. Nothing here is
 # acceptance, independent review, native execution or physical evidence.
 name: Record requirement execution evidence
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 env:
