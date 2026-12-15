@@ -50,6 +50,7 @@ TOOLS = {
     "verify_requirement_review": Tool("verification", "engineering.tooling.verification.verify_requirement_review", True),
     "free_quota_gate": Tool("verification", "engineering.tooling.verification.free_quota_gate", False),
     "hosting_capacity": Tool("verification", "engineering.tooling.verification.hosting_capacity", False),
+    "check_campaign_pins": Tool("dependencies", "engineering.tooling.dependencies.check_campaign_pins", False),
     "check_python_advisories": Tool("dependencies", "engineering.tooling.dependencies.check_python_advisories", True),
     "dependency_review": Tool("dependencies", "engineering.tooling.dependencies.dependency_review", True),
     "export_native_workspace_sbom": Tool("dependencies", "engineering.tooling.dependencies.export_native_workspace_sbom", True),

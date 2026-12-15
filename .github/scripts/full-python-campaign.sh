@@ -21,6 +21,9 @@ python -m pip check > "$output/package-check.txt" 2>&1
 export ZARC_REQUIRE_PROTOBUF=1
 
 {
+    python -m engineering.tooling.dependencies.check_campaign_pins \
+        .github/dependencies/native-verification-requirements.txt \
+        .github/dependencies/platform-verification-requirements.txt || exit 1
     chromium --version || exit 1
 python - <<'PYTHON'
 import platform
