@@ -92,7 +92,8 @@ def inventory(root):
             lines = None
         suffix = path.suffix
         findings = coding_findings(raw, suffix) if suffix in CODE and name not in VENDOR else []
-        files.append({"path": name, "blob": blob, "lines": lines, "native": suffix in NATIVE,
+        files.append({"path": name, "blob": blob, "git_mode": mode, "bytes": len(raw),
+                      "lines": lines, "native": suffix in NATIVE,
                       "coding": "EXTERNAL" if name in VENDOR else
                       ("FAIL" if findings else "PASS") if suffix in CODE else "NOT APPLICABLE",
                       "coding_findings": findings, "cleanup_findings": cleanup_findings(name)})
@@ -137,14 +138,21 @@ def nonempty(value):
 
 def attestations(revision, files, supplied):
     """Validate declared attestations, not reviewer identity or underlying evidence."""
-    if supplied.get("source_commit") != revision:
+    if not isinstance(supplied, dict) or supplied.get("source_commit") != revision:
         raise ValueError("attestation revision mismatch")
+    if set(supplied) - {"source_commit", "manual", "misra"}:
+        raise ValueError("unknown attestation category")
     result = {}
     for category in ("manual", "misra"):
         expected = {row["path"]: row for row in files if category == "manual" or row["native"]}
         accepted = set()
         seen = set()
-        for row in supplied.get(category, []):
+        records = supplied.get(category, [])
+        if not isinstance(records, list):
+            raise ValueError(f"{category}: attestation list required")
+        for row in records:
+            if not isinstance(row, dict) or not isinstance(row.get("path"), str):
+                raise ValueError(f"{category}: invalid attestation record")
             path = row["path"]
             if path not in expected or path in seen or row.get("blob") != expected[path]["blob"]:
                 raise ValueError(f"{category}: invalid or stale record: {path}")
@@ -179,6 +187,45 @@ def attestations(revision, files, supplied):
         result[category] = {"expected": len(expected), "closed_attestations": len(accepted),
                             "pending": pending, "attestations_complete": not pending}
     return result
+
+
+
+DISPOSITIONS = {"RETAIN", "REFACTOR", "RENAME", "RELOCATE", "CONSOLIDATE",
+                "REPLACE", "COMPLETE", "REMOVE", "GENERATED", "CONTROLLED EVIDENCE"}
+
+
+def review_dispositions(revision, files, supplied):
+    """Account for exact tracked objects, not the truth of a reviewer's claims."""
+    if (type(supplied) is not dict or set(supplied) != {"source_commit", "dispositions"}
+            or supplied["source_commit"] != revision or type(supplied["dispositions"]) is not list):
+        raise ValueError("invalid or stale disposition inventory")
+    expected = {row["path"]: row for row in files}
+    records = {}
+    for row in supplied["dispositions"]:
+        if (type(row) is not dict or set(row) != {"path", "blob", "git_mode", "bytes",
+                                               "disposition", "owner", "evidence", "reason",
+                                               "decision"}
+                or type(row["path"]) is not str):
+            raise ValueError("invalid disposition record")
+        path = row["path"]
+        if path not in expected or path in records:
+            raise ValueError("unexpected or repeated disposition path: " + path)
+        source = expected[path]
+        if (any(row[key] != source[key] for key in ("blob", "git_mode", "bytes"))
+                or type(row["bytes"]) is not int):
+            raise ValueError("stale disposition identity: " + path)
+        if (type(row["disposition"]) is not str or row["disposition"] not in DISPOSITIONS
+                or row["decision"] not in ("OPEN", "CLOSED")
+                or not all(nonempty(row[key]) for key in ("owner", "evidence", "reason"))):
+            raise ValueError("invalid disposition or evidence: " + path)
+        records[path] = row
+    missing = sorted(set(expected) - records.keys())
+    unresolved = sorted(path for path, row in records.items() if row["decision"] != "CLOSED")
+    return {"expected": len(expected), "classified": len(records), "missing": missing,
+            "unresolved": unresolved, "dispositions_complete": not missing and not unresolved,
+            "records": [records[path] for path in sorted(records)],
+            "scope": "DECLARED REVIEW RECORDS; AUTHENTICATION NOT VERIFIED"}
+
 
 
 def analysis_commands(files, python_executable=None):
@@ -231,6 +278,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--attestations", type=Path)
+    parser.add_argument("--dispositions", type=Path, help="Exact-revision per-file migration review records")
+    parser.add_argument("--require-dispositions", action="store_true")
     parser.add_argument("--analyze", action="store_true")
     parser.add_argument("--python-executable", help="explicit interpreter for pyflakes")
     parser.add_argument("--jobs", type=int, choices=range(1, 7), default=3,
@@ -246,6 +295,8 @@ def main():
     revision, files = inventory(root)
     supplied = load_json(args.attestations) if args.attestations else {"source_commit": revision}
     review = attestations(revision, files, supplied)
+    disposition = review_dispositions(revision, files, load_json(args.dispositions) if args.dispositions
+                                      else {"source_commit": revision, "dispositions": []})
     out.mkdir(parents=True, exist_ok=False)
     static = analyze(root, out, files, jobs=args.jobs, python_executable=args.python_executable) if args.analyze else {}
     if identity(root) != revision:
@@ -256,7 +307,8 @@ def main():
                    and all(row["status"] in ("PASS", "NOT APPLICABLE") for row in static.values()))
     report = {"schema": "zarc.source-quality/2", "source_commit": revision, "files": files,
               "coverage": coverage(files),
-              "review": review, "coding_pass": coding_pass, "cleanup_pass": cleanup_pass,
+              "review": review, "disposition_review": disposition,
+              "coding_pass": coding_pass, "cleanup_pass": cleanup_pass,
               "identical_blob_groups": identical_blob_groups(files), "static_analysis": static,
               "screening_pass": static_pass, "acceptance": "NOT RUN",
               "limitations": ["Attestations are not authenticated or independently approved.",
@@ -270,7 +322,8 @@ def main():
     print(f"Coding hygiene: {coding_pass}; cleanup checks: {cleanup_pass}; "
           f"static screening: {static_pass}; attestations: {complete}")
     return int(not coding_pass or not cleanup_pass or (args.analyze and not static_pass)
-               or (args.require_attestations and not complete))
+               or (args.require_attestations and not complete)
+               or (args.require_dispositions and not disposition["dispositions_complete"]))
 
 
 if __name__ == "__main__":

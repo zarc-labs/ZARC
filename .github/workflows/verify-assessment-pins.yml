@@ -7,12 +7,7 @@
 # checked-in drift ledger enumerates. A green run does NOT mean the assessed behaviour
 # still works: no test, qualification or acceptance result is derived from this gate.
 name: Verify assessment evidence pins
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 env:

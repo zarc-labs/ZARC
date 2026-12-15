@@ -187,6 +187,39 @@ class InterfacePackageTests(unittest.TestCase):
             self.assertEqual(row["status"], "not-shared", row["record_type"])
             self.assertTrue(row["studio_files"], row["record_type"])
 
+    def test_delivery_coverage_distinguishes_contract_tests_from_product_use(self):
+        consumed = [row for row in self.entries.values()
+                    if row["kind"] == "record-schema"
+                    and row["status"] == "authoritative-schema-consumed"]
+        for row in consumed:
+            self.assertIn(row["studio_execution_scope"], {"test-only", "product"}, row["path"])
+        claim = self.manifest["coverage_claim"]
+        self.assertEqual(claim["published_schemas_consumed_by_studio"], len(consumed))
+        self.assertEqual(claim["published_schemas_checked_by_studio_tests"],
+                         sum(any(c.startswith("tests/") for c in row["studio_consumers"])
+                             for row in consumed))
+        self.assertEqual(claim["published_schemas_confirmed_in_studio_product"],
+                         sum(row["studio_execution_scope"] == "product" for row in consumed))
+        delivery = self.entries["interfaces/schemas/engineering-exchange/delivery.json"]
+        self.assertEqual(delivery["studio_execution_scope"], "product")
+        entry = delivery["studio_product_entrypoint"]
+        self.assertEqual(entry["source_files"], ["cli/main.mjs", "cli/delivery-preview.mjs"])
+        self.assertEqual(entry["scope"], "SYNTHETIC STRUCTURAL PREVIEW ONLY")
+        self.assertEqual(entry["acceptance"], "NOT RUN")
+        evidence = delivery["studio_product_evidence"]
+        self.assertRegex(evidence["studio_head"], r"^[0-9a-f]{40}$")
+        self.assertRegex(evidence["zarc_source"], r"^[0-9a-f]{40}$")
+        self.assertGreater(evidence["workflow_run"], 0)
+        self.assertGreater(evidence["artifact_id"], 0)
+        self.assertEqual(evidence["recipients"], 3)
+        self.assertEqual(evidence["structural_validation"], "PASS")
+        self.assertEqual(evidence["semantic_verification"], "NOT RUN")
+        self.assertEqual(evidence["acceptance"], "NOT RUN")
+        self.assertIn("tests/zarc-contract-package.test.mjs", delivery["studio_consumers"])
+        for row in self.entries.values():
+            self.assertNotIn("tests/zarc-contract-consumption.test.mjs",
+                             row.get("studio_consumers", ()))
+
     def test_a_schema_that_refuses_its_own_shape_is_reported(self):
         # Guard the guard: the validator used above does reject a broken record, so the admission
         # test cannot pass on an empty or inverted check.

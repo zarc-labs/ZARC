@@ -6,11 +6,13 @@ from pathlib import Path
 import re
 import runpy
 
+from .p01_build_inventory import ROLES, build_inventory, verify_build_inventory
+
 SCHEMA = "zarc.studio-native-vehicle-project/1"
 NODES = [
     {"role": role, "provider": "renode", "board": "nucleo_h743zi",
      "firmware": f"build/p01-network/{role}/zephyr/zephyr.elf"}
-    for role in ("front", "rear", "body", "power")
+    for role in ROLES
 ] + [{"role": "hpc", "provider": "qemu", "board": "arm64-virt",
       "firmware": "build/p01-hpc/buildroot/images/Image",
       "rootfs": "build/p01-hpc/buildroot/images/rootfs.ext4"}]
@@ -89,7 +91,6 @@ def inspect_build(value, source, revision):
     Read-only build preparation/admission, not compilation or evidence
     that the supplied image was produced by a particular compiler invocation.
     """
-    from .p01_demo import build_inventory, verify_build_inventory
     from .lockstep_native_campaign import canonical, check_source, digest
     source = Path(source).resolve()
     check_source(source, revision)

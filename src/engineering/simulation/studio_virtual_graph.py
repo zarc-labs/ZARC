@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Fixed synthetic graph over dedicated virtual CAN FD and private loopback IP."""
 from contextlib import ExitStack
-from hashlib import sha256
 import socket
 from struct import Struct
 from time import monotonic_ns

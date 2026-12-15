@@ -18,7 +18,15 @@ class ToolingLayoutTests(unittest.TestCase):
                  if path.name != "__init__.py"}
         names.update(path.stem for path in (ROOT / "src/engineering/pipeline").glob("*.py")
                      if path.name != "__init__.py")
-        self.assertEqual(names, set(TOOLS))
+        # The public command name may differ from its implementation module.
+        # Inventory physical modules, including explicitly registered helpers,
+        # rather than assuming command keys are filenames.
+        modules = {tool.module.rsplit(".", 1)[-1] for tool in TOOLS.values()}
+        helpers = {"generate_implementation_register"}
+        self.assertEqual(names, modules | helpers)
+        self.assertTrue(helpers.isdisjoint(modules))
+        self.assertEqual(TOOLS["generate_implementation_register"].module,
+                         "engineering.pipeline.implementation_register_cli")
         self.assertEqual(len({tool.module for tool in TOOLS.values()}), len(TOOLS))
         self.assertFalse((ROOT / "tools").exists(), "Standalone tools directory must not return")
         for tool in TOOLS.values():

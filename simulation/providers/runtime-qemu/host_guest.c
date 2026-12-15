@@ -1,8 +1,12 @@
 /* SPDX-License-Identifier: MIT */
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE
+#endif
 #include "grant_protocol.h"
 #include <stdio.h>
 #include "../../../src/runtime/core/tests/test_check.h"
 #include <string.h>
+#include <stdlib.h>
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <errno.h>
@@ -21,6 +25,8 @@ static int selftest(void) {
     ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out)); return 0;
 }
 /* Test-only diagnostics. Keep stdout reserved for the guest protocol. */
+/* Observe the allocator's real return value, even in an optimized test build. */
+static void *(*volatile allocate_for_limit_test)(size_t) = malloc;
 static int check_limit(int resource,const char *name,rlim_t expected,int check_hard) {
     struct rlimit limit;
     if (getrlimit(resource,&limit)) {
@@ -42,8 +48,20 @@ int main(int argc,char **argv) {
             !check_limit(RLIMIT_NOFILE,"file descriptors",32,0) ||
             !check_limit(RLIMIT_FSIZE,"file size",4096,0) ||
             !check_limit(RLIMIT_CORE,"core dump",0,0)) return 1;
+        errno=0;
+        void *allocation=allocate_for_limit_test(128u*1024u*1024u);
+        if (allocation) {
+            free(allocation);
+            fputs("host guest: over-budget allocation was not refused\n",stderr);
+            return 1;
+        }
+        if (errno!=ENOMEM) {
+            fprintf(stderr,"host guest: allocation failed unexpectedly: %s\n",strerror(errno));
+            return 1;
+        }
         /* Probe the kernel's address-space limit without allocator policy. */
         const size_t size = 128u * 1024u * 1024u;
+        errno=0;
         void *mapping = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
         if (mapping != MAP_FAILED) {
             munmap(mapping, size);

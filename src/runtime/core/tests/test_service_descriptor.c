@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/service_descriptor.h"
+#include "oaif_compatibility_preview.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -245,8 +246,125 @@ static void test_capacity(void)
     CHECK(registry.count == ZARC_DESCRIPTOR_MAX);
 }
 
+/* Characterization, not a normative mapping: OAIF's governed-service
+ * DEADLINE preserves state, whereas this ZARC API applies local policy. */
+static void test_oaif_lifecycle_boundaries(void)
+{
+    struct zarc_registry registry;
+    struct zarc_service_descriptor service;
+    const struct zarc_service_descriptor *resolved = NULL;
+    const enum zarc_failure_disposition policy[] = {
+        ZARC_ON_FAILURE_STOP, ZARC_ON_FAILURE_HOLD, ZARC_ON_FAILURE_RESTART
+    };
+    for (size_t i = 0; i < sizeof(policy)/sizeof(policy[0]); ++i) {
+        CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+        service = descriptor(1u, "sensor", 1u);
+        service.health = ZARC_HEALTH_READY;
+        service.on_failure = policy[i];
+        service.transition_deadline_ms = 10u;
+        CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+        CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_DEGRADED,
+                                      true, 100u, 111u) == ZARC_EXPIRED);
+        CHECK(zarc_registry_resolve(&registry, 1u, &resolved) == ZARC_OK);
+        if (resolved != NULL) {
+            CHECK(resolved->health == (policy[i] == ZARC_ON_FAILURE_HOLD
+                   ? ZARC_HEALTH_READY : ZARC_HEALTH_STOPPED));
+            CHECK(resolved->restarts == (policy[i] == ZARC_ON_FAILURE_RESTART ? 1u : 0u));
+        }
+        CHECK(registry.refusals == 1u);
+    }
+    /* A denied READY transition preserves health, but counts the refusal. */
+    CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+    service = descriptor(1u, "sensor", 1u);
+    service.health = ZARC_HEALTH_STOPPED;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_READY,
+                                  false, 100u, 110u) == ZARC_DENIED);
+    CHECK(registry.services[0].health == ZARC_HEALTH_STOPPED);
+    CHECK(registry.refusals == 1u);
+    /* Non-READY preconditions differ from OAIF's all-transition check. */
+    CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_DEGRADED,
+                                  false, 100u, 110u) == ZARC_OK);
+    CHECK(registry.services[0].health == ZARC_HEALTH_DEGRADED);
+    CHECK(zarc_service_transition(&registry, 1u, ZARC_HEALTH_READY,
+                                  true, 100u, 200u) == ZARC_OK);
+    CHECK(registry.services[0].health == ZARC_HEALTH_READY);
+}
+
+/* Local preview does not exercise a live registry or publish a result. */
+static void test_oaif_lifecycle_preview(void)
+{
+    struct zarc_registry registry, before;
+    struct zarc_service_descriptor service;
+    struct review_lifecycle_request req = {1u, 1u, ZARC_HEALTH_STOPPED,
+        100u, 110u, 100u, true, true};
+    CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+    service = descriptor(1u, "sensor", 1u);
+    service.health = ZARC_HEALTH_READY;
+    service.transition_deadline_ms = 10u;
+    service.on_failure = ZARC_ON_FAILURE_RESTART;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    memcpy(&before, &registry, sizeof(registry));
+    struct review_result r = review_lifecycle_preview(&registry, &req);
+    CHECK(r.status == REVIEW_PREVIEW_ONLY && r.native_called &&
+          r.native_status == ZARC_OK && r.value == ZARC_HEALTH_STOPPED);
+    CHECK(memcmp(&before, &registry, sizeof(registry)) == 0);
+    req.completion_ms = 111u;
+    r = review_lifecycle_preview(&registry, &req);
+    CHECK(r.status == REVIEW_DEADLINE && !r.native_called && r.value == 0u);
+    req.completion_ms = 110u;
+    req.preconditions = false;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_PRECONDITION);
+    req.preconditions = true;
+    req.previous_completion_ms = 111u;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_INVALID);
+    req.previous_completion_ms = 100u;
+    req.completion_ms = UINT64_C(4294967296);
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_INVALID);
+    req.completion_ms = 99u;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_INVALID);
+    req.completion_ms = 110u;
+    req.version = 2u;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_IDENTITY);
+    req.version = 1u;
+    req.target = ZARC_HEALTH_UNAVAILABLE;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_UNSUPPORTED);
+    req.target = ZARC_HEALTH_READY;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_UNSUPPORTED);
+    CHECK(memcmp(&before, &registry, sizeof(registry)) == 0);
+    service = descriptor(2u, "fusion", 1u);
+    service.health = ZARC_HEALTH_READY;
+    service.dependencies[0] = 1u; service.dependency_count = 1u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    memcpy(&before, &registry, sizeof(registry));
+    req.target = ZARC_HEALTH_DEGRADED;
+    r = review_lifecycle_preview(&registry, &req);
+    CHECK(r.status == REVIEW_DEPENDENCY && !r.native_called);
+    CHECK(memcmp(&before, &registry, sizeof(registry)) == 0);
+    registry.services[1].health = ZARC_HEALTH_DEGRADED;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_PREVIEW_ONLY);
+    req.id = 2u; req.target = ZARC_HEALTH_READY;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_PREVIEW_ONLY);
+    registry.services[0].health = ZARC_HEALTH_STOPPED;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_DEPENDENCY);
+    registry.services[0].health = ZARC_HEALTH_READY;
+    registry.services[0].dependency_count = 1u; registry.services[0].dependencies[0] = 2u;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_INVALID);
+    registry.services[0].dependency_count = 0u;
+    registry.services[1].dependencies[0] = 99u;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_INVALID);
+    registry.services[1].dependencies[0] = 1u;
+    registry.services[1].dependency_count = 2u; registry.services[1].dependencies[1] = 1u;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_INVALID);
+    registry.count = ZARC_DESCRIPTOR_MAX + 1u;
+    CHECK(review_lifecycle_preview(&registry, &req).status == REVIEW_INVALID);
+    CHECK(review_lifecycle_preview(NULL, &req).status == REVIEW_INVALID);
+}
+
 int main(void)
 {
+    test_oaif_lifecycle_preview();
+    test_oaif_lifecycle_boundaries();
     test_registration();
     test_readiness();
     test_transitions();

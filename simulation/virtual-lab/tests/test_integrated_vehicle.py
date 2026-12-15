@@ -29,8 +29,12 @@ def test_vehicle_components():
     from models.peripherals.gpio import GPIOPin, GPIOPort
     from models.peripherals.can import CANMessage, CANController, CANBus
 
-    # All imports successful
-    assert True
+    components = (
+        TemperatureSensor, VoltageSensor, CurrentSensor, PositionSensor,
+        LightingActuator, MotorActuator, FanActuator, GPIOPin, GPIOPort,
+        CANMessage, CANController, CANBus,
+    )
+    assert all(isinstance(component, type) for component in components)
 
 
 def test_sensor_actuator_integration():
@@ -77,7 +81,7 @@ def test_can_communication():
 
 def test_gpio_control():
     """Test GPIO control."""
-    from models.peripherals.gpio import GPIOPin, GPIOPort
+    from models.peripherals.gpio import GPIOPort
 
     # Create port
     port = GPIOPort("PORT_A", pin_count=8)

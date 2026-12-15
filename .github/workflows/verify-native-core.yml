@@ -1,21 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify candidate native core
-on:
-  pull_request:
-    paths:
-      - '.github/scripts/verify-dependency-source.sh'
-      - '.github/scripts/install-native-host-tools.sh'
-      - 'src/runtime/core/**'
-      - 'src/engineering/simulation/portable_topology_build.py'
-      - 'tests/simulation/test_portable_topology_build.py'
-      - 'src/engineering/simulation/distributed_topology_build.py'
-      - 'tests/simulation/test_distributed_topology_build.py'
-      - 'simulation/renode/distributed-composition.robot'
-      - 'simulation/renode/core.robot'
-      - '.github/workflows/verify-native-core.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 env:

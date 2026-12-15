@@ -1,16 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify ARM64 CPU-only installed native candidate
-on:
-  pull_request:
-    paths:
-      - 'src/runtime/core/**'
-      - '.github/workflows/verify-arm64-installed-candidate.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'src/runtime/core/**'
-      - '.github/workflows/verify-arm64-installed-candidate.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -29,7 +19,15 @@ jobs:
           cmake -S src/runtime/core -B build/arm64-core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DZARC_NATIVE_OPENSSL_TRUST=OFF
           cmake --build build/arm64-core --parallel 2
           ctest --test-dir build/arm64-core --output-on-failure --no-tests=error | tee build/arm64-evidence/core-tests.txt
+          # The SDK package suite does not execute the full core.c fixture.
+          # Run its existing native memory/quota and accelerator admission tests
+          # on actual ARM64 CPU hardware; no accelerator device is involved.
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I src/runtime/core/include \
+            src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/arm64-core-fixture
+          build/arm64-core-fixture | tee build/arm64-evidence/core-runtime-fixture.txt
+          sha256sum build/arm64-core-fixture > build/arm64-evidence/core-runtime-fixture.sha256
           cmake --install build/arm64-core --prefix "$RUNNER_TEMP/zarc-sdk"
+          python3 src/runtime/core/sdk/verify_install_surface.py --prefix "$RUNNER_TEMP/zarc-sdk" | tee build/arm64-evidence/install-surface.txt
           cmake -S src/runtime/core/sdk/consumer -B build/arm64-consumer -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/zarc-sdk" -DCMAKE_BUILD_TYPE=Release
           cmake --build build/arm64-consumer --parallel 2
           ctest --test-dir build/arm64-consumer --output-on-failure --no-tests=error | tee build/arm64-evidence/consumer-tests.txt

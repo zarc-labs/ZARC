@@ -10,9 +10,9 @@ from .reference_host_campaign import run_host_campaign
 from .reference_topology import fingerprint
 from .reference_vehicle_demo import build_demo, run_demo
 from .reference_live_scene import project_scene
-from .reference_vehicle_view import (VIEW_HTML, VIEW_SCRIPT, view_payload, read_geometry,
+from .reference_vehicle_view import (VIEW_HTML, VIEW_SCRIPT, view_payload,
                                      geometry_document, validate_geometry, trace_geometry_profiles)
-from .reference_vehicle_geometry import export_geometry
+from .reference_vehicle_geometry import export_geometry, read_geometry
 from .reference_view_context import attach_context, load_context
 from .studio_transport_recording import read_recording
 from .reference_socket_campaign import run_socket_campaign, verify_delivery

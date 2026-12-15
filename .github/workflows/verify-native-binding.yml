@@ -1,15 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify native alpha CAN FD binding
-on:
-  pull_request:
-    paths:
-      - '.github/scripts/verify-dependency-source.sh'
-      - '.github/scripts/install-native-host-tools.sh'
-      - 'src/runtime/core/**'
-      - '.github/workflows/verify-native-binding.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 env:

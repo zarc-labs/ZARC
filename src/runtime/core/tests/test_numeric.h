@@ -2,8 +2,148 @@
 #ifndef ZARC_NUMERIC_TEST_H
 #define ZARC_NUMERIC_TEST_H
 #include "zarc/numeric.h"
+/* OAIF review reference: 0741c52b534628dc2db5bd291031c0db177e5a1f.
+ * Expected numerical outcomes, not a normative contract or ABI change.
+ * Three out-of-native-range inputs are covered by the offline adapter
+ * campaign, not narrowed into a C argument. */
+static int oaif_numeric_review_test(void)
+{
+    int32_t out;
+    /* scale: zero */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(0),INT32_MAX,INT32_C(1),&out)==ZARC_OK && out==INT32_C(0));
+    /* scale: exact */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(12),INT32_C(3),INT32_C(2),&out)==ZARC_OK && out==INT32_C(18));
+    /* scale: positive-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(1),INT32_C(1),INT32_C(2),&out)==ZARC_OK && out==INT32_C(1));
+    /* scale: negative-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(-INT32_C(1),INT32_C(1),INT32_C(2),&out)==ZARC_OK && out==-INT32_C(1));
+    /* scale: negative-numerator */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(1),-INT32_C(1),INT32_C(2),&out)==ZARC_OK && out==-INT32_C(1));
+    /* scale: two-negatives */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(-INT32_C(1),-INT32_C(1),INT32_C(2),&out)==ZARC_OK && out==INT32_C(1));
+    /* scale: below-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(1),INT32_C(1),INT32_C(3),&out)==ZARC_OK && out==INT32_C(0));
+    /* scale: above-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(2),INT32_C(1),INT32_C(3),&out)==ZARC_OK && out==INT32_C(1));
+    /* scale: negative-above-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(-INT32_C(2),INT32_C(1),INT32_C(3),&out)==ZARC_OK && out==-INT32_C(1));
+    /* scale: positive-round */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(7),INT32_C(1),INT32_C(2),&out)==ZARC_OK && out==INT32_C(4));
+    /* scale: negative-round */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(-INT32_C(7),INT32_C(1),INT32_C(2),&out)==ZARC_OK && out==-INT32_C(4));
+    /* scale: minimum */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MIN,INT32_C(1),INT32_C(1),&out)==ZARC_OK && out==INT32_MIN);
+    /* scale: maximum */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MAX,INT32_C(1),INT32_C(1),&out)==ZARC_OK && out==INT32_MAX);
+    /* scale: max-product-then-divide */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MAX,INT32_MAX,INT32_MAX,&out)==ZARC_OK && out==INT32_MAX);
+    /* scale: min-product-then-divide */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MIN,INT32_MAX,INT32_MAX,&out)==ZARC_OK && out==INT32_MIN);
+    /* scale: positive-overflow */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MAX,INT32_C(2),INT32_C(1),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* scale: negative-overflow */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MIN,INT32_C(2),INT32_C(1),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* scale: negate-min */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MIN,-INT32_C(1),INT32_C(1),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* scale: both-min */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MIN,INT32_MIN,INT32_C(1),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* scale: zero-denominator */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(1),INT32_C(1),INT32_C(0),&out)==ZARC_INVALID && out==INT32_C(123456789));
+    /* scale: negative-denominator */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_C(1),INT32_C(1),-INT32_C(1),&out)==ZARC_INVALID && out==INT32_C(123456789));
+    /* scale: round-to-overflow */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MAX,INT32_MAX,INT32_C(2147483646),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* scale: zero-numerator */
+    out=INT32_C(123456789);
+    CHECK(zarc_scale_i32(INT32_MIN,INT32_C(0),INT32_C(1),&out)==ZARC_OK && out==INT32_C(0));
+    /* q16: q16-one-times-two */
+    out=INT32_C(123456789);
+    CHECK(zarc_q16_multiply(INT32_C(65536),INT32_C(131072),&out)==ZARC_OK && out==INT32_C(131072));
+    /* q16: q16-half-tie */
+    out=INT32_C(123456789);
+    CHECK(zarc_q16_multiply(-INT32_C(1),INT32_C(32768),&out)==ZARC_OK && out==-INT32_C(1));
+    /* q16: q16-max-times-two */
+    out=INT32_C(123456789);
+    CHECK(zarc_q16_multiply(INT32_MAX,INT32_C(131072),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* q16: q16-min-times-one */
+    out=INT32_C(123456789);
+    CHECK(zarc_q16_multiply(INT32_MIN,INT32_C(65536),&out)==ZARC_OK && out==INT32_MIN);
+    /* binary32: zero */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(0),&out)==ZARC_OK && out==INT32_C(0));
+    /* binary32: negative-zero */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(2147483648),&out)==ZARC_OK && out==INT32_C(0));
+    /* binary32: subnormal */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(8388607),&out)==ZARC_OK && out==INT32_C(0));
+    /* binary32: below-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(1056964607),&out)==ZARC_OK && out==INT32_C(0));
+    /* binary32: half */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(1056964608),&out)==ZARC_OK && out==INT32_C(1));
+    /* binary32: negative-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(3204448256),&out)==ZARC_OK && out==-INT32_C(1));
+    /* binary32: one-and-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(1069547520),&out)==ZARC_OK && out==INT32_C(2));
+    /* binary32: negative-one-and-half */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(3217031168),&out)==ZARC_OK && out==-INT32_C(2));
+    /* binary32: max-finite-i32 */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(1325400063),&out)==ZARC_OK && out==INT32_C(2147483520));
+    /* binary32: min-i32 */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(3472883712),&out)==ZARC_OK && out==INT32_MIN);
+    /* binary32: positive-overflow */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(1325400064),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* binary32: negative-overflow */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(3472883713),&out)==ZARC_FULL && out==INT32_C(123456789));
+    /* binary32: infinity */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(2139095040),&out)==ZARC_INVALID && out==INT32_C(123456789));
+    /* binary32: negative-infinity */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(4286578688),&out)==ZARC_INVALID && out==INT32_C(123456789));
+    /* binary32: nan */
+    out=INT32_C(123456789);
+    CHECK(zarc_binary32_to_i32(UINT32_C(2143289344),&out)==ZARC_INVALID && out==INT32_C(123456789));
+    CHECK(zarc_scale_i32(1,1,1,0)==ZARC_INVALID);
+    CHECK(zarc_q16_multiply(1,1,0)==ZARC_INVALID);
+    CHECK(zarc_binary32_to_i32(0,0)==ZARC_INVALID);
+    return 0;
+}
+
 static int numeric_test(void)
 {
+    CHECK(oaif_numeric_review_test()==0);
     int32_t out = 42;
     CHECK(zarc_scale_i32(1, 1, 2, &out) == ZARC_OK && out == 1);
     CHECK(zarc_scale_i32(-1, 1, 2, &out) == ZARC_OK && out == -1);

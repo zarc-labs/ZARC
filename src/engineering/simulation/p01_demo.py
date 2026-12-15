@@ -16,6 +16,7 @@ from uuid import uuid4
 
 from .lockstep_native_campaign import (
     canonical, check_source, digest, hash_file, require, require_loopback, robot_pass, write_new)
+from .p01_build_inventory import ROLES, verify_build_inventory
 from .p01_vehicle_view import P01NativeView
 
 SCHEMA = "zarc.studio-p01-demo/1"
@@ -23,7 +24,6 @@ RUNNER = "simulation/renode/run-p01-hpc.sh"
 NETWORK_CASE = "Four Native ECUs And Linux HPC Exchange Actual Ethernet Telemetry"
 PLANT_CASE = "Five Node Thermal Plant With Native HPC Logical Grant Barrier"
 TOOLS = ("bash", "git", "ip", "sudo", "sha256sum", "renode-test", "qemu-system-aarch64", "python3")
-ROLES = ("front", "rear", "body", "power")
 TERMINAL = ("COMPLETED", "FAILED", "CANCELLED")
 
 
@@ -54,43 +54,6 @@ def preflight(source, commit):
         identities[name] = hash_file(source / name)
     return {"inputs": identities, "tools": {name: {"path": str(Path(path).resolve()),
                     "sha256": hash_file(Path(path).resolve())} for name, path in tools.items()}}
-
-
-def build_inventory():
-    """Exact fixture build inventory, including required role variants."""
-    return {
-        "p01-network-evidence": {f"build/p01-network/{role}/zephyr/zephyr.{ext}"
-                                 for role in (*ROLES, "front-variant", "front-supply", "front-position")
-                                 for ext in ("elf", "bin", "hex")},
-        "p01-hpc-evidence": {"build/p01-hpc/overlay/p01-hpc",
-                             "build/p01-hpc/buildroot/images/Image",
-                             "build/p01-hpc/buildroot/images/rootfs.ext4"},
-    }
-
-
-def verify_build_inventory(source, commit):
-    """Check provisioned build bytes; no compiler or simulator execution."""
-    identities = {}
-    for folder, expected in build_inventory().items():
-        directory = source / "build" / folder
-        identity = directory / "source-commit.txt"
-        manifest = directory / "images.sha256"
-        require(identity.is_file() and identity.stat().st_size <= 128
-                and identity.read_text().strip() == commit, "build source identity mismatch")
-        require(manifest.is_file() and 0 < manifest.stat().st_size <= 65536,
-                "missing build manifest")
-        seen = set()
-        for line in manifest.read_text().splitlines():
-            parts = line.split(maxsplit=1)
-            require(len(parts) == 2, "invalid image manifest row")
-            sha, relative = parts[0], parts[1].lstrip("*")
-            require(relative in expected and relative not in seen, "unexpected image identity")
-            require(hash_file(source / relative) == sha, "native image digest mismatch")
-            identities[relative] = sha
-            seen.add(relative)
-        require(seen == expected, "incomplete native image inventory")
-        identities[str(manifest.relative_to(source))] = hash_file(manifest)
-    return identities
 
 
 def stop_process(process):
