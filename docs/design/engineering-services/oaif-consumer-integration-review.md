@@ -124,3 +124,16 @@ are permitted beyond that source. The 49 logic cases passed twice in
 isolation; the full Node graph byte campaign and three-repository
 verification remain NOT RUN. The graph emits detached native preview
 requests, not actual multi-provider execution or production activation.
+
+## Provider graph exact-byte and native review closure
+
+The updated candidate runs 56 Node checks and the native graph handoff
+matrix (42 selected rows across 15 root subsets, four variants and
+three original binding states: 504 preview checks per C compiler).
+The isolated Node campaign and both GCC and Clang C11 UBSan campaigns
+passed. The integrated runner has not yet been executed against three
+complete checkouts. Source snapshot a81db7c93f431601d84022d34a6f1864c88468fa includes the
+scoped nine-obligation trace review (see oaif-consumer-trace-review.md).
+The requirements and trace remain unchanged, DRAFT / NOT RUN, and the
+terminology revision is PENDING signature. The native graph checks are
+independent per-request previews, never a multi-provider activation.

@@ -13,7 +13,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ZARC_SOURCE = "3a511d5d6038009e364f5e516c0266a53925a876"
+from oaif_provider_graph_native import verify_native_graph
+
+ZARC_SOURCE = "a81db7c93f431601d84022d34a6f1864c88468fa"
 OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
@@ -284,6 +286,8 @@ def run(zarc, oaif, studio, cc, cxx, node):
         work = Path(directory)
         native, compatibility = native_checks(zarc, work, cc, cxx)
         provider_mapping = provider_mapping_checks(zarc, oaif, work, cc, node)
+        graph_native = verify_native_graph(graph_review, zarc / "src/runtime/core",
+            zarc / "src/engineering/tooling/verification/oaif_provider_graph_probe.c", cc, work)
         inventory = json.loads(call([sys.executable, "-c", PRODUCE, work], zarc, env=zen))
         if len(inventory) != 7:
             raise ValueError("incomplete producer inventory")
@@ -324,6 +328,7 @@ def run(zarc, oaif, studio, cc, cxx, node):
             "provider_mapping_review":provider_mapping,
             "governed_history_review":governed,
             "provider_graph_review":graph_review,
+            "provider_graph_native_review":graph_native,
             "oaif_contract_reference":OAIF_CONTRACT_REFERENCE,
             "status":"PASS","acceptance":"NOT RUN","normative_admission":False,
             "independent_qualification":"NOT RUN"}

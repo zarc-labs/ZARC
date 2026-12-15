@@ -29,7 +29,7 @@ cases; the complete Node run is NOT RUN at preparation.
 
     node src/engineering/tooling/verification/check_oaif_provider_graph.mjs ../OAIF
 
-The trusted OAIF peer must be aa953038764687409b049ccb39cabbefcc76cfc5. Native multi-profile
+The trusted OAIF peer must be aa953038764687409b049ccb39cabbefcc76cfc5. Actual simultaneous multi-provider
 execution, real provider identity, arbitrary dependency/revision mappings,
 full consumer regression and independent qualification remain outstanding.
 No production pin, authorization, requirement acceptance or release changes.
@@ -45,7 +45,7 @@ with the existing single-contract mapping
 This was isolated JavaScript execution with placeholder digests, not
 an exact-byte SHA-256, full Node CLI, native handoff or checkout run.
 The combined runner now requires both the 49 logic cases and seven
-byte cases to pass; those seven byte cases remain NOT RUN.
+byte cases to pass; those seven byte cases were NOT RUN at that stage; the subsequent isolated exact-byte run is recorded below.
 
 ## Exact-byte and native handoff verification
 
