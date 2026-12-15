@@ -1,0 +1,38 @@
+name: Scoped consolidated CI repair verification
+on:
+  push:
+    branches: [ops/verify-consolidated-ci-repair-20261215]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fix/consolidated-ci-regressions
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check exact repair source and regenerate only measured artifacts
+        env:
+          PYTHONPATH: src:.
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ba44507d8492787791865d2fe6ba2937e5acc38e"
+          python -m engineering architecture package-layering --update
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/architecture/5.0.0/package-layering.json docs/architecture/5.0.0/package-layering.md
+          if ! git diff --cached --quiet; then git commit -m "Reproduce architecture census from exact repair candidate"; fi
+          python -m engineering pipeline verify-assessment-pins --refresh-ledger
+          git add docs/design/engineering-services/implementation-assessment-pin-drift.json
+          if ! git diff --cached --quiet; then git commit -m "Record actual candidate evidence drift without altering historical pins"; fi
+          python -m engineering pipeline verify-assessment-pins
+          python -m unittest tests.test_workflow_triggers tests.simulation.test_clock_sdk_preflight tests.test_package_layering tests.test_repository_naming -v
+          python -m pip install setuptools wheel
+          python -m unittest tests.test_distribution_packaging -v
+          git diff --check
+          git push origin HEAD:refs/heads/fix/consolidated-ci-regressions
