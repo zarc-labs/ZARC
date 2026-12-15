@@ -1,18 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify independent synthetic diagnostic decoding
-on:
-  pull_request:
-    paths:
-      - 'tests/simulation/diagnostic_peer_candidate.py'
-      - 'src/engineering/simulation/diagnostic_uds.py'
-      - '.github/workflows/verify-diagnostic-independent-decode.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'tests/simulation/diagnostic_peer_candidate.py'
-      - 'src/engineering/simulation/diagnostic_uds.py'
-      - '.github/workflows/verify-diagnostic-independent-decode.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:

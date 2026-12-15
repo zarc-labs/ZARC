@@ -4,18 +4,7 @@
 # configuration change; see docs/guides/python-packaging-boundary.md.
 name: Verify distribution packaging boundary
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    paths:
-      - 'pyproject.toml'
-      - 'src/**'
-      - 'tests/test_distribution_packaging.py'
-      - 'tests/test_compare_release_artifacts.py'
-      - 'docs/guides/python-packaging-boundary.md'
-      - '.github/workflows/verify-distribution-packaging.yml'
-  workflow_dispatch:
+on: [workflow_call, workflow_dispatch]
 
 permissions:
   contents: read
