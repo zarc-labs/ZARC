@@ -33,3 +33,25 @@ to the earlier candidate; it must be updated after these additional review
 changes before a combined checkout run. Existing native semantics,
 requirements and production pins remain unchanged. Independent qualification
 and full interoperability remain NOT RUN.
+
+## Reproducible isolated host campaign
+
+The offline C campaign covers 1,728 finite two-service lifecycle cases and
+11,520 local provider combinations. It compares independent finite-case
+expectations, native invocation state and result, and checks the original
+struct bytes remain unchanged on every case. The campaign passed with
+GCC 14.2.0 and Clang 17.0.0, C11, strict warnings and undefined-behavior
+sanitization: 13,248/13,248 per compiler (26,496 executions total).
+The native sources and three native headers plus the new preview header
+were reconstructed and verified against their Git blob IDs; the campaign
+source was authored locally and is included in this branch. This does
+not assert execution of the two complete native CTest targets or the
+upstream OAIF implementation.
+
+From the ZARC root, in a shell with GCC or Clang:
+
+    gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc/runtime/core/include -Isrc/runtime/core/tests src/runtime/core/src/service_descriptor.c src/runtime/core/src/interop_profile.c src/engineering/tooling/verification/oaif_compatibility_campaign.c -o /tmp/oaif-compatibility-campaign
+    /tmp/oaif-compatibility-campaign
+
+Repeat with clang. The scope is finite local synthetic review and not
+production qualification. The existing public API behavior is unchanged.
