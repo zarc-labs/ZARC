@@ -19,11 +19,11 @@ if not __package__:
 
 from engineering.tooling.verification.oaif_provider_graph_native import verify_native_graph  # noqa: E402
 
-ZARC_SOURCE = "0dc5e65d312d610f0c7cdf2c91130ec4b9d02c04"
+ZARC_SOURCE = "b4def253042963a69392ce7fc6810441f5b57d59"
 OAIF_SOURCE = "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
-STUDIO_SOURCE = "defb13353199b9eacabeb9e0b25e84411ef72b01"
+STUDIO_SOURCE = "0ba84154a73a12118b5331da13543d2ed4c5f824"
 ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
@@ -255,7 +255,8 @@ def run(zarc, oaif, studio, cc, cxx, node):
     oen = python_env(oaif)
     suites = ["tests.simulation.test_oaif_review",
               "tests.simulation.test_oaif_host_review",
-              "tests.simulation.test_oaif_collection_review"]
+              "tests.simulation.test_oaif_collection_review",
+              "tests.test_oaif_consumer_review"]
     call([sys.executable, "-m", "unittest", "-v", *suites], zarc, env=zen)
     call([node, "--test", "tests/oaif-review-inspection.test.mjs",
           "tests/oaif-review-panel.test.mjs"], studio)
