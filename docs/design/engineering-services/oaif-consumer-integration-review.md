@@ -150,3 +150,7 @@ generated outputs. All controlled records and the committed pin-drift
 ledger are unchanged. The updated runner pins 921c0c5aae439487b390ae4aa062faebb87a0eb4, allowing only
 the named documentation and runner modifications beyond that source.
 No product acceptance or independent qualification is asserted.
+
+## Current pre-main reconciliation — 2026-12-15
+
+The new execution candidate pins ZARC 0dc5e65d312d610f0c7cdf2c91130ec4b9d02c04 and Studio defb13353199b9eacabeb9e0b25e84411ef72b01. Both retain prior review ancestry and their respective current pre-main snapshots. The prior runner and all historical evidence remain in Git history. The two overlapping ZARC C test files retain every line of the pre-main characterization tests in order; the candidate adds the preview tests. The Studio reconciliation had no differing overlapping paths. Full resulting Git tree identity checks passed for 2,451 ZARC and 751 Studio non-tree entries. These are source reconciliation checks only, not test execution. The OAIF review reference and product pins remain unchanged. The exact integrated three-checkout campaign, browser execution and independent acceptance remain NOT RUN. The source guard is unchanged; only the planned candidate identities are updated.

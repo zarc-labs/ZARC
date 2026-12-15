@@ -15,11 +15,11 @@ from tempfile import TemporaryDirectory
 
 from oaif_provider_graph_native import verify_native_graph
 
-ZARC_SOURCE = "921c0c5aae439487b390ae4aa062faebb87a0eb4"
+ZARC_SOURCE = "0dc5e65d312d610f0c7cdf2c91130ec4b9d02c04"
 OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
-STUDIO_SOURCE = "be6e1f00a1c0d19761aeb99afc45a3c9e3f1611c"
+STUDIO_SOURCE = "defb13353199b9eacabeb9e0b25e84411ef72b01"
 ALLOWED_RUNNER_UPDATES = {
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "docs/design/engineering-services/oaif-consumer-integration-review.md",
