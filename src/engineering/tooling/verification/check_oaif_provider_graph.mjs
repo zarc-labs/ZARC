@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {compileProviderMapping,sha256} from './oaif_provider_mapping.mjs';
 import {compileProviderGraph,compilePinnedProviderGraph} from './oaif_provider_graph.mjs';
-const OAIF_COMMIT="aa953038764687409b049ccb39cabbefcc76cfc5",RESOLVER_BLOB="e6b1d566ea4eeb650b9927ca114dd3875204da77";
+const OAIF_COMMIT="3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",RESOLVER_BLOB="e6b1d566ea4eeb650b9927ca114dd3875204da77";
 function runCases(compile,factory,single,makeDigest){
  const check=(ok,id)=>{if(!ok)throw Error(id);},copy=x=>JSON.parse(JSON.stringify(x));
  const ids=["app","core","telemetry","spare"];

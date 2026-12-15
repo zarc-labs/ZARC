@@ -13,10 +13,14 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from oaif_provider_graph_native import verify_native_graph
+# Support the documented direct script invocation and the canonical module route.
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from engineering.tooling.verification.oaif_provider_graph_native import verify_native_graph  # noqa: E402
 
 ZARC_SOURCE = "0dc5e65d312d610f0c7cdf2c91130ec4b9d02c04"
-OAIF_SOURCE = "aa953038764687409b049ccb39cabbefcc76cfc5"
+OAIF_SOURCE = "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01"
 # Older artifact identity embedded in the already-reviewed producer reports.
 OAIF_CONTRACT_REFERENCE = "0741c52b534628dc2db5bd291031c0db177e5a1f"
 STUDIO_SOURCE = "defb13353199b9eacabeb9e0b25e84411ef72b01"

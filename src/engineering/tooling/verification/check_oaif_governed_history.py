@@ -9,9 +9,13 @@ import subprocess
 import sys
 from types import ModuleType
 
-from oaif_governed_history import replay
+# Support the documented direct script invocation and the canonical module route.
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-OAIF_COMMIT = "aa953038764687409b049ccb39cabbefcc76cfc5"
+from engineering.tooling.verification.oaif_governed_history import replay  # noqa: E402
+
+OAIF_COMMIT = "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01"
 PINS = {
     "conformance/observation.py": "ab0fb09ad911ab7a415bd0cd4995ad0f039a9158",
     "conformance/stateful.py": "70a93d6447426fcd7bb6d9bc82ea256f83a87693",
