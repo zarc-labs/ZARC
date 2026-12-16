@@ -28,7 +28,7 @@ SOURCE_COLUMNS = (
 )
 ADDED_COLUMNS = (
     "Initial Priority", "Initial Workflow Status", "Owner", "Claim Token", "Claim Time",
-    "Last Updated", "Requirement IDs", "Files", "Branch", "Commit", "Pull Request",
+    "Last Updated", "Starting Revision", "Requirement IDs", "Files", "Branch", "Commit", "Pull Request",
     "CI Status", "Tests Executed", "Evidence", "Blocker", "Next Action", "Merge Commit",
     "Completed Time", "Remaining Limitations",
 )
