@@ -27,6 +27,12 @@ For visual vehicle engineering, synthetic vehicle simulation and signal explorat
 
 This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
 
+## OAIF and interface authority
+
+[OAIF — Open Automotive Interface Framework](https://github.com/zarc-labs/OAIF) is the proposed independent upstream framework for reviewed, rights-cleared public automotive interface specifications and conformance contracts. ZARC is a reference runtime and engineering implementation; ZARC-Studio provides engineering tooling and virtual environments. OAIF is intended to be consumable without either product checkout.
+
+ZARC retains its present contract authority and both products retain their existing contract pins until an authorized cutover. The [experimental OAIF review candidate](https://github.com/zarc-labs/OAIF/tree/main/candidates/0.1.0-candidate.1) is not a normative specification or an approved production release. The [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231) requires rights-cleared classification, an approved immutable release, verified consumer compatibility and rollback before any retirement of duplicate authoring authority. See the [supplier adoption guide](docs/guides/supplier-adoption.md#oaif-interface-transition) for the adoption boundary. No industry recognition, interoperability qualification or product acceptance is asserted.
+
 ## ZARC-Studio separation
 
 [ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio) is the intended home for the engineering UI, virtual vehicle and ECU orchestration, simulated environments, and integration campaigns. ZARC remains the source of product requirements, runtime, public interfaces, and product verification. The [migration boundary and retirement gates](docs/design/local-engineering/studio-separation.md) describe the staged cutover. Existing executable Studio-related paths remain available during migration until their replacement and regression evidence are established. No product acceptance status changes.
