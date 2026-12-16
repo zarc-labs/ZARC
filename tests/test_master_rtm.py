@@ -276,7 +276,7 @@ class MasterRtmFreshnessTests(unittest.TestCase):
             # Distinct but semantically equivalent bytes exercise alternate-root hashing.
             relative = master_rtm.EVIDENCE_CLAIMS
             with (root / relative).open("ab") as handle:
-                handle.write(b"\\n")
+                handle.write(b"\n")
             self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
             manifest = json.loads((root / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["inputs"][relative.as_posix()],
