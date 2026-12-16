@@ -86,7 +86,12 @@ No files outside the declared ownership were touched.
   `someip_service`, `lin_schedule`, `network_management`,
   `transport_profile`, `zonal_traffic`, `time_sync`, `routing_map`,
   `session_reset`.
-- Full suite: `python -m pytest tests -q` — see PR body for the recorded total.
+- Full suite: `python -m pytest tests -q` was attempted but exceeds the
+  10-minute reporting budget on this host (still running after ~25 minutes
+  due to heavy simulation tests) and was stopped. The executed subset is
+  reported above. `tests/test_tooling_layout.py` (3 tests) fails identically
+  on pristine `main` 8101c5bd — pre-existing, not B05-related; the remaining
+  layout/packaging/inventory gates run here passed (51 passed).
 
 ## Honesty statements
 
