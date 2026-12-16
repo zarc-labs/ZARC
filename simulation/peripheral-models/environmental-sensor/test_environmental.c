@@ -72,6 +72,30 @@ int main(void)
     next.temperature_unit = next.humidity_unit;
     struct env_context invalid = {0};
     CHECK(env_init(&invalid, &next) == ZARC_INVALID && !invalid.configured);
+    /* Independently derived rounding cases around zero, with the exact age
+     * boundary accepted and the next older sample rejected. Synthetic only. */
+    struct env_config boundary_cfg = cfg;
+    boundary_cfg.temperature_offset_milli = 0;
+    boundary_cfg.humidity_offset_milli = 0;
+    struct env_context boundary = {0};
+    CHECK(env_init(&boundary, &boundary_cfg) == ZARC_OK);
+    const int64_t micro_values[] = {-501, -500, -499, 0, 499, 500, 501};
+    const int32_t milli_values[] = {-1, -1, 0, 0, 0, 1, 1};
+    for (size_t i = 0; i < sizeof micro_values / sizeof micro_values[0]; ++i) {
+        const uint32_t tick = (uint32_t)i + 1u;
+        const int64_t micro = micro_values[i];
+        struct env_frame frame = {ENV_READY, boundary_cfg.epoch, tick,
+            boundary_cfg.calibration_revision, micro, micro < 0 ? -micro : micro};
+        CHECK(env_project(&boundary, &frame, tick + boundary_cfg.max_age_ms, &p) == ZARC_OK);
+        CHECK(p.reason == ENV_ACCEPTED && p.temperature_admission.valid && p.humidity_admission.valid);
+        CHECK(p.temperature.value == milli_values[i]);
+        CHECK(p.humidity.value == (milli_values[i] < 0 ? -milli_values[i] : milli_values[i]));
+        CHECK(p.temperature_admission.age_ms == boundary_cfg.max_age_ms);
+        CHECK(p.humidity_admission.age_ms == boundary_cfg.max_age_ms);
+    }
+    const struct env_frame stale = {ENV_READY, boundary_cfg.epoch, 8, boundary_cfg.calibration_revision, 0, 0};
+    CHECK(env_project(&boundary, &stale, 8u + boundary_cfg.max_age_ms + 1u, &p) == ZARC_OK);
+    CHECK(p.reason == ENV_STALE && bad(&p));
     puts("ZARC-ENVIRONMENTAL-CANDIDATE PASS (synthetic only)");
     return 0;
 }
