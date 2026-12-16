@@ -85,6 +85,14 @@ class ClassifyExecutionTests(unittest.TestCase):
         result = classify_execution(_manifest(), required_capabilities=[])
         self.assertFalse(result["admission_blocked"])
 
+    def test_malformed_required_capabilities_refused(self):
+        for malformed in (False, 0, "", {}, (), True, "uart", {"uart"}, [None], [False]):
+            with self.subTest(malformed=malformed):
+                with self.assertRaises(ValueError):
+                    classify_execution(_manifest(), required_capabilities=malformed)
+                with self.assertRaises(ValueError):
+                    admit_or_block(_manifest(), required_capabilities=malformed)
+
 
 class AdmitOrBlockTests(unittest.TestCase):
     def test_admitted_when_all_requirements_met(self):
