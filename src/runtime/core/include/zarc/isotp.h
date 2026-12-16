@@ -16,8 +16,10 @@ extern "C" {
  * is refused instead of silently truncated. The single-frame escape form
  * (PCI 0x00) is accepted on receive from CAN FD peers. Single frames are
  * emitted only for payloads of 1..7 bytes, which is valid on every frame
- * size. Every failure is latched in the object and reported by the accessors:
- * no transfer silently stops or reports success after an error.
+ * size. A first frame that already carries the whole payload completes the
+ * transmission and no flow control is awaited. Every failure is latched in
+ * the object and reported by the accessors: no transfer silently stops or
+ * reports success after an error.
  *
  * Timeouts use the caller's monotonic 32-bit millisecond tick. Flow-control
  * block size and separation time are honoured as bounds, not hints. */

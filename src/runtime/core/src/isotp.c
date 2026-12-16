@@ -110,9 +110,18 @@ enum zarc_result zarc_isotp_send_begin(struct zarc_isotp_sender *sender,
     next.offset = chunk;
     next.sequence = 1u;
     next.started = true;
-    next.waiting_flow_control = true;
-    next.deadline_ms = now_ms + config->n_bs_ms;
     next.failure = ZARC_ISOTP_NO_FAILURE;
+    /* A first frame that already carries the whole payload completes the
+     * transmission: a compliant peer sends no flow control for it and no
+     * consecutive frame may follow (ISO 15765-2 segmentation). */
+    if (chunk >= length) {
+        next.complete = true;
+        next.waiting_flow_control = false;
+        next.deadline_ms = 0;
+    } else {
+        next.waiting_flow_control = true;
+        next.deadline_ms = now_ms + config->n_bs_ms;
+    }
     *frame_length = config->frame_size;
     *sender = next;
     return ZARC_OK;
