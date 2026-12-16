@@ -25,11 +25,22 @@ static void zero_frame(uint8_t *frame, size_t length)
     memset(frame, 0, length);
 }
 
+/* Legal normal-addressing CAN/CAN FD data lengths at or above 8. */
+static size_t padded_size(size_t required)
+{
+    static const uint8_t sizes[] = {8u, 12u, 16u, 20u, 24u, 32u, 48u, 64u};
+    for (size_t i = 0; i < sizeof sizes / sizeof sizes[0]; ++i) {
+        if (required <= sizes[i]) return sizes[i];
+    }
+    return 0u;
+}
+
 enum zarc_result zarc_isotp_config_validate(const struct zarc_isotp_config *config)
 {
     if (!config) return ZARC_INVALID;
     if (config->frame_size < ZARC_ISOTP_FRAME_MIN ||
-        config->frame_size > ZARC_ISOTP_FRAME_MAX)
+        config->frame_size > ZARC_ISOTP_FRAME_MAX ||
+        padded_size(config->frame_size) != config->frame_size)
         return ZARC_INVALID;
     if (!config->n_bs_ms || !config->n_cr_ms) return ZARC_INVALID;
     /* The announced separation time is expressed in whole milliseconds. */
@@ -87,17 +98,24 @@ enum zarc_result zarc_isotp_send_begin(struct zarc_isotp_sender *sender,
     next.config = *config;
     next.data = payload;
     next.length = length;
-    /* A single frame is emitted only for payloads that fit the classic
-     * one-byte length field; larger payloads use the first-frame form. */
-    if (length <= ZARC_ISOTP_SINGLE_MAX) {
-        zero_frame(frame, config->frame_size);
-        frame[0] = (uint8_t)(ZARC_ISOTP_PCI_SF | (length & ZARC_ISOTP_PCI_KIND));
-        memcpy(frame + 1, payload, length);
+    /* A message that fits one frame must not be sent as a First Frame.
+     * Short messages use the classic length nibble and an eight-byte
+     * frame. Wider single frames use the CAN FD escape length and the
+     * smallest legal padded data length that carries the payload. */
+    if (length <= ZARC_ISOTP_SINGLE_MAX ||
+        (config->frame_size > ZARC_ISOTP_FRAME_MIN &&
+         length <= (size_t)config->frame_size - 2u)) {
+        const size_t start = length <= ZARC_ISOTP_SINGLE_MAX ? 1u : 2u;
+        const size_t used = padded_size(length + start);
+        zero_frame(frame, used);
+        if (start == 1u) frame[0] = (uint8_t)length;
+        else frame[1] = (uint8_t)length;
+        memcpy(frame + start, payload, length);
         next.offset = length;
-        next.started = true;
+        next.started = false;
         next.complete = true;
         next.failure = ZARC_ISOTP_NO_FAILURE;
-        *frame_length = config->frame_size;
+        *frame_length = used;
         *sender = next;
         return ZARC_OK;
     }
@@ -111,17 +129,8 @@ enum zarc_result zarc_isotp_send_begin(struct zarc_isotp_sender *sender,
     next.sequence = 1u;
     next.started = true;
     next.failure = ZARC_ISOTP_NO_FAILURE;
-    /* A first frame that already carries the whole payload completes the
-     * transmission: a compliant peer sends no flow control for it and no
-     * consecutive frame may follow (ISO 15765-2 segmentation). */
-    if (chunk >= length) {
-        next.complete = true;
-        next.waiting_flow_control = false;
-        next.deadline_ms = 0;
-    } else {
-        next.waiting_flow_control = true;
-        next.deadline_ms = now_ms + config->n_bs_ms;
-    }
+    next.waiting_flow_control = true;
+    next.deadline_ms = now_ms + config->n_bs_ms;
     *frame_length = config->frame_size;
     *sender = next;
     return ZARC_OK;
@@ -256,13 +265,13 @@ static enum zarc_result receive_single(struct zarc_isotp_receiver *receiver,
     size_t start = 1u;
     if (!length) {
         /* The escape form is only legal on wider-than-classic frames. */
-        if (receiver->config.frame_size <= ZARC_ISOTP_FRAME_MIN || frame_length < 2u)
+        if (frame_length <= ZARC_ISOTP_FRAME_MIN)
             return receiver_fail(receiver, ZARC_ISOTP_FAIL_LENGTH, ZARC_DENIED);
         length = frame[1];
         start = 2u;
         if (length < 8u || length > ZARC_ISOTP_SF_ESCAPE_MAX)
             return receiver_fail(receiver, ZARC_ISOTP_FAIL_LENGTH, ZARC_DENIED);
-    } else if (length > ZARC_ISOTP_SINGLE_MAX) {
+    } else if (length > ZARC_ISOTP_SINGLE_MAX || frame_length > ZARC_ISOTP_FRAME_MIN) {
         return receiver_fail(receiver, ZARC_ISOTP_FAIL_LENGTH, ZARC_DENIED);
     }
     if (length > receiver->capacity)
@@ -283,6 +292,8 @@ static enum zarc_result receive_first(struct zarc_isotp_receiver *receiver,
     uint8_t *flow_control, size_t flow_control_capacity,
     size_t *flow_control_length)
 {
+    if (frame_length < 2u)
+        return receiver_fail(receiver, ZARC_ISOTP_FAIL_LENGTH, ZARC_DENIED);
     size_t total = ((size_t)(frame[0] & ZARC_ISOTP_PCI_KIND) << 8) | frame[1];
     size_t start = 2u;
     if (!total) {
@@ -308,10 +319,10 @@ static enum zarc_result receive_first(struct zarc_isotp_receiver *receiver,
         (void)reported;
         return receiver_fail(receiver, ZARC_ISOTP_FAIL_OVERFLOW, ZARC_DENIED);
     }
-    if (frame_length <= start)
+    if (frame_length <= start || total <= frame_length - start ||
+        (frame_length <= ZARC_ISOTP_FRAME_MIN && total <= ZARC_ISOTP_SINGLE_MAX))
         return receiver_fail(receiver, ZARC_ISOTP_FAIL_LENGTH, ZARC_DENIED);
-    size_t chunk = frame_length - start;
-    if (chunk > total) chunk = total;
+    const size_t chunk = frame_length - start;
     memcpy(receiver->data, frame + start, chunk);
     receiver->offset = chunk;
     receiver->expected = total;
@@ -319,12 +330,6 @@ static enum zarc_result receive_first(struct zarc_isotp_receiver *receiver,
     receiver->sequence = 1u;
     receiver->block_count = 0;
     receiver->complete = false;
-    if (chunk >= total) {
-        receiver->length = total;
-        receiver->complete = true;
-        receiver->active = false;
-        return ZARC_OK;
-    }
     receiver->active = true;
     receiver->deadline_ms = now_ms + receiver->config.n_cr_ms;
     return emit_flow_control(receiver, ZARC_ISOTP_FC_CTS, flow_control,
