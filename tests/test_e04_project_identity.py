@@ -3,7 +3,7 @@
 
 Wave-1 scope (plan §7.4): this module verifies the CURRENT ZARC identity and
 artifact-chain behavior that the shared project identity design in
-``docs/governance/prog-e/E04-project-identity.md`` builds on. It changes no
+``docs/governance/prog-e/e04-project-identity.md`` builds on. It changes no
 production code. Repository fixtures and published documents are only read;
 every write goes to a temporary directory. ``GAP_REGISTER`` below maps each
 cross-repo handshake point (H0-H8) from the design document to current
@@ -40,9 +40,9 @@ from simulation.renode.lab import CASES
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_FIXTURE = ROOT / "tests" / "fixtures" / "local-engineering" / "supplier-workspace"
 PROTOCOL_DOCUMENT = ROOT / "interfaces" / "schemas" / "studio-bridge" / "provider-protocol.json"
-DESIGN_DOC = ROOT / "docs" / "governance" / "prog-e" / "E04-project-identity.md"
+DESIGN_DOC = ROOT / "docs" / "governance" / "prog-e" / "e04-project-identity.md"
 
-# Gap register: each design handshake point (E04-project-identity.md §4)
+# Gap register: each design handshake point (e04-project-identity.md §4)
 # mapped to current reality, with the verified evidence behind the status.
 GAP_REGISTER = {
     "H0": {
