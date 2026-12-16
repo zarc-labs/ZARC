@@ -1,0 +1,859 @@
+#!/usr/bin/env python3
+"""Render the master requirements traceability matrix from the controlled registers.
+
+This is the single consolidated traceability artifact for the ZARC baseline. It
+reads the immutable requirements registers, the controlled architecture
+traceability registers, the candidate implementation register, the assessment
+register, the allocation review register, the cross-repository mirror rows in
+the master task register and the simulation evidence-claims register, and
+renders:
+
+- docs/traceability/reports/master-rtm.csv       (one row per obligation)
+- docs/traceability/reports/coverage.json        (metrics with formulas)
+- docs/traceability/reports/traceability-metrics.md
+- docs/traceability/mappings/*.csv               (normalized relationships)
+- docs/traceability/manifest.json                (input identity and counts)
+
+`--check` fails when any committed artifact no longer matches the registers at
+the current revision, the same freshness discipline gap_analysis.py applies to
+the gap-analysis report.
+
+Honesty rules baked into this generator:
+
+- The requirements baseline is read, never modified. Its controlled state
+  (Status = DRAFT, Evidence = NOT RUN, approval PENDING) is reported as found.
+- No row may claim an executed verification, linked evidence, integration
+  verification or physical validation that the registers do not record.
+- Candidate links are linkage, not evidence; simulated test paths are never
+  counted as physical verification.
+- Cross-repository rows (ZARC-Studio, OAIF) mirror rows of the master task
+  register and keep the source register's own statuses verbatim.
+
+Run:  python -m engineering evidence master-rtm [--check]
+"""
+# SPDX-License-Identifier: MIT
+import argparse
+import csv
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+
+REGISTER = Path("docs/requirements/5.0.0")
+LINKS = Path("docs/design/engineering-services/candidate-implementation-links.json")
+ASSESSMENTS = Path("docs/design/engineering-services/implementation-assessments.json")
+ARCH_TRACE = Path("docs/architecture/5.0.0/traceability/requirements-traceability.csv")
+CLAUSE_TRACE = Path("docs/architecture/5.0.0/traceability/clause-traceability.csv")
+ALLOCATION_REVIEW = Path("docs/architecture/5.0.0/review/allocation-review.csv")
+TASK_REGISTER = Path("docs/governance/master-task-register.csv")
+EVIDENCE_CLAIMS = Path("simulation/evidence-claims.json")
+OUTPUT = Path("docs/traceability")
+SCHEMA = "zarc.master-rtm/1"
+
+# Recorded external reference (not re-derivable inside this repository): the
+# ZARC-Studio requirements register at main c9865d9 (read 2026-12-16) carries
+# 71 STU-* requirements. The ZARC master task register mirrors all 71 at this
+# revision (earlier revisions mirrored only 64; STU-3D-001..007 arrived with
+# the task-register history commit on main, 057cd992). TR-24 must re-verify
+# against the current Studio main.
+STUDIO_EXTERNAL_TOTAL = 71
+
+# The master directive keeps implementation, verification, integration and
+# evidence as separate status dimensions. Entry criteria are documented in
+# docs/traceability/schema/master-rtm.schema.json.
+IMPLEMENTATION_STATUS_BY_DISPOSITION = {
+    "PARTIAL": "PARTIALLY_IMPLEMENTED",
+    "NOT_VERIFIED": "-",
+    "NOT_DEMONSTRATED": "-",
+    "PHYSICAL_GATE": "-",
+    "EXTERNAL_GATE": "-",
+}
+
+FIELDS = [
+    "baseline_version",
+    "requirement_id",
+    "parent_requirement_id",
+    "obligation_id",
+    "row_class",
+    "stakeholder_need_id",
+    "clause_id",
+    "requirement_text",
+    "requirement_type",
+    "priority",
+    "applicability",
+    "activation_condition",
+    "acceptance_criteria",
+    "architecture_id",
+    "design_id",
+    "responsible_repository",
+    "supporting_repositories",
+    "component_id",
+    "package",
+    "module",
+    "interface_id",
+    "source_file",
+    "source_symbol",
+    "source_start_line",
+    "source_end_line",
+    "implementation_commit_sha",
+    "source_permalink",
+    "implementation_status",
+    "assessment_disposition",
+    "verification_id",
+    "verification_method",
+    "test_case_id",
+    "test_file",
+    "test_symbol",
+    "test_assertion",
+    "expected_result",
+    "actual_result",
+    "execution_environment",
+    "execution_timestamp",
+    "tested_commit_sha",
+    "verification_status",
+    "integration_status",
+    "evidence_location",
+    "evidence_checksum",
+    "evidence_status",
+    "baseline_approval_status",
+    "release_version",
+    "physical_verification_required",
+    "physical_verification_status",
+    "remaining_gap",
+    "dependency",
+    "risk",
+    "responsible_owner",
+    "review_status",
+    "last_reviewed",
+    "source_register",
+    "source_status",
+]
+
+NONE = "-"
+
+
+def read_csv(path):
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def digest_of(root, paths):
+    """Identity of the inputs, so artifacts only change when the data does."""
+    accumulator = hashlib.sha256()
+    for path in paths:
+        accumulator.update(str(path).replace("\\", "/").encode("ascii") + b"\0")
+        accumulator.update((root / path).read_bytes())
+    return accumulator.hexdigest()
+
+
+INPUT_PATHS = [
+    REGISTER / "requirements.csv", REGISTER / "clauses.csv",
+    REGISTER / "trace.csv", REGISTER / "needs.csv",
+    REGISTER / "manifest.json", REGISTER / "approval.json",
+    LINKS, ASSESSMENTS, ARCH_TRACE, CLAUSE_TRACE, ALLOCATION_REVIEW,
+    TASK_REGISTER, EVIDENCE_CLAIMS,
+]
+
+
+def collect(root):
+    requirements = read_csv(root / REGISTER / "requirements.csv")
+    clauses = read_csv(root / REGISTER / "clauses.csv")
+    trace = read_csv(root / REGISTER / "trace.csv")
+    needs = read_csv(root / REGISTER / "needs.csv")
+    manifest = read_json(root / REGISTER / "manifest.json")
+    approval = read_json(root / REGISTER / "approval.json")
+    links = read_json(root / LINKS)["links"]
+    assessments = read_json(root / ASSESSMENTS)["records"]
+    arch = {row["Requirement_ID"]: row for row in read_csv(root / ARCH_TRACE)}
+    clause_arch = {row["Clause_ID"]: row for row in read_csv(root / CLAUSE_TRACE)}
+    allocation_review = {row["Requirement_ID"]: row
+                         for row in read_csv(root / ALLOCATION_REVIEW)}
+    tasks = read_csv(root / TASK_REGISTER)
+    claims = read_json(root / EVIDENCE_CLAIMS)
+    digests = digest_of(root, INPUT_PATHS)
+    return dict(requirements=requirements, clauses=clauses, trace=trace,
+                needs=needs, manifest=manifest, approval=approval, links=links,
+                assessments=assessments, arch=arch, clause_arch=clause_arch,
+                allocation_review=allocation_review, tasks=tasks,
+                claims=claims, digest=digests,
+                input_hashes={path.as_posix(): hashlib.sha256((root / path).read_bytes()).hexdigest()
+                              for path in INPUT_PATHS})
+
+
+def validate(data):
+    """Refuse to render from a register state that contradicts the manifest."""
+    declared = data["manifest"]["counts"]
+    requirement_ids = {row["ID"] for row in data["requirements"]}
+    clause_ids = {row["Clause_ID"] for row in data["clauses"]}
+    traced = {row["Requirement_ID"]: row for row in data["trace"]}
+    checks = [
+        (len(data["requirements"]) == declared["requirements"], "requirement count"),
+        (len(data["clauses"]) == declared["clauses"], "clause count"),
+        (len(data["trace"]) == declared["trace_rows"], "trace row count"),
+        (len(data["needs"]) == declared["needs"], "need count"),
+        (len(traced) == len(data["trace"]), "duplicate trace identity"),
+        (set(traced) == requirement_ids, "trace and requirement identities differ"),
+        (all(row["Verification_ID"] == "V-" + row["Requirement_ID"]
+             for row in data["trace"]), "verification identity convention drift"),
+        (all(row["Evidence"] == "NOT RUN" for row in data["trace"]),
+         "trace evidence drifted from NOT RUN; regenerate under review"),
+        (all(row["Status"] == "DRAFT" for row in data["requirements"]),
+         "requirement status drifted from DRAFT; regenerate under review"),
+        (all(row["Parent_ID"] in requirement_ids for row in data["clauses"]),
+         "clause parent does not resolve"),
+        (len({link["requirement_id"] for link in data["links"]}) == len(data["links"]),
+         "duplicate candidate link identity"),
+        ({link["requirement_id"] for link in data["links"]} <= requirement_ids | clause_ids,
+         "candidate link names an unknown obligation"),
+        (len({row["requirement_id"] for row in data["assessments"]}) == len(data["assessments"]),
+         "duplicate assessment identity"),
+        ({row["requirement_id"] for row in data["assessments"]} <= requirement_ids | clause_ids,
+         "assessment names an unknown obligation"),
+        (set(data["arch"]) == requirement_ids, "architecture trace identity drift"),
+        (set(data["clause_arch"]) == clause_ids, "clause architecture trace identity drift"),
+    ]
+    failed = [name for passed, name in checks if not passed]
+    if failed:
+        raise ValueError("register validation failed: " + "; ".join(failed))
+
+
+def select_mirror_rows(tasks, matcher):
+    """Pick the mirror rows a matcher accepts; identities must be unique."""
+    rows = {}
+    for task in tasks:
+        source_id = task.get("Source ID") or ""
+        if not matcher(source_id, task.get("Source Status") or ""):
+            continue
+        if source_id in rows:
+            raise ValueError("duplicate cross-repository mirror identity: " + source_id)
+        rows[source_id] = task
+    return rows
+
+
+def baseline_rows(data):
+    requirements = {row["ID"]: row for row in data["requirements"]}
+    clauses = {row["Clause_ID"]: row for row in data["clauses"]}
+    traced = {row["Requirement_ID"]: row for row in data["trace"]}
+    linked = {link["requirement_id"]: link for link in data["links"]}
+    assessed = {record["requirement_id"]: record for record in data["assessments"]}
+    approval_status = data["approval"]["decision"]["status"]
+    rows = []
+    for obligation in sorted(set(requirements) | set(clauses)):
+        is_clause = obligation in clauses
+        source = clauses[obligation] if is_clause else requirements[obligation]
+        arch = data["clause_arch"][obligation] if is_clause else data["arch"][obligation]
+        link = linked[obligation]
+        assessment = assessed[obligation]
+        disposition = assessment["disposition"]
+        if disposition not in IMPLEMENTATION_STATUS_BY_DISPOSITION:
+            raise ValueError("unknown assessment disposition: " + disposition)
+        needs = [] if is_clause else source["Stakeholder_needs"].split(";")
+        method = (arch["Verification_Strategy"] if is_clause
+                  else traced[obligation]["Method"])
+        selectors = link.get("unit_test_ids") or []
+        workflow_refs = link.get("workflow_test_refs") or []
+        test_paths = link.get("test_paths") or []
+        if not test_paths:
+            linkage = "candidate test linkage absent"
+        elif not selectors and not workflow_refs:
+            linkage = "test path linked; no explicit unit selector"
+        else:
+            linkage = "unit selectors linked"
+        gaps = [linkage, "executed verification evidence absent"]
+        if disposition == "PHYSICAL_GATE":
+            gaps.append("physical validation gated; no physical evidence")
+        elif disposition == "EXTERNAL_GATE":
+            gaps.append("external independent implementation gated")
+        if is_clause:
+            review = "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING"
+        elif data["allocation_review"].get(obligation, {}).get("Review_Disposition") == "UNREVIEWED":
+            review = "ALLOCATION_REVIEW_PENDING"
+        else:
+            review = "NO_HUMAN_REVIEW_RECORD"
+        hil = "HIL" in method
+        rows.append({
+            "baseline_version": "5.0.0",
+            "requirement_id": source["Parent_ID"] if is_clause else obligation,
+            "parent_requirement_id": NONE,
+            "obligation_id": obligation,
+            "row_class": "BASELINE_CLAUSE" if is_clause else "BASELINE_REQUIREMENT",
+            "stakeholder_need_id": needs[0] if needs else NONE,
+            "clause_id": obligation if is_clause else NONE,
+            "requirement_text": source["Requirement"],
+            "requirement_type": NONE,
+            "priority": NONE,
+            "applicability": NONE if is_clause else source["Applicability"],
+            "activation_condition": source["Scope"],
+            "acceptance_criteria": source["Acceptance"],
+            "architecture_id": arch["Capability_ID"],
+            "design_id": link.get("design") or NONE,
+            "responsible_repository": "ZARC",
+            "supporting_repositories": NONE,
+            "component_id": arch["Component_ID"],
+            "package": NONE,
+            "module": NONE,
+            "interface_id": NONE,
+            "source_file": NONE,
+            "source_symbol": NONE,
+            "source_start_line": NONE,
+            "source_end_line": NONE,
+            "implementation_commit_sha": NONE,
+            "source_permalink": NONE,
+            "implementation_status": IMPLEMENTATION_STATUS_BY_DISPOSITION[disposition],
+            "assessment_disposition": disposition,
+            "verification_id": NONE if is_clause else "V-" + obligation,
+            "verification_method": method,
+            "test_case_id": NONE,
+            "test_file": NONE,
+            "test_symbol": NONE,
+            "test_assertion": NONE,
+            "expected_result": NONE,
+            "actual_result": "NOT RUN",
+            "execution_environment": NONE,
+            "execution_timestamp": NONE,
+            "tested_commit_sha": NONE,
+            "verification_status": "NOT_EXECUTED",
+            "integration_status": NONE,
+            "evidence_location": NONE,
+            "evidence_checksum": NONE,
+            "evidence_status": "MISSING",
+            "baseline_approval_status": approval_status,
+            "release_version": NONE,
+            "physical_verification_required": "YES" if hil else "NO",
+            "physical_verification_status": "DEFERRED" if hil else "NOT_REQUIRED",
+            "remaining_gap": "; ".join(gaps),
+            "dependency": NONE,
+            "risk": NONE,
+            "responsible_owner": source.get("Owner", NONE) if not is_clause
+            else requirements[source["Parent_ID"]]["Owner"],
+            "review_status": review,
+            "last_reviewed": NONE,
+            "source_register": REGISTER.as_posix(),
+            "source_status": NONE,
+        })
+    return rows
+
+
+def cross_repo_rows(data):
+    import re
+    tasks = data["tasks"]
+    mirrored_studio = select_mirror_rows(
+        tasks, lambda sid, status: bool(re.fullmatch(r"STU-[A-Z0-9]+-\d{3}", sid)))
+    mirrored_oaif = select_mirror_rows(
+        tasks, lambda sid, status: bool(re.fullmatch(r"OAIF-REQ-C\d{3}", sid))
+        and status == "CANDIDATE")
+    # The recorded external reference must stay consistent with the mirror.
+    if len(mirrored_studio) != STUDIO_EXTERNAL_TOTAL:
+        raise ValueError(f"Studio mirror carries {len(mirrored_studio)} rows but the "
+                         f"recorded external reference is {STUDIO_EXTERNAL_TOTAL}; "
+                         "refresh the external reference (TR-24 reconciliation item)")
+    rows = []
+    for source_id, task in sorted({**mirrored_studio, **mirrored_oaif}.items()):
+        repository = task["Repository"]
+        gap = ("cross-repository mirror; the authoritative register lives in "
+               + repository + "; no ZARC-side verification plan or evidence binding")
+        if task["Source Status"] in {"TESTED", "INTERNAL TEST", "INTERNAL REVIEW"}:
+            gap += "; mirror records source status " + task["Source Status"] + " without an in-tree evidence binding"
+        rows.append({
+            "baseline_version": NONE,
+            "requirement_id": source_id,
+            "parent_requirement_id": NONE,
+            "obligation_id": source_id,
+            "row_class": "CROSS_REPO_CANDIDATE",
+            "stakeholder_need_id": NONE,
+            "clause_id": NONE,
+            "requirement_text": task["Summary"],
+            "requirement_type": NONE,
+            "priority": NONE,
+            "applicability": NONE,
+            "activation_condition": NONE,
+            "acceptance_criteria": task["Acceptance Criteria"] or NONE,
+            "architecture_id": NONE,
+            "design_id": NONE,
+            "responsible_repository": repository,
+            "supporting_repositories": NONE,
+            "component_id": NONE,
+            "package": NONE,
+            "module": NONE,
+            "interface_id": NONE,
+            "source_file": NONE,
+            "source_symbol": NONE,
+            "source_start_line": NONE,
+            "source_end_line": NONE,
+            "implementation_commit_sha": NONE,
+            "source_permalink": NONE,
+            "implementation_status": "NOT_ANALYZED",
+            "assessment_disposition": NONE,
+            "verification_id": NONE,
+            "verification_method": NONE,
+            "test_case_id": NONE,
+            "test_file": NONE,
+            "test_symbol": NONE,
+            "test_assertion": NONE,
+            "expected_result": NONE,
+            "actual_result": "NOT RUN",
+            "execution_environment": NONE,
+            "execution_timestamp": NONE,
+            "tested_commit_sha": NONE,
+            "verification_status": "NOT_PLANNED",
+            "integration_status": "NOT_INTEGRATED",
+            "evidence_location": NONE,
+            "evidence_checksum": NONE,
+            "evidence_status": "MISSING",
+            "baseline_approval_status": NONE,
+            "release_version": NONE,
+            "physical_verification_required": NONE,
+            "physical_verification_status": NONE,
+            "remaining_gap": gap,
+            "dependency": NONE,
+            "risk": NONE,
+            "responsible_owner": task["Owner Role"] or NONE,
+            "review_status": "CROSS_REPO_MIRROR_NO_ZARC_REVIEW",
+            "last_reviewed": NONE,
+            "source_register": TASK_REGISTER.as_posix(),
+            "source_status": task["Source Status"],
+        })
+    return rows
+
+
+def build_rows(data):
+    validate(data)
+    return baseline_rows(data) + cross_repo_rows(data)
+
+
+def build_mappings(data):
+    requirements = {row["ID"]: row for row in data["requirements"]}
+    clauses = {row["Clause_ID"]: row for row in data["clauses"]}
+    linked = {link["requirement_id"]: link for link in data["links"]}
+    obligations = sorted(set(requirements) | set(clauses))
+    needs_to_requirements = []
+    for obligation in obligations:
+        if obligation in requirements:
+            for need in requirements[obligation]["Stakeholder_needs"].split(";"):
+                needs_to_requirements.append(
+                    {"Need_ID": need, "Requirement_ID": obligation,
+                     "Context": "DIRECT"})
+    requirements_to_clauses = [
+        {"Parent_ID": clause["Parent_ID"], "Clause_ID": obligation}
+        for obligation in obligations if obligation in clauses
+        for clause in [clauses[obligation]]]
+    requirements_to_source = [
+        {"Obligation_ID": obligation, "Path": path, "Role": "CANDIDATE_SOURCE"}
+        for obligation in obligations
+        for path in sorted(linked[obligation].get("source_paths") or [])]
+    requirements_to_tests = []
+    for obligation in obligations:
+        link = linked[obligation]
+        for path in sorted(link.get("test_paths") or []):
+            requirements_to_tests.append(
+                {"Obligation_ID": obligation, "Kind": "CANDIDATE_TEST_PATH",
+                 "Value": path, "Workflow": link.get("workflow") or NONE})
+        for selector in link.get("unit_test_ids") or []:
+            requirements_to_tests.append(
+                {"Obligation_ID": obligation, "Kind": "UNIT_SELECTOR",
+                 "Value": selector, "Workflow": link.get("workflow") or NONE})
+        for ref in link.get("workflow_test_refs") or []:
+            requirements_to_tests.append(
+                {"Obligation_ID": obligation, "Kind": "WORKFLOW_TEST_REF",
+                 "Value": ref.get("test_path", NONE),
+                 "Workflow": ref.get("workflow") or link.get("workflow") or NONE})
+    requirements_to_architecture = []
+    for obligation in obligations:
+        arch = data["clause_arch"].get(obligation) or data["arch"].get(obligation)
+        for kind, value in (("CAPABILITY", arch["Capability_ID"]),
+                            ("COMPONENT", arch["Component_ID"])):
+            if value != NONE:
+                requirements_to_architecture.append(
+                    {"Obligation_ID": obligation, "Kind": kind, "Value": value})
+        for interface in arch["Interface_IDs"].split(";"):
+            if interface.strip():
+                requirements_to_architecture.append(
+                    {"Obligation_ID": obligation, "Kind": "INTERFACE",
+                     "Value": interface.strip()})
+        for adr in arch["ADR_IDs"].split(";"):
+            if adr.strip():
+                requirements_to_architecture.append(
+                    {"Obligation_ID": obligation, "Kind": "ADR", "Value": adr.strip()})
+    requirements_to_evidence = [
+        {"Obligation_ID": obligation, "In_Tree_Binding": "NONE",
+         "Trace_Evidence": "NOT RUN", "Evidence_Status": "MISSING"}
+        for obligation in obligations]
+    return {
+        "needs-to-requirements.csv": needs_to_requirements,
+        "requirements-to-clauses.csv": requirements_to_clauses,
+        "requirements-to-source.csv": requirements_to_source,
+        "requirements-to-tests.csv": requirements_to_tests,
+        "requirements-to-architecture.csv": requirements_to_architecture,
+        "requirements-to-evidence.csv": requirements_to_evidence,
+    }
+
+
+def metric(name, numerator, denominator, formula, exclusions="none",
+           exclusion_justification="no exclusions applied", value=None):
+    return {
+        "name": name,
+        "numerator": numerator,
+        "denominator": denominator,
+        "formula": formula,
+        "exclusions": exclusions,
+        "exclusion_justification": exclusion_justification,
+        "value": round(100.0 * numerator / denominator, 1) if denominator else None,
+        "baseline": "5.0.0 (DRAFT, approval PENDING)",
+    }
+
+
+def compute_metrics(data, rows):
+    requirements = {row["ID"]: row for row in data["requirements"]}
+    clauses = {row["Clause_ID"] for row in data["clauses"]}
+    obligations = set(requirements) | clauses
+    linked = {link["requirement_id"]: link for link in data["links"]}
+    assessed = {record["requirement_id"] for record in data["assessments"]}
+    declared_needs = {row["ID"] for row in data["needs"]}
+    referenced = set()
+    for row in data["requirements"]:
+        referenced.update(need.strip() for need in
+                        row["Stakeholder_needs"].replace(";", ",").split(",")
+                        if need.strip())
+    baseline = [row for row in rows if row["row_class"].startswith("BASELINE")]
+    requirement_rows = [row for row in baseline if row["row_class"] == "BASELINE_REQUIREMENT"]
+    with_selectors = {row["requirement_id"] for row in requirement_rows
+                      if linked[row["obligation_id"]].get("unit_test_ids")}
+    no_selectors = sorted(set(requirements) - with_selectors)
+    no_test_paths = sorted(obligation for obligation in requirements
+                           if obligation in linked
+                           and not linked[obligation].get("test_paths"))
+    with_test_paths = sum(1 for obligation in obligations
+                          if linked[obligation].get("test_paths"))
+    with_sources = sum(1 for obligation in obligations
+                       if linked[obligation].get("source_paths"))
+    hil = [row for row in requirement_rows if row["physical_verification_required"] == "YES"]
+    studio_rows = [row for row in rows if row["row_class"] == "CROSS_REPO_CANDIDATE"
+                   and row["responsible_repository"] == "ZARC-Studio"]
+    oaif_rows = [row for row in rows if row["row_class"] == "CROSS_REPO_CANDIDATE"
+                 and row["responsible_repository"] == "OAIF"]
+    unreviewed = sum(1 for row in requirement_rows
+                     if row["review_status"] == "ALLOCATION_REVIEW_PENDING")
+    in_tree_bindings = sum(1 for binding in data["claims"].get("bindings", [])
+                           if binding.get("reproducible_in_tree"))
+    metrics = [
+        metric("requirements_analysis_coverage", len(obligations & assessed),
+               len(obligations),
+               "obligations carrying a recorded implementation assessment / "
+               "controlled obligations (380 requirements + 46 clauses)"),
+        metric("stakeholder_need_traceability", len(referenced & declared_needs),
+               len(declared_needs),
+               "declared needs referenced by at least one requirement / declared needs"),
+        metric("obligation_candidate_link_coverage", len(obligations & set(linked)),
+               len(obligations),
+               "obligations carrying a candidate implementation link / controlled obligations"),
+        metric("architecture_allocation_coverage",
+               sum(1 for row in baseline if row["architecture_id"] != NONE),
+               len(baseline),
+               "baseline rows carrying an architecture allocation / baseline rows"),
+        metric("source_realization_traceability", with_sources, len(obligations),
+               "obligations with at least one candidate source path / controlled obligations"),
+        metric("unit_selector_traceability", len(with_selectors), len(requirements),
+               "requirements with at least one explicit unit_test_ids selector "
+               "(TR-11 census definition) / requirements"),
+        metric("test_path_traceability", with_test_paths, len(obligations),
+               "obligations with at least one candidate test path / controlled obligations "
+               "(TR-05 census definition)"),
+        metric("executed_verification_coverage",
+               sum(1 for row in data["trace"] if row["Evidence"] != "NOT RUN"),
+               len(data["trace"]),
+               "trace rows recording a verdict other than NOT RUN / trace rows"),
+        metric("evidence_integrity", 0, len(requirements),
+               "requirements with a formally linked in-tree evidence binding / requirements; "
+               "the simulation evidence-claims register carries "
+               f"{in_tree_bindings} in-tree bindings"),
+        metric("integration_verification_coverage", 0, len(requirements),
+               "requirements with recorded integration verification / requirements"),
+        metric("physical_verification_planning",
+               sum(1 for row in hil if row["physical_verification_status"] == "DEFERRED"),
+               len(hil),
+               "HIL-method requirements carrying a recorded deferral / HIL-method "
+               "requirements (verification method contains HIL)"),
+        metric("unreviewed_blanket_allocations", unreviewed, len(requirements),
+               "requirements whose blanket allocation review is UNREVIEWED / requirements; "
+               "this is a gap metric, a lower value is better"),
+        metric("cross_repo_mirror_coverage_studio", len(studio_rows),
+               STUDIO_EXTERNAL_TOTAL,
+               "Studio requirements mirrored in the ZARC master task register / Studio "
+               "register total",
+               exclusions="ZARC-Studio register is an external repository",
+               exclusion_justification="only in-repo mirror rows resolve inside this "
+               "repository; the external total is a recorded reference (Studio main "
+               "c9865d9, read 2026-12-16)"),
+        metric("cross_repo_mirror_coverage_oaif", len(oaif_rows), None,
+               "OAIF candidate requirements mirrored as CANDIDATE rows; authoritative total unknown",
+               exclusions="OAIF authoritative inventory not independently pinned",
+               exclusion_justification="mirror count only; coverage unavailable"),
+    ]
+    reconciliation = {
+        "unlinked_requirement_denominators": {
+            "unit_selector_gap": {
+                "definition": "requirements without any explicit unit_test_ids selector "
+                              "(TR-11 census)",
+                "count": len(no_selectors),
+                "denominator": len(requirements)},
+            "test_path_gap": {
+                "definition": "requirements whose candidate link carries no test_paths "
+                              "at all (TR-05 census)",
+                "count": len(no_test_paths),
+                "denominator": len(requirements)},
+            "resolution": (
+                "Both figures are correct for different questions. The 41-requirement "
+                "figure counts requirements with no candidate test file linkage at all; "
+                "the 95-requirement figure counts requirements without a machine-checkable "
+                "unit selector (unit_test_ids), which also includes requirements whose "
+                "link carries test paths but no unit selectors. The test-path gap is a "
+                "strict subset of the selector gap; the master RTM reports both as "
+                "separate metrics with their own formulas instead of merging them."),
+            "test_path_gap_subset_of_selector_gap": set(no_test_paths) <= set(no_selectors),
+        },
+        "native_ecu_fleet": {
+            "resolution": (
+                "TR-11 and TR-05 measured different scopes. "
+                "simulation/virtual-lab/tests/test_native_ecu_fleet.py imports "
+                "engineering.simulation.native_ecu_fleet directly and runs in the "
+                "smoke-test virtual-lab loop, so a direct test exists (TR-11: RESOLVED). "
+                "TR-05's orphan verdict scanned only src/ and tests/ and therefore missed "
+                "that simulation-tree test (scan-scope artifact). The remaining true fact "
+                "is that no production caller inside src/ imports the module; it is "
+                "test-exercised but not production-integrated."),
+        },
+        "studio_mirror_gap": {
+            "unmirrored_ids": [],
+            "resolution": (
+                "Earlier revisions of the ZARC master task register mirrored only 64 of "
+                "the 71 Studio requirements (STU-3D-001..007 were absent, verified "
+                "2026-12-16 against Studio main c9865d9). At this revision the register "
+                "history merge (main 057cd992) brought all seven into the mirror, so "
+                "coverage is now 71/71. The engine asserts the mirror still carries all "
+                "71 recorded identifiers and fails when coverage drifts."),
+        },
+    }
+    definition_of_done = {
+        "baseline_approval_status": data["approval"]["decision"]["status"],
+        "baseline_change_request": data["manifest"]["change_request"],
+        "requirements_fully_implemented": 0,
+        "requirements_fully_verified": 0,
+        "executed_evidence_rows": sum(1 for row in data["trace"]
+                                      if row["Evidence"] != "NOT RUN"),
+        "program_completion_claim_supported": False,
+        "statement": (
+            "The SRS 5.0.0 baseline is DRAFT with approval PENDING (issue #345); no "
+            "requirement carries executed verification evidence; no requirement is "
+            "recorded as fully implemented. The program therefore cannot claim "
+            "completion; physical and independent-review layers remain deferred."),
+    }
+    return {"schema": SCHEMA, "input_digest": "sha256:" + data["digest"],
+            "row_counts": dict(Counter(row["row_class"] for row in rows)),
+            "metrics": metrics, "reconciliation": reconciliation,
+            "definition_of_done": definition_of_done,
+            "limitations": [
+                "Candidate links identify partial design and implementation, not verified coverage.",
+                "No metric here is an acceptance, approval or certification claim.",
+                "Simulated test paths are never counted as physical verification.",
+                "Cross-repository rows mirror the master task register; the authoritative "
+                "Studio and OAIF registers live in their own repositories.",
+            ]}
+
+
+def render_coverage(metrics):
+    return json.dumps(metrics, indent=2, ensure_ascii=False) + "\n"
+
+
+def render_manifest(data, rows, mappings, digest):
+    manifest = {
+        "schema": SCHEMA,
+        "generated_by": "engineering.tooling.evidence.master_rtm",
+        "input_digest": "sha256:" + digest,
+        "inputs": data["input_hashes"],
+        "baseline": data["manifest"]["baseline"],
+        "baseline_approval_status": data["approval"]["decision"]["status"],
+        "row_counts": dict(Counter(row["row_class"] for row in rows)),
+        "mapping_row_counts": {name: len(rows_) for name, rows_ in sorted(mappings.items())},
+        "limitations": [
+            "Derived reporting artifact; the controlled registers remain authoritative.",
+            "Nothing in this directory promotes a requirement to verified or approved.",
+        ],
+    }
+    return json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+
+
+def render_metrics_report(metrics):
+    lines = [
+        "# ZARC 5.0.0 - Master Traceability Metrics",
+        "",
+        "**Generated file.** `python -m engineering evidence master-rtm` rewrites it;",
+        "`--check` fails when the committed copy no longer matches the registers.",
+        "",
+        f"- Input digest: `{metrics['input_digest']}`",
+        f"- Matrix rows: " + ", ".join(f"{key} {value}"
+                                       for key, value in sorted(metrics["row_counts"].items())),
+        "- Every metric publishes numerator, denominator, formula and exclusions.",
+        "- No metric is an acceptance, approval or certification claim.",
+        "",
+        "## 1. Metrics",
+        "",
+        "| Metric | Numerator | Denominator | Value |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for entry in metrics["metrics"]:
+        value = "n/a" if entry["value"] is None else f"{entry['value']}%"
+        lines.append(f"| {entry['name']} | {entry['numerator']} | "
+                     f"{entry['denominator'] if entry['denominator'] is not None else 'n/a'} | {value} |")
+    lines += ["", "### Formulas and exclusions", ""]
+    for entry in metrics["metrics"]:
+        lines.append(f"- **{entry['name']}**: {entry['formula']}. "
+                     f"Exclusions: {entry['exclusions']}. "
+                     f"Justification: {entry['exclusion_justification']}.")
+    reconciliation = metrics["reconciliation"]
+    selectors = reconciliation["unlinked_requirement_denominators"]
+    lines += [
+        "",
+        "## 2. Reconciliation of conflicting census figures",
+        "",
+        "### 2.1 Unlinked-requirement denominators (TR-05 vs TR-11)",
+        "",
+        f"- Requirements without any explicit unit selector (TR-11 definition): "
+        f"**{selectors['unit_selector_gap']['count']} / "
+        f"{selectors['unit_selector_gap']['denominator']}**.",
+        f"- Requirements whose candidate link carries no test path at all (TR-05 "
+        f"definition): **{selectors['test_path_gap']['count']} / "
+        f"{selectors['test_path_gap']['denominator']}**.",
+        f"- The test-path gap is a strict subset of the selector gap: "
+        f"**{selectors['test_path_gap_subset_of_selector_gap']}**.",
+        "",
+        selectors["resolution"],
+        "",
+        "### 2.2 native_ecu_fleet (TR-05 vs TR-11)",
+        "",
+        reconciliation["native_ecu_fleet"]["resolution"],
+        "",
+        "### 2.3 Studio mirror coverage gap (new, for TR-24)",
+        "",
+        reconciliation["studio_mirror_gap"]["resolution"],
+        "",
+        "## 3. Definition of done (master directive section 23)",
+        "",
+        "| Criterion | Observed |",
+        "| --- | --- |",
+    ]
+    done = metrics["definition_of_done"]
+    lines += [
+        f"| Baseline approval | {done['baseline_approval_status']} "
+        f"({done['baseline_change_request']}) |",
+        f"| Requirements fully implemented | {done['requirements_fully_implemented']} |",
+        f"| Requirements fully verified | {done['requirements_fully_verified']} |",
+        f"| Trace rows recording a verdict | {done['executed_evidence_rows']} |",
+        f"| Program completion claim supported | "
+        f"{'yes' if done['program_completion_claim_supported'] else 'no'} |",
+        "",
+        done["statement"],
+        "",
+        "## 4. What this report does not claim",
+        "",
+        "- A link is not a test result, and a test reference is not an executed test.",
+        "- Simulated or virtual test paths are never physical verification.",
+        "- No requirement here is verified, accepted, or independently reviewed.",
+        "- Product acceptance remains `NOT RUN`; physical and independent layers remain",
+        "  gated on hardware and a named human signer.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+ARTIFACTS = {
+    OUTPUT / "manifest.json": lambda data, rows, mappings, metrics, digest:
+        render_manifest(data, rows, mappings, digest),
+    OUTPUT / "reports" / "coverage.json": lambda data, rows, mappings, metrics, digest:
+        render_coverage(metrics),
+    OUTPUT / "reports" / "traceability-metrics.md": lambda data, rows, mappings, metrics, digest:
+        render_metrics_report(metrics),
+}
+
+
+def render_csv(rows):
+    import io
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=FIELDS, lineterminator="\n",
+                            extrasaction="raise")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow(row)
+    return buffer.getvalue()
+
+
+def render_mapping(mapping_rows):
+    import io
+    buffer = io.StringIO()
+    columns = list(mapping_rows[0].keys()) if mapping_rows else []
+    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
+    writer.writeheader()
+    for row in mapping_rows:
+        writer.writerow(row)
+    return buffer.getvalue()
+
+
+def expected_artifacts(root):
+    data = collect(root)
+    rows = build_rows(data)
+    mappings = build_mappings(data)
+    metrics = compute_metrics(data, rows)
+    digest = data["digest"]
+    artifacts = {path.as_posix(): render(data, rows, mappings, metrics, digest)
+                 for path, render in ARTIFACTS.items()}
+    artifacts[(OUTPUT / "reports" / "master-rtm.csv").as_posix()] = render_csv(rows)
+    for name, mapping_rows in sorted(mappings.items()):
+        artifacts[(OUTPUT / "mappings" / name).as_posix()] = render_mapping(mapping_rows)
+    return artifacts
+
+
+def compare(target, text):
+    """MISSING, STALE or CURRENT: the committed artifact against fresh text."""
+    if not target.exists():
+        return "MISSING"
+    return "CURRENT" if target.read_text(encoding="utf-8") == text else "STALE"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true",
+                        help="fail when a committed artifact is stale")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    args = parser.parse_args(argv)
+    artifacts = expected_artifacts(args.root)
+    stale = []
+    for rel, text in sorted(artifacts.items()):
+        target = args.root / rel
+        state = compare(target, text)
+        if args.check:
+            if state != "CURRENT":
+                stale.append(f"{state}: {rel}")
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8", newline="")
+            print(f"WROTE: {rel}")
+    if args.check:
+        if stale:
+            print("STALE master traceability artifacts; run "
+                  "`python -m engineering evidence master-rtm`:")
+            for entry in stale:
+                print("  " + entry)
+            return 1
+        print(f"CURRENT: {len(artifacts)} master traceability artifacts "
+              "match the registers")
+        return 0
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,115 @@
+{
+  "schema": "zarc.master-rtm/1",
+  "description": "Column contract for docs/traceability/reports/master-rtm.csv, rendered by engineering.tooling.evidence.master_rtm. One row per obligation; multi-valued relationships live in the normalized tables under docs/traceability/mappings/, never as comma-separated cells. The single hyphen '-' marks a field with no honestly recordable value.",
+  "row_classes": {
+    "BASELINE_REQUIREMENT": "Row for one controlled requirement in docs/requirements/5.0.0/requirements.csv (Status DRAFT).",
+    "BASELINE_CLAUSE": "Row for one controlled clause in docs/requirements/5.0.0/clauses.csv; requirement_id names its parent requirement.",
+    "CROSS_REPO_CANDIDATE": "Row for one mirror row of docs/governance/master-task-register.csv (ZARC-Studio STU-* or OAIF-REQ-C* candidate rows). The authoritative register lives in the source repository; the mirror status is transcribed verbatim into source_status."
+  },
+  "status_vocabularies": {
+    "implementation_status": {
+      "values": ["NOT_ANALYZED", "NOT_STARTED", "DESIGN_ONLY", "PLACEHOLDER", "PARTIALLY_IMPLEMENTED", "IMPLEMENTED_NOT_INTEGRATED", "FULLY_IMPLEMENTED", "NOT_APPLICABLE"],
+      "entry_criteria": {
+        "NOT_ANALYZED": "No source analysis of any kind recorded for the obligation.",
+        "PARTIALLY_IMPLEMENTED": "Candidate implementation source exists and source inspection confirms partial implementation only; the disposition from implementation-assessments.json is preserved verbatim in assessment_disposition.",
+        "FULLY_IMPLEMENTED": "Never used by this generator: no obligation has a completed, reviewed implementation record."
+      }
+    },
+    "verification_status": {
+      "values": ["NOT_PLANNED", "VERIFICATION_PLANNED", "TEST_MISSING", "TEST_INCOMPLETE", "NOT_EXECUTED", "FAILED", "PARTIALLY_VERIFIED", "SOFTWARE_VERIFIED", "PHYSICAL_VERIFICATION_PENDING", "FULLY_VERIFIED", "NOT_APPLICABLE"],
+      "entry_criteria": {
+        "NOT_PLANNED": "No verification plan or verification identity exists for the obligation in this repository (cross-repository mirror rows).",
+        "NOT_EXECUTED": "A verification identity and method exist but every trace row records Evidence NOT RUN (baseline rows).",
+        "FULLY_VERIFIED": "Never used by this generator: it requires all mandatory verification obligations satisfied with valid evidence, which the registers do not record."
+      }
+    },
+    "integration_status": {
+      "values": ["NOT_INTEGRATED", "PARTIALLY_INTEGRATED", "INTEGRATION_FAILED", "INTEGRATED_NOT_VERIFIED", "INTEGRATED_AND_VERIFIED", "NOT_APPLICABLE"],
+      "entry_criteria": {
+        "NOT_INTEGRATED": "Integration into this repository has not been evaluated (cross-repository mirror rows).",
+        "INTEGRATED_NOT_VERIFIED": "Requires recorded integration evidence; not asserted from candidate linkage alone."
+      }
+    },
+    "evidence_status": {
+      "values": ["MISSING", "INCOMPLETE", "OUTDATED", "INVALID", "UNREPRODUCIBLE", "VALID", "NOT_APPLICABLE"],
+      "entry_criteria": {
+        "MISSING": "No formally linked evidence binding exists (all rows at this revision).",
+        "VALID": "Never used by this generator: a valid evidence binding requires a linked, reproducible record, of which none exists."
+      }
+    }
+  },
+  "fields": {
+    "baseline_version": "Requirements baseline version for baseline rows ('5.0.0'); '-' for cross-repository rows, which are not part of the ZARC baseline.",
+    "requirement_id": "Primary identity: obligation ID for baseline rows; the parent requirement ID for clause rows; the source register ID for cross-repository rows.",
+    "parent_requirement_id": "Reserved for hierarchical requirement nesting; '-' while the baseline register has no requirement-level parents.",
+    "obligation_id": "Unique row identity (requirement ID, clause ID or cross-repository source ID).",
+    "row_class": "One of row_classes.",
+    "stakeholder_need_id": "First Stakeholder_needs entry of the requirement; '-' for clause and cross-repository rows. Full sets live in mappings/needs-to-requirements.csv.",
+    "clause_id": "Clause ID for clause rows; '-' otherwise.",
+    "requirement_text": "Verbatim Requirement text from the source register.",
+    "requirement_type": "Reserved; '-' until the baseline register carries a typed column.",
+    "priority": "Reserved; '-' until the baseline register carries a priority column.",
+    "applicability": "Verbatim Applicability from requirements.csv; '-' for clause and cross-repository rows.",
+    "activation_condition": "Scope column of the source register (activation/scope qualifier).",
+    "acceptance_criteria": "Verbatim Acceptance text from the source register.",
+    "architecture_id": "Capability_ID from the architecture traceability register; '-' for cross-repository rows.",
+    "design_id": "Design token from the candidate implementation link; '-' when absent.",
+    "responsible_repository": "Repository owning the obligation: ZARC for baseline rows, the mirror row's Repository for cross-repository rows.",
+    "supporting_repositories": "Reserved; '-' until per-obligation supporting repository data exists.",
+    "component_id": "Component_ID from the architecture traceability register.",
+    "package": "Reserved single-value field; '-' by convention. Source paths live in mappings/requirements-to-source.csv.",
+    "module": "Reserved single-value field; '-' by convention.",
+    "interface_id": "Reserved single-value field; '-' by convention. Full sets live in mappings/requirements-to-architecture.csv.",
+    "source_file": "Reserved single-value field; '-' by convention. Candidate source paths live in mappings/requirements-to-source.csv.",
+    "source_symbol": "Reserved single-value field; '-' until native source anchors are promoted.",
+    "source_start_line": "Reserved single-value field; '-' until native source anchors are promoted.",
+    "source_end_line": "Reserved single-value field; '-' until native source anchors are promoted.",
+    "implementation_commit_sha": "Commit that implemented the obligation; '-' until an approved implementation record exists. Candidate links are not commits.",
+    "source_permalink": "Reserved; '-' until stable permalinks exist.",
+    "implementation_status": "Master directive implementation vocabulary (see status_vocabularies). Only PARTIAL assessments are PARTIALLY_IMPLEMENTED; other baseline dispositions have no established implementation status (-); cross-repository rows are NOT_ANALYZED.",
+    "assessment_disposition": "Verbatim disposition from implementation-assessments.json (PARTIAL | NOT_VERIFIED | NOT_DEMONSTRATED | PHYSICAL_GATE | EXTERNAL_GATE); '-' for cross-repository rows.",
+    "verification_id": "'V-<requirement ID>' from the baseline trace register; '-' for clause and cross-repository rows.",
+    "verification_method": "Verification method from the trace register or clause verification strategy; '-' for cross-repository rows.",
+    "test_case_id": "Reserved; '-' until executed test identities exist.",
+    "test_file": "Reserved single-value field; '-' by convention. Candidate test paths live in mappings/requirements-to-tests.csv.",
+    "test_symbol": "Reserved single-value field; '-' by convention.",
+    "test_assertion": "Reserved single-value field; '-' by convention.",
+    "expected_result": "Reserved; '-' until executed assertions are recorded.",
+    "actual_result": "'NOT RUN' for every row: no executed verification is recorded anywhere in the controlled registers.",
+    "execution_environment": "Reserved; '-' until execution records exist.",
+    "execution_timestamp": "Reserved; '-' until execution records exist.",
+    "tested_commit_sha": "Reserved; '-' until execution records exist.",
+    "verification_status": "Master directive verification vocabulary (see status_vocabularies). Baseline rows are NOT_EXECUTED while every trace row is NOT RUN; cross-repository rows are NOT_PLANNED.",
+    "integration_status": "Master directive integration vocabulary (see status_vocabularies). Baseline rows use - because candidate links do not establish integration; cross-repository rows are NOT_INTEGRATED in ZARC.",
+    "evidence_location": "Location of linked evidence; '-' because no evidence binding exists.",
+    "evidence_checksum": "Checksum of linked evidence; '-' because no evidence binding exists.",
+    "evidence_status": "Master directive evidence vocabulary (see status_vocabularies). MISSING for every row.",
+    "baseline_approval_status": "approval.json decision status (PENDING at this revision); '-' for cross-repository rows.",
+    "release_version": "Reserved; '-' until a release consumes the baseline.",
+    "physical_verification_required": "YES when the verification method contains HIL, else NO; '-' for cross-repository rows.",
+    "physical_verification_status": "DEFERRED for HIL rows, NOT_REQUIRED otherwise, '-' for cross-repository rows. No simulated row may claim physical validation.",
+    "remaining_gap": "Semicolon-separated list of the specific gaps recorded for this obligation.",
+    "dependency": "Reserved; '-' until dependency edges are recorded.",
+    "risk": "Reserved; '-' until risk records are linked.",
+    "responsible_owner": "Owner from the source register; '-' when unrecorded.",
+    "review_status": "Human review state: ALLOCATION_REVIEW_PENDING (blanket allocation review not dispositioned), AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING (clause rows), NO_HUMAN_REVIEW_RECORD, or CROSS_REPO_MIRROR_NO_ZARC_REVIEW.",
+    "last_reviewed": "Reserved; '-' until a dated review record exists.",
+    "source_register": "Register path the row was derived from.",
+    "source_status": "Verbatim Source Status from the mirror row for cross-repository rows ('-' for baseline rows)."
+  },
+  "mapping_tables": {
+    "needs-to-requirements.csv": ["Need_ID", "Requirement_ID", "Context"],
+    "requirements-to-clauses.csv": ["Parent_ID", "Clause_ID"],
+    "requirements-to-source.csv": ["Obligation_ID", "Path", "Role"],
+    "requirements-to-tests.csv": ["Obligation_ID", "Kind", "Value", "Workflow"],
+    "requirements-to-architecture.csv": ["Obligation_ID", "Kind", "Value"],
+    "requirements-to-evidence.csv": ["Obligation_ID", "In_Tree_Binding", "Trace_Evidence", "Evidence_Status"]
+  },
+  "invariants": [
+    "obligation_id is unique across all rows.",
+    "No row may carry an executed actual_result, a linked evidence location or checksum, or FULLY_IMPLEMENTED / FULLY_VERIFIED status while the registers record none.",
+    "baseline rows with an UNREVIEWED blanket allocation carry review_status ALLOCATION_REVIEW_PENDING.",
+    "Cross-repository rows resolve against docs/governance/master-task-register.csv and never against the ZARC requirements baseline.",
+    "Every field is either a vocabulary value from this contract or the single hyphen '-'."
+  ]
+}

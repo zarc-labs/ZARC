@@ -15,6 +15,7 @@ on:
           - all
           - verify-free-quota-gate
           - verify-hosting-capacity
+          - verify-master-rtm
           - verify-outreach-review
           - verify-physical-readiness-inventory
           - verify-profiling-capture-integration
@@ -30,7 +31,7 @@ jobs:
       - name: Require an existing selected gate
         run: |
           case "$SELECTION" in
-            all|verify-free-quota-gate|verify-hosting-capacity|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
+            all|verify-free-quota-gate|verify-hosting-capacity|verify-master-rtm|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
             *) echo "Invalid offline gate selection" >&2; exit 1 ;;
           esac
   verify-free-quota-gate:
@@ -57,6 +58,21 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_hosting_capacity.py -v
+  verify-master-rtm:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-master-rtm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      # The committed master traceability matrix must match the registers at
+      # this revision, and its self-tests must hold.
+      - run: python3 -B -m unittest discover -s tests -t . -p test_master_rtm.py -v
+      - run: python3 -B -m engineering.tooling.evidence.master_rtm --check
   verify-outreach-review:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-outreach-review'

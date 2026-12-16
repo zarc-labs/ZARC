@@ -1,0 +1,321 @@
+"""Keep the generated master traceability matrix honest and in step with the registers."""
+# SPDX-License-Identifier: Apache-2.0
+from collections import Counter
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
+import shutil
+import unittest
+
+from engineering.tooling.evidence import master_rtm
+from engineering.tooling.evidence.master_rtm import (
+    FIELDS, OUTPUT, ROOT, SCHEMA, STUDIO_EXTERNAL_TOTAL,
+    build_mappings, build_rows, collect, compare, compute_metrics,
+    expected_artifacts, validate)
+
+BASELINE_CLASSES = {"BASELINE_REQUIREMENT", "BASELINE_CLAUSE"}
+
+
+def rows_of(data):
+    return build_rows(data)
+
+
+def by_class(rows):
+    return Counter(row["row_class"] for row in rows)
+
+
+class MasterRtmSchemaTests(unittest.TestCase):
+    def setUp(self):
+        self.data = collect(ROOT)
+        self.rows = rows_of(self.data)
+
+    def test_the_csv_header_is_the_declared_field_contract(self):
+        text = expected_artifacts(ROOT)[(OUTPUT / "reports" / "master-rtm.csv").as_posix()]
+        header = text.splitlines()[0]
+        self.assertEqual(header.split(","), FIELDS)
+        for row in self.rows:
+            self.assertEqual(sorted(row), sorted(FIELDS))
+
+    def test_the_schema_file_covers_every_field(self):
+        schema = json.loads((ROOT / OUTPUT / "schema" / "master-rtm.schema.json")
+                            .read_text(encoding="utf-8"))
+        self.assertEqual(schema["schema"], SCHEMA)
+        self.assertEqual(sorted(schema["fields"]), sorted(FIELDS))
+
+    def test_status_columns_only_carry_vocabulary_values_or_the_dash(self):
+        schema = json.loads((ROOT / OUTPUT / "schema" / "master-rtm.schema.json")
+                            .read_text(encoding="utf-8"))
+        vocab = {name: set(spec["values"]) for name, spec
+                 in schema["status_vocabularies"].items()}
+        for row in self.rows:
+            for column, allowed in vocab.items():
+                value = row[column]
+                self.assertIn(value, allowed | {"-"}, f"{row['obligation_id']}.{column}")
+
+    def test_obligation_identities_are_unique(self):
+        identities = [row["obligation_id"] for row in self.rows]
+        self.assertEqual(len(identities), len(set(identities)))
+
+    def test_row_classes_match_the_declared_counts(self):
+        counts = by_class(self.rows)
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 380)
+        self.assertEqual(counts["BASELINE_CLAUSE"], 46)
+        self.assertEqual(counts["CROSS_REPO_CANDIDATE"], 161)
+        self.assertEqual(sum(counts.values()), 587)
+
+
+class MasterRtmHonestyTests(unittest.TestCase):
+    def setUp(self):
+        self.data = collect(ROOT)
+        self.rows = rows_of(self.data)
+
+    def test_no_row_claims_executed_results_or_evidence(self):
+        # The registers record zero executed verdicts and zero in-tree evidence
+        # bindings; the matrix must say so, not invent progress.
+        for row in self.rows:
+            self.assertEqual(row["actual_result"], "NOT RUN")
+            self.assertEqual(row["evidence_status"], "MISSING")
+            self.assertEqual(row["evidence_location"], "-")
+            self.assertEqual(row["evidence_checksum"], "-")
+        claims = self.data["claims"]
+        in_tree = [b for b in claims["bindings"] if b.get("reproducible_in_tree")]
+        self.assertEqual(in_tree, [], "evidence bindings appeared; regenerate "
+                                     "and revisit the honesty invariants")
+
+    def test_no_row_claims_full_implementation_or_verification(self):
+        for row in self.rows:
+            self.assertNotIn(row["implementation_status"],
+                             {"FULLY_IMPLEMENTED", "IMPLEMENTED_NOT_INTEGRATED"})
+            self.assertNotIn(row["verification_status"],
+                             {"PARTIALLY_VERIFIED", "SOFTWARE_VERIFIED",
+                              "PHYSICAL_VERIFICATION_PENDING", "FULLY_VERIFIED"})
+
+    def test_baseline_rows_report_the_controlled_state_verbatim(self):
+        approval = self.data["approval"]["decision"]["status"]
+        for row in self.rows:
+            if row["row_class"] in BASELINE_CLASSES:
+                self.assertEqual(row["verification_status"], "NOT_EXECUTED")
+                self.assertEqual(row["integration_status"], "-")
+                self.assertEqual(row["baseline_approval_status"], approval)
+                self.assertEqual(row["implementation_status"],
+                                 "PARTIALLY_IMPLEMENTED" if row["assessment_disposition"] == "PARTIAL" else "-")
+            else:
+                self.assertEqual(row["verification_status"], "NOT_PLANNED")
+                self.assertEqual(row["integration_status"], "NOT_INTEGRATED")
+
+    def test_every_assessment_disposition_is_preserved_verbatim(self):
+        assessed = {record["requirement_id"]: record["disposition"]
+                    for record in self.data["assessments"]}
+        for row in self.rows:
+            if row["row_class"] in BASELINE_CLASSES:
+                self.assertEqual(row["assessment_disposition"],
+                                 assessed[row["obligation_id"]])
+
+    def test_simulated_test_paths_are_never_physical_validation(self):
+        hil = [row for row in self.rows
+               if row["physical_verification_required"] == "YES"]
+        # 17 requirements carry an HIL verification method; one clause strategy
+        # does too, so the matrix must defer both without conflating them.
+        requirements = [row for row in hil if row["row_class"] == "BASELINE_REQUIREMENT"]
+        self.assertEqual(len(requirements), 17)
+        self.assertEqual(len(hil), 18)
+        for row in hil:
+            self.assertEqual(row["physical_verification_status"], "DEFERRED")
+        for row in self.rows:
+            if row["physical_verification_required"] == "NO":
+                self.assertEqual(row["physical_verification_status"], "NOT_REQUIRED")
+            if row["row_class"] == "CROSS_REPO_CANDIDATE":
+                self.assertEqual(row["physical_verification_required"], "-")
+
+    def test_unreviewed_blanket_allocations_are_flagged_not_hidden(self):
+        flagged = [row for row in self.rows
+                   if row["review_status"] == "ALLOCATION_REVIEW_PENDING"]
+        self.assertEqual(len(flagged), 170)
+        review = master_rtm.read_csv(ROOT / master_rtm.ALLOCATION_REVIEW)
+        unreviewed = {row["Requirement_ID"] for row in review
+                      if row["Review_Disposition"] == "UNREVIEWED"}
+        self.assertEqual({row["obligation_id"] for row in flagged}, unreviewed)
+
+
+class MasterRtmDanglingReferenceTests(unittest.TestCase):
+    def setUp(self):
+        self.data = collect(ROOT)
+        self.rows = rows_of(self.data)
+
+    def test_baseline_identities_resolve_against_the_controlled_registers(self):
+        requirement_ids = {row["ID"] for row in self.data["requirements"]}
+        clause_ids = {row["Clause_ID"] for row in self.data["clauses"]}
+        needs = {row["ID"] for row in self.data["needs"]}
+        for row in self.rows:
+            if row["row_class"] == "BASELINE_REQUIREMENT":
+                self.assertIn(row["obligation_id"], requirement_ids)
+            elif row["row_class"] == "BASELINE_CLAUSE":
+                self.assertIn(row["obligation_id"], clause_ids)
+                self.assertIn(row["requirement_id"], requirement_ids)
+            if row["stakeholder_need_id"] != "-":
+                self.assertIn(row["stakeholder_need_id"], needs)
+
+    def test_cross_repo_rows_resolve_against_the_mirror_register(self):
+        tasks = self.data["tasks"]
+        for row in self.rows:
+            if row["row_class"] != "CROSS_REPO_CANDIDATE":
+                continue
+            # OAIF source IDs also appear as review-task rows with other
+            # statuses; the mirror row the RTM transcribed must exist verbatim.
+            matches = [task for task in tasks
+                       if task.get("Source ID") == row["obligation_id"]
+                       and task.get("Source Status") == row["source_status"]
+                       and task.get("Repository") == row["responsible_repository"]]
+            self.assertTrue(matches, row["obligation_id"])
+
+    def test_mapping_targets_resolve_against_the_registers_and_the_tree(self):
+        mappings = build_mappings(self.data)
+        requirement_ids = {row["ID"] for row in self.data["requirements"]}
+        clause_ids = {row["Clause_ID"] for row in self.data["clauses"]}
+        obligations = requirement_ids | clause_ids
+        for row in mappings["needs-to-requirements.csv"]:
+            self.assertIn(row["Requirement_ID"], requirement_ids)
+        for row in mappings["requirements-to-source.csv"]:
+            self.assertIn(row["Obligation_ID"], obligations)
+            self.assertTrue((ROOT / row["Path"]).exists(), row["Path"])
+        for row in mappings["requirements-to-tests.csv"]:
+            self.assertIn(row["Obligation_ID"], obligations)
+            if row["Kind"] in {"CANDIDATE_TEST_PATH", "WORKFLOW_TEST_REF"}:
+                self.assertTrue((ROOT / row["Value"]).exists(), row["Value"])
+            else:
+                self._selector_exists(row["Value"])
+        for row in mappings["requirements-to-architecture.csv"]:
+            self.assertIn(row["Obligation_ID"], obligations)
+
+    @staticmethod
+    def _selector_exists(selector):
+        loader = unittest.TestLoader()
+        suite = loader.loadTestsFromName(selector)
+        if loader.errors or suite.countTestCases() != 1:
+            raise AssertionError("unit selector does not resolve to exactly one test: " + selector)
+
+    def test_nonexistent_test_selector_is_rejected(self):
+        with self.assertRaises(AssertionError):
+            self._selector_exists("tests.test_master_rtm.MasterRtmSchemaTests.test_nonexistent_method")
+
+
+class MasterRtmMetricTests(unittest.TestCase):
+    def setUp(self):
+        self.data = collect(ROOT)
+        self.rows = rows_of(self.data)
+        self.metrics = compute_metrics(self.data, self.rows)
+        self.by_name = {entry["name"]: entry for entry in self.metrics["metrics"]}
+
+    def test_every_metric_publishes_its_formula_and_denominator(self):
+        for entry in self.metrics["metrics"]:
+            for key in ("name", "numerator", "denominator", "formula",
+                        "exclusions", "exclusion_justification", "value",
+                        "baseline"):
+                self.assertIn(key, entry)
+            self.assertGreaterEqual(entry["numerator"], 0)
+            if entry["name"] == "cross_repo_mirror_coverage_oaif":
+                self.assertIsNone(entry["denominator"])
+                self.assertIsNone(entry["value"])
+            else:
+                self.assertGreater(entry["denominator"], 0)
+
+    def test_census_metrics_match_the_independent_tr_censuses(self):
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 285)
+        self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
+        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 377)
+        self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
+        self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 170)
+        self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
+                         STUDIO_EXTERNAL_TOTAL)
+
+    def test_execution_and_evidence_metrics_report_the_zero_state(self):
+        for name in ("executed_verification_coverage", "evidence_integrity",
+                     "integration_verification_coverage"):
+            self.assertEqual(self.by_name[name]["numerator"], 0)
+            self.assertEqual(self.by_name[name]["denominator"], 380)
+
+    def test_reconciliation_records_both_unlinked_denominators(self):
+        gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
+        self.assertEqual(gap["unit_selector_gap"]["count"], 95)
+        self.assertEqual(gap["test_path_gap"]["count"], 41)
+        self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
+        self.assertIn("strict subset", gap["resolution"])
+
+    def test_definition_of_done_blocks_any_completion_claim(self):
+        done = self.metrics["definition_of_done"]
+        self.assertEqual(done["baseline_approval_status"], "PENDING")
+        self.assertEqual(done["executed_evidence_rows"], 0)
+        self.assertFalse(done["program_completion_claim_supported"])
+
+
+class MasterRtmFreshnessTests(unittest.TestCase):
+    def test_the_committed_artifacts_match_the_registers(self):
+        artifacts = expected_artifacts(ROOT)
+        self.assertEqual(len(artifacts), 10)
+        for rel, text in artifacts.items():
+            self.assertEqual(compare(ROOT / rel, text), "CURRENT", rel)
+
+    def test_a_tampered_matrix_is_reported_stale(self):
+        text = expected_artifacts(ROOT)[(OUTPUT / "reports" / "master-rtm.csv").as_posix()]
+        tampered = text.replace("NOT_EXECUTED", "FULLY_VERIFIED", 1)
+        self.assertEqual(compare(ROOT / OUTPUT / "reports" / "master-rtm.csv",
+                                 tampered), "STALE")
+
+    def test_a_missing_artifact_is_reported_missing(self):
+        with TemporaryDirectory() as empty:
+            self.assertEqual(compare(Path(empty) / OUTPUT / "reports" / "master-rtm.csv",
+                                     "anything"), "MISSING")
+
+    def test_check_mode_fails_when_an_artifact_drifts(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in master_rtm.INPUT_PATHS:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / relative, target)
+            # Distinct but semantically equivalent bytes exercise alternate-root hashing.
+            relative = master_rtm.EVIDENCE_CLAIMS
+            with (root / relative).open("ab") as handle:
+                handle.write(b"\n")
+            self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
+            manifest = json.loads((root / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["inputs"][relative.as_posix()],
+                             master_rtm.hashlib.sha256((root / relative).read_bytes()).hexdigest())
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 0)
+            (root / OUTPUT / "reports" / "coverage.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 1)
+
+    def test_generation_is_deterministic(self):
+        first = expected_artifacts(ROOT)
+        second = expected_artifacts(ROOT)
+        self.assertEqual(first, second)
+
+    def test_the_cli_dispatch_entry_point_exists(self):
+        from engineering.tooling.catalog import TOOLS
+        self.assertIn("master_rtm", TOOLS)
+
+
+class MasterRtmRegisterValidationTests(unittest.TestCase):
+    def test_validation_refuses_a_drifted_baseline(self):
+        data = collect(ROOT)
+        validate(data)  # the committed registers pass
+        drifted = json.loads(json.dumps(data))
+        drifted["trace"][0]["Evidence"] = "PASSED"
+        with self.assertRaises(ValueError):
+            validate(drifted)
+        drifted = json.loads(json.dumps(data))
+        drifted["requirements"][0]["Status"] = "APPROVED"
+        with self.assertRaises(ValueError):
+            validate(drifted)
+
+    def test_the_studio_mirror_reference_must_still_hold(self):
+        data = collect(ROOT)
+        shrunk = json.loads(json.dumps(data))
+        shrunk["tasks"] = [task for task in shrunk["tasks"]
+                           if not task.get("Source ID", "").startswith("STU-3D-")]
+        with self.assertRaises(ValueError):
+            build_rows(shrunk)
+
+
+if __name__ == "__main__":
+    unittest.main()
