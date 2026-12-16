@@ -1,0 +1,123 @@
+{
+  "schema": "zarc.vhl-fault-model-catalog/1",
+  "status": "CANDIDATE",
+  "benign_only": true,
+  "description": "Approved benign virtual hardware fault cases for the candidate host-side fault model tree, allocated across the vehicle lifecycle phases required by ZARC-ADOPT-050 (startup, normal operation, shutdown). Each case names a fault type understood by the candidate fault injection framework and a component class it may target. Catalog validation is static; executing a case injects it into the host-side model only. No case is evidence of a physical fault, a physical detection response or safety mechanism coverage.",
+  "phases": ["startup", "normal", "shutdown"],
+  "target_classes": ["sensor", "actuator", "bus", "ecu", "power"],
+  "limitations": [
+    "Model-level injection only; no physical exposure, actuation or vehicle deployment.",
+    "Severities follow the candidate framework enum and are not safety classifications.",
+    "Detection-to-response budgets (ZARC-ASR-028) remain open; nothing here measures them."
+  ],
+  "cases": [
+    {
+      "case_id": "B07-FM-001",
+      "phase": "startup",
+      "fault_type": "SENSOR_NOISE",
+      "target_class": "sensor",
+      "severity": "MINOR",
+      "model_expectation": "Sensor readings carry added noise during boot self-test; the model keeps serving last-valid-value placeholders and marks quality degraded.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-002",
+      "phase": "startup",
+      "fault_type": "POWER_SUPPLY_LOW",
+      "target_class": "power",
+      "severity": "MAJOR",
+      "model_expectation": "Supply voltage model drops below the nominal band during boot; dependent ECUs report power-quality degraded rather than silently continuing.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-003",
+      "phase": "normal",
+      "fault_type": "SENSOR_DRIFT",
+      "target_class": "sensor",
+      "severity": "MINOR",
+      "model_expectation": "A bounded drift rate is added to one sensor channel; cross-check consumers observe the divergence within the injected duration.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-004",
+      "phase": "normal",
+      "fault_type": "SENSOR_OPEN_CIRCUIT",
+      "target_class": "sensor",
+      "severity": "MAJOR",
+      "model_expectation": "Sensor channel reports open-circuit loss; the consuming model flags the input invalid without inventing a value.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-005",
+      "phase": "normal",
+      "fault_type": "CAN_ERROR_FRAME",
+      "target_class": "bus",
+      "severity": "MAJOR",
+      "model_expectation": "The virtual bus model records error frames for the injected duration; listeners observe reduced frame availability.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-006",
+      "phase": "normal",
+      "fault_type": "ACTUATOR_DEGRADED",
+      "target_class": "actuator",
+      "severity": "MINOR",
+      "model_expectation": "Actuator response is attenuated within the degraded band; command-to-response checks observe the reduced authority.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-007",
+      "phase": "normal",
+      "fault_type": "ECU_WATCHDOG",
+      "target_class": "ecu",
+      "severity": "MAJOR",
+      "model_expectation": "One ECU model misses its service window and reports a watchdog event; supervision consumers observe the restart request.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-008",
+      "phase": "normal",
+      "fault_type": "ACTUATOR_STUCK",
+      "target_class": "actuator",
+      "severity": "MAJOR",
+      "model_expectation": "Actuator model freezes its output at the last commanded value; feedback divergence is observable.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-009",
+      "phase": "shutdown",
+      "fault_type": "CAN_TIMEOUT",
+      "target_class": "bus",
+      "severity": "MINOR",
+      "model_expectation": "Bus traffic stops during the shutdown sequence; peers observe the expected silence within the teardown window.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-010",
+      "phase": "shutdown",
+      "fault_type": "ECU_RESET",
+      "target_class": "ecu",
+      "severity": "MINOR",
+      "model_expectation": "An ECU model undergoes a controlled reset during teardown; the orchestrator records the reset instead of treating it as silent loss.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-011",
+      "phase": "shutdown",
+      "fault_type": "POWER_SUPPLY_HIGH",
+      "target_class": "power",
+      "severity": "MAJOR",
+      "model_expectation": "Supply model exceeds the nominal band during teardown; dependent models report over-voltage quality rather than accepting readings.",
+      "physical_equivalence": false
+    },
+    {
+      "case_id": "B07-FM-012",
+      "phase": "shutdown",
+      "fault_type": "ACTUATOR_OPEN_CIRCUIT",
+      "target_class": "actuator",
+      "severity": "MINOR",
+      "model_expectation": "Actuator feedback line reports open circuit after commands stop; the shutdown record marks the channel inactive.",
+      "physical_equivalence": false
+    }
+  ]
+}
