@@ -119,7 +119,15 @@ was required.
   3 oracle tests), Python 3.14.10, host compiler mingw-w64 gcc.
 - Targeted gate run (apache policy + reuse + interfaces package + engineering
   services + B02): 191 passed, 14 skipped, 230 subtests passed.
-- Full suite result recorded in the PR body.
+- Native ctest (`src/runtime/core`): 3/3 passed.
+- Full suite `python -m pytest tests -q` (deselecting the B02 gate file, which
+  was run separately above): 2 failed, 2604 passed, 134 skipped, 7 deselected,
+  2601 subtests passed in 10m28s. The 2 failures are both in
+  `tests/test_tooling_layout.py` (`test_inventory`,
+  `test_no_legacy_imports_or_script_references`, asserting a `tools/`
+  directory must not exist) and were verified to fail identically at the base
+  commit `8101c5bd` in a clean worktree — pre-existing on main, unrelated to
+  B02, and `tools/` / that test are outside B02 ownership.
 - Cross-language runs that could not be executed on this host (e.g. other
   toolchains/OS) are NOT RUN; no certification or acceptance claims are made.
 
