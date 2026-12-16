@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef VHL_SESSION_PROTOCOL_H
 #define VHL_SESSION_PROTOCOL_H
 #include "role_service.h"

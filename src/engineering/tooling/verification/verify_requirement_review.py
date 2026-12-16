@@ -1,5 +1,5 @@
 """Check completeness and identity of the candidate semantic review, not its approval."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import csv
 import hashlib
 from pathlib import Path

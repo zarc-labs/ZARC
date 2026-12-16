@@ -3,7 +3,7 @@
 Sequence alignment is not synchronized device time; lamp duty is command
 visualization only. No live hardware, physical feedback or reverse authority.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 

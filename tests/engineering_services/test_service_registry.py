@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 from engineering.services.composition import resolve_service_configuration

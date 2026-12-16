@@ -1,5 +1,5 @@
 """Host provider tests; only host tool invocations are stubbed, the capture oracle is the shipped one."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 from pathlib import Path

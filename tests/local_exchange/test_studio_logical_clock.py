@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.local_exchange.studio_run_acquisition import RunAcquisition
 from engineering.local_exchange.studio_logical_clock import project

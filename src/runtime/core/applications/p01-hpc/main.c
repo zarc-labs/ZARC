@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Linux ARM64 application. Read-only telemetry processing and acknowledgement.
  * No actuation, authenticated identity, or cross-provider time authority. */
 #define _GNU_SOURCE

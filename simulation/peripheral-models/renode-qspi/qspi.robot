@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 External QSPI NOR survives adjacent sector erase
     Execute Command    mach create "qspi"

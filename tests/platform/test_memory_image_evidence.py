@@ -1,5 +1,5 @@
 """Scoped reviewed image reconciliation with actual ELF program-header bytes."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import unittest
 from copy import deepcopy

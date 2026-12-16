@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 
 from engineering.simulation.communication_j1939 import decode, match, validate_datagram

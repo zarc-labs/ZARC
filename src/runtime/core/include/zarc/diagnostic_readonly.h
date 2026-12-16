@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_DIAGNOSTIC_READONLY_H
 #define ZARC_DIAGNOSTIC_READONLY_H
 #include "zarc/diagnostic_journal.h"

@@ -1,5 +1,5 @@
 """Check exact-commit selection and incomplete CI verdicts."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 import io
 import json

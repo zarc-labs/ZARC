@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.simulation.service_someip import sd_entry, sd_packet
 from engineering.simulation.someip_discovery import Discovery

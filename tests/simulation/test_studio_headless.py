@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Headless communication report and CLI admission regressions."""
 from contextlib import redirect_stderr
 from io import StringIO

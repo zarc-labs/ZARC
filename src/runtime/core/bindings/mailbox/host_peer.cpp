@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 // Private shared-memory host fixture, no PCIe BAR, DMA or hardware access.
 #include "zarc/request_link.hpp"
 #include <cerrno>

@@ -1,5 +1,5 @@
 """Validate virtual lab inventory consistency and completeness."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

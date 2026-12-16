@@ -1,5 +1,5 @@
 """Bounded local QMP pause/resume for a coordinator-owned QEMU fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import os
 import socket

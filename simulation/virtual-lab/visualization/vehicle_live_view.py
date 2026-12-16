@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Derive a bounded live view of the virtual vehicle from its running trace.
 
 The virtual lab writes one JSON line per logical grant. This module turns the

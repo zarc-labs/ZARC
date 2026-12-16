@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """RFC 7252 selected local UDP observation fixture; no general CoAP stack claim."""
 from contextlib import contextmanager
 import json

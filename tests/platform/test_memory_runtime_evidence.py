@@ -1,5 +1,5 @@
 """Pinned selected runtime watermark evidence; no actual target measurements."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import json
 import unittest

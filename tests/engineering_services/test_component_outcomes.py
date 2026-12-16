@@ -1,5 +1,5 @@
 """Synthetic public component outcome cases for ENG-020."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import unittest
 

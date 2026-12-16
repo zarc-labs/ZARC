@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.platform.guest_shutdown import Guest, GuestShutdown, MAX_TICK
 

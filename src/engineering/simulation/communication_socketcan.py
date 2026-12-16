@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Linux SocketCAN ABI fixture restricted to an explicitly provisioned virtual bus."""
 import json
 import shutil

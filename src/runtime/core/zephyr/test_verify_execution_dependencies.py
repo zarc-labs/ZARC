@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Regression tests for the RT-001 candidate build-source gate."""
 from pathlib import Path
 import tempfile

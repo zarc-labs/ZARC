@@ -1,5 +1,5 @@
 """Deterministic, isolated functional co-simulation and read-only observation fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 from copy import deepcopy

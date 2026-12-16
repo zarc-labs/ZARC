@@ -1,5 +1,5 @@
 """Independent logical lifecycle transition ownership (ZARC-SYS-005)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass
 
 DOMAINS = frozenset({"vehicle", "resource", "vm", "service"})

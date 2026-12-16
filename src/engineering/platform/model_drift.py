@@ -1,5 +1,5 @@
 """Bounded observation-only summary of synthetic model monitoring samples."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .inference_input_quality import digest, identity, time_value
 
 MAX_SAMPLES = 256

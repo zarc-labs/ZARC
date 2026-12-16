@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Regression tests for controlled scenario context and false-pass refusal."""
 import json
 from pathlib import Path

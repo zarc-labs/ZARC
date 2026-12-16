@@ -1,5 +1,5 @@
 """Scoped state and real local stream regression."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import socket
 import hashlib
 import json

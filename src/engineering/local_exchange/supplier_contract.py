@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Verify mutually signed supplier contract and customer build acceptance records.
 
 The caller supplies externally trusted identities and actual artifact bytes.

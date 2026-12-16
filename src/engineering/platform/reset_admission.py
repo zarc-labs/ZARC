@@ -1,5 +1,5 @@
 """Selected reset recovery admission with explicit session invalidation."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import re
 

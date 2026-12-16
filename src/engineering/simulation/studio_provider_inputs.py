@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Explicit owner-selected, bounded provider and database observations."""
 from hashlib import sha256
 from pathlib import Path

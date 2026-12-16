@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Single-owner process-local mailbox reference; hardware provider not implied."""
 from collections import deque
 from dataclasses import dataclass

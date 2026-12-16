@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Configuration-bound review inputs; never an independent safety decision."""
 from copy import deepcopy
 import hashlib

@@ -4,7 +4,7 @@ This is a configuration admission candidate, not an execution provider. The
 caller must supply independently selected catalog and topology digests. No
 physical or product acceptance is inferred from configuration consistency.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 import json
 import re

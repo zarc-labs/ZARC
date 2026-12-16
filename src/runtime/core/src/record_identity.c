@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/record_identity.h"
 
 enum zarc_result zarc_record_publish(struct zarc_record_registry *registry,

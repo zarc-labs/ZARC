@@ -1,5 +1,5 @@
 """Regression tests for the pinned source syntax inventory."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 import subprocess

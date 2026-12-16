@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Consumer translation unit for the installed package only.
  *
  * Proves the delivered SDK can actually be used against the C++ execution layer

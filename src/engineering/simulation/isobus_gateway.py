@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic read-only ISOBUS gateway mappings; no implement control or bus I/O."""
 from dataclasses import dataclass
 

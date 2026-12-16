@@ -4,7 +4,7 @@ The class carries duty cycle, current and temperature as numbers on the
 development host. It is candidate modelling code: it executes no target
 instruction, replaces no driver output and admits nothing.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional

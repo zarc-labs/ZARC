@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Stream an independent instrument's normalized edge export into timing pairs."""
 import hashlib
 from itertools import zip_longest

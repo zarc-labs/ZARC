@@ -1,5 +1,5 @@
 """Selected version-product coverage and conservative verdicts."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 import unittest

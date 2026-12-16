@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Reconcile retained P01 and independent target-boot results for six ECU roles.
 
 A scoped evidence consistency check; no physical readback, runtime network

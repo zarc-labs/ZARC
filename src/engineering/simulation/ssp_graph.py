@@ -1,5 +1,5 @@
 """Bind a selected flat SSP document to a trusted synchronous graph implementation."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 from engineering.local_exchange.serialization import sha256_object

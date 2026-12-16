@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """The public runtime header surface must record a status for every header.
 
 Positive and negative cases are mutation-verified against a synthetic tree, so

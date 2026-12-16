@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_EXECUTION_HPP
 #define ZARC_EXECUTION_HPP
 #include <array>

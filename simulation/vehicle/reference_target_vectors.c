@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Portable, bounded fixture calculations; no vehicle I/O. */
 #include "reference_vectors.h"
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Passive, bounded decoder of recorded Linux CAN ABI observations.
 
 No network I/O, frame transmission, bus configuration or timing inference.

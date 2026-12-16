@@ -4,7 +4,7 @@ Every TSV and Robot report written below is host test scaffolding inside a tempo
 created to exercise the gate. Nothing here is retained evidence, and no case is claimed to have
 executed on a target: Renode and the Zephyr SDK are not required by these tests.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 from pathlib import Path
 import tempfile

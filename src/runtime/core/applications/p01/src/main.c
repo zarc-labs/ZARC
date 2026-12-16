@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* P01 low-voltage benign reference controller; no vehicle actuation approval.
  * One serialized runtime owner; native board GPIO and PWM, no simulator API.
  */

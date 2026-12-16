@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_CONTRACT_SEMANTICS_H
 #define ZARC_CONTRACT_SEMANTICS_H
 

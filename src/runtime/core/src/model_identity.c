@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/model_identity.h"
 
 static struct zarc_artifact *find_artifact(struct zarc_artifact_registry *registry,

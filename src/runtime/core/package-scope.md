@@ -1,6 +1,6 @@
 # Installed native package scope
 
-<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 
 ZarcNative provides a selected portable C11 API and the C++ execution layer the
 host runtime is built on. Its CMake package exports the static library as

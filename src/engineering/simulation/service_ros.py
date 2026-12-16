@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected ROS 2 Jazzy native service candidate using generated bounded IDL."""
 import os
 from time import monotonic

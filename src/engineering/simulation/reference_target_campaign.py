@@ -1,5 +1,5 @@
 """Build bounded reference-vector firmware for ARM and RISC-V; not emulator evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 from pathlib import Path
 import shutil

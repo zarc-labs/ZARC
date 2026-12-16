@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_DIAGNOSTIC_FILE_H
 #define ZARC_DIAGNOSTIC_FILE_H
 /* POSIX host provider. Compile with POSIX.1-2008 declarations enabled.

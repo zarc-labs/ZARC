@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_GRANT_PROTOCOL_H
 #define ZARC_GRANT_PROTOCOL_H
 #include <stdint.h>

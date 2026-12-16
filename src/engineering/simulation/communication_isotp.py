@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Kernel ISO-TP transport experiment on the existing dedicated vcan only."""
 import socket
 from contextlib import contextmanager

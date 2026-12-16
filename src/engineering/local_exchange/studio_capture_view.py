@@ -1,5 +1,5 @@
 """Read-only UI projection of the admitted multi-ECU capture stream."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 
 ROLES = ("sensor", "gateway", "body", "observer")

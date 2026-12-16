@@ -1,5 +1,5 @@
 """Explicit local provider plans and controlled change scheduling; no shell expansion."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 import hashlib
 import json

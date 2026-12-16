@@ -1,5 +1,5 @@
 """Exercise restoration of the real H0 synthetic fixture and archive framing."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import tempfile
 import unittest

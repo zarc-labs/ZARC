@@ -1,5 +1,5 @@
 """Exercise offline diagnostic command entry points and input boundaries."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from contextlib import redirect_stderr
 from io import StringIO
 import json

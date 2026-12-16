@@ -1,5 +1,5 @@
 """Provider-neutral inventory and independent execution for WP04 native ECUs."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from pathlib import Path

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Validate a candidate alpha work-package schedule without inferring completion."""
 import argparse
 from datetime import date

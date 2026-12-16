@@ -1,5 +1,5 @@
 """Bounded deterministic CBOR subset for virtual typed-contract fixtures."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass
 
 

@@ -1,5 +1,5 @@
 """Synthetic integrity checks for H0 inventory comparison and inspection."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 import socket

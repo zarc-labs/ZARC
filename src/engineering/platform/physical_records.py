@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Shared validation and canonical row encoding for physical campaign records."""
 import json
 import re

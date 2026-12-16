@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only, bounded replay of a selected synthetic scalar observation scenario."""
 from .incident_reproduction import build_reproduction
 from .serialization import sha256_object

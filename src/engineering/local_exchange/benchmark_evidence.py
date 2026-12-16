@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Digest-bound measured benchmark input; no independent approval or cost claim."""
 import hashlib
 import json

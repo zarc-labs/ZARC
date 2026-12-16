@@ -1,5 +1,5 @@
 """Fault injection framework for P01 Virtual Hardware Lab."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional

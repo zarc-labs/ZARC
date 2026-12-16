@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Isolated virtual console fixture only: never drives actual actuators. */
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>

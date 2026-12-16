@@ -1,5 +1,5 @@
 """Portable oracle and asset fixtures; real SUMO test requires installed tools."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import shutil
 import unittest
 import xml.etree.ElementTree as ET

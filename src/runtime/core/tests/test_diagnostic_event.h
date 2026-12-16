@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/diagnostic_event.h"
 #include "zarc/diagnostic_history_codec.h"
 struct diag_fixture { unsigned evidence, calls; bool retain; };

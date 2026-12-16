@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Verify detached synthetic graph requests against native previews, never activate providers."""
 import subprocess
 

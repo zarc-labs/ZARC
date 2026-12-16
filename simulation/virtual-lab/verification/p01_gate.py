@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """P01 selected-scope evidence gate. Never promotes full VHL or physical acceptance."""
 import argparse
 import hashlib

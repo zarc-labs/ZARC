@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """In-process LIN cluster reference with explicit node and lifecycle ownership."""
 from dataclasses import dataclass
 

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/link_session.hpp"
 #include "test_check.h"
 using S=zarc::LinkSession;

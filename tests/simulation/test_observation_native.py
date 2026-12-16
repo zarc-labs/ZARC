@@ -1,5 +1,5 @@
 """Compile the independent C implementation and compare exact host wire bytes."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util
 import os
 from pathlib import Path

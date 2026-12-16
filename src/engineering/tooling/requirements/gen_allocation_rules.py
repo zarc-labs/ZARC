@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Candidate allocation rule generator; controlled records are read-only."""
 import argparse
 import csv

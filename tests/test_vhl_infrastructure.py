@@ -1,5 +1,5 @@
 """Tests for virtual hardware lab infrastructure tools."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import subprocess
 import sys

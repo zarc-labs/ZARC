@@ -1,5 +1,5 @@
 """Candidate demonstration checks; not requirement acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import shutil
 import tempfile

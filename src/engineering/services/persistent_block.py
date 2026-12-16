@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded redundant host storage for one explicitly allocated persistent block."""
 from copy import deepcopy
 from contextlib import contextmanager

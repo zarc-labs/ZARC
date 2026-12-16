@@ -1,5 +1,5 @@
 """Actual common-scenario comparison of Python and compiled C++ fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import shutil
 import unittest
 from engineering.local_exchange.serialization import sha256_object

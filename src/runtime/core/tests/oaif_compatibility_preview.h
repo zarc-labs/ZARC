@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_OAIF_COMPATIBILITY_PREVIEW_H
 #define ZARC_OAIF_COMPATIBILITY_PREVIEW_H
 /* Test/engineering review only. No public runtime API or authority. */

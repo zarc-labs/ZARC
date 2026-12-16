@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Observe declared PHY state without mutating network configuration."""
 from dataclasses import dataclass
 

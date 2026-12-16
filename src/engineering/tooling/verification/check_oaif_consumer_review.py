@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Explicit offline verification of the three pinned OAIF review checkouts.
 
 Run only with trusted developer checkouts. This tool is not an admission gate,

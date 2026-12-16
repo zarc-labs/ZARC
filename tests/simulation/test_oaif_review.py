@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Review projections preserve source meaning and refuse lossy mappings."""
 from copy import deepcopy
 import unittest

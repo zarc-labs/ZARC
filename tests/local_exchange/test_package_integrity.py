@@ -1,5 +1,5 @@
 """Isolated correspondence tests using synthetic package metadata."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 

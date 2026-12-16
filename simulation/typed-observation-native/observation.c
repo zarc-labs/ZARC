@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "observation.h"
 
 _Static_assert(sizeof(uint32_t) == 4 && sizeof(int32_t) == 4, "32-bit fields required");

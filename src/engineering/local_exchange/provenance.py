@@ -1,5 +1,5 @@
 """Candidate accountable fact provenance for the local engineering workspace."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from collections import Counter, defaultdict, deque
 
 

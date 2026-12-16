@@ -1,5 +1,5 @@
 """Selected SSP metadata drives an executable local graph, not native FMU execution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import io
 import unittest

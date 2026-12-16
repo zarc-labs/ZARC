@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded deterministic model endurance campaign with rolling trace digest.
 
 Separate instances execute identical explicit stimuli; this demonstrates

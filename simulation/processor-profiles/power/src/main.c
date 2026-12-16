@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Native Zephyr runtime PM on an explicit virtual test device. This fixture
  * never powers off a physical ECU or claims system low-power current. */
 #include <errno.h>

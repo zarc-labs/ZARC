@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_TEST_RT_NATIVE_GAPS_H
 #define ZARC_TEST_RT_NATIVE_GAPS_H
 #include "zarc/rt_allocation.h"

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only local LinuxPTP management provider for a selected follower."""
 from dataclasses import dataclass
 from pathlib import Path

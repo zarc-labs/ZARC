@@ -1,5 +1,5 @@
 """Tests for P01 actuator models."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import sys
 from pathlib import Path
 

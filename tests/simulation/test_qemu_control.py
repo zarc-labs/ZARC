@@ -1,5 +1,5 @@
 """Local protocol contract tests; no claim that a native QEMU ran."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 import socket

@@ -1,5 +1,5 @@
 """Structural trace integrity for schema-admitted local engineering records."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 
 def assess_trace_integrity(workspace):

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic multistage identity and responsibility reconciliation."""
 from copy import deepcopy
 import re

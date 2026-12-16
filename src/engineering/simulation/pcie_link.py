@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only PCIe link observation from an explicitly allocated sysfs device."""
 from dataclasses import dataclass
 from pathlib import Path

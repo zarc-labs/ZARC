@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20.0)
 if(NOT DEFINED ZEPHYR_BASE)
   set(ZEPHYR_BASE "$ENV{ZEPHYR_BASE}")

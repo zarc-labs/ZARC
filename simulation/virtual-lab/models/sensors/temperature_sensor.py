@@ -9,7 +9,7 @@ Two independent constants are declared because the arithmetic needs two:
 ``_heat_capacity_j_per_c`` converts heating energy in joules into a temperature
 rise in degrees Celsius.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import math
 from .base_sensor import SensorModel
 

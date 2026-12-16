@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Negative-case regressions for the assessment evidence-pin gate.
 
 Every test breaks exactly one honesty property and requires the gate to refuse it.

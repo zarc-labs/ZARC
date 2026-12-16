@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import sys
 import multiprocessing as mp
 from multiprocessing.shared_memory import SharedMemory

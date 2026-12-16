@@ -1,5 +1,5 @@
 """Failure observations for the selected logical co-simulation master."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.simulation.cosim_master import GraphMaster, SCHEMA
 

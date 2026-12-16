@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Offline, single-DID synthetic UDS service candidate; no vehicle I/O."""
 from types import MappingProxyType
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Verify native_sim audio bytes and camera/display fixture observations."""
 import argparse
 import hashlib

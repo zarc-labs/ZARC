@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """SI-unit longitudinal reference plant; not calibrated or production control."""
 from dataclasses import dataclass
 from math import cos, sin, isfinite

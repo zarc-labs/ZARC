@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Strict selected LIN 2.2 LDF importer; unsupported grammar fails admission.
 
 This is a deliberately bounded subset, not a complete LDF implementation.

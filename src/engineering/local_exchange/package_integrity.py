@@ -1,5 +1,5 @@
 """Structural correspondence checks for the H0 evidence manifest."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 
 
 def check_correspondence(manifest, schema_records, declaration):

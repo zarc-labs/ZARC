@@ -1,5 +1,5 @@
 """Read-only local Studio for the fixed, compiled whole-vehicle fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path

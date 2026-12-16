@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Offline delivery capacity planning; never uploads, bills or authorizes release."""
 
 MAX_FILES = 10000

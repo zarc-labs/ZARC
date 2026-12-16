@@ -1,5 +1,5 @@
 """Validate explicit ownership of each declared physical resource in every lifecycle phase."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 PHASES = ("reset", "boot", "admission", "operation", "maintenance", "shutdown")

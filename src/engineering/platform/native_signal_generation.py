@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Generate a bounded receive-only native decoder from admitted DBC inputs."""
 from decimal import Decimal
 from fractions import Fraction

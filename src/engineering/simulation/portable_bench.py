@@ -1,5 +1,5 @@
 """Portable numeric oracle, USDA observation export and isolated SUMO fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import hashlib

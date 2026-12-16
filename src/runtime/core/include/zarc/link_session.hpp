@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_LINK_SESSION_HPP
 #define ZARC_LINK_SESSION_HPP
 #include <array>

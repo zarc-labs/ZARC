@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Conservative end-to-end chain budget reconciliation for software traces."""
 from dataclasses import dataclass, asdict
 from hashlib import sha256

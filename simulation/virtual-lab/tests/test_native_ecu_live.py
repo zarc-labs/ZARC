@@ -1,5 +1,5 @@
 """Host-only checks of WP04 live and Renode admission contracts."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import struct
 import tempfile

@@ -1,5 +1,5 @@
 """Compare repository Mermaid labels and graph topology with rendered SVG views."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import base64
 from collections import Counter
 import html

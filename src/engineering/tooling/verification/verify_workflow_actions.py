@@ -4,7 +4,7 @@ The check reads workflow files line by line and inspects every `uses` key it can
 see, in block and flow mapping form. It states what it inspected, and an empty
 inventory is a rejection rather than a pass: a scan of nothing proves nothing.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import re
 

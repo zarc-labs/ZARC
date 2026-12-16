@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Shared Ubuntu candidate provisioning; exact runner closure still needs review.
 set -euo pipefail
 case "${1:-renode}" in

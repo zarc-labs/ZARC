@@ -3,7 +3,7 @@
 Both classes report numbers in volts or amperes on the development host. They
 execute no target instruction, replace no sensing hardware and admit nothing.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .base_sensor import SensorModel
 
 

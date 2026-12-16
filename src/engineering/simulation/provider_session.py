@@ -1,5 +1,5 @@
 """One facade for existing functional, recorded and native batch providers."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 

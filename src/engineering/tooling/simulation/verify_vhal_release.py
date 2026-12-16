@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Check selected HOST-004 power mappings against pinned AOSP source.
 
 This checks source declarations, not Binder transport, runtime availability or

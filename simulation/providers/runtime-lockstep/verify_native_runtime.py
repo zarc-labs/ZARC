@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Validate the selected native runtime campaign's recorded outputs, not product acceptance."""
 import argparse
 import hashlib

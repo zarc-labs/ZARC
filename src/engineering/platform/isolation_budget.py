@@ -1,5 +1,5 @@
 """Bounded application/isolation-domain resource admission and accounting."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 METRICS = ("cpu_ns", "stack_bytes", "heap_bytes", "static_bytes", "queue_items", "io_bytes")

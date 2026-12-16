@@ -1,5 +1,5 @@
 """Report real native runner stage boundaries in the calling execution context."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from contextlib import contextmanager
 from contextvars import ContextVar
 

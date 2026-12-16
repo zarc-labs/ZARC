@@ -1,5 +1,5 @@
 """Reconcile supplier admission responsibility allocations (ZARC-SUP-004)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 import re

@@ -1,5 +1,5 @@
 """Require successful execution of exactly the selected virtual lab suites."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 
 SUITES = ("smoke", "vehicle", "peripherals", "ecosystem", "synchronized")

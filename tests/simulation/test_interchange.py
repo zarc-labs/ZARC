@@ -1,5 +1,5 @@
 """Synthetic interchange fixtures, not independent conformance results."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import io
 import struct
 import unittest

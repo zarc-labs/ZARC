@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Streaming cumulative resource-peak reconciliation for a fixed campaign epoch."""
 import hashlib
 

@@ -1,5 +1,5 @@
 """Host tests of facade dispatch; native provider invocation is mocked."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from unittest.mock import patch
 from engineering.simulation.provider_session import ProviderSession

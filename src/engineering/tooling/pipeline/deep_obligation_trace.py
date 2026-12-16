@@ -1,5 +1,5 @@
 """Derive the complete revision-bound obligation trace and explicit gap ledger."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from collections import Counter, defaultdict
 import re
 

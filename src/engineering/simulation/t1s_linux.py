@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only Linux ethtool PLCA management for allocated local PHYs."""
 from dataclasses import dataclass
 import os

@@ -1,5 +1,5 @@
 """Scoped Studio integration tests; no GUI or native execution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import tempfile
 from pathlib import Path
 import unittest

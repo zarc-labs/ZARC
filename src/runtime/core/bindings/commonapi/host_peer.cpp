@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include <CommonAPI/CommonAPI.hpp>
 #include <v1/zarc/protocol/FixtureProxy.hpp>
 #include <v1/zarc/protocol/FixtureStubDefault.hpp>

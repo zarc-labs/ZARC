@@ -1,5 +1,5 @@
 """Host regression tests for the virtual hardware lab runner."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import sys
 import tempfile
 import unittest

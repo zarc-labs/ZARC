@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_TRIGGER_OBSERVATION_TEST_H
 #define ZARC_TRIGGER_OBSERVATION_TEST_H
 #include "zarc/trigger_observation.h"

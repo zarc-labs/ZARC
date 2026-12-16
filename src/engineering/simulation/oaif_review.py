@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only projections for an unadmitted OAIF review revision.
 
 No runtime dependency on OAIF and no production authority transfer.

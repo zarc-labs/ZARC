@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Auditable derived-evidence lifecycle projection (ZARC-STD-031).
 
 Records are supplied by an external authenticated decision boundary.

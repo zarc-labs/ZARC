@@ -1,5 +1,5 @@
 """Compare retained outputs of two component implementations (R3-SU-02)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 import json
 import re

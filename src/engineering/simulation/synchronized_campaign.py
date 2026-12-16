@@ -1,5 +1,5 @@
 """Verify repeatability of retained Renode/SIL Kit grant-barrier captures."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

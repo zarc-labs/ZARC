@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -eu
 [ "$#" = 2 ] || { echo 'usage: sh build.sh FREERTOS_KERNEL NEW_OUTPUT_DIR' >&2; exit 2; }
 src=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)

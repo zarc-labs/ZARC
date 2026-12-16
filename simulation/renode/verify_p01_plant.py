@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fail closed unless the native guest independently records every plant grant."""
 import importlib.util
 import json

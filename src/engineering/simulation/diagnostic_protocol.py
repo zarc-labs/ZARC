@@ -1,5 +1,5 @@
 """Bounded local diagnostic protocol adapter; no external listener or actuation."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import canonical_bytes
 from engineering.platform.oci_layout import json_object
 from engineering.services.composition import is_valid_identifier

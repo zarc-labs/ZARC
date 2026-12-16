@@ -1,5 +1,5 @@
 """RT-012 synthetic observations; no physical memory claim."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import unittest
 

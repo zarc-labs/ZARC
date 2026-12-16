@@ -1,5 +1,5 @@
 """Golden, bounds, recovery and optional independent CBOR peer checks."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util
 import unittest
 

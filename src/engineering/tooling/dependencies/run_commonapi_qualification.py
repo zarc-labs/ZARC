@@ -1,5 +1,5 @@
 """Run the existing native CommonAPI fixture with mandatory evidence and no skips."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 import os

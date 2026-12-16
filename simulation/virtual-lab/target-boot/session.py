@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Drive actual isolated native role sessions through the emulator UART.
 
 The common grant is a logical observation boundary, not synchronized CPU clocks.

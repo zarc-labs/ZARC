@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Optional MQTT 3.1.1 QoS1 binding for the isolated service fixture."""
 from collections import OrderedDict
 from hashlib import sha256

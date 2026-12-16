@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """H0-01 offline inspection and the snapshot bound it is measured against."""
 import json
 import socket

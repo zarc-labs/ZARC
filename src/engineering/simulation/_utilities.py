@@ -1,5 +1,5 @@
 """Shared validation and hashing utilities for simulation modules."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Resolve one candidate wheel closure, then verify it by hash-locked offline replay.
 set -euo pipefail
 

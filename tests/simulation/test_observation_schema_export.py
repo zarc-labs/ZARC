@@ -1,5 +1,5 @@
 """Verify tracked generated fixture contracts and drift handling."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util
 import json
 from pathlib import Path

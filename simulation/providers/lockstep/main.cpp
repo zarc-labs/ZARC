@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Test-only adapter: advances an isolated Renode emulator, no physical bus.
 #include <atomic>
 #include <chrono>

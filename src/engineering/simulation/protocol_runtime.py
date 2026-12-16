@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Explicit host service binding composition using existing real adapters.
 
 Fixture-only host profile; not a new authorization source or native transport ICD.

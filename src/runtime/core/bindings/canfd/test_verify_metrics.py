@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic trace oracles; these tests do not represent a target run."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

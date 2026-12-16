@@ -7,7 +7,7 @@ count that no longer matches fails, so documentation and tree cannot drift apart
 grants blanket permission between packages; the mutual pairs are recorded as acknowledged debt,
 not as a rule that any package may import any other.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

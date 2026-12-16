@@ -1,5 +1,5 @@
 """WP10 native grant and independently read MDF candidate checks."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 import tempfile

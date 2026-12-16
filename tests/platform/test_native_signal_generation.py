@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from decimal import localcontext
 import hashlib
 from pathlib import Path

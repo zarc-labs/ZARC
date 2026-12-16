@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 # All dependencies were provisioned before entering the network namespace.
 # No host routes and exactly one interface (loopback) are permitted.

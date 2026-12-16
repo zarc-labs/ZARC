@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include <zephyr/ztest.h>
 #include "zarc/zephyr_device_ownership.h"
 #include "zarc/zephyr_ranked_lock.h"

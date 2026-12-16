@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Policy-bound virtual vehicle mode and network availability coordination."""
 from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object

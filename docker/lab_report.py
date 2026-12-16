@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Render a retained local-lab run as one self-contained HTML page.
 
 The page only ever restates what the run directory already contains: step

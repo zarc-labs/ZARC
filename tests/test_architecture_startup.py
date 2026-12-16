@@ -1,5 +1,5 @@
 """Architecture-first startup regression checks (not a real WebGL test)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import shutil
 import subprocess

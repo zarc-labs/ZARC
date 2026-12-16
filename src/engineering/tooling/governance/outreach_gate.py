@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Offline, fail-closed review of resolved recipients; never sends email."""
 import re
 

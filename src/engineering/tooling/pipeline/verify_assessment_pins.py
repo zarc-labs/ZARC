@@ -25,7 +25,7 @@ declaration covering a pin that does reproduce.
 
 Nothing here asserts product readiness, requirement acceptance or certification.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

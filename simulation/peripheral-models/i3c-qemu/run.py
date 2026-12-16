@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Run a selected I3C Linux driver fixture on an isolated QEMU AST2600."""
 import argparse
 import hashlib

@@ -1,5 +1,5 @@
 """Actual local datagram delivery for each allocated reference graph hop."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 import json
 import socket

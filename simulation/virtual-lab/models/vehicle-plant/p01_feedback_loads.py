@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic selected supply and spring-return bench plants.
 
 Inputs are independently observed PWM duty. This is not a calibrated vehicle

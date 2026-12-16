@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Local, read-only VDC communication console for a bounded synthetic scenario."""
 import argparse
 import json

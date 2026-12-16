@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Host-side binding admission; not a new configuration or access authority."""
 from dataclasses import asdict, dataclass
 

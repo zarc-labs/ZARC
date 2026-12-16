@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Observe allocated low-voltage power-domain sequencing, without actuation."""
 from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object

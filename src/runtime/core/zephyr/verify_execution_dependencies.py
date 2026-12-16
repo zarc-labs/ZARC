@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """ZARC-RT-001: audit translation units of the candidate Zephyr core image.
 
 A passing result is a scoped build-source gate, not architectural approval.

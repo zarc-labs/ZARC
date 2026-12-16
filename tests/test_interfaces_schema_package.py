@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """The published interface package and its coverage manifest must stay in step.
 
 The audit finding CROSS-REV-000002 is that the package is published but not consumed. The first

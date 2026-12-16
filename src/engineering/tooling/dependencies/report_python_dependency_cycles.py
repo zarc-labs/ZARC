@@ -4,7 +4,7 @@ Includes imports in conditional/function scopes and the implicit initialisation 
 parent packages; dynamic imports, native headers and link dependencies are outside
 scope. Findings are candidates, not a proof of forbidden architecture cycles.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import ast
 import hashlib

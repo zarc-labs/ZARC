@@ -1,5 +1,5 @@
 """Exercise reviewer decision identity and closure boundaries."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import hashlib
 import json

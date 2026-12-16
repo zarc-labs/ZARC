@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fail-closed source baseline and regression evidence gate (not formal acceptance)."""
 import argparse
 import hashlib

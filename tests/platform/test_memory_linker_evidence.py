@@ -1,5 +1,5 @@
 """Selected reviewed linker evidence and declaration reconciliation."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import unittest
 from copy import deepcopy

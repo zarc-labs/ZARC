@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fixed offline synthetic catalog exercise. No transport, address input or vehicle I/O."""
 import hashlib
 from importlib.metadata import version

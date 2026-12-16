@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/redundant_observation.h"
 
 enum zarc_result zarc_redundant_open(struct zarc_redundant_receiver *r,

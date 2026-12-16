@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Offline physical correlation candidate. Never flashes hardware or grants acceptance."""
 import argparse
 import hashlib

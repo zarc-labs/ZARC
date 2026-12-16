@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ACCELERATOR_CONTRACT_H
 #define ZARC_ACCELERATOR_CONTRACT_H
 #include "zarc/accelerator_admission.h"

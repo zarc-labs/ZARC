@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # ZARC local virtual hardware lab: one container, one command, every step
 # logged. Each subcommand is a named step; a step is teed to

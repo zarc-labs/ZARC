@@ -1,5 +1,5 @@
 """Record the development workflow verdict for one exact main revision."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 import os

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Actual current-process host measurements, separate from ECU evidence."""
 import hashlib
 import json

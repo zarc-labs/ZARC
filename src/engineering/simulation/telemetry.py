@@ -1,5 +1,5 @@
 """Local outbound-only live UART tail or replay service for the bench twin."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

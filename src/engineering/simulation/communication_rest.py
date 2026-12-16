@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Versioned read-only HTTPS resource for the local VDC synthetic fixture."""
 import ssl
 from contextlib import contextmanager

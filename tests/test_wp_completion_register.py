@@ -1,5 +1,5 @@
 """The closure register may not claim more than its activities and evidence support."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import json
 import unittest

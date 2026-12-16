@@ -1,5 +1,5 @@
 """Joining a native run to its declared selectors must not invent a passing result."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import tempfile
 import unittest

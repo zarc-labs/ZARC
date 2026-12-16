@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_RESOURCE_FEEDBACK_H
 #define ZARC_RESOURCE_FEEDBACK_H
 #include "zarc/resource_provider.h"

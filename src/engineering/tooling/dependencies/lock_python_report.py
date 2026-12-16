@@ -6,7 +6,7 @@ Review wheel provenance and replay in a clean environment with
 --require-hashes --only-binary=:all, then pip check. No closure or approval
 is inferred from an arbitrary input report.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 import subprocess

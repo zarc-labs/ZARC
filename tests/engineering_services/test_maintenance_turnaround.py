@@ -1,5 +1,5 @@
 """Synthetic maintenance measurement regressions; no physical qualification."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 

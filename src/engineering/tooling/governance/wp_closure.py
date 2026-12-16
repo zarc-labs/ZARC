@@ -19,7 +19,7 @@ committed Markdown no longer matches the register.
 
 Run:  python -m engineering.tooling.governance.wp_closure [--check] [--root DIR]
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 import re

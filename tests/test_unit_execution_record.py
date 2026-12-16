@@ -1,5 +1,5 @@
 """Candidate execution trace must preserve individual outcomes and scope."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import io
 from pathlib import Path
 import sys

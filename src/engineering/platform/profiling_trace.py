@@ -1,5 +1,5 @@
 """Validate bounded normalized profiling captures, not native trace decoding."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 from .profiling_comparison import _digest, _name, _quantity, MAX_SAMPLES
 

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_LOCK_POLICY_H
 #define ZARC_LOCK_POLICY_H
 

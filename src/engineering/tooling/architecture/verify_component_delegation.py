@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Gate requirement allocations against the recorded component delegation status.
 
 An architecture allocation asserts that some component realises a requirement. When the

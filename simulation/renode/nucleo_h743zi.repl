@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Pin mapping from the Zephyr v4.2.0 nucleo_h743zi DTS.
 // PHY register defaults are a provisional LAN8742-style model; not board validation.
 using "platforms/cpus/stm32h743.repl"

@@ -1,5 +1,5 @@
 """Optional FMI co-simulation of internally built trusted Modelica fixtures."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 from importlib.metadata import version as package_version

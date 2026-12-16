@@ -1,5 +1,5 @@
 """Regression tests for evidence-bound P01 scenario observation."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util
 import json
 import sys

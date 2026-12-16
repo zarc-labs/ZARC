@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.simulation.reference_vehicle_demo import build_demo, run_demo
 from engineering.simulation.reference_topology import fingerprint

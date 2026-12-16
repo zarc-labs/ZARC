@@ -1,5 +1,5 @@
 """Test exact and structural candidate reporting without deletion decisions."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory

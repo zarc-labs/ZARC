@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Require a recorded human review for every blanket-allocated requirement.
 
 `allocation-rules.csv` contains rules whose `Any_Keyword` column is empty. Such a

@@ -1,5 +1,5 @@
 """Exercise candidate allocation generation without touching controlled records."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import csv
 from pathlib import Path
 import shutil

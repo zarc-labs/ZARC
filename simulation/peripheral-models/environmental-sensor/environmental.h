@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ENVIRONMENTAL_CANDIDATE_H
 #define ZARC_ENVIRONMENTAL_CANDIDATE_H
 #include "zarc/sample_admission.h"

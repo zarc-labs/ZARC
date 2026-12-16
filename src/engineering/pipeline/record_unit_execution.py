@@ -1,5 +1,5 @@
 """Record exact-checkout Python unit outcomes and join explicit candidate test links."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

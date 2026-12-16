@@ -1,5 +1,5 @@
 """Export a portable, evidence-bound glTF scene of the isolated vehicle fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

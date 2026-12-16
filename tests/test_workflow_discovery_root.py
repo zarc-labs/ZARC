@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Keep workflow test discovery resolving module names from the repository root.
 
 Supported command syntax is a single shell line, optionally continued with a backslash, in which
