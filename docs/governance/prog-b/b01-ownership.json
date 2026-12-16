@@ -7,8 +7,8 @@
   "declared": "2026-12-17",
   "scope": "Programme B track B01: portable C/C++ runtime interfaces, initialization and shutdown, runtime state management, error handling, bounded execution, memory management, concurrency behavior, lifecycle recovery, native SDK packaging and compiler portability. Physical WCET remains deferred and is not claimed.",
   "files": [
-    "docs/governance/prog-b/B01-ownership.json",
-    "docs/governance/prog-b/B01-track-report.md",
+    "docs/governance/prog-b/b01-ownership.json",
+    "docs/governance/prog-b/b01-track-report.md",
     "tests/test_b01_runtime_core_inventory.py"
   ],
   "conditional_files": [],

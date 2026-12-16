@@ -2,7 +2,7 @@
 
 - Branch: `prog-b/b02-typed-contracts`
 - Base commit: `8101c5bd` (origin/main)
-- Ownership declaration: `docs/governance/prog-b/B02-ownership.json` (committed `e33791c3`)
+- Ownership declaration: `docs/governance/prog-b/b02-ownership.json` (committed `e33791c3`)
 
 ## 1. Audit of existing coverage
 
@@ -95,9 +95,9 @@ serialization, independent consumer implementations).
 
 ## 4. Files changed
 
-- `docs/governance/prog-b/B02-ownership.json` (new, `e33791c3`)
+- `docs/governance/prog-b/b02-ownership.json` (new, `e33791c3`)
 - `tests/test_b02_native_contract_gate.py` (new)
-- `docs/governance/prog-b/B02-track-report.md` (this file)
+- `docs/governance/prog-b/b02-track-report.md` (this file)
 
 No parity-locked file, no prohibited path, no workflow, no license file was
 touched.

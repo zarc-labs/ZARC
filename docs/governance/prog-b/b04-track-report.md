@@ -2,7 +2,7 @@
 
 - Branch: `prog-b/b04-realtime-resources` (base `8101c5bd`, origin/main)
 - Date: 2026-12-16
-- Ownership declaration: `docs/governance/prog-b/B04-ownership.json`
+- Ownership declaration: `docs/governance/prog-b/b04-ownership.json`
 - Track mandate: complete software scheduling models, timing observations,
   execution budget accounting, queue management, memory-pool accounting,
   stack observation, resource exhaustion handling and bounded workload
@@ -84,13 +84,13 @@ runtime-core work (RT-009, RT-021, RT-022, RT-023).
 
 ## Files changed
 
-- `docs/governance/prog-b/B04-ownership.json` (new, committed first)
+- `docs/governance/prog-b/b04-ownership.json` (new, committed first)
 - `simulation/providers/lockstep/virtual_workload_campaign.py` (new)
 - `simulation/providers/lockstep/reference_host_benchmark.py` (new)
 - `tests/test_b04_virtual_workload_stress.py` (new)
 - `tests/test_b04_resource_budget.py` (new)
 - `tests/test_b04_timing_campaign.py` (new)
-- `docs/governance/prog-b/B04-track-report.md` (this file)
+- `docs/governance/prog-b/b04-track-report.md` (this file)
 
 No existing file was modified. Nothing under `src/runtime/core`,
 `docs/requirements`, `interfaces`, `.github/workflows`,

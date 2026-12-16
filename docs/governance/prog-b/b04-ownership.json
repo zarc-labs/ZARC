@@ -5,8 +5,8 @@
   "base_commit": "8101c5bd",
   "date": "2026-12-16",
   "owned_files": [
-    "docs/governance/prog-b/B04-ownership.json",
-    "docs/governance/prog-b/B04-track-report.md",
+    "docs/governance/prog-b/b04-ownership.json",
+    "docs/governance/prog-b/b04-track-report.md",
     "src/engineering/platform/chain_budget.py",
     "src/engineering/platform/independent_timing_capture.py",
     "src/engineering/platform/capability_maturity.py",

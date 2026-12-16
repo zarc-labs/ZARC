@@ -18,8 +18,8 @@
     "tests/test_b03_*.py"
   ],
   "owned_reports": [
-    "docs/governance/prog-b/B03-ownership.json",
-    "docs/governance/prog-b/B03-track-report.md"
+    "docs/governance/prog-b/b03-ownership.json",
+    "docs/governance/prog-b/b03-track-report.md"
   ],
   "read_only_inputs": [
     "docs/requirements/5.0.0/requirements.csv",

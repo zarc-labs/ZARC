@@ -4,7 +4,7 @@
 
 - Branch: `prog-b/b01-runtime-core` (base `8101c5bdc7be3fcffa1e932613a773f92b8531fa`, origin/main)
 - Date: 2026-12-17
-- Ownership declaration: [B01-ownership.json](B01-ownership.json)
+- Ownership declaration: [b01-ownership.json](b01-ownership.json)
 - Status of this report: audit and verification evidence only. No requirement is
   marked ACCEPTED or DONE. No certification, acceptance or physical-timing claim
   is made. Physical WCET remains deferred per the track mandate.
@@ -130,8 +130,8 @@ Studio 18 BuildTools (MSVC v180). Clang is not installed.
 
 ## 7. Files changed by this track
 
-- `docs/governance/prog-b/B01-ownership.json` (new)
-- `docs/governance/prog-b/B01-track-report.md` (new, this file)
+- `docs/governance/prog-b/b01-ownership.json` (new)
+- `docs/governance/prog-b/b01-track-report.md` (new, this file)
 - `tests/test_b01_runtime_core_inventory.py` (new)
 
 No controlled requirement records, no prohibited paths, and no

@@ -51,8 +51,8 @@
     "simulation/providers/silkit/**",
     "tests/b05_native_harness.py",
     "tests/test_b05_*.py",
-    "docs/governance/prog-b/B05-ownership.json",
-    "docs/governance/prog-b/B05-track-report.md"
+    "docs/governance/prog-b/b05-ownership.json",
+    "docs/governance/prog-b/b05-track-report.md"
   ],
   "explicitly_not_owned": [
     "src/runtime/core core.c, host_*, guest_*, execution, access/lock policies (B01)",

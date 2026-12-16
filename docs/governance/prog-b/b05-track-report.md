@@ -2,7 +2,7 @@
 # Programme B track B05 report — automotive network communication
 
 Branch: `prog-b/b05-automotive-networking` (base `origin/main` 8101c5bd).
-Ownership declaration: `docs/governance/prog-b/B05-ownership.json`.
+Ownership declaration: `docs/governance/prog-b/b05-ownership.json`.
 
 ## Controlled-requirement-selected protocol scope
 
@@ -73,7 +73,7 @@ for both frame widths.
 - `src/runtime/core/include/zarc/isotp.h` — contract comment documenting the fix.
 - `tests/b05_native_harness.py` — shared ctypes compile/bind harness (follows the `tests/simulation/test_native_e2e.py` precedent).
 - `tests/test_b05_iso_tp.py`, `tests/test_b05_cyclic_exchange.py`, `tests/test_b05_someip_discovery.py`, `tests/test_b05_lin_schedule.py` — 43 native profile regressions.
-- `docs/governance/prog-b/B05-ownership.json`, `docs/governance/prog-b/B05-track-report.md`.
+- `docs/governance/prog-b/b05-ownership.json`, `docs/governance/prog-b/b05-track-report.md`.
 
 No files outside the declared ownership were touched.
 

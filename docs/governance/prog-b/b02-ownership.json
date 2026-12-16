@@ -17,8 +17,8 @@
     "src/engineering/services/component_contract.py",
     "src/engineering/services/observation_catalog.py",
     "tests/test_b02_*.py (new files only; existing test files are read, not modified)",
-    "docs/governance/prog-b/B02-ownership.json",
-    "docs/governance/prog-b/B02-track-report.md"
+    "docs/governance/prog-b/b02-ownership.json",
+    "docs/governance/prog-b/b02-track-report.md"
   ],
   "parity_locked_files": {
     "constraint": "These 16 files are byte-identical to ZARC-Studio's vendored copy under contracts/zarc-interfaces with 16/16 SHA-256 parity against ZARC-Studio contracts/integrity.json. They must not be modified. Any change requires a coordinated ZARC-Studio integrity-pin update and is recorded as an integration item in the B02 pull request body.",

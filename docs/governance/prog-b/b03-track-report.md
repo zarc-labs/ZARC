@@ -34,7 +34,7 @@ any such environment in this track).
 
 ## Files changed
 
-- `docs/governance/prog-b/B03-ownership.json` (new; ownership declaration)
+- `docs/governance/prog-b/b03-ownership.json` (new; ownership declaration)
 - `src/engineering/services/lifecycle_supervision.py` (extended: enforced
   transition table, stop/suspend/resume/reset, quiescent work scoping,
   session epochs; all existing public behaviour preserved)
@@ -43,7 +43,7 @@ any such environment in this track).
 - `tests/test_b03_distributed_composition.py` (new; multi-service and
   multi-ECU virtual configurations, cross-ECU dependency loss and
   recovery, registry publication over the aggregate)
-- `docs/governance/prog-b/B03-track-report.md` (this file)
+- `docs/governance/prog-b/b03-track-report.md` (this file)
 
 No file outside the declared ownership list was modified. Controlled
 requirements, interfaces, simulation fixtures, runtime core and other
