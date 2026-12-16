@@ -368,7 +368,10 @@ def main(argv=None):
             require(first.output != second.output and first.output not in second.output.parents
                     and second.output not in first.output.parents, "repeat outputs must be independent")
         result = first.run()
-        print(json.dumps({key: result[key] for key in ("run_id", "state", "native_execution", "acceptance")}))
+        summary = {key: result[key] for key in ("run_id", "state", "native_execution", "acceptance")}
+        if result.get("error"):
+            summary["error"] = result["error"]
+        print(json.dumps(summary))
         if result["state"] != "COMPLETED":
             return 130 if result["state"] == "CANCELLED" else 1
         if second is not None:
