@@ -1,0 +1,49 @@
+{
+  "schema": "zarc-labs.task-register-branch-preservation/1",
+  "date": "2026-12-16",
+  "scope": "Source-history integration only; not task closure, workflow authorization, formal approval or product acceptance.",
+  "main_before": "96cd55d24017f61bf2d7c917ea981bb8ebcb9e5b",
+  "coordination_branch": {
+    "name": "task-register",
+    "revision": "e5f9407040acd58448115aa70917c5a51e8cd635",
+    "unique_commits_at_integration": 58,
+    "retained": true
+  },
+  "canonical_main": {
+    "path": "docs/governance/master-task-register.csv",
+    "blob": "8b161a7fa18ffe6f1edb7acc86f37512b51b0fcf",
+    "records": 9898,
+    "columns": 37,
+    "action": "unchanged"
+  },
+  "snapshot": {
+    "csv": {
+      "path": "docs/governance/audit-snapshots/2026-12-16-task-register-branch.csv",
+      "original_path": "docs/governance/master-task-register.csv",
+      "blob": "b2a27e13facee82e777beb2d78322aedec7ad68d",
+      "records": 9899,
+      "columns": 25
+    },
+    "instructions": {
+      "path": "docs/governance/audit-snapshots/2026-12-16-task-register-branch-instructions.txt",
+      "original_path": "docs/governance/master-task-register.md",
+      "blob": "7a792a9620c43da954f9a16c14760c1535f2e58d"
+    }
+  },
+  "reconciliation": {
+    "common_permanent_keys": 9898,
+    "issue_id_disagreements": 0,
+    "parent_disagreements": 0,
+    "unique_overlay_task": {
+      "key": "ZL-ZR-BUDGET-COUNTER-EXHAUSTION",
+      "issue_id": "9899",
+      "parent": "1799",
+      "requirement": "ZARC-ADOPT-057",
+      "implementation_revision": "849eb739399549c66b4ce7120aecd0ab4a9cfcd6",
+      "status": "RECONCILIATION_REQUIRED"
+    },
+    "overlay_rows_with_non_default_metadata_or_status": 798,
+    "disposition": "Preserve exact branch history and original blob bytes. Do not copy stale claims, override status, or replace the active main schema. The separate coordination branch remains available and unmodified. Review each divergent record and import the missing task through the controlled register procedure. The archived instruction file is historical source evidence, not a new execution policy."
+  },
+  "acceptance": "NOT RUN"
+}
