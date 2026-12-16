@@ -18,9 +18,9 @@
     "src/engineering/integration/oaif_consumer/consumer.py",
     "tests/test_e02_oaif_consumer.py",
     "tests/test_e02_oaif_contract_surface.py",
-    "docs/governance/prog-e/E02-ownership.json",
-    "docs/governance/prog-e/E02-zarc-oaif.md",
-    "docs/governance/prog-e/E02-track-report.md"
+    "docs/governance/prog-e/e02-ownership.json",
+    "docs/governance/prog-e/e02-zarc-oaif.md",
+    "docs/governance/prog-e/e02-track-report.md"
   ],
   "read_only_inputs": {
     "repository": "zarc-labs/OAIF",
@@ -58,7 +58,7 @@
     ".github/workflows/**",
     "LICENSE",
     "REUSE.toml",
-    "all files declared in docs/governance/prog-b/B0X-ownership.json on open B-track PRs #1343-#1356",
+    "all files declared in docs/governance/prog-b/b0x-ownership.json on open B-track PRs #1343-#1356",
     "all pre-existing files in src/, tests/, docs/ not listed in owned_new_files",
     "the entire C:/workspace/OAIF checkout (read-only sibling)"
   ],

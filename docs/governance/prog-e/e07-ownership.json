@@ -7,8 +7,8 @@
   "declared": "2026-12-16",
   "scope": "Programme E track E07 (plan \u00a77.7, Wave 1): bounded reference-host qualification of the admitted ZARC runtime \u2014 repeated startup/shutdown cycles, process interruption and recovery, recording volume, memory usage and execution throughput against current runtime capabilities, with structured measurement records (metric, value, scope, limitations). No single measurement exceeds the ~10 minute hard bound; multi-hour long-duration campaigns, UI responsiveness and emulation-dependent checks are recorded as NOT RUN or PENDING with named dependencies.",
   "files": [
-    "docs/governance/prog-e/E07-ownership.json",
-    "docs/governance/prog-e/E07-reference-host-qualification.md",
+    "docs/governance/prog-e/e07-ownership.json",
+    "docs/governance/prog-e/e07-reference-host-qualification.md",
     "src/engineering/integration/__init__.py",
     "src/engineering/integration/e07_reference_host.py",
     "tests/test_e07_reference_host.py"
@@ -27,11 +27,11 @@
     ".github/workflows/**",
     "LICENSE",
     "REUSE.toml",
-    "all files declared in docs/governance/prog-b/B0X-ownership.json on open B-track PRs #1343, #1344, #1347-#1356"
+    "all files declared in docs/governance/prog-b/b0x-ownership.json on open B-track PRs #1343, #1344, #1347-#1356"
   ],
   "notes": [
     "New-files-only track: src/engineering/integration/ is a new subdirectory not declared by any open B-track PR.",
     "The measurement harness exercises the existing bounded Studio recording runtime (engineering.local_exchange.studio_recording) without modifying it; that module is a read-only input.",
-    "Host facts, measurement table, limitations and the portability matrix live in docs/governance/prog-e/E07-reference-host-qualification.md; every figure comes from a real recorded harness run."
+    "Host facts, measurement table, limitations and the portability matrix live in docs/governance/prog-e/e07-reference-host-qualification.md; every figure comes from a real recorded harness run."
   ]
 }

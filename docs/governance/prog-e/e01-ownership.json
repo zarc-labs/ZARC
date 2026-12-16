@@ -7,9 +7,9 @@
   "base": "8101c5bd",
   "owned_new_files": [
     "tests/test_e01_contract_parity.py",
-    "docs/governance/prog-e/E01-contract-authority.md",
-    "docs/governance/prog-e/E01-ownership.json",
-    "docs/governance/prog-e/E01-track-report.md"
+    "docs/governance/prog-e/e01-contract-authority.md",
+    "docs/governance/prog-e/e01-ownership.json",
+    "docs/governance/prog-e/e01-track-report.md"
   ],
   "read_only_inputs": [
     {

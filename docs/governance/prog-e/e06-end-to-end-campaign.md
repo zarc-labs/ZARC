@@ -2,7 +2,7 @@
 
 Track: Programme E06 (plan §7.6, Wave 1 — Integration preparation)
 Branch: `prog-e/e06-end-to-end-campaign` (base `8101c5bd`)
-Ownership: `E06-ownership.json` (new files only; no existing file modified)
+Ownership: `e06-ownership.json` (new files only; no existing file modified)
 
 ## 1. Mission and Wave-1 scope
 
@@ -305,7 +305,7 @@ long campaigns remain E07/owner scope.
   `test_no_legacy_imports_or_script_references`, caused by
   `tests/test_master_task_register_updates.py` importing retired `tools.*`
   modules), unchanged by this track.
-- Full suite: verbatim totals recorded in `E06-track-report.md`
+- Full suite: verbatim totals recorded in `e06-track-report.md`
   (invocation `PYTHONPATH=src python -m pytest tests/`; bare `pytest` also
   collects pre-existing broken `simulation/**/test_run.py` scripts and exits
   with 7 collection errors — proven pre-existing at base `8101c5bd` via

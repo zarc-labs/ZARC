@@ -37,10 +37,10 @@ no honest representation.
   integrity, catalog cross-resolution of every executable check, three fast
   locally executable stages run for real, refusal paths, deviation flagging,
   report round-trip, CLI list.
-- `docs/governance/prog-e/E06-end-to-end-campaign.md` — campaign design,
+- `docs/governance/prog-e/e06-end-to-end-campaign.md` — campaign design,
   full stage audit table, official chained run with verbatim excerpts,
   PENDING/NOT_RUN inventories, integration items.
-- `docs/governance/prog-e/E06-ownership.json` — committed first; new files
+- `docs/governance/prog-e/e06-ownership.json` — committed first; new files
   only.
 
 Registry totals: 19 stages — 9 EXECUTABLE_LOCAL (10 checks), 9 PENDING,
@@ -185,7 +185,7 @@ attributed to E06; the intended full suite is `pytest tests/`.
 
 ## 5. Deliverables checklist
 
-- [x] Ownership JSON committed first (`E06-ownership.json`)
+- [x] Ownership JSON committed first (`e06-ownership.json`)
 - [x] Stage-runner framework + bounded smoke tests (new files only)
 - [x] Campaign design document with verbatim official run record
 - [x] Targeted pytest green; baseline guard unchanged; full suite recorded

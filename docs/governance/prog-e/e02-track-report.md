@@ -65,7 +65,7 @@ New package `src/engineering/integration/oaif_consumer/`:
 Tests `tests/test_e02_oaif_consumer.py` (in-process fixtures, no checkout) and
 `tests/test_e02_oaif_contract_surface.py` (real sibling-checkout review
 vectors; SKIP with reason when absent). Docs
-`docs/governance/prog-e/E02-zarc-oaif.md`, `E02-ownership.json`, this report.
+`docs/governance/prog-e/e02-zarc-oaif.md`, `e02-ownership.json`, this report.
 
 The integration was validated against the sibling checkout's own review
 vectors: 38 observation, 10 envelope, 5 negotiated-admission, and the
@@ -229,7 +229,7 @@ E02 tests pass within the suite.
 
 ## 5. Ownership and prohibition compliance
 
-- Only the files declared in `E02-ownership.json` were added; no file on
+- Only the files declared in `e02-ownership.json` were added; no file on
   `origin/main` was edited, and no open-PR-owned path
   (`docs/design/engineering-services/**`, `docs/verification/**`,
   `docs/governance/master-task-register.csv`, `docs/requirements/**`,

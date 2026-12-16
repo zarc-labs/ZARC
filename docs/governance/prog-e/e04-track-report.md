@@ -2,7 +2,7 @@
 
 Branch `prog-e/e04-zarc-studio-integration`, base `8101c5bd` (origin/main).
 Worktree `C:\workspace\prog-e-wt\e04`. Ownership declared in
-`docs/governance/prog-e/E04-ownership.json`, committed first (`9154f0ef`).
+`docs/governance/prog-e/e04-ownership.json`, committed first (`9154f0ef`).
 Wave-1 scope: design plus read-only verification of existing behavior. No
 production code was added or changed; the Studio sibling checkout
 `C:/workspace/ZARC-Studio` was used strictly read-only (no branches, commits
@@ -16,10 +16,10 @@ user never manually moves unrelated files between disconnected tools.
 
 Full stage-by-stage audit (target → current state → implemented → remaining
 with PENDING prerequisites) is in
-`docs/governance/prog-e/E04-project-identity.md` §2. Summary of what this
+`docs/governance/prog-e/e04-project-identity.md` §2. Summary of what this
 track delivered:
 
-- **Design** (`E04-project-identity.md`): the identity chain (project anchors
+- **Design** (`e04-project-identity.md`): the identity chain (project anchors
   `workspace_id`/`configuration_id` + 40-hex `source_commit`; canonical
   SHA-256 digest carriers; externally pinned manifests; the five-stage
   `intended → configured → built → deployed → observed` chain; scope markers

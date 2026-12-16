@@ -129,4 +129,4 @@ editable-install hazard).
 - PENDING: merged B/C increments for integrated execution beyond the current
   trees (Wave-1 rule: anything not executable here is recorded PENDING or
   NOT RUN, never fabricated).
-- Integration items are listed in `E02-track-report.md` and the PR body.
+- Integration items are listed in `e02-track-report.md` and the PR body.

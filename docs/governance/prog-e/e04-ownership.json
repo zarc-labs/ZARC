@@ -5,15 +5,15 @@
   "branch": "prog-e/e04-zarc-studio-integration",
   "base_commit": "8101c5bd",
   "owned_paths": [
-    "docs/governance/prog-e/E04-ownership.json",
-    "docs/governance/prog-e/E04-project-identity.md",
-    "docs/governance/prog-e/E04-track-report.md",
+    "docs/governance/prog-e/e04-ownership.json",
+    "docs/governance/prog-e/e04-project-identity.md",
+    "docs/governance/prog-e/e04-track-report.md",
     "tests/test_e04_project_identity.py"
   ],
   "ownership_notes": {
-    "docs/governance/prog-e/E04-project-identity.md": "New design document: shared project identity across configuration, build, deployment, execution, debugging, recording, replay and verification; identity chain mechanics; cross-repo handshake points; no-manual-file-moving workflow contract.",
+    "docs/governance/prog-e/e04-project-identity.md": "New design document: shared project identity across configuration, build, deployment, execution, debugging, recording, replay and verification; identity chain mechanics; cross-repo handshake points; no-manual-file-moving workflow contract.",
     "tests/test_e04_project_identity.py": "New read-only verification tests for EXISTING ZARC identity / artifact-chain behavior plus the gap register mapping each design handshake point to current reality. No production code is added or changed.",
-    "docs/governance/prog-e/E04-track-report.md": "Track report: plan target audit, verbatim gate totals, honest NOT RUN gaps, integration items."
+    "docs/governance/prog-e/e04-track-report.md": "Track report: plan target audit, verbatim gate totals, honest NOT RUN gaps, integration items."
   },
   "read_only_inputs": [
     "src/engineering/local_exchange/ (serialization.py, model.py, registry.py, package.py, package_integrity.py, trace_integrity.py, provenance.py, evidence_validity.py, incident_reproduction.py, observation_replay.py, studio_project.py, studio_protocol.py, studio_sessions.py, studio_recording.py, studio_capture_view.py, studio_run_acquisition.py, engineering_studio.py, one_to_many.py, one_to_many_campaign.py)",
@@ -37,11 +37,11 @@
     "REUSE.toml",
     "interfaces/schemas/** (digests pinned by interfaces/schemas/coverage-manifest.json and cross-repo parity)",
     "src/** (no production changes in Wave-1 design tracks)",
-    "Files declared in docs/governance/prog-b/B0X-ownership.json on open B-track PR branches #1343/#1344/#1347-#1356",
+    "Files declared in docs/governance/prog-b/b0x-ownership.json on open B-track PR branches #1343/#1344/#1347-#1356",
     "C:/workspace/ZARC-Studio (never branched, committed or PR'd from the sibling checkout)"
   ],
   "integration_items_preview": [
-    "Studio-side project persistence changes (C02 PR #634, open) must adopt the ZARC identity pin fields defined in E04-project-identity.md section 6 before the cross-repo workflow can execute.",
+    "Studio-side project persistence changes (C02 PR #634, open) must adopt the ZARC identity pin fields defined in e04-project-identity.md section 6 before the cross-repo workflow can execute.",
     "B09 exchange increments (PR #1354, open) own the exchange package contract that the Studio sharing-package round trip must align with.",
     "C13 (PR #639, open) Studio-side prerequisites for replay/verification surfacing remain PENDING."
   ]

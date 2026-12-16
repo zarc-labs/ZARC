@@ -31,7 +31,7 @@ replacement and both consumers have established compatibility.
 
 **Implemented (this track, new files only):**
 
-1. `docs/governance/prog-e/E01-ownership.json` — committed FIRST (commit
+1. `docs/governance/prog-e/e01-ownership.json` — committed FIRST (commit
    `e1f9b549`): owned new files, read-only inputs, not-owned list.
 2. `tests/test_e01_contract_parity.py` — programmatically discovers the
    parity set (paths present in both trees), asserts the documented 16/16
@@ -43,7 +43,7 @@ replacement and both consumers have established compatibility.
    bogus `ZARC_STUDIO_ROOT`: 2 passed, 2 skipped with the skip reason
    printed). Present-but-missing-subtree → FAIL (drift, not environment).
    All 16 contract files treated strictly read-only.
-3. `docs/governance/prog-e/E01-contract-authority.md` — contract ownership
+3. `docs/governance/prog-e/e01-contract-authority.md` — contract ownership
    map, version identities (registry 1.0.0, 12 record schemas
    `zarc.<type>/1.0.0`, coverage manifest, delivery schema, provider bridge
    protocol 1.0.0, Studio integrity pins), compatibility rules (byte
@@ -128,7 +128,7 @@ standalone attribution re-runs were needed.
 - B02 PR #1356: same 16-file zone; E01 adds no edits there — pure additive
   test + governance docs.
 - Studio track: refresh path documented in
-  `docs/governance/prog-e/E01-contract-authority.md` §4; execute in the
+  `docs/governance/prog-e/e01-contract-authority.md` §4; execute in the
   Studio repo when a new ZARC contract revision publishes.
 - Programme D / OAIF: authority transfer preconditions recorded in the
   authority document §3 rule 6; coordinate via ZARC issue #1231 (#1219).
