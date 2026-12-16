@@ -32,9 +32,11 @@ def classify_execution(manifest, *, required_capabilities=None):
 
     Returns a classification record. Raises ValueError when:
     - The manifest is structurally invalid.
-    - Required capabilities are not present or are marked False.
+    - The required-capability declaration is malformed.
     - The execution mode is unsupported.
 
+    Missing or unavailable required capabilities produce a blocked result.
+    None and an empty list both explicitly mean no required capabilities.
     This never promotes a classification to an admission claim; it reports
     what the manifest declares and whether required capabilities are met.
     """
@@ -45,9 +47,9 @@ def classify_execution(manifest, *, required_capabilities=None):
     classification = MODE_TO_CLASS[mode]
     caps = manifest["capabilities"]
     unavailable = []
-    if required_capabilities:
-        if not isinstance(required_capabilities, list) or not required_capabilities:
-            raise ValueError("required_capabilities must be a non-empty list")
+    if required_capabilities is not None:
+        if not isinstance(required_capabilities, list):
+            raise ValueError("required_capabilities must be a list")
         for cap in required_capabilities:
             _identity(cap, "required capability")
             if cap not in caps or caps[cap] is not True:
