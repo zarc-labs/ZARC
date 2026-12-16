@@ -42,6 +42,9 @@ struct zarc_budget {
     struct zarc_budget_profile worst;
     struct zarc_budget_profile allocated;
     uint32_t uncertainty[ZARC_BUDGET_DIMENSIONS];
+    /* Event counts saturate at their field maxima. At the maximum they
+     * represent a lower bound, not an exact count. Budget decisions and
+     * worst-case measurements continue independently of these counters. */
     uint32_t reservations;
     uint32_t refusals;
     uint32_t overruns;
