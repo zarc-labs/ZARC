@@ -1,0 +1,68 @@
+name: Prepare one canonical register claim (Renode audit)
+on:
+  push:
+    branches:
+      - governance/claim-zl-zr-aud-zr-20261216-06
+    paths:
+      - .github/workflows/prepare-claim-zl-zr-aud-zr-20261216-06.yml
+permissions:
+  contents: write
+concurrency:
+  group: master-task-register-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/governance/claim-zl-zr-aud-zr-20261216-06'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: governance/claim-zl-zr-aud-zr-20261216-06
+          fetch-depth: 0
+      - name: Validate updater and prepare a single-record candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          register=docs/governance/master-task-register.csv
+          expected_blob=16bf5247dde069ece327dd1005367a2fb284d11b
+          git fetch origin main
+          test "$(git rev-parse origin/main:$register)" = "$expected_blob"
+          test "$(git hash-object "$register")" = "$expected_blob"
+          python -m unittest discover -s tests -p test_master_task_register_updates.py
+          expected_digest="$(sha256sum "$register" | cut -d ' ' -f1)"
+          python -m tools.update_master_task_register claim \
+            --expected-digest "$expected_digest" \
+            --key ZL-ZR-AUD-ZR-20261216-06 \
+            --owner 'ChatGPT engineering session' \
+            --token "chat-renode-audit-$(python -c 'import uuid; print(uuid.uuid4())')" \
+            --revision "$(git rev-parse origin/main)" \
+            --branch impl/zl-zr-aud-zr-20261216-06-renode-evidence \
+            --next-action 'Locate historical Renode HPC run and exact-revision job; reconcile observed evidence without claiming current success.'
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          from tools.update_master_task_register import read_register
+          path = "docs/governance/master-task-register.csv"
+          h1, before = read_register(subprocess.check_output(["git", "show", "HEAD:" + path]))
+          h2, after = read_register(Path(path).read_bytes())
+          assert h1 == h2 and len(before) == len(after) == 9898
+          changed = [(x, y) for x, y in zip(before, after) if x != y]
+          assert len(changed) == 1
+          old, new = changed[0]
+          assert old["Register Key"] == new["Register Key"] == "ZL-ZR-AUD-ZR-20261216-06"
+          assert old["Status"] == "TO DO" and new["Status"] == "CLAIMED"
+          assert {k for k in old if old[k] != new[k]} <= {"Status", "Owner", "Claim Token", "Claim Time", "Last Updated", "Starting Revision", "Branch", "Next Action"}
+          print("Validated single-record claim candidate; not yet published on main.")
+          PY
+      - name: Preserve candidate on dedicated branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          register=docs/governance/master-task-register.csv
+          git fetch origin main
+          test "$(git rev-parse origin/main:$register)" = 16bf5247dde069ece327dd1005367a2fb284d11b
+          git add -- "$register"
+          test "$(git diff --cached --name-only)" = "$register"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'ZL-ZR-AUD-ZR-20261216-06: prepare validated claim candidate'
+          git push origin HEAD:refs/heads/governance/claim-zl-zr-aud-zr-20261216-06
