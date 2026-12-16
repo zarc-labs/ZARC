@@ -78,11 +78,22 @@ class OrchestrationTests(unittest.TestCase):
         with self.assertRaises(tools.OrchestrationError):
             lab2.validate_configuration()
 
+    def test_duplicate_ecu_and_unexercised_ecu_refused(self):
+        tools = self.tools
+        ecus = declarations(tools)
+        with self.assertRaises(tools.OrchestrationError):
+            tools.VirtualLabOrchestration(ecus + [ecus[0]], steps(tools))
+        lab = tools.VirtualLabOrchestration(ecus, [tools.ScenarioStep("S1", ("ECU-A",), {})])
+        with self.assertRaises(tools.OrchestrationError):
+            lab.validate_configuration()
+
     def test_missing_images_are_refused(self):
         lab = self.pipeline()
         lab.validate_configuration()
         with self.assertRaises(self.tools.OrchestrationError):
             lab.stage_binaries(lambda ecu_id: None)
+        self.assertEqual(lab.report()["stage"], "configuration_validated")
+        self.assertTrue(all(ecu["staged"] is None for ecu in lab.report()["ecus"].values()))
         lab2 = self.pipeline()
         lab2.validate_configuration()
         with self.assertRaises(self.tools.OrchestrationError):
@@ -110,6 +121,19 @@ class OrchestrationTests(unittest.TestCase):
             self.assertIs(ecu["staged"]["execution_claimed"], False)
             self.assertEqual(len(ecu["staged"]["sha256"]), 64)
 
+    def test_failed_prerequisites_cannot_produce_execution_evidence(self):
+        called = []
+        lab = self.pipeline(hooks={"native": lambda e, s: called.append(e) or {"ok": True},
+                                   "qemu": lambda e, s: called.append(e) or {"ok": True}})
+        lab.validate_configuration()
+        lab.stage_binaries(lambda ecu_id: b"fw")
+        lab.provision_hardware(lambda ecu: False)
+        lab.establish_communications(lambda ecu_id: True)
+        lab.execute_steps()
+        self.assertEqual(called, [])
+        self.assertEqual(lab.collect_evidence()["executed"], 0)
+        self.assertEqual(lab.record_verdict(), "BLOCKED")
+
     def test_full_software_only_run_emits_model_verdict(self):
         lab = self.pipeline(hooks={"native": echo_hook, "qemu": echo_hook},
                             fault_hook=lambda phase: None)
@@ -125,6 +149,8 @@ class OrchestrationTests(unittest.TestCase):
         lab.record_verdict()
         report = lab.report()
         self.assertEqual(report["verdict"], "MODEL_EXECUTION_COMPLETE_SOFTWARE_ONLY")
+        report["ecus"]["ECU-A"]["evidence"][0]["observation"]["echo"]["command"] = "changed"
+        self.assertEqual(lab.report()["ecus"]["ECU-A"]["evidence"][0]["observation"]["echo"]["command"], "lamp-on")
         self.assertIn("physical", report["verdict_reason"].lower())
         self.assertIn("not implemented here",
                       " ".join(report["limitations"]).lower())
