@@ -207,9 +207,25 @@ def pdf_text(data):
     return lines
 
 
+def register_archive_text(data):
+    """Read the single documented historical register member, never extract to disk."""
+    member = "ZARC-Labs-Consolidated-Jira-Task-Register-2026-12-16.csv"
+    with ZipFile(io.BytesIO(data)) as archive:
+        require(archive.namelist() == [member], "unexpected historical register archive members")
+        info = archive.getinfo(member)
+        require(not info.is_dir() and info.file_size <= 10_000_000,
+                "historical register CSV exceeds supported bounds")
+        raw = archive.read(info)
+        require(len(raw) == info.file_size, "historical register CSV size mismatch")
+        return raw.decode("utf-8-sig").splitlines()
+
+
 def extract(rel, data):
     """Return the extracted lines and the limits of that extraction for one blob."""
     suffix = Path(rel).suffix.lower()
+    if rel == "docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip":
+        return "historical-register-csv-lines", register_archive_text(data), (
+            "Single named historical CSV member; source terminology is not approved by extraction",)
     if suffix == ".docx":
         return "word-paragraphs", docx_text(data), (
             "WordprocessingML paragraph text only; visual elements and embedded image text are not established",)

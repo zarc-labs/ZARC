@@ -6,7 +6,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from tools.bootstrap_master_task_register import MEMBER, SOURCE_COLUMNS, migrate, publish_local
+from engineering.tooling.governance.bootstrap_master_task_register import MEMBER, SOURCE_COLUMNS, migrate, publish_local
 
 
 def fixture(*overrides, members=(MEMBER,)):
