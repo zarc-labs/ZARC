@@ -18,7 +18,6 @@ by track B04 and is recorded there as an integration item, not implemented here.
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
