@@ -49,7 +49,7 @@ Every finding must be classified into one of the following categories before it 
 
 ## 3. Identifier-review dispositions (27 candidates)
 
-The following identifier candidates were reviewed against the classification categories. None are accepted as internal naming defects at this revision.
+The following identifier candidates were reviewed against the classification categories. One test-fixture naming candidate (`masterChannelList`) is classified provisionally as a low-priority internal naming defect; the remaining entries are proposed compatibility, standard-terminology or exception dispositions. Accountable review remains pending.
 
 | Path | Term | Disposition | Rationale |
 |---|---|---|---|
