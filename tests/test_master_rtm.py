@@ -269,7 +269,7 @@ class MasterRtmFreshnessTests(unittest.TestCase):
             target.write_text("{}", encoding="utf-8")
             self.assertEqual(master_rtm.main(["--check"]), 1)
         finally:
-            target.write_text(original, encoding="utf-8")
+            target.write_text(original, encoding="utf-8", newline="")
         self.assertEqual(master_rtm.main(["--check"]), 0)
 
     def test_generation_is_deterministic(self):
