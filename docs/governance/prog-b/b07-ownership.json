@@ -1,0 +1,62 @@
+{
+  "schema": "zarc.prog-b-ownership/1",
+  "track": "B07",
+  "title": "Virtual hardware and ECU providers",
+  "branch": "prog-b/b07-virtual-hardware",
+  "base": "origin/main 8101c5bd",
+  "ownership": [
+    "simulation/providers/renode/**",
+    "simulation/providers/qemu/**",
+    "simulation/providers/runtime-qemu/**",
+    "simulation/providers/silkit/**",
+    "simulation/renode/**",
+    "simulation/processor-profiles/**",
+    "simulation/peripheral-models/**",
+    "simulation/hardware-validation/**",
+    "simulation/vehicle/**",
+    "simulation/virtual-lab/**",
+    "tests/test_b07_*.py",
+    "docs/governance/prog-b/b07-ownership.json",
+    "docs/governance/prog-b/b07-track-report.md"
+  ],
+  "conditional_ownership": [
+    {
+      "path": "simulation/evidence-claims.json",
+      "condition": "only if its schema genuinely requires a new claim type",
+      "audit_result": "Audited 2026-12: schema zarc.simulation-evidence-claims/1 binds completion claims to external CI run ids or in-tree artifact digests. No B07 software-only work produces an emulator run or a retained artifact, so no new claim type is required and the file is NOT modified by this track."
+    }
+  ],
+  "exceptions_within_owned_paths": [
+    {
+      "path": "simulation/providers/flexray/**",
+      "owner": "B05",
+      "reason": "FlexRay SIL Kit fixture belongs to track B05; not listed in ownership."
+    },
+    {
+      "path": "simulation/providers/lockstep/**",
+      "owner": "B04",
+      "reason": "Lockstep timing aspects belong to track B04."
+    },
+    {
+      "path": "simulation/providers/runtime-lockstep/**",
+      "owner": "B04",
+      "reason": "Runtime lockstep belongs to track B04; multi-ECU orchestration records integration items instead of editing it."
+    },
+    {
+      "path": "src/engineering/tooling/simulation/vhl_orchestrator.py",
+      "owner": "A05",
+      "reason": "src/engineering/** is prohibited for Programme B; the existing VHL orchestrator is consumed read-only."
+    }
+  ],
+  "prohibited": [
+    "docs/governance/master-task-register.csv and reconciliation reports (A01 #1346)",
+    "docs/design/engineering-services/** and docs/verification/** (A05 #1345)",
+    "docs/requirements/**",
+    "interfaces/**",
+    "src/runtime/core/**",
+    "src/engineering/**",
+    ".github/workflows/**",
+    "LICENSE and REUSE.toml"
+  ],
+  "environment_constraints": "Renode, QEMU and SIL Kit binaries are not installed on this host and may not be installed. Emulator-dependent checks are reported NOT RUN with the missing binary named. Fixture-based software-only tests must still pass."
+}

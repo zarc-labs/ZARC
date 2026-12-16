@@ -1,0 +1,42 @@
+{
+  "track": "B03",
+  "title": "Service lifecycle and composition",
+  "branch": "prog-b/b03-service-lifecycle",
+  "base": "8101c5bd",
+  "date": "2026-12-19",
+  "owned_source_files": [
+    "src/engineering/services/service_registry.py",
+    "src/engineering/services/composition.py",
+    "src/engineering/services/lifecycle_supervision.py",
+    "src/engineering/services/deployment.py",
+    "src/engineering/services/deployment_journal.py",
+    "src/engineering/services/controller_placement.py",
+    "src/engineering/services/component_outcomes.py",
+    "src/engineering/services/configuration_applicability.py"
+  ],
+  "owned_new_tests": [
+    "tests/test_b03_*.py"
+  ],
+  "owned_reports": [
+    "docs/governance/prog-b/b03-ownership.json",
+    "docs/governance/prog-b/b03-track-report.md"
+  ],
+  "read_only_inputs": [
+    "docs/requirements/5.0.0/requirements.csv",
+    "docs/requirements/5.0.0/trace.csv",
+    "docs/requirements/5.0.0/clauses.csv",
+    "simulation/**",
+    "tests/fixtures/**"
+  ],
+  "explicitly_not_owned": [
+    "src/runtime/core/** (B01/B05)",
+    "src/engineering/services/persistent_block.py, coordinated_update.py, planner.py, evidence.py, assurance_review.py, policy.py (B08/B09/B10)",
+    "docs/governance/master-task-register.csv (A01)",
+    "docs/design/engineering-services/** and docs/verification/** (A05)",
+    "docs/requirements/**",
+    "interfaces/**",
+    ".github/workflows/**",
+    "LICENSE",
+    "REUSE.toml"
+  ]
+}

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
 from unittest.mock import patch
 
 import engineering.tooling.publication.check_terminology as terminology
@@ -126,6 +127,58 @@ class TerminologyInventoryTests(unittest.TestCase):
         self.assertIn("UNRESOLVED assets/notes.md", printed)
         self.assertIn('"unresolved_findings"', printed)
         self.assertIn('"directories_with_unrecorded_members"', printed)
+
+    def test_historical_register_archive_is_scanned_without_disk_extraction(self):
+        path = "docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip"
+        member = "ZARC-Labs-Consolidated-Jira-Task-Register-2026-12-16.csv"
+        archive = io.BytesIO()
+        with ZipFile(archive, "w") as zipped:
+            zipped.writestr(member, "Issue ID,Summary\n1,Historical record\n")
+        kind, lines, limits = terminology.extract(path, archive.getvalue())
+        self.assertEqual(kind, "historical-register-csv-lines")
+        self.assertEqual(lines, ["Issue ID,Summary", "1,Historical record"])
+        self.assertTrue(limits)
+        with self.assertRaises(ValueError):
+            terminology.extract("other.zip", archive.getvalue())
+
+    def test_historical_register_archive_refuses_unexpected_members(self):
+        path = "docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip"
+        archive = io.BytesIO()
+        with ZipFile(archive, "w") as zipped:
+            zipped.writestr("unexpected.csv", "data")
+        with self.assertRaisesRegex(ValueError, "unexpected historical"):
+            terminology.extract(path, archive.getvalue())
+
+    def test_only_exact_inherited_summary_occurrence_is_retained(self):
+        term = ("Assurance "
+                "Gate")
+        summary = "Existing controls, no weakened " + term.lower() + "s."
+        entry = {"term": term, "preferred": "Quality Gate", "action": "review"}
+        line = '2639,2625,Sub-task,"' + summary + '",P2,TO DO,' + terminology.REGISTER_QUOTE_KEY
+        # A second use outside the inherited summary must still fail enforcement.
+        line += "," + term
+        hits = list(terminology.phrase(term).finditer(terminology.normalized(line, preserve_commas=True)))
+        self.assertEqual(len(hits), 2)
+        archived_line = '"2639","2625","Sub-task","' + summary + '","Medium","To Do","' + terminology.REGISTER_QUOTE_KEY + '","' + term + '"'
+        archived_hits = list(terminology.phrase(term).finditer(
+            terminology.normalized(archived_line, preserve_commas=True)))
+        for path, raw, found in ((terminology.REGISTER_ARCHIVE, archived_line, archived_hits),
+                                 (terminology.REGISTER_CURRENT, line, hits)):
+            self.assertEqual(len(found), 2)
+            self.assertTrue(terminology.historical_quotation(path, raw, entry, found[0], summary))
+            self.assertFalse(terminology.historical_quotation(path, raw, entry, found[1], summary))
+            self.assertFalse(terminology.historical_quotation(path, raw, entry, found[0], None))
+        self.assertFalse(terminology.historical_quotation("other.csv", line, entry, hits[0], summary))
+        self.assertFalse(terminology.historical_quotation(terminology.REGISTER_CURRENT,
+                         line.replace("2639,", "2640,", 1), entry, hits[0], summary))
+        self.assertTrue(terminology.gating_finding(entry))
+        retained = dict(entry, path=terminology.REGISTER_ARCHIVE,
+                        disposition="RETAIN_HISTORICAL_QUOTATION",
+                        source_blob=terminology.REGISTER_ARCHIVE_BLOB)
+        self.assertFalse(terminology.gating_finding(retained))
+        self.assertTrue(terminology.gating_finding(dict(retained, action="avoid")))
+        self.assertTrue(terminology.gating_finding(dict(retained, path="other.csv")))
+        self.assertTrue(terminology.gating_finding(dict(retained, source_blob="0" * 40)))
 
     def test_report_is_serialisable(self):
         json.dumps(self.report)

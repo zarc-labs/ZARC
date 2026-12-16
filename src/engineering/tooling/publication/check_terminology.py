@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ast
 from collections import Counter, defaultdict
+import csv
 import hashlib
 import io
 import json
@@ -18,6 +19,10 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parents[4]
 POLICY = "docs/standards/terminology.json"
 EXCEPTIONS = "docs/standards/naming-exceptions.json"
+REGISTER_ARCHIVE = "docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip"
+REGISTER_ARCHIVE_BLOB = "6e1fbe04debcd00299f6115f1cfc4e8a6e5a5216"
+REGISTER_CURRENT = "docs/governance/master-task-register.csv"
+REGISTER_QUOTE_KEY = "ZL-ZR-GH-1208-C14"
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 GLB_CHUNKS = {b"JSON", b"BIN\0"}
 # Console surface for unresolved dispositions; the retained JSON keeps all of them.
@@ -207,9 +212,25 @@ def pdf_text(data):
     return lines
 
 
+def register_archive_text(data):
+    """Read the single documented historical register member, never extract to disk."""
+    member = "ZARC-Labs-Consolidated-Jira-Task-Register-2026-12-16.csv"
+    with ZipFile(io.BytesIO(data)) as archive:
+        require(archive.namelist() == [member], "unexpected historical register archive members")
+        info = archive.getinfo(member)
+        require(not info.is_dir() and info.file_size <= 10_000_000,
+                "historical register CSV exceeds supported bounds")
+        raw = archive.read(info)
+        require(len(raw) == info.file_size, "historical register CSV size mismatch")
+        return raw.decode("utf-8-sig").splitlines()
+
+
 def extract(rel, data):
     """Return the extracted lines and the limits of that extraction for one blob."""
     suffix = Path(rel).suffix.lower()
+    if rel == REGISTER_ARCHIVE:
+        return "historical-register-csv-lines", register_archive_text(data), (
+            "Single named historical CSV member; source terminology is not approved by extraction",)
     if suffix == ".docx":
         return "word-paragraphs", docx_text(data), (
             "WordprocessingML paragraph text only; visual elements and embedded image text are not established",)
@@ -603,12 +624,65 @@ def naming_snapshot(root, source):
                                        "sha256": hashlib.sha256(raw).hexdigest()}
 
 
+def historical_register_summary(source):
+    """Read the specific inherited checklist quotation from its exact source blob."""
+    if REGISTER_ARCHIVE not in source.modes:
+        return None
+    try:
+        blob, raw = source.read(REGISTER_ARCHIVE)
+        if blob != REGISTER_ARCHIVE_BLOB:
+            return None
+        rows = csv.DictReader(register_archive_text(raw), strict=True)
+        matches = [row for row in rows if row.get("Register Key") == REGISTER_QUOTE_KEY]
+        if len(matches) != 1:
+            return None
+        row = matches[0]
+        if (row.get("Issue ID"), row.get("Parent"), row.get("Issue Type")) != ("2639", "2625", "Sub-task"):
+            return None
+        return row.get("Summary")
+    except (csv.Error,) + EXTRACTION_ERRORS:
+        # The regular inventory still reports any unreadable archive. Without
+        # exact historical identity there is no quotation disposition.
+        return None
+
+
+def historical_quotation(rel, line, entry, match, summary):
+    """Recognize only the original summary's one mapped phrase, not other uses."""
+    if (rel not in (REGISTER_ARCHIVE, REGISTER_CURRENT) or not summary
+            or entry["action"] != "review" or entry["preferred"] != "Quality Gate"):
+        return False
+    try:
+        row = next(csv.reader([line], strict=True))
+    except (csv.Error, StopIteration):
+        return False
+    if len(row) < 7 or row[:4] != ["2639", "2625", "Sub-task", summary] or row[6] != REGISTER_QUOTE_KEY:
+        return False
+    # The archived export quotes every field; the migrated CSV quotes only
+    # fields that need it. Both representations must preserve the same row.
+    prefix = ('"2639","2625","Sub-task","' if rel == REGISTER_ARCHIVE
+              else '2639,2625,Sub-task,"') + summary.replace('"', '""') + '",'
+    if not line.startswith(prefix):
+        return False
+    hits = list(phrase(entry["term"]).finditer(normalized(prefix, preserve_commas=True)))
+    return len(hits) == 1 and (hits[0].start(), hits[0].end()) == (match.start(), match.end())
+
+
+def gating_finding(finding):
+    return finding["action"] in GATING_ACTIONS and not (
+        finding["action"] == "review"
+        and finding.get("path") in (REGISTER_ARCHIVE, REGISTER_CURRENT)
+        and finding.get("preferred") == "Quality Gate"
+        and finding.get("disposition") == "RETAIN_HISTORICAL_QUOTATION"
+        and finding.get("source_blob") == REGISTER_ARCHIVE_BLOB)
+
+
 def scan(root, revision="HEAD"):
     root = Path(root)
     commit = resolve_commit(root, revision)
     with Revision(root, commit) as source:
         register, register_snapshot = naming_snapshot(root, source)
         _, policy_raw = source.read(POLICY)
+        historic_summary = historical_register_summary(source)
     policy = load_policy(policy_raw)
     patterns = [(entry, phrase(entry["term"])) for entry in policy["terms"]]
     review = [(word, phrase(word)) for word in policy["review_words"]]
@@ -659,9 +733,15 @@ def scan(root, revision="HEAD"):
                         # Every occurrence is recorded with its position, so a reviewed
                         # line does not hide the remaining instances.
                         for match in pattern.finditer(mapped_value):
-                            findings.append({"path": rel, "line": number, "column": match.start(),
-                                             "term": entry["term"], "preferred": entry["preferred"],
-                                             "action": entry["action"]})
+                            finding = {"path": rel, "line": number, "column": match.start(),
+                                       "term": entry["term"], "preferred": entry["preferred"],
+                                       "action": entry["action"]}
+                            if number and historical_quotation(rel, line, entry, match, historic_summary):
+                                finding.update(disposition="RETAIN_HISTORICAL_QUOTATION",
+                                               source_blob=REGISTER_ARCHIVE_BLOB,
+                                               rationale="Verbatim inherited checklist summary; not current naming or semantic approval",
+                                               reviewer=None, review_date=None)
+                            findings.append(finding)
                     value = normalized(line)
                     for word, pattern in review:
                         for match in pattern.finditer(value):
@@ -733,6 +813,7 @@ def scan(root, revision="HEAD"):
                                                   if f["action"] == "acronym-review").items())),
             "review_status": "INCOMPLETE" if candidates or errors else "CANDIDATES NONE RECORDED",
             "enforcement": {"fails_on": list(GATING_ACTIONS) + ["incomplete extraction"],
+                            "historical_quotation_rule": "Only the exact pinned checklist summary is retained; all other mapped uses still gate",
                             "does_not_establish": ["contextual dispositions", "acronym introduction",
                                                    "boolean predicate names", "heuristic constant and variable names", "semantic or visual review"],
                             "candidate_findings": candidates},
@@ -771,8 +852,10 @@ def main():
                      "directories_with_unrecorded_members", "review_status", "errors")}, indent=2))
     print("Semantic review is pending; automated scanning is not approval.")
     for finding in report["findings"]:
-        if finding["action"] in GATING_ACTIONS:
+        if gating_finding(finding):
             print(f"{finding['path']}:{finding['line']}: {finding['term']} -> {finding['preferred']}")
+        elif finding.get("disposition") == "RETAIN_HISTORICAL_QUOTATION":
+            print(f"HISTORICAL QUOTATION {finding['path']}:{finding['line']} retained from {finding['source_blob']}")
     # The UNRESOLVED dispositions assigned to context-review hits are part of the report;
     # withholding them would make the run look settled when it is not. The retained JSON
     # carries every one, so the console shows the roll-up plus a bounded sample.
@@ -789,7 +872,7 @@ def main():
     for action in ("acronym-review", "predicate-review", "identifier-review"):
         if report["counts"][action]:
             print(f"{action.upper()}: {report['counts'][action]} candidates retained in {out}")
-    failed = bool(report["errors"]) or (args.enforce and any(report["counts"][a] for a in GATING_ACTIONS))
+    failed = bool(report["errors"]) or (args.enforce and any(gating_finding(f) for f in report["findings"]))
     if args.require_review_complete and not report["semantic_review_complete"]:
         failed = True
     return int(failed)

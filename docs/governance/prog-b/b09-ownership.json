@@ -1,0 +1,58 @@
+{
+  "schema": "zarc.prog-b-track-ownership/1",
+  "track": "B09",
+  "title": "Engineering exchange and supplier interoperability completion",
+  "branch": "prog-b/b09-engineering-exchange",
+  "base_commit": "8101c5bd",
+  "owned_paths": [
+    "interfaces/schemas/engineering-exchange/**",
+    "interfaces/schemas/local-engineering/**",
+    "interfaces/schemas/studio-bridge/**",
+    "src/engineering/local_exchange/**",
+    "tests/local_exchange/**",
+    "tests/test_b09_*.py",
+    "src/engineering/services/planner.py",
+    "src/engineering/services/evidence.py",
+    "src/engineering/services/qualification_review.py",
+    "src/engineering/services/profile_ownership.py",
+    "src/engineering/services/profile_evidence.py",
+    "docs/governance/prog-b/b09-ownership.json",
+    "docs/governance/prog-b/b09-track-report.md"
+  ],
+  "ownership_notes": {
+    "interfaces/schemas/local-engineering/**": "Nominally owned, but every file's committed digest is pinned by interfaces/schemas/coverage-manifest.json (B02-owned, cross-repo parity with ZARC-Studio) and test_interfaces_schema_package.py refuses new unenumerated files. Therefore no content or membership change is made here; required schema evolution is recorded as an integration item instead.",
+    "tests/local_exchange/**": "Existing tests are left unmodified; new coverage is added only as tests/test_b09_*.py."
+  },
+  "prohibited_paths_respected": [
+    "docs/governance/master-task-register.csv",
+    "docs/design/engineering-services/**",
+    "docs/verification/**",
+    "docs/requirements/**",
+    "interfaces/schemas/*.json (root-level parity files)",
+    "interfaces/schemas/coverage-manifest.json",
+    "src/runtime/core/**",
+    "src/engineering/platform/**",
+    "simulation/**",
+    ".github/workflows/**",
+    "LICENSE",
+    "REUSE.toml"
+  ],
+  "integration_items": [
+    {
+      "id": "B09-II-01",
+      "owner_track": "B02",
+      "summary": "Add interfaces/schemas/local-engineering/architecture.schema.json (zarc.architecture/1.1.0) and a test-case-plan schema, extend workspace.schema.json role enum with 'architecture' and 'test_case', and register both in registry.json. Blocked for B09 because coverage-manifest.json digests/enumeration are B02-owned and pinned for ZARC-Studio parity.",
+      "interim": "B09 ships the architecture and test-case-plan record contracts as validated in-code schemas in src/engineering/local_exchange/pipeline.py (zarc.architecture/1, zarc.test-case-plan/1), following the established in-code pattern of zarc.prepared-pilot-plan/1 and zarc.supplier-contract/1."
+    },
+    {
+      "id": "B09-II-02",
+      "owner_track": "B10/Studio coordination",
+      "summary": "ZARC-Studio consumption of the architecture and test-case-plan records and of the recipient verification report (src/engineering/tooling/studio/exchange_recipient_verifier.py consumes interfaces/schemas/engineering-exchange/delivery.json, which is pinned by docs/oaif-review-pin.json and OAIF review; out of B09 scope to change)."
+    },
+    {
+      "id": "B09-II-03",
+      "owner_track": "integrator",
+      "summary": "Real independent organizational adoption of the exchange pipeline remains a separate gate; B09 exercises only two separately configured synthetic supplier/recipient environments and makes no adoption, certification, or verification-of-adoption claims."
+    }
+  ]
+}

@@ -219,7 +219,7 @@ def consolidated_gate_inventory(root):
     if CONSOLIDATED_FILE not in sources or not MANUAL_ONLY_WORKFLOWS <= sources.keys():
         raise ValueError("incomplete consolidated workflow inventory")
     if _trigger_block(sources[CONSOLIDATED_FILE]) != (
-            "on:\n  push:\n    branches: [main]\n  workflow_dispatch:"):
+            "on:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n  workflow_dispatch:"):
         raise ValueError("consolidated main trigger is not unconditional")
     for filename, text in sources.items():
         if filename == CONSOLIDATED_FILE:

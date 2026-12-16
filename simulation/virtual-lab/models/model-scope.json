@@ -135,14 +135,16 @@
       "integration": "unintegrated",
       "candidate_only": true,
       "production_importers": [],
-      "test_importers": [],
+      "test_importers": [
+        "tests/test_b07_fault_models.py"
+      ],
       "workflow_references": [],
       "documentation_references": [
         "docs/verification/vhl-physical-replacement-review.md",
         "simulation/virtual-lab/README.md"
       ],
       "in_tree_dependents": [],
-      "note": "Orphaned: no production file, no test file and no other file in this tree references it. Its fault names are not evidence that any fault was injected anywhere."
+      "note": "Candidate host fault framework, exercised by tests/test_b07_fault_models.py (Programme B track B07) against the benign fault model catalog under simulation/virtual-lab/orchestration. Still no production importer: its fault names remain model-level only and are not evidence that any physical fault was injected anywhere."
     }
   ],
   "can_divergences": {

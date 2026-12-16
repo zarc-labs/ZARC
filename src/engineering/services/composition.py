@@ -98,7 +98,7 @@ def resolve_service_configuration(manifest):
     order=sort_dependencies({k:v["dependencies"] for k,v in selected.items()})
     return {"schema":"zarc.resolved-service-configuration/1","manifest_sha256":sha256_object(manifest),
             "target":manifest["target"],"environment":manifest["environment"],"start_order":order,
-            "resources":resources,"totals":totals,"budgets":budgets,
+            "resources":resources,"totals":totals,"budgets":dict(budgets),
             "selected_versions":{k:v["version"] for k,v in sorted(selected.items())},
             "acceptance":"NOT RUN","measured_schedulability":False}
 

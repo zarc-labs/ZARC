@@ -73,6 +73,31 @@ class GraphMasterTests(unittest.TestCase):
         self.assertEqual(master.graph, graph())
         self.assertEqual(master.identity, expected)
 
+    def test_retained_observations_are_detached(self):
+        master = GraphMaster(graph(), {"plant": Integrator(), "control": Gain()})
+        master.prior["control"]["y"] = -100
+        master.start()
+        first = master.step({"plant": {}, "control": {}})
+        self.assertEqual(first["outputs"]["plant"]["y"], 2)
+        master.frames[0]["outputs"]["plant"]["y"] = -100
+        master.frames.clear()
+        master.prior["plant"]["y"] = -100
+        with self.assertRaises(AttributeError):
+            master.frames = []
+        with self.assertRaises(AttributeError):
+            master.prior = {}
+        second = master.step({"plant": {}, "control": {}})
+        third = master.step({"plant": {}, "control": {}})
+        self.assertEqual([second["outputs"]["plant"]["y"],
+                          third["outputs"]["plant"]["y"]], [4, 4])
+        retained = master.report()["record"]["frames"]
+        self.assertEqual([frame["outputs"]["plant"]["y"] for frame in retained],
+                         [2, 4, 4])
+        master.reset()
+        self.assertEqual(master.frames, [])
+        self.assertEqual(master.prior["control"]["y"], 2)
+        self.assertEqual(len(retained), 3)
+
     def test_unit_and_multiple_driver_refusal(self):
         for change in ("unit", "driver"):
             candidate = graph()

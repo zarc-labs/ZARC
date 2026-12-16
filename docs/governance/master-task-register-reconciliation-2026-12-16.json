@@ -1,0 +1,126 @@
+{
+  "report": "master-task-register-reconciliation-2026-12-16",
+  "programme": "A",
+  "track": "A01",
+  "date": "2026-12-16",
+  "branch": "prog-a/a01-register-reconciliation",
+  "register_file": "docs/governance/master-task-register.csv",
+  "rows": 9898,
+  "columns": 37,
+  "schema_preserved": true,
+  "line_endings": "LF",
+  "method": {
+    "summary": "Every row was reconciled against the CURRENT main of its repository. Repository-relative paths named in Source Reference / Source ID were checked against a full git ls-tree blob map of local clones; ZARC obligation, pin-binding, pin-drift and work-package rows were looked up in the current implementation-assessments.json, implementation-assessment-pin-drift.json and wp-closure-register.json; ZARC-Studio task/requirement rows were looked up in requirements/tasks.json and requirements/register.json (with expected-evidence file existence checked); OAIF rows were looked up in draft-increment-01 review records and governance/admission-readiness.json; GitHub issue, checklist and Actions-run references were resolved via the gh CLI (50 issues, 1 run; cached in build/gh-cache.json, not committed).",
+    "script": "tools/reconcile_master_task_register.py",
+    "classification_rule": "REALIZED = referenced work verifiably exists at current main with concrete evidence; STALE-SOURCE = referenced file/path absent at current main; OPEN = nothing found, remains TO DO; BLOCKED-CONFIRMED = blocking reason documented and still valid at current main; BLOCKED-UNCONFIRMED = blocking reason documented but no longer reflects recorded state or could not be confirmed, flagged for owner review.",
+    "status_promotion_rule": "Status was promoted to DONE only where the row's own acceptance criteria are met by directly verifiable artifacts (checklist item verified checked in the current issue body; source issue closed as completed). No test was executed; no CI status or test result was fabricated. CI Status was populated only for the 29 rows referencing Actions run 49667350823, which was observed via gh at its exact head revision 306e9d80.",
+    "columns_never_touched": ["Owner", "Claim Token", "Claim Time", "Owner Role", "Blocker", "Source Status", "Source Revision", "Priority", "Issue ID", "Register Key", "Tests Executed", "Merge Commit", "Completed Time"]
+  },
+  "revision_anchors": {
+    "source_pins_verified_present": {
+      "ZARC": "9b8d306a2a410421c0cf31d96795259f9c6de06c",
+      "ZARC-Studio": "306e9d80415202ffe21dcb856a9ed6950d768491",
+      "OAIF": "73d355b2",
+      "verification": "git cat-file -e in the respective local clone; all three pins exist"
+    },
+    "current_mains_used": {
+      "ZARC": "8101c5bdc7be3fcffa1e932613a773f92b8531fa",
+      "ZARC-Studio": "592af3417d9f50385d424bf60f7f42991f2892f4",
+      "OAIF": "4f92357c4863c4a8037816f509a55b9e241a589a"
+    }
+  },
+  "class_counts_total": {
+    "REALIZED": 14,
+    "STALE-SOURCE": 70,
+    "OPEN": 9048,
+    "BLOCKED-CONFIRMED": 644,
+    "BLOCKED-UNCONFIRMED": 122
+  },
+  "per_repo_class_counts": {
+    "ZARC": {"REALIZED": 5, "STALE-SOURCE": 70, "OPEN": 7018, "BLOCKED-CONFIRMED": 0, "BLOCKED-UNCONFIRMED": 0},
+    "ZARC-Studio": {"REALIZED": 9, "STALE-SOURCE": 0, "OPEN": 1436, "BLOCKED-CONFIRMED": 634, "BLOCKED-UNCONFIRMED": 122},
+    "OAIF": {"REALIZED": 0, "STALE-SOURCE": 0, "OPEN": 577, "BLOCKED-CONFIRMED": 10, "BLOCKED-UNCONFIRMED": 0},
+    "Cross-repository": {"REALIZED": 0, "STALE-SOURCE": 0, "OPEN": 17, "BLOCKED-CONFIRMED": 0, "BLOCKED-UNCONFIRMED": 0}
+  },
+  "status_tally": {
+    "before": {"TO DO": 9132, "BLOCKED": 766, "DONE": 0},
+    "after": {"TO DO": 9127, "BLOCKED": 766, "DONE": 5}
+  },
+  "delta": {
+    "rows_changed": 5726,
+    "status_changes_to_DONE": 5,
+    "evidence_column_populated": 43,
+    "next_action_rewritten_with_specific_findings": 4438,
+    "remaining_limitations_populated": 1308,
+    "ci_status_populated": 29,
+    "tests_executed_populated": 0,
+    "rows_left_untouched": 4172
+  },
+  "detail_statistics": {
+    "github": {
+      "issues_queried": 50,
+      "issues_still_open": 50,
+      "issues_closed": 0,
+      "checklist_items_verified_checked_DONE": 5,
+      "checklist_items_still_unchecked": 185,
+      "checklist_items_not_locatable_in_current_body": 20,
+      "actions_runs_observed": {"49667350823": {"status": "completed", "conclusion": "failure", "head_sha": "306e9d80415202ffe21dcb856a9ed6950d768491", "rows_annotated": 29}}
+    },
+    "zarc": {
+      "obligation_rows": 426,
+      "obligation_dispositions_at_current_main": {"PARTIAL": 188, "NOT_VERIFIED": 130, "NOT_DEMONSTRATED": 106, "PHYSICAL_GATE": 1, "EXTERNAL_GATE": 1},
+      "obligations_fully_met": 0,
+      "pin_drift_ledger_rows": 423,
+      "work_package_rows": 323,
+      "work_package_status_changes_since_pin": 0,
+      "file_review_blob_comparison": {"unchanged_since_pin": 2122, "changed_since_pin": 1504, "note": "changes consistent with the Apache-2.0 header migration (PR #1342, 1,482 files) and later reconciliation commits"},
+      "stale_source_breakdown": {"pin_binding_path_absent": 64, "file_review_path_absent": 6, "note": "all 64 pin-binding targets were already PATH_ABSENT_AT_HEAD at the source pin and remain absent at 8101c5bd; file-review absences are renames/removals (e.g. .github/ISSUE_TEMPLATE/bug_report.md -> bug-report.md, simulation/virtual-lab/models/SCOPE.json -> model-scope.json)"}
+    },
+    "zarc_studio": {
+      "task_rows": 1207,
+      "tasks_json_blob_changed_since_pin": true,
+      "task_status_changes_since_pin": 0,
+      "task_status_distribution_at_current_main": {"IN_PROGRESS": 616, "NOT_STARTED": 451, "TESTED": 82, "IMPLEMENTED": 39, "BLOCKED": 18, "NOT_APPLICABLE": 1},
+      "requirement_rows": 71,
+      "requirement_status_at_current_main": {"TESTED": 9, "DRAFT": 62},
+      "realized_requirement_ids": ["STU-DATA-001", "STU-DOC-003", "STU-EXT-002", "STU-EXT-004", "STU-GOV-001", "STU-GOV-002", "STU-SDV-003", "STU-SIG-005", "STU-TEST-002"],
+      "note": "All 82 TESTED and 39 IMPLEMENTED task rows carry register Status BLOCKED (workflow-state blocker), so they are classified BLOCKED-UNCONFIRMED (underlying state now TESTED/IMPLEMENTED at 592af34) rather than promoted; the 9 TESTED requirements are REALIZED with evidence anchors but remain TO DO pending per-criterion re-verification."
+    },
+    "oaif": {
+      "requirement_rows": 142,
+      "requirement_state_at_current_main": "all resolvable records CANDIDATE / evidence NOT_VERIFIED / approval NOT_APPROVED at 4f92357",
+      "admission_decisions_at_current_main": "all 8 keys NOT RECORDED in governance/admission-readiness.json",
+      "blocked_rows": 10,
+      "blocked_classification": "10 BLOCKED-CONFIRMED (8 admission decisions NOT RECORDED; 2 completeness dimensions OAIF-CV-12/OAIF-CV-13 present and unadmitted in draft-increment-01 records)"
+    },
+    "cross_repository": {
+      "rows": 17,
+      "note": "6 re-review rows verified against target repos (all referenced paths present at current mains); 10 coordination tasks remain OPEN with no single reconcilable artifact; TERM-ARTIFACT row points at docs/governance/terminology-compliance-register-2026-12-16.md at ZARC main; 1 epic left TO DO."
+    }
+  },
+  "unreconciled": {
+    "total_rows": 98,
+    "breakdown": {
+      "pin_binding_path_absent_at_current_main": 64,
+      "checklist_item_not_locatable_in_current_issue_body": 20,
+      "file_review_path_absent_at_current_main": 6,
+      "coordination_tasks_without_single_artifact": 8
+    },
+    "handling": "Every unreconciled row keeps its original row, is classified STALE-SOURCE or OPEN accordingly, and carries an explicit A01-dated note in Remaining Limitations or Next Action. No row was deleted."
+  },
+  "spot_checks": {
+    "performed": 39,
+    "passed": 39,
+    "failed": 0,
+    "method": "Independent re-verification directly against git clones, the gh CLI and the source JSON registers, separate from the reconciliation script's own logic.",
+    "full_table": "docs/governance/master-task-register-reconciliation-2026-12-16.md"
+  },
+  "sanity_checks": {
+    "row_count_unchanged": true,
+    "csv_parses_with_csv_module": true,
+    "column_order_and_count_unchanged": true,
+    "no_crlf": true,
+    "protected_columns_unchanged": true,
+    "status_tally_after": {"TO DO": 9127, "DONE": 5, "BLOCKED": 766}
+  }
+}

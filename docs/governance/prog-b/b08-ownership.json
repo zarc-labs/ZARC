@@ -1,0 +1,44 @@
+{
+  "track": "B08",
+  "title": "Diagnostics, persistence and updates",
+  "branch": "prog-b/b08-diagnostics-persistence",
+  "base_commit": "8101c5bd",
+  "declared": "2026-12-16",
+  "ownership_rule": "Files listed here are edited only by this track. Any conflict with another track is resolved through an integration item in the track report, never by unilateral editing.",
+  "files": [
+    "src/runtime/core/src/diagnostic_catalog.c",
+    "src/runtime/core/include/zarc/diagnostic_catalog.h",
+    "src/engineering/services/persistent_block.py",
+    "src/engineering/platform/coordinated_update.py",
+    "src/engineering/platform/campaign_journal.py",
+    "src/engineering/services/post_activation_health.py",
+    "src/engineering/services/maintenance_turnaround.py",
+    "tests/test_b08_diagnostic_catalog_contract.py",
+    "tests/test_b08_persistence_regression_campaign.py",
+    "tests/test_b08_update_lifecycle_campaign.py",
+    "docs/governance/prog-b/b08-ownership.json",
+    "docs/governance/prog-b/b08-track-report.md"
+  ],
+  "notes": [
+    "The track brief listed post_activation_health.py and maintenance_turnaround.py under src/engineering/platform/, but both modules exist only under src/engineering/services/ in base commit 8101c5bd; the actual paths are declared here.",
+    "diagnostic_catalog.c ownership audit: the master task register binds ZARC-ADOPT-017 review to this file; no other track file in base claims it. If B01/B05 later claim diagnostic_catalog or its header, coordinate via integration item instead of editing.",
+    "Diagnostic event/session/freeze-frame/history behaviour (ZARC-SVC-015, ZARC-SVC-016, ZARC-SVC-025) is implemented in src/engineering/simulation/diagnostic_events.py and diagnostic_session.py, which are outside B08 ownership; audit findings are recorded as integration items, not edits."
+  ],
+  "requirement_ids": [
+    "ZARC-ADOPT-017",
+    "ZARC-SVC-010",
+    "ZARC-ADOPT-005",
+    "ZARC-ADOPT-028",
+    "ZARC-ENG-033",
+    "ZARC-TEC-004",
+    "ZARC-ASR-007",
+    "ZARC-ASR-030",
+    "ZARC-HOST-015",
+    "ZARC-PL-025",
+    "ZARC-ADOPT-077",
+    "ZARC-ENG-035",
+    "ZARC-SVC-015",
+    "ZARC-SVC-016",
+    "ZARC-SVC-025"
+  ]
+}

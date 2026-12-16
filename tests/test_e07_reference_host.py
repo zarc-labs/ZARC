@@ -1,0 +1,94 @@
+"""Seconds-scale bounded smoke checks for the E07 reference-host harness."""
+# SPDX-License-Identifier: Apache-2.0
+import json
+from pathlib import Path
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from engineering.integration import e07_reference_host as harness
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class MeasurementRecordShapeTests(unittest.TestCase):
+    def test_record_metric_has_exactly_four_fields(self):
+        record = harness.record_metric("metric", 1, "scope", ["limit"])
+        self.assertEqual(set(record), {"metric", "value", "scope", "limitations"})
+        self.assertEqual(record["limitations"], ["limit"])
+
+    def test_host_facts_are_discovered_not_estimated(self):
+        facts = harness.host_facts()
+        for key in ("os", "cpu_logical_cores", "ram_total_bytes",
+                    "python_version", "python_implementation", "node"):
+            self.assertIn(key, facts)
+        self.assertGreater(facts["cpu_logical_cores"], 0)
+
+
+class BoundedMeasurementTests(unittest.TestCase):
+    def test_single_startup_shutdown_cycle(self):
+        record = harness.startup_shutdown_cycles(cycles=1)
+        self.assertEqual(record["metric"], "startup_shutdown_cycle_seconds")
+        self.assertEqual(record["value"]["cycles_completed"], 1)
+        self.assertEqual(record["value"]["failures"], 0)
+        self.assertGreater(record["value"]["max_seconds"], 0)
+        self.assertTrue(record["limitations"])
+
+    def test_small_recording_volume_and_throughput(self):
+        with tempfile.TemporaryDirectory(prefix="e07-test-") as workdir:
+            record = harness.recording_volume_record(500, workdir)
+        value = record["value"]
+        self.assertEqual(value["rows"], 500)
+        self.assertGreater(value["bytes"], 0)
+        self.assertGreater(value["write_rows_per_second"], 0)
+        self.assertGreater(value["seal_validation_rows_per_second"], 0)
+        self.assertEqual(value["state"], "SEALED")
+        self.assertTrue(record["limitations"])
+
+    def test_interruption_and_recovery_single_trial(self):
+        with tempfile.TemporaryDirectory(prefix="e07-interrupt-") as workdir:
+            record = harness.interruption_recovery(
+                trials=1, workdir=workdir, paced_rows=1500,
+                pace_seconds=0.003, kill_after_seconds=0.6,
+                recovery_rows=500)
+        value = record["value"]
+        self.assertEqual(value["recovered"], 1)
+        self.assertEqual(value["interrupted_files_rejected"], 1)
+        trial = value["trials"][0]
+        self.assertGreaterEqual(trial["surviving_complete_rows"], 0)
+        self.assertTrue(record["limitations"])
+
+    def test_rejects_unbounded_profiles(self):
+        with self.assertRaises(ValueError):
+            harness.startup_shutdown_cycles(cycles=harness.MAX_CYCLES + 1)
+        with self.assertRaises(ValueError):
+            harness.recording_volume_record(harness.MAX_ROWS + 1, ".")
+
+
+class ModuleEntryPointSmokeTests(unittest.TestCase):
+    def test_module_emits_structured_jsonl_records(self):
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = os.pathsep.join(
+            (str(ROOT / "src"), environment.get("PYTHONPATH", "")))
+        completed = subprocess.run(
+            [sys.executable, "-m", "engineering.integration.e07_reference_host",
+             "--cycles", "1", "--rows", "300", "--sustained-rows", "0",
+             "--trials", "0"],
+            cwd=str(ROOT), env=environment, capture_output=True,
+            timeout=120, check=False)
+        self.assertEqual(completed.returncode, 0, completed.stderr.decode())
+        lines = [line for line in completed.stdout.decode().splitlines() if line]
+        self.assertGreaterEqual(len(lines), 2)
+        metrics = set()
+        for line in lines:
+            record = json.loads(line)
+            self.assertEqual(set(record), {"metric", "value", "scope", "limitations"})
+            metrics.add(record["metric"])
+        self.assertEqual(metrics, {"host_facts", "startup_shutdown_cycle_seconds",
+                                   "recording_volume"})
+
+
+if __name__ == "__main__":
+    unittest.main()

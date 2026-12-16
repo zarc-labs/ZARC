@@ -206,15 +206,15 @@ class InterfacePackageTests(unittest.TestCase):
         self.assertEqual(entry["source_files"], ["cli/main.mjs", "cli/delivery-preview.mjs"])
         self.assertEqual(entry["scope"], "SYNTHETIC STRUCTURAL PREVIEW ONLY")
         self.assertEqual(entry["acceptance"], "NOT RUN")
-        evidence = delivery["studio_product_evidence"]
-        self.assertRegex(evidence["studio_head"], r"^[0-9a-f]{40}$")
-        self.assertRegex(evidence["zarc_source"], r"^[0-9a-f]{40}$")
-        self.assertGreater(evidence["workflow_run"], 0)
-        self.assertGreater(evidence["artifact_id"], 0)
-        self.assertEqual(evidence["recipients"], 3)
-        self.assertEqual(evidence["structural_validation"], "PASS")
-        self.assertEqual(evidence["semantic_verification"], "NOT RUN")
-        self.assertEqual(evidence["acceptance"], "NOT RUN")
+        delivery_record = delivery["studio_product_evidence"]
+        self.assertRegex(delivery_record["studio_head"], r"^[0-9a-f]{40}$")
+        self.assertRegex(delivery_record["zarc_source"], r"^[0-9a-f]{40}$")
+        self.assertGreater(delivery_record["workflow_run"], 0)
+        self.assertGreater(delivery_record["artifact_id"], 0)
+        self.assertEqual(delivery_record["recipients"], 3)
+        self.assertEqual(delivery_record["structural_validation"], "PASS")
+        self.assertEqual(delivery_record["semantic_verification"], "NOT RUN")
+        self.assertEqual(delivery_record["acceptance"], "NOT RUN")
         self.assertIn("tests/zarc-contract-package.test.mjs", delivery["studio_consumers"])
         for row in self.entries.values():
             self.assertNotIn("tests/zarc-contract-consumption.test.mjs",

@@ -16,7 +16,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tools.bootstrap_master_task_register import ADDED_COLUMNS, CANONICAL, SOURCE_COLUMNS
+from engineering.tooling.governance.bootstrap_master_task_register import ADDED_COLUMNS, CANONICAL, SOURCE_COLUMNS
 
 REQUIRED = set(SOURCE_COLUMNS + ADDED_COLUMNS)
 AVAILABLE = {"TO DO", "NOT STARTED"}

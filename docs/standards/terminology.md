@@ -64,6 +64,14 @@ Run the [repository terminology audit](../../src/engineering/tooling/publication
 
 Enforcement fails on filename or directory violations, prohibited phrases, unresolved mapped phrases, or incomplete extraction. That is the whole scope of a passing run: it does not assert that contextual dispositions, acronym introductions or boolean predicate names were reviewed. Context-dependent words remain visible for semantic review. Every occurrence is recorded with its line and its position in the normalized line, and each contextual match records the exact extracted line and its SHA-256 digest, so a reviewer can tie a disposition to the reviewed text and to each instance within it. Counts are grouped by word. A changed line requires renewed review.
 
+The immutable task-register snapshot and the live register preserve one original
+checklist summary (`ZL-ZR-GH-1208-C14`) verbatim. Its exact source blob and row
+identity are checked before the original mapped phrase is recorded as a retained
+historical quotation. The occurrence remains in the audit counts and findings;
+only that source quotation is not a current naming violation. Any other use,
+changed summary or unpinned snapshot still fails the applicable enforcement gate.
+This mechanical provenance classification is not accountable semantic approval.
+
 The controlled acronym inventory is consumed by the scanner. For every Markdown file it reports the first use of an inventory acronym whose expansion is not present on that line, and it refuses an inventory entry without a spelling or an expansion. Those candidates, boolean predicate candidates and heuristic constant/local-variable candidates are retained and counted without blocking enforcement. `--require-review-complete` refuses to report completed semantic review: the automated scan never grants it.
 
 The report writes a new file inside the scanned repository and refuses to overwrite an existing audit report or a tracked file. Automated matching finds candidates; it cannot judge every technical use or visual label. A complete migration requires human or accountable semantic review of every file, documented dispositions, and passing builds, tests, links and traceability. The audit does not confer approval.
