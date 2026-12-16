@@ -150,7 +150,8 @@ class TerminologyInventoryTests(unittest.TestCase):
             terminology.extract(path, archive.getvalue())
 
     def test_only_exact_inherited_summary_occurrence_is_retained(self):
-        term = "Assurance " + "Gate"
+        term = ("Assurance "
+                "Gate")
         summary = "Existing controls, no weakened " + term.lower() + "s."
         entry = {"term": term, "preferred": "Quality Gate", "action": "review"}
         line = '2639,2625,Sub-task,"' + summary + '",P2,TO DO,' + terminology.REGISTER_QUOTE_KEY
