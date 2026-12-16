@@ -123,6 +123,33 @@ class DeadlineMissTests(unittest.TestCase):
         misses = [text for text in events if text.split(",")[2] == "DEADLINE_MISS"]
         self.assertEqual(len(misses), report["tasks"]["victim"]["misses"])
 
+    def test_non_aligned_release_is_never_executed_early(self):
+        plan = light_plan(quantum_ns=100, window_ns=500, tasks=[
+            {"id": "nonaligned", "priority": 1, "period_ns": 150, "deadline_ns": 150,
+             "execution_ns": 80, "budget_ns": 100, "queue_capacity": 4, "pool": None}])
+        for _, release, completion in timing_rows(plan):
+            self.assertGreaterEqual(completion - release, 80)
+        releases = [(int(row.split(",")[1]), int(row.split(",")[4]))
+                    for kind, row in CAMPAIGN_MODULE.stream(plan)
+                    if kind == "event" and row.split(",")[2] == "RELEASE"]
+        self.assertTrue(all(actual == nominal for actual, nominal in releases))
+
+    def test_final_partial_slice_cannot_charge_work_past_window(self):
+        plan = light_plan(quantum_ns=100, window_ns=150, tasks=[
+            {"id": "partial", "priority": 1, "period_ns": 1000, "deadline_ns": 150,
+             "execution_ns": 180, "budget_ns": 1000, "queue_capacity": 4, "pool": None}])
+        report = CAMPAIGN_MODULE.run_campaign(plan)
+        row = report["tasks"]["partial"]
+        self.assertEqual(row["completions"], 0)
+        self.assertEqual(row["peak_cpu_ns"], 150)
+        self.assertEqual(row["dropped_work_ns"], 30)
+        self.assertEqual(row["misses"], 1)
+        self.assertEqual(report["result"]["deadline"], "HOLD")
+
+    def test_impractically_large_campaign_is_refused(self):
+        with self.assertRaises(ValueError):
+            CAMPAIGN_MODULE.run_campaign(light_plan(window_ns=10_000_000, quantum_ns=1))
+
     def test_underloaded_campaign_meets_deadlines(self):
         report = CAMPAIGN_MODULE.run_campaign(light_plan())
         self.assertEqual(report["result"]["deadline"], "PASS")
