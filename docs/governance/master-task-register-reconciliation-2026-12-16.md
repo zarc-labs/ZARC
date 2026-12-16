@@ -2,7 +2,7 @@
 
 Branch: `prog-a/a01-register-reconciliation` (based on `origin/main` 8101c5bd)
 Register: `docs/governance/master-task-register.csv` — 9,898 data rows, 37 columns, schema and row order preserved, LF line endings.
-Script: `tools/reconcile_master_task_register.py` (reproducible; GitHub query cache kept in gitignored `build/`).
+Script: `python -m engineering governance reconcile-master-task-register --output build/reconciled-register.csv` (candidate output only; GitHub query cache kept in gitignored `build/`; sibling source roots configurable via `STUDIO_ROOT` and `OAIF_ROOT`).
 
 ## 1. Methodology
 

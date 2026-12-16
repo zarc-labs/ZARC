@@ -101,6 +101,7 @@ jobs:
         entry = (WORKFLOWS / "main-verification.yml").read_text(encoding="utf-8")
         trigger = entry.split("permissions:", 1)[0]
         self.assertIn("  push:\n    branches: [main]", trigger)
+        self.assertIn("  pull_request:\n    branches: [main]", trigger)
         self.assertNotIn("paths:", trigger)
         self.assertNotIn("paths-ignore:", trigger)
         self.assertIn("uses: ./.github/workflows/verify-vhl-target-boot.yml", entry)

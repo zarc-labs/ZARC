@@ -76,6 +76,7 @@ TOOLS = {
     "quality_measurements": Tool("evidence", "engineering.tooling.evidence.quality_measurements", True),
     "native_evidence": Tool("evidence", "engineering.tooling.evidence.native_evidence", True),
     "bootstrap_master_task_register": Tool("governance", "engineering.tooling.governance.bootstrap_master_task_register", True),
+    "reconcile_master_task_register": Tool("governance", "engineering.tooling.governance.reconcile_master_task_register", True),
     "update_master_task_register": Tool("governance", "engineering.tooling.governance.update_master_task_register", True),
     "governance_review": Tool("governance", "engineering.tooling.governance.governance_review", True),
     "baseline_approval": Tool("governance", "engineering.tooling.governance.baseline_approval", True),

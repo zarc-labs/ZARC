@@ -29,13 +29,14 @@ current issue body; source issue closed as completed). CI Status / Tests
 Executed are only populated from a gh-observed run at the exact referenced
 revision. No test is executed and no result is fabricated by this script.
 
-The CSV is rewritten in place with the same 37-column schema, LF line
+A new candidate CSV is written with the same 37-column schema, LF line
 endings and preserved row order/count. A machine-readable analysis is written
 to build/recon-analysis.json (scratch).
 """
 
 from __future__ import annotations
 
+import argparse
 import ast
 import csv
 import json
@@ -45,7 +46,7 @@ import subprocess
 import sys
 from collections import Counter, defaultdict
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 REGISTER = os.path.join(ROOT, "docs", "governance", "master-task-register.csv")
 BUILD = os.path.join(ROOT, "build")
 GH_CACHE = os.path.join(BUILD, "gh-cache.json")
@@ -55,9 +56,9 @@ OBSERVED = "2026-12-16"
 PREFIX = f"A01 {OBSERVED}"
 
 REPOS = {
-    "ZARC": r"C:\workspace\ZARC",
-    "ZARC-Studio": r"C:\workspace\ZARC-Studio",
-    "OAIF": r"C:\workspace\OAIF",
+    "ZARC": ROOT,
+    "ZARC-Studio": os.environ.get("STUDIO_ROOT", os.path.join(ROOT, "..", "ZARC-Studio")),
+    "OAIF": os.environ.get("OAIF_ROOT", os.path.join(ROOT, "..", "OAIF")),
 }
 GH_REPOS = {name: f"zarc-labs/{name}" for name in REPOS}
 
@@ -90,7 +91,9 @@ def git(repo: str, *args: str) -> str:
 
 def blob_map(repo: str) -> dict[str, str]:
     """path -> blob sha at HEAD (NUL-safe for odd filenames)."""
-    raw = git(repo, "ls-tree", "-r", "-z", "HEAD")
+    raw = git(repo, "ls-tree", "-r", "-z", "main")
+    if not raw:
+        raise ValueError(f"unable to inventory main in {repo}")
     mapping: dict[str, str] = {}
     for entry in raw.split("\0"):
         if not entry:
@@ -116,6 +119,14 @@ class RepoCtx:
         self.name = name
         self.path = REPOS[name]
         self.sha = git(self.path, "rev-parse", "main").strip()
+        if not re.fullmatch(r"[0-9a-f]{40,64}", self.sha):
+            raise ValueError(f"{name}: local main could not be resolved")
+        if git(self.path, "rev-parse", "HEAD").strip() != self.sha:
+            raise ValueError(f"{name}: checkout must be at its local main")
+        clean = subprocess.run(["git", "-C", self.path, "status", "--porcelain"],
+                               capture_output=True, text=True, check=True)
+        if clean.stdout.strip():
+            raise ValueError(f"{name}: source checkout must be clean")
         self.blobs = blob_map(self.path)
 
     def exists(self, path: str) -> bool:
@@ -223,6 +234,12 @@ def looks_like_path(ref: str) -> bool:
 # main reconciliation
 # --------------------------------------------------------------------------
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, help="New candidate CSV; never overwrite canonical register")
+    args = parser.parse_args()
+    output = os.path.abspath(args.output)
+    if os.path.exists(output) or os.path.realpath(output) == os.path.realpath(REGISTER):
+        parser.error("output must be a new candidate file")
     with open(REGISTER, newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         fieldnames = list(reader.fieldnames)
@@ -703,18 +720,16 @@ def main() -> int:
     # ------------------------------------------------------------------
     # write CSV (LF, same schema, same row order)
     # ------------------------------------------------------------------
-    tmp = REGISTER + ".tmp"
-    with open(tmp, "w", newline="", encoding="utf-8") as fh:
+    with open(output, "x", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    os.replace(tmp, REGISTER)
 
     # sanity checks
-    with open(REGISTER, "rb") as fh:
+    with open(output, "rb") as fh:
         raw = fh.read()
     assert b"\r\n" not in raw, "CRLF detected in output"
-    with open(REGISTER, newline="", encoding="utf-8") as fh:
+    with open(output, newline="", encoding="utf-8") as fh:
         reread = list(csv.DictReader(fh))
     assert len(reread) == n_rows, f"row count changed: {len(reread)} != {n_rows}"
     assert list(reread[0].keys()) == fieldnames, "column order changed"
