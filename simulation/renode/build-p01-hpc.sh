@@ -14,6 +14,21 @@ aarch64-linux-gnu-gcc -static -std=c11 -O2 -Wall -Wextra -Werror \
   "$core/src/native_observation.c" "$core/src/native_queue.c" -o "$out/overlay/p01-hpc"
 make -C "$src" O="$out/buildroot" qemu_aarch64_virt_defconfig
 make -C "$src" O="$out/buildroot" BR2_ROOTFS_OVERLAY="$out/overlay" -j2
+# Materialize the HPC inventory images as regular files before hashing them.
+# Buildroot can emit images (e.g. rootfs.ext4) as symlinks. The Studio-owned
+# native preflight (engineering.simulation.lockstep_native_campaign.hash_file)
+# rejects symlinked artifacts with "required regular artifact missing", while
+# this workflow's own `sha256sum -c` follows symlinks and passes. Dereferencing
+# here at the build step makes the uploaded evidence regular files without
+# changing any content or digest; the preflight still fails closed on genuinely
+# missing files. See .github/workflows/verify-renode.yml (p01-hpc job).
+for img in "$out/overlay/p01-hpc" "$out/buildroot/images/Image" "$out/buildroot/images/rootfs.ext4"; do
+  if [ -L "$img" ]; then
+    cp -L -- "$img" "$img.materialized"
+    rm -f -- "$img"
+    mv -f -- "$img.materialized" "$img"
+  fi
+done
 cd "$root"
 sha256sum build/p01-hpc/overlay/p01-hpc build/p01-hpc/buildroot/images/Image build/p01-hpc/buildroot/images/rootfs.ext4 > build/p01-hpc-evidence/images.sha256
 git rev-parse HEAD > build/p01-hpc-evidence/source-commit.txt

@@ -46,7 +46,12 @@ def check_source(source, commit):
 
 
 def hash_file(path):
-    require(path.is_file() and not path.is_symlink(), "required regular artifact missing")
+    # Refusals name the rejected path (and the symlink case explicitly) so a
+    # fail-closed preflight can be diagnosed from the retained summary alone.
+    symlink = path.is_symlink()
+    require(path.is_file() and not symlink,
+            "required regular artifact missing: " + str(path)
+            + (" [symlink]" if symlink else ""))
     count = 0
     sha = hashlib.sha256()
     with path.open("rb") as stream:
