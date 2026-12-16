@@ -17,6 +17,7 @@ import shutil
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 try:  # Python 3.11 and later
@@ -85,6 +86,8 @@ def find_table(text):
         raise AssertionError("pyproject.toml has no [tool.setuptools.packages.find] table")
     found = {}
     for line in block.group(1).splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
         key, _, value = line.partition("=")
         key, value = key.strip(), value.strip()
         if not key:
@@ -282,6 +285,18 @@ class PackagingBoundaryTests(unittest.TestCase):
                               f"src/{name} must be excluded by name, not by omission")
         self.assertIs(find.get("namespaces"), False,
                       "namespace discovery would widen the installed surface silently")
+
+    def test_python_310_fallback_accepts_commented_boundary_table(self):
+        text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        expected = {"where": ["src"], "include": ["engineering*", "website*"],
+                    "exclude": ["runtime*"], "namespaces": False}
+        with patch.dict(find_table.__globals__, {"tomllib": None}):
+            self.assertEqual(find_table(text), expected)
+            self.assertEqual(find_table('[tool.setuptools.packages.find]\n  # comment\n'
+                                        'where = ["src"]\n\nnamespaces = true\n'),
+                             {"where": ["src"], "namespaces": True})
+            with self.assertRaises(AssertionError):
+                find_table('[project]\nname = "fixture"\n')
 
     def test_discovery_matches_the_recorded_public_surface(self):
         find = repo_find_table()

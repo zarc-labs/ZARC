@@ -48,6 +48,7 @@ the packaging test asserts they never appear in the installed surface:
 | Path | Reason |
 | --- | --- |
 | `src/runtime/` | Native runtime sources (C and C++, CMake and Zephyr module inputs) plus a small number of host-side verification scripts. Built and run from a checkout, not from an installed distribution. Listed in `exclude` so its absence is a recorded decision, not a side effect of a missing `__init__.py`. |
+| `tools/` | Checkout-only governance utilities, including master-register bootstrap and local update preparation. They are outside `src/` and are not an installed package or a second engineering namespace. Run the bootstrap from the repository root and the update utility as `python -m tools.update_master_task_register` only against an authorized, reconciled register checkout. Local preparation does not establish a published claim. |
 | `tests/` | Regression tests. Not installed by the wheel. A source distribution carries the top-level `tests/test_*.py` files because that is the setuptools default for source archives; those files are never installed. |
 | `simulation/`, `interfaces/`, `docs/`, `docker/` | Simulation models, schemas, controlled documents and container inputs. Consumed from the checkout path, not as importable packages. |
 | `website/` (repository root) | Static portal assets and scripts with no Python modules. The packaged `website` package comes from `src/website/`. |
