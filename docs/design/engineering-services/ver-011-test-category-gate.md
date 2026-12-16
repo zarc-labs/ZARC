@@ -13,7 +13,7 @@ and a waiver containing reviewer, basis and approval_sha256.
 
 Run from the clean full checkout:
 
-    python -m tools.test_category_gate --execution build/coverage/test-execution.json --plan build/category-plan.json --plan-sha256 <canonical-plan-sha256> --out build/category-review.json
+    python -m engineering.tooling.verification.test_category_gate --execution build/coverage/test-execution.json --plan build/category-plan.json --plan-sha256 <canonical-plan-sha256> --out build/category-review.json
 
 The gate emits per-ID criteria, profile, configuration, category verdict,
 exact test outcome and execution-derived evidence identity. Missing rows,
