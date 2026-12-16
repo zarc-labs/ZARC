@@ -1,0 +1,63 @@
+{
+  "schema": "zarc.prog-b-track-ownership/1",
+  "track": "B02",
+  "track_title": "Typed data and interface contracts",
+  "programme": "Programme B",
+  "branch": "prog-b/b02-typed-contracts",
+  "base_commit": "8101c5bd",
+  "declared_on": "2026-12-16",
+  "owner": "B02 track agent",
+  "owned_paths": [
+    "interfaces/** except the parity-locked files below and except the subdirectories interfaces/schemas/engineering-exchange/, interfaces/schemas/local-engineering/ and interfaces/schemas/studio-bridge/ (B09 owns those)",
+    "src/runtime/core/src/cbor_schema.c",
+    "src/runtime/core/src/contract_semantics.c",
+    "src/runtime/core/src/domain_compat.c",
+    "src/runtime/core/src/interop_profile.c",
+    "simulation/typed-observation-native/**",
+    "src/engineering/services/component_contract.py",
+    "src/engineering/services/observation_catalog.py",
+    "tests/test_b02_*.py (new files only; existing test files are read, not modified)",
+    "docs/governance/prog-b/B02-ownership.json",
+    "docs/governance/prog-b/B02-track-report.md"
+  ],
+  "parity_locked_files": {
+    "constraint": "These 16 files are byte-identical to ZARC-Studio's vendored copy under contracts/zarc-interfaces with 16/16 SHA-256 parity against ZARC-Studio contracts/integrity.json. They must not be modified. Any change requires a coordinated ZARC-Studio integrity-pin update and is recorded as an integration item in the B02 pull request body.",
+    "note": "interfaces/schemas/coverage-manifest.json is itself one of the 16 pinned files, so editing it would break the 16/16 parity even though the task brief lists it as editable; B02 therefore leaves it untouched unless a coordinated Studio update is explicitly prepared.",
+    "files": [
+      "interfaces/schemas/coverage-manifest.json",
+      "interfaces/schemas/engineering-exchange/delivery.json",
+      "interfaces/schemas/local-engineering/case.schema.json",
+      "interfaces/schemas/local-engineering/change-request.schema.json",
+      "interfaces/schemas/local-engineering/conformance.schema.json",
+      "interfaces/schemas/local-engineering/design.schema.json",
+      "interfaces/schemas/local-engineering/evidence.schema.json",
+      "interfaces/schemas/local-engineering/exchange-package.schema.json",
+      "interfaces/schemas/local-engineering/inventory.schema.json",
+      "interfaces/schemas/local-engineering/needs.schema.json",
+      "interfaces/schemas/local-engineering/permissions.schema.json",
+      "interfaces/schemas/local-engineering/registry.json",
+      "interfaces/schemas/local-engineering/requirements.schema.json",
+      "interfaces/schemas/local-engineering/verification.schema.json",
+      "interfaces/schemas/local-engineering/workspace.schema.json",
+      "interfaces/schemas/studio-bridge/provider-protocol.json"
+    ]
+  },
+  "hard_prohibitions": [
+    "docs/governance/master-task-register.csv",
+    "reconciliation reports (A01, PR #1346)",
+    "docs/design/engineering-services/** (A05, PR #1345)",
+    "docs/verification/** (A05, PR #1345)",
+    "docs/requirements/** (read-only controlled register)",
+    "src/runtime/core files other than the four listed .c files",
+    "src/engineering/services files other than component_contract.py and observation_catalog.py",
+    ".github/workflows/**",
+    "LICENSE and REUSE.toml",
+    "the C:/workspace/ZARC-Studio repository (read-only inspection only)"
+  ],
+  "verification_mandate": "golden vectors, cross-language comparisons, boundary tests, round-trip serialization and independent consumer implementations",
+  "honesty_rules": [
+    "no fabricated vectors or results",
+    "cross-language runs that cannot be executed are reported as NOT RUN",
+    "no certification or acceptance claims"
+  ]
+}
