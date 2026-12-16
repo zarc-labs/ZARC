@@ -13,7 +13,7 @@ Scope boundaries, stated honestly:
 * ``LOGICAL_SIMULATION`` only. Results describe the model, never a target.
   Physical worst-case execution time remains separately deferred.
 * The scheduler is a cooperative lockstep model: work is consumed in fixed
-  quanta, higher priority preempts at quantum boundaries, and each activation
+  slices of at most one quantum, subdivided at arrivals and completions, and each activation
   is charged against its per-period CPU budget.
 * The campaign clock is a logical monotonic counter of the declared width
   starting at ``clock_start_ns``; counter wraps are counted, never hidden,
@@ -45,6 +45,8 @@ REPORT_SCHEMA = "zarc.lockstep-virtual-workload-report/1"
 MAX_TASKS = 64
 MAX_POOLS = 32
 MAX_STACKS = 128
+# Bound both nominal scheduler iterations and release-driven subdivisions.
+MAX_CAMPAIGN_EVENTS = 2_000_000
 MAX_VALUE = (1 << 63) - 1
 MIN_CLOCK_BITS = 16
 MAX_CLOCK_BITS = 64
@@ -126,6 +128,9 @@ def validate_plan(plan):
             raise ValueError("duplicate task id or priority")
         tasks[task["id"]] = task
         priorities.add(task["priority"])
+    release_bound = sum((window + t["period_ns"] - 1) // t["period_ns"] for t in tasks.values())
+    if (window + quantum - 1) // quantum + 3 * release_bound > MAX_CAMPAIGN_EVENTS:
+        raise ValueError("campaign exceeds logical work bound")
     if not isinstance(plan["pools"], list) or len(plan["pools"]) > MAX_POOLS:
         raise ValueError("invalid pool inventory")
     pools = {}
@@ -199,13 +204,12 @@ def _execute(plan, accounting):
         return ("event", row)
 
     while elapsed < window:
+        # Admit releases only when their nominal time has actually arrived.
+        # Split logical slices at the next release (also a budget-period boundary).
         tick_end = min(elapsed + quantum, window)
-        # Releases whose nominal time falls inside this tick are observed at
-        # this tick, in identity order, so every release before the window end
-        # is visible exactly once.
         for tid in sorted(tasks):
             task = tasks[tid]
-            while next_release[tid] < tick_end:
+            while next_release[tid] <= elapsed:
                 release = next_release[tid]
                 counters[tid]["releases"] += 1
                 yield event("RELEASE", tid, release)
@@ -234,10 +238,9 @@ def _execute(plan, accounting):
                         held[task["pool"]] -= 1
                 next_release[tid] += task["period_ns"]
 
-        # The highest-priority (lowest number) task with outstanding work runs
-        # exactly one quantum per tick. A preempted activation keeps its
-        # remaining work at the head of its own pending list, so preemption is
-        # lossless and state stays bounded.
+        tick_end = min(tick_end, min(next_release.values()))
+        # Execute at most one quantum, stopping at an earlier release, budget
+        # boundary or completion. A preempted activation retains its remainder.
         chosen = None
         for tid in sorted(tasks, key=lambda t: (tasks[t]["priority"], t)):
             if pending[tid]:
@@ -251,12 +254,12 @@ def _execute(plan, accounting):
             if budget_period[tid] != period_index:
                 budget_period[tid] = period_index
                 budget_used[tid] = 0
-            charge = min(entry[1], quantum)
             allowance = task["budget_ns"] - budget_used[tid]
-            if charge > allowance:
-                # The period budget is exhausted: the remaining work is
-                # dropped with a counted, hashed outcome, never silently lost.
-                dropped = entry[1] - allowance
+            if allowance == 0:
+                # Exhaustion discards this activation instantaneously. Time is
+                # unchanged but the pending population decreases; no release
+                # or CPU charge is repeated at this timestamp.
+                dropped = entry[1]
                 counters[tid]["budget_exceeded"] += 1
                 yield event("BUDGET_EXCEEDED", tid, budget_used[tid])
                 if dropped:
@@ -266,12 +269,13 @@ def _execute(plan, accounting):
                 if task["pool"] is not None:
                     held[task["pool"]] -= 1
             else:
+                charge = min(entry[1], tick_end - elapsed, allowance)
                 budget_used[tid] += charge
                 counters[tid]["peak_cpu_ns"] = max(counters[tid]["peak_cpu_ns"],
                                                   budget_used[tid])
                 entry[1] -= charge
                 previous = elapsed
-                elapsed = tick_end
+                elapsed += charge
                 wraps += ((model["start"] + elapsed) % clock_range) < \
     ((model["start"] + previous) % clock_range)
                 if entry[1] == 0:
@@ -299,6 +303,10 @@ def _execute(plan, accounting):
     for tid in sorted(tasks):
         outstanding = sum(entry[1] for entry in pending[tid])
         if outstanding:
+            for release, _ in pending[tid]:
+                if release + tasks[tid]["deadline_ns"] <= window:
+                    counters[tid]["misses"] += 1
+                    yield event("DEADLINE_MISS", tid, window - release)
             counters[tid]["dropped_work_ns"] += outstanding
             yield event("WINDOW_TRUNCATION", tid, outstanding)
             if tasks[tid]["pool"] is not None:
@@ -370,7 +378,9 @@ def run_campaign(plan):
                                "result": "PASS" if obs["observed_high_water_bytes"]
                                <= obs["reserve_bytes"] else "HOLD"}
     results = {
-        "deadline": "PASS" if all(r["misses"] == 0 for r in task_rows.values()) else "HOLD",
+        "deadline": "PASS" if all(r["misses"] == 0 and r["rejects"] == 0
+                                   and r["pool_rejects"] == 0 and r["budget_exceeded"] == 0
+                                   for r in task_rows.values()) else "HOLD",
         "execution_budget": "PASS" if all(r["budget_exceeded"] == 0
                                           and r["dropped_work_ns"] == 0
                                           for r in task_rows.values()) else "HOLD",
