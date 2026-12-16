@@ -29,7 +29,7 @@ The orchestration layer manages the startup, synchronization and monitoring of a
   (ZARC-ENG-011 seam) and a verdict that stays BLOCKED until every declared
   ECU has recorded evidence. Without injected execution hooks every run state
   is NOT RUN; no emulator is launched by the module itself.
-- `fault_model_catalog.json` + `fault_model_catalog.py` (B07) allocate approved
+- `fault-model-catalog.json` + `fault_model_catalog.py` (B07) allocate approved
   benign virtual fault cases across the startup, normal and shutdown lifecycle
   phases (ZARC-ADOPT-050) and statically validate them against the caller's
   fault vocabulary. Model-level only; no physical fault claim.

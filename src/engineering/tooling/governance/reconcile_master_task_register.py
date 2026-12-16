@@ -452,7 +452,7 @@ def main() -> int:
                       f"tests recorded: {str(task.get('tests'))[:100]}")
                 if files and not missing:
                     annotate(row, "REALIZED", evidence=ev + f"; expected evidence present: {', '.join(files[:3])}",
-                             next_action=(f"{PREFIX}: register state TESTED with recorded evidence artifacts present; "
+                             next_action=(f"{PREFIX}: register state TESTED with recorded test files present; "
                                           f"independent second-run reproducibility check remains an owner/reviewer action."))
                 else:
                     annotate(row, "REALIZED", evidence=ev,

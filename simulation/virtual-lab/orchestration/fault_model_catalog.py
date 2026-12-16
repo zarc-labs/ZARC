@@ -1,6 +1,6 @@
 """Static validation for the benign virtual fault model catalog (B07).
 
-The catalog in fault_model_catalog.json allocates approved benign fault cases
+The catalog in fault-model-catalog.json allocates approved benign fault cases
 across the lifecycle phases named by ZARC-ADOPT-050. This validator checks the
 catalog against the fault vocabulary the caller supplies (for example the
 FaultType and FaultSeverity names of the candidate host fault framework, which

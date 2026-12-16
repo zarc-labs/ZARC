@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # same importer this test does.
 FAULT_MODULE_PATH = ROOT / "simulation/virtual-lab/models/fault_injection.py"
 CATALOG_PATH = (ROOT / "simulation" / "virtual-lab" / "orchestration"
-                / "fault_model_catalog.json")
+                / "fault-model-catalog.json")
 CATALOG_MODULE_PATH = (ROOT / "simulation" / "virtual-lab" / "orchestration"
                        / "fault_model_catalog.py")
 
