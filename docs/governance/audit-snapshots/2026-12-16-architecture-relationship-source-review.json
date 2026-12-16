@@ -1,0 +1,30 @@
+{
+  "schema": "zarc-labs.scoped-engineering-review/1",
+  "date": "2026-12-16",
+  "task_key": "ZL-ZR-F-db4a2f85",
+  "source_revision": "900dcc86918e9da982c268d644dbd57f36843e6e",
+  "source": {
+    "path": "src/engineering/tooling/architecture/architecture_relationships.py",
+    "blob": "a638a3b96052b24aa08964e6f9a44b29a850ee39"
+  },
+  "caller": {
+    "path": "src/engineering/tooling/architecture/verify_architecture.py",
+    "blob": "af2fa65942d59632826a3bec31539fd5de448869"
+  },
+  "test": {
+    "path": "tests/test_architecture_relationships.py",
+    "blob": "dd713cc322660429aed864c88d6ad7dd065c75f5"
+  },
+  "findings": [
+    "The helper builds reciprocal capability and interface sets, checks duplicate references, requires a provider and rejects malformed component endpoints. The calling architecture verifier checks duplicate capability/component/interface record IDs separately; no duplicate-ID change is justified in the helper.",
+    "The scoped test covers valid reciprocity, missing/extra references, malformed/unknown/duplicate endpoints and missing provider."
+  ],
+  "verification": {
+    "command": "python -m unittest discover -s tests -p test_architecture_relationships.py -v",
+    "environment": "Python 3.13.5, isolated exact source and test Git blobs",
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limitations": "Full architecture verification and independent acceptance not executed. No controlled requirements modified."
+}
