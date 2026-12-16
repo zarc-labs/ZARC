@@ -8,6 +8,7 @@
     "src/engineering/platform/platform_manifest.py",
     "src/engineering/platform/execution_classifier.py",
     "src/engineering/platform/capability_discovery.py",
+    "src/engineering/platform/os_profile_validation.py",
     "tests/test_b06_platform_manifest.py",
     "tests/test_b06_execution_classifier.py",
     "tests/test_b06_capability_discovery.py",
