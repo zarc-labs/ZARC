@@ -20,6 +20,20 @@ class CompositionTests(unittest.TestCase):
         for key in m["budgets"]:
             c=copy.deepcopy(m);c["budgets"][key]-=1
             with self.assertRaises(ValueError): resolve_service_configuration(c)
+    def test_resolved_budget_is_detached_from_manifest(self):
+        manifest = fixture()
+        expected = copy.deepcopy(manifest)
+        resolved = resolve_service_configuration(manifest)
+        original_digest = resolved["manifest_sha256"]
+        manifest["budgets"]["ram_bytes"] = 0
+        self.assertEqual(resolved["budgets"], expected["budgets"])
+        self.assertEqual(resolved["manifest_sha256"], original_digest)
+        resolved["budgets"]["flash_bytes"] = 0
+        self.assertEqual(manifest["budgets"]["flash_bytes"],
+                         expected["budgets"]["flash_bytes"])
+        self.assertEqual(resolve_service_configuration(expected)["manifest_sha256"],
+                         original_digest)
+
     def test_obsolete_configuration_schema_is_rejected(self):
         manifest = fixture()
         manifest["schema"] = "zarc.alpha-composition/1"
