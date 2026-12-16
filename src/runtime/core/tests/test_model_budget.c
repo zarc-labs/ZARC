@@ -133,11 +133,59 @@ static void test_reserve(void)
     CHECK(zarc_budget_reserve(&budget, &demand, &blocking) == ZARC_UNAVAILABLE);
 }
 
+static void test_counter_exhaustion(void)
+{
+    struct zarc_budget budget;
+    struct zarc_budget_profile observed, demand;
+    unsigned int i;
+
+    declare(&budget);
+    fill(&observed, 100u, 50u, 5u, 100u, 1u);
+    for (i = 0u; i < UINT8_MAX + 1u; i++)
+        CHECK(zarc_budget_measure(&budget, &observed) == ZARC_OK);
+    CHECK(budget.measured == UINT8_MAX);
+    observed.limit[ZARC_BUDGET_MEMORY] = 300u;
+    CHECK(zarc_budget_measure(&budget, &observed) == ZARC_OK);
+    CHECK(budget.measured == UINT8_MAX);
+    CHECK(budget.worst.limit[ZARC_BUDGET_MEMORY] == 300u);
+    CHECK(budget.uncertainty[ZARC_BUDGET_MEMORY] == 212u);
+
+    fill(&demand, 256u, 128u, 10u, 200u, 1u);
+    budget.reservations = UINT32_MAX - 1u;
+    budget.releases = UINT32_MAX - 1u;
+    for (i = 0u; i < 2u; i++) {
+        CHECK(zarc_budget_reserve(&budget, &demand, NULL) == ZARC_OK);
+        CHECK(budget.allocated.limit[ZARC_BUDGET_MEMORY] == 256u);
+        CHECK(zarc_budget_release(&budget, &demand) == ZARC_OK);
+        CHECK(budget.allocated.limit[ZARC_BUDGET_MEMORY] == 0u);
+    }
+    CHECK(budget.reservations == UINT32_MAX);
+    CHECK(budget.releases == UINT32_MAX);
+    budget.refusals = UINT32_MAX - 1u;
+    CHECK(zarc_budget_release(&budget, &demand) == ZARC_INVALID);
+    CHECK(budget.refusals == UINT32_MAX);
+    CHECK(zarc_budget_release(&budget, &demand) == ZARC_INVALID);
+    CHECK(budget.refusals == UINT32_MAX);
+
+    budget.overruns = UINT32_MAX - 1u;
+    observed.limit[ZARC_BUDGET_MEMORY] = 513u;
+    CHECK(zarc_budget_measure(&budget, &observed) == ZARC_FULL);
+    CHECK(budget.overruns == UINT32_MAX);
+    CHECK(zarc_budget_measure(&budget, &observed) == ZARC_FULL);
+    CHECK(budget.overruns == UINT32_MAX);
+    CHECK(budget.exceeded);
+    CHECK(budget.worst.limit[ZARC_BUDGET_MEMORY] == 300u);
+    CHECK(zarc_budget_reserve(&budget, &demand, NULL) == ZARC_UNAVAILABLE);
+    CHECK(budget.refusals == UINT32_MAX);
+    CHECK(budget.allocated.limit[ZARC_BUDGET_MEMORY] == 0u);
+}
+
 int main(void)
 {
     test_declare();
     test_measure();
     test_reserve();
+    test_counter_exhaustion();
     if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }
     printf("ZARC-MODEL-BUDGET PASS\n");
     return 0;
