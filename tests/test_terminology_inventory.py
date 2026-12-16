@@ -159,18 +159,25 @@ class TerminologyInventoryTests(unittest.TestCase):
         line += "," + term
         hits = list(terminology.phrase(term).finditer(terminology.normalized(line, preserve_commas=True)))
         self.assertEqual(len(hits), 2)
-        for path in (terminology.REGISTER_ARCHIVE, terminology.REGISTER_CURRENT):
-            self.assertTrue(terminology.historical_quotation(path, line, entry, hits[0], summary))
-            self.assertFalse(terminology.historical_quotation(path, line, entry, hits[1], summary))
-            self.assertFalse(terminology.historical_quotation(path, line, entry, hits[0], None))
+        archived_line = '"2639","2625","Sub-task","' + summary + '","Medium","To Do","' + terminology.REGISTER_QUOTE_KEY + '","' + term + '"'
+        archived_hits = list(terminology.phrase(term).finditer(
+            terminology.normalized(archived_line, preserve_commas=True)))
+        for path, raw, found in ((terminology.REGISTER_ARCHIVE, archived_line, archived_hits),
+                                 (terminology.REGISTER_CURRENT, line, hits)):
+            self.assertEqual(len(found), 2)
+            self.assertTrue(terminology.historical_quotation(path, raw, entry, found[0], summary))
+            self.assertFalse(terminology.historical_quotation(path, raw, entry, found[1], summary))
+            self.assertFalse(terminology.historical_quotation(path, raw, entry, found[0], None))
         self.assertFalse(terminology.historical_quotation("other.csv", line, entry, hits[0], summary))
         self.assertFalse(terminology.historical_quotation(terminology.REGISTER_CURRENT,
                          line.replace("2639,", "2640,", 1), entry, hits[0], summary))
         self.assertTrue(terminology.gating_finding(entry))
-        retained = dict(entry, disposition="RETAIN_HISTORICAL_QUOTATION",
+        retained = dict(entry, path=terminology.REGISTER_ARCHIVE,
+                        disposition="RETAIN_HISTORICAL_QUOTATION",
                         source_blob=terminology.REGISTER_ARCHIVE_BLOB)
         self.assertFalse(terminology.gating_finding(retained))
         self.assertTrue(terminology.gating_finding(dict(retained, action="avoid")))
+        self.assertTrue(terminology.gating_finding(dict(retained, path="other.csv")))
         self.assertTrue(terminology.gating_finding(dict(retained, source_blob="0" * 40)))
 
     def test_report_is_serialisable(self):

@@ -657,7 +657,10 @@ def historical_quotation(rel, line, entry, match, summary):
         return False
     if len(row) < 7 or row[:4] != ["2639", "2625", "Sub-task", summary] or row[6] != REGISTER_QUOTE_KEY:
         return False
-    prefix = '2639,2625,Sub-task,"' + summary.replace('"', '""') + '",'
+    # The archived export quotes every field; the migrated CSV quotes only
+    # fields that need it. Both representations must preserve the same row.
+    prefix = ('"2639","2625","Sub-task","' if rel == REGISTER_ARCHIVE
+              else '2639,2625,Sub-task,"') + summary.replace('"', '""') + '",'
     if not line.startswith(prefix):
         return False
     hits = list(phrase(entry["term"]).finditer(normalized(prefix, preserve_commas=True)))
@@ -667,6 +670,8 @@ def historical_quotation(rel, line, entry, match, summary):
 def gating_finding(finding):
     return finding["action"] in GATING_ACTIONS and not (
         finding["action"] == "review"
+        and finding.get("path") in (REGISTER_ARCHIVE, REGISTER_CURRENT)
+        and finding.get("preferred") == "Quality Gate"
         and finding.get("disposition") == "RETAIN_HISTORICAL_QUOTATION"
         and finding.get("source_blob") == REGISTER_ARCHIVE_BLOB)
 
