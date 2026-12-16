@@ -17,7 +17,7 @@ ZL-ST-EP-TASK,15,,Epic,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-OA-EP-SEM,16,,Epic,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ALL-EP-INTEGRATION,17,,Epic,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ZR-F-77bf21f2,18,1,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
-ZL-ZR-F-2ed41b78,19,1,Task,High,CLAIMED,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-ZR-F-2ed41b78,2026-12-16T01:29:43.313Z,2026-12-16T01:29:43.313Z,review/zl-zr-f-2ed41b78,,,,,,"Inspect exact current source and linked criteria; publish scoped review disposition, create corrections only if justified; no optional CI dispatch.",,,,,.github/ISSUE_TEMPLATE/bug-report.md,900dcc86918e9da982c268d644dbd57f36843e6e,.github/ISSUE_TEMPLATE/bug-report.md,METADATA_ONLY
+ZL-ZR-F-2ed41b78,19,1,Task,High,ANALYZING,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-ZR-F-2ed41b78,2026-12-16T01:29:43.313Z,2026-12-16T01:29:55.452Z,review/zl-zr-f-2ed41b78,,,,,,"Inspect exact source and applicable callers, linked criteria and tests; record disposition.",,,,,.github/ISSUE_TEMPLATE/bug-report.md,900dcc86918e9da982c268d644dbd57f36843e6e,.github/ISSUE_TEMPLATE/bug-report.md,METADATA_ONLY
 ZL-ZR-F-f644b3c8,20,1,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ZR-F-1f202acb,21,1,Task,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ZR-F-cc9ef514,22,1,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
@@ -2698,7 +2698,7 @@ ZL-ST-F-329202f5,2696,5,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ST-F-ee3902bf,2697,5,Task,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ST-F-ed668532,2698,5,Task,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ST-F-50864049,2699,5,Task,High,TO DO,,,,,,,,,,,,,,,,,,,
-ZL-ST-F-ff03b47c,2700,5,Task,High,CLAIMED,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-ST-F-ff03b47c,2026-12-16T01:29:43.313Z,2026-12-16T01:29:43.313Z,review/zl-st-f-ff03b47c,,,,,,"Inspect exact current source and linked criteria; publish scoped review disposition, create corrections only if justified; no optional CI dispatch.",,,,,cli/project-paths.mjs,80efa1be5e29789cf6e6b8142e75add2786c882c,cli/project-paths.mjs and directly related tests (read-only initially),METADATA_ONLY
+ZL-ST-F-ff03b47c,2700,5,Task,High,ANALYZING,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-ST-F-ff03b47c,2026-12-16T01:29:43.313Z,2026-12-16T01:29:55.452Z,review/zl-st-f-ff03b47c,,,,,,"Inspect exact source and applicable callers, linked criteria and tests; record disposition.",,,,,cli/project-paths.mjs,80efa1be5e29789cf6e6b8142e75add2786c882c,cli/project-paths.mjs and directly related tests (read-only initially),METADATA_ONLY
 ZL-ST-F-a2dc5ee7,2701,5,Task,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ST-F-80ebc25d,2702,5,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-ST-F-b27dd8e6,2703,5,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
@@ -3587,8 +3587,8 @@ ZL-OA-F-2ffa79b7,3585,9,Task,High,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-OA-F-064c696e,3586,9,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-OA-F-604d3f3d,3587,9,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-OA-F-ecddb684,3588,9,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
-ZL-OA-F-bcd2f260,3589,9,Task,High,CLAIMED,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-OA-F-bcd2f260,2026-12-16T01:29:43.313Z,2026-12-16T01:29:43.313Z,review/zl-oa-f-bcd2f260,,,,,,"Inspect exact current source and linked criteria; publish scoped review disposition, create corrections only if justified; no optional CI dispatch.",,,,,docs/communication-python-review.md,1312fb79818a106117817c417e26739ad7a5cd56,docs/communication-python-review.md and linked review tests (read-only initially),METADATA_ONLY
-ZL-OA-F-83e9176c,3590,9,Task,High,CLAIMED,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-OA-F-83e9176c,2026-12-16T01:29:43.313Z,2026-12-16T01:29:43.313Z,review/zl-oa-f-83e9176c,,,,,,"Inspect exact current source and linked criteria; publish scoped review disposition, create corrections only if justified; no optional CI dispatch.",,,,,docs/compatibility-python-review.md,1312fb79818a106117817c417e26739ad7a5cd56,docs/compatibility-python-review.md and linked review tests (read-only initially),METADATA_ONLY
+ZL-OA-F-bcd2f260,3589,9,Task,High,ANALYZING,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-OA-F-bcd2f260,2026-12-16T01:29:43.313Z,2026-12-16T01:29:55.453Z,review/zl-oa-f-bcd2f260,,,,,,"Inspect exact source and applicable callers, linked criteria and tests; record disposition.",,,,,docs/communication-python-review.md,1312fb79818a106117817c417e26739ad7a5cd56,docs/communication-python-review.md and linked review tests (read-only initially),METADATA_ONLY
+ZL-OA-F-83e9176c,3590,9,Task,High,ANALYZING,ChatGPT owner-directed scoped review,owner-scope-review-2026-12-16T01:29:43.313Z-ZL-OA-F-83e9176c,2026-12-16T01:29:43.313Z,2026-12-16T01:29:55.453Z,review/zl-oa-f-83e9176c,,,,,,"Inspect exact source and applicable callers, linked criteria and tests; record disposition.",,,,,docs/compatibility-python-review.md,1312fb79818a106117817c417e26739ad7a5cd56,docs/compatibility-python-review.md and linked review tests (read-only initially),METADATA_ONLY
 ZL-OA-F-68fc646d,3591,9,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-OA-F-585458b6,3592,9,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
 ZL-OA-F-f5d19bd3,3593,9,Task,Medium,TO DO,,,,,,,,,,,,,,,,,,,
