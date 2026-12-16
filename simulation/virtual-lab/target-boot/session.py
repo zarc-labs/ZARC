@@ -6,6 +6,7 @@ No physical device or network socket is opened. Do not use on a vehicle.
 """
 import argparse
 from contextlib import ExitStack
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -16,8 +17,30 @@ import subprocess
 import sys
 import time
 
-from run import PROFILES, ZEPHYR, capture, digest, verify_identity
-from aggregate import probe
+
+def _load_local(name):
+    """Import a module that sits next to this file, resolved by absolute path.
+
+    A bare ``from run import ...`` resolves through sys.path and sys.modules,
+    so under a repository-wide pytest collection it can pick up a different
+    simulation directory's module with the same basename (for example
+    simulation/hardware-validation/run.py, which defines no PROFILES).
+    Deriving the path from __file__ keeps the import deterministic whether
+    this file is run as a script, imported by a test, or collected from the
+    repository root. See issue #1368.
+    """
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_target_boot_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load_local("run")
+aggregate = _load_local("aggregate")
+PROFILES, ZEPHYR, capture, digest, verify_identity = (
+    run.PROFILES, run.ZEPHYR, run.capture, run.digest, run.verify_identity)
+probe = aggregate.probe
 
 LIMIT = 16 * 1024 * 1024
 STATUS = re.compile(r"ZARC-VHL STATUS role=(body|power|safety) seq=(\d+) mode=([012]) request=([01]) eligible=([01]) accepted=([01])")
