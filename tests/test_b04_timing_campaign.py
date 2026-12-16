@@ -110,7 +110,7 @@ class DeadlineMissTests(unittest.TestCase):
         # supervision remains a runtime integration item.
         plan = light_plan(tasks=[
             {"id": "guard", "priority": 1, "period_ns": 5_000, "deadline_ns": 5_000,
-             "execution_ns": 3_500, "budget_ns": 20_000, "queue_capacity": 2,
+             "execution_ns": 4_000, "budget_ns": 20_000, "queue_capacity": 2,
              "pool": None},
             {"id": "victim", "priority": 2, "period_ns": 10_000, "deadline_ns": 10_000,
              "execution_ns": 3_000, "budget_ns": 20_000, "queue_capacity": 2,

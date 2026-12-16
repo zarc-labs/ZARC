@@ -29,16 +29,21 @@ The build discovers packages under `src/` only, and only these two roots:
 
 | Root | Packages | Content |
 | --- | --- | --- |
-| `engineering` | `engineering`, `engineering.local_exchange`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its ten `engineering.tooling.*` subpackages | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. |
+| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif_consumer`, `engineering.local_exchange`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its ten `engineering.tooling.*` subpackages | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. |
 | `website` | `website` | The portal generation modules used by `engineering publication build`. |
 
-That is the whole surface: 18 packages, 429 Python modules. Packaging them does
+That is the whole surface: 20 packages, with Python module membership checked against the actual source tree. Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states that standalone wheel installation is not supported because
 the candidate reads controlled schemas and fixtures from the checkout. The wheel
 mirrors the checkout layout so that `pip install` produces the same importable
 modules that `PYTHONPATH=src` provides, not a second, smaller product
 application programming interface (API).
+
+The integration packages contain checkout-oriented draft consumers and campaign
+harnesses, not an accepted production interface. Register governance commands
+are now under the registered engineering tooling namespace and remain
+checkout-dependent.
 
 ## Deliberately excluded
 
@@ -48,7 +53,6 @@ the packaging test asserts they never appear in the installed surface:
 | Path | Reason |
 | --- | --- |
 | `src/runtime/` | Native runtime sources (C and C++, CMake and Zephyr module inputs) plus a small number of host-side verification scripts. Built and run from a checkout, not from an installed distribution. Listed in `exclude` so its absence is a recorded decision, not a side effect of a missing `__init__.py`. |
-| `tools/` | Checkout-only governance utilities, including master-register bootstrap and local update preparation. They are outside `src/` and are not an installed package or a second engineering namespace. Run the bootstrap from the repository root and the update utility as `python -m tools.update_master_task_register` only against an authorized, reconciled register checkout. Local preparation does not establish a published claim. |
 | `tests/` | Regression tests. Not installed by the wheel. A source distribution carries the top-level `tests/test_*.py` files because that is the setuptools default for source archives; those files are never installed. |
 | `simulation/`, `interfaces/`, `docs/`, `docker/` | Simulation models, schemas, controlled documents and container inputs. Consumed from the checkout path, not as importable packages. |
 | `website/` (repository root) | Static portal assets and scripts with no Python modules. The packaged `website` package comes from `src/website/`. |

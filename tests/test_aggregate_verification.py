@@ -116,6 +116,9 @@ class AggregateVerificationTests(unittest.TestCase):
             caller.write_text(text.replace("      - verify-architecture\n", ""), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "verdict"):
                 consolidated_gate_inventory(directory)
+            caller.write_text(text.replace("  pull_request:\n    branches: [main]\n", ""), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "trigger"):
+                consolidated_gate_inventory(directory)
             caller.write_text(text, encoding="utf-8")
             leaf = copy / "verify-architecture.yml"
             leaf.write_text(leaf.read_text(encoding="utf-8").replace(
