@@ -65,10 +65,10 @@ STUDIO_EXTERNAL_TOTAL = 71
 # docs/traceability/schema/master-rtm.schema.json.
 IMPLEMENTATION_STATUS_BY_DISPOSITION = {
     "PARTIAL": "PARTIALLY_IMPLEMENTED",
-    "NOT_VERIFIED": "PARTIALLY_IMPLEMENTED",
-    "NOT_DEMONSTRATED": "PARTIALLY_IMPLEMENTED",
-    "PHYSICAL_GATE": "PARTIALLY_IMPLEMENTED",
-    "EXTERNAL_GATE": "PARTIALLY_IMPLEMENTED",
+    "NOT_VERIFIED": "-",
+    "NOT_DEMONSTRATED": "-",
+    "PHYSICAL_GATE": "-",
+    "EXTERNAL_GATE": "-",
 }
 
 FIELDS = [
@@ -181,7 +181,9 @@ def collect(root):
                 needs=needs, manifest=manifest, approval=approval, links=links,
                 assessments=assessments, arch=arch, clause_arch=clause_arch,
                 allocation_review=allocation_review, tasks=tasks,
-                claims=claims, digest=digests)
+                claims=claims, digest=digests,
+                input_hashes={path.as_posix(): hashlib.sha256((root / path).read_bytes()).hexdigest()
+                              for path in INPUT_PATHS})
 
 
 def validate(data):
@@ -270,7 +272,7 @@ def baseline_rows(data):
             gaps.append("external independent implementation gated")
         if is_clause:
             review = "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING"
-        elif obligation in data["allocation_review"]:
+        elif data["allocation_review"].get(obligation, {}).get("Review_Disposition") == "UNREVIEWED":
             review = "ALLOCATION_REVIEW_PENDING"
         else:
             review = "NO_HUMAN_REVIEW_RECORD"
@@ -317,7 +319,7 @@ def baseline_rows(data):
             "execution_timestamp": NONE,
             "tested_commit_sha": NONE,
             "verification_status": "NOT_EXECUTED",
-            "integration_status": "INTEGRATED_NOT_VERIFIED",
+            "integration_status": NONE,
             "evidence_location": NONE,
             "evidence_checksum": NONE,
             "evidence_status": "MISSING",
@@ -332,7 +334,7 @@ def baseline_rows(data):
             else requirements[source["Parent_ID"]]["Owner"],
             "review_status": review,
             "last_reviewed": NONE,
-            "source_register": str(REGISTER),
+            "source_register": REGISTER.as_posix(),
             "source_status": NONE,
         })
     return rows
@@ -414,7 +416,7 @@ def cross_repo_rows(data):
             "responsible_owner": task["Owner Role"] or NONE,
             "review_status": "CROSS_REPO_MIRROR_NO_ZARC_REVIEW",
             "last_reviewed": NONE,
-            "source_register": str(TASK_REGISTER),
+            "source_register": TASK_REGISTER.as_posix(),
             "source_status": task["Source Status"],
         })
     return rows
@@ -588,9 +590,10 @@ def compute_metrics(data, rows):
                exclusion_justification="only in-repo mirror rows resolve inside this "
                "repository; the external total is a recorded reference (Studio main "
                "c9865d9, read 2026-12-16)"),
-        metric("cross_repo_mirror_coverage_oaif", len(oaif_rows), len(oaif_rows),
-               "OAIF candidate requirements mirrored as CANDIDATE rows / mirrored OAIF "
-               "candidate rows; nothing is normatively admitted"),
+        metric("cross_repo_mirror_coverage_oaif", len(oaif_rows), None,
+               "OAIF candidate requirements mirrored as CANDIDATE rows; authoritative total unknown",
+               exclusions="OAIF authoritative inventory not independently pinned",
+               exclusion_justification="mirror count only; coverage unavailable"),
     ]
     reconciliation = {
         "unlinked_requirement_denominators": {
@@ -672,8 +675,7 @@ def render_manifest(data, rows, mappings, digest):
         "schema": SCHEMA,
         "generated_by": "engineering.tooling.evidence.master_rtm",
         "input_digest": "sha256:" + digest,
-        "inputs": {path.as_posix(): hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-                   for path in INPUT_PATHS},
+        "inputs": data["input_hashes"],
         "baseline": data["manifest"]["baseline"],
         "baseline_approval_status": data["approval"]["decision"]["status"],
         "row_counts": dict(Counter(row["row_class"] for row in rows)),
@@ -707,7 +709,7 @@ def render_metrics_report(metrics):
     for entry in metrics["metrics"]:
         value = "n/a" if entry["value"] is None else f"{entry['value']}%"
         lines.append(f"| {entry['name']} | {entry['numerator']} | "
-                     f"{entry['denominator']} | {value} |")
+                     f"{entry['denominator'] if entry['denominator'] is not None else 'n/a'} | {value} |")
     lines += ["", "### Formulas and exclusions", ""]
     for entry in metrics["metrics"]:
         lines.append(f"- **{entry['name']}**: {entry['formula']}. "

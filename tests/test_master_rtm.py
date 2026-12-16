@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import shutil
 import unittest
 
 from engineering.tooling.evidence import master_rtm
@@ -94,9 +95,10 @@ class MasterRtmHonestyTests(unittest.TestCase):
         for row in self.rows:
             if row["row_class"] in BASELINE_CLASSES:
                 self.assertEqual(row["verification_status"], "NOT_EXECUTED")
-                self.assertEqual(row["integration_status"], "INTEGRATED_NOT_VERIFIED")
+                self.assertEqual(row["integration_status"], "-")
                 self.assertEqual(row["baseline_approval_status"], approval)
-                self.assertEqual(row["implementation_status"], "PARTIALLY_IMPLEMENTED")
+                self.assertEqual(row["implementation_status"],
+                                 "PARTIALLY_IMPLEMENTED" if row["assessment_disposition"] == "PARTIAL" else "-")
             else:
                 self.assertEqual(row["verification_status"], "NOT_PLANNED")
                 self.assertEqual(row["integration_status"], "NOT_INTEGRATED")
@@ -181,22 +183,20 @@ class MasterRtmDanglingReferenceTests(unittest.TestCase):
             if row["Kind"] in {"CANDIDATE_TEST_PATH", "WORKFLOW_TEST_REF"}:
                 self.assertTrue((ROOT / row["Value"]).exists(), row["Value"])
             else:
-                self._selector_module_exists(row["Value"])
+                self._selector_exists(row["Value"])
         for row in mappings["requirements-to-architecture.csv"]:
             self.assertIn(row["Obligation_ID"], obligations)
 
     @staticmethod
-    def _selector_module_exists(selector):
-        segments = selector.split(".")
-        for cut in range(1, len(segments) + 1):
-            if cut < len(segments) and segments[cut][0].isupper():
-                module = Path(*segments[:cut])
-                suffix = ".py"
-                if (ROOT / module.with_suffix(suffix)).exists():
-                    return
-        # No prefix resolves to a module file on disk: dangling selector.
-        raise AssertionError("unit selector does not resolve to a module file: "
-                             + selector)
+    def _selector_exists(selector):
+        loader = unittest.TestLoader()
+        suite = loader.loadTestsFromName(selector)
+        if loader.errors or suite.countTestCases() != 1:
+            raise AssertionError("unit selector does not resolve to exactly one test: " + selector)
+
+    def test_nonexistent_test_selector_is_rejected(self):
+        with self.assertRaises(AssertionError):
+            self._selector_exists("tests.test_master_rtm.MasterRtmSchemaTests.test_nonexistent_method")
 
 
 class MasterRtmMetricTests(unittest.TestCase):
@@ -213,7 +213,11 @@ class MasterRtmMetricTests(unittest.TestCase):
                         "baseline"):
                 self.assertIn(key, entry)
             self.assertGreaterEqual(entry["numerator"], 0)
-            self.assertGreater(entry["denominator"], 0)
+            if entry["name"] == "cross_repo_mirror_coverage_oaif":
+                self.assertIsNone(entry["denominator"])
+                self.assertIsNone(entry["value"])
+            else:
+                self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
         self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 285)
@@ -263,14 +267,23 @@ class MasterRtmFreshnessTests(unittest.TestCase):
                                      "anything"), "MISSING")
 
     def test_check_mode_fails_when_an_artifact_drifts(self):
-        target = ROOT / OUTPUT / "reports" / "coverage.json"
-        original = target.read_text(encoding="utf-8")
-        try:
-            target.write_text("{}", encoding="utf-8")
-            self.assertEqual(master_rtm.main(["--check"]), 1)
-        finally:
-            target.write_text(original, encoding="utf-8", newline="")
-        self.assertEqual(master_rtm.main(["--check"]), 0)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in master_rtm.INPUT_PATHS:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / relative, target)
+            # Distinct but semantically equivalent bytes exercise alternate-root hashing.
+            relative = master_rtm.EVIDENCE_CLAIMS
+            with (root / relative).open("ab") as handle:
+                handle.write(b"\\n")
+            self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
+            manifest = json.loads((root / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["inputs"][relative.as_posix()],
+                             master_rtm.hashlib.sha256((root / relative).read_bytes()).hexdigest())
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 0)
+            (root / OUTPUT / "reports" / "coverage.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 1)
 
     def test_generation_is_deterministic(self):
         first = expected_artifacts(ROOT)

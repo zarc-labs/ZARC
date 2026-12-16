@@ -25,7 +25,7 @@
 | physical_verification_planning | 17 | 17 | 100.0% |
 | unreviewed_blanket_allocations | 170 | 380 | 44.7% |
 | cross_repo_mirror_coverage_studio | 71 | 71 | 100.0% |
-| cross_repo_mirror_coverage_oaif | 90 | 90 | 100.0% |
+| cross_repo_mirror_coverage_oaif | 90 | n/a | n/a |
 
 ### Formulas and exclusions
 
@@ -42,7 +42,7 @@
 - **physical_verification_planning**: HIL-method requirements carrying a recorded deferral / HIL-method requirements (verification method contains HIL). Exclusions: none. Justification: no exclusions applied.
 - **unreviewed_blanket_allocations**: requirements whose blanket allocation review is UNREVIEWED / requirements; this is a gap metric, a lower value is better. Exclusions: none. Justification: no exclusions applied.
 - **cross_repo_mirror_coverage_studio**: Studio requirements mirrored in the ZARC master task register / Studio register total. Exclusions: ZARC-Studio register is an external repository. Justification: only in-repo mirror rows resolve inside this repository; the external total is a recorded reference (Studio main c9865d9, read 2026-12-16).
-- **cross_repo_mirror_coverage_oaif**: OAIF candidate requirements mirrored as CANDIDATE rows / mirrored OAIF candidate rows; nothing is normatively admitted. Exclusions: none. Justification: no exclusions applied.
+- **cross_repo_mirror_coverage_oaif**: OAIF candidate requirements mirrored as CANDIDATE rows; authoritative total unknown. Exclusions: OAIF authoritative inventory not independently pinned. Justification: mirror count only; coverage unavailable.
 
 ## 2. Reconciliation of conflicting census figures
 

@@ -27,7 +27,7 @@
       "values": ["NOT_INTEGRATED", "PARTIALLY_INTEGRATED", "INTEGRATION_FAILED", "INTEGRATED_NOT_VERIFIED", "INTEGRATED_AND_VERIFIED", "NOT_APPLICABLE"],
       "entry_criteria": {
         "NOT_INTEGRATED": "Integration into this repository has not been evaluated (cross-repository mirror rows).",
-        "INTEGRATED_NOT_VERIFIED": "Candidate implementation source is present on the main branch but nothing is verified; no integration verdict exists."
+        "INTEGRATED_NOT_VERIFIED": "Requires recorded integration evidence; not asserted from candidate linkage alone."
       }
     },
     "evidence_status": {
@@ -66,7 +66,7 @@
     "source_end_line": "Reserved single-value field; '-' until native source anchors are promoted.",
     "implementation_commit_sha": "Commit that implemented the obligation; '-' until an approved implementation record exists. Candidate links are not commits.",
     "source_permalink": "Reserved; '-' until stable permalinks exist.",
-    "implementation_status": "Master directive implementation vocabulary (see status_vocabularies). Baseline rows are PARTIALLY_IMPLEMENTED at most (candidate implementation only); cross-repository rows are NOT_ANALYZED.",
+    "implementation_status": "Master directive implementation vocabulary (see status_vocabularies). Only PARTIAL assessments are PARTIALLY_IMPLEMENTED; other baseline dispositions have no established implementation status (-); cross-repository rows are NOT_ANALYZED.",
     "assessment_disposition": "Verbatim disposition from implementation-assessments.json (PARTIAL | NOT_VERIFIED | NOT_DEMONSTRATED | PHYSICAL_GATE | EXTERNAL_GATE); '-' for cross-repository rows.",
     "verification_id": "'V-<requirement ID>' from the baseline trace register; '-' for clause and cross-repository rows.",
     "verification_method": "Verification method from the trace register or clause verification strategy; '-' for cross-repository rows.",
@@ -80,7 +80,7 @@
     "execution_timestamp": "Reserved; '-' until execution records exist.",
     "tested_commit_sha": "Reserved; '-' until execution records exist.",
     "verification_status": "Master directive verification vocabulary (see status_vocabularies). Baseline rows are NOT_EXECUTED while every trace row is NOT RUN; cross-repository rows are NOT_PLANNED.",
-    "integration_status": "Master directive integration vocabulary (see status_vocabularies). Baseline rows are INTEGRATED_NOT_VERIFIED (code present on main, nothing verified); cross-repository rows are NOT_INTEGRATED.",
+    "integration_status": "Master directive integration vocabulary (see status_vocabularies). Baseline rows use - because candidate links do not establish integration; cross-repository rows are NOT_INTEGRATED in ZARC.",
     "evidence_location": "Location of linked evidence; '-' because no evidence binding exists.",
     "evidence_checksum": "Checksum of linked evidence; '-' because no evidence binding exists.",
     "evidence_status": "Master directive evidence vocabulary (see status_vocabularies). MISSING for every row.",

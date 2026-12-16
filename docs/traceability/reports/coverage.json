@@ -140,11 +140,11 @@
     {
       "name": "cross_repo_mirror_coverage_oaif",
       "numerator": 90,
-      "denominator": 90,
-      "formula": "OAIF candidate requirements mirrored as CANDIDATE rows / mirrored OAIF candidate rows; nothing is normatively admitted",
-      "exclusions": "none",
-      "exclusion_justification": "no exclusions applied",
-      "value": 100.0,
+      "denominator": null,
+      "formula": "OAIF candidate requirements mirrored as CANDIDATE rows; authoritative total unknown",
+      "exclusions": "OAIF authoritative inventory not independently pinned",
+      "exclusion_justification": "mirror count only; coverage unavailable",
+      "value": null,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     }
   ],
