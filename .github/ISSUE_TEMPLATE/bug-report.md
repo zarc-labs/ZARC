@@ -22,8 +22,8 @@ A clear and concise description of the bug.
 
 ## Steps to Reproduce
 
-1. Set up the environment as described in the [development environment guide](docs/design/local-engineering/DD-008-development-environment.md)
-2. Run `python -m engineering ...`
+1. Set up the environment as described in the [development environment guide](https://github.com/zarc-labs/ZARC/blob/main/docs/design/local-engineering/DD-008-development-environment.md)
+2. Provide the exact command, relevant configuration and fixture or minimal synthetic example.
 3. Observe ...
 
 ## Expected Behavior
@@ -32,10 +32,12 @@ What you expected to happen.
 
 ## Actual Behavior
 
-What actually happened. Include error output or logs if available.
+What actually happened. Include the observed exit code, relevant sanitized output or logs, and the affected configuration or artifact identity where available. Distinguish tests that failed from tests that were not run.
 
 ## Additional Context
 
-Any other context about the problem.
+Any other context about the problem. Include any known limitations and related issues.
+
+Do not include credentials, private supplier exports, personal data or vehicle data in a public issue. Report suspected security vulnerabilities through the [private security reporting process](https://github.com/zarc-labs/ZARC/blob/main/SECURITY.md).
 
 > **Note:** ZARC traces changes to controlled requirements. If your report relates to a specific requirement, include the requirement and clause IDs.
