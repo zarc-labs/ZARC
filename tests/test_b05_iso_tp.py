@@ -25,11 +25,15 @@ PAYLOAD_MAX = 4095
 
 # Independent Python model of the admitted framing profile. The module emits
 # classic 12-bit lengths, zero-pads frames and numbers consecutive frames
-# modulo 16; the escape single-frame form is receive-only.
+# modulo 16. Single frames use a legal data length and CAN FD escape when
+# the payload exceeds the classic seven-byte limit.
 def model_single(payload, frame_size):
-    frame = bytearray(frame_size)
-    frame[0] = len(payload) & 0x0F
-    frame[1:1 + len(payload)] = payload
+    start = 1 if len(payload) <= 7 else 2
+    width = next(n for n in (8, 12, 16, 20, 24, 32, 48, 64)
+                 if n >= start + len(payload) and n <= frame_size)
+    frame = bytearray(width)
+    frame[start - 1] = len(payload)
+    frame[start:start + len(payload)] = payload
     return bytes(frame)
 
 
@@ -54,7 +58,7 @@ def model_segmented(payload, frame_size):
 
 
 def model_frames(payload, frame_size):
-    if len(payload) <= 7:
+    if len(payload) <= 7 or (frame_size > 8 and len(payload) <= frame_size - 2):
         return [model_single(payload, frame_size)]
     return model_segmented(payload, frame_size)
 
@@ -92,6 +96,7 @@ class IsoTpNativeTests(unittest.TestCase):
         self.assertEqual(self.validate(self.config(64)), ZARC_OK)
         self.assertEqual(self.validate(self.config(7)), ZARC_INVALID)
         self.assertEqual(self.validate(self.config(65)), ZARC_INVALID)
+        self.assertEqual(self.validate(self.config(9)), ZARC_INVALID)
         bad = self.config(8); bad.stmin_ms = 128
         self.assertEqual(self.validate(bad), ZARC_INVALID)
         bad = self.config(8); bad.n_bs_ms = 0
@@ -114,7 +119,7 @@ class IsoTpNativeTests(unittest.TestCase):
 
     def test_segmented_golden_vectors_classic_and_fd(self):
         for frame_size in (8, 64):
-            for size in (8, 63, 64, 65, 255, 256, 1000, PAYLOAD_MAX):
+            for size in (1, 7, 8, 10, 11, 14, 15, 30, 31, 46, 47, 62, 63, 64, 65, 255, 256, 1000, PAYLOAD_MAX):
                 payload = bytes((i * 7 + size) & 0xFF for i in range(size))
                 cfg = self.config(frame_size)
                 sender = IsoTpSender()
@@ -125,7 +130,7 @@ class IsoTpNativeTests(unittest.TestCase):
                     self.api.zarc_isotp_send_begin(c.byref(sender), c.byref(cfg),
                         data, size, 0, frame, frame_size, c.byref(length)),
                     ZARC_OK)
-                emitted = [bytes(frame)]
+                emitted = [bytes(frame[:length.value])]
                 now = 1
                 while not self.api.zarc_isotp_sender_complete(c.byref(sender)):
                     if sender.waiting_flow_control:
@@ -135,7 +140,7 @@ class IsoTpNativeTests(unittest.TestCase):
                     self.assertEqual(self.api.zarc_isotp_send_next(
                         c.byref(sender), now, frame, frame_size,
                         c.byref(length)), ZARC_OK)
-                    emitted.append(bytes(frame))
+                    emitted.append(bytes(frame[:length.value]))
                     now += 1
                 self.assertEqual(emitted, model_frames(payload, frame_size),
                                  "framing mismatch at frame_size %d size %d"
@@ -164,21 +169,15 @@ class IsoTpNativeTests(unittest.TestCase):
                 fc_length = c.c_size_t()
                 for index, frame in enumerate(model_frames(payload, frame_size)):
                     result = self.api.zarc_isotp_receive(c.byref(receiver),
-                        self.buffer(frame), frame_size, index, fc, frame_size,
+                        self.buffer(frame), len(frame), index, fc, frame_size,
                         c.byref(fc_length))
                     self.assertEqual(result, ZARC_OK)
                     complete = self.api.zarc_isotp_receiver_complete(
                         c.byref(receiver))
-                    if index == 0 and size > 7:
-                        # A first frame carrying the whole payload completes
-                        # immediately and draws no flow control.
-                        covered = size <= frame_size - 2
-                        self.assertEqual(complete, covered)
-                        if covered:
-                            self.assertEqual(fc_length.value, 0)
-                        else:
-                            self.assertEqual(fc_length.value, frame_size)
-                            self.assertEqual(fc[0], 0x30)  # CTS with bounds
+                    if index == 0 and frame[0] >> 4 == 1:
+                        self.assertFalse(complete)
+                        self.assertEqual(fc_length.value, frame_size)
+                        self.assertEqual(fc[0], 0x30)
                     else:
                         self.assertEqual(fc_length.value, 0)
                 self.assertTrue(self.api.zarc_isotp_receiver_complete(
@@ -285,6 +284,20 @@ class IsoTpNativeTests(unittest.TestCase):
         self.assertEqual(fc[0], 0x32)  # FlowStatus = Overflow
         self.assertEqual(self.api.zarc_isotp_receiver_failure(
             c.byref(receiver)), ISOTP_FAIL_OVERFLOW)
+
+    def test_receiver_refuses_first_frame_for_single_frame_payload(self):
+        cfg = self.config(64)
+        receiver = IsoTpReceiver()
+        storage = self.frame_array(64)
+        self.assertEqual(self.api.zarc_isotp_receiver_open(
+            c.byref(receiver), c.byref(cfg), storage, 64), ZARC_OK)
+        invalid = bytes([0x10, 8]) + bytes(62)
+        fc = self.frame_array(64)
+        length = c.c_size_t()
+        self.assertEqual(self.api.zarc_isotp_receive(c.byref(receiver),
+            self.buffer(invalid), 64, 0, fc, 64, c.byref(length)), ZARC_DENIED)
+        self.assertEqual(length.value, 0)
+        self.assertFalse(self.api.zarc_isotp_receiver_complete(c.byref(receiver)))
 
     def test_receiver_single_frame_escape_form(self):
         payload = bytes(range(10))
@@ -415,8 +428,8 @@ class IsoTpNativeTests(unittest.TestCase):
                 self.assertEqual(self.api.zarc_isotp_send_begin(
                     c.byref(sender), c.byref(cfg), data, size, now, frame,
                     frame_size, c.byref(length)), ZARC_OK)
-                self.api.zarc_isotp_receive(c.byref(receiver), frame,
-                    frame_size, now, fc, frame_size, c.byref(fc_length))
+                self.assertEqual(self.api.zarc_isotp_receive(c.byref(receiver), frame,
+                    length.value, now, fc, frame_size, c.byref(fc_length)), ZARC_OK)
                 now += 1
                 if fc_length.value:
                     self.assertEqual(self.api.zarc_isotp_send_flow_control(
@@ -426,7 +439,7 @@ class IsoTpNativeTests(unittest.TestCase):
                         c.byref(sender), now, frame, frame_size,
                         c.byref(length)), ZARC_OK)
                     self.assertEqual(self.api.zarc_isotp_receive(
-                        c.byref(receiver), frame, frame_size, now, fc,
+                        c.byref(receiver), frame, length.value, now, fc,
                         frame_size, c.byref(fc_length)), ZARC_OK)
                     if fc_length.value:
                         self.assertEqual(self.api.zarc_isotp_send_flow_control(
