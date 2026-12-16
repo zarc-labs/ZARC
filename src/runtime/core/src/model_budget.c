@@ -28,14 +28,14 @@ enum zarc_result zarc_budget_measure(struct zarc_budget *budget,
     size_t d;
     if (budget == NULL || observed == NULL) return ZARC_INVALID;
     if (!budget->declared) {
-        budget->refusals++;
+        if (budget->refusals < UINT32_MAX) budget->refusals++;
         return ZARC_UNAVAILABLE;
     }
     /* A measurement beyond the declared peak proves the profile wrong. It is
      * latched and never smoothed into the recorded worst case. */
     for (d = 0; d < ZARC_BUDGET_DIMENSIONS; d++) {
         if (observed->limit[d] > budget->profile.limit[d]) {
-            budget->overruns++;
+            if (budget->overruns < UINT32_MAX) budget->overruns++;
             budget->exceeded = true;
             return ZARC_FULL;
         }
@@ -43,7 +43,7 @@ enum zarc_result zarc_budget_measure(struct zarc_budget *budget,
     for (d = 0; d < ZARC_BUDGET_DIMENSIONS; d++)
         if (observed->limit[d] > budget->worst.limit[d])
             budget->worst.limit[d] = observed->limit[d];
-    budget->measured++;
+    if (budget->measured < UINT8_MAX) budget->measured++;
     /* The declared peak minus the worst observed value is the only measured
      * margin behind the peak claim. */
     for (d = 0; d < ZARC_BUDGET_DIMENSIONS; d++)
@@ -57,26 +57,26 @@ enum zarc_result zarc_budget_reserve(struct zarc_budget *budget,
     size_t d;
     if (budget == NULL || demand == NULL) return ZARC_INVALID;
     if (!budget->declared) {
-        budget->refusals++;
+        if (budget->refusals < UINT32_MAX) budget->refusals++;
         return ZARC_UNAVAILABLE;
     }
     if (profile_zero(demand)) return ZARC_INVALID;
     /* A budget already proven insufficient authorizes nothing further. */
     if (budget->exceeded) {
-        budget->refusals++;
+        if (budget->refusals < UINT32_MAX) budget->refusals++;
         return ZARC_UNAVAILABLE;
     }
     /* Compare as `demand > limit - allocated` so the sum cannot wrap. */
     for (d = 0; d < ZARC_BUDGET_DIMENSIONS; d++) {
         if (demand->limit[d] > budget->profile.limit[d] - budget->allocated.limit[d]) {
             if (blocking != NULL) *blocking = (enum zarc_budget_dimension)d;
-            budget->refusals++;
+            if (budget->refusals < UINT32_MAX) budget->refusals++;
             return ZARC_FULL;
         }
     }
     for (d = 0; d < ZARC_BUDGET_DIMENSIONS; d++)
         budget->allocated.limit[d] += demand->limit[d];
-    budget->reservations++;
+    if (budget->reservations < UINT32_MAX) budget->reservations++;
     return ZARC_OK;
 }
 
@@ -86,18 +86,18 @@ enum zarc_result zarc_budget_release(struct zarc_budget *budget,
     size_t d;
     if (budget == NULL || demand == NULL) return ZARC_INVALID;
     if (!budget->declared) {
-        budget->refusals++;
+        if (budget->refusals < UINT32_MAX) budget->refusals++;
         return ZARC_UNAVAILABLE;
     }
     if (profile_zero(demand)) return ZARC_INVALID;
     /* Returning more than was allocated would invent capacity. */
     for (d = 0; d < ZARC_BUDGET_DIMENSIONS; d++)
         if (demand->limit[d] > budget->allocated.limit[d]) {
-            budget->refusals++;
+            if (budget->refusals < UINT32_MAX) budget->refusals++;
             return ZARC_INVALID;
         }
     for (d = 0; d < ZARC_BUDGET_DIMENSIONS; d++)
         budget->allocated.limit[d] -= demand->limit[d];
-    budget->releases++;
+    if (budget->releases < UINT32_MAX) budget->releases++;
     return ZARC_OK;
 }
