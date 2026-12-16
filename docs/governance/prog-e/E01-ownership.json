@@ -1,0 +1,36 @@
+{
+  "track": "E01",
+  "programme": "E",
+  "responsibility": "Shared contract authority",
+  "repository": "zarc-labs/ZARC",
+  "branch": "prog-e/e01-contract-authority",
+  "base": "8101c5bd",
+  "owned_new_files": [
+    "tests/test_e01_contract_parity.py",
+    "docs/governance/prog-e/E01-contract-authority.md",
+    "docs/governance/prog-e/E01-ownership.json",
+    "docs/governance/prog-e/E01-track-report.md"
+  ],
+  "read_only_inputs": [
+    {
+      "path": "interfaces/schemas/**",
+      "note": "The 16 published ZARC contract files. Treated strictly read-only by this track; B-track PR #1356 (B02) declares contract-gate work around them. No edits, no branches, no commits."
+    },
+    {
+      "path": "C:/workspace/ZARC-Studio (sibling checkout, main e09625b)",
+      "note": "READ-ONLY reference. contracts/zarc-interfaces/** vendored copies, contracts/integrity.json, contracts/contract-package.mjs, contracts/schema-subset.mjs. Never created branches or commits there."
+    }
+  ],
+  "not_owned": [
+    "interfaces/**",
+    "contracts/** (Studio side, sibling repo)",
+    "docs/requirements/** (controlled)",
+    ".github/workflows/**",
+    "LICENSE",
+    "REUSE.toml",
+    "docs/design/engineering-services/** (PR #1345)",
+    "docs/verification/** (PR #1345)",
+    "docs/governance/master-task-register.csv (PR #1346)",
+    "Programme D OAIF-side contract replacement (referenced, never duplicated)"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "zarc.prog-e-ownership/1",
+  "track": "E02",
+  "responsibility": "ZARC-OAIF integration",
+  "repository": "zarc-labs/ZARC",
+  "branch": "prog-e/e02-zarc-oaif-integration",
+  "base": "origin/main 8101c5bd",
+  "worktree": "C:\\workspace\\prog-e-wt\\e02",
+  "policy": "NEW FILES ONLY. No existing file is edited, moved or deleted by this track.",
+  "owned_new_files": [
+    "src/engineering/integration/__init__.py",
+    "src/engineering/integration/oaif_consumer/__init__.py",
+    "src/engineering/integration/oaif_consumer/contracts.py",
+    "src/engineering/integration/oaif_consumer/observation.py",
+    "src/engineering/integration/oaif_consumer/lifecycle.py",
+    "src/engineering/integration/oaif_consumer/negotiation.py",
+    "src/engineering/integration/oaif_consumer/report.py",
+    "src/engineering/integration/oaif_consumer/consumer.py",
+    "tests/test_e02_oaif_consumer.py",
+    "tests/test_e02_oaif_contract_surface.py",
+    "docs/governance/prog-e/E02-ownership.json",
+    "docs/governance/prog-e/E02-zarc-oaif.md",
+    "docs/governance/prog-e/E02-track-report.md"
+  ],
+  "read_only_inputs": {
+    "repository": "zarc-labs/OAIF",
+    "checkout": "C:/workspace/OAIF (read-only sibling reference, main 8b700b6)",
+    "access": "read-only; never branched, committed or modified",
+    "paths": [
+      "schemas/draft-observation-v1.json",
+      "schemas/draft-observation-envelope-v1.json",
+      "specifications/draft-observation-profile.md",
+      "specifications/draft-observation-envelope-profile.md",
+      "specifications/draft-stateful-profile.md",
+      "specifications/draft-negotiated-admission-profile.md",
+      "test-vectors/draft-observation-v1.json",
+      "test-vectors/draft-observation-envelope-v1.json",
+      "test-vectors/draft-stateful-v1.json",
+      "test-vectors/draft-negotiated-admission-v1.json",
+      "registry/draft-interfaces.json",
+      "candidates/0.1.0-candidate.1/manifest.json",
+      "candidates/0.1.0-candidate.1/delivery.json"
+    ],
+    "zarc_existing_oaif_integration_read_only": [
+      "src/engineering/simulation/oaif_review.py",
+      "src/engineering/simulation/oaif_host_review.py",
+      "src/engineering/simulation/oaif_collection_review.py",
+      "src/engineering/tooling/verification/check_oaif_consumer_review.py",
+      "tests/test_oaif_consumer_review.py",
+      "tests/simulation/test_oaif_review.py"
+    ]
+  },
+  "not_owned": [
+    "docs/design/engineering-services/** (open PR #1345)",
+    "docs/verification/** (open PR #1345)",
+    "docs/governance/master-task-register.csv (open PR #1346)",
+    "docs/requirements/** (controlled)",
+    ".github/workflows/**",
+    "LICENSE",
+    "REUSE.toml",
+    "all files declared in docs/governance/prog-b/B0X-ownership.json on open B-track PRs #1343-#1356",
+    "all pre-existing files in src/, tests/, docs/ not listed in owned_new_files",
+    "the entire C:/workspace/OAIF checkout (read-only sibling)"
+  ],
+  "approval_status": {
+    "normative_admission": "PENDING (Programme D running; no OAIF normative admission exists)",
+    "qualified_consumer_status": "NOT CLAIMED; this scaffold evolves toward it"
+  }
+}
