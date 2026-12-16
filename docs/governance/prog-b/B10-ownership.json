@@ -1,0 +1,30 @@
+{
+  "track": "B10",
+  "title": "Assurance, AI boundaries and software quality",
+  "branch": "prog-b/b10-assurance-ai",
+  "base": "origin/main 8101c5bd",
+  "ownership": [
+    "src/runtime/core/src/advisory_inference.c",
+    "src/runtime/core/src/ai_gate.c",
+    "src/runtime/core/include/zarc/advisory_inference.h",
+    "src/runtime/core/include/zarc/ai_gate.h",
+    "src/engineering/services/assurance_review.py",
+    "src/engineering/services/policy.py",
+    "src/engineering/services/retention.py",
+    "src/engineering/services/conformance_appeals.py",
+    "src/engineering/services/host_isolation.py",
+    "tests/test_b10_*.py",
+    "docs/governance/prog-b/B10-ownership.json",
+    "docs/governance/prog-b/B10-track-report.md"
+  ],
+  "notes": [
+    "B01 audit does not claim the runtime AI boundary pair (advisory_inference.c, ai_gate.c) or their headers; this track owns them for verification and completion only.",
+    "The existing C unit tests src/runtime/core/tests/test_ai_gate.c and test_advisory_inference.c are read-only here: B10 adds locally runnable pytest-verified boundary checks (tests/test_b10_*.py) that compile the owned modules with a host C compiler, without modifying any file under src/runtime/core.",
+    "Everything else under src/runtime/core, src/engineering/services outside this list, docs/requirements/**, interfaces/**, src/engineering/platform/**, simulation/**, .github/workflows/**, LICENSE and REUSE.toml is untouched by this track."
+  ],
+  "prohibitions_respected": [
+    "docs/governance/master-task-register.csv and reconciliation reports (A01)",
+    "docs/design/engineering-services/** and docs/verification/** (A05)",
+    "docs/requirements/** controlled documents"
+  ]
+}

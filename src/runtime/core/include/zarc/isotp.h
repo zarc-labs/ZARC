@@ -12,12 +12,12 @@ extern "C" {
  * hardware timing. A sender and a receiver are independent objects so one
  * link may transfer in both directions at once.
  *
- * Only the classic 12-bit length form is emitted; a payload above 4095 bytes
- * is refused instead of silently truncated. The single-frame escape form
- * (PCI 0x00) is accepted on receive from CAN FD peers. Single frames are
- * emitted only for payloads of 1..7 bytes, which is valid on every frame
- * size. Every failure is latched in the object and reported by the accessors:
- * no transfer silently stops or reports success after an error.
+ * Segmented transfers use the 12-bit length form; payloads above 4095
+ * bytes are refused. Single frames use the classic nibble length for up to
+ * seven bytes or the CAN FD escape length when the payload fits the configured
+ * link data length. The returned frame_length is the actual transmitted width;
+ * single frames may be shorter than the configured maximum. Every failure is
+ * latched in the object and reported by the accessors.
  *
  * Timeouts use the caller's monotonic 32-bit millisecond tick. Flow-control
  * block size and separation time are honoured as bounds, not hints. */
@@ -39,7 +39,7 @@ enum zarc_isotp_failure {
 };
 
 struct zarc_isotp_config {
-    uint8_t frame_size;   /* whole CAN frame bytes: 8 classic, up to 64 FD */
+    uint8_t frame_size;   /* maximum frame bytes: 8, 12, 16, 20, 24, 32, 48, 64 */
     uint8_t block_size;   /* announced BS as receiver, 0 = unlimited */
     uint8_t stmin_ms;     /* announced STmin as receiver, in milliseconds */
     uint8_t max_wait;     /* FC.WAIT frames accepted before ZARC_ISOTP_FAIL_BUSY */

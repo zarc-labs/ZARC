@@ -1,0 +1,125 @@
+{
+  "schema": "zarc.peripheral-model-inventory/1",
+  "status": "CANDIDATE",
+  "generated": "2026-12-16",
+  "scope": "Static inventory of every candidate peripheral model directory in this folder. Each entry names what the directory actually contains, which execution surface its README targets and the honest execution state on the B07 authoring host. This inventory is a bookkeeping record: it is not a build result, not a run result and not a physical admission. Emulator-dependent entries were NOT RUN here because Renode, QEMU and the Zephyr SDK are not installed on the B07 authoring host and may not be installed.",
+  "execution_status_legend": "NOT_RUN means no build or execution was performed for this entry on the B07 host. Host-only parser/unit checks are named per entry and are the only checks that may run without an emulator.",
+  "physical_equivalence": false,
+  "entries": [
+    {
+      "path": "camera-link",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["qemu_cortex_m3", "qemu_riscv32"],
+      "test_rig": "twister",
+      "host_checks": ["host C compile of main.c per README"],
+      "host_test_files": [],
+      "emulator_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "path": "environmental-sensor",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["not-selected-candidate"],
+      "test_rig": "host-c-unit",
+      "host_checks": ["host C unit test test_environmental.c"],
+      "host_test_files": ["test_environmental.c"],
+      "emulator_required": false,
+      "execution_status": "NOT_RUN",
+      "note": "SHT40 candidate reference; board manifest, calibration policy and physical admission remain open."
+    },
+    {
+      "path": "i3c-qemu",
+      "readme": true,
+      "build_system": "python-runner",
+      "execution_targets": ["qemu-system-arm-11.0.0-ast2600"],
+      "test_rig": "python-host-parser",
+      "host_checks": ["python test_run.py host parser/command tests"],
+      "host_test_files": ["test_run.py"],
+      "emulator_required": true,
+      "execution_status": "NOT_RUN",
+      "note": "Host parser tests never establish guest execution; the QEMU 11.0.0 binary and the trusted Aspeed SDK image are absent on the B07 host."
+    },
+    {
+      "path": "io-fabric",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["qemu_cortex_m3", "qemu_riscv32"],
+      "test_rig": "twister",
+      "host_checks": [],
+      "host_test_files": [],
+      "emulator_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "path": "mspi-native",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["native_sim"],
+      "test_rig": "twister",
+      "host_checks": [],
+      "host_test_files": [],
+      "emulator_required": false,
+      "execution_status": "NOT_RUN",
+      "note": "native_sim needs the provisioned Zephyr workspace and host compiler with 32-bit dependencies; absent on the B07 host."
+    },
+    {
+      "path": "native-media",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["native_sim"],
+      "test_rig": "python-host-parser",
+      "host_checks": ["python test_run.py host runner tests for I2S/TDM4 wiring"],
+      "host_test_files": ["test_run.py"],
+      "emulator_required": false,
+      "execution_status": "NOT_RUN",
+      "note": "Host runner tests do not establish native or physical I2S/TDM behaviour."
+    },
+    {
+      "path": "renode-qspi",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["renode-stm32h7-reference"],
+      "test_rig": "robot",
+      "host_checks": [],
+      "host_test_files": [],
+      "emulator_required": true,
+      "execution_status": "NOT_RUN",
+      "note": "Requires the pinned Renode distribution and renode-test; the Renode binary is absent on the B07 host."
+    },
+    {
+      "path": "sensor-actuator",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["qemu_cortex_m3", "qemu_riscv32"],
+      "test_rig": "twister",
+      "host_checks": ["host C compile of src/main.c per README"],
+      "host_test_files": [],
+      "emulator_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "path": "sensor-links",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["host-c"],
+      "test_rig": "host-cc",
+      "host_checks": ["host C compile of main.c with -fsanitize=undefined per README"],
+      "host_test_files": [],
+      "emulator_required": false,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "path": "transaction-io",
+      "readme": true,
+      "build_system": "zephyr-cmake",
+      "execution_targets": ["qemu_cortex_m3", "qemu_riscv32"],
+      "test_rig": "twister",
+      "host_checks": [],
+      "host_test_files": [],
+      "emulator_required": true,
+      "execution_status": "NOT_RUN"
+    }
+  ]
+}

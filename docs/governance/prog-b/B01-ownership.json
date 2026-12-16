@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "track": "B01",
+  "title": "Portable runtime core completion",
+  "branch": "prog-b/b01-runtime-core",
+  "base_revision": "8101c5bdc7be3fcffa1e932613a773f92b8531fa",
+  "declared": "2026-12-17",
+  "scope": "Programme B track B01: portable C/C++ runtime interfaces, initialization and shutdown, runtime state management, error handling, bounded execution, memory management, concurrency behavior, lifecycle recovery, native SDK packaging and compiler portability. Physical WCET remains deferred and is not claimed.",
+  "files": [
+    "docs/governance/prog-b/B01-ownership.json",
+    "docs/governance/prog-b/B01-track-report.md",
+    "tests/test_b01_runtime_core_inventory.py"
+  ],
+  "conditional_files": [],
+  "notes": [
+    "Audit-first track: the existing portable runtime core under src/runtime/core was audited against the controlled requirements and found already implemented and wired into the package, host CTest suite and CI gates. No source-module change was required, so no src/runtime/core file is listed for modification.",
+    "The only new software is tests/test_b01_runtime_core_inventory.py, a drift gate that fails if a portable core source, module test or installed header inventory drifts out of its CMake wiring.",
+    "Protocol modules (doip.c, isotp.c, lin_schedule.c, cyclic_exchange.c, cbor_schema.c, contract_semantics.c, domain_compat.c, interop_profile.c, advisory_inference.c, ai_gate.c, diagnostic_catalog.c) are owned by tracks B02/B05/B08/B10 and were not modified; cross-track needs are recorded as integration items in the PR body and track report."
+  ]
+}
