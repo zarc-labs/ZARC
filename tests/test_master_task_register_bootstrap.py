@@ -60,6 +60,14 @@ class BootstrapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "parent"):
             convert(fixture({"Parent": "MISSING"}))
 
+    def test_rejects_self_parent_and_dependency_by_key_or_id(self):
+        for identity in ("1", "TASK-1"):
+            with self.subTest(identity=identity):
+                with self.assertRaisesRegex(ValueError, "self parent"):
+                    convert(fixture({"Parent": identity}))
+                with self.assertRaisesRegex(ValueError, "self dependency"):
+                    convert(fixture({"Dependencies": identity}))
+
     def test_requires_explicit_priority_mapping(self):
         with self.assertRaisesRegex(ValueError, "mapping"):
             convert(fixture({"Priority": "P0/P1"}))

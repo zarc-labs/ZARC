@@ -67,9 +67,14 @@ def migrate(archive: bytes, priority_map: dict, *, expected_blob: str, expected_
     for row in records:
         if row["Parent"] and row["Parent"] not in identities:
             raise ValueError(f"unknown parent for {row['Register Key']}")
+        own_identities = {row["Issue ID"], row["Register Key"]}
+        if row["Parent"] and row["Parent"] in own_identities:
+            raise ValueError(f"self parent for {row['Register Key']}")
         dependencies = set(filter(None, re.split(r"[;,|\s]+", row["Dependencies"])))
         if not dependencies <= identities:
             raise ValueError(f"unknown dependency for {row['Register Key']}")
+        if dependencies & own_identities:
+            raise ValueError(f"self dependency for {row['Register Key']}")
         if row["Status"] not in STATUS_MAP:
             raise ValueError(f"unmapped workflow status for {row['Register Key']}")
     result = io.StringIO(newline="")
