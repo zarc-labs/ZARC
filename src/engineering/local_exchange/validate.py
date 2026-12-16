@@ -19,6 +19,7 @@ class ValidationResult:
     errors: list[dict] = field(default_factory=list)
     warnings: list[dict] = field(default_factory=list)
     checks: list[dict] = field(default_factory=list)
+    section_error_count: int = 0
 
     def error(self, code: str, message: str, location: str = "") -> None:
         self.errors.append({"code": code, "message": message, "location": location})
@@ -26,7 +27,18 @@ class ValidationResult:
     def warn(self, code: str, message: str, location: str = "") -> None:
         self.warnings.append({"code": code, "message": message, "location": location})
 
+    def begin_section(self) -> None:
+        """Mark the start of a validation section.
+
+        check() then records FAIL instead of a caller-supplied PASS whenever
+        the section appended errors after this point, so emitted reports never
+        mislabel a failed section as PASS (see issue #1369).
+        """
+        self.section_error_count = len(self.errors)
+
     def check(self, name: str, status: str, detail: str = "") -> None:
+        if status == "PASS" and len(self.errors) > self.section_error_count:
+            status = "FAIL"
         self.checks.append({"check": name, "status": status, "detail": detail})
 
     @property
@@ -51,27 +63,38 @@ def validate_workspace(workspace: LoadedWorkspace) -> ValidationResult:
     if not workspace.data_by_role:
         return result
 
+    result.begin_section()
     _check_configuration(workspace, result)
+    result.begin_section()
     _check_sources(workspace, result)
+    result.begin_section()
     _check_inventories(workspace, result)
     if not workspace.load_errors:
+        result.begin_section()
         provenance = assess_provenance(workspace.manifest, workspace.role("inventory"))
         for finding in provenance["errors"]:
             result.error(finding["code"], "declared provenance could not be resolved", finding["location"])
         result.check("accountable_provenance", provenance["verdict"],
                      f"{len(provenance['records'])} resolved fact origins")
+    result.begin_section()
     _check_need_requirement_links(workspace, result)
+    result.begin_section()
     _check_design_and_verification_links(workspace, result)
+    result.begin_section()
     _check_evidence(workspace, result)
     if not workspace.load_errors:
+        result.begin_section()
         findings = assess_trace_integrity(workspace)
         for finding in findings:
             result.error(finding["code"], "structural trace inconsistency",
                          f"{finding['kind']}:{finding['identity']}:{finding['target']}")
         result.check("reciprocal_trace_integrity", "FAIL" if findings else "PASS",
                      f"{len(findings)} structural findings")
+    result.begin_section()
     _check_conformance(workspace, result)
+    result.begin_section()
     _check_change_declaration(workspace, result)
+    result.begin_section()
     _check_permissions(workspace, result)
     return result
 
