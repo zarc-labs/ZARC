@@ -107,6 +107,16 @@ class GraphMaster:
         return self._identity
 
     @property
+    def prior(self):
+        """Detached prior completed outputs; routing uses the retained copy."""
+        return deepcopy(self._prior)
+
+    @property
+    def frames(self):
+        """Detached completed-frame inventory; callers cannot rewrite retained data."""
+        return deepcopy(self._frames)
+
+    @property
     def failure(self):
         """Detached last failed-stage observation; not a completed-run record."""
         return deepcopy(self._failure)
@@ -125,12 +135,12 @@ class GraphMaster:
         self.state = "INVALID"
         self.epoch += 1
         self.index = 0
-        self.frames = []
-        self.prior = {}
+        self._frames = []
+        self._prior = {}
         self._failure = None
         for name in sorted(self.participants):
             try:
-                self.prior[name] = self._outputs(name, self.participants[name].reset())
+                self._prior[name] = self._outputs(name, self.participants[name].reset())
             except Exception:
                 self._record_failure("PARTICIPANT_RESET", name)
                 raise
@@ -161,7 +171,7 @@ class GraphMaster:
         # A transport may have side effects. Any failed delivery invalidates the run.
         self.state = "INVALID"
         for a, out, b, inp in self._graph["connections"]:
-            value = self.prior[a][out]
+            value = self._prior[a][out]
             if self.transport is not None:
                 try:
                     value = _number(self.transport((a, out, b, inp), self.index, value))
@@ -185,8 +195,8 @@ class GraphMaster:
                  "end_ms": time + self._graph["step_ms"], "inputs": inputs,
                  "outputs": outputs, "quality": "FUNCTIONAL_MODEL_OUTPUT",
                  "reverse_authority": False}
-        self.prior = deepcopy(outputs)
-        self.frames.append(deepcopy(frame))
+        self._prior = deepcopy(outputs)
+        self._frames.append(deepcopy(frame))
         self.index += 1
         self.state = "COMPLETED" if self.index == self._graph["steps"] else "RUNNING"
         return deepcopy(frame)
@@ -196,6 +206,6 @@ class GraphMaster:
             raise ValueError("only a completed graph can produce a result")
         record = {"schema": "zarc.cosim-graph-run/1", "graph_sha256": self.identity,
                   "clock": "SINGLE_LOGICAL_AUTHORITY", "routing": "PRIOR_OUTPUT",
-                  "frames": deepcopy(self.frames), "scope": "FUNCTIONAL_GRAPH",
+                  "frames": deepcopy(self._frames), "scope": "FUNCTIONAL_GRAPH",
                   "external_interoperability": "NOT RUN", "acceptance": "NOT RUN"}
         return {"record": record, "record_sha256": sha256_object(record)}
