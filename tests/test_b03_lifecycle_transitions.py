@@ -304,10 +304,21 @@ class LifecycleTransitionTests(unittest.TestCase):
                     s.observe(sid, ticket, "READY", trusted=True)
                 with self.assertRaises(ValueError):
                     s.confirm_cleanup(sid, ticket, trusted=True)
-        # A fresh session starts cleanly from zero.
-        fresh = self.bring_up(["clock", "core", "gate"])
+        # A fresh session resets work/attempt counts, but cannot reuse tickets.
+        fresh = s.begin_start("clock", authorized=True)
+        self.assertGreater(fresh, tickets["clock"])
+        before = s.snapshot()
+        with self.assertRaises(ValueError):
+            s.observe("clock", tickets["clock"], "READY", trusted=True)
+        self.assertEqual(s.snapshot(), before)
+        s.observe("clock", fresh, "READY", trusted=True)
+        self.bring_up(["core", "gate"])
         self.assertEqual(self.state("gate"), "READY")
-        self.assertEqual(fresh["clock"], 1)
+        s.observe("clock", fresh, "FAILED", trusted=True)
+        before = s.snapshot()
+        with self.assertRaises(ValueError):
+            s.confirm_cleanup("clock", tickets["clock"], trusted=True)
+        self.assertEqual(s.snapshot(), before)
 
     def test_reset_requires_clean_session_and_fresh_epochs(self):
         s = self.supervisor
