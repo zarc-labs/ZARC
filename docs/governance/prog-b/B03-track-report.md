@@ -60,7 +60,14 @@ tracks' service modules were read-only inputs.
 - `tests/test_apache_policy.py` + architecture tests
   (relationships, startup, trace report, verification, views): 30 passed,
   29 subtests.
-- Full suite (`python -m pytest tests -q`): FULL_SUITE_RESULT
+- Full suite (`python -m pytest tests -q`): 2 failed, 2624 passed, 134
+  skipped, 2651 subtests passed in 9m27s. Both failures
+  (`tests/test_tooling_layout.py::test_inventory`,
+  `test_no_legacy_imports_or_script_references`) reproduce unchanged at
+  base commit `8101c5bd` and are pre-existing on main, not B03
+  regressions. First full-suite attempt exceeded the 10-minute gate
+  under heavy parallel-track machine contention; the rerun completed
+  within it.
 - Environment note: a user-level editable install of `zarc-engineering`
   points at another worktree (`prog-b-wt/b06/src`); all B03 test runs
   above were executed with `PYTHONPATH` pinned to this worktree's `src`
