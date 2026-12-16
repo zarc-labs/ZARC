@@ -91,6 +91,8 @@ class LifecycleSupervisor:
         self._tick = 0
         self._epoch = 1
         self._retained = {}
+        # Never reuse a transition identity within this supervisor, even after reset.
+        self._ticket_high_water = dict.fromkeys(self._order, 0)
         self._states = {
             sid: dict(state="NOT_STARTED", attempt=0, ticket=0, deadline=None,
                       reason=None, cleanup_pending=False, work_submitted=0)
@@ -126,9 +128,10 @@ class LifecycleSupervisor:
                 raise ValueError("dependencies unavailable")
         if self._tick > MAX_BUDGET - window:
             raise ValueError("deadline outside logical clock range")
-        if state["ticket"] >= MAX_BUDGET:
+        if self._ticket_high_water[sid] >= MAX_BUDGET:
             raise ValueError("ticket range exhausted")
-        state["ticket"] += 1
+        self._ticket_high_water[sid] += 1
+        state["ticket"] = self._ticket_high_water[sid]
         state.update(state=target, deadline=self._tick + window, reason=None)
         if transition == "start":
             state["attempt"] += 1
@@ -185,6 +188,8 @@ class LifecycleSupervisor:
         for state in self._states.values():
             if state["state"] in IN_FLIGHT or state["cleanup_pending"]:
                 raise ValueError("reset requires a cleaned quiescent session")
+        if self._epoch >= MAX_BUDGET:
+            raise ValueError("session epoch range exhausted")
         if retained is not None:
             if not isinstance(retained, dict):
                 raise ValueError("invalid retained-state inventory")
