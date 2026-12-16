@@ -12,11 +12,7 @@
     "docs/governance/prog-e/E06-track-report.md",
     "src/engineering/integration/__init__.py",
     "src/engineering/integration/e06_lifecycle_campaign.py",
-    "tests/test_e06_lifecycle_campaign.py",
-    "tests/test_distribution_packaging.py",
-    "docs/guides/python-packaging-boundary.md",
-    "docs/architecture/5.0.0/package-layering.json",
-    "docs/architecture/5.0.0/package-layering.md"
+    "tests/test_e06_lifecycle_campaign.py"
   ],
   "conditional_files": [],
   "read_only_inputs": [
@@ -31,14 +27,15 @@
     "docs/requirements/** (controlled)",
     ".github/workflows/**, LICENSE, REUSE.toml (forbidden)",
     "src/engineering/tooling/**, src/engineering/pipeline/** and other files declared in docs/governance/prog-b/B0X-ownership.json on open B-track branches #1347-#1356, #1343, #1344",
+    "docs/architecture/5.0.0/package-layering.json and docs/guides/python-packaging-boundary.md (controlled architecture surface; declaring the integration layer is an owner act - see notes)",
+    "tests/test_distribution_packaging.py EXPECTED_PACKAGES (public-surface declaration tied to the owner layer decision)",
     "ZARC-Studio and OAIF repositories (read-only references)"
   ],
   "notes": [
-    "src/engineering/integration/ is a new subdirectory; no open B-track PR declares it.",
-    "Scope expansion declared 2026-12-16 (same day, before pushing): adding the sanctioned src/engineering/integration package changes the declared installed surface and the package-layering census, so tests/test_distribution_packaging.py (EXPECTED_PACKAGES), docs/guides/python-packaging-boundary.md and the package-layering model must change with it - the packaging gate itself requires the guide update in the same review, and the layering gate names 'package-layering --update' as the sanctioned regeneration. Verified read-only that no open A/B PR branch (#1345, #1346, #1347-#1356, #1343, #1344) touches any of these four pre-existing files, and none is declared in any docs/governance/prog-b/B0X-ownership.json.",
-    "The packaging guide's pre-existing '429 Python modules' census was already stale at base (454 surface modules observed at 8101c5bd); E06 re-observes and restates it with an explicit reproducible counting method, disclosed in the track report and PR body.",
-    "All other changes are additions only; no other existing file is modified by this track.",
-    "Campaign reports are written under the gitignored build/ tree; no controlled document is generated or altered by the campaign runner (the package-layering model update is the sanctioned architecture-census regeneration, not a campaign output).",
+    "src/engineering/integration/ is a new subdirectory; no open B-track PR declares it. All changes are additions only; no existing file is modified by this track.",
+    "Owner decision deferred (programme-level, affects E02/E04/E06/E07): the plan-prescribed src/engineering/integration package is undeclared in the committed 5.0.0 architecture surface. Declaring it requires package-layering --update plus the packaging-boundary guide/EXPECTED_PACKAGES updates, which are controlled-surface acts outside a new-files-only track. E06 therefore records the two deterministic gate failures it causes (test_distribution_packaging discovery vs recorded surface; test_package_layering reproducibility gate) as integration items for the owner, following the E02 precedent. An earlier same-day ownership expansion attempt covering those files was retracted before push.",
+    "The packaging guide's pre-existing '429 Python modules' census was already stale at base (454 surface modules observed at 8101c5bd, 456 with the two E06 modules); the correction is folded into the same owner surface decision and recorded as an integration item, not applied by this track.",
+    "Campaign reports are written under the gitignored build/ tree; no controlled document is generated or altered by the campaign runner.",
     "The plan target is a 21-stage lifecycle; the E06 brief chain explicitly names 19 stages. The registry carries exactly the 19 named stages and records the count gap honestly instead of fabricating stage names."
   ]
 }
