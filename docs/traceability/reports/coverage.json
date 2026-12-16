@@ -1,0 +1,189 @@
+{
+  "schema": "zarc.master-rtm/1",
+  "input_digest": "sha256:3c3669d6766f1905a0079a087d83add1f4c1dc38cfd7bb784f42642057b5ece3",
+  "row_counts": {
+    "BASELINE_REQUIREMENT": 380,
+    "BASELINE_CLAUSE": 46,
+    "CROSS_REPO_CANDIDATE": 161
+  },
+  "metrics": [
+    {
+      "name": "requirements_analysis_coverage",
+      "numerator": 426,
+      "denominator": 426,
+      "formula": "obligations carrying a recorded implementation assessment / controlled obligations (380 requirements + 46 clauses)",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "stakeholder_need_traceability",
+      "numerator": 54,
+      "denominator": 54,
+      "formula": "declared needs referenced by at least one requirement / declared needs",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "obligation_candidate_link_coverage",
+      "numerator": 426,
+      "denominator": 426,
+      "formula": "obligations carrying a candidate implementation link / controlled obligations",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "architecture_allocation_coverage",
+      "numerator": 426,
+      "denominator": 426,
+      "formula": "baseline rows carrying an architecture allocation / baseline rows",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "source_realization_traceability",
+      "numerator": 426,
+      "denominator": 426,
+      "formula": "obligations with at least one candidate source path / controlled obligations",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "unit_selector_traceability",
+      "numerator": 285,
+      "denominator": 380,
+      "formula": "requirements with at least one explicit unit_test_ids selector (TR-11 census definition) / requirements",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 75.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "test_path_traceability",
+      "numerator": 377,
+      "denominator": 426,
+      "formula": "obligations with at least one candidate test path / controlled obligations (TR-05 census definition)",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 88.5,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "executed_verification_coverage",
+      "numerator": 0,
+      "denominator": 380,
+      "formula": "trace rows recording a verdict other than NOT RUN / trace rows",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 0.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "evidence_integrity",
+      "numerator": 0,
+      "denominator": 380,
+      "formula": "requirements with a formally linked in-tree evidence binding / requirements; the simulation evidence-claims register carries 0 in-tree bindings",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 0.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "integration_verification_coverage",
+      "numerator": 0,
+      "denominator": 380,
+      "formula": "requirements with recorded integration verification / requirements",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 0.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "physical_verification_planning",
+      "numerator": 17,
+      "denominator": 17,
+      "formula": "HIL-method requirements carrying a recorded deferral / HIL-method requirements (verification method contains HIL)",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "unreviewed_blanket_allocations",
+      "numerator": 170,
+      "denominator": 380,
+      "formula": "requirements whose blanket allocation review is UNREVIEWED / requirements; this is a gap metric, a lower value is better",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 44.7,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "cross_repo_mirror_coverage_studio",
+      "numerator": 71,
+      "denominator": 71,
+      "formula": "Studio requirements mirrored in the ZARC master task register / Studio register total",
+      "exclusions": "ZARC-Studio register is an external repository",
+      "exclusion_justification": "only in-repo mirror rows resolve inside this repository; the external total is a recorded reference (Studio main c9865d9, read 2026-12-16)",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "cross_repo_mirror_coverage_oaif",
+      "numerator": 90,
+      "denominator": 90,
+      "formula": "OAIF candidate requirements mirrored as CANDIDATE rows / mirrored OAIF candidate rows; nothing is normatively admitted",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 100.0,
+      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+    }
+  ],
+  "reconciliation": {
+    "unlinked_requirement_denominators": {
+      "unit_selector_gap": {
+        "definition": "requirements without any explicit unit_test_ids selector (TR-11 census)",
+        "count": 95,
+        "denominator": 380
+      },
+      "test_path_gap": {
+        "definition": "requirements whose candidate link carries no test_paths at all (TR-05 census)",
+        "count": 41,
+        "denominator": 380
+      },
+      "resolution": "Both figures are correct for different questions. The 41-requirement figure counts requirements with no candidate test file linkage at all; the 95-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
+      "test_path_gap_subset_of_selector_gap": true
+    },
+    "native_ecu_fleet": {
+      "resolution": "TR-11 and TR-05 measured different scopes. simulation/virtual-lab/tests/test_native_ecu_fleet.py imports engineering.simulation.native_ecu_fleet directly and runs in the smoke-test virtual-lab loop, so a direct test exists (TR-11: RESOLVED). TR-05's orphan verdict scanned only src/ and tests/ and therefore missed that simulation-tree test (scan-scope artifact). The remaining true fact is that no production caller inside src/ imports the module; it is test-exercised but not production-integrated."
+    },
+    "studio_mirror_gap": {
+      "unmirrored_ids": [],
+      "resolution": "Earlier revisions of the ZARC master task register mirrored only 64 of the 71 Studio requirements (STU-3D-001..007 were absent, verified 2026-12-16 against Studio main c9865d9). At this revision the register history merge (main 057cd992) brought all seven into the mirror, so coverage is now 71/71. The engine asserts the mirror still carries all 71 recorded identifiers and fails when coverage drifts."
+    }
+  },
+  "definition_of_done": {
+    "baseline_approval_status": "PENDING",
+    "baseline_change_request": "https://github.com/zarc-labs/ZARC/issues/345",
+    "requirements_fully_implemented": 0,
+    "requirements_fully_verified": 0,
+    "executed_evidence_rows": 0,
+    "program_completion_claim_supported": false,
+    "statement": "The SRS 5.0.0 baseline is DRAFT with approval PENDING (issue #345); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred."
+  },
+  "limitations": [
+    "Candidate links identify partial design and implementation, not verified coverage.",
+    "No metric here is an acceptance, approval or certification claim.",
+    "Simulated test paths are never counted as physical verification.",
+    "Cross-repository rows mirror the master task register; the authoritative Studio and OAIF registers live in their own repositories."
+  ]
+}

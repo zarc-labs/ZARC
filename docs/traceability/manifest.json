@@ -1,0 +1,39 @@
+{
+  "schema": "zarc.master-rtm/1",
+  "generated_by": "engineering.tooling.evidence.master_rtm",
+  "input_digest": "sha256:3c3669d6766f1905a0079a087d83add1f4c1dc38cfd7bb784f42642057b5ece3",
+  "inputs": {
+    "docs\\requirements\\5.0.0\\requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
+    "docs\\requirements\\5.0.0\\clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
+    "docs\\requirements\\5.0.0\\trace.csv": "509a4a5ffed6b468ded311d22b2d8504543739d691816379d477273c9af6a803",
+    "docs\\requirements\\5.0.0\\needs.csv": "3f05b32c99e2910703ef389c79f4115a1592d64fc35fc60732e1f60d1929bc61",
+    "docs\\requirements\\5.0.0\\manifest.json": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
+    "docs\\requirements\\5.0.0\\approval.json": "5a13ae2fd7c94a694179e238f437c652aa3c129ba3733e58af460119ac37ed64",
+    "docs\\design\\engineering-services\\candidate-implementation-links.json": "6b742b3e9a961b0d688c88a9665944d2b8499ff4d00aa5afd0512e91fd688347",
+    "docs\\design\\engineering-services\\implementation-assessments.json": "f5ff1df5f748581b45ec895f1e08cb50675fb3acdebbbdb81f344bbb6e1ee4ff",
+    "docs\\architecture\\5.0.0\\traceability\\requirements-traceability.csv": "e95bb9ce6fab09275a402e90cbfb27196f29bc9f5ef2b53ccf7835ae8fbf36f6",
+    "docs\\architecture\\5.0.0\\traceability\\clause-traceability.csv": "18aa3a0367f91ae96979ad1a0d2ffce8f4bb1b355bf1569624c8d5b679938463",
+    "docs\\architecture\\5.0.0\\review\\allocation-review.csv": "117552160c6ffd521a7cf034787c543530e75143b4fbfea02f49bca7ad229416",
+    "docs\\governance\\master-task-register.csv": "a28e43b9d9ec56b5770e90c8105fbc58915f2eb8182243634c65b36b54f4c807",
+    "simulation\\evidence-claims.json": "4ffccbbc94225cb0469dc8ef5f592212dc92efca3b5525a25beb5c2a06b1d5ad"
+  },
+  "baseline": "requirements-v5.0.0-terminology-draft.1",
+  "baseline_approval_status": "PENDING",
+  "row_counts": {
+    "BASELINE_REQUIREMENT": 380,
+    "BASELINE_CLAUSE": 46,
+    "CROSS_REPO_CANDIDATE": 161
+  },
+  "mapping_row_counts": {
+    "needs-to-requirements.csv": 699,
+    "requirements-to-architecture.csv": 1720,
+    "requirements-to-clauses.csv": 46,
+    "requirements-to-evidence.csv": 426,
+    "requirements-to-source.csv": 1075,
+    "requirements-to-tests.csv": 2499
+  },
+  "limitations": [
+    "Derived reporting artifact; the controlled registers remain authoritative.",
+    "Nothing in this directory promotes a requirement to verified or approved."
+  ]
+}

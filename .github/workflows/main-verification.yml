@@ -11,8 +11,9 @@ permissions:
 concurrency:
   group: zarc-main-verification-${{ github.ref }}
   cancel-in-progress: true
-# All original checks remain callable; five lightweight gates share one reusable
-# workflow to respect the limit of 50 unique called workflows (including nested).
+# All original checks remain callable; lightweight offline gates share one
+# reusable workflow to respect the limit of 50 unique called workflows
+# (including nested), so adding a gate there does not change this call graph.
 # Publication remains a separate explicit manual operation.
 jobs:
   native-review:
