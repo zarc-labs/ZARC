@@ -672,7 +672,7 @@ def render_manifest(data, rows, mappings, digest):
         "schema": SCHEMA,
         "generated_by": "engineering.tooling.evidence.master_rtm",
         "input_digest": "sha256:" + digest,
-        "inputs": {str(path): hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        "inputs": {path.as_posix(): hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
                    for path in INPUT_PATHS},
         "baseline": data["manifest"]["baseline"],
         "baseline_approval_status": data["approval"]["decision"]["status"],
@@ -807,11 +807,11 @@ def expected_artifacts(root):
     mappings = build_mappings(data)
     metrics = compute_metrics(data, rows)
     digest = data["digest"]
-    artifacts = {str(path): render(data, rows, mappings, metrics, digest)
+    artifacts = {path.as_posix(): render(data, rows, mappings, metrics, digest)
                  for path, render in ARTIFACTS.items()}
-    artifacts[str(OUTPUT / "reports" / "master-rtm.csv")] = render_csv(rows)
+    artifacts[(OUTPUT / "reports" / "master-rtm.csv").as_posix()] = render_csv(rows)
     for name, mapping_rows in sorted(mappings.items()):
-        artifacts[str(OUTPUT / "mappings" / name)] = render_mapping(mapping_rows)
+        artifacts[(OUTPUT / "mappings" / name).as_posix()] = render_mapping(mapping_rows)
     return artifacts
 
 

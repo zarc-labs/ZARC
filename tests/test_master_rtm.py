@@ -29,7 +29,7 @@ class MasterRtmSchemaTests(unittest.TestCase):
         self.rows = rows_of(self.data)
 
     def test_the_csv_header_is_the_declared_field_contract(self):
-        text = expected_artifacts(ROOT)[str(OUTPUT / "reports" / "master-rtm.csv")]
+        text = expected_artifacts(ROOT)[(OUTPUT / "reports" / "master-rtm.csv").as_posix()]
         header = text.splitlines()[0]
         self.assertEqual(header.split(","), FIELDS)
         for row in self.rows:
@@ -252,7 +252,7 @@ class MasterRtmFreshnessTests(unittest.TestCase):
             self.assertEqual(compare(ROOT / rel, text), "CURRENT", rel)
 
     def test_a_tampered_matrix_is_reported_stale(self):
-        text = expected_artifacts(ROOT)[str(OUTPUT / "reports" / "master-rtm.csv")]
+        text = expected_artifacts(ROOT)[(OUTPUT / "reports" / "master-rtm.csv").as_posix()]
         tampered = text.replace("NOT_EXECUTED", "FULLY_VERIFIED", 1)
         self.assertEqual(compare(ROOT / OUTPUT / "reports" / "master-rtm.csv",
                                  tampered), "STALE")
