@@ -19,8 +19,6 @@ import json
 import os
 from pathlib import Path
 
-from engineering.local_exchange.serialization import sha256_object
-
 OAIF_ROOT_ENVIRONMENT = "OAIF_ROOT"
 DEFAULT_OAIF_ROOT = "../../OAIF"
 
@@ -71,6 +69,28 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def sha256_object(value) -> str:
+    """Canonical JSON digest.
+
+    Mirrors ``engineering.local_exchange.serialization.sha256_object``
+    byte-for-byte (sorted keys, compact separators, ensure_ascii=False,
+    allow_nan=False, UTF-8) so recorded digests stay interchangeable. It is
+    re-implemented here because the committed 5.0.0 package-layering model
+    does not permit an ``integration`` -> ``local_exchange`` import edge.
+    """
+    try:
+        text = json.dumps(
+            value,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"value is not canonically encodable: {exc}") from exc
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def resolve_oaif_root(root=None):

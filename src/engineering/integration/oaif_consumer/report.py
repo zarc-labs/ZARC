@@ -5,12 +5,13 @@ Every output of this package is wrapped with explicit markers so that no
 consumer can be mistaken for a qualified or normatively admitted one. The
 markers state the review scope, the absent normative admission, the PENDING
 approval dependency (Programme D), and the NOT RUN acceptance. A content
-digest is computed over the report for integrity, using the existing ZARC
-canonical-serialization helper.
+digest is computed over the report for integrity, using the canonical-
+serialization digest mirrored in ``contracts`` (byte-identical to
+``engineering.local_exchange.serialization.sha256_object``).
 """
 from __future__ import annotations
 
-from engineering.local_exchange.serialization import sha256_object
+from engineering.integration.oaif_consumer.contracts import sha256_object
 
 REPORT_SCHEMA = "zarc.oaif-draft-consumer-report/1"
 DRAFT_SCOPE = "DRAFT_CONSUMER_REVIEW"
