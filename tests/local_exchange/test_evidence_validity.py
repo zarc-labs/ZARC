@@ -1,5 +1,5 @@
 """Broader synthetic change classes and conservative evidence rules."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 

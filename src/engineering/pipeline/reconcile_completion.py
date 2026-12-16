@@ -1,5 +1,5 @@
 """Exact-revision completion inventory; no acceptance inferred from test links."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

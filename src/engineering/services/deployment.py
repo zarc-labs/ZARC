@@ -1,5 +1,5 @@
 """Pure candidate deployment/recovery state machine; no flashing or external device access."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass, replace
 from .composition import is_bounded_integer
 

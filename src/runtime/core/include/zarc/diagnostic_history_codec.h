@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_DIAGNOSTIC_HISTORY_CODEC_H
 #define ZARC_DIAGNOSTIC_HISTORY_CODEC_H
 #include "zarc/diagnostic_event.h"

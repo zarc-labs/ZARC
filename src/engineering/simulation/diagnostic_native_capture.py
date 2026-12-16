@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Project native vehicle UART evidence into bounded diagnostic metadata."""
 from pathlib import Path
 from engineering.local_exchange.serialization import canonical_bytes, sha256_object

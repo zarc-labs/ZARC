@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Planar kinematic bicycle coupled to the scoped SI longitudinal plant.
 
 This low-slip model is not a tire-force, suspension or high-speed dynamics model.

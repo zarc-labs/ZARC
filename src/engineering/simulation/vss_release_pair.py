@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Candidate compatibility admission using two independently pinned VSS exports."""
 from dataclasses import replace
 import hashlib

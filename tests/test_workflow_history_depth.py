@@ -1,5 +1,5 @@
 """Jobs that resolve recorded revisions must be given the revisions to resolve."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 from pathlib import Path
 from unittest import mock

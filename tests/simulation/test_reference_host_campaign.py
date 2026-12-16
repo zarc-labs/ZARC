@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import shutil
 import unittest
 from engineering.simulation.reference_host_campaign import run_host_campaign

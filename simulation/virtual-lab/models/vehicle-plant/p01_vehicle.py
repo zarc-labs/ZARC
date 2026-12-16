@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic, simulation-only P01 electrical and longitudinal plant.
 
 Fixed 100 ms logical step; integer units throughout. Parameters are bench

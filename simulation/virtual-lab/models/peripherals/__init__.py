@@ -6,7 +6,7 @@ scenarios. They are not register-accurate device models and they are not protoco
 providers. See ``simulation/virtual-lab/models/model-scope.json`` for the integration
 status of this directory.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .gpio import GPIOPin, GPIOPort
 from .can import CANMessage, CANController, CANBus
 

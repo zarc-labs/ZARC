@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Regression tests for the component delegation gate, including its rejections.
 
 A gate that only ever passes proves nothing, so every negative case below mutates one

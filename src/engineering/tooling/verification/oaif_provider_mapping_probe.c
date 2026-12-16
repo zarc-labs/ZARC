@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Synthetic offline handoff to the existing native review preview. */
 #include "oaif_compatibility_preview.h"
 #include <stdio.h>

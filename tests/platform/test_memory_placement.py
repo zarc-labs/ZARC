@@ -1,5 +1,5 @@
 """Selected declared memory and isolation admission; no hardware claim."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import unittest
 

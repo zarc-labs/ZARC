@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Build once and execute selected native ECU boot probes in isolated emulators.
 Candidate evidence only: neither production board equivalence nor full ECU software.
 """

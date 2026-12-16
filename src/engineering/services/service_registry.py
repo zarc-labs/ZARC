@@ -1,5 +1,5 @@
 """Publish selected service descriptors from the existing resolved composition."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object
 from .composition import resolve_service_configuration, validate_exact_fields, is_valid_identifier

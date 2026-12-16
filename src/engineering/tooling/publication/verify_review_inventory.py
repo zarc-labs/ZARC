@@ -1,5 +1,5 @@
 """Validate exact-revision repository review inventory; never grant semantic approval."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

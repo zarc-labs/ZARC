@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Local synthetic preparation only: exercise review-to-decision composition."""
 import copy
 from pathlib import Path

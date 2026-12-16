@@ -1,5 +1,5 @@
 """Revision-bound Python branch coverage evidence, not acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.tooling.verification.structural_coverage_gate import digest, evaluate, fields, pin, require, text
 
 

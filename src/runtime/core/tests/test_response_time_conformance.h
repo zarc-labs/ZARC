@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_RESPONSE_TIME_CONFORMANCE_TEST_H
 #define ZARC_RESPONSE_TIME_CONFORMANCE_TEST_H
 #include "zarc/scheduling.h"

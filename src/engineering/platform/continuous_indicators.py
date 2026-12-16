@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Streaming comparison of allocated indicators for a complete campaign window."""
 import hashlib
 

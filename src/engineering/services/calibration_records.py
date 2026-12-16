@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Versioned, typed calibration records over the admitted host storage contract."""
 from copy import deepcopy
 import json

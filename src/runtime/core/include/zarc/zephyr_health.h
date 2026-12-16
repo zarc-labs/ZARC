@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* ZARC-SURFACE: consumed (ZARC-RT-015, ZARC-RT-034)
  * Included by the zarc.runtime.rt_015.native_health Zephyr ztest application,
  * which exercises both the report and the independent supervisor, and by

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 from engineering.platform.state_ownership import validate_state_ownership

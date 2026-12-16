@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected loopback SOME/IP UDP/SD fixture, not a complete AUTOSAR stack."""
 import select
 import socket

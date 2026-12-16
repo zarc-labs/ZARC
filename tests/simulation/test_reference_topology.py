@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 from engineering.simulation.reference_topology import fingerprint, validate_reference_topology

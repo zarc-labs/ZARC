@@ -1,5 +1,5 @@
 """Admit signed candidate update metadata without granting actual flash authority."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from engineering.local_exchange.serialization import sha256_bytes
 from .composition import validate_exact_fields,is_bounded_integer,is_valid_identifier

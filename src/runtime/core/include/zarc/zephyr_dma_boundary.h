@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* ZARC-SURFACE: candidate (ZARC-RT-023)
  * No translation unit includes this header and it is not in the installed
  * native SDK set. Held cache/barrier adapter awaiting the selected DMA

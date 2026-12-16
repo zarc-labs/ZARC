@@ -1,5 +1,5 @@
 """Conservative project-local native include graph; not a compiler/linker graph."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from collections import defaultdict
 import hashlib

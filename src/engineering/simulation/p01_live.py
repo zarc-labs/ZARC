@@ -1,5 +1,5 @@
 """Bounded provisional observation transport for the existing native P01 runner."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import os
 from pathlib import Path

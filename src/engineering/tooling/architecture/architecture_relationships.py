@@ -1,5 +1,5 @@
 """Verify reciprocal architecture relationships without implying acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 

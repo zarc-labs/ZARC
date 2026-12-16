@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Versioned selected host adapter capability and failure declarations."""
 from dataclasses import asdict, dataclass
 from types import MappingProxyType

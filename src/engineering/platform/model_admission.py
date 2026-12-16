@@ -1,5 +1,5 @@
 """Admission of a selected non-executable model fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object
 from engineering.services.composition import validate_exact_fields, is_valid_identifier

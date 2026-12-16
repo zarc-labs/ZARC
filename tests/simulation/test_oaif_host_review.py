@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic host review and actual local process producer checks."""
 from copy import deepcopy
 import unittest

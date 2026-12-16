@@ -1,5 +1,5 @@
 """Summarize supplied stack, heap and pool high-water observations for ZARC-RT-012."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import sha256_object
 
 MAX_BYTES = 2**32

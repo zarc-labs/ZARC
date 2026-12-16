@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read Linux interface and power-domain counters around a local workload."""
 import re
 import sys

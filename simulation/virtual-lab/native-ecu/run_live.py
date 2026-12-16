@@ -1,5 +1,5 @@
 """Exercise two simultaneously open native QEMU sessions using existing campaign ELFs."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from contextlib import ExitStack
 import json

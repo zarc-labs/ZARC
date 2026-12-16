@@ -1,5 +1,5 @@
 """Deterministic projected 3D scene for a completed host-fixture frame."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from xml.sax.saxutils import escape
 from .reference_twin import POSITIONS
 

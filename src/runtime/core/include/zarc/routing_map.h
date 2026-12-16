@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ROUTING_MAP_H
 #define ZARC_ROUTING_MAP_H
 #include "zarc/core.h"

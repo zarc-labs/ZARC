@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded functional LIN reference, without electrical or native timing claims."""
 from dataclasses import dataclass
 from enum import Enum

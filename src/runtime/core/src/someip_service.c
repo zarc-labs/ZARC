@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/someip_service.h"
 
 static bool elapsed(uint32_t now_ms, uint32_t deadline_ms)

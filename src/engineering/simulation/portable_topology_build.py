@@ -1,5 +1,5 @@
 """Generate and execute a native portable-core composition from a Studio topology."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import hashlib
 import json

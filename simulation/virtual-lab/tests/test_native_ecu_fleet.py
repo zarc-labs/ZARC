@@ -1,5 +1,5 @@
 """Host-only mixed native fleet and peripheral observation mapping tests."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 from pathlib import Path
 import tempfile

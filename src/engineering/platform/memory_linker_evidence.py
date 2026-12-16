@@ -1,5 +1,5 @@
 """Reconcile reviewed memory declarations with selected GNU linker map sections."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 import re

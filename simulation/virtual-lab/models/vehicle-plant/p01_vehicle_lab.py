@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Candidate vehicle-level reference integration with one logical time owner.
 
 Uses the existing vehicle/auxiliary/power and communication models. All inputs

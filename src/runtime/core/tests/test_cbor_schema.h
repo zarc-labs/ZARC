@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_TEST_CBOR_SCHEMA_H
 #define ZARC_TEST_CBOR_SCHEMA_H
 #include "zarc/cbor_schema.h"

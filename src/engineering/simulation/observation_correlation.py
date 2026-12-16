@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Compare supplied logical and instrument observations against pinned tolerances."""
 import re
 

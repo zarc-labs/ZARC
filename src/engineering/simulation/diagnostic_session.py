@@ -1,5 +1,5 @@
 """Read-only diagnostic sessions over digest-pinned native fixture captures."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 import re

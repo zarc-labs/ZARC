@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Run only on a trusted disposable Linux runner; no external interfaces attached.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"

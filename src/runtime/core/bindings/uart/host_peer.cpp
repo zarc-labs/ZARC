@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 // Private host PTY fixture. File descriptors are inherited; no device discovery.
 #include "zarc/request_link.hpp"
 #include <cerrno>

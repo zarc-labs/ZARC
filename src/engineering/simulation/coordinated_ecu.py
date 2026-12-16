@@ -1,5 +1,5 @@
 """Adapt the existing WP04 native ECU implementations to the WP05 lifecycle."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 

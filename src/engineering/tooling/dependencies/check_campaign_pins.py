@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fail before full discovery when a declared verification pin is absent or wrong."""
 from importlib import metadata
 from pathlib import Path

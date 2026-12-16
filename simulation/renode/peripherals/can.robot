@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Native FDCAN Controller Receives Ordered Classic CAN Loopback
     Execute Command    mach create "can"

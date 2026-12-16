@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Digest-pinned declarative model admission and isolated advisory evaluation."""
 from copy import deepcopy
 import multiprocessing

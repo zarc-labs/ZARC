@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only Linux interface observation; no network or PHY configuration."""
 from pathlib import Path
 import re

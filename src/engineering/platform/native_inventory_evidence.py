@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Parse native RT-019 observations and refuse incomplete or unmatched evidence.
 
 This gate checks observed threads and explicitly registered callback probes;

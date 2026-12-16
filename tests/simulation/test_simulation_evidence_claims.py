@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Negative fixtures for the simulation evidence-claim gate.
 
 These tests never run an emulator. They prove that the gate rejects a completion

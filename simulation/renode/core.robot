@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Native Portable Core Executes Bounded Conformance Fixtures
     Execute Command    mach create "core"

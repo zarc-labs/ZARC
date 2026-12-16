@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/interop_profile.h"
 #include "oaif_compatibility_preview.h"
 

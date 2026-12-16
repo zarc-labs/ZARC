@@ -1,5 +1,5 @@
 """Exercise the selected public declaration structure fixture kit."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 from pathlib import Path

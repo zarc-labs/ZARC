@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_DMA_OWNERSHIP_H
 #define ZARC_DMA_OWNERSHIP_H
 #include "zarc/core.h"

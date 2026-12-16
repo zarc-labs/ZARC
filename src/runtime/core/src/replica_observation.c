@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/replica_observation.h"
 
 enum zarc_result zarc_replica_open(struct zarc_replica_pair *p,uint32_t epoch,bool admitted)

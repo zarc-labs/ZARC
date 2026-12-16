@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Candidate SPI1 extension; address/IRQ from Zephyr H7 DTS; RCC alias from Renode.
 spi1: SPI.STM32H7_SPI @ {
     sysbus 0x40013000;

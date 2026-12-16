@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic review-input tests, not safety qualification."""
 from copy import deepcopy
 import hashlib

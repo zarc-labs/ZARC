@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Shared-battery auxiliary and longitudinal reference simulation.
 
 Uses one logical tick and one electrical supply. Commands are synthetic bench

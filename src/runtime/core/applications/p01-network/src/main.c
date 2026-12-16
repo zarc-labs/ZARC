@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* P01 benign bench, no vehicle control authorization. One serialized owner.
  * The two physical CAN segments are independent. HPC telemetry cannot command outputs. */
 #include <zephyr/kernel.h>

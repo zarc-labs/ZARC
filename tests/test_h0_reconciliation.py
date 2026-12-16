@@ -1,5 +1,5 @@
 """Reconciliation must preserve later clause scope and never imply acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 from pathlib import Path

@@ -1,5 +1,5 @@
 """Check literal tracked path references against workflow trigger filters."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import re
 import unittest

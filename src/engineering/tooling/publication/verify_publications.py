@@ -1,5 +1,5 @@
 """Compare active PDF publication records and labels with controlled source data."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import csv
 import json
 from pathlib import Path

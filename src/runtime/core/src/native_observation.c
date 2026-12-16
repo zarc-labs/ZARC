@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/native_observation.h"
 #include <string.h>
 static size_t name_length(const char *p)

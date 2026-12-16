@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ZEPHYR_INDICATOR_PROBES_H
 #define ZARC_ZEPHYR_INDICATOR_PROBES_H
 #include "zarc/native_indicator_sampler.h"

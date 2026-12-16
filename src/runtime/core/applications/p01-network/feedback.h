@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_P01_FEEDBACK_H
 #define ZARC_P01_FEEDBACK_H
 #include "thermal.h"

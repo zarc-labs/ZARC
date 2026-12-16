@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Observe selected Linux host cores, current thread and thermal sensors.
 
 No ECU, remote process, scheduler control or physical calibration authority.

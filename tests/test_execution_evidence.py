@@ -1,5 +1,5 @@
 """Reading a unit execution record back must refuse a flattering or foreign one."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import re
 import tempfile

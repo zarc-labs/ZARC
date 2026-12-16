@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Scoped native host integration; no independent restbus or physical claim."""
 import shutil
 import unittest

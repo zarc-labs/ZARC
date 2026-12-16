@@ -1,5 +1,5 @@
 """Opt-in, paced synthetic Studio acquisition soak; never native acceptance evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import json
 from pathlib import Path

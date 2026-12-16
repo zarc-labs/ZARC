@@ -1,5 +1,5 @@
 """Reconcile bounded, build-bound runnable context inventories (ZARC-RT-019)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import re
 
 MAX_CONTEXTS = 4096

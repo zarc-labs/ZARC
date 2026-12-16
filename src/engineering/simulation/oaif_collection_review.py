@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Project finite diagnostic collections without claiming portable clock ordering."""
 from copy import deepcopy
 from hashlib import sha256

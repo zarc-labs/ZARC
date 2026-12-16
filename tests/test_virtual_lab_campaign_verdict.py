@@ -1,5 +1,5 @@
 """Regression tests for the virtual lab campaign development verdict."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 
 from engineering.tooling.verification.virtual_lab_campaign_verdict import require_success

@@ -1,5 +1,5 @@
 """Synthetic report-boundary regressions; no native evidence or acceptance claims."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from contextlib import contextmanager, redirect_stderr
 import copy
 import hashlib

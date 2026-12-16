@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.platform.virtual_mobility import ChargingFixture, evaluate_model, mobility_observation
 

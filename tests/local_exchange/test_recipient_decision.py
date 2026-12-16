@@ -1,5 +1,5 @@
 """Exercise the existing Ed25519 provider with ephemeral development keys."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import unittest
 from pathlib import Path

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Watchdog Starvation Causes Firmware Restart
     Execute Command    mach create "watchdog"

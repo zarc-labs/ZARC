@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Candidate inventory consistency, not physical or procurement admission."""
 import csv
 import hashlib

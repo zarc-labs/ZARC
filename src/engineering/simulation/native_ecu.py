@@ -1,5 +1,5 @@
 """Configurable, isolated QEMU fixture ECU instances (development SIL only)."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import hashlib
 import json

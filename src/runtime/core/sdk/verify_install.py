@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Offline build/install/relocate/consume exercise for the selected native SDK."""
 import argparse
 from pathlib import Path

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Host micro-ROS candidate: isolated XRCE Agent, generated bounded service. */
 #include <stdbool.h>
 #include <errno.h>

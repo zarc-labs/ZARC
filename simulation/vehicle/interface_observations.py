@@ -1,6 +1,6 @@
 
 """Record scoped interface observations from a completed native vehicle fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

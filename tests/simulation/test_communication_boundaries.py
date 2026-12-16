@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Host-side boundary regressions; no external broker or physical CAN access."""
 import io
 import json

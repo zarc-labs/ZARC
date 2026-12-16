@@ -1,5 +1,5 @@
 """Run the portable native logical fixture on an explicitly selected QEMU target."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import re
 from queue import Empty, Queue

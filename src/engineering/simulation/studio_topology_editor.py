@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Transactional editor for caller-selected virtual topology and firmware profiles."""
 from copy import deepcopy
 from .reference_topology import fingerprint, validate_reference_topology

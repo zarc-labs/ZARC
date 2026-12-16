@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 import unittest
 from engineering.tooling.governance.substitution_comparison import compare, digest

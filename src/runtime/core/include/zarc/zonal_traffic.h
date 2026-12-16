@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_ZONAL_TRAFFIC_H
 #define ZARC_ZONAL_TRAFFIC_H
 #include "zarc/core.h"

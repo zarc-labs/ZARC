@@ -1,5 +1,5 @@
 """Follow the admitted P01 native grant trace without controlling a simulator."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import math
 from pathlib import Path
 import time

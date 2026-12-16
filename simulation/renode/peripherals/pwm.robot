@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 PWM Driver Configures Period And Emits Pin Activity
     Execute Command    mach create "pwm"

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "grant_protocol.h"
 #include <string.h>
 static uint64_t get(const uint8_t *p,unsigned n) {

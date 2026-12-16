@@ -1,5 +1,5 @@
 /* Original ZARC concept sedan and laboratory. All vehicle geometry is authored here.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Illustrative placements, candidate bindings and synthetic packets; no vehicle telemetry.
  */
 "use strict";

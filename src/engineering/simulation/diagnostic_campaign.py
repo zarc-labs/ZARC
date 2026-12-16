@@ -1,5 +1,5 @@
 """Build scoped diagnostic replay derivatives from a verified vehicle envelope."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from html import escape
 import re

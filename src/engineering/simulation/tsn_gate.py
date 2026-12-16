@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Logical time-aware gate model; never configures a network interface."""
 from dataclasses import dataclass
 

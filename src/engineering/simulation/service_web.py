@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Loopback REST/SSE and upstream WebSocket bindings for the service fixture."""
 import asyncio
 from http.client import HTTPConnection

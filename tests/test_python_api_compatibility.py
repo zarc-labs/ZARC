@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Refuse standard-library signatures newer than the declared Python floor, and prove CI checks it.
 
 The contract is `requires-python` in `pyproject.toml`. CI interpreters are evidence about that

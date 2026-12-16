@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Optional upstream middleware candidates; native execution must be verified."""
 import asyncio
 from dataclasses import dataclass

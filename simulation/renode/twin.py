@@ -1,5 +1,5 @@
 """Read raw native UART evidence and generate deterministic bench replay."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import hashlib
 import json

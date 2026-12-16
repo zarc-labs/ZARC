@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_UPDATE_PLAN_H
 #define ZARC_UPDATE_PLAN_H
 #include "zarc/update_admission.h"

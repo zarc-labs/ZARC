@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Passive J1939 identifier interpretation for synthetic CAN observations."""
 from dataclasses import dataclass
 

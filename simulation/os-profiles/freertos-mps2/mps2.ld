@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 ENTRY(Reset_Handler)
 MEMORY {
     ROM (rx) : ORIGIN = 0x00000000, LENGTH = 4M

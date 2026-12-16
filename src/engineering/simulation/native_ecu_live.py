@@ -1,5 +1,5 @@
 """Independent live QEMU ECUs; local development SIL, not physical acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import hashlib
 import json

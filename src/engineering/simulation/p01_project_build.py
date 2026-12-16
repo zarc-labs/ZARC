@@ -1,5 +1,5 @@
 """Execute the existing native P01 build scripts for an admitted project."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import hashlib
 import json

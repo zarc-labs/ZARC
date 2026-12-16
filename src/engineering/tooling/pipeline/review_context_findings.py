@@ -1,5 +1,5 @@
 """Reconcile explicit contextual review decisions without granting approval."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 from collections import Counter
 from datetime import date, datetime, timezone

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include <zephyr/ztest.h>
 #define ZARC_CBOR_CHECK(condition) zassert_true(condition)
 #include "test_cbor_schema.h"

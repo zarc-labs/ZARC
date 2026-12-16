@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fail-closed G1 physical evidence assessment; not an approval or acquisition device."""
 import hashlib
 import json

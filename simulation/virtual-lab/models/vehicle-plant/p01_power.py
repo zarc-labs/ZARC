@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected low-voltage power-domain model, fixed 100 ms logical boundaries.
 
 The load responds to the previous electrical plant observation, not an

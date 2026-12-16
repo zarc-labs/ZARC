@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected software zonal endpoint boundary with isolated queues and epochs."""
 from collections import deque
 from dataclasses import dataclass

@@ -3,7 +3,7 @@
 Only locally built images and caller-pinned, provisioned emulator binaries
 are admitted. No external devices, networks or arbitrary command strings.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
 from pathlib import Path
 import shutil

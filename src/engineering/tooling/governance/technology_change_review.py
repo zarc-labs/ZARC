@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """ZARC-ENG-030: assess declared portfolio changes before baseline admission.
 
 Input is supplied by the program owner. This checks review metadata and

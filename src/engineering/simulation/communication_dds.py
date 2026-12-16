@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Opt-in local DDS experiment with a bounded typed sample and finite wait."""
 from dataclasses import dataclass
 from importlib.metadata import version

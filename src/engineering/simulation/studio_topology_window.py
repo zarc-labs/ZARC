@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Local graphical authoring for admitted topology candidates, not a simulator."""
 import argparse
 import json

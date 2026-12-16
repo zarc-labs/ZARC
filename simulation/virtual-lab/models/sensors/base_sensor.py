@@ -5,7 +5,7 @@ candidate modelling code: it executes no target instruction, replaces no
 physical sensor driver and admits nothing. A declared noise seed makes the
 output series reproducible across processes.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 import random
 from dataclasses import dataclass, field

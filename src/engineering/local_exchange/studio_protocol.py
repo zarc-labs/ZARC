@@ -12,7 +12,7 @@ to the discovery payload and another to its own refusal path.
 The advertised range states only what this revision has actually exercised. It
 is deliberately not widened on the assumption that future revisions will work.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 import re

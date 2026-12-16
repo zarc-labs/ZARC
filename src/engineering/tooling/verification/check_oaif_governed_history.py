@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Offline lifecycle campaign against a trusted pinned OAIF source."""
 import argparse
 from copy import deepcopy

@@ -1,5 +1,5 @@
 """Synthetic, isolated diagnostic event management; never a vehicle control API."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from dataclasses import asdict, dataclass
 import hashlib

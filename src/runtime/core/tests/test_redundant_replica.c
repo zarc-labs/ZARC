@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/redundant_observation.h"
 #include "zarc/replica_observation.h"
 #include "zarc/native_e2e.h"

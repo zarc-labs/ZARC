@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 import {compileProviderMapping,sha256} from './oaif_provider_mapping.mjs';
 
 export function compileProviderGraph(graph,factory,single){

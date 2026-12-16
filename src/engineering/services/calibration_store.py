@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Durable, selected local calibration-data deployment; no executable loading.
 
 The owning application must supply observed data and a health decision. File

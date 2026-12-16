@@ -1,5 +1,5 @@
 """Verify that independent review inputs use their declared committed sources."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 from pathlib import Path
 import subprocess

@@ -1,5 +1,5 @@
 """Inspect the provisioned P01 vehicle fixture build inventory."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .lockstep_native_campaign import hash_file, require
 from .synchronized_campaign import digest, read
 

@@ -1,5 +1,5 @@
 """Offline interoperability tests, not independent automotive conformance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from xml.etree import ElementTree
 

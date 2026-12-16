@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic software traffic shaper for a selected logical zonal workload."""
 from collections import deque
 from dataclasses import dataclass

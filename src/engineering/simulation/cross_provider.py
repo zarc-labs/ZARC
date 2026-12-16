@@ -1,5 +1,5 @@
 """Compare portable logical observations, never infer target or timing equivalence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

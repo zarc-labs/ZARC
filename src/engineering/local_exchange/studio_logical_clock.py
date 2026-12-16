@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Project acquisition timestamps onto caller-declared logical clock anchors.
 
 Anchors are supplied observations, not proof of native or physical synchronization.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected read-only UDS service over the actual isolated kernel ISO-TP binding."""
 from .communication_isotp import MAX_PAYLOAD, open_pair, payload, virtual_interface
 from .diagnostic_uds import ReadOnlyUDS

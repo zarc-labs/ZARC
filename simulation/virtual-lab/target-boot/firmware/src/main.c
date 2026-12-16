@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Isolated native boot probe. No vehicle actuation or safety qualification. */
 #include <stdint.h>
 #include <string.h>

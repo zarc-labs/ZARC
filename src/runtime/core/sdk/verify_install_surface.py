@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Gate the installed native SDK header surface against what CI actually compiles.
 
 The audit finding was not a single missing header: the host test project compiles

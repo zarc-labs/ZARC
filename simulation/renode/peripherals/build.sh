@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 case "${1:?scenario required}" in
   gpio) source="$GITHUB_WORKSPACE/simulation/renode/peripherals/gpio" ;;

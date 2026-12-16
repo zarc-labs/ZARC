@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Settings ***
 Library    OperatingSystem
 Library    p01_plant.py

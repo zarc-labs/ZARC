@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Admission of retained host and transport evidence without executing a provider."""
 from copy import deepcopy
 import json

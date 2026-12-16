@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Retain raw ABI observations from the existing isolated CAN fixture.
 
 This deliberately does not open general-purpose network interfaces.

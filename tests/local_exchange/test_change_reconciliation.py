@@ -1,5 +1,5 @@
 """Synthetic two-source reconciliation and refusal cases."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import unittest
 from engineering.local_exchange.change_reconciliation import reconcile_changes

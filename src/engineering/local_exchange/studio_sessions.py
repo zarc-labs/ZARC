@@ -1,5 +1,5 @@
 """Local Studio workflow adapters; delegate execution and observation to existing providers."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 import platform

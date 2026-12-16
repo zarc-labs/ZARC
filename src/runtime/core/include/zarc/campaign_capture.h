@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_CAMPAIGN_CAPTURE_H
 #define ZARC_CAMPAIGN_CAPTURE_H
 #include <stdbool.h>

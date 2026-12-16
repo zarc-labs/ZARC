@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic bounded motor thermal-load reference model, not vehicle physics.
 
 One logical tick is one second. The selected plant receives independently

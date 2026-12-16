@@ -1,5 +1,5 @@
 """Regression tests for PDF normative text comparison."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import re
 import unittest

@@ -1,5 +1,5 @@
 """Regression cases for comparing committed Mermaid and SVG views."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import base64
 import json
 from pathlib import Path

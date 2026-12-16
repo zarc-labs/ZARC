@@ -1,5 +1,5 @@
 """Local dashboard integration and disclosure checks over generated captures."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory

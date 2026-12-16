@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Require execution of registered CTest scope; never grant product acceptance."""
 from __future__ import annotations
 

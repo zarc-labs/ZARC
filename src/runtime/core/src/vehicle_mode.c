@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/vehicle_mode.h"
 
 enum zarc_result zarc_vehicle_mode_init(struct zarc_vehicle_mode_state *state,

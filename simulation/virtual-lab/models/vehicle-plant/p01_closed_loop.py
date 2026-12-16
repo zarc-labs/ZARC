@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Configuration-driven fixed-step simulation of selected longitudinal I/O.
 
 This runner is a model-level integration, not a replacement for target firmware.

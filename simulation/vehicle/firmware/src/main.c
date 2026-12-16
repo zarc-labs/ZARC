@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Isolated bench fixture: no vehicle actuation or road-going deployment. */
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/can.h>

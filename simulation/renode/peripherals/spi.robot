@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Native SPI1 Receives Ordered Mock Bytes
     Execute Command    mach create "spi"

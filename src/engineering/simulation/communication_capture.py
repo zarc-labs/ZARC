@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only completed-capture projection with explicit clock and source boundaries."""
 import argparse
 from http.server import BaseHTTPRequestHandler, HTTPServer

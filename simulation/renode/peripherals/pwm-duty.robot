@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 *** Test Cases ***
 Observe Virtual PWM Duty Cycle
     Execute Command    mach create "pwm-duty"

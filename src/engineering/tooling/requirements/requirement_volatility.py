@@ -1,5 +1,5 @@
 """Measure controlled register changes between two pinned snapshots."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import csv
 import hashlib

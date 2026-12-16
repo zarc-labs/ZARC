@@ -1,5 +1,5 @@
 """Inventory and scan every file at a pinned revision for terminology and naming candidates."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse

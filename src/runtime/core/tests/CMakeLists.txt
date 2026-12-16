@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 project(zarc_host_execution LANGUAGES C CXX)
 find_package(Threads REQUIRED)

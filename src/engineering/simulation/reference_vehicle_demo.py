@@ -3,7 +3,7 @@
 This is an isolated logical model, not production control or ECU firmware.
 All outputs are fixture quantities; route checks do not emulate wire behavior.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .reference_graph_campaign import run_reference_graph
 from .reference_topology import fingerprint
 from hashlib import sha256

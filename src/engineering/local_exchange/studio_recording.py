@@ -1,5 +1,5 @@
 """Bounded local recording of admitted Studio observations; no control authority."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 import os

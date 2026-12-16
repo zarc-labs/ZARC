@@ -4,7 +4,7 @@ REQ-REV-000004. Each negative case here mutates one controlled field, so a gate
 that merely prints the happy path fails loudly: an approval-vocabulary check
 whose negative cases pass is not a gate.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 import tempfile

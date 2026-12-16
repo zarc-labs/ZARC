@@ -1,5 +1,5 @@
 """Host-only checks of the scoped Renode DAC register script."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 from types import SimpleNamespace
 import unittest

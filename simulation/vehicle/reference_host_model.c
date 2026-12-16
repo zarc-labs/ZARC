@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Isolated host fixture. No device I/O, network, or production control. */
 #include <errno.h>
 #include <stdio.h>

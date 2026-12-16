@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_TEST_PORTFOLIO_OUTCOMES_H
 #define ZARC_TEST_PORTFOLIO_OUTCOMES_H
 #include "zarc/portfolio_evidence.h"

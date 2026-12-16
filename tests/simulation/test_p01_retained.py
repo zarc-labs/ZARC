@@ -1,5 +1,5 @@
 """Retained P01 projection review; explicit fixtures, not a native execution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from pathlib import Path
 import tempfile

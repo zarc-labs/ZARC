@@ -1,5 +1,5 @@
 """Bounded read-only observation receiver and local stream fixture."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass
 from copy import deepcopy
 from engineering.platform.reset_admission import assess_reset

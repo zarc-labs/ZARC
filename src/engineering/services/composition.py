@@ -1,5 +1,5 @@
 """Deterministic, fail-closed composition of declared candidate service capabilities."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Selected read-only Android power/readiness observation (HOST-004).
 
 No permission to set power properties is granted. A power request or Android

@@ -1,5 +1,5 @@
 """Browser harness lifecycle regression checks without a site build."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import shutil
 import subprocess
 import unittest

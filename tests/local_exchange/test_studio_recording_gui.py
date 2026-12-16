@@ -1,5 +1,5 @@
 """Opt-in desktop recording journey on a provisioned graphical host."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import os
 from pathlib import Path

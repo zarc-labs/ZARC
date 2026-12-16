@@ -1,5 +1,5 @@
 """WP10 projection tests for the admitted UART fixture; no native execution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 
 from engineering.local_exchange.studio_capture_view import CaptureView, ROLES

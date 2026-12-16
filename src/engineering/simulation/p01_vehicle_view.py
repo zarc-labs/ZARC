@@ -1,5 +1,5 @@
 """Read-only P01 native plant observation adapter for the existing 3D Studio."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 import re

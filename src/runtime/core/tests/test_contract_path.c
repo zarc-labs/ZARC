@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/cyclic_exchange.h"
 #include "zarc/isotp.h"
 #include "zarc/observation_freshness.h"

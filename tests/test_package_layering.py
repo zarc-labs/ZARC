@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Negative and positive cases for the package layering gate against the committed model."""
 import functools
 import json

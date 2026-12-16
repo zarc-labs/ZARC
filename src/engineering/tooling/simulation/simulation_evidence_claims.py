@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Gate every simulation completion claim onto a revision-bound retained artifact.
 
 Audit finding ZARC-REV-000003 (P2): documentation cited emulator campaigns

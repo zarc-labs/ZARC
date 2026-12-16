@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Verify a checked-out source against an independently approved immutable SHA.
 set -euo pipefail
 repo="${1:?checkout path required}"

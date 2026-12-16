@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic signed-boundary exercise of the selected native affine contract."""
 from fractions import Fraction
 from pathlib import Path

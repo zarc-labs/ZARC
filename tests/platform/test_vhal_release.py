@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 
 from engineering.tooling.simulation.verify_vhal_release import evaluate, check_enum

@@ -1,5 +1,5 @@
 """Regression tests for the architecture verifier's explicit entry point."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import contextlib
 import importlib
 import io

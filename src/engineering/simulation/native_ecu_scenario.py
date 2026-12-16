@@ -1,5 +1,5 @@
 """Bounded configurable native Renode IO scenario and exact guest capture parser."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import hashlib
 import re

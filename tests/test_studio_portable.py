@@ -1,5 +1,5 @@
 """Actual Git offline package round-trip and refusal tests."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import tempfile
 import unittest

@@ -1,5 +1,5 @@
 """Regression tests for the controlled requirements verifier."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util
 from pathlib import Path
 import tempfile

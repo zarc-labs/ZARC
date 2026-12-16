@@ -1,5 +1,5 @@
 """Read-only capture projection checks; synthetic records are not native evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 
 from engineering.local_exchange.studio_capture_view import CaptureView, ROLES

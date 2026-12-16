@@ -1,5 +1,5 @@
 """Bounded synchronous graph master; one clock, prior-output routing, no reverse authority."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 from copy import deepcopy

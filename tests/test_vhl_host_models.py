@@ -7,7 +7,7 @@ target instructions, do not run firmware and are not evidence about target
 behaviour; the models are unimported candidate code, not admitted virtual
 hardware.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import importlib.util
 import math
 import os

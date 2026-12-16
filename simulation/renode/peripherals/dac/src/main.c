@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include <errno.h>
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/dac.h>

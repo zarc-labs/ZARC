@@ -1,5 +1,5 @@
 """Graph master verifies deterministic feedback, units, invalidation and reset."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import unittest
 from engineering.simulation.cosim_master import GraphMaster, SCHEMA, validate_graph
 

@@ -1,5 +1,5 @@
 """One read-only typed observation profile and generated host bindings."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 import re
 from functools import lru_cache

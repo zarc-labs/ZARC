@@ -1,5 +1,5 @@
 """Run two independently assigned QEMU ECU fixtures and repeat one after reset."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import hashlib
 import json

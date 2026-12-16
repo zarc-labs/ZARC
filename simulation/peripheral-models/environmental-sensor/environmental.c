@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "environmental.h"
 
 enum { TEMP_CONSUMER = 1, RH_CONSUMER = 2 };

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 variant="${1:?variant required}"
 case "$variant" in baseline) duty=50;; revised) duty=25;; *) exit 2;; esac

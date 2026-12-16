@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Standalone consumer oracle: literal byte vector independent of encoder.
  * Selected request codec only; no independent implementation or acceptance. */
 #include <zarc/core.h>

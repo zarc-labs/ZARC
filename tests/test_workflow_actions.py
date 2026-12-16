@@ -1,5 +1,5 @@
 """Regression tests for workflow action pins."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest

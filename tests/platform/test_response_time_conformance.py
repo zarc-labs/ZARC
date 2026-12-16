@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Differential conformance evidence for the two fixed-priority response-time engines.
 
 ARCH-REV-000004 records that ``zarc_schedule_analyze`` (candidate native engine) and

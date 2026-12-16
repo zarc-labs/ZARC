@@ -1,5 +1,5 @@
 """Binary asset roundtrip and optional independent asset readers."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import io
 import shutil

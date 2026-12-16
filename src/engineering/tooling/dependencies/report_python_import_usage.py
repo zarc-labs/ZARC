@@ -4,7 +4,7 @@ Run from the selected environment against source/test/tool roots. No direct
 import does NOT mean unused: build, CLI, transitive, plugin, dynamic and
 native uses need separate review. Never removes packages.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import ast
 import importlib.metadata as md

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Reproduce assessment pins at their recorded Git revision; write candidates only."""
 import argparse
 from collections import Counter

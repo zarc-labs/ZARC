@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_SENSOR_LINKS_H
 #define ZARC_SENSOR_LINKS_H
 #include <stddef.h>

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Candidate public comment disposition and ballot-readiness records (STD-003)."""
 from datetime import date
 from hashlib import sha256

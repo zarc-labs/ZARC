@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Host contract tests for configurable P01 scenarios, not emulator execution."""
 import json
 from pathlib import Path

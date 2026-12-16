@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded one-client shared-memory service bridge to a loopback HTTP authority."""
 from multiprocessing.shared_memory import SharedMemory
 from struct import Struct

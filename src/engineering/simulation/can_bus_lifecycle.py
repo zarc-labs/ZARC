@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Consume trusted CAN controller state reports without transmitting or resetting."""
 from dataclasses import dataclass
 

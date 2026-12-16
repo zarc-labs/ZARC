@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Fixed-step simulation-only sensor and actuator primitives.
 No device access, physical controller or production calibration.
 """

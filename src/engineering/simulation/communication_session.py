@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded in-process communication fixture; no wire or native timing claims."""
 from copy import deepcopy
 from dataclasses import dataclass

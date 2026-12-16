@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded collection of finite, source-owned diagnostic captures and clock bounds."""
 from itertools import combinations
 from hashlib import sha256

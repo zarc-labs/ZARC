@@ -3,7 +3,7 @@
 The classes run on the development host only. They execute no target
 instruction, are not admitted virtual sensors and qualify nothing.
 """
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from .base_sensor import SensorModel, SensorReading
 from .temperature_sensor import TemperatureSensor
 from .electrical_sensors import VoltageSensor, CurrentSensor

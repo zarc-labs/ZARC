@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Isolated laboratory message binding. Never connects to a physical vehicle. */
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/can.h>

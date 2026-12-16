@@ -1,5 +1,5 @@
 """Tests for P01 peripheral models - simplified."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import sys
 from pathlib import Path
 

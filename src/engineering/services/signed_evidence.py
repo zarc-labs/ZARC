@@ -1,5 +1,5 @@
 """Verify the existing alpha evidence record plus externally pinned detached signer."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import sha256_bytes
 from .evidence import verify
 from .trust import read_exact,verify_detached,MAX_RECORD,MAX_KEY,SIGNATURE_BYTES

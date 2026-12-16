@@ -1,5 +1,5 @@
 """Report controlled SRS scenario context without inferring acceptance."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import csv
 import json

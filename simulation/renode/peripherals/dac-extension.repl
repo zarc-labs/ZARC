@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // STM32H743 DAC1, scoped channel-1 digital output-register model.
 // RM0433 chapter 26: CR, DHR12R1, DOR1, SR, MCR. No analog timing/voltage.
 dac1: Python.PythonPeripheral @ sysbus 0x40007400

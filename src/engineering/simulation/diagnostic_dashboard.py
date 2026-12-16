@@ -1,5 +1,5 @@
 """Interactive offline Studio diagnostic view over authorized recorded fixture evidence."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import argparse
 import base64
 import hashlib

@@ -1,5 +1,5 @@
 """Build and verify isolated customer-specific packages from a shared core."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 from io import BytesIO
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 from .serialization import canonical_bytes, sha256_bytes, sha256_object

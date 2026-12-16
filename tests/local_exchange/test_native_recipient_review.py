@@ -1,5 +1,5 @@
 """Unit checks for the native evidence review adapter; no native execution."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import copy
 import tempfile
 import unittest

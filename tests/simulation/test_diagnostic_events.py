@@ -1,5 +1,5 @@
 """Synthetic fixture event manager regression tests."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

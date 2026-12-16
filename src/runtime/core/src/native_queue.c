@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/native_queue.h"
 #include <string.h>
 static void count(struct zarc_native_queue *q,uint32_t *p) {

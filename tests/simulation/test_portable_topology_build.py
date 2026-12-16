@@ -1,5 +1,5 @@
 """Exercise native generation against the real checked-out portable core."""
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
 from pathlib import Path

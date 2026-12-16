@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Compare independently retained selected thermal runs at logical boundaries."""
 import json
 from pathlib import Path

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_RUNTIME_QEMU_PROVIDER_HPP
 #define ZARC_RUNTIME_QEMU_PROVIDER_HPP
 #include "zarc/execution_wire.hpp"

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Bounded deterministic P01 electrical and mechanical reference plant.
 
 This module models hardware response, not ECU control decisions. Inputs are

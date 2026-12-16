@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Robot-side feedback runner: reads actual native UART after pin assertions."""
 import importlib.util
 import json

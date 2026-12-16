@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 // Clock-only candidate, real isolated Renode/SIL Kit SDKs, no physical bus.
 #include "zarc/execution.hpp"
 #include "renode_api.h"

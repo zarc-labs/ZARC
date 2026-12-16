@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_NATIVE_APP_H
 #define ZARC_NATIVE_APP_H
 #include "zarc/native_observation.h"
