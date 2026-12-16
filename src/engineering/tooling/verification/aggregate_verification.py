@@ -218,8 +218,14 @@ def consolidated_gate_inventory(root):
                for p in directory.iterdir() if p.suffix in {".yml", ".yaml"}}
     if CONSOLIDATED_FILE not in sources or not MANUAL_ONLY_WORKFLOWS <= sources.keys():
         raise ValueError("incomplete consolidated workflow inventory")
-    if _trigger_block(sources[CONSOLIDATED_FILE]) != (
-            "on:\n  push:\n    branches: [main]\n  workflow_dispatch:"):
+    # The consolidated caller must fire unconditionally on every main push. A
+    # pull_request trigger scoped to main is permitted alongside it so the
+    # combined tree is evaluated before main integration; no other events.
+    if _trigger_block(sources[CONSOLIDATED_FILE]) not in (
+            "on:\n  push:\n    branches: [main]\n  workflow_dispatch:",
+            "on:\n  push:\n    branches: [main]\n"
+            "  pull_request:\n    branches: [main]\n"
+            "  workflow_dispatch:"):
         raise ValueError("consolidated main trigger is not unconditional")
     for filename, text in sources.items():
         if filename == CONSOLIDATED_FILE:

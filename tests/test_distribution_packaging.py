@@ -44,6 +44,8 @@ NOT_PACKAGED_ROOTS = ("runtime",)
 # The package set the build is expected to produce at this revision.
 EXPECTED_PACKAGES = frozenset({
     "engineering",
+    "engineering.integration",
+    "engineering.integration.oaif_consumer",
     "engineering.local_exchange",
     "engineering.pipeline",
     "engineering.platform",

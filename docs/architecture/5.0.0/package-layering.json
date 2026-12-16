@@ -1,5 +1,10 @@
 {
   "edges": {
+    "integration->local_exchange": {
+      "count": 3,
+      "note": "",
+      "role": "downward"
+    },
     "local_exchange->pipeline": {
       "count": 1,
       "note": "",
@@ -96,7 +101,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "ba44507d",
+  "measured_at_revision": "ad878d9a",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
@@ -179,6 +184,7 @@
     }
   ],
   "packages": [
+    "integration",
     "local_exchange",
     "pipeline",
     "platform",
