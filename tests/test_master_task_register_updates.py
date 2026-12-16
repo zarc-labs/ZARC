@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.bootstrap_master_task_register import ADDED_COLUMNS, SOURCE_COLUMNS
-from tools.update_master_task_register import candidate, digest, read_register, serialize, update_local
+from engineering.tooling.governance.bootstrap_master_task_register import ADDED_COLUMNS, SOURCE_COLUMNS
+from engineering.tooling.governance.update_master_task_register import candidate, digest, read_register, serialize, update_local
 
 COLUMNS = SOURCE_COLUMNS + ADDED_COLUMNS
 NOW = "2026-12-16T01:00:00+00:00"

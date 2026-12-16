@@ -87,7 +87,7 @@ covered. Native host execution is not target execution, hardware qualification o
 | Network/Communication | done | 89 protocol model tests (9 protocols), model-only | per-protocol physical/HIL conformance, independent peer (CR-012) | Verification lead | CR-012, #356 |
 | Verification/Validation | done | register + traceability + P01 gate ran (verdict captured) | linked unit route executes and reports (see L4 above); acceptance 0/380 -> H0 batch, then H1/H2; independent review ZARC-VER-022 | Quality | #318, #391 |
 | Architecture/Design | done | structure/validator green | F14 independent human review + signed verdict, F1 freeze/tag | Independent reviewer | #318, ARC-027 F1–F15 |
-| Platform/Host | done | host tools + CI green on main | cross-platform + performance characterization on targets | Platform/host | #379 |
+| Platform/Host | done | host tools exercised on the development host; consolidated main verification **not yet evidenced** at `8101c5bd` (`main-verification.yml` triggers on push to `main`; its run for this commit was still in progress at the 2026-12-16 observation and no prior successful consolidated main run exists in visible history) | cross-platform + performance characterization on targets | Platform/host | #379 |
 | Standards Compliance | done (identified) | alignment recorded ARC-029/030 | conformance/profile testing by accredited body (no C0→C+ self-claim) | Standards + cert body | ARC-029/030 |
 | Assurance/Safety | done (concepts) | none | safety/security assessment, CR-001/007/016/017 dispositions, certification | Safety/Security boards | CR-001/007/016/017 |
 | Support/Maintenance | done | service framework structure | support/maintenance procedures executed + diagnostics coverage | Support lead | #373 |
