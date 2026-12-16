@@ -79,8 +79,13 @@ appear that are unrelated to this track (verified against the untouched tree).
 
 - New B07 tests + `test_model_scope_gate` + `test_apache_policy` +
   `test_reuse_coverage`: 57 passed, 89 subtests passed.
-- Full `python -m pytest tests -q`: see PR body for the honest total
-  (state recorded there; subset vs full stated explicitly).
+- Full `python -m pytest tests -q` (complete run, 9 m 51 s): 2630 passed,
+  2 failed, 134 skipped, 2637 subtests passed. The 2 failures are
+  `tests/test_tooling_layout.py::test_inventory` and
+  `::test_no_legacy_imports_or_script_references`; both reproduce on the
+  untouched base commit 8101c5bd and concern legacy
+  master-task-register bootstrap tool references (track A01 territory), not
+  anything in this track's diff.
 
 ## 5. NOT RUN (missing binaries named)
 
