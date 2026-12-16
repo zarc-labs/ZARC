@@ -5,12 +5,35 @@ A scoped evidence consistency check; no physical readback, runtime network
 integration or independent qualification is inferred.
 """
 import argparse
+import importlib.util
 import json
 from pathlib import Path
 import re
 import subprocess
 import xml.etree.ElementTree as ET
-from run import PROFILES, ARTIFACTS, capture, digest, marker
+
+
+def _load_local(name):
+    """Import a module that sits next to this file, resolved by absolute path.
+
+    A bare ``from run import ...`` resolves through sys.path and sys.modules,
+    so under a repository-wide pytest collection it can pick up a different
+    simulation directory's module with the same basename (for example
+    simulation/hardware-validation/run.py, which defines no PROFILES).
+    Deriving the path from __file__ keeps the import deterministic whether
+    this file is run as a script, imported by a test, or collected from the
+    repository root. See issue #1368.
+    """
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_target_boot_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load_local("run")
+PROFILES, ARTIFACTS, capture, digest, marker = (
+    run.PROFILES, run.ARTIFACTS, run.capture, run.digest, run.marker)
 
 
 def read_record(path):
