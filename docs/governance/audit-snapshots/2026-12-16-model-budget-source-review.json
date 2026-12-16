@@ -1,0 +1,26 @@
+{
+  "schema": "zarc-labs.scoped-engineering-review/1",
+  "date": "2026-12-16",
+  "task_key": "ZL-ZR-F-8bcf6f1e",
+  "source_revision": "900dcc86918e9da982c268d644dbd57f36843e6e",
+  "source": {
+    "path": "src/runtime/core/src/model_budget.c",
+    "blob": "e380767de5b777476a2ffa569f66dc581cfada19"
+  },
+  "header": {
+    "path": "src/runtime/core/include/zarc/model_budget.h",
+    "blob": "3d53987ad36b951406a4cc4b40101c8c64345645"
+  },
+  "test": {
+    "path": "src/runtime/core/tests/test_model_budget.c",
+    "blob": "e1ccced4b4535ada1db25ec307bfddb0e07e9ab6"
+  },
+  "requirement": "ZARC-ADOPT-057 (DRAFT, NOT RUN)",
+  "findings": [
+    "Reserve compares demand against remaining allocation before adding; release validates all dimensions before mutating; overrun is latched. Existing dedicated test covers declaration, worst observation, overrun and reserve/release.",
+    "The measured member is uint8_t and increments on every successful measurement. The 256th successful measurement wraps the count to zero. Other counters are uint32_t and also have no documented exhaustion policy. Existing test does not exercise counter exhaustion."
+  ],
+  "disposition": "Record a separately tracked counter-semantics review and regression; determine intended count semantics before changing public structure or behavior.",
+  "verification": "Source and dedicated test inspection only; native execution NOT RUN",
+  "limitations": "No physical target measurement, performance qualification or acceptance."
+}
