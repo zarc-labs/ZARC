@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "track": "E06",
+  "title": "End-to-end software verification campaign",
+  "branch": "prog-e/e06-end-to-end-campaign",
+  "base_revision": "8101c5bdc7be3fcffa1e932613a773f92b8531fa",
+  "declared": "2026-12-16",
+  "scope": "Programme E track E06 (plan section 7.6, Wave 1 integration preparation): stage-runner framework for the integrated software verification lifecycle (vehicle needs through reproducible software release). Each lifecycle stage maps to an executable local check against current ZARC capabilities (run and recorded verbatim), a PENDING cross-repo/unmerged capability naming its prerequisite PR/programme, or a NOT RUN owner-gated activity naming its gate. Individual and chained integrated execution are both supported; the chained Wave-1 run is bounded to well under ten minutes. No cross-repo result is ever simulated.",
+  "files": [
+    "docs/governance/prog-e/E06-ownership.json",
+    "docs/governance/prog-e/E06-end-to-end-campaign.md",
+    "docs/governance/prog-e/E06-track-report.md",
+    "src/engineering/integration/__init__.py",
+    "src/engineering/integration/e06_lifecycle_campaign.py",
+    "tests/test_e06_lifecycle_campaign.py"
+  ],
+  "conditional_files": [],
+  "read_only_inputs": [
+    "src/engineering/tooling/** (catalog-registered checks are executed, never modified)",
+    "docs/requirements/5.0.0/** (controlled requirements baseline, read-only)",
+    "docs/design/engineering-services/need-review-candidate.json (read-only stage input; directory owned by open PR #1345)",
+    "C:/workspace/OAIF and C:/workspace/ZARC-Studio (read-only sibling references; never branched or committed)"
+  ],
+  "not_owned": [
+    "docs/design/engineering-services/** and docs/verification/** (open PR #1345)",
+    "docs/governance/master-task-register.csv and reconciliation reports (open PR #1346)",
+    "docs/requirements/** (controlled)",
+    ".github/workflows/**, LICENSE, REUSE.toml (forbidden)",
+    "src/engineering/tooling/**, src/engineering/pipeline/** and other files declared in docs/governance/prog-b/B0X-ownership.json on open B-track branches #1347-#1356, #1343, #1344",
+    "ZARC-Studio and OAIF repositories (read-only references)"
+  ],
+  "notes": [
+    "src/engineering/integration/ is a new subdirectory; no open B-track PR declares it.",
+    "All new files are additions only; no existing file is modified by this track.",
+    "Campaign reports are written under the gitignored build/ tree; no controlled document is generated or altered by the campaign runner.",
+    "The plan target is a 21-stage lifecycle; the E06 brief chain explicitly names 19 stages. The registry carries exactly the 19 named stages and records the count gap honestly instead of fabricating stage names."
+  ]
+}
