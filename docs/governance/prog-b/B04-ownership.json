@@ -1,0 +1,25 @@
+{
+  "track": "B04",
+  "title": "Real-time execution and resource management",
+  "branch": "prog-b/b04-realtime-resources",
+  "base_commit": "8101c5bd",
+  "date": "2026-12-16",
+  "owned_files": [
+    "docs/governance/prog-b/B04-ownership.json",
+    "docs/governance/prog-b/B04-track-report.md",
+    "src/engineering/platform/chain_budget.py",
+    "src/engineering/platform/independent_timing_capture.py",
+    "src/engineering/platform/capability_maturity.py",
+    "src/engineering/platform/continuous_indicators.py",
+    "simulation/providers/lockstep/virtual_workload_campaign.py",
+    "simulation/providers/lockstep/reference_host_benchmark.py",
+    "tests/test_b04_virtual_workload_stress.py",
+    "tests/test_b04_resource_budget.py",
+    "tests/test_b04_timing_campaign.py"
+  ],
+  "notes": {
+    "platform_files": "chain_budget.py, independent_timing_capture.py, capability_maturity.py and continuous_indicators.py are pre-existing with dedicated tests under tests/platform/. They are declared owned for audit and only changed if a genuine B04 gap is proven; the audit found them complete for their stated scope.",
+    "lockstep_files": "Only the timing/budget aspects of simulation/providers/lockstep/ and simulation/providers/runtime-lockstep/ are in scope. The native Renode/SIL Kit campaigns remain untouched and NOT RUN (dependencies absent on the authoring host). New pure-Python logical-simulation modules are added under simulation/providers/lockstep/.",
+    "excluded": "docs/governance/master-task-register.csv, reconciliation reports (A01 #1346), docs/design/engineering-services/**, docs/verification/** (A05 #1345), docs/requirements/**, interfaces/**, src/runtime/core/**, simulation providers outside lockstep/runtime-lockstep (B07), src/engineering/services/**, src/engineering/platform files outside the owned list, .github/workflows/**, LICENSE, REUSE.toml."
+  }
+}
