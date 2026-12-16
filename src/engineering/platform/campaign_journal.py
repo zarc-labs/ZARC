@@ -72,7 +72,12 @@ def resume_campaign(path, expected_checkpoint_sha256, nodes, order, compatibilit
     """Require an independently retained digest; reverify all inputs and replay prior steps."""
     if not isinstance(expected_checkpoint_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_checkpoint_sha256):
         raise ValueError("invalid trusted checkpoint fingerprint")
-    with Path(path).open("rb") as stream:
+    target = Path(path)
+    # A missing, replaced-by-symlink or non-regular checkpoint is refused as an
+    # artifact refusal, never reported as an untyped operating-system error.
+    if target.is_symlink() or not target.is_file():
+        raise ValueError("checkpoint artifact unavailable or not a regular file")
+    with target.open("rb") as stream:
         raw = stream.read(MAX_CHECKPOINT + 1)
     if not 1 <= len(raw) <= MAX_CHECKPOINT or _sha(raw) != expected_checkpoint_sha256:
         raise ValueError("checkpoint fingerprint or size mismatch")
