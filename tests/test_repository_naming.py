@@ -142,6 +142,44 @@ class Unrelated:
              "dependentName", "legacyName", "patternName", "additionalName"},
         )
 
+
+    def test_schema_naming_visits_each_supported_schema_keyword(self):
+        leaf = {"properties": {"badName": {}, "valid_name": True}}
+        cases = []
+        for keyword in ("properties", "patternProperties", "$defs", "definitions",
+                        "dependentSchemas", "dependencies"):
+            cases.append(({keyword: {"entry": leaf}},
+                          f"$.{keyword}.entry.properties.badName"))
+        for keyword in ("additionalProperties", "unevaluatedProperties",
+                        "propertyNames", "items", "additionalItems", "contains",
+                        "unevaluatedItems", "not", "if", "then", "else", "contentSchema"):
+            cases.append(({keyword: leaf}, f"$.{keyword}.properties.badName"))
+        for keyword in ("allOf", "anyOf", "oneOf", "prefixItems", "items"):
+            cases.append(({keyword: [True, leaf, False]},
+                          f"$.{keyword}[1].properties.badName"))
+        for document, location in cases:
+            with self.subTest(location=location):
+                self.assertEqual(list(schema_property_issues(document)),
+                                 [(location, "badName")])
+
+    def test_schema_naming_does_not_visit_instance_annotations(self):
+        instance = {"properties": {"notASchema": {"properties": {"nestedBad": {}}}}}
+        document = {
+            "default": instance,
+            "const": instance,
+            "examples": [instance],
+            "enum": [instance],
+            "dependencies": {"trigger": ["notADeclaration"]},
+            "dependentRequired": {"trigger": ["alsoNotADeclaration"]},
+            "required": ["notADeclaration"],
+            "properties": {"valid_name": True, "other_name": False},
+            "allOf": [True, False],
+        }
+        self.assertEqual(list(schema_property_issues(document)), [])
+        for schema in (True, False):
+            with self.subTest(schema=schema):
+                self.assertEqual(list(schema_property_issues(schema)), [])
+
     def test_glb_metadata_is_scanned(self):
         payload = b'{"asset":{"version":"2.0","generator":"Test model"}} '
         header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(payload), len(payload), b"JSON")
