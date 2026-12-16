@@ -16,8 +16,8 @@
     "simulation/vehicle/**",
     "simulation/virtual-lab/**",
     "tests/test_b07_*.py",
-    "docs/governance/prog-b/B07-ownership.json",
-    "docs/governance/prog-b/B07-track-report.md"
+    "docs/governance/prog-b/b07-ownership.json",
+    "docs/governance/prog-b/b07-track-report.md"
   ],
   "conditional_ownership": [
     {

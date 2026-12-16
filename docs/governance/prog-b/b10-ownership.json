@@ -14,8 +14,8 @@
     "src/engineering/services/conformance_appeals.py",
     "src/engineering/services/host_isolation.py",
     "tests/test_b10_*.py",
-    "docs/governance/prog-b/B10-ownership.json",
-    "docs/governance/prog-b/B10-track-report.md"
+    "docs/governance/prog-b/b10-ownership.json",
+    "docs/governance/prog-b/b10-track-report.md"
   ],
   "notes": [
     "B01 audit does not claim the runtime AI boundary pair (advisory_inference.c, ai_gate.c) or their headers; this track owns them for verification and completion only.",

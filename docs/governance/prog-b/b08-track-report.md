@@ -1,7 +1,7 @@
 # Programme B — Track B08 report: diagnostics, persistence and updates
 
 - Branch: `prog-b/b08-diagnostics-persistence` (base `8101c5bd`, origin/main)
-- Ownership declaration: `docs/governance/prog-b/B08-ownership.json` (committed first)
+- Ownership declaration: `docs/governance/prog-b/b08-ownership.json` (committed first)
 - Date: 2026-12-16
 - Status: development-level verification only. No certification claims, no
   hardware execution, no production update or rollback runs. All controlled
@@ -79,8 +79,8 @@ refusal-typing hardening above.
 
 ## 3. Files changed
 
-- `docs/governance/prog-b/B08-ownership.json` (new, committed first)
-- `docs/governance/prog-b/B08-track-report.md` (new, this file)
+- `docs/governance/prog-b/b08-ownership.json` (new, committed first)
+- `docs/governance/prog-b/b08-track-report.md` (new, this file)
 - `src/engineering/platform/campaign_journal.py` (refusal hardening, +6/-1)
 - `tests/test_b08_diagnostic_catalog_contract.py` (new)
 - `tests/test_b08_persistence_regression_campaign.py` (new)

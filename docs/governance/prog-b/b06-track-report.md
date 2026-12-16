@@ -80,8 +80,8 @@ tooling and applicable heterogeneous processor configurations.
 - `tests/test_b06_execution_classifier.py` - 14 tests
 - `tests/test_b06_capability_discovery.py` - 11 tests
 - `tests/test_b06_os_profile_validation.py` - 18 tests
-- `docs/governance/prog-b/B06-ownership.json` - Ownership declaration
-- `docs/governance/prog-b/B06-track-report.md` - This report
+- `docs/governance/prog-b/b06-ownership.json` - Ownership declaration
+- `docs/governance/prog-b/b06-track-report.md` - This report
 
 ### Modified files
 - None (all new files only)

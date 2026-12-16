@@ -13,8 +13,8 @@
     "tests/test_b06_execution_classifier.py",
     "tests/test_b06_capability_discovery.py",
     "tests/test_b06_os_profile_validation.py",
-    "docs/governance/prog-b/B06-ownership.json",
-    "docs/governance/prog-b/B06-track-report.md"
+    "docs/governance/prog-b/b06-ownership.json",
+    "docs/governance/prog-b/b06-track-report.md"
   ],
   "pre_existing_audited": [
     "src/engineering/platform/configuration_identity.py",

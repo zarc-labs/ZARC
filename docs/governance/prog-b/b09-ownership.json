@@ -16,8 +16,8 @@
     "src/engineering/services/qualification_review.py",
     "src/engineering/services/profile_ownership.py",
     "src/engineering/services/profile_evidence.py",
-    "docs/governance/prog-b/B09-ownership.json",
-    "docs/governance/prog-b/B09-track-report.md"
+    "docs/governance/prog-b/b09-ownership.json",
+    "docs/governance/prog-b/b09-track-report.md"
   ],
   "ownership_notes": {
     "interfaces/schemas/local-engineering/**": "Nominally owned, but every file's committed digest is pinned by interfaces/schemas/coverage-manifest.json (B02-owned, cross-repo parity with ZARC-Studio) and test_interfaces_schema_package.py refuses new unenumerated files. Therefore no content or membership change is made here; required schema evolution is recorded as an integration item instead.",

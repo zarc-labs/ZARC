@@ -48,7 +48,7 @@ exercised by `tests/test_b09_two_environment_workflow.py` end to end
   contracts (ZARC-EVD-002) with refuse-by-default decisions.
 - `tests/test_b09_pipeline_stages.py`, `tests/test_b09_pipeline_trace_impact.py`,
   `tests/test_b09_two_environment_workflow.py`, `tests/test_b09_artifact_reuse.py`.
-- `docs/governance/prog-b/B09-ownership.json`, this report.
+- `docs/governance/prog-b/b09-ownership.json`, this report.
 
 **Pre-existing and untouched:** workspace loading/validation, base traceability,
 change-impact assessment, package generation and offline verification,
@@ -70,8 +70,8 @@ archive retrieval, one-to-many delivery, recipient review modules, all
 
 ## 4. Files changed
 
-- `docs/governance/prog-b/B09-ownership.json` (new)
-- `docs/governance/prog-b/B09-track-report.md` (new)
+- `docs/governance/prog-b/b09-ownership.json` (new)
+- `docs/governance/prog-b/b09-track-report.md` (new)
 - `src/engineering/local_exchange/pipeline.py` (new)
 - `src/engineering/local_exchange/artifact_reuse.py` (new)
 - `tests/test_b09_pipeline_stages.py` (new)

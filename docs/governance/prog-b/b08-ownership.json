@@ -16,8 +16,8 @@
     "tests/test_b08_diagnostic_catalog_contract.py",
     "tests/test_b08_persistence_regression_campaign.py",
     "tests/test_b08_update_lifecycle_campaign.py",
-    "docs/governance/prog-b/B08-ownership.json",
-    "docs/governance/prog-b/B08-track-report.md"
+    "docs/governance/prog-b/b08-ownership.json",
+    "docs/governance/prog-b/b08-track-report.md"
   ],
   "notes": [
     "The track brief listed post_activation_health.py and maintenance_turnaround.py under src/engineering/platform/, but both modules exist only under src/engineering/services/ in base commit 8101c5bd; the actual paths are declared here.",

@@ -1,7 +1,7 @@
 # Programme B — Track B10 report: assurance, AI boundaries and software quality
 
 Branch: `prog-b/b10-assurance-ai` (base `origin/main` 8101c5bd).
-Ownership: `docs/governance/prog-b/B10-ownership.json` (committed first).
+Ownership: `docs/governance/prog-b/b10-ownership.json` (committed first).
 
 Honesty statement: every result below is a software-level check run locally
 (no network). Nothing here is automotive safety certification, physical system

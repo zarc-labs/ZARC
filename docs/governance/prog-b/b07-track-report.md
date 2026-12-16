@@ -1,7 +1,7 @@
 # Programme B track B07 report — virtual hardware and ECU providers
 
 - Branch: `prog-b/b07-virtual-hardware` (based on `origin/main` 8101c5bd)
-- Ownership: [B07-ownership.json](B07-ownership.json)
+- Ownership: [b07-ownership.json](b07-ownership.json)
 - Date: 2026-12-16
 - Host: Windows, no Renode / QEMU / SIL Kit / Zephyr SDK installed (and none
   installed by this track). All emulator-dependent checks are reported
@@ -23,7 +23,7 @@ curated B07 core set is the 16 IDs below.
 | ZARC-ENG-013 | Co-simulation time responsibility | PARTIAL: orchestrator owns a fixed logical step grid; cross-participant synchronisation delegated to B04 lockstep providers (integration item below). |
 | ZARC-ENG-014 | Standard test-bench interface | PRE-EXISTING (candidate): SIL Kit probes in `simulation/providers/silkit`, `runtime-qemu` grant protocol; admission open. |
 | ZARC-ADOPT-047 | Deterministic scenario execution | PARTIAL: orchestration runs are deterministic on logical time (test-proven). Emulator-level determinism NOT RUN. |
-| ZARC-ADOPT-050 | Benign fault cases per lifecycle phase | IMPLEMENTED (model-level): `fault_model_catalog.json` (12 cases across startup/normal/shutdown) + static validator + framework walkthrough tests. |
+| ZARC-ADOPT-050 | Benign fault cases per lifecycle phase | IMPLEMENTED (model-level): `fault-model-catalog.json` (12 cases across startup/normal/shutdown) + static validator + framework walkthrough tests. |
 | ZARC-ADOPT-052 | Repeatable SIL/HIL orchestration | PARTIAL: software-only orchestration state machine implemented; HIL stays deferred per track mandate. |
 | ZARC-TEC-010 | Independent provider admission | OPEN: provider labels in the orchestrator are routing names only; admission evidence requires real toolchain runs. |
 | ZARC-VER-005 | Simulation limits / physical correlation | PRE-EXISTING: scope records (`model-scope.json`, provider READMEs, `evidence-claims.json`) state limits; correlation runs NOT RUN. |
@@ -56,7 +56,7 @@ curated B07 core set is the 16 IDs below.
    `swap_provider` replacement seam (ZARC-ENG-011), lifecycle-phase fault hook
    (dependency-injected; never imports the model tree), BLOCKED-until-evidenced
    verdict, and a permanent emulation-distinction statement in every report.
-2. `simulation/virtual-lab/orchestration/fault_model_catalog.json` — 12 approved
+2. `simulation/virtual-lab/orchestration/fault-model-catalog.json` — 12 approved
    benign virtual fault cases allocated across startup / normal / shutdown
    (ZARC-ADOPT-050), each with `physical_equivalence: false`.
 3. `simulation/virtual-lab/orchestration/fault_model_catalog.py` — static
