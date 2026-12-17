@@ -3,7 +3,8 @@
 checkout's DRAFT contracts and review vectors (read-only, in-process).
 
 These tests consume the OAIF review vectors and schema digests directly from
-the sibling checkout resolved through ``OAIF_ROOT`` (default ``../../OAIF``).
+the sibling checkout resolved through ``OAIF_ROOT`` (default candidates
+``../OAIF`` then ``../../OAIF`` relative to the repository root).
 When the checkout is absent every test SKIPs with an explicit reason; nothing
 is fabricated and no network or install is used. Agreement with OAIF review
 vectors demonstrates illustrative semantic consistency only, not independent

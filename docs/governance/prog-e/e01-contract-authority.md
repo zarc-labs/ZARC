@@ -43,8 +43,9 @@ The 16-file byte-parity between ZARC `interfaces/schemas/**` and Studio
 `contracts/zarc-interfaces/**` is verified at base and is asserted by
 `tests/test_e01_contract_parity.py` (E01), which discovers the parity set
 programmatically and fails with exact paths on any drift. The sibling Studio
-root resolves from env `ZARC_STUDIO_ROOT` (default `../../ZARC-Studio`
-relative to the repository root); if the checkout is absent the test SKIPs
+root resolves from env `ZARC_STUDIO_ROOT` (default: the first existing
+candidate among `../ZARC-Studio` and `../../ZARC-Studio` relative to the
+repository root); if no candidate resolves the test SKIPs
 with an explicit reason and never silently passes.
 
 ## 3. Compatibility rules
