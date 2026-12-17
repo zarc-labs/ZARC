@@ -254,6 +254,92 @@ static int isotp_segmented_test(void)
     return 0;
 }
 
+/* MD-D1-09: the STmin disposition is pinned here, not changed. ISO 15765-2
+ * defines the flow-control separation byte as 0x00..0x7F for 0..127 ms, reserves
+ * 0x80..0xF0, and carries sub-millisecond separation in 0xF1..0xF9 (100 us..900
+ * us). This module's time base is a whole millisecond (zarc_isotp_config
+ * .stmin_ms, validated to 127), so the sub-millisecond band is quantized UP to
+ * 1 ms: the sender is never faster than the receiver asked for, at the cost of at
+ * most one tick per consecutive frame. Reserved and out-of-range bytes are
+ * refused as a malformed flow control and abort the transfer; they are never
+ * quietly read as 0 ms or as 127 ms. Both halves are asserted so a future change
+ * of either choice is deliberate. */
+static int isotp_separation_time_test(void)
+{
+    const struct zarc_isotp_config config = isotp_config(0, 0);
+    uint8_t payload[40];
+    uint8_t frame[8];
+    uint8_t flow_control[8];
+    size_t frame_length = 0;
+    size_t index = 0;
+    static const struct {
+        uint8_t byte;
+        uint8_t ms;
+    } accepted[] = {
+        {0x00u, 0u}, {0x01u, 1u}, {0x2Au, 42u}, {0x7Fu, 127u},
+        {0xF1u, 1u}, {0xF5u, 1u}, {0xF9u, 1u}
+    };
+    static const uint8_t refused[] = {0x80u, 0xB3u, 0xF0u, 0xFAu, 0xFFu};
+    fill_payload(payload, sizeof payload);
+
+    for (index = 0; index < sizeof accepted / sizeof accepted[0]; ++index) {
+        struct zarc_isotp_sender sender = {0};
+        CHECK(zarc_isotp_send_begin(&sender, &config, payload, sizeof payload, 100,
+            frame, sizeof frame, &frame_length) == ZARC_OK);
+        CHECK(sender.waiting_flow_control && !sender.complete);
+        flow_control[0] = 0x30u;
+        flow_control[1] = 0u;
+        flow_control[2] = accepted[index].byte;
+        CHECK(zarc_isotp_send_flow_control(&sender, flow_control, 3u, 200) == ZARC_OK);
+        CHECK(sender.stmin_ms == accepted[index].ms);
+        CHECK(sender.next_ms == 200u + accepted[index].ms);
+        CHECK(sender.failure == ZARC_ISOTP_NO_FAILURE);
+        CHECK(!sender.waiting_flow_control);
+        /* The granted separation time actually bounds the next frame: one tick
+         * early is refused without emitting, at the deadline it is emitted. */
+        CHECK(zarc_isotp_send_next(&sender, 199u, frame, sizeof frame,
+            &frame_length) == ZARC_CONFLICT);
+        if (accepted[index].ms > 1u)
+            CHECK(zarc_isotp_send_next(&sender, 199u + accepted[index].ms, frame,
+                sizeof frame, &frame_length) == ZARC_CONFLICT);
+        CHECK(zarc_isotp_send_next(&sender, 200u + accepted[index].ms, frame,
+            sizeof frame, &frame_length) == ZARC_OK);
+        CHECK(frame[0] == 0x21u && frame_length == 8u);
+    }
+
+    /* A sub-millisecond request is quantized up, never down to zero: with the
+     * 0xF1 byte the sender must not be permitted to emit at the arrival tick. */
+    struct zarc_isotp_sender quantized = {0};
+    CHECK(zarc_isotp_send_begin(&quantized, &config, payload, sizeof payload, 100,
+        frame, sizeof frame, &frame_length) == ZARC_OK);
+    flow_control[0] = 0x30u;
+    flow_control[1] = 0u;
+    flow_control[2] = 0xF1u;
+    CHECK(zarc_isotp_send_flow_control(&quantized, flow_control, 3u, 300) == ZARC_OK);
+    CHECK(quantized.stmin_ms == 1u && quantized.next_ms == 301u);
+    CHECK(zarc_isotp_send_next(&quantized, 300u, frame, sizeof frame,
+        &frame_length) == ZARC_CONFLICT);
+
+    /* Reserved and out-of-range bytes abort the transfer instead of being
+     * guessed, and the refusal is observable on the sender. */
+    for (index = 0; index < sizeof refused / sizeof refused[0]; ++index) {
+        struct zarc_isotp_sender sender = {0};
+        CHECK(zarc_isotp_send_begin(&sender, &config, payload, sizeof payload, 100,
+            frame, sizeof frame, &frame_length) == ZARC_OK);
+        flow_control[0] = 0x30u;
+        flow_control[1] = 0u;
+        flow_control[2] = refused[index];
+        CHECK(zarc_isotp_send_flow_control(&sender, flow_control, 3u, 200) == ZARC_DENIED);
+        CHECK(sender.failure == ZARC_ISOTP_FAIL_FLOW_CONTROL);
+        CHECK(!sender.started && !sender.waiting_flow_control && !sender.complete);
+        CHECK(sender.stmin_ms == 0u && sender.next_ms == 0u);
+        /* Nothing continues: the aborted transfer cannot emit a further frame. */
+        CHECK(zarc_isotp_send_next(&sender, 201u, frame, sizeof frame,
+            &frame_length) == ZARC_CONFLICT && frame_length == 0u);
+    }
+    return 0;
+}
+
 static int isotp_failure_test(void)
 {
     const struct zarc_isotp_config config = isotp_config(0, 0);
@@ -462,7 +548,8 @@ static int freshness_test(void)
 int main(void)
 {
     if (cyclic_test() || packed_test() || isotp_single_test() ||
-        isotp_segmented_test() || isotp_failure_test() ||
+        isotp_segmented_test() || isotp_separation_time_test() ||
+        isotp_failure_test() ||
         isotp_wide_frame_test() || freshness_test())
         return 1;
     printf("ZARC-CONTRACT PASS\n");

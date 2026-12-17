@@ -11,6 +11,9 @@ MAX_SIGNALS = 128
 NAME = r"[A-Za-z_][A-Za-z0-9_]{0,63}"
 NUMBER = r"[+-]?(?:[0-9]{1,12}(?:\.[0-9]{1,12})?|\.[0-9]{1,12})"
 FRAME = re.compile(r"BO_\s+([0-9]{1,4})\s+(" + NAME + r"):\s+([1-8])\s+(" + NAME + r")")
+# DBC byte-order flag: @1 = Intel/little-endian; @0 = Motorola/big-endian
+# (Vector DBC text convention). This migration subset admits only @1 signals,
+# so byte_order below is always "little".
 SIGNAL = re.compile(r'SG_\s+(' + NAME + r')\s*:\s*([0-9]{1,2})\|([0-9]{1,2})@1([+-])\s*'
                     r'\((' + NUMBER + r'),\s*(' + NUMBER + r')\)\s*'
                     r'\[(' + NUMBER + r')\|(' + NUMBER + r')\]\s*"([^"\\]{0,32})"\s+(' + NAME + r')')

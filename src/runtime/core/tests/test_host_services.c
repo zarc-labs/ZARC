@@ -71,6 +71,70 @@ static void test_delegation(void)
     CHECK(zarc_delegation_revoke(&table, 9u, 0x10u) == ZARC_UNAVAILABLE);
 }
 
+/* MD-D1-08: the (principal, capability) conflict is the authority-integrity
+ * guard, not an inconvenience. The refused re-grant must leave the stored scope
+ * untouched, must consume no capacity, and a revoked pair must not be revivable
+ * in the same table. Pinned so any future relaxation is a deliberate change. */
+static void test_delegation_regrant_is_terminal(void)
+{
+    struct zarc_delegation_table table;
+    memset(&table, 0, sizeof(table));
+
+    CHECK(zarc_delegation_grant(&table, 7u, 0x10u, 0x1u, true) == ZARC_OK);
+    CHECK(table.count == 1u);
+    CHECK(table.entries[0].scope == 0x1u);
+
+    /* A wider scope over the same pair is refused and cannot overwrite. */
+    CHECK(zarc_delegation_grant(&table, 7u, 0x10u, 0x7u, true) == ZARC_CONFLICT);
+    CHECK(table.count == 1u);
+    CHECK(table.entries[0].scope == 0x1u);
+    CHECK(table.entries[0].reviewed);
+    CHECK(table.entries[0].active);
+    /* The refused escalation grants nothing: the wider scope stays denied and
+     * the originally granted scope still holds. */
+    CHECK(zarc_delegation_check(&table, 7u, 0x10u, 0x7u) == ZARC_DENIED);
+    CHECK(zarc_delegation_check(&table, 7u, 0x10u, 0x1u) == ZARC_OK);
+    /* A refusal is not a denial; only an unreviewed grant counts as one. */
+    CHECK(table.denials == 0u);
+
+    /* Revocation is terminal for the pair in this table: the conflict match
+     * ignores `active`, so the entry survives as a marker and re-granting the
+     * same capability, even with a narrower scope, stays refused. */
+    CHECK(zarc_delegation_revoke(&table, 7u, 0x10u) == ZARC_OK);
+    CHECK(table.entries[0].active == false);
+    CHECK(table.count == 1u);
+    CHECK(zarc_delegation_grant(&table, 7u, 0x10u, 0x1u, true) == ZARC_CONFLICT);
+    CHECK(table.count == 1u);
+    CHECK(table.entries[0].active == false);
+    CHECK(zarc_delegation_check(&table, 7u, 0x10u, 0x1u) == ZARC_DENIED);
+
+    /* A different capability for the same principal is an ordinary new grant, and
+     * a revoked capability may still be granted to a different principal. */
+    CHECK(zarc_delegation_grant(&table, 7u, 0x11u, 0x2u, true) == ZARC_OK);
+    CHECK(zarc_delegation_check(&table, 7u, 0x11u, 0x2u) == ZARC_OK);
+    CHECK(zarc_delegation_grant(&table, 8u, 0x10u, 0x3u, true) == ZARC_OK);
+    CHECK(zarc_delegation_check(&table, 8u, 0x10u, 0x3u) == ZARC_OK);
+    CHECK(table.count == 3u);
+
+    /* Capacity accounting: a full table refuses on capacity rather than on the
+     * conflict rule, and no refusal consumes a slot. */
+    while (table.count < ZARC_DELEGATIONS)
+        CHECK(zarc_delegation_grant(&table, 20u + table.count, 0x40u + table.count,
+                                    0x1u, true) == ZARC_OK);
+    CHECK(table.count == ZARC_DELEGATIONS);
+    CHECK(zarc_delegation_grant(&table, 99u, 0x80u, 0x1u, true) == ZARC_FULL);
+    CHECK(table.count == ZARC_DELEGATIONS);
+    CHECK(zarc_delegation_grant(&table, 7u, 0x10u, 0x1u, true) == ZARC_CONFLICT);
+    CHECK(table.count == ZARC_DELEGATIONS);
+    CHECK(table.denials == 0u);
+    /* Unreviewed attempts are refused before the conflict and capacity rules, so
+     * an unreviewed escalation cannot even consume a search of the table. */
+    CHECK(zarc_delegation_grant(&table, 7u, 0x10u, 0x7u, false) == ZARC_DENIED);
+    CHECK(table.denials == 1u);
+    CHECK(table.count == ZARC_DELEGATIONS);
+    CHECK(zarc_delegation_check(&table, 7u, 0x10u, 0x7u) == ZARC_DENIED);
+}
+
 static struct zarc_telemetry_policy telemetry_policy(void)
 {
     struct zarc_telemetry_policy policy;
@@ -251,6 +315,7 @@ int main(void)
 {
     test_quota_and_reserved_capacity();
     test_delegation();
+    test_delegation_regrant_is_terminal();
     test_telemetry_export();
     test_rollout_progress();
     test_rollout_without_pause_on_failure();

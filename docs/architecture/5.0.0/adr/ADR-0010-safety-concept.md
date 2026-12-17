@@ -21,7 +21,7 @@ ZARC-SAF-001 requires allocated safety obligations and evidence interfaces for s
 - Safety-profile evidence can be assembled without ZARC asserting ASIL achievement.
 - The architecture must carry safety assumptions from the product; it cannot invent them.
 - Fault injection and analysis are mandatory verification methods for safety mechanisms.
-- SOTIF analysis enriches the product argument but does not change the active requirements revision or create a normative work product until CR-017 is dispositioned.
+- SOTIF analysis enriches the product argument but does not change the active requirements revision or create a normative work product; the CR-017 owner disposition of 2026-12-17 places any such work product in the 5.1.0 lane's controlled revision.
 
 ## Alternatives considered
 

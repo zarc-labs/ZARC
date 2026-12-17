@@ -19,6 +19,11 @@ struct zarc_campaign_status {
 struct zarc_campaign_capture {
     struct zarc_campaign_sample samples[ZARC_CAMPAIGN_CAPACITY];
     uint64_t released,completed,lost,release_tick,last_tick;
+    /* Ordinal of the release that is currently active, captured at acceptance.
+     * A refused release still counts in `released`, so deriving the sample
+     * identity from `released-1` at completion time would attribute the sample
+     * to a later, refused release (MD-D1-04). */
+    uint64_t release_sequence;
     unsigned head,count,high_water;
     bool active,seen,fault;
 };
@@ -43,7 +48,7 @@ static inline void zarc_campaign_release(struct zarc_campaign_capture *c,uint64_
          * release retains its identity until completion is disposed of. */
         zarc_campaign_loss(c); return;
     }
-    c->release_tick=tick; c->active=true;
+    c->release_tick=tick; c->release_sequence=c->released-1u; c->active=true;
 }
 static inline void zarc_campaign_complete(struct zarc_campaign_capture *c,uint64_t tick,bool ok)
 {
@@ -58,8 +63,10 @@ static inline void zarc_campaign_complete(struct zarc_campaign_capture *c,uint64
         zarc_campaign_loss(c); return;
     }
     unsigned index=(c->head+c->count)%ZARC_CAMPAIGN_CAPACITY;
+    /* The sample belongs to the release that was accepted, not to the most
+     * recent release call, which may have been refused after counting itself. */
     c->samples[index]=(struct zarc_campaign_sample){
-        c->released-1,c->release_tick,tick,ok};
+        c->release_sequence,c->release_tick,tick,ok};
     if (++c->count>c->high_water) c->high_water=c->count;
     if (!ok) c->fault=true;
 }

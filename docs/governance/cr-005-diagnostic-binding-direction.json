@@ -105,6 +105,6 @@
     "Exercise independent benign isolated conformance and negative cases, including inactive authority, resource limits and session separation.",
     "Reconcile Studio offline diagnostics and metadata integration with selected upstream scope; retain evidence classifications."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

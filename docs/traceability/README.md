@@ -29,21 +29,25 @@ One row per obligation at obligation granularity, five row classes tallied in
 | `BASELINE_CLAUSE` | 46 | `docs/requirements/5.0.0/clauses.csv` |
 | `CROSS_REPO_CANDIDATE` | 161 | `docs/governance/master-task-register.csv` mirror rows (71 ZARC-Studio `STU-*`, 90 OAIF `OAIF-REQ-C*` candidate rows) |
 
-Multi-valued relationships live in the normalized tables under `mappings/`,
-never as comma-separated cells:
+The normalized tables under `mappings/` stay authoritative for individual
+edges; the matrix also transcribes the pointer edges verbatim per row (G4-02),
+so `stakeholder_need_id`, `source_file` and `test_file` carry semicolon-joined
+value sets instead of a single entry:
 
 - `needs-to-requirements.csv`
 - `requirements-to-clauses.csv`
-- `requirements-to-source.csv`
+- `requirements-to-source.csv` (feeds the RTM `source_file` column)
 - `requirements-to-tests.csv` (kinds: `CANDIDATE_TEST_PATH`, `UNIT_SELECTOR`,
-  `WORKFLOW_TEST_REF`)
+  `WORKFLOW_TEST_REF`; the first two path kinds feed the RTM `test_file`
+  column. Because the matrix reads this register, the generator refreshes the
+  mappings first and `--check` fails if the matrix predates a mapping refresh)
 - `requirements-to-architecture.csv` (kinds: `CAPABILITY`, `COMPONENT`,
   `INTERFACE`, `ADR`)
 - `requirements-to-evidence.csv` (current state: every obligation `MISSING`)
 
 ## Honest-status guarantees
 
-- The baseline is DRAFT with approval PENDING (issue #345); no row may claim an
+- The baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no row may claim an
   approved baseline.
 - Every trace row records `NOT RUN`; `verification_status` is `NOT_EXECUTED`
   and `evidence_status` is `MISSING` for all baseline rows.
@@ -55,7 +59,8 @@ never as comma-separated cells:
 - Cross-repository rows keep the source register's own status verbatim in
   `source_status` and claim no ZARC-side verification.
 - "-" (a single hyphen) marks a field with no honestly recordable value; the
-  full value sets live in the `mappings/` tables.
+  pointer columns carry only value sets the controlled inputs record, and a
+  populated pointer remains linkage, never executed evidence.
 
 ## Metrics
 

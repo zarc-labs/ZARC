@@ -211,6 +211,19 @@ static enum zarc_result receive_diagnostic(struct zarc_doip *node,
         ++node->malformed;
         return ZARC_INVALID;
     }
+    /* Gate for creating a connection when routing activation is optional: a
+     * tester the policy refuses must not occupy a connection slot. With
+     * activation required this gate is skipped, because the routing activation
+     * request already evaluated the policy for this tester.
+     *
+     * Note the deliberate duplication: when this branch runs, the same frame is
+     * authorized a second time below, at the per-frame ownership check. The
+     * per-message authorization decision of ISO 13400-2 is
+     * mandatory, so the later evaluation cannot be dropped; the pre-gate exists
+     * only to keep an unauthorized tester from allocating state. A stateful
+     * policy is therefore charged twice per accepted frame and once per
+     * pre-refused frame - see test_admit_reevaluation, which pins the counts
+     * (MD-D1-09). */
     if (!node->config.require_activation && !node->config.admit(node->config.context, source)) {
         ++node->refused;
         return ZARC_DENIED;
@@ -228,6 +241,10 @@ static enum zarc_result receive_diagnostic(struct zarc_doip *node,
         ++node->refused;
         return ZARC_DENIED;
     }
+    /* The mandatory per-message authorization re-check (see the pre-gate above):
+     * it also binds the frame to the tester that owns the connection, so a second
+     * tester cannot inject into an occupied one, and a policy that revoked the
+     * tester between frames is honoured on the next frame. */
     if (source != connection->tester || !node->config.admit(node->config.context, source)) {
         ++node->refused;
         (void)diagnostic_ack(node, source, ZARC_DOIP_ACK_INVALID_SOURCE, payload,

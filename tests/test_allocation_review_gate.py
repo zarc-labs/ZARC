@@ -2,6 +2,7 @@
 """Regression tests for allocation provenance and the blanket review gate."""
 import csv
 import io
+import re
 import shutil
 import tempfile
 import unittest
@@ -278,7 +279,7 @@ class GateTests(Fixture):
 
 
 class RealCheckoutTests(unittest.TestCase):
-    """Counts reconcile with the controlled rules file; the debt is on the books."""
+    """Counts reconcile with the controlled rules file and with the review books."""
 
     @classmethod
     def setUpClass(cls):
@@ -286,6 +287,7 @@ class RealCheckoutTests(unittest.TestCase):
         cls.records = gate.seed_plan(ROOT)
         cls.rules = gen.read_csv(gen.RULES)
         cls.reqs = gen.read_csv(gen.REQ)
+        cls.reqs_by_id = {r["ID"]: r for r in cls.reqs}
         cls.winners = {r["ID"]: gen.choose_rule(cls.rules, r) for r in cls.reqs}
         cls.blanket = sorted(rid for rid, won in cls.winners.items() if gen.is_blanket(won))
 
@@ -309,20 +311,83 @@ class RealCheckoutTests(unittest.TestCase):
         self.assertEqual(sorted(ids), self.blanket)
         self.assertEqual(len(ids), self.counts["records"])
 
-    def test_no_row_is_pre_marked_as_reviewed(self):
+    def test_no_sign_off_is_unbacked_or_detached_from_its_basis(self):
+        """A row is either untouched seed data or a complete, digest-bound sign-off.
+
+        Authored while every blanket row was still seeded `UNREVIEWED`; kept as the
+        reciprocal guard after the 2026-12-17 delegated owner dispositions closed the
+        set. Seeding must never pre-mark a row as reviewed, and any recorded
+        disposition must carry full provenance bound to the requirement text,
+        acceptance and allocation outcome it was written against.
+        """
         rows = gate.read_rows(gate.review_path(ROOT))
         self.assertTrue(rows)
         for row in rows:
-            self.assertEqual(row["Review_Disposition"], gen.UNREVIEWED)
-            self.assertEqual(row["Reviewer"], "")
-            self.assertEqual(row["Review_Date"], "")
-        self.assertEqual(self.counts["unreviewed"], len(rows))
+            rid = row["Requirement_ID"]
+            self.assertIn(row["Review_Disposition"],
+                          (gen.UNREVIEWED,) + gen.REVIEWED_DISPOSITIONS, rid)
+            if row["Review_Disposition"] == gen.UNREVIEWED:
+                for field in ("Reviewer", "Review_Date", "Change_Request", "Review_Note"):
+                    self.assertEqual(row[field], "", f"{rid} is UNREVIEWED but carries {field}")
+                continue
+            self.assertTrue(row["Reviewer"].strip(), f"{rid} has no named reviewer")
+            self.assertTrue(gate.is_iso_date(row["Review_Date"]),
+                            f"{rid} has no valid review date")
+            self.assertTrue(row["Review_Note"].strip(),
+                            f"{rid} is signed off with no recorded rationale")
+            if row["Review_Disposition"] == "DEFERRED_CHANGE_REQUEST":
+                self.assertTrue(row["Change_Request"].strip(),
+                                f"{rid} deferral names no change request")
+            self.assertEqual(
+                row["Reviewed_Basis"],
+                gate.review_basis(self.reqs_by_id[rid], self.winners[rid]),
+                f"{rid} sign-off is not bound to the current text and allocation")
+        self.assertEqual(self.counts["unreviewed"],
+                         sum(1 for row in rows if row["Review_Disposition"] == gen.UNREVIEWED))
 
-    def test_gate_is_red_today_and_names_every_outstanding_row(self):
-        self.assertGreater(self.counts["unreviewed"], 0)
+    def test_gate_status_matches_the_disposition_books(self):
+        """Red while any blanket row lacks a disposition; green once the set is closed.
+
+        The real checkout was red by design with 170 outstanding rows until the
+        2026-12-17 delegated owner dispositions; each still-outstanding row must be
+        named by its own finding either way. The red path and its banner stay covered
+        by the synthetic fixtures in `GateTests`.
+        """
         self.assertEqual(sum(1 for e in self.errors
                              if "no recorded review disposition" in e),
                          self.counts["unreviewed"])
+        self.assertEqual(self.counts["unreviewed"], 0)
+        self.assertEqual(self.errors, [])
+        self.assertEqual(self.counts["records"], len(self.blanket))
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = gate.main([])
+        self.assertEqual(code, 0)
+        self.assertIn("outstanding sign-off: 0", out.getvalue())
+        self.assertIn("PASS: every blanket-allocated requirement carries a bound "
+                      "review disposition.", out.getvalue())
+        self.assertIn("not acceptance", out.getvalue())
+
+    def test_deferrals_cite_a_real_change_request_or_an_explicit_new_cr(self):
+        """A deferral may name an existing ARC-024 CR, never an invented one.
+
+        A deferred allocation is only actionable if the change request it waits on is
+        identifiable; quoting a CR number that the register does not define would
+        fabricate provenance. Anything not already in ARC-024 must instead say, in
+        the field itself, that a new CR has yet to be raised.
+        """
+        register = (ROOT / "docs/architecture/5.0.0/24-change-requests.md").read_text(
+            encoding="utf-8")
+        defined = set(re.findall(r"CR-\d{3}", register))
+        self.assertTrue(defined, "ARC-024 change-request register parsed empty")
+        for row in gate.read_rows(gate.review_path(ROOT)):
+            if row["Review_Disposition"] != "DEFERRED_CHANGE_REQUEST":
+                continue
+            cited = set(re.findall(r"CR-\d{3}", row["Change_Request"]))
+            self.assertTrue(cited or "new CR" in row["Change_Request"],
+                            f"{row['Requirement_ID']}: deferral names no change request")
+            self.assertEqual(cited - defined, set(),
+                             f"{row['Requirement_ID']} cites an undefined change request")
 
     def test_no_provenance_drift_between_artefact_and_rules(self):
         self.assertEqual([e for e in self.errors if "artefact" in e], [])

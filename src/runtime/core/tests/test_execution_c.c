@@ -132,5 +132,15 @@ int main(void) {
     struct zarc_exec_queue_evidence q;
     ZARC_TEST_CHECK(zarc_exec_queue_evidence_read(e,0,&q)==ZARC_EXEC_OK && q.admitted==3 && q.committed==1 && q.cancelled==2 && q.unresolved==0 && q.queued==0 && q.high_water==2);
     ZARC_TEST_CHECK(zarc_exec_queue_evidence_read(e,99,&q)==ZARC_EXEC_UNAVAILABLE && q.admitted==3);
+    /* MD-D1-05: the C++ QueueEvidence lifetime saturation disclosure crosses the
+     * C ABI. A normal epoch reports an exact aggregate, and a refused read leaves
+     * the caller's disclosure bit untouched, so a stale saturated flag cannot be
+     * silently cleared by a refused read. */
+    ZARC_TEST_CHECK(zarc_exec_queue_evidence_read(e,1,&q)==ZARC_EXEC_OK && !q.counter_precision_lost);
+    q.counter_precision_lost=1;
+    ZARC_TEST_CHECK(zarc_exec_queue_evidence_read(e,99,&q)==ZARC_EXEC_UNAVAILABLE && q.counter_precision_lost==1);
+    /* Appended last: the disclosure field must not move an existing offset. */
+    ZARC_TEST_CHECK(offsetof(struct zarc_exec_queue_evidence,counter_precision_lost)==
+                    offsetof(struct zarc_exec_queue_evidence,high_water)+sizeof(size_t));
     ZARC_TEST_CHECK(zarc_exec_destroy(e)==ZARC_EXEC_OK); free_storage(storage); return 0;
 }

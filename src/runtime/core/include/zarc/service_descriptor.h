@@ -63,6 +63,10 @@ struct zarc_registry {
     uint32_t version;
     uint32_t refusals;
     bool declared;
+    /* Add-time dependency-cycle refusals, counted separately from the version
+     * and policy refusals in refusals (MD-D1-03). Appended last, so no existing
+     * field moves. */
+    uint32_t cycles;
 };
 
 /* The explicit limit reported when a view is not authorized for a detail. */
@@ -77,7 +81,10 @@ struct zarc_visibility {
 enum zarc_result zarc_registry_declare(struct zarc_registry *registry,
     uint32_t version);
 /* Identifier and name are unique and non-zero; budgets and the transition
- * deadline are mandatory, and a service cannot depend on itself. */
+ * deadline are mandatory, a service cannot depend on itself, and a dependency
+ * graph that closes on this descriptor is refused with ZARC_CONFLICT. Declaring
+ * a dependency on an identifier that is not registered yet stays admissible: it
+ * blocks readiness instead of being a cycle. */
 enum zarc_result zarc_registry_add(struct zarc_registry *registry,
     const struct zarc_service_descriptor *service);
 enum zarc_result zarc_registry_resolve(const struct zarc_registry *registry,

@@ -22,6 +22,109 @@ static void activation_payload(uint8_t *payload, uint16_t tester, uint8_t kind)
     payload[6] = 0;
 }
 
+/* MD-D1-09 review note, pinned rather than changed. With routing activation
+ * optional (config.require_activation == false) a single inbound diagnostic
+ * message evaluates the policy admit callback twice: once as the gate that
+ * decides whether an unoccupied connection may be created at all, and once again
+ * as the per-frame ownership/authority re-check. ISO 13400-2 requires the
+ * per-frame authorization decision, so the second evaluation is the one that must
+ * stay; the first is what keeps a refused tester from occupying a connection slot.
+ * The consequence an integrator must know about is that a stateful policy -- a
+ * token bucket, a per-tester rate counter, an audit log -- is charged twice per
+ * accepted frame, while a frame refused by the pre-gate is charged once.
+ * With activation required, the pre-gate is skipped and an activated connection
+ * is charged exactly one evaluation per frame.
+ * All four counts below are assertions about the current design. */
+static unsigned admit_calls;
+static uint16_t admit_last;
+
+static bool counting_admit(void *context, uint16_t tester_address)
+{
+    (void)context;
+    ++admit_calls;
+    admit_last = tester_address;
+    return tester_address != 0x0F01u;
+}
+
+static struct zarc_doip_config counting_config(bool require_activation)
+{
+    struct zarc_doip_config config = {0};
+    config.entity_address = 0x0E00u;
+    config.vehicle_address = 0x0E80u;
+    config.max_connections = 2;
+    config.require_activation = require_activation;
+    config.allow_default_activation = true;
+    config.allow_central_activation = false;
+    config.activation_timeout_ms = 1000;
+    config.inactivity_timeout_ms = 5000;
+    config.admit = counting_admit;
+    config.context = NULL;
+    memcpy(config.vin, "ZARC0000000000001", ZARC_DOIP_VIN_LENGTH);
+    return config;
+}
+
+static int test_admit_reevaluation(void)
+{
+    uint8_t request[64];
+    uint8_t response[64];
+    uint8_t activation[7];
+    size_t length = 0;
+    size_t response_length = 0;
+    /* source 0x0E80, target 0x0E00, TesterPresent. */
+    const uint8_t diagnostic[6] = {0x0E, 0x80, 0x0E, 0x00, 0x3E, 0x00};
+    const uint8_t refused_source[6] = {0x0F, 0x01, 0x0E, 0x00, 0x3E, 0x00};
+
+    /* Activation optional: two evaluations per accepted frame, one per refused. */
+    struct zarc_doip optional = {0};
+    struct zarc_doip_config config = counting_config(false);
+    CHECK(zarc_doip_init(&optional, &config) == ZARC_OK);
+    admit_calls = 0;
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_DIAGNOSTIC_MESSAGE, diagnostic,
+        sizeof diagnostic, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&optional, 1, request, length, 100, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(admit_calls == 2u);
+    CHECK(admit_last == 0x0E80u);
+    /* The count is per frame, not per connection: a second frame is charged the
+     * same two evaluations. */
+    CHECK(zarc_doip_receive(&optional, 1, request, length, 110, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(admit_calls == 4u);
+    /* A tester refused by the pre-gate is charged once, occupies no connection and
+     * is not counted as accepted. */
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_DIAGNOSTIC_MESSAGE, refused_source,
+        sizeof refused_source, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&optional, 2, request, length, 120, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(admit_calls == 5u);
+    CHECK(optional.accepted == 2u);
+    CHECK(optional.refused == 1u);
+    CHECK(zarc_doip_routing(&optional, 2) == ZARC_DOIP_ROUTING_FREE);
+
+    /* Activation required: the pre-gate is skipped, so the routing request is one
+     * evaluation and every frame on the activated connection is exactly one. */
+    struct zarc_doip gated = {0};
+    config = counting_config(true);
+    CHECK(zarc_doip_init(&gated, &config) == ZARC_OK);
+    admit_calls = 0;
+    activation_payload(activation, 0x0E80u, 0x00u);
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_ROUTING_ACTIVATION_REQUEST, activation,
+        sizeof activation, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&gated, 1, request, length, 100, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(admit_calls == 1u);
+    CHECK(gated.activations == 1u);
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_DIAGNOSTIC_MESSAGE, diagnostic,
+        sizeof diagnostic, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&gated, 1, request, length, 110, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(admit_calls == 2u);
+    CHECK(zarc_doip_receive(&gated, 1, request, length, 120, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(admit_calls == 3u);
+    return 0;
+}
+
 int main(void)
 {
     struct zarc_doip_config config = {0};
@@ -238,6 +341,7 @@ int main(void)
     CHECK(zarc_doip_routing(&optional, 1) == ZARC_DOIP_ROUTING_FREE);
     CHECK(zarc_doip_send_diagnostic(&node, 1, body, ZARC_DOIP_PAYLOAD_MAX - 3u,
         9000, out, sizeof out, &length) == ZARC_INVALID);
+    if (test_admit_reevaluation()) return 1;
     printf("ZARC-DOIP PASS\n");
     return 0;
 }

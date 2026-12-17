@@ -115,6 +115,6 @@
     "Reconcile existing lifecycle and evidence services with missing defensive monitoring integration; execute benign synthetic and applicable qualified verification.",
     "Obtain accountable security review and actual configuration-bound evidence before claims."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

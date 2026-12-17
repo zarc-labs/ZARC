@@ -168,6 +168,6 @@
     "Populate and review each applicable work product; justify exclusions.",
     "Run applicable virtual, physical/HIL and independent verification; retain exact-configuration evidence."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

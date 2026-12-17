@@ -43,6 +43,15 @@ def ldf_observations(path, expected_sha256):
 def dbc_database(path, expected_sha256):
     """Strict small DBC subset: VERSION, BU_, BO_, Intel/Motorola integer SG_.
     Reject unsupported declarations instead of silently dropping them.
+
+    Signal byte-order flag follows the conventional Vector/CANdb++ DBC text
+    grammar ``SG_ name : start|width@order sign`` where ``@0`` is Motorola
+    (big-endian) and ``@1`` is Intel (little-endian); ``@1`` therefore maps to
+    ``little_endian`` True below. This is what the estate's own golden fixtures
+    already assert (e.g. ``simulation/vehicle/wp06-graph.dbc`` declares its
+    big-endian ``!HHi`` graph fields with ``@0``). Do NOT invert this mapping:
+    the C codec, the Python reference decoder and ZARC-Studio all agree on
+    ``@0``=Motorola / ``@1``=Intel.
     """
     raw = pinned_bytes(path, expected_sha256)
     name = r"[A-Za-z_][A-Za-z_0-9]{0,63}"
@@ -87,6 +96,8 @@ def dbc_database(path, expected_sha256):
         upper = (1 << (width-(sign == "-")))-1
         if not lower <= lo <= hi <= upper:
             raise ValueError("invalid DBC range")
+        # order is the DBC byte-order flag: "1" = Intel/little-endian,
+        # "0" = Motorola/big-endian (Vector DBC text convention).
         bits = set(signal_bits(start, width, order == "1", current["size"]))
         if any(bits & set(signal_bits(s["start"], s["width"], s["little_endian"], current["size"]))
                for s in current["signals"].values()):
