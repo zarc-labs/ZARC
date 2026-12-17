@@ -35,5 +35,42 @@ class LogicalClockTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             project(self.fixture(),anchors)
 
+    def test_malformed_snapshot_refused(self):
+        for field in ("sources", "observations", "run_id"):
+            snapshot=self.fixture()
+            del snapshot[field]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                project(snapshot,self.anchors())
+        for field, value in (("sources", []), ("observations", None), ("run_id", 1)):
+            snapshot=self.fixture()
+            snapshot[field]=value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                project(snapshot,self.anchors())
+
+    def test_invalid_observation_refused(self):
+        for field, value in (("source", "unknown"), ("source", []),
+                             ("sequence", True), ("arrival_ordinal", -1),
+                             ("source_ns", True)):
+            snapshot=self.fixture()
+            snapshot["observations"][0][field]=value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                project(snapshot,self.anchors())
+        snapshot=self.fixture()
+        del snapshot["observations"][0]["source_ns"]
+        with self.assertRaises(ValueError):
+            project(snapshot,self.anchors())
+
+    def test_anchor_boundaries_and_missing_timestamp(self):
+        snapshot=self.fixture()
+        snapshot["observations"][0]["source_ns"]=10
+        snapshot["observations"][1]["source_ns"]=200
+        result=project(snapshot,self.anchors())["observations"]
+        self.assertEqual([(r["logical_lower_ns"],r["logical_upper_ns"]) for r in result],
+                         [(0,2),(96,104)])
+        snapshot["observations"][0]["source_ns"]=None
+        result=project(snapshot,self.anchors())["observations"]
+        self.assertEqual([r["source"] for r in result],["b"])
+
+
 if __name__ == "__main__":
     unittest.main()

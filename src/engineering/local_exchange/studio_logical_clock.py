@@ -14,6 +14,10 @@ def integer(value):
 def project(snapshot, anchors):
     if (type(snapshot) is not dict or snapshot.get("schema")!="zarc.studio-run-acquisition/1"
             or snapshot.get("freshness")!="HISTORICAL"
+            or type(snapshot.get("sources")) is not dict or not snapshot["sources"]
+            or any(type(source) is not str or not source for source in snapshot["sources"])
+            or type(snapshot.get("observations")) is not list
+            or type(snapshot.get("run_id")) is not str or not snapshot["run_id"]
             or type(anchors) is not dict or set(anchors)!=set(snapshot["sources"])):
         raise ValueError("Completed acquisition and exact source anchors required")
     maps={}
@@ -30,6 +34,11 @@ def project(snapshot, anchors):
         maps[source]=(first,last)
     result=[]
     for row in snapshot["observations"]:
+        if (type(row) is not dict
+                or not {"source", "sequence", "source_ns", "arrival_ordinal"} <= row.keys()
+                or type(row["source"]) is not str or row["source"] not in maps
+                or not integer(row["sequence"]) or not integer(row["arrival_ordinal"])):
+            raise ValueError("Invalid acquisition observation")
         if row["source_ns"] is None:
             continue
         a,b=maps[row["source"]]
