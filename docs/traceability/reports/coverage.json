@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:7f8abe7543f1e87ea95fcc557699137433274ec4c23ed05cb3c1575c66aae76f",
+  "input_digest": "sha256:a661b50f49b40fd984cff5f1d89c214afcd3f115c7ba40469ce018c540c8b566",
   "row_counts": {
     "BASELINE_REQUIREMENT": 380,
     "BASELINE_CLAUSE": 46,
@@ -169,6 +169,28 @@
     "studio_mirror_gap": {
       "unmirrored_ids": [],
       "resolution": "Earlier revisions of the ZARC master task register mirrored only 64 of the 71 Studio requirements (STU-3D-001..007 were absent, verified 2026-12-16 against Studio main c9865d9). At this revision the register history merge (main 057cd992) brought all seven into the mirror, so coverage is now 71/71. The engine asserts the mirror still carries all 71 recorded identifiers and fails when coverage drifts."
+    },
+    "rtm_pointer_columns": {
+      "resolution": "G4-02 closure: baseline rows now carry verbatim row-level pointers. stakeholder_need_id lists every Stakeholder_needs entry of the requirement (semicolon-joined, from requirements.csv, so the RTM column alone reproduces stakeholder_need_traceability); source_file lists the candidate source paths from candidate-implementation-links.json; test_file lists the candidate test paths from mappings/requirements-to-tests.csv (CANDIDATE_TEST_PATH and WORKFLOW_TEST_REF rows). '-' records that the controlled inputs carry no such value; the normalized mappings/ tables remain authoritative for individual edges and no pointer column is promoted to executed evidence.",
+      "populated_rows_by_class": {
+        "stakeholder_need_id": {
+          "BASELINE_CLAUSE": 0,
+          "BASELINE_REQUIREMENT": 380,
+          "CROSS_REPO_CANDIDATE": 0
+        },
+        "source_file": {
+          "BASELINE_CLAUSE": 46,
+          "BASELINE_REQUIREMENT": 380,
+          "CROSS_REPO_CANDIDATE": 0
+        },
+        "test_file": {
+          "BASELINE_CLAUSE": 38,
+          "BASELINE_REQUIREMENT": 339,
+          "CROSS_REPO_CANDIDATE": 0
+        }
+      },
+      "distinct_needs_referenced_in_rtm": 54,
+      "distinct_needs_declared": 54
     }
   },
   "definition_of_done": {
