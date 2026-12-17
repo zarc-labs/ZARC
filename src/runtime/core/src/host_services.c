@@ -124,6 +124,19 @@ enum zarc_result zarc_delegation_grant(struct zarc_delegation_table *table,
         table->denials++;
         return ZARC_DENIED;
     }
+    /* (principal, capability) is the delegation identity, so a repeat grant of a
+     * pair the table already holds is refused as a conflict and the stored entry
+     * is never rewritten. Two consequences are deliberate and are pinned by the
+     * module test (MD-D1-08):
+     *  - a wider scope cannot be smuggled in over an existing grant. Authority
+     *    only ever arrives through the reviewed grant that created the entry, so a
+     *    caller that misremembers a scope gets a refusal, not a silent escalation.
+     *  - the match ignores `active`, so a revoked delegation stays revoked for the
+     *    life of the table. Revocation cannot be undone by re-granting the same
+     *    capability: reinstating it means provisioning a fresh table, which is the
+     *    auditable event. A slot is not freed for reuse by an emergency grant.
+     * Anything else (a different capability for the same principal) is an ordinary
+     * new entry. */
     for (i = 0; i < table->count && i < ZARC_DELEGATIONS; i++)
         if (table->entries[i].principal == principal &&
             table->entries[i].capability == capability) return ZARC_CONFLICT;

@@ -587,5 +587,64 @@ class ExecutionClockNoexceptTests(unittest.TestCase):
         self.assertIn("explicit Execution(Limits limits) noexcept", header)
 
 
+class DelegationRegrantTests(unittest.TestCase):
+    """MD-D1-08: the delegation re-grant path is an authority guard by design.
+
+    The finding asked for the intent to be recorded rather than the behaviour
+    changed. The (principal, capability) conflict refuses a wider scope over an
+    existing grant and, because the match ignores `active`, makes revocation
+    terminal for the table. Both properties are current behaviour; they are
+    pinned so a future relaxation has to be deliberate.
+    """
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_host_services_module_regression_passes(self):
+        code, output = build_and_run(*module_test("host_services"),
+                                     name="test_host_services")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-HOST-SERVICES PASS", output)
+
+    def test_intent_is_recorded_at_the_guard(self):
+        source = (MODULE_SOURCES / "host_services.c").read_text(encoding="utf-8")
+        header = (INCLUDE_DIR / "zarc" / "host_services.h").read_text(encoding="utf-8")
+        self.assertIn("MD-D1-08", source)
+        self.assertIn("a wider scope cannot be smuggled in over an existing grant",
+                      source)
+        self.assertIn("Revocation cannot be undone by re-granting the same", source)
+        self.assertIn("A grant is one-shot per (principal, capability) pair", header)
+        self.assertIn("the same (principal, capability) pair cannot be granted again",
+                      header)
+
+    def test_conflict_match_still_ignores_active(self):
+        """The terminal-revocation property depends on the match not filtering
+        inactive entries; if that changes, the re-grant path stops being a guard."""
+        source = (MODULE_SOURCES / "host_services.c").read_text(encoding="utf-8")
+        guard = (
+            "for (i = 0; i < table->count && i < ZARC_DELEGATIONS; i++)\n"
+            "        if (table->entries[i].principal == principal &&\n"
+            "            table->entries[i].capability == capability) return ZARC_CONFLICT;"
+        )
+        self.assertIn(guard, source)
+        self.assertNotIn("active", guard)
+        # Only an unreviewed grant is a denial; a conflict is a refusal of the
+        # caller's request, not an authority decision against a claimant.
+        denial_block = source[source.index("if (!reviewed) {"):
+                              source.index("if (!reviewed) {") + 90]
+        self.assertIn("table->denials++;", denial_block)
+        self.assertIn("return ZARC_DENIED;", denial_block)
+
+    def test_regrant_vectors_are_pinned_in_the_module_test(self):
+        test = (MODULE_TESTS / "test_host_services.c").read_text(encoding="utf-8")
+        for needle in (
+            "static void test_delegation_regrant_is_terminal(void)",
+            "test_delegation_regrant_is_terminal();",
+            "CHECK(table.entries[0].scope == 0x1u);",
+            "CHECK(zarc_delegation_grant(&table, 7u, 0x10u, 0x1u, true) == ZARC_CONFLICT);",
+            "CHECK(zarc_delegation_check(&table, 7u, 0x10u, 0x7u) == ZARC_DENIED);",
+            "CHECK(zarc_delegation_grant(&table, 99u, 0x80u, 0x1u, true) == ZARC_FULL);",
+        ):
+            self.assertIn(needle, test, f"missing re-grant vector {needle!r}")
+
+
 if __name__ == "__main__":
     unittest.main()
