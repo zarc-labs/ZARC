@@ -6,6 +6,8 @@ with hand-built fixtures only. They require no OAIF checkout, no network and no
 installs. Every assertion concerns DRAFT, NON-NORMATIVE review behaviour; no
 qualified-consumer or normative-admission claim is made or tested here.
 """
+import hashlib
+import json
 import os
 import tempfile
 import unittest
@@ -13,7 +15,7 @@ from pathlib import Path
 from unittest import mock
 
 from engineering.integration.oaif_consumer import OaifConsumer, resolve_oaif_root
-from engineering.integration.oaif_consumer import lifecycle, negotiation
+from engineering.integration.oaif_consumer import contracts, lifecycle, negotiation
 from engineering.integration.oaif_consumer.observation import (
     MAX_INTEGER, StreamSequencing, admit_envelope, admit_observation,
     classify_freshness, project_clock,
@@ -46,6 +48,41 @@ def envelope_record(**changes):
     }
     record.update(changes)
     return record
+
+
+class CandidateInputTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.surface = {"status": "AVAILABLE", "oaif_root": temporary.name}
+        root = Path(temporary.name) / contracts.CANDIDATE_DIRECTORY
+        root.mkdir(parents=True)
+        self.manifest = root / "manifest.json"
+        self.delivery = root / "delivery.json"
+
+    def test_bad_json_shapes_are_reported_without_claiming_comparison(self):
+        self.delivery.write_bytes(b"{}")
+        for manifest in (None, [], {}, {"contracts": None}, {"contracts": []},
+                         {"contracts": [1]}, {"contracts": {}}):
+            with self.subTest(manifest=manifest):
+                self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+                result = contracts.candidate_comparison(self.surface)
+                self.assertEqual(result["status"], "SKIPPED")
+                self.assertIn("candidate unreadable", result["reason"])
+        self.manifest.write_bytes(b'{"contracts":[{}]}')
+        self.delivery.write_bytes(b'[]')
+        self.assertEqual(contracts.candidate_comparison(self.surface)["status"], "SKIPPED")
+
+    def test_digest_covers_original_bytes_including_line_endings(self):
+        raw = b"{}\r\n"
+        self.delivery.write_bytes(raw)
+        entry = {"path": "delivery.json", "sha256": hashlib.sha256(raw).hexdigest()}
+        self.manifest.write_text(json.dumps({"contracts": [entry]}), encoding="utf-8")
+        result = contracts.candidate_comparison(self.surface)
+        self.assertTrue(result["contracts"][0]["delivery_digest_matches"])
+        self.delivery.write_bytes(b"{}")
+        result = contracts.candidate_comparison(self.surface)
+        self.assertFalse(result["contracts"][0]["delivery_digest_matches"])
 
 
 class ObservationAdmissionTests(unittest.TestCase):

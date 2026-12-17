@@ -244,14 +244,21 @@ def candidate_comparison(surface):
                 "normative_approval": "PENDING (Programme D)"}
     try:
         manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
-        delivery = json.loads(delivery_file.read_text(encoding="utf-8"))
+        # Parse and hash the same snapshot, even during a checkout update.
+        delivery_bytes = delivery_file.read_bytes()
+        delivery = json.loads(delivery_bytes.decode("utf-8"))
+        if not isinstance(manifest, dict) or not isinstance(delivery, dict):
+            raise ValueError("manifest and delivery must be JSON objects")
+        entries = manifest.get("contracts")
+        if not isinstance(entries, list) or not entries or not all(
+                isinstance(entry, dict) for entry in entries):
+            raise ValueError("contracts must be a nonempty array of objects")
     except (OSError, ValueError) as exc:
         return {"status": "SKIPPED", "reason": f"candidate unreadable: {exc}",
                 "normative_approval": "PENDING (Programme D)"}
-    delivery_bytes = delivery_file.read_bytes()
     delivery_sha256 = hashlib.sha256(delivery_bytes).hexdigest()
     contracts = []
-    for entry in manifest.get("contracts", []):
+    for entry in entries:
         declared = entry.get("sha256")
         contracts.append({
             "id": entry.get("id"),
