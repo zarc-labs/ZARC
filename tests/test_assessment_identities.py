@@ -33,6 +33,7 @@ class AssessmentIdentityTests(unittest.TestCase):
         git("commit", "-qam", "changed content")
         self.record = {"requirement_id": "R1", "reviewed_base": self.base,
                        "allocation_review_base": self.base, "finding": "retain this finding",
+                       "pin_algorithm": "sha256-blob-bytes",
                        "reviewed_files": {"source.txt": hashlib.sha256(b"alpha\n").hexdigest()}}
         self.payload = {"schema": "zarc.implementation-assessments/2", "records": [self.record]}
 
@@ -42,9 +43,32 @@ class AssessmentIdentityTests(unittest.TestCase):
         self.assertEqual(self.payload, original)
         expected = deepcopy(original)
         expected["records"][0]["reviewed_files"]["source.txt"] = self.blob
+        # The emitted pin is a Git blob identity, so the candidate must declare the
+        # matching algorithm; a 40-hex pin under a sha256 declaration is refused by
+        # verify_assessment_pins.
+        expected["records"][0]["pin_algorithm"] = "git-blob-sha1"
         self.assertEqual(candidate, expected)
         self.assertEqual(report["pin_states"], {"EXACT_BYTES": 1})
         self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_candidate_round_trips_through_the_pin_gate(self):
+        # MD-D2A-02 regression: the reconciled candidate must be accepted by the
+        # downstream verifier, whose length cross-check once rejected a candidate
+        # that swapped a 64-hex sha256 pin for a 40-hex blob ID.
+        from engineering.tooling.pipeline import verify_assessment_pins as gate
+        candidate, _report = reconcile(self.root, self.payload)
+        self.assertIsNotNone(candidate)
+        register = self.root / gate.ASSESSMENT_PATH
+        register.parent.mkdir(parents=True)
+        register.write_bytes((json.dumps(candidate, indent=2) + "\n").encode("utf-8"))
+        subprocess.check_output(["git", "add", "-A"], cwd=self.root)
+        subprocess.check_output(["git", "commit", "-qm", "register"], cwd=self.root)
+        ledger, changed = gate.write_ledger(self.root)
+        self.assertTrue(changed)
+        result = gate.verify(self.root)
+        self.assertEqual(result["findings"], [])
+        self.assertEqual(result["identity_failures"], 0)
+        self.assertEqual(result["records"], 1)
 
     def test_crlf_text_variant_and_wrong_digest(self):
         self.record["reviewed_files"]["source.txt"] = hashlib.sha256(b"alpha\r\n").hexdigest()
