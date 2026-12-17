@@ -89,8 +89,18 @@ class CommunicationConsoleTests(unittest.TestCase):
         node = shutil.which("node")
         if node is None:
             self.skipTest("Node.js unavailable")
-        if subprocess.run([node, "-e", "process.exit(typeof WebSocket === 'function' ? 0 : 1)"],
-                          timeout=5).returncode:
+        try:
+            probe = subprocess.run(
+                [node, "-e", "process.exit(typeof WebSocket === 'function' ? 0 : 1)"],
+                timeout=15)
+        except subprocess.TimeoutExpired:
+            # A capability probe that cannot finish is an environmental condition, not a
+            # product failure: the interpreter answering whether it has WebSocket is a
+            # precondition to running, exactly like `node` being absent (skipped above),
+            # so a slow/hung cold start skips instead of erroring the run. The real
+            # WebSocket assertions below are unchanged and still hard-fail on any mismatch.
+            self.skipTest("Node.js capability probe timed out")
+        if probe.returncode:
             self.skipTest("Node.js built-in WebSocket unavailable")
         try:
             installed = version("websockets")
