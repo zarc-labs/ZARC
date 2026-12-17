@@ -9,8 +9,10 @@ export PYTHONPATH="$PWD/src:$PWD"
 output=build/full-python-prerequisites
 mkdir -p "$output"
 mkdir "$output/wheelhouse"
-# Keep the already admitted protobuf hash intact; remove it only from the
-# resolution roots, then require exactly the same hash in the candidate lock.
+# Keep every admitted hash intact in the dependency files; remove the hashes
+# only from the resolution roots (a single --hash anywhere would make pip
+# demand one for the unhashed torch/playwright roots too), then require the
+# same admitted digests again in the candidate lock.
 native=.github/dependencies/native-verification-requirements.txt
 platform=.github/dependencies/platform-verification-requirements.txt
 python - "$native" "$platform" "$output/roots.txt" <<'PYTHON'
@@ -26,7 +28,10 @@ if not pins or any(not re.fullmatch(
 ) for pin in pins):
     raise ValueError("Unexpected native verification pin format")
 roots = [pin.split()[0] for pin in pins]
-roots.extend(platform.read_text().splitlines())
+for line in platform.read_text().splitlines():
+    line = line.strip()
+    if line and not line.startswith("#"):
+        roots.append(line.split(" --hash=")[0])
 roots.extend(["torch==2.10.0+cpu", "playwright==1.58.0"])
 output.write_text("\n".join(roots) + "\n", encoding="utf-8")
 PYTHON
@@ -61,16 +66,32 @@ PYTHON
 python -m engineering.tooling.dependencies.lock_python_report \
     "$output/resolution.json" --out "$output/candidate.lock" \
     --materialize-missing "$output/wheelhouse"
-python - "$native" "$output/candidate.lock" <<'PYTHON'
+python - "$native" "$platform" "$output/candidate.lock" <<'PYTHON'
+import re
 import sys
 from pathlib import Path
 
-native, lock = map(Path, sys.argv[1:])
-expected = {line.strip() for line in native.read_text().splitlines()
-            if line.strip() and not line.lstrip().startswith("#")}
-actual = set(lock.read_text().splitlines())
-if not expected <= actual:
-    raise ValueError("Candidate lock differs from the admitted native wheel pins")
+def admitted_lines(path):
+    rows = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "==" not in line:
+            continue
+        rows[line.split()[0]] = set(re.findall(r"--hash=sha256:([0-9a-f]{64})", line))
+    return rows
+
+lock = {}
+for line in Path(sys.argv[3]).read_text().splitlines():
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    lock[line.split()[0]] = set(re.findall(r"--hash=sha256:([0-9a-f]{64})", line))
+missing = [spec for spec, hashes in {**admitted_lines(sys.argv[1]),
+                                     **admitted_lines(sys.argv[2])}.items()
+           if spec not in lock or not lock[spec] or not lock[spec] <= hashes]
+if missing:
+    raise ValueError("Candidate lock deviates from admitted wheel pins: "
+                     + ", ".join(sorted(missing)))
 PYTHON
 
 python -m pip --isolated download --require-hashes --no-deps --only-binary=:all: \
