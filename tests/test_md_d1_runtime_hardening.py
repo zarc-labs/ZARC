@@ -133,5 +133,39 @@ class RoutingMapConversionTests(unittest.TestCase):
         self.assertIn("ZARC_ROUTE_LAST_KNOWN", drop_block)
 
 
+class ServiceGraphCycleTests(unittest.TestCase):
+    """MD-D1-03: an add-time dependency cycle is a conflict, not silent not-ready."""
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_service_descriptor_module_regression_passes(self):
+        code, output = build_and_run(*module_test("service_descriptor"),
+                                     name="test_service_descriptor")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-SERVICE-DESCRIPTOR PASS", output)
+
+    def test_cycle_vectors_are_pinned_in_the_module_test(self):
+        test = (MODULE_TESTS / "test_service_descriptor.c").read_text(encoding="utf-8")
+        for needle in (
+            "static void test_cycle_rejection(void)",
+            "CHECK(zarc_registry_add(&registry, &service) == ZARC_CONFLICT);",
+            "CHECK(registry.cycles == 1u);",
+        ):
+            self.assertIn(needle, test, f"missing cycle vector {needle!r}")
+
+    def test_self_dependency_stays_invalid(self):
+        """The pre-existing self-loop disposition must not migrate to CONFLICT."""
+        test = (MODULE_TESTS / "test_service_descriptor.c").read_text(encoding="utf-8")
+        self.assertIn(
+            "CHECK(zarc_registry_add(&registry, &service) == ZARC_INVALID);",
+            test)
+
+    def test_depth_guard_is_retained_for_cycles_built_outside_the_api(self):
+        """The fail-safe depth guard stays; add-time rejection is additive."""
+        source = (MODULE_SOURCES / "service_descriptor.c").read_text(encoding="utf-8")
+        self.assertIn("if (depth > ZARC_DESCRIPTOR_MAX) return false;", source)
+        self.assertIn("closes_cycle(registry, service)", source)
+        self.assertIn("registry->cycles++;", source)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -64,6 +64,59 @@ static bool node_ready(const struct zarc_registry *registry,
     return dependencies_ready(registry, service, depth);
 }
 
+static size_t index_of(const struct zarc_registry *registry, uint16_t id)
+{
+    size_t i;
+    for (i = 0; i < registry->count && i < ZARC_DESCRIPTOR_MAX; i++)
+        if (registry->services[i].id == id) return i;
+    return ZARC_DESCRIPTOR_MAX;
+}
+
+/* Bounded reachability over the registered graph, entered at start_id, looking
+ * for a path back to the descriptor being added. A registered node that already
+ * names candidate_id in its dependency list closes the loop even though
+ * candidate_id is not registered yet -- declaring that forward dependency is
+ * precisely how a cycle comes into existence. Each descriptor index is enqueued
+ * at most once, so a graph that already holds a cycle from outside this API
+ * still terminates. */
+static bool reaches_candidate(const struct zarc_registry *registry,
+    uint16_t start_id, uint16_t candidate_id)
+{
+    size_t queue[ZARC_DESCRIPTOR_MAX];
+    bool enqueued[ZARC_DESCRIPTOR_MAX];
+    size_t head = 0, tail = 0, start;
+    memset(enqueued, 0, sizeof(enqueued));
+    start = index_of(registry, start_id);
+    if (start >= ZARC_DESCRIPTOR_MAX) return false;
+    queue[tail++] = start;
+    enqueued[start] = true;
+    while (head < tail) {
+        const struct zarc_service_descriptor *node =
+            &registry->services[queue[head++]];
+        size_t i;
+        for (i = 0; i < node->dependency_count && i < ZARC_SERVICE_DEPS; i++) {
+            size_t next;
+            if (node->dependencies[i] == candidate_id) return true;
+            next = index_of(registry, node->dependencies[i]);
+            if (next >= ZARC_DESCRIPTOR_MAX || enqueued[next]) continue;
+            enqueued[next] = true;
+            queue[tail++] = next;
+        }
+    }
+    return false;
+}
+
+static bool closes_cycle(const struct zarc_registry *registry,
+    const struct zarc_service_descriptor *service)
+{
+    size_t i;
+    for (i = 0; i < service->dependency_count && i < ZARC_SERVICE_DEPS; i++) {
+        if (reaches_candidate(registry, service->dependencies[i], service->id))
+            return true;
+    }
+    return false;
+}
+
 enum zarc_result zarc_registry_declare(struct zarc_registry *registry,
     uint32_t version)
 {
@@ -100,6 +153,15 @@ enum zarc_result zarc_registry_add(struct zarc_registry *registry,
     }
     if (find(registry, service->id) != NULL) return ZARC_CONFLICT;
     if (registry->count >= ZARC_DESCRIPTOR_MAX) return ZARC_FULL;
+    /* A dependency graph that closes on the descriptor being registered is
+     * refused where it is created. The readiness depth guard would otherwise
+     * only report the whole chain as not-ready, with no cause an operator can
+     * distinguish from a missing dependency. Forward declarations of ids that
+     * are not registered yet stay admissible. */
+    if (closes_cycle(registry, service)) {
+        registry->cycles++;
+        return ZARC_CONFLICT;
+    }
     slot = &registry->services[registry->count];
     *slot = *service;
     copy_text(slot->name, ZARC_SERVICE_NAME_MAX, service->name);

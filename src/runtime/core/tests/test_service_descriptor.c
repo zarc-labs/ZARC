@@ -361,12 +361,117 @@ static void test_oaif_lifecycle_preview(void)
     CHECK(review_lifecycle_preview(NULL, &req).status == REVIEW_INVALID);
 }
 
+/* MD-D1-03: a dependency cycle is refused where it is created, not only when
+ * readiness is queried. */
+static void test_cycle_rejection(void)
+{
+    struct zarc_registry registry;
+    struct zarc_service_descriptor service;
+    bool ready = true;
+    memset(&registry, 0, sizeof(registry));
+    CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+
+    /* A forward declaration is not a cycle: 1 names 2 before 2 exists. */
+    service = descriptor(1u, "input", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 2u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    CHECK(registry.count == 1u);
+    CHECK(registry.cycles == 0u);
+    /* A self dependency stays an invalid descriptor, not a cycle conflict. */
+    service = descriptor(1u, "input", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 1u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_INVALID);
+    /* Closing the declared edge back onto the candidate is a cycle. */
+    service = descriptor(2u, "gateway", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 1u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_CONFLICT);
+    CHECK(registry.count == 1u);
+    CHECK(registry.cycles == 1u);
+    CHECK(registry.refusals == 0u);
+    /* The refused descriptor is absent, so the earlier chain is untouched. */
+    CHECK(zarc_registry_resolve(&registry, 2u, NULL) == ZARC_INVALID);
+    CHECK(zarc_registry_ready(&registry, 1u, &ready) == ZARC_OK);
+    CHECK(ready == false);
+
+    /* A diamond is not a cycle. */
+    memset(&registry, 0, sizeof(registry));
+    CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+    service = descriptor(1u, "leaf", 1u);
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    service = descriptor(2u, "left", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 1u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    service = descriptor(3u, "right", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 1u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    service = descriptor(4u, "join", 1u);
+    service.dependency_count = 2u;
+    service.dependencies[0] = 2u;
+    service.dependencies[1] = 3u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    CHECK(registry.cycles == 0u);
+
+    /* Deep chain: 10 -> 11 -> 12 are declared forward, so the descriptor that
+     * closes 12 -> 10 is refused after a three-node walk. */
+    memset(&registry, 0, sizeof(registry));
+    CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+    service = descriptor(10u, "chain-a", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 11u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    service = descriptor(11u, "chain-b", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 12u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    service = descriptor(12u, "chain-c", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 10u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_CONFLICT);
+    CHECK(registry.count == 2u);
+    CHECK(registry.cycles == 1u);
+    /* A descriptor that hangs off the chain without closing a loop stays
+     * admissible; re-declaring the closed id against 11 would be a cycle. */
+    service = descriptor(13u, "chain-d", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 11u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    CHECK(registry.count == 3u);
+    service = descriptor(12u, "chain-c", 1u);
+    service.dependency_count = 1u;
+    service.dependencies[0] = 11u;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_CONFLICT);
+    CHECK(registry.count == 3u);
+
+    /* A cycle built outside this API still fails safe through the depth guard
+     * instead of hanging or reporting readiness. */
+    memset(&registry, 0, sizeof(registry));
+    CHECK(zarc_registry_declare(&registry, 1u) == ZARC_OK);
+    service = descriptor(1u, "loop-a", 1u);
+    service.health = ZARC_HEALTH_READY;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    service = descriptor(2u, "loop-b", 1u);
+    service.health = ZARC_HEALTH_READY;
+    CHECK(zarc_registry_add(&registry, &service) == ZARC_OK);
+    registry.services[0].dependency_count = 1u;
+    registry.services[0].dependencies[0] = 2u;
+    registry.services[1].dependency_count = 1u;
+    registry.services[1].dependencies[0] = 1u;
+    CHECK(zarc_registry_ready(&registry, 1u, &ready) == ZARC_OK);
+    CHECK(ready == false);
+}
+
 int main(void)
 {
     test_oaif_lifecycle_preview();
     test_oaif_lifecycle_boundaries();
     test_registration();
     test_readiness();
+    test_cycle_rejection();
     test_transitions();
     test_failure_disposition();
     test_visibility();
