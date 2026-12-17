@@ -7,7 +7,7 @@ Run the independent review generator first, then:
 python -m engineering pipeline generate-implementation-register --out build/alpha-register
 ```
 
-The generated JSON and CSV include all 380 requirements and 46 clauses,
+The generated JSON and CSV include all 382 requirements and 46 clauses,
 30 component worklists and 28 ICD worklists. Candidate links identify selected H0, engineering services, native runtime and virtual scenario implementations.
 They do not assign a PASS, calculate a misleading implementation percentage,
 or inherit clause closure from parent requirements. All unassessed rows

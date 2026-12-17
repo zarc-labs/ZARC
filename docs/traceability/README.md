@@ -25,7 +25,7 @@ One row per obligation at obligation granularity, five row classes tallied in
 
 | Row class | Count | Source |
 | --- | ---: | --- |
-| `BASELINE_REQUIREMENT` | 380 | `docs/requirements/5.0.0/requirements.csv` |
+| `BASELINE_REQUIREMENT` | 382 | `docs/requirements/5.0.0/requirements.csv` |
 | `BASELINE_CLAUSE` | 46 | `docs/requirements/5.0.0/clauses.csv` |
 | `CROSS_REPO_CANDIDATE` | 161 | `docs/governance/master-task-register.csv` mirror rows (71 ZARC-Studio `STU-*`, 90 OAIF `OAIF-REQ-C*` candidate rows) |
 

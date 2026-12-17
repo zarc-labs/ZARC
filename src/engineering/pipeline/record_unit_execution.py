@@ -10,8 +10,8 @@ import platform
 import subprocess
 import unittest
 
+from .generate_independent_review_pack import CLAUSE_ROWS, REGISTER_ROWS
 from .generate_implementation_register import make, make_test_trace
-from ..services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 
 # Controlled inventory constant (docs/requirements/5.0.0).
 _TOTAL_TRACE_ROWS = REGISTER_ROWS + CLAUSE_ROWS

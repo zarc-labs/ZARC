@@ -120,6 +120,13 @@ Stakeholder need N01 · N02
             text, re.M | re.S,
         )
         self.assertIsNotNone(vocabulary_section)
+        def mutate(sentence, section, replacement):
+            # Extractor front-ends differ at wrapped cells: poppler can glue
+            # "Every" onto "approved" with no space or line break at all, so
+            # the mutation matches the sentence with optional whitespace.
+            pattern = r"\s*".join(map(re.escape, sentence.split()))
+            return re.sub(pattern, replacement.replace("\\", "\\\\"), section, count=1)
+
         for before, after, expected in mutations:
             with self.subTest(expected=expected, mutation=before):
                 if expected == "vocabulary":
@@ -133,12 +140,12 @@ Stakeholder need N01 · N02
                             original, count=1, flags=re.M,
                         )
                     else:
-                        changed_section = original.replace(before, after, 1)
+                        changed_section = mutate(before, original, after)
                     self.assertNotEqual(changed_section, original)
                     mutated = (text[:vocabulary_section.start(1)] + changed_section
                                + text[vocabulary_section.end(1):])
                 else:
-                    mutated = text.replace(before, after, 1)
+                    mutated = mutate(before, text, after)
                 self.assertNotEqual(mutated, text)
                 errors = pdf_authority_errors(mutated, needs, vocabulary, decision)
                 self.assertTrue(any(expected in error for error in errors), errors)

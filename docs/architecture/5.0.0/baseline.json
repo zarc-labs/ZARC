@@ -12,12 +12,12 @@
     "approval_change_request": "https://github.com/zarc-labs/ZARC/issues/345",
     "acceptance_evidence": "NOT RUN",
     "counts": {
-      "requirements": 380,
+      "requirements": 382,
       "clauses": 46,
       "stakeholder_needs": 54,
-      "activation_conditions": 111,
+      "activation_conditions": 112,
       "scope_qualifiers": 20,
-      "trace_rows": 380,
+      "trace_rows": 382,
       "historical_mapping_rows": 267
     },
     "previous_tag": "requirements-v5.0.0",
@@ -28,16 +28,16 @@
   "recorded_branch": "design/5.0.0-system-architecture",
   "artifact_sha256": {
     "docs/requirements/5.0.0/README.md": "32bb9f5786cbed5e9a6a650e7e47dcf412f410d3db33c54afaba2607f41dc103",
-    "docs/requirements/5.0.0/approval.json": "5a13ae2fd7c94a694179e238f437c652aa3c129ba3733e58af460119ac37ed64",
-    "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-    "docs/requirements/5.0.0/manifest.json": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
+    "docs/requirements/5.0.0/approval.json": "93843b34595fb1a40785c621da816e72094a8c83f7c151a20d5b2190a30a5983",
+    "docs/requirements/5.0.0/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
+    "docs/requirements/5.0.0/manifest.json": "97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d",
     "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65",
     "docs/requirements/5.0.0/needs.csv": "3f05b32c99e2910703ef389c79f4115a1592d64fc35fc60732e1f60d1929bc61",
-    "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-    "docs/requirements/5.0.0/software-requirements.docx": "d3e2b05f8e8fc822a8c81c8661eea649ef6a3808912952b40482131b4814ac0d",
-    "docs/requirements/5.0.0/software-requirements.pdf": "2ad28c949a2509477e3cf5e3febd3cca91455b0d39965b85081912cfb35b8700",
-    "docs/requirements/5.0.0/trace.csv": "509a4a5ffed6b468ded311d22b2d8504543739d691816379d477273c9af6a803",
-    "docs/requirements/5.0.0/vocabulary.csv": "65c0800e33ba71ea03084a970a9355050bffedc581a4b0448570a57e0a9f37b6"
+    "docs/requirements/5.0.0/requirements.csv": "1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88",
+    "docs/requirements/5.0.0/software-requirements.docx": "8885db88a2d40387dcd060780d94cf6e8789f578e3bdb3edf61f95da3242d400",
+    "docs/requirements/5.0.0/software-requirements.pdf": "8f03ae3227726a29c9638cacbabac04b54e4d0861f3679feba26c093fec5dd74",
+    "docs/requirements/5.0.0/trace.csv": "485a073c294486e1aee5d4e5258b485e0f121f4446a52ce4fabb816f8adf1750",
+    "docs/requirements/5.0.0/vocabulary.csv": "12f8d40216cf7a22c5e20b836cc2813ea58c689e34f27cfe80177f7c32c4c56f"
   },
   "verification": {
     "command": "python docs/verify_requirements_5.py",

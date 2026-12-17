@@ -6,7 +6,7 @@ gate. Code progress does not change independent approval or acceptance.
 | WP | Work package | Dependencies / exit evidence |
 | --- | --- | --- |
 | 01 | Final integration | Actual final CI; preserve all frozen artifacts; record failures; merge protected revision |
-| 02 | Requirement implementation assessment | 426 individual source-to-design/test/evidence reviews, exact acceptance criteria and accountable findings |
+| 02 | Requirement implementation assessment | 428 individual source-to-design/test/evidence reviews, exact acceptance criteria and accountable findings |
 | 03 | Detailed design | 30 component and 28 ICD records; resolve concrete module, state, authority, timing and negative cases; independent review |
 | 04 | Native contract | Approved schemas, bounded codec, invocation/events, admission vs feedback, independent sessions, native fixtures |
 | 05 | Lifecycle and resources | Dependencies, hardware readiness, bounded transitions, release/ownership, fault isolation; native evidence |

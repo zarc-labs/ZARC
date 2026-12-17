@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:83ebf418868c5857f2dce2b856f5df7e2bf7d6cfe51ac01a129d9af71b999bba",
+  "input_digest": "sha256:6c3ab4b766dcca2ea33f436665d3ebc998f2911b12b3e0d1d1eacff653b07762",
   "row_counts": {
     "BASELINE_REQUIREMENT": 382,
     "BASELINE_CLAUSE": 46,
@@ -11,7 +11,7 @@
       "name": "requirements_analysis_coverage",
       "numerator": 428,
       "denominator": 428,
-      "formula": "obligations carrying a recorded implementation assessment / controlled obligations (380 requirements + 46 clauses)",
+      "formula": "obligations carrying a recorded implementation assessment / controlled obligations (382 requirements + 46 clauses)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,

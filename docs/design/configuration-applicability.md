@@ -2,7 +2,7 @@
 
 ZARC-VER-023: the candidate resolver consumes digest-pinned active requirement
 and vocabulary CSV bytes and a versioned image configuration. It produces all
-380 requirement IDs with applicable, reviewed-absence candidate or unresolved
+382 requirement IDs with applicable, reviewed-absence candidate or unresolved
 status and accountable owner. It validates declared feature dependencies and
 derives AI and zonal selections rather than admitting independent aliases.
 Image selections cannot waive portfolio or unallocated scope obligations.

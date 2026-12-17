@@ -35,7 +35,7 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 
 | Aspect | Status | Notes |
 |--------|--------|-------|
-| Requirements | **PENDING** approval | 380 requirements, 46 clauses |
+| Requirements | **PENDING** approval | 382 requirements, 46 clauses |
 | Architecture | **DRAFT** | 30 chapters, 20 ADRs |
 | Implementation | **CANDIDATE** | H0 prototype exists; see [integration status](../verification/integration-status.md) |
 | Product acceptance | **NOT RUN** | Development results are not recipient acceptance |

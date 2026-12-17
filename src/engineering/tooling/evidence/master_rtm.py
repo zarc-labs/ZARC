@@ -610,7 +610,7 @@ def compute_metrics(data, rows):
         metric("requirements_analysis_coverage", len(obligations & assessed),
                len(obligations),
                "obligations carrying a recorded implementation assessment / "
-               "controlled obligations (380 requirements + 46 clauses)"),
+               f"controlled obligations ({len(requirements)} requirements + {len(clauses)} clauses)"),
         metric("stakeholder_need_traceability", len(referenced & declared_needs),
                len(declared_needs),
                "declared needs referenced by at least one requirement / declared needs"),

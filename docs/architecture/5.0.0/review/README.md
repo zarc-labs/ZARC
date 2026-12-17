@@ -40,7 +40,7 @@ authority records a disposition. These recommendations avoid changing the SRS.
 - Resolve CR-016 and CR-017 with the security and safety boards before making monitoring or SOTIF claims.
 - Remaining CRs may be explicit profile/programme parameters only with approved
   ownership and due gates.
-- Full semantic audit of 380 requirements and 46 clauses remains open. Machine
+- Full semantic audit of 382 requirements and 46 clauses remains open. Machine
   allocation is not sufficient. Review 30 component responsibilities, 28
   interfaces, 20 ADRs and 24 views against actual interactions and failure paths.
 - Dependency admission is conditional on exact version, distribution model and

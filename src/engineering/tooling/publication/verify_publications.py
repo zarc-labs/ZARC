@@ -134,6 +134,14 @@ def pdf_authority_errors(text, needs, vocabulary, decision):
         )
         return match.group(1).strip() if match else ""
 
+    def sequence_equal(actual, expected):
+        # pdftotext front-ends disagree at wrapped table cells: xpdf keeps a
+        # line break where poppler can glue both fragments onto one line
+        # without the separating space. The authority tables therefore bind
+        # the exact character sequence and leave separation to the front-end,
+        # while normative record text keeps same_text's separation rule.
+        return re.sub(r"\s+", "", actual) == re.sub(r"\s+", "", expected)
+
     def table_records(start, end, header):
         lines = between(start, end).splitlines()
         header_pattern = re.compile(r"\s*".join(map(re.escape, header.split())))
@@ -147,11 +155,11 @@ def pdf_authority_errors(text, needs, vocabulary, decision):
     expected_vocabulary = " ".join(
         f"{row['Condition']} {row['Meaning']}" for row in vocabulary
     )
-    if not actual_vocabulary or not same_text(actual_vocabulary, expected_vocabulary):
+    if not actual_vocabulary or not sequence_equal(actual_vocabulary, expected_vocabulary):
         errors.append("PDF applicability vocabulary differs from the controlled vocabulary")
     actual_needs = table_records("7.3 Stakeholder needs", "7.4 External obligations", "Need Engineering problem to address")
     expected_needs = " ".join(f"{row['ID']} {row['Need']}" for row in needs)
-    if not actual_needs or not same_text(actual_needs, expected_needs):
+    if not actual_needs or not sequence_equal(actual_needs, expected_needs):
         errors.append("PDF stakeholder needs differ from the controlled needs register")
 
     cover = text.split("\f", 1)[0]
