@@ -2,8 +2,9 @@
 """Configuration-bound review inputs; never an independent safety decision."""
 from copy import deepcopy
 import hashlib
-import json
 import re
+
+from engineering.local_exchange.serialization import sha256_object
 
 STAGES = ("reset", "startup", "update", "shutdown")
 MAX_SLOTS = 512
@@ -33,8 +34,7 @@ def description(value):
 
 
 def fingerprint(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
-                                     separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    return sha256_object(value)
 
 
 def risks(value):

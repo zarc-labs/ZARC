@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 import re
 
+from engineering.local_exchange.serialization import sha256_object
+
 MAX = (1 << 63) - 1
 METRICS = {
     "startup": ("ns", "MAX", True),
@@ -48,8 +50,7 @@ def fields(value, expected, message):
 
 
 def fingerprint(value):
-    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
-                             ensure_ascii=False, allow_nan=False).encode("utf-8")).hexdigest()
+    return sha256_object(value)
 
 
 def read_pinned(path, pin):

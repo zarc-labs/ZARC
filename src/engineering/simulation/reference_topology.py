@@ -5,9 +5,9 @@ caller must supply independently selected catalog and topology digests. No
 physical or product acceptance is inferred from configuration consistency.
 """
 # SPDX-License-Identifier: Apache-2.0
-from hashlib import sha256
-import json
 import re
+
+from engineering.local_exchange.serialization import sha256_object
 
 MAX_ECUS = 64
 MAX_NETWORKS = 128
@@ -32,8 +32,7 @@ def digest(value):
 
 
 def fingerprint(record):
-    return sha256(json.dumps(record, sort_keys=True, separators=(",", ":"),
-                             ensure_ascii=False, allow_nan=False).encode("utf-8")).hexdigest()
+    return sha256_object(record)
 
 
 def unique(values, maximum=MAX_CAPABILITIES, minimum=0):

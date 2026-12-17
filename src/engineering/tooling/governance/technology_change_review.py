@@ -11,6 +11,8 @@ import json
 import re
 from pathlib import Path
 
+from engineering.local_exchange.serialization import sha256_object
+
 TRIGGERS = ("PROVIDER_OBSOLESCENCE", "STANDARD_CHANGE", "STAKEHOLDER_REQUIREMENT")
 DECISIONS = ("REUSE", "DEFER", "DEVELOP")
 LIMIT = 1024
@@ -70,8 +72,7 @@ def assess_changes(proposal, reviews, as_of):
         _check(_date(change["source_date"]) <= as_of, "future source")
         _text(change["summary"])
         indexed[key] = change
-    proposal_digest = hashlib.sha256(json.dumps(proposal, sort_keys=True, ensure_ascii=False,
-                                                separators=(",", ":")).encode("utf-8")).hexdigest()
+    proposal_digest = sha256_object(proposal)
     changed = (proposal["current_baseline"] != proposal["proposed_baseline"]
                or proposal["current_core"] != proposal["proposed_core"])
     _check(isinstance(reviews, list) and len(reviews) <= LIMIT, "invalid reviews")
