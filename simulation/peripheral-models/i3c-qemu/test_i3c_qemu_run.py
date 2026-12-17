@@ -1,7 +1,28 @@
 # SPDX-License-Identifier: Apache-2.0
+import importlib.util
 import unittest
 from pathlib import Path
-from run import MARKERS, VECTORS, command, guest_command, verify
+
+
+def _load_local(name):
+    """Import the sibling module next to this test, resolved by absolute path.
+
+    A bare ``from run import ...`` resolves through sys.path and the
+    sys.modules cache, so under a repository-wide pytest collection it can
+    pick up a different simulation directory's ``run.py``. Deriving the path
+    from ``__file__`` keeps the import deterministic whether this file is run
+    as a script, discovered by unittest, or collected from the repository root.
+    """
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_i3c_qemu_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load_local("run")
+MARKERS, VECTORS, command, guest_command, verify = (
+    run.MARKERS, run.VECTORS, run.command, run.guest_command, run.verify)
 
 
 class HostTests(unittest.TestCase):

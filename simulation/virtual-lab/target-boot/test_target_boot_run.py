@@ -1,10 +1,32 @@
 # SPDX-License-Identifier: Apache-2.0
+import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 from threading import Barrier
-from run import ARTIFACTS, capture, marker, run_roles, verify_identity
+
+
+def _load_local(name):
+    """Import the sibling module next to this test, resolved by absolute path.
+
+    A bare ``from run import ...`` resolves through sys.path and the
+    sys.modules cache, so under a repository-wide pytest collection it can
+    pick up a different simulation directory's ``run.py`` (which defines no
+    ARTIFACTS). Deriving the path from ``__file__`` keeps the import
+    deterministic whether this file is run as a script, discovered by
+    unittest, or collected from the repository root. See issue #1368.
+    """
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_target_boot_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load_local("run")
+ARTIFACTS, capture, marker, run_roles, verify_identity = (
+    run.ARTIFACTS, run.capture, run.marker, run.run_roles, run.verify_identity)
 
 
 class BootEvidenceTests(unittest.TestCase):
@@ -27,7 +49,7 @@ class BootEvidenceTests(unittest.TestCase):
             self.assertEqual(commit, "fixture")
             return {"role": role, "status": "FAIL" if role == "power" else "PASS_SCOPED"}
 
-        with patch("run.run_role", side_effect=fake_role):
+        with patch.object(run, "run_role", side_effect=fake_role):
             results = run_roles(Path("repo"), Path("workspace"), Path("sdk"),
                                 Path("out"), roles, "fixture", 3)
         self.assertEqual([item["role"] for item in results], roles)

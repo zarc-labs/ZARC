@@ -1,10 +1,31 @@
 # SPDX-License-Identifier: Apache-2.0
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from aggregate import probe, read_record
-from run import ARTIFACTS, capture, digest
+
+
+def _load_local(name):
+    """Import the sibling module next to this test, resolved by absolute path.
+
+    A bare ``from run import ...`` resolves through sys.path and the
+    sys.modules cache, so under a repository-wide pytest collection it can
+    pick up a different simulation directory's ``run.py`` (which defines no
+    ARTIFACTS). Deriving the path from ``__file__`` keeps the import
+    deterministic whether this file is run as a script, discovered by
+    unittest, or collected from the repository root. See issue #1368.
+    """
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_target_boot_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load_local("run")
+ARTIFACTS, capture, digest = run.ARTIFACTS, run.capture, run.digest
 
 
 class AggregateTests(unittest.TestCase):

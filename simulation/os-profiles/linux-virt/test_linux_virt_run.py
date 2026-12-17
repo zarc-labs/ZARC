@@ -1,8 +1,29 @@
 # SPDX-License-Identifier: Apache-2.0
+import importlib.util
 import json
 import unittest
 from pathlib import Path
-from run import command, initial_disk, verify, pattern, MARKERS
+
+
+def _load_local(name):
+    """Import the sibling module next to this test, resolved by absolute path.
+
+    A bare ``from run import ...`` resolves through sys.path and the
+    sys.modules cache, so under a repository-wide pytest collection it can
+    pick up a different simulation directory's ``run.py``. Deriving the path
+    from ``__file__`` keeps the import deterministic whether this file is run
+    as a script, discovered by unittest, or collected from the repository root.
+    """
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_linux_virt_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load_local("run")
+command, initial_disk, verify, pattern, MARKERS = (
+    run.command, run.initial_disk, run.verify, run.pattern, run.MARKERS)
 
 
 class RunnerTests(unittest.TestCase):
