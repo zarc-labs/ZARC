@@ -59,10 +59,10 @@ class MasterRtmSchemaTests(unittest.TestCase):
 
     def test_row_classes_match_the_declared_counts(self):
         counts = by_class(self.rows)
-        self.assertEqual(counts["BASELINE_REQUIREMENT"], 380)
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 382)
         self.assertEqual(counts["BASELINE_CLAUSE"], 46)
         self.assertEqual(counts["CROSS_REPO_CANDIDATE"], 161)
-        self.assertEqual(sum(counts.values()), 587)
+        self.assertEqual(sum(counts.values()), 589)
 
 
 class MasterRtmHonestyTests(unittest.TestCase):
@@ -115,11 +115,11 @@ class MasterRtmHonestyTests(unittest.TestCase):
     def test_simulated_test_paths_are_never_physical_validation(self):
         hil = [row for row in self.rows
                if row["physical_verification_required"] == "YES"]
-        # 17 requirements carry an HIL verification method; one clause strategy
+        # 18 requirements carry an HIL verification method; one clause strategy
         # does too, so the matrix must defer both without conflating them.
         requirements = [row for row in hil if row["row_class"] == "BASELINE_REQUIREMENT"]
-        self.assertEqual(len(requirements), 17)
-        self.assertEqual(len(hil), 18)
+        self.assertEqual(len(requirements), 18)
+        self.assertEqual(len(hil), 19)
         for row in hil:
             self.assertEqual(row["physical_verification_status"], "DEFERRED")
         for row in self.rows:
@@ -258,9 +258,9 @@ class MasterRtmPointerTests(unittest.TestCase):
                 self.assertTrue((ROOT / path).exists(), path)
         counts = Counter(row["row_class"] for row in self.baseline
                          if row["source_file"] != "-")
-        self.assertEqual(counts["BASELINE_REQUIREMENT"], 380)
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 381)
         self.assertEqual(counts["BASELINE_CLAUSE"], 46)
-        self.assertEqual(sum(counts.values()), 426)
+        self.assertEqual(sum(counts.values()), 427)
 
     def test_test_file_pointers_mirror_the_mapping_register_exactly(self):
         expected = {}
@@ -354,9 +354,9 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
         self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 315)
-        self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
+        self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 382)
         self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 412)
-        self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
+        self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 428)
         self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 0)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
                          STUDIO_EXTERNAL_TOTAL)
@@ -365,12 +365,12 @@ class MasterRtmMetricTests(unittest.TestCase):
         for name in ("executed_verification_coverage", "evidence_integrity",
                      "integration_verification_coverage"):
             self.assertEqual(self.by_name[name]["numerator"], 0)
-            self.assertEqual(self.by_name[name]["denominator"], 380)
+            self.assertEqual(self.by_name[name]["denominator"], 382)
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        self.assertEqual(gap["unit_selector_gap"]["count"], 65)
-        self.assertEqual(gap["test_path_gap"]["count"], 12)
+        self.assertEqual(gap["unit_selector_gap"]["count"], 67)
+        self.assertEqual(gap["test_path_gap"]["count"], 14)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
 
@@ -385,10 +385,10 @@ class MasterRtmMetricTests(unittest.TestCase):
         self.assertEqual(entry["distinct_needs_referenced_in_rtm"], 54)
         self.assertEqual(entry["distinct_needs_declared"], 54)
         self.assertEqual(entry["populated_rows_by_class"]["stakeholder_need_id"],
-                         {"BASELINE_REQUIREMENT": 380, "BASELINE_CLAUSE": 0,
+                         {"BASELINE_REQUIREMENT": 382, "BASELINE_CLAUSE": 0,
                           "CROSS_REPO_CANDIDATE": 0})
         self.assertEqual(entry["populated_rows_by_class"]["source_file"],
-                         {"BASELINE_REQUIREMENT": 380, "BASELINE_CLAUSE": 46,
+                         {"BASELINE_REQUIREMENT": 381, "BASELINE_CLAUSE": 46,
                           "CROSS_REPO_CANDIDATE": 0})
         self.assertEqual(entry["populated_rows_by_class"]["test_file"],
                          {"BASELINE_REQUIREMENT": 368, "BASELINE_CLAUSE": 44,

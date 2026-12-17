@@ -91,8 +91,9 @@ Stakeholder need N01 · N02
         rows, clauses = read_rows("requirements.csv"), read_rows("clauses.csv")
         self.assertEqual(pdf_record_errors(text, rows, clauses), [])
         first = rows[0]["ID"]
-        anchor = rows[1]["ID"] + "\nAllocation "
-        self.assertIn(anchor, text)
+        match = re.search(re.escape(rows[1]["ID"]) + r"\n+Allocation ", text)
+        self.assertIsNotNone(match, "second requirement heading must be followed by its Allocation line")
+        anchor = match.group(0)
         mutated = text.replace(anchor, "Unexpected normative obligation.\n" + anchor, 1)
         self.assertTrue(any(first in error for error in pdf_record_errors(mutated, rows, clauses)))
 

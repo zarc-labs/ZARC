@@ -5,7 +5,7 @@
 
 - Controlled obligations: **382 requirements + 46 clauses = 428**
 - Stakeholder needs: **54**
-- Input digest: `sha256:82b2d0f8f9e9c8a76e402db394f4b2830f43392f2a33f259cfa29ad01d8b2ff7`
+- Input digest: `sha256:c57558682b9749fe52cc3c0ec5ae0ca79c89362ab1c2e28549ebc5c42a0a4d13`
 - Controlled verification state: reported as found, never promoted here.
 
 ## 1. Cross-reference integrity
@@ -15,7 +15,7 @@
 | requirements allocated in trace | 382 | 382 |
 | trace rows recording a verdict | 0 | 382 |
 | obligations carrying a candidate link | 428 | 428 |
-| obligations carrying an assessment | 426 | 428 |
+| obligations carrying an assessment | 428 | 428 |
 | clauses whose parent requirement exists | 46 | 46 |
 | link rows naming an unknown obligation | 0 | 0 |
 | assessments naming an unknown obligation | 0 | 0 |
@@ -53,7 +53,7 @@ obligation. It is not execution evidence and it is not acceptance.
 | Disposition | Count |
 | --- | --- |
 | EXTERNAL_GATE | 3 |
-| NOT_DEMONSTRATED | 106 |
+| NOT_DEMONSTRATED | 108 |
 | PARTIAL | 312 |
 | PHYSICAL_GATE | 5 |
 
