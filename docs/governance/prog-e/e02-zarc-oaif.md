@@ -47,7 +47,9 @@ Typed interface adapter, consumer-scope, in-process only (no network, no
 installs, no subprocesses, no writes to the sibling checkout):
 
 - `contracts.py` — resolves the OAIF checkout via the `OAIF_ROOT` environment
-  variable, default `../../OAIF` relative to the ZARC repository root. The
+  variable, defaulting to the first existing candidate among `../OAIF` and
+  `../../OAIF` relative to the ZARC repository root (standard sibling layout
+  first, nested-worktree layout second). The
   checkout is read-only: schema, specification, vector and registry files are
   hashed (SHA-256) and parsed, never modified. When the checkout is absent the
   surface resolves to an explicit SKIP with a reason instead of raising.
@@ -100,7 +102,8 @@ installs, no subprocesses, no writes to the sibling checkout):
   10, `draft-stateful-v1.json` clock/sequence/service/compatibility sections,
   `draft-negotiated-admission-v1.json` 5), the registry-bound admission flow,
   the candidate comparison and the consumer negotiation flow. All SKIP with an
-  explicit reason when `OAIF_ROOT` (default `../../OAIF`) is absent.
+  explicit reason when no default OAIF candidate (`../OAIF`, then
+  `../../OAIF` relative to the repository root) resolves.
 
 Agreement with OAIF review vectors demonstrates illustrative semantic
 consistency only — not independent organizational review, not normative
@@ -111,7 +114,7 @@ admission, not qualified-consumer status.
 ```python
 from engineering.integration.oaif_consumer import OaifConsumer
 
-consumer = OaifConsumer()            # OAIF_ROOT env var, default ../../OAIF
+consumer = OaifConsumer()            # OAIF_ROOT env var, default ../OAIF or ../../OAIF
 if consumer.status == "SKIPPED":
     print(consumer.skip_reason)      # explicit reason, never fabricated
 result = consumer.negotiate_with_peer(peer_endpoint)
