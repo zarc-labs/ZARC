@@ -25,3 +25,17 @@ jobs:
         run: python3 -m engineering.tooling.verification.requirements_quality
       - name: Test quality screening refusal and evidence boundaries
         run: python3 -m unittest tests.test_requirements_quality -v
+
+      # G7-03 (2026-12-17 requirement/tracing deep audit, register E): the need-review
+      # auditor existed in the tooling catalog and was invoked only from the E06 lifecycle
+      # campaign, so no CI job ever ran it. It is wired here because this workflow is the
+      # existing review-completeness gate for the same controlled registers, and the estate
+      # CI model caps the reusable-workflow graph at 50 unique files (enforced by
+      # consolidated_gate_inventory, exactly full at this revision), so a new workflow file
+      # is not available. `--require-complete` makes the step hard-fail while any of the 54
+      # controlled stakeholder needs has no candidate review record. The tool grants no
+      # stakeholder acceptance: it reports `stakeholder_confirmation: NOT RECORDED`.
+      - name: Audit every controlled stakeholder need for a candidate review
+        run: python3 -m engineering requirements check-need-review docs/design/engineering-services/need-review-candidate.json --require-complete
+      - name: Test need-review reconciliation and refusal boundaries
+        run: python3 -m unittest tests.test_need_review -v
