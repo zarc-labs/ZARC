@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "description": "Column contract for docs/traceability/reports/master-rtm.csv, rendered by engineering.tooling.evidence.master_rtm. One row per obligation; multi-valued relationships live in the normalized tables under docs/traceability/mappings/, never as comma-separated cells. The single hyphen '-' marks a field with no honestly recordable value.",
+  "description": "Column contract for docs/traceability/reports/master-rtm.csv, rendered by engineering.tooling.evidence.master_rtm. One row per obligation; the normalized tables under docs/traceability/mappings/ remain authoritative for individual edges, and the pointer columns (stakeholder_need_id, source_file, test_file) transcribe those edges verbatim as semicolon-joined value sets so a single RTM row is a self-contained pointer record (G4-02). The single hyphen '-' marks a field with no honestly recordable value.",
   "row_classes": {
     "BASELINE_REQUIREMENT": "Row for one controlled requirement in docs/requirements/5.0.0/requirements.csv (Status DRAFT).",
     "BASELINE_CLAUSE": "Row for one controlled clause in docs/requirements/5.0.0/clauses.csv; requirement_id names its parent requirement.",
@@ -44,7 +44,7 @@
     "parent_requirement_id": "Reserved for hierarchical requirement nesting; '-' while the baseline register has no requirement-level parents.",
     "obligation_id": "Unique row identity (requirement ID, clause ID or cross-repository source ID).",
     "row_class": "One of row_classes.",
-    "stakeholder_need_id": "First Stakeholder_needs entry of the requirement; '-' for clause and cross-repository rows. Full sets live in mappings/needs-to-requirements.csv.",
+    "stakeholder_need_id": "Full Stakeholder_needs set of the requirement from requirements.csv, semicolon-joined and verbatim; '-' for clause and cross-repository rows. Normalized edges live in mappings/needs-to-requirements.csv.",
     "clause_id": "Clause ID for clause rows; '-' otherwise.",
     "requirement_text": "Verbatim Requirement text from the source register.",
     "requirement_type": "Reserved; '-' until the baseline register carries a typed column.",
@@ -60,7 +60,7 @@
     "package": "Reserved single-value field; '-' by convention. Source paths live in mappings/requirements-to-source.csv.",
     "module": "Reserved single-value field; '-' by convention.",
     "interface_id": "Reserved single-value field; '-' by convention. Full sets live in mappings/requirements-to-architecture.csv.",
-    "source_file": "Reserved single-value field; '-' by convention. Candidate source paths live in mappings/requirements-to-source.csv.",
+    "source_file": "Candidate source paths from the candidate implementation register, semicolon-joined and verbatim; '-' when the obligation's link carries no source path. Normalized edges live in mappings/requirements-to-source.csv.",
     "source_symbol": "Reserved single-value field; '-' until native source anchors are promoted.",
     "source_start_line": "Reserved single-value field; '-' until native source anchors are promoted.",
     "source_end_line": "Reserved single-value field; '-' until native source anchors are promoted.",
@@ -71,7 +71,7 @@
     "verification_id": "'V-<requirement ID>' from the baseline trace register; '-' for clause and cross-repository rows.",
     "verification_method": "Verification method from the trace register or clause verification strategy; '-' for cross-repository rows.",
     "test_case_id": "Reserved; '-' until executed test identities exist.",
-    "test_file": "Reserved single-value field; '-' by convention. Candidate test paths live in mappings/requirements-to-tests.csv.",
+    "test_file": "Candidate test paths for the obligation from mappings/requirements-to-tests.csv (CANDIDATE_TEST_PATH and WORKFLOW_TEST_REF rows), semicolon-joined, deduplicated and verbatim; '-' when the register carries no such row. Normalized edges, including UNIT_SELECTOR identities, live in mappings/requirements-to-tests.csv.",
     "test_symbol": "Reserved single-value field; '-' by convention.",
     "test_assertion": "Reserved single-value field; '-' by convention.",
     "expected_result": "Reserved; '-' until executed assertions are recorded.",
@@ -110,6 +110,8 @@
     "No row may carry an executed actual_result, a linked evidence location or checksum, or FULLY_IMPLEMENTED / FULLY_VERIFIED status while the registers record none.",
     "baseline rows with an UNREVIEWED blanket allocation carry review_status ALLOCATION_REVIEW_PENDING.",
     "Cross-repository rows resolve against docs/governance/master-task-register.csv and never against the ZARC requirements baseline.",
-    "Every field is either a vocabulary value from this contract or the single hyphen '-'."
+    "Every field is either a vocabulary value from this contract or the single hyphen '-'.",
+    "Pointer columns transcribe only values the controlled inputs record: stakeholder_need_id tokens resolve against docs/requirements/5.0.0/needs.csv, and baseline source_file / test_file paths resolve against the repository tree; populated pointers are linkage, never executed evidence.",
+    "mappings/requirements-to-tests.csv feeds the RTM test_file column and is therefore a declared generator input in docs/traceability/manifest.json; after any mapping-register refresh the matrix must be regenerated so both stay in step."
   ]
 }
