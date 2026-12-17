@@ -130,7 +130,14 @@ class MasterRtmHonestyTests(unittest.TestCase):
     def test_unreviewed_blanket_allocations_are_flagged_not_hidden(self):
         flagged = [row for row in self.rows
                    if row["review_status"] == "ALLOCATION_REVIEW_PENDING"]
-        self.assertEqual(len(flagged), 170)
+        # Census pin: 170 blanket allocations were UNREVIEWED until the
+        # 2026-12-17 delegated owner dispositions (#1395, P3-ALLOC; delegation
+        # record docs/governance/owner-delegation-2026-12-17.md) resolved every
+        # row to CONFIRMED_BY_SEMANTIC_REVIEW (159) or DEFERRED_CHANGE_REQUEST
+        # (11), leaving zero UNREVIEWED. The register remains authoritative and
+        # the set-equality invariant below still fails the matrix if any
+        # UNREVIEWED row is hidden instead of flagged.
+        self.assertEqual(len(flagged), 0)
         review = master_rtm.read_csv(ROOT / master_rtm.ALLOCATION_REVIEW)
         unreviewed = {row["Requirement_ID"] for row in review
                       if row["Review_Disposition"] == "UNREVIEWED"}
@@ -352,7 +359,12 @@ class MasterRtmMetricTests(unittest.TestCase):
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
         self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 379)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
-        self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 170)
+        # Census pin updated with the 2026-12-17 delegated owner allocation
+        # dispositions (#1395, P3-ALLOC): every former UNREVIEWED blanket
+        # allocation now carries a register disposition, so the unreviewed
+        # census is zero. See owner-delegation-2026-12-17.md.
+        self.assertEqual(
+            self.by_name["unreviewed_blanket_allocations"]["numerator"], 0)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
                          STUDIO_EXTERNAL_TOTAL)
 
