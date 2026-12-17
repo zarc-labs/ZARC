@@ -57,17 +57,18 @@ CC = host_cc()
 CXX = host_cxx()
 
 
-def _execute(binary, directory):
+def _execute(binary, directory, argv=()):
     for candidate in (binary, binary.with_suffix(".exe")):
         if candidate.exists():
             break
     else:
         listing = sorted(p.name for p in directory.iterdir())
         raise AssertionError(f"linker produced no executable; directory holds {listing}")
-    return subprocess.run([str(candidate)], capture_output=True, text=True, timeout=120)
+    return subprocess.run([str(candidate), *argv], capture_output=True, text=True,
+                          timeout=120)
 
 
-def build_and_run(test_units, library_units, name, cxx=False):
+def build_and_run(test_units, library_units, name, cxx=False, argv=()):
     """Compile the given units into one host executable and run it.
 
     Returns (returncode, stdout + stderr). A compilation failure is reported as a
@@ -84,7 +85,7 @@ def build_and_run(test_units, library_units, name, cxx=False):
         linked = subprocess.run(command, capture_output=True, text=True, timeout=300)
         if linked.returncode != 0:
             return linked.returncode, linked.stdout + linked.stderr
-        ran = _execute(directory / name, directory)
+        ran = _execute(directory / name, directory, argv)
         return ran.returncode, ran.stdout + ran.stderr
 
 
@@ -275,6 +276,34 @@ class CampaignOrdinalTests(unittest.TestCase):
         self.assertIn("release_sequence", header)
         self.assertIn("c->samples[index]=(struct zarc_campaign_sample){\n"
                       "        c->release_sequence,c->release_tick,tick,ok};", header)
+
+
+class SchedulingEvidenceCounterTests(unittest.TestCase):
+    """Phase D1 scheduling.h observation: evidence counters saturate, never wrap."""
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_portable_core_scheduling_case_passes(self):
+        code, output = build_and_run(
+            [MODULE_TESTS / "test_core.c"], [MODULE_SOURCES / "core.c"],
+            name="test_core_scheduling")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-CORE PASS", output)
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_scheduling_case_runs_selected(self):
+        code, output = build_and_run(
+            [MODULE_TESTS / "test_core.c"], [MODULE_SOURCES / "core.c"],
+            name="test_core_one", argv=["independent_supervision_test"])
+        self.assertEqual(code, 0, output)
+
+    def test_saturation_vectors_are_pinned(self):
+        test = (MODULE_TESTS / "test_periodic_supervision.h").read_text(encoding="utf-8")
+        self.assertIn("saturated.deadline_misses=UINT32_MAX;", test)
+        self.assertIn("saturated.samples==a.samples+1u", test)
+        header = (INCLUDE_DIR / "zarc" / "scheduling.h").read_text(encoding="utf-8")
+        self.assertIn("if (missed && e->deadline_misses!=UINT32_MAX)", header)
+        self.assertIn("if (overrun && e->execution_overruns!=UINT32_MAX)", header)
+        self.assertNotIn("if (missed) ++e->deadline_misses;", header)
 
 
 if __name__ == "__main__":

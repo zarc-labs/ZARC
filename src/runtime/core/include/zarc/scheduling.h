@@ -90,8 +90,13 @@ static inline enum zarc_result zarc_schedule_observe(
     if (execution>e->maximum_execution) e->maximum_execution=execution;
     const bool missed=response>task->deadline;
     const bool overrun=execution>task->execution;
-    if (missed) ++e->deadline_misses;
-    if (overrun) ++e->execution_overruns;
+    /* The cumulative fault counters saturate at the record width instead of
+     * wrapping, matching the estate convention for evidence counters
+     * (zarc_campaign_loss, zarc_host_outbox). samples bounds a record built
+     * through this API, but a caller may seed a record, and a wrapped miss
+     * count would read as a clean epoch. */
+    if (missed && e->deadline_misses!=UINT32_MAX) ++e->deadline_misses;
+    if (overrun && e->execution_overruns!=UINT32_MAX) ++e->execution_overruns;
     /* The counters are the cumulative epoch evidence and clear only when the
      * caller installs a fresh zero-initialized record for a new epoch. The
      * return value describes this sample alone, so one recorded miss cannot
