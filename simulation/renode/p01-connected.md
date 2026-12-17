@@ -27,7 +27,7 @@ using its absolute repository path. From the repository root run
 renode-test --results-dir build/p01-network-results --include embedded simulation/renode/p01-network.robot.
 This executes separate two-node and four-node tests, including independent
 GPIO state checks and bidirectional zone telemetry over the virtual Ethernet switch. For the HPC, provision the pinned Buildroot checkout
-(3815d578c5759fa824322ea3d95ad51b55ab888e), ARM64 cross compiler, QEMU,
+(ffbffaea9f3fa08a5bdbad772441ee8e0e506401), ARM64 cross compiler, QEMU,
 and Linux TAP privileges on a disposable runner. Run
 bash simulation/renode/build-p01-hpc.sh /path/to/buildroot and
 bash simulation/renode/run-p01-hpc.sh. The latter creates a private bridge
