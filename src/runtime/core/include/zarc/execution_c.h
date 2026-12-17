@@ -79,10 +79,15 @@ struct zarc_exec_queue_metrics {
 };
 int zarc_exec_queue_metrics_read(zarc_exec *,struct zarc_exec_queue_metrics *);
 /* Additive lifetime grant evidence; source 0 aggregates all sources.
- * Refuses while a callback/grant is active; output remains unchanged on refusal. */
+ * Refuses while a callback/grant is active; output remains unchanged on refusal.
+ * counter_precision_lost mirrors the C++ QueueEvidence sticky saturation
+ * disclosure (MD-D1-05): a nonzero value means an aggregate lifetime counter
+ * reached the 64-bit width and is held there, so the sums are lower bounds.
+ * Appended last so no existing field offset moves. */
 struct zarc_exec_queue_evidence {
     uint64_t admitted, committed, cancelled, unresolved, full;
     size_t queued, high_water;
+    int counter_precision_lost; /* 0 = exact, 1 = saturated aggregate */
 };
 int zarc_exec_queue_evidence_read(zarc_exec *,uint32_t source,struct zarc_exec_queue_evidence *);
 /* Per-epoch source queue evidence; capacity is the admitted source limit. */

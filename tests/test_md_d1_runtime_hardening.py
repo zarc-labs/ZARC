@@ -89,6 +89,47 @@ def build_and_run(test_units, library_units, name, cxx=False, argv=()):
         return ran.returncode, ran.stdout + ran.stderr
 
 
+def build_mixed_and_run(c_units, cxx_units, name, argv=()):
+    """Compile C units and C++ units separately, link with the C++ driver.
+
+    This is the shape src/runtime/core/tests/CMakeLists.txt uses for the
+    host_execution_c target (test_execution_c.c plus src/execution_c.cpp), and it
+    is the only way to exercise the zarc_exec C ABI on a host toolchain.
+    Returns (returncode, combined output); a compile or link failure surfaces as
+    a non-zero result with the toolchain diagnostics, never as a skip.
+    """
+    if not CC or not CXX:
+        return None, "no host C and C++ compiler pair available"
+    with tempfile.TemporaryDirectory(prefix="md-d1-mixed-") as raw:
+        directory = Path(raw)
+        includes = ["-I", str(INCLUDE_DIR), "-I", str(MODULE_TESTS)]
+        objects = []
+        for unit in c_units:
+            object_path = directory / (unit.stem + ".c.o")
+            linked = subprocess.run(
+                [CC, *STRICT_FLAGS, *includes, "-c", str(unit), "-o", str(object_path)],
+                capture_output=True, text=True, timeout=300)
+            if linked.returncode != 0:
+                return linked.returncode, linked.stdout + linked.stderr
+            objects.append(object_path)
+        for unit in cxx_units:
+            object_path = directory / (unit.stem + ".cxx.o")
+            linked = subprocess.run(
+                [CXX, *STRICT_CXX_FLAGS, *includes, "-c", str(unit), "-o", str(object_path)],
+                capture_output=True, text=True, timeout=300)
+            if linked.returncode != 0:
+                return linked.returncode, linked.stdout + linked.stderr
+            objects.append(object_path)
+        binary = directory / name
+        linked = subprocess.run(
+            [CXX, "-o", str(binary), *[str(o) for o in objects], "-lpthread"],
+            capture_output=True, text=True, timeout=300)
+        if linked.returncode != 0:
+            return linked.returncode, linked.stdout + linked.stderr
+        ran = _execute(binary, directory, argv)
+        return ran.returncode, ran.stdout + ran.stderr
+
+
 def module_test(module):
     """The registered portable-module regression pair for one core module."""
     test = MODULE_TESTS / f"test_{module}.c"
@@ -304,6 +345,46 @@ class SchedulingEvidenceCounterTests(unittest.TestCase):
         self.assertIn("if (missed && e->deadline_misses!=UINT32_MAX)", header)
         self.assertIn("if (overrun && e->execution_overruns!=UINT32_MAX)", header)
         self.assertNotIn("if (missed) ++e->deadline_misses;", header)
+
+
+class ExecQueueEvidenceTests(unittest.TestCase):
+    """MD-D1-05: the queue-evidence saturation disclosure crosses the C ABI."""
+
+    @unittest.skipUnless(CC and CXX, "no host C and C++ compiler pair available")
+    def test_execution_c_abi_regression_passes(self):
+        code, output = build_mixed_and_run(
+            [MODULE_TESTS / "test_execution_c.c"],
+            [MODULE_SOURCES / "execution_c.cpp"], name="test_execution_c")
+        self.assertEqual(code, 0, output)
+
+    def test_disclosure_field_is_exposed_and_populated(self):
+        header = (INCLUDE_DIR / "zarc" / "execution_c.h").read_text(encoding="utf-8")
+        bridge = (MODULE_SOURCES / "execution_c.cpp").read_text(encoding="utf-8")
+        struct = header.split("struct zarc_exec_queue_evidence {", 1)[1].split("};", 1)[0]
+        self.assertIn("int counter_precision_lost;", struct)
+        # Appended last so no existing field offset moves (additive ABI).
+        self.assertGreater(struct.index("int counter_precision_lost;"),
+                           struct.index("size_t queued, high_water;"))
+        self.assertNotIn("counter_precision_lost", struct.split("int counter_precision_lost;")[0])
+        self.assertIn("q.queued,q.high_water,q.counter_precision_lost?1:0", bridge)
+
+    def test_module_test_pins_the_disclosure_contract(self):
+        test = (MODULE_TESTS / "test_execution_c.c").read_text(encoding="utf-8")
+        for needle in (
+            "ZARC_TEST_CHECK(zarc_exec_queue_evidence_read(e,1,&q)==ZARC_EXEC_OK"
+            " && !q.counter_precision_lost);",
+            "q.counter_precision_lost=1;",
+            "zarc_exec_queue_evidence_read(e,99,&q)==ZARC_EXEC_UNAVAILABLE"
+            " && q.counter_precision_lost==1",
+            "offsetof(struct zarc_exec_queue_evidence,counter_precision_lost)",
+        ):
+            self.assertIn(needle, test, f"missing disclosure vector {needle!r}")
+
+    def test_cpp_side_disclosure_is_unchanged(self):
+        """The C++ QueueEvidence bit is the source of truth; the C field mirrors it."""
+        source = (INCLUDE_DIR / "zarc" / "execution.hpp").read_text(encoding="utf-8")
+        self.assertIn("bool counter_precision_lost{}; // conservative lifetime or"
+                      " aggregate overflow", source)
 
 
 if __name__ == "__main__":
