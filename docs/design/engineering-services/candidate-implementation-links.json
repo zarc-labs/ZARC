@@ -640,7 +640,15 @@
         "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_disabled_dependency_inventory"
       ],
       "retired_workflow": ".github/workflows/verify-engineering-services.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_native_configuration.py",
+          "selector": "def test_exact_budget_and_deterministic_generation(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-002",
@@ -664,7 +672,15 @@
         "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_disabled_dependency_inventory"
       ],
       "retired_workflow": ".github/workflows/verify-engineering-services.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_native_configuration.py",
+          "selector": "def test_exact_budget_and_deterministic_generation(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-006",
@@ -681,7 +697,15 @@
         "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
       ],
       "retired_workflow": ".github/workflows/verify-engineering-services.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_services.py",
+          "selector": "def test_exact_budget_and_order(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-023",
@@ -708,7 +732,15 @@
         "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_clause_pins_and_unallocated_reviews_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_configuration_applicability.py",
+          "selector": "def test_exact_register_and_derived_ai(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-032",
@@ -731,7 +763,15 @@
         "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_cross_dependency_cycle_and_unowned_resource_refused"
       ],
       "retired_workflow": ".github/workflows/verify-engineering-services.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_controller_placement.py",
+          "selector": "def test_move_preserves_baseline_and_global_owner(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-008",
@@ -761,7 +801,15 @@
         "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_one_to_many.py",
+          "selector": "def test_matched_reference_and_actual_operation_counts(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-054",
@@ -778,7 +826,15 @@
         "tests.engineering_services.test_services.PolicyTests.test_no_authority"
       ],
       "retired_workflow": ".github/workflows/verify-engineering-services.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_services.py",
+          "selector": "def test_exact_budget_and_order(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-059",
@@ -795,7 +851,15 @@
         "tests.engineering_services.test_services.PolicyTests.test_no_authority"
       ],
       "retired_workflow": ".github/workflows/verify-engineering-services.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_services.py",
+          "selector": "def test_exact_budget_and_order(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-006",
@@ -823,7 +887,15 @@
         "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_missing_boundary_wrong_identity_and_storage"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-signed-records.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_signed_evidence.py",
+          "selector": "def test_signed_record_preserves_source_result(self):",
+          "scope": "The dedicated verify-signed-records.yml gate job explicitly runs this module (L27) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-007",
@@ -852,7 +924,15 @@
         "tests.engineering_services.test_virtual_artifact_deployment.VirtualArtifactDeploymentTests.test_recovery_refuses_stale_wrong_unhealthy_and_unauthorized_observations"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-signed-records.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_signed_evidence.py",
+          "selector": "def test_signed_record_preserves_source_result(self):",
+          "scope": "The dedicated verify-signed-records.yml gate job explicitly runs this module (L27) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-017",
@@ -874,7 +954,15 @@
         "tests.engineering_services.test_update_versions.UpdateVersionTests.test_exact_signed_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-signed-records.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_signed_evidence.py",
+          "selector": "def test_signed_record_preserves_source_result(self):",
+          "scope": "The dedicated verify-signed-records.yml gate job explicitly runs this module (L27) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-019",
@@ -940,6 +1028,13 @@
           "test_path": "tests/simulation/test_vss_mapping.py",
           "selector": "def test_unit_change_is_incompatible(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_vehicle_scene.py",
+          "selector": "def test_normalized_observations(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): the verify-vehicle-demonstrator.yml host job's aggregate tests/simulation discovery (L24) wires tests/simulation/test_vehicle_scene.py; the earlier smoke-test.yml attribution was stale because the module is absent from that workflow's explicit regression list (smoke-test.yml L40). Wiring record only, not executed acceptance."
         }
       ],
       "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
@@ -1037,6 +1132,20 @@
           "test_path": "tests/local_exchange/test_studio_native_soak.py",
           "selector": "def test_replay_rejects_mismatched_values(self):",
           "scope": "Synthetic final projection mismatch refuses replay equivalence."
+        },
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "native",
+          "test_path": "simulation/vehicle/verify_stream.py",
+          "selector": "def verify_stream(folder: Path, variant: str):",
+          "scope": "Re-attribution (G6-01 CI-reality): simulation/vehicle/verify_stream.py is executed by the verify-vehicle-demonstrator.yml native matrix job (workflow step L76) via simulation/vehicle/run-native.sh:49, not by native-review.yml; the prior named-workflow attribution was stale. Wiring record only, not executed acceptance."
+        },
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "native",
+          "test_path": "simulation/vehicle/verify_multi_stream.py",
+          "selector": "def verify(folder,variant):",
+          "scope": "Re-attribution (G6-01 CI-reality): simulation/vehicle/verify_multi_stream.py is executed by the verify-vehicle-demonstrator.yml native matrix job (workflow step L76) via simulation/vehicle/run-native.sh:47, not by native-review.yml; the prior named-workflow attribution was stale. Wiring record only, not executed acceptance."
         }
       ]
     },
@@ -1058,7 +1167,15 @@
         "tests.simulation.test_telemetry.TelemetryTests.test_display_clears_live_state_on_all_terminal_events"
       ],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_multi_telemetry.py",
+          "selector": "def test_explicit_clock_domains_and_lifecycle(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-014",
@@ -1089,7 +1206,15 @@
         "tests.local_exchange.test_studio_desktop.StudioDesktopTests.test_motion_view_is_revision_bound_and_uses_graph_outputs"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "tests/simulation/test_synchronized_data.py",
+          "selector": "def test_exact_grants_and_payloads(self):",
+          "scope": "The verify-synchronized-simulation.yml clock job explicitly runs this module (L19) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-002",
@@ -1191,7 +1316,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_one_to_many.py",
+          "selector": "def test_matched_reference_and_actual_operation_counts(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-009",
@@ -1214,7 +1347,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_recipient_decision.py",
+          "selector": "def test_signed_review_action_and_file_verification(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-021",
@@ -1240,7 +1381,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_one_to_many.py",
+          "selector": "def test_matched_reference_and_actual_operation_counts(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-EVD-002",
@@ -1261,7 +1410,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_recipient_decision.py",
+          "selector": "def test_signed_review_action_and_file_verification(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-EC-03",
@@ -1281,7 +1438,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-VE-04",
@@ -1304,7 +1469,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_one_to_many.py",
+          "selector": "def test_matched_reference_and_actual_operation_counts(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-018",
@@ -1324,7 +1497,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_one_to_many.py",
+          "selector": "def test_matched_reference_and_actual_operation_counts(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-INT-002.1",
@@ -1350,7 +1531,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_one_to_many.py",
+          "selector": "def test_matched_reference_and_actual_operation_counts(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-021.1",
@@ -1368,7 +1557,15 @@
       "scope": "Synthetic shadow reference for controlled changes; actual independent H1 handoff and justified reuse remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_evidence_validity.py",
+          "selector": "def test_reference_set_all_change_classes(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-CO-01",
@@ -1388,7 +1585,15 @@
       "scope": "Public candidate local-file schema and separately executable stdlib reader; no independent organization, admitted final conformance kit or cross-language canonicalization claim. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_engineering_studio.py",
+          "selector": "def test_actual_campaign_output_verifies_without_producer_import(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-CO-02",
@@ -1406,7 +1611,15 @@
       "scope": "Candidate supports exact version 1 only; refuses unsupported mandatory capabilities. Additional version pairs, extension namespaces, optional fields and approved deprecation policy remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_engineering_studio.py",
+          "selector": "def test_actual_campaign_output_verifies_without_producer_import(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-EC-01",
@@ -1423,7 +1636,15 @@
       "scope": "Candidate matched measurement arithmetic and per-party totals on synthetic unit inputs. No actual first-use, recurring or exit costs established. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-EC-02",
@@ -1440,7 +1661,15 @@
       "scope": "Per-party budget overrun and increased cost explicitly unresolved; actual party-approved limits and cost transfer decisions remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-017",
@@ -1457,7 +1686,15 @@
       "scope": "Candidate calculator checks declared scope equivalence. Actual legally accessible Zephyr/AUTOSAR comparisons, measured effort, repeat verification and independent equivalence remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
       "workflow": ".github/workflows/native-review.yml",
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-012",
@@ -1485,7 +1722,15 @@
         "tests.simulation.test_lin_cluster.LinClusterTests.test_bad_slot_does_not_consume_pending_response"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_lin.py",
+          "selector": "def test_known_identifiers_and_parity(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-INT-001",
@@ -1510,7 +1755,15 @@
         "tests.simulation.test_lin_cluster.LinClusterTests.test_bad_slot_does_not_consume_pending_response"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_lin.py",
+          "selector": "def test_known_identifiers_and_parity(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-012",
@@ -1600,7 +1853,15 @@
         "tests.local_exchange.test_provenance.ProvenanceTests.test_long_chain_and_order_independence"
       ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_inspect.py",
+          "selector": "def test_network_is_blocked_and_counted(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-002",
@@ -1629,7 +1890,15 @@
         "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_deterministic_and_report_copies_inputs"
       ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_change_reconciliation.py",
+          "selector": "def test_conflict_blocks_and_compatible_edits_retained(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-001",
@@ -1698,7 +1967,15 @@
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_scope_correspondence"
       ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_package.py",
+          "selector": "def test_existing_package_is_not_overwritten(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-008",
@@ -1736,6 +2013,27 @@
           "test_path": "tests/test_implementation_register.py",
           "selector": "def test_trace_distinguishes_test_case_links_and_unassessed_clauses(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/prepare-implementation-register.yml",
+          "job": "gate",
+          "test_path": "docs/verify_requirements_5.py",
+          "selector": "def main():",
+          "scope": "Re-attribution (G6-01 CI-reality): docs/verify_requirements_5.py is executed by the dedicated prepare-implementation-register.yml gate step (L27), not by smoke-test.yml (which only byte-compiles it); the prior named-workflow attribution was stale. Wiring record only, not executed acceptance."
+        },
+        {
+          "workflow": ".github/workflows/prepare-implementation-register.yml",
+          "job": "gate",
+          "test_path": "tests/test_deep_obligation_trace.py",
+          "selector": "def test_independent_clause_and_reverse(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): tests/test_deep_obligation_trace.py is explicitly run by the dedicated prepare-implementation-register.yml gate step (L29), not by smoke-test.yml (module absent from its explicit regression list at L40). Wiring record only, not executed acceptance."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "full-python-campaign",
+          "test_path": "tests/test_completion_inventory.py",
+          "selector": "def test_inventory_and_no_acceptance_promotion(self):",
+          "scope": "The blocking native-review.yml full-python-campaign job (L280) runs the full Python discovery campaign (.github/scripts/full-python-campaign.sh:101), which executes this suite; re-attributes the stale named-workflow row to its actual discovery wiring. Wiring record only, not executed acceptance. Replaces the stale smoke-test.yml attribution for this inventory suite."
         }
       ],
       "retired_workflow": ".github/workflows/verify.yml",
@@ -1771,7 +2069,15 @@
         "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_no_reference_still_checks_integrity",
         "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_unreadable_or_malformed_reference_is_not_a_pass"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_inspect.py",
+          "selector": "def test_network_is_blocked_and_counted(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
       "retired_workflow_test_refs": [
         {
@@ -1798,7 +2104,15 @@
         "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_change_declaration_must_match_observation"
       ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_workspace_validation.py",
+          "selector": "def test_base_fixture_validates(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-GV-06",
@@ -1820,7 +2134,15 @@
         "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_closure_is_blocked_by_unresolved_claims"
       ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_impact_trace_permissions.py",
+          "selector": "def test_impact_matches_oracle(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-GV-07",
@@ -1843,7 +2165,15 @@
         "tests.local_exchange.test_package.PackageIdentityTests.test_package_id_is_stable_for_identical_inputs",
         "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_digest_mismatch_is_detected"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_package.py",
+          "selector": "def test_existing_package_is_not_overwritten(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify.yml",
       "retired_workflow_test_refs": [
         {
@@ -1874,7 +2204,15 @@
         "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies"
       ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_impact_trace_permissions.py",
+          "selector": "def test_impact_matches_oracle(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-INT-002",
@@ -1906,7 +2244,15 @@
         "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_difference_report_omits_fact_values"
       ],
       "retired_workflow": ".github/workflows/verify-local-engineering.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_inspect.py",
+          "selector": "def test_network_is_blocked_and_counted(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-047",
@@ -1976,6 +2322,13 @@
           "test_path": "tests/local_exchange/test_studio_native_soak.py",
           "selector": "def test_sustained_scenario_bounds_and_original_short_limit(self):",
           "scope": "Selected extended demand scenario and original short-profile limits, not seeded fault replay."
+        },
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "native",
+          "test_path": "simulation/vehicle/vehicle.robot",
+          "selector": "Run A Native Four Node Scenario",
+          "scope": "Re-attribution (G6-01 CI-reality): simulation/vehicle/vehicle.robot runs under renode-test invoked by simulation/vehicle/run-native.sh:44 from the verify-vehicle-demonstrator.yml native matrix job (workflow step L76), not by native-review.yml; the prior named-workflow attribution was stale. Wiring record only, not executed acceptance."
         }
       ],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
@@ -2012,7 +2365,15 @@
         "tests.simulation.test_cross_provider.CrossProviderTests.test_synthetic_logical_comparison",
         "tests.simulation.test_cross_provider.CrossProviderTests.test_invalid_capture"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-simulator-readiness.yml",
+          "job": "qemu",
+          "test_path": "simulation/providers/qemu/run.py",
+          "selector": "def command(binary, elf, board=BOARDS[0]):",
+          "scope": "The dedicated verify-simulator-readiness.yml qemu job executes this provider script directly (L53) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
       "retired_workflow_test_refs": [
         {
@@ -2201,7 +2562,8 @@
           "job": "host",
           "test_path": "src/runtime/core/applications/p01-hpc/test_diagnostic_readonly.c",
           "selector": "ZARC_TEST_CHECK(zarc_local_diag_exchange(&session,&j,2,7,17,true,last,3,out,sizeof out,&written)==ZARC_EXPIRED);",
-          "scope": "Local C session expiry refusal"
+          "scope": "Re-attribution (G6-01 CI-reality): src/runtime/core/applications/p01-hpc/test_diagnostic_readonly.c is compiled and executed by the verify-native-core.yml host job loop (L68-69) inside blocking CI; the previously cited native-review.yml wiring was stale for this fixture. Selector unchanged. Wiring record only, not executed acceptance.",
+          "workflow": ".github/workflows/verify-native-core.yml"
         }
       ],
       "native_source_anchors": [
@@ -2289,7 +2651,15 @@
         "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_wrong_scope_origin_and_altered_content"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_recipient_review.py",
+          "selector": "def test_correct_recipient_flags_failed_comparison(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-011",
@@ -2317,7 +2687,15 @@
         "tests.local_exchange.test_supplier_contract.ContractTests.test_reject_wrong_signer"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_customer_builds.py",
+          "selector": "def test_two_isolated_reproducible_builds(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-004",
@@ -2483,7 +2861,15 @@
         "tests.simulation.test_staged_migration_native.StagedNativeMigrationTests.test_incomplete_receiver_identity_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_staged_migration.py",
+          "selector": "def test_baseline_replacement_fallback_and_reproduction(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job explicitly names this module (L35) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-029",
@@ -2518,7 +2904,15 @@
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_unavailable_indicator"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_ecu_resources.py",
+          "selector": "def test_exact_load_ranges_and_nonadditive_metrics(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-033",
@@ -2541,7 +2935,15 @@
         "tests.engineering_services.test_post_activation_health.PostActivationHealthTests.test_failed_health_and_authorized_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_post_activation_health.py",
+          "selector": "def test_installed_is_not_accepted_and_restart(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-056",
@@ -3657,7 +4059,15 @@
         "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_work_attribution_rejects_double_count_and_invalid_owner"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_benchmark_evidence.py",
+          "selector": "def test_complete_comparison_and_uncertainty(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-011",
@@ -4358,7 +4768,15 @@
         "tests.engineering_services.test_service_registry.ServiceRegistryTests.test_observation_identity_and_unknown_service"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_service_registry.py",
+          "selector": "def test_exact_registry_and_order(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-011",
@@ -4376,7 +4794,15 @@
         "tests.engineering_services.test_transition_contract.TransitionContractTests.test_deadline_and_stale_observation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_transition_contract.py",
+          "selector": "def test_valid_preconditions_authority_and_completion(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-021",
@@ -4408,7 +4834,15 @@
         "tests.platform.test_native_conversion_arithmetic.NativeConversionArithmeticTests.test_seeded_signed_affine_boundary_vectors"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_signal_conversion.py",
+          "selector": "def test_signed_ties_and_metadata(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-005",
@@ -4851,7 +5285,15 @@
         "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_mismatched_environment_and_baseline"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_benchmark_evidence.py",
+          "selector": "def test_complete_comparison_and_uncertainty(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-005",
@@ -4871,7 +5313,15 @@
         "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_calibration_records.py",
+          "selector": "def test_complete_record_restart_and_external_pin(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-028",
@@ -4891,7 +5341,15 @@
         "tests.simulation.test_host_domain_observations.HostDomainTests.test_actual_loopback_observation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_host_domain_observations.py",
+          "selector": "def test_no_selection_and_failed_workload(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-044",
@@ -4923,7 +5381,15 @@
         "tests.simulation.test_staged_migration_native.StagedNativeMigrationTests.test_incomplete_receiver_identity_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_staged_migration.py",
+          "selector": "def test_baseline_replacement_fallback_and_reproduction(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job explicitly names this module (L35) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-010",
@@ -4949,7 +5415,15 @@
         "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_distinct_blocks_do_not_contend"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_persistent_block.py",
+          "selector": "def test_default_restart_and_redundant_recovery(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-028",
@@ -5133,7 +5607,15 @@
         "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_unsolicited_transition_does_not_establish_availability"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_power_domain_observer.py",
+          "selector": "def test_dependency_and_inrush_allocation(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-007",
@@ -5152,7 +5634,15 @@
         "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_unsolicited_transition_does_not_establish_availability"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_power_domain_observer.py",
+          "selector": "def test_dependency_and_inrush_allocation(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-005",
@@ -5172,7 +5662,15 @@
         "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_duplicate_and_invalid_unavailable_refusal"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_observation_correlation.py",
+          "selector": "def test_conservative_matching_and_provenance_limit(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-012",
@@ -5191,7 +5689,15 @@
         "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_pin_scope_and_calibration_refusals"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_observation_correlation.py",
+          "selector": "def test_conservative_matching_and_provenance_limit(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-029",
@@ -5276,7 +5782,15 @@
         "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_invalid_policy"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_vehicle_mode.py",
+          "selector": "def test_denial_and_complete_mode_sequence(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-019",
@@ -5295,7 +5809,15 @@
         "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_host_restart_does_not_restart_controller"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_vehicle_mode.py",
+          "selector": "def test_denial_and_complete_mode_sequence(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-015",
@@ -5312,7 +5834,15 @@
         "tests.simulation.test_tsn_gate.GateTests.test_boundaries"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_tsn_gate.py",
+          "selector": "def test_boundaries(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-016",
@@ -5329,7 +5859,15 @@
         "tests.simulation.test_t1s_plca.PlcaTests.test_admit_and_loss"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_t1s_plca.py",
+          "selector": "def test_admit_and_loss(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-NET-006",
@@ -5346,7 +5884,15 @@
         "tests.simulation.test_pcie_link.PCIEtests.test_read_only_and_loss"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_pcie_link.py",
+          "selector": "def test_read_only_and_loss(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-004",
@@ -5365,7 +5911,15 @@
         "tests.simulation.test_typed_observation.TypedObservationTests.test_generated_json_schema"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_typed_observation.py",
+          "selector": "def test_json_cbor_cross_binding(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-009",
@@ -5432,7 +5986,15 @@
         "tests.simulation.test_typed_cbor.TypedCborTests.test_nested_and_map_order"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_typed_cbor.py",
+          "selector": "def test_golden_vectors(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-013",
@@ -5559,7 +6121,15 @@
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_closed_loop_scenario.py",
+          "selector": "def test_closed_loop_and_fault(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-014",
@@ -5576,7 +6146,15 @@
         "tests.simulation.test_gptp_quality.ClockTests.test_loss_reacquisition_and_master_change"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_gptp_quality.py",
+          "selector": "def test_loss_reacquisition_and_master_change(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-029",
@@ -5597,7 +6175,15 @@
         "tests.simulation.test_native_e2e.NativeE2E.test_native_wire_and_rejection"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_e2e_integrity.py",
+          "selector": "def test_corruption_sequence_and_restart(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): tests/simulation/test_e2e_integrity.py is wired by the verify-vehicle-demonstrator.yml host aggregate tests/simulation discovery (L24); the smoke-test.yml attribution was stale (module absent from its explicit regression list at L40). Wiring record only, not executed acceptance."
+        }
+      ],
       "native_source_anchors": [
         {
           "path": "src/runtime/core/src/native_e2e.c",
@@ -5628,7 +6214,15 @@
         "tests.simulation.test_ethernet_link.EthernetTests.test_loss_and_explicit_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_ethernet_link.py",
+          "selector": "def test_loss_and_explicit_recovery(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-NET-002",
@@ -5645,7 +6239,15 @@
         "tests.simulation.test_mailbox_transport.MailboxTests.test_ownership_capacity_and_restart"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_mailbox_transport.py",
+          "selector": "def test_ownership_capacity_and_restart(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-NET-001",
@@ -5662,7 +6264,15 @@
         "tests.simulation.test_communication_dds.DDSTests.test_ranges"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_communication_dds.py",
+          "selector": "def test_ranges(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-NET-005",
@@ -5720,7 +6330,15 @@
         "tests.simulation.test_tls_protection.TLSTests.test_plain_socket_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_tls_protection.py",
+          "selector": "def test_context_policy(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-011",
@@ -5738,7 +6356,15 @@
         "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_communication_uart.py",
+          "selector": "def test_exchange(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-017",
@@ -5756,7 +6382,15 @@
         "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_communication_uart.py",
+          "selector": "def test_exchange(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-019",
@@ -5934,7 +6568,15 @@
         "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_identification_rejects_other_requests"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_diagnostic_doip.py",
+          "selector": "def test_golden_and_two_messages(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-017",
@@ -5953,7 +6595,15 @@
         "tests.simulation.test_diagnostic_uds.ReadOnlyUDSTests.test_bounds"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_diagnostic_uds.py",
+          "selector": "def test_selected_read(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-021",
@@ -6019,7 +6669,15 @@
         "tests.simulation.test_someip_discovery.DiscoveryTests.test_expiry_withdrawal_and_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_someip_discovery.py",
+          "selector": "def test_expiry_withdrawal_and_recovery(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-006",
@@ -6037,7 +6695,15 @@
         "tests.simulation.test_commonapi_contract.DeploymentTests.test_deployment_proxy_actual_someip_socket"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_commonapi_contract.py",
+          "selector": "def test_versions_and_members(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-011",
@@ -6160,7 +6826,15 @@
         "tests.test_aggregate_verification.AggregateVerificationTests.test_virtual_runtime_is_mandatory"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-architecture.yml",
+          "job": "verify-architecture",
+          "test_path": "tests/test_aggregate_verification.py",
+          "selector": "def test_consolidated_verdict_requires_exact_successful_run_and_actual_verdict_job(self):",
+          "scope": "The dedicated verify-architecture.yml verify-architecture job explicitly runs this module (L43) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-024",
@@ -6212,6 +6886,13 @@
           "test_path": "tests/test_architecture_views.py",
           "selector": "def test_all_committed_views(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_studio_topology_editor.py",
+          "selector": "def test_allocation_and_atomic_rejection(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): tests/simulation/test_studio_topology_editor.py is wired by the verify-vehicle-demonstrator.yml host aggregate tests/simulation discovery (L24); the prior smoke-test.yml selector attribution was stale. Wiring record only, not executed acceptance."
         }
       ]
     },
@@ -6233,7 +6914,15 @@
         "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_deterministic_and_report_copies_inputs"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_change_reconciliation.py",
+          "selector": "def test_conflict_blocks_and_compatible_edits_retained(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-033",
@@ -6289,7 +6978,15 @@
         "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_invalid_sequence_never_opens_session"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_diagnostic_workflow.py",
+          "selector": "def test_roundtrip_every_payload_length(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-STD-023",
@@ -6308,7 +7005,15 @@
         "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_obd_no_invented_vehicle_data"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_diagnostic_workflow.py",
+          "selector": "def test_roundtrip_every_payload_length(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-017",
@@ -6328,7 +7033,15 @@
         "tests.simulation.test_typed_observation.TypedObservationTests.test_generated_json_schema"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_typed_observation.py",
+          "selector": "def test_json_cbor_cross_binding(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-001",
@@ -6874,7 +7587,15 @@
         "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-003.1",
@@ -6962,7 +7683,15 @@
         "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_invalid_schema_bounds_and_unit_identity"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_deployment_units.py",
+          "selector": "def test_complete_inventory_and_stable_report(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-024",
@@ -7013,7 +7742,15 @@
         "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_invalid_inputs_and_denied_review"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_ai_data_eligibility.py",
+          "selector": "def test_permitted_input_preserves_approval_but_no_transfer_authority(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-024",
@@ -7103,7 +7840,15 @@
         "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_distinct_versions_are_not_conflated"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_component_outcomes.py",
+          "selector": "def test_outcomes_remain_separate_from_endorsement(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-CH-03",
@@ -7218,7 +7963,15 @@
         "tests.engineering_services.test_component_contract.ComponentContractTests.test_budget_and_conflicting_resource"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_component_contract.py",
+          "selector": "def test_standalone_and_two_components(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-007",
@@ -7236,7 +7989,15 @@
         "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_native_configuration.py",
+          "selector": "def test_exact_budget_and_deterministic_generation(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-017",
@@ -7255,7 +8016,15 @@
         "tests.local_exchange.test_supplier_contract.ContractTests.test_reject_wrong_signer"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_supplier_contract.py",
+          "selector": "def test_contract_and_build_decision(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-015",
@@ -7274,7 +8043,15 @@
         "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-042",
@@ -7293,7 +8070,15 @@
         "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-027",
@@ -7352,7 +8137,15 @@
         "tests.simulation.test_diagnostic_native_capture.DiagnosticNativeCaptureTests.test_metadata_and_missing_clock"
       ],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_diagnostic_collection.py",
+          "selector": "def test_order_and_uncertainty(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-015",
@@ -7372,7 +8165,15 @@
         "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_selected_invalid_and_duplicate_observation_refusal"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_incident_reproduction.py",
+          "selector": "def test_scoped_relative_stimulus_and_provenance(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-016",
@@ -7391,7 +8192,15 @@
         "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_refuses_invalid_identity_and_fabricated_status"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_incident_reproduction.py",
+          "selector": "def test_scoped_relative_stimulus_and_provenance(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-016.1",
@@ -7409,7 +8218,15 @@
         "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_policy_and_record_pins"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_incident_reproduction.py",
+          "selector": "def test_scoped_relative_stimulus_and_provenance(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-010",
@@ -7462,7 +8279,15 @@
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_identity_validation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-distribution-packaging.yml",
+          "job": "portable-sdk-release",
+          "test_path": "tests/test_compare_release_artifacts.py",
+          "selector": "def test_equal_bytes(self):",
+          "scope": "The dedicated verify-distribution-packaging.yml portable-sdk-release job explicitly runs this module (L73) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-AD-01.1",
@@ -7485,7 +8310,15 @@
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_recipient_review.py",
+          "selector": "def test_correct_recipient_flags_failed_comparison(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PRF-003.1",
@@ -7508,7 +8341,15 @@
         "tests.local_exchange.test_package.PackageTests.test_open_items_explain_blockers"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_impact_trace_permissions.py",
+          "selector": "def test_impact_matches_oracle(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-CO-02.1",
@@ -7525,7 +8366,15 @@
         "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_contract_version_and_unknown_capability_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_engineering_studio.py",
+          "selector": "def test_actual_campaign_output_verifies_without_producer_import(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-006.1",
@@ -7548,7 +8397,15 @@
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_producer_cannot_self_accept"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-h1-candidate-rehearsal.yml",
+          "job": "rehearsal",
+          "test_path": "tests/local_exchange/test_recipient_review.py",
+          "selector": "def test_correct_recipient_flags_failed_comparison(self):",
+          "scope": "The dedicated verify-h1-candidate-rehearsal.yml rehearsal job explicitly runs this module (L21) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-004.1",
@@ -7593,6 +8450,13 @@
           "test_path": "tests/test_dependency_review.py",
           "selector": "def test_changes_and_unknowns_held(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "full-python-campaign",
+          "test_path": "tests/test_supplier_responsibility_gate.py",
+          "selector": "def test_complete_records_not_acceptance(self):",
+          "scope": "The blocking native-review.yml full-python-campaign job (L280) runs the full Python discovery campaign (.github/scripts/full-python-campaign.sh:101), which executes this suite; re-attributes the stale named-workflow row to its actual discovery wiring. Wiring record only, not executed acceptance. The suite is not referenced by any named workflow step, so the earlier named-workflow attribution is re-pointed to discovery."
         }
       ]
     },
@@ -7636,7 +8500,15 @@
         "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_matched_benchmark.py",
+          "selector": "def test_complete_comparison_is_per_party_and_trial(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-043.1",
@@ -7754,7 +8626,15 @@
         "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_pre_anchor_observation_and_invalid_drift_policy"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_observation_receiver.py",
+          "selector": "def test_epoch_session_and_link_isolation(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-024.1",
@@ -7799,7 +8679,15 @@
         "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_capture_tampering_and_unbound_review"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_update_qualification.py",
+          "selector": "def test_scoped_signed_bundle_is_not_activation_authority(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-STD-028",
@@ -7827,7 +8715,15 @@
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_artifact_binding"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_package.py",
+          "selector": "def test_existing_package_is_not_overwritten(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-021",
@@ -7876,6 +8772,20 @@
           "test_path": "tests/test_dependency_review.py",
           "selector": "def test_changes_and_unknowns_held(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/verify-distribution-packaging.yml",
+          "job": "portable-sdk-release",
+          "test_path": "tests/test_compare_release_artifacts.py",
+          "selector": "def test_equal_bytes(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): tests/test_compare_release_artifacts.py is wired by the dedicated verify-distribution-packaging.yml portable-sdk-release step (L73), not by smoke-test.yml (module absent from its explicit regression list at L40). Wiring record only, not executed acceptance."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_dependency_inventory.py",
+          "selector": "def test_actual_metadata_discovery_and_determinism(self):",
+          "scope": "The blocking native-review.yml full-python-campaign job (L280) runs the full Python discovery campaign (.github/scripts/full-python-campaign.sh:101), which executes this suite; re-attributes the stale named-workflow row to its actual discovery wiring. Wiring record only, not executed acceptance. Replaces the stale smoke-test.yml attribution for this inventory suite."
         }
       ]
     },
@@ -7902,7 +8812,15 @@
         "tests.simulation.test_transport_budget.TransportBudgetTests.test_bound_capture_preserves_incomplete_or_exceeded_verdict"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_transport_budget.py",
+          "selector": "def test_exact_budget_and_refusal(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-005",
@@ -8052,7 +8970,15 @@
         "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_invalid_input_does_not_mutate_observation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_observation_receiver.py",
+          "selector": "def test_epoch_session_and_link_isolation(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-TEC-013",
@@ -8071,7 +8997,15 @@
         "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_reset_invalidates_actual_session_and_requires_fresh_snapshot"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_observation_receiver.py",
+          "selector": "def test_epoch_session_and_link_isolation(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-002",
@@ -8089,7 +9023,15 @@
         "tests.simulation.test_service_ipc.ServiceIPC.test_independent_process_service_lifecycle"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_service_ipc.py",
+          "selector": "def test_registry_bounds(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-008",
@@ -8228,7 +9170,15 @@
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_pinned_renode_stimulus_dispatch"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-wp04-native-ecu.yml",
+          "job": "native-cases",
+          "test_path": "simulation/virtual-lab/tests/test_native_ecu_scenario.py",
+          "selector": "def test_canonical_plan(self):",
+          "scope": "The dedicated verify-wp04-native-ecu.yml native-cases job executes this test file directly (L23) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-052.1",
@@ -8245,7 +9195,15 @@
         "tests.simulation.test_verification_package.BundleTests.test_synthetic_artifact_envelope_and_negative_cases"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_verification_package.py",
+          "selector": "def test_synthetic_artifact_envelope_and_negative_cases(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-014",
@@ -8272,7 +9230,15 @@
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_scope_correspondence"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_package_integrity.py",
+          "selector": "def test_exact_correspondence_and_order_independence(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-008",
@@ -8292,7 +9258,15 @@
         "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_evidence_validity.py",
+          "selector": "def test_reference_set_all_change_classes(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-005",
@@ -8319,7 +9293,15 @@
         "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_dependency_changes_and_failed_source_are_preserved"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_evidence_validity.py",
+          "selector": "def test_reference_set_all_change_classes(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-034",
@@ -8380,7 +9362,15 @@
         "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_calibration_records.py",
+          "selector": "def test_complete_record_restart_and_external_pin(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-027",
@@ -8401,7 +9391,15 @@
         "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_capture_tampering_and_unbound_review"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_update_qualification.py",
+          "selector": "def test_scoped_signed_bundle_is_not_activation_authority(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-009",
@@ -8420,7 +9418,15 @@
         "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_exact_versions_and_verdict_preservation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_incident_reproduction.py",
+          "selector": "def test_scoped_relative_stimulus_and_provenance(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-014",
@@ -8460,7 +9466,15 @@
         "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_independent_clause_inventory_and_scope_review"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_configuration_applicability.py",
+          "selector": "def test_exact_register_and_derived_ai(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-018",
@@ -8487,7 +9501,15 @@
         "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_scope_and_configuration"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_controller_placement.py",
+          "selector": "def test_move_preserves_baseline_and_global_owner(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-012",
@@ -8507,7 +9529,15 @@
         "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_cross_dependency_cycle_and_unowned_resource_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_controller_placement.py",
+          "selector": "def test_move_preserves_baseline_and_global_owner(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-023",
@@ -8527,7 +9557,15 @@
         "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_native_malformed_report_refusal_and_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_provider_session_contract.py",
+          "selector": "def test_capability_scope_and_isolated_snapshots(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-TEC-002",
@@ -8605,7 +9643,15 @@
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_impact_trace_permissions.py",
+          "selector": "def test_impact_matches_oracle(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-029",
@@ -8623,7 +9669,15 @@
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_impact_trace_permissions.py",
+          "selector": "def test_impact_matches_oracle(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-004",
@@ -8693,7 +9747,15 @@
         "tests.platform.test_signal_migration.SignalMigrationTests.test_overlap_and_duplicate_native_id"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/platform/test_signal_migration.py",
+          "selector": "def test_exact_metadata_and_deterministic_generation(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job explicitly names this module (L35) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-002",
@@ -8730,7 +9792,15 @@
         "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_customer_builds.py",
+          "selector": "def test_two_isolated_reproducible_builds(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-017",
@@ -8969,7 +10039,15 @@
         "tests.simulation.test_studio_topology_editor.TopologyEditorTests.test_membership_is_atomic_and_preserves_routes"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_studio_topology_editor.py",
+          "selector": "def test_allocation_and_atomic_rejection(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-STD-024",
@@ -8989,7 +10067,15 @@
         "tests.simulation.test_transport_budget.TransportBudgetTests.test_missing_lost_unknown_and_empty"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_transport_budget.py",
+          "selector": "def test_exact_budget_and_refusal(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-003",
@@ -9058,7 +10144,15 @@
         "tests.local_exchange.test_package.PackageTests.test_tampered_artifact_fails_verification"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_package.py",
+          "selector": "def test_existing_package_is_not_overwritten(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-AD-03.1",
@@ -9077,7 +10171,15 @@
         "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_package.py",
+          "selector": "def test_existing_package_is_not_overwritten(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-AD-04",
@@ -9096,7 +10198,15 @@
         "tests.local_exchange.test_cli.CliTests.test_package_and_verify_round_trip"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_cli.py",
+          "selector": "def test_version(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-AD-04.1",
@@ -9114,7 +10224,15 @@
         "tests.local_exchange.test_cli.CliTests.test_demo_passes_end_to_end"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_cli.py",
+          "selector": "def test_version(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-080",
@@ -9138,7 +10256,15 @@
         "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_changed_dependency_identity_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_supplier_contract.py",
+          "selector": "def test_contract_and_build_decision(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-001",
@@ -9431,6 +10557,13 @@
           "test_path": "tests/simulation/test_virtual_lab.py",
           "selector": "def test_native_report_must_cover_declared_tests(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_cli.py",
+          "selector": "def test_version(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): tests/local_exchange/test_cli.py is wired by the dedicated verify-local-engineering.yml gate discovery of tests/local_exchange (L27), not by smoke-test.yml (module absent from its explicit regression list at L40). Wiring record only, not executed acceptance."
         }
       ]
     },
@@ -9477,6 +10610,13 @@
           "test_path": "tests/simulation/test_virtual_lab.py",
           "selector": "def test_native_report_must_cover_declared_tests(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_cli.py",
+          "selector": "def test_version(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): tests/local_exchange/test_cli.py is wired by the dedicated verify-local-engineering.yml gate discovery of tests/local_exchange (L27), not by smoke-test.yml (module absent from its explicit regression list at L40). Wiring record only, not executed acceptance."
         }
       ]
     },
@@ -9634,7 +10774,15 @@
         "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_pinned_input_refuses_alteration_and_duplicate_keys"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_profile_budget.py",
+          "selector": "def test_complete_candidate_does_not_claim_acceptance(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-002",
@@ -9788,7 +10936,15 @@
         "tests.simulation.test_cross_provider.CrossProviderTests.test_invalid_capture"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_cross_provider.py",
+          "selector": "def test_synthetic_logical_comparison(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-001",
@@ -9817,7 +10973,15 @@
         "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_invalid_claims_and_missing_fields_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_component_contract.py",
+          "selector": "def test_standalone_and_two_components(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-022",
@@ -9853,7 +11017,15 @@
         "tests.simulation.test_reference_socket_campaign.ReferenceSocketTests.test_transport_failure_invalidates_master"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "tests/simulation/test_reference_graph_campaign.py",
+          "selector": "def test_functional_execution_and_replay(self):",
+          "scope": "The verify-synchronized-simulation.yml clock job explicitly runs this campaign module (L160) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-GV-04",
@@ -9900,7 +11072,15 @@
         "tests.local_exchange.test_package.PackageTests.test_missing_artifact_is_reported_as_missing"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_component_contract.py",
+          "selector": "def test_standalone_and_two_components(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-043",
@@ -10089,7 +11269,15 @@
         "tests.engineering_services.test_services.CompositionTests.test_placement_review_reports_constraints_and_preserves_baseline"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_configuration_applicability.py",
+          "selector": "def test_exact_register_and_derived_ai(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PRF-002",
@@ -10113,7 +11301,15 @@
         "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_native_configuration.py",
+          "selector": "def test_exact_budget_and_deterministic_generation(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-010",
@@ -10142,7 +11338,15 @@
         "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_exact_budget_and_deterministic_generation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_configuration_applicability.py",
+          "selector": "def test_exact_register_and_derived_ai(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-037",
@@ -10161,7 +11365,15 @@
         "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_controller_placement.py",
+          "selector": "def test_move_preserves_baseline_and_global_owner(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-002",
@@ -10184,7 +11396,15 @@
         "tests.simulation.test_typed_observation.TypedObservationTests.test_json_cbor_cross_binding"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_signal_conversion.py",
+          "selector": "def test_signed_ties_and_metadata(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-030",
@@ -10317,7 +11537,15 @@
         "tests.simulation.test_portable_bench.PortableBenchTests.test_sumo_input_inventory"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_portable_bench.py",
+          "selector": "def test_numeric_verdicts(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-030",
@@ -10338,7 +11566,15 @@
         "tests.engineering_services.test_services.DeploymentTests.test_stage_health_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_services.py",
+          "selector": "def test_exact_budget_and_order(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-015",
@@ -10376,7 +11612,15 @@
         "tests.engineering_services.test_update_versions.UpdateVersionTests.test_exact_signed_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_update_versions.py",
+          "selector": "def test_upgrade_and_incompatibility(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-070",
@@ -10593,7 +11837,15 @@
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_ai_data_eligibility.py",
+          "selector": "def test_permitted_input_preserves_approval_but_no_transfer_authority(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-050",
@@ -10615,7 +11867,15 @@
         "tests.engineering_services.test_host_isolation.HostIsolationTests.test_pool_exhaustion_and_restart_budget"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "tests/simulation/test_reference_vehicle_demo.py",
+          "selector": "def test_inventory_and_reproducibility(self):",
+          "scope": "The verify-synchronized-simulation.yml clock job explicitly runs this campaign module (L160) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-012",
@@ -10642,7 +11902,15 @@
         "tests.local_exchange.test_package.PackageTests.test_missing_artifact_is_reported_as_missing"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_component_contract.py",
+          "selector": "def test_standalone_and_two_components(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-010",
@@ -10685,7 +11953,15 @@
         "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_malformed_catalog_and_inventory_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_profile_ownership.py",
+          "selector": "def test_exact_ownership_and_dependency_order(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-058",
@@ -10724,7 +12000,15 @@
         "tests.local_exchange.test_registry.RegistryTests.test_unknown_schema_is_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_registry.py",
+          "selector": "def test_current_schema_resolves_and_has_digest(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-064",
@@ -10897,7 +12181,15 @@
         "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_partner_evidence_requires_record_and_attribution"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-local-engineering.yml",
+          "job": "gate",
+          "test_path": "tests/local_exchange/test_supplier_contract.py",
+          "selector": "def test_contract_and_build_decision(self):",
+          "scope": "The dedicated verify-local-engineering.yml gate job discovers the tests/local_exchange subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-048",
@@ -10928,7 +12220,15 @@
         "tests.platform.test_profiling_trace.ProfilingTraceTests.test_identity_mismatch"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/platform/test_profiling_comparison.py",
+          "selector": "def test_matched_deltas_and_bandwidth(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job explicitly names this module (L28) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-077.1",
@@ -10947,7 +12247,15 @@
         "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_sequence_and_digest"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+          "job": "host",
+          "test_path": "tests/simulation/test_diagnostic_workflow.py",
+          "selector": "def test_roundtrip_every_payload_length(self):",
+          "scope": "The verify-vehicle-demonstrator.yml host job runs the aggregate tests/simulation discovery (L24), so this suite executes in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-015",
@@ -10991,7 +12299,15 @@
         "tests.engineering_services.test_conformance_appeals.ConformanceAppealsTests.test_reject_unreviewed_reassessment_and_tamper"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_conformance_appeals.py",
+          "selector": "def test_faulty_oracle_and_reassessment(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-003",
@@ -11013,7 +12329,15 @@
         "tests.simulation.test_reference_vehicle_demo.WholeVehicleTests.test_motion_braking_and_sensor_unavailability"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "tests/simulation/test_reference_vehicle_demo.py",
+          "selector": "def test_inventory_and_reproducibility(self):",
+          "scope": "The verify-synchronized-simulation.yml clock job explicitly runs this campaign module (L160) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-008",
@@ -11032,7 +12356,15 @@
         "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_timeout_and_freshness"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_vehicle_mode.py",
+          "selector": "def test_denial_and_complete_mode_sequence(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-021",
@@ -11054,7 +12386,15 @@
         "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_timeout_and_freshness"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_vehicle_mode.py",
+          "selector": "def test_denial_and_complete_mode_sequence(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "native_source_anchors": [
         {
           "path": "src/runtime/core/include/zarc/zephyr_pm_guard.h",
@@ -11114,7 +12454,15 @@
         "tests.simulation.test_reference_target_campaign.ReferenceTargetTests.test_build_both_targets_and_host_oracle"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "tests/simulation/test_reference_target_campaign.py",
+          "selector": "def test_exact_vectors(self):",
+          "scope": "The verify-synchronized-simulation.yml clock job explicitly runs this campaign module (L160) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-006",
@@ -11134,7 +12482,15 @@
         "tests.simulation.test_reference_target_campaign.ReferenceTargetTests.test_build_both_targets_and_host_oracle"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "tests/simulation/test_reference_target_campaign.py",
+          "selector": "def test_exact_vectors(self):",
+          "scope": "The verify-synchronized-simulation.yml clock job explicitly runs this campaign module (L160) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-074",
@@ -11157,7 +12513,15 @@
         "tests.simulation.test_reference_vehicle_demo.WholeVehicleTests.test_lighting_observation_and_health_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "tests/simulation/test_reference_host_campaign.py",
+          "selector": "def test_compiled_host_roles_match_reference(self):",
+          "scope": "The verify-synchronized-simulation.yml clock job explicitly runs this campaign module (L160) in blocking CI; wiring record only, not executed acceptance."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-STD-048",
@@ -11291,6 +12655,13 @@
           "test_path": "tests/test_dependency_review.py",
           "selector": "def test_present_is_not_approval(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/verify-signed-records.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_signed_evidence.py",
+          "selector": "def test_signed_record_preserves_source_result(self):",
+          "scope": "Re-attribution (G6-01 CI-reality): tests/engineering_services/test_signed_evidence.py is wired by the dedicated verify-signed-records.yml gate step (L27), which explicitly runs the module (verify-engineering-services.yml L27 discovers it as well); the smoke-test.yml attribution was stale (module absent from its explicit regression list at L40). Wiring record only, not executed acceptance."
         }
       ]
     },
@@ -11379,6 +12750,13 @@
           "test_path": "tests/test_dependency_review.py",
           "selector": "def test_non_distributed_excluded(",
           "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_dependency_inventory.py",
+          "selector": "def test_actual_metadata_discovery_and_determinism(self):",
+          "scope": "The blocking native-review.yml full-python-campaign job (L280) runs the full Python discovery campaign (.github/scripts/full-python-campaign.sh:101), which executes this suite; re-attributes the stale named-workflow row to its actual discovery wiring. Wiring record only, not executed acceptance. The suite is not referenced by any named workflow step, so the earlier named-workflow attribution is re-pointed to discovery."
         }
       ]
     },
@@ -11470,7 +12848,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Configuration-bound selected sensing, perception and judgment-function inventory with operating-domain and insufficiency assumptions, foreseeable misuse applicability/rationale, separate digest-resolved interface and diagnostic evidence and open risk handling. Actual product operating domain, allocated interface/diagnostic evidence, qualified review and HIL remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_assurance_review.py",
+          "selector": "def test_complete_inventory_never_grants_approval(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "unit_test_ids": [
         "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
         "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
@@ -11489,7 +12875,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Configuration-digest and source-revision-bound safety/security checklist builder, distinct domain allocations and findings, complete required work-product inventory, missing owner/gate tracking, bounded artifact digest resolution, shared bytes with distinct conclusions; source failure holds and PASS remains REVIEW_REQUIRED. Four focused local synthetic regression tests passed on identical source and test Git blobs. Actual selected product evidence, substantive work products, assessor and approval remain open.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_profile_evidence.py",
+          "selector": "def test_selected_domains_and_unselected_configuration(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-signed-records.yml",
       "unit_test_ids": [
         "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_selected_domains_and_unselected_configuration",
@@ -11509,7 +12903,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, resolution of supporting files, accountable authorization and qualification remain open.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_maintenance_turnaround.py",
+          "selector": "def test_exact_budget_and_deterministic_digest(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "unit_test_ids": [
         "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_exact_budget_and_deterministic_digest",
         "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_phase_and_total_budget_exceeded",
@@ -11529,7 +12931,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected safety/security work-product inventories, separate owner/gate allocations and findings, no cross-domain inheritance; synthetic host fixture covers no domain, safety only, security only and combined selection. No certification, actual independent review or product admission.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_profile_evidence.py",
+          "selector": "def test_selected_domains_and_unselected_configuration(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-signed-records.yml",
       "unit_test_ids": [
         "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_selected_domains_and_unselected_configuration",
@@ -11865,7 +13275,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Configuration-bound selected tool inventory with exact tool version and artifact identity, assigned owner/gate, explicit tool impact/error detection and qualification rationale, separate digest-resolved assessment/validation evidence; missing or failed required validation and undetermined or unsupported decisions hold. Actual safety-relevant inventory completeness, applicable standard-specific tool assessment and accountable approval remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_assurance_review.py",
+          "selector": "def test_complete_inventory_never_grants_approval(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "unit_test_ids": [
         "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
         "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
@@ -12669,7 +14087,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Configuration-bound allocated lifecycle-item inventory with independently enumerated reset/startup/update/shutdown stages, hazard and fault-response records, digest-resolved evidence and open risk handling; missing stages retain owner/gate and hold. Actual product hazards, fault-response implementation, physical verification and accountable review remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_assurance_review.py",
+          "selector": "def test_complete_inventory_never_grants_approval(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "unit_test_ids": [
         "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
         "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
@@ -12965,11 +14391,19 @@
         "src/runtime/core/include/zarc/diagnostic_history_codec.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_diagnostic_event.h"
+        "src/runtime/core/tests/test_diagnostic_event.h",
+        "src/runtime/core/tests/test_core.c"
       ],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-TEC-007 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-TEC-007 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. G6-01 CI-reality (W5b): the native-review.yml host job CTest scope (L49) compiles and runs the core fixture suite that includes this header's tests, so the link now names the current workflow and carries the explicit workflow_test_ref; linkage records CI wiring, not executed acceptance.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "#include \"test_diagnostic_event.h\"",
+          "scope": "The native-review.yml host job builds src/runtime/core/tests and runs the CTest portable_core suite (L49), which compiles and executes this fixture in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13032,9 +14466,16 @@
         "src/runtime/core/tests/test_core.c",
         "src/runtime/core/tests/test_cbor_schema.h"
       ],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated. G6-01 CI-reality (W5b): the native-review.yml host job CTest scope (L49) compiles and runs this portable core fixture, so the link now names the current workflow and carries the explicit workflow_test_ref; linkage records CI wiring, not executed acceptance.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_invocation_open(&v,7,11,10,&f,invoke_clock,invoke_policy,invoke_handler)==ZARC_OK);",
+          "scope": "The native-review.yml host job builds src/runtime/core/tests and runs the CTest portable_core suite (L49), which compiles and executes this fixture in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/design/engineering-services/native-core.md": "18a0030c95d14009acbc4688fed3cb143cf5a6026ff55ba392c35b616b7ebcab",
@@ -13188,7 +14629,15 @@
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-STD-031 allocated to CMP-013; interfaces INT-008; gate D; scope D; candidate source exists; integrated execution not demonstrated. Added bounded derivative approval, supersession, expiry and withdrawal projection with actor attribution and externally pinned history head; real package integration, authenticated decisions and independent review remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_derivative_lifecycle.py",
+          "selector": "def test_supersession_and_withdrawal(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
