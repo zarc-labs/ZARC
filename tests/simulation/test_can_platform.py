@@ -5,6 +5,7 @@ Both branches are exercised with mocks so the result never depends on the
 host: an interpreter whose socket module lacks the Linux constants must
 report them honestly, and one that provides them must resolve their values.
 """
+import socket
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -41,9 +42,16 @@ class CanPlatformTests(unittest.TestCase):
             self.assertEqual(require('CAN_RAW'), 1)
             self.assertNotIn('CAN_J1939', available(*CAN_CAPABILITIES))
 
-    def test_stdlib_socket_never_defines_the_constants(self):
-        # The honest baseline on CPython: no platform ships these in stdlib.
-        self.assertEqual(available('AF_CAN', 'CAN_RAW', 'CAN_ISOTP', 'CAN_J1939'), ())
+    def test_seam_passes_through_real_stdlib_values(self):
+        # Platform-independent contract: the seam passes the real stdlib
+        # socket values through unchanged. Linux builds define the CAN
+        # constants, Windows/macOS builds do not; on either host the result
+        # must equal the actual stdlib presence, never a fabricated value.
+        for name in CAN_CAPABILITIES:
+            self.assertEqual(capability(name), getattr(socket, name, None), name)
+        self.assertEqual(available(*CAN_CAPABILITIES),
+                         tuple(name for name in CAN_CAPABILITIES
+                               if getattr(socket, name, None) is not None))
 
 
 if __name__ == "__main__":

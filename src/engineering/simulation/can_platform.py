@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Honest SocketCAN platform-capability detection for the simulation fixtures.
 
-CPython's standard-library ``socket`` module never defines the Linux
-SocketCAN constants (``AF_CAN``, ``CAN_RAW``, ``SOL_CAN_RAW``,
-``CAN_ISOTP``, ``CAN_J1939`` ...) on any platform; they only exist when a
-platform-specific binding supplies them. This module is the single seam
-that resolves those constants for the fixture modules: callers get the
-running interpreter's real value, or an honest typed precondition failure
-instead of a bare ``AttributeError``.
+CPython's standard-library ``socket`` module defines the Linux SocketCAN
+constants (``AF_CAN``, ``CAN_RAW``, ``SOL_CAN_RAW``, ``CAN_ISOTP``,
+``CAN_J1939`` ...) only on Linux builds; Windows and macOS interpreters
+lack them, and a binding package may supply them on any host. This module
+is the single seam that resolves those constants for the fixture modules:
+callers get the running interpreter's real value, or an honest typed
+precondition failure instead of a bare ``AttributeError``.
 """
 import socket
 
