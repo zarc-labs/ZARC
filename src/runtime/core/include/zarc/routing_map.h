@@ -12,7 +12,14 @@ extern "C" {
  * freshness, authority and dropping policy, so a mismatch, an unavailable
  * signal or an overload has a defined disposition instead of an inferred one.
  * State is per network: restarting one endpoint clears only that network's
- * cached values. No I/O. */
+ * cached values. No I/O.
+ *
+ * Conversion arithmetic is total within the int32 target range: a scale/offset
+ * result outside that range saturates to the nearest representable bound and is
+ * counted in conversions_clamped, never wrapped. Every stale-drop disposition
+ * writes *out: the last accepted value for ZARC_DROP_LAST_KNOWN when one is
+ * cached, otherwise the defined neutral zero. The output is left untouched only
+ * when no route was found at all (ZARC_UNAVAILABLE). */
 
 #define ZARC_ROUTE_NAME_MAX 24u
 #define ZARC_ROUTES 6u
@@ -61,6 +68,9 @@ struct zarc_routing_map {
     bool last_valid[ZARC_ROUTES];
     uint32_t refusals;
     bool declared;
+    /* Count of scale conversions clamped to the int32 range instead of
+     * wrapping (MD-D1-02). Appended last, so no existing field moves. */
+    uint32_t conversions_clamped;
 };
 
 /* A generated map carries a name and a non-zero version. */
@@ -73,6 +83,9 @@ enum zarc_result zarc_routing_add(struct zarc_routing_map *map,
 enum zarc_result zarc_routing_resolve(const struct zarc_routing_map *map,
     uint16_t source_network, uint16_t source_signal,
     const struct zarc_route_mapping **route);
+/* Converts one fresh reading. A stale reading is disposed of by the route's own
+ * drop policy and always yields a defined *out (see the contract note above);
+ * the conversion is clamped to the int32 range rather than wrapped. */
 enum zarc_result zarc_routing_translate(struct zarc_routing_map *map,
     uint16_t source_network, uint16_t source_signal, int32_t value,
     uint32_t observed_ms, uint32_t now_ms, int32_t *out,

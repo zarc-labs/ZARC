@@ -82,14 +82,29 @@ static size_t route_index(const struct zarc_routing_map *map,
     return ZARC_ROUTES;
 }
 
-static int32_t convert(const struct zarc_route_mapping *route, int32_t value)
+/* Scale arithmetic saturates at the representable int32 range; it never wraps
+ * and never silently publishes a wrapped value. The saturation is reported
+ * through *clamped so the caller-side disposition counter records it (MD-D1-02).
+ * The product of two int32 operands cannot overflow int64, and the zero
+ * denominator is refused at declaration, so the division itself is total. */
+static int32_t convert(const struct zarc_route_mapping *route, int32_t value,
+    bool *clamped)
 {
     int64_t scaled;
+    *clamped = false;
     switch (route->conversion) {
     case ZARC_CONV_SCALE_OFFSET:
         scaled = ((int64_t)value * (int64_t)route->numerator) /
             (int64_t)route->denominator;
-        return (int32_t)(scaled + (int64_t)route->offset);
+        scaled += (int64_t)route->offset;
+        if (scaled > (int64_t)INT32_MAX) {
+            scaled = (int64_t)INT32_MAX;
+            *clamped = true;
+        } else if (scaled < (int64_t)INT32_MIN) {
+            scaled = (int64_t)INT32_MIN;
+            *clamped = true;
+        }
+        return (int32_t)scaled;
     case ZARC_CONV_ENUM:
     case ZARC_CONV_IDENTITY:
     default:
@@ -112,14 +127,21 @@ enum zarc_result zarc_routing_translate(struct zarc_routing_map *map,
     }
     index = route_index(map, route);
     if (now_ms - observed_ms > route->freshness_ms) {
+        /* Every stale-drop disposition writes a defined output. A dropped
+         * sample publishes the neutral zero, never the caller's previous
+         * contents, so an ignored return value cannot forward an
+         * indeterminate reading (MD-D1-02). The disposition and the route's
+         * declared drop policy remain the authority on why. */
         switch (route->drop) {
         case ZARC_DROP_LAST_KNOWN:
             if (index < ZARC_ROUTES && map->last_valid[index]) {
                 *out = map->last_known[index];
                 *disposition = ZARC_ROUTE_LAST_KNOWN;
-            } else {
-                *disposition = ZARC_ROUTE_DROPPED_STALE;
+                map->refusals++;
+                return ZARC_EXPIRED;
             }
+            *out = 0;
+            *disposition = ZARC_ROUTE_DROPPED_STALE;
             break;
         case ZARC_DROP_ZERO:
             *out = 0;
@@ -127,13 +149,16 @@ enum zarc_result zarc_routing_translate(struct zarc_routing_map *map,
             break;
         case ZARC_DROP_REFUSE:
         default:
+            *out = 0;
             *disposition = ZARC_ROUTE_DROPPED_STALE;
             break;
         }
         map->refusals++;
         return ZARC_EXPIRED;
     }
-    *out = convert(route, value);
+    bool clamped = false;
+    *out = convert(route, value, &clamped);
+    if (clamped) map->conversions_clamped++;
     *disposition = ZARC_ROUTE_CONVERTED;
     if (index < ZARC_ROUTES) {
         map->last_known[index] = *out;
