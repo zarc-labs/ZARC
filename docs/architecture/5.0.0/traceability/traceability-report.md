@@ -28,7 +28,7 @@ row is **not** evidence that the allocation matches the requirement's semantics.
 - Keyword-free rules in `allocation-rules.csv`: **74 of 273**
 - Blanket-allocated requirements with `Disposition=COMPONENT`: **129**
 - Of the blanket rows, **127** come from a family default (the rule's `Family` covers several requirements) and **43** come from an identity default (`Family` names that one requirement). Neither reads the requirement text.
-- Blanket-allocated requirements needing review sign-off: **170** (reviewed: 0, UNREVIEWED: 170)
+- Blanket-allocated requirements needing review sign-off: **170** (reviewed: 170, UNREVIEWED: 0)
 
 Review records live in `../review/allocation-review.csv` and are enforced by
 `python -m engineering architecture verify-allocation-review`.
