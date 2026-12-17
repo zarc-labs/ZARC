@@ -720,7 +720,7 @@ Allocated entries (42): ZARC-VER-001, ZARC-VER-021, ZARC-R3-GV-05, ZARC-R3-GV-06
 
 **Invariants, refusal and recovery:** No implied approval from commit or tests; preserve independent review and external gates.
 
-**Resource, time and concurrency:** Offline record inventory; all 426 technical dispositions required, 15 recorded.
+**Resource, time and concurrency:** Offline record inventory; all 428 technical dispositions required, 15 recorded.
 
 **Authority:** Accountable governance owner controls normative changes; independent reviewer separate.
 

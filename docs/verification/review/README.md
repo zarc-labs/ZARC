@@ -7,7 +7,7 @@ checklist. Run the existing requirements and architecture verifiers and then:
 python -m engineering.pipeline.generate_independent_review_pack --out build/independent-review
 ```
 
-The generated JSON and CSV contain every one of the 380 requirements and 46
+The generated JSON and CSV contain every one of the 382 requirements and 46
 clauses with the active source text, acceptance criterion and current draft
 allocation. JSON also includes all 30 deliverables, ADRs, views, risks, change
 requests, prior internal findings, exact commit and file digests. All review

@@ -6,7 +6,7 @@ Status: candidate; quality and verification owners must approve thresholds for s
 | --- | --- | --- | --- |
 | Python structural coverage | Executed statements and branch opportunities / measured opportunities from pinned coverage.py JSON; missing lines/branches retained | Software verification | Every required verify run |
 | Native host coverage | GCC gcov line and branch report of portable C core host fixture; separate from native target | Platform verification | Every native-core host run |
-| Requirement implementation links | Number of distinct requirement/clauses with candidate links / all 426; distinguish assessed and accepted | Quality | Every implementation-register run |
+| Requirement implementation links | Number of distinct requirement/clauses with candidate links / all 428; distinguish assessed and accepted | Quality | Every implementation-register run |
 | Requirement-to-test trace | Exact test-case links, broader candidate references and unassessed rows from requirement-test-trace.json | Software verification | Every implementation-register run |
 | Interface observations | Scoped per-ID results and raw artifact digests for the baseline and revised native SIL fixture | Integration verification | Each native vehicle workflow run |
 | Need linkage | Number of needs with at least one linked requirement / all 54; not semantic coverage | Requirements owner | Each validation-plan generation |
@@ -30,7 +30,7 @@ The required host coverage job pins the CPython patch version, uses hash-verifie
 
 ## Trace and observation review
 
-The implementation-register workflow emits a trace row for each of the 380 requirements and 46 clauses. `CASE_LINKED` identifies an explicit Python unit test selector. `CANDIDATE_REFERENCE` identifies a broader test or design reference. `NOT ASSESSED` awaits a reviewed link. The generator rejects a missing selector or one outside its declared test files. Clause links are assessed separately. The test outcomes and measured code coverage remain in their exact-revision CI records.
+The implementation-register workflow emits a trace row for each of the 382 requirements and 46 clauses. `CASE_LINKED` identifies an explicit Python unit test selector. `CANDIDATE_REFERENCE` identifies a broader test or design reference. `NOT ASSESSED` awaits a reviewed link. The generator rejects a missing selector or one outside its declared test files. Clause links are assessed separately. The test outcomes and measured code coverage remain in their exact-revision CI records.
 
 The native vehicle workflow retains `interface-observations.json` in each variant's test report bundle. The report binds the commit and variant to source provenance, raw UART and stream digests, and scoped SIL observations for `INT-016`, `INT-017`, and `INT-025`. Review the stated fixture limits before relying on a result. Independent peer verification, approved interface conformance, physical correlation, and assessment of the other interfaces remain open.
 

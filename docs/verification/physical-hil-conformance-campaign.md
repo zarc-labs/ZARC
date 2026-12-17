@@ -19,7 +19,7 @@ Owner directives context: [review-record.md](../architecture/5.0.0/review-record
 | Independent recipient scope (H1) | 17 | Adoption, Quality | L5 |
 | Portability scope (PORT) | 40 | Platform | L4 (multi-host) |
 
-All 380 requirements remain `Evidence = NOT RUN` in `trace.csv` until executed and recorded
+All 382 requirements remain `Evidence = NOT RUN` in `trace.csv` until executed and recorded
 through the approved process. This campaign does not pre-populate any of them.
 
 ## 2. Evidence contract the gate requires (L6)

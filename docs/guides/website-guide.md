@@ -10,7 +10,7 @@ The build refuses to run unless:
 
 - `docs/verify_requirements_5.py` passes;
 - an approved revision matches its published tag; a pending revision is displayed as pending;
-- the register contains the expected 380 requirements and 46 clauses;
+- the register contains the expected 382 requirements and 46 clauses;
 - architecture allocation covers the register exactly, and the expected views, ADRs and risks are present.
 
 ## Build

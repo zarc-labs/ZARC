@@ -36,11 +36,11 @@ The capability model is the stable link between requirements and architecture. A
 
 ## 3. Allocation result
 
-`traceability/requirements-traceability.csv` allocates all 380 requirements:
+`traceability/requirements-traceability.csv` allocates all 382 requirements:
 
 | Disposition | Count | Meaning |
 | --- | --- | --- |
-| COMPONENT | 313 | Realised by an architecture component. |
+| COMPONENT | 315 | Realised by an architecture component. |
 | PROCESS | 38 | Realised by a named engineering/governance process and controlled record. |
 | DOCUMENT | 11 | Realised by a controlled specification or publication. |
 | OUTCOME | 18 | Portfolio/commercial outcome owned by the programme, not the product. |
