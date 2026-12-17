@@ -116,9 +116,11 @@ Register updates applied by this decision:
 (17 × `OPEN` → disposition token), each
 `docs/governance/cr-0NN-*.json` `formal_change_request_disposition`
 (17 × `OPEN` → same token), and the `Status` column of every row in
-`24-change-requests.md` §2 (`Proposed` → `Dispositioned`, the vocabulary the
-document's own §1 defines for step 4 of its process). Per §1 rules the
-affected requirement text in `docs/requirements/5.0.0/` is untouched.
+`24-change-requests.md` §2 (`Proposed` → `Dispositioned`, using the status
+vocabulary that document's own §1 defines for step 4 of its process). Per the
+register's own rule that no requirement text is edited to make a CR
+disappear, the affected requirement text in
+`docs/requirements/5.0.0/` is untouched.
 
 ## 4. Risks RISK-001 … RISK-023 — residual-risk acceptance
 
