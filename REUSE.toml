@@ -1426,6 +1426,7 @@ path = [
   "tests/test_baseline_approval.py",
   "tests/test_bidirectional_trace.py",
   "tests/test_branch_coverage_gate.py",
+  "tests/test_build_requirements_site.py",
   "tests/test_change_history_migration.py",
   "tests/test_check_release_evidence.py",
   "tests/test_clause_review_verifier.py",
