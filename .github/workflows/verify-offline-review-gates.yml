@@ -15,6 +15,7 @@ on:
           - all
           - verify-can-virtual
           - verify-free-quota-gate
+          - verify-freeze-readiness
           - verify-hosting-capacity
           - verify-master-rtm
           - verify-outreach-review
@@ -32,7 +33,7 @@ jobs:
       - name: Require an existing selected gate
         run: |
           case "$SELECTION" in
-            all|verify-can-virtual|verify-free-quota-gate|verify-hosting-capacity|verify-master-rtm|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
+            all|verify-can-virtual|verify-free-quota-gate|verify-freeze-readiness|verify-hosting-capacity|verify-master-rtm|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
             *) echo "Invalid offline gate selection" >&2; exit 1 ;;
           esac
   # 2026-12-17 production-readiness audit P1-1: virtual CAN (socket-CAN transport, bus
@@ -77,6 +78,51 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_free_quota_gate.py -v
+  verify-freeze-readiness:
+    needs: admit-selection
+    # G7-06 (2026-12-17 requirement/tracing deep audit, register E): no automated
+    # freeze-readiness gate existed. This is a fail-closed REPORT gate, so it returns 1
+    # whenever any prerequisite is unmet — and on this baseline every one of them is
+    # (approval PENDING, independent review NOT RECORDED, conformance C0, 380 register rows
+    # with Evidence NOT RUN, freeze register HOLD with 12/12 gates open). That red state is
+    # the correct verdict, not a regression, so the job is deliberately reachable ONLY by an
+    # explicit selection and is excluded from `all`: adding it to the main-push hard-fail set
+    # would make the consolidated run permanently red and teach reviewers to ignore it.
+    # The gate changes no status; it reads the controlled records and reports.
+    if: inputs.selection == 'verify-freeze-readiness'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exercise the readiness derivation on synthetic fixture trees
+        run: python3 -B -m unittest -v tests.test_freeze_readiness
+      - name: Report the freeze prerequisites recorded in the controlled artifacts
+        # Informational: the red exit is the expected NOT READY verdict at C0. The job
+        # fails only if the gate cannot run at all (exit 2 = unreadable records).
+        # Captured rather than propagated: exit 1 is the expected NOT READY verdict on
+        # this baseline, so the step must not die on it. Exit 2 (records unreadable) fails.
+        run: |-
+          set -eu
+          mkdir -p build
+          code=0
+          python3 -B -m engineering governance freeze-readiness --json             --out build/freeze-readiness.json || code=$?
+          echo "Gate exit code: $code"
+          if [ "$code" -ge 2 ]; then
+            echo "REJECTED: the freeze prerequisites could not be evaluated" >&2
+            exit "$code"
+          fi
+          {
+            echo "## Freeze readiness (G7-06)"
+            echo "Verdict: $(python3 -c "import json;print(json.load(open('build/freeze-readiness.json'))['freeze_readiness'])")"
+            echo "Unmet: $(python3 -c "import json;print(', '.join(json.load(open('build/freeze-readiness.json'))['unmet']))")"
+            echo "Gate exit code: $code (1 = NOT READY by design at conformance C0; 2 = records unreadable)"
+            echo "Reports only. Approval, independent review, formal freeze, product acceptance and conformance are owner-only states (engineering-standards directive section 30) and are not changed by this gate."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
   verify-hosting-capacity:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-hosting-capacity'

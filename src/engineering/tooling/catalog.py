@@ -81,6 +81,7 @@ TOOLS = {
     "update_master_task_register": Tool("governance", "engineering.tooling.governance.update_master_task_register", True),
     "governance_review": Tool("governance", "engineering.tooling.governance.governance_review", True),
     "baseline_approval": Tool("governance", "engineering.tooling.governance.baseline_approval", True),
+    "freeze_readiness": Tool("governance", "engineering.tooling.governance.freeze_readiness", True),
     "approval_vocabulary": Tool("governance", "engineering.tooling.governance.approval_vocabulary", True),
     "technology_change_review": Tool("governance", "engineering.tooling.governance.technology_change_review", True),
     "project_work_plan": Tool("governance", "engineering.tooling.governance.project_work_plan", True),
