@@ -59,6 +59,7 @@ static int packed_test(void)
     const struct zarc_packed_signal nibble = {0, 4, 8, ZARC_SIGNAL_INTEL, true};
     const struct zarc_packed_signal wide = {8, 8, 8, ZARC_SIGNAL_INTEL, false};
     const struct zarc_packed_signal motorola_cross = {3, 12, 8, ZARC_SIGNAL_MOTOROLA, false};
+    const struct zarc_packed_signal motorola_word = {7, 16, 8, ZARC_SIGNAL_MOTOROLA, false};
     const struct zarc_packed_signal signed_wide = {0, 64, 8, ZARC_SIGNAL_INTEL, true};
     const struct zarc_packed_signal unsigned_wide = {0, 64, 8, ZARC_SIGNAL_INTEL, false};
     const struct zarc_packed_signal empty = {0, 0, 8, ZARC_SIGNAL_INTEL, false};
@@ -98,6 +99,28 @@ static int packed_test(void)
     CHECK(zarc_packed_encode(&motorola_cross, 0xABC, frame, sizeof frame) == ZARC_OK);
     CHECK(zarc_packed_decode(&motorola_cross, frame, sizeof frame, &value) == ZARC_OK);
     CHECK(value == 0xABC);
+
+    /* Non-palindromic Motorola golden vectors (MD-D1-01): the whole-byte
+     * mask is 1 << (position % 8u), so the low value bit lands at bit 0 of
+     * byte 0 and the high value bit at bit 7; the 16-bit field stores its
+     * high byte first across the byte boundary. */
+    memset(frame, 0, sizeof frame);
+    CHECK(zarc_packed_encode(&motorola_byte, 0x01, frame, sizeof frame) == ZARC_OK);
+    CHECK(frame[0] == 0x01u);
+    CHECK(zarc_packed_decode(&motorola_byte, frame, sizeof frame, &value) == ZARC_OK);
+    CHECK(value == 1);
+
+    memset(frame, 0, sizeof frame);
+    CHECK(zarc_packed_encode(&motorola_byte, 0x80, frame, sizeof frame) == ZARC_OK);
+    CHECK(frame[0] == 0x80u);
+    CHECK(zarc_packed_decode(&motorola_byte, frame, sizeof frame, &value) == ZARC_OK);
+    CHECK(value == 128);
+
+    memset(frame, 0, sizeof frame);
+    CHECK(zarc_packed_encode(&motorola_word, 0x1234, frame, sizeof frame) == ZARC_OK);
+    CHECK(frame[0] == 0x12u && frame[1] == 0x34u);
+    CHECK(zarc_packed_decode(&motorola_word, frame, sizeof frame, &value) == ZARC_OK);
+    CHECK(value == 0x1234);
 
     CHECK(zarc_packed_bounds(&signed_wide, &minimum, &maximum) == ZARC_OK);
     CHECK(minimum == INT64_MIN && maximum == INT64_MAX);
