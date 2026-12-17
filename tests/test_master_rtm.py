@@ -130,7 +130,11 @@ class MasterRtmHonestyTests(unittest.TestCase):
     def test_unreviewed_blanket_allocations_are_flagged_not_hidden(self):
         flagged = [row for row in self.rows
                    if row["review_status"] == "ALLOCATION_REVIEW_PENDING"]
-        self.assertEqual(len(flagged), 170)
+        # Zero is a derived value, not an aspiration: P3-ALLOC (zarc-labs#1395)
+        # recorded a delegated disposition for every blanket allocation row, so
+        # the register no longer carries an UNREVIEWED row. If a future wave
+        # re-opens a row, this count and the metric must rise together.
+        self.assertEqual(len(flagged), 0)
         review = master_rtm.read_csv(ROOT / master_rtm.ALLOCATION_REVIEW)
         unreviewed = {row["Requirement_ID"] for row in review
                       if row["Review_Disposition"] == "UNREVIEWED"}
