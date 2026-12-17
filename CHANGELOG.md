@@ -46,6 +46,14 @@ Development changes and requirements baselines are tracked separately. The autho
   records dropped their unvalidated candidate links. The master RTM, gap analysis and pin-drift ledger
   were refreshed with them (drifted pins 2875 -> 1521, identity failures 0). No gate was relaxed and
   no approval, acceptance, signature or freeze state changed.
+- Byte-exact RTM digest sync for that consolidation: the committed master-rtm input digest was
+  computed against an intermediate pre-commit revision of the implementation assessments register,
+  so `master-rtm --check` no longer reproduced at main (the recorded assessments input digest
+  659ca69e never matches any committed register blob; the final blob is 061f5b42). Regenerated the
+  ten master traceability artifacts against the committed tree; metric numerators are unchanged,
+  only the input digests moved. `master-rtm --check` reports CURRENT, its 40 self-tests pass, and
+  the pin-drift ledger stays unchanged under a refresh run. No register, gate or controlled status
+  changed.
 
 These development merges are not a software release or acceptance record. Complete CI, independent review and formal quality assessment remain outstanding.
 
