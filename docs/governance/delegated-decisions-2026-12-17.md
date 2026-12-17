@@ -47,7 +47,8 @@ Owner decision: the `#345` citation in the approval records is
 because the formal signing route requires a named signer and independent
 review, which remain not performed (`docs/requirements/5.0.0/approval.json`:
 `signer: null`, `approved_at: null`, `status: PENDING`;
-`docs/requirements/5.0.0/manifest.json` `approval: PENDING`;
+`docs/requirements/5.0.0/manifest.json` carries the `#345` change-request
+citation for the pending terminology revision;
 `docs/architecture/5.0.0/baseline.json` `approval_decision: PENDING`,
 `independent_review: NOT RECORDED`). No status value was changed by this
 reconciliation.
