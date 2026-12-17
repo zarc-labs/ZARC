@@ -2,18 +2,17 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
-import hashlib
-import json
 import math
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 
+from engineering.local_exchange.serialization import sha256_object
+
 
 def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
-                                    ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+    return sha256_object(value)
 
 
 def _frames(envelope):

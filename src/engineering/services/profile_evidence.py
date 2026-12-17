@@ -1,8 +1,9 @@
 """Build configuration-bound, domain-separated assurance evidence checklists."""
 # SPDX-License-Identifier: Apache-2.0
 import hashlib
-import json
 import re
+
+from engineering.local_exchange.serialization import sha256_object
 
 COMMON = ("test_reports", "tool_confidence", "independence_record")
 WORK_PRODUCTS = {
@@ -20,8 +21,7 @@ def require(condition, reason):
 
 
 def fingerprint(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
-                                     separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+    return sha256_object(value)
 
 
 def pin(value, length=64):

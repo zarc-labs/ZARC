@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Candidate public comment disposition and ballot-readiness records (STD-003)."""
 from datetime import date
-from hashlib import sha256
-import json
 import re
+
+from engineering.local_exchange.serialization import sha256_object
 
 
 def require(condition, message):
@@ -114,5 +114,5 @@ def evaluate(cycle, comments, dispositions, appeals, *, as_of):
                          appeal=None if appeal is None else dict(appeal), reasons=reasons))
     payload = dict(cycle=dict(cycle), records=rows, holds=holds,
                    status="HOLD" if holds else "REVIEW_RECORDS_READY", as_of=as_of)
-    payload["register_sha256"] = sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+    payload["register_sha256"] = sha256_object(payload)
     return dict(payload, authorization_verified=False, acceptance="NOT RUN")

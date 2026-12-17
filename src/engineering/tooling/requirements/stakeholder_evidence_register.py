@@ -9,6 +9,8 @@ import json
 import re
 from pathlib import Path
 
+from engineering.local_exchange.serialization import sha256_object
+
 KINDS = ("DOCUMENTED_PAIN", "BENCHMARK_INFERENCE", "ENGINEERING_HYPOTHESIS",
          "PARTNER_CONFIRMATION", "UNAVAILABLE")
 ATTRIBUTIONS = ("SPECIFIC_STAKEHOLDER", "SURVEY_POPULATION", "PROGRAM_OBSERVATION")
@@ -115,8 +117,7 @@ def validate_register(register, needs_bytes, as_of):
                        "partner_confirmation": "DECLARED_UNVERIFIED" if partner else "NOT RECORDED"})
     return {"schema": "zarc.stakeholder-evidence-report/1", "requirement_id": "ZARC-ENG-029",
             "revision": register["revision"], "needs_sha256": actual_digest,
-            "register_sha256": hashlib.sha256(json.dumps(register, sort_keys=True, ensure_ascii=False,
-                separators=(",", ":")).encode("utf-8")).hexdigest(),
+            "register_sha256": sha256_object(register),
             "as_of": as_of.isoformat(), "coverage": report,
             "open_gaps": sum(row["state"] == "OPEN" for row in report),
             "unselected_need_ids": sorted(needs - {key[3] for key in coverage}),

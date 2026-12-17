@@ -1,14 +1,16 @@
 """Reconcile scoped Python statement coverage; never grant acceptance."""
 # SPDX-License-Identifier: Apache-2.0
-from hashlib import sha256
-import json
 from pathlib import PurePosixPath
 import re
 
+from engineering.local_exchange.serialization import sha256_object
+
 
 def digest(value):
-    return sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
-                             allow_nan=False).encode()).hexdigest()
+    # Canonical shared encoding (sorted keys, compact separators, ensure_ascii=False,
+    # allow_nan=False, UTF-8), identical to test_category_gate.digest so both gates
+    # agree on the bytes they hash.
+    return sha256_object(value)
 
 
 def require(condition, message):

@@ -1,13 +1,13 @@
 """Compare retained outputs of two component implementations (R3-SU-02)."""
 # SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
-import json
 import re
+
+from engineering.local_exchange.serialization import sha256_object
 
 
 def digest(value):
-    return sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
-                             ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+    return sha256_object(value)
 
 
 def require(condition, message):

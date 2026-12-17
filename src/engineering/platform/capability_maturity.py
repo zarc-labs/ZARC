@@ -1,8 +1,8 @@
 """Exact-configuration capability evidence reconciliation (PL-010)."""
 # SPDX-License-Identifier: Apache-2.0
-import hashlib
-import json
 import re
+
+from engineering.local_exchange.serialization import sha256_object
 
 GATES = ("software", "simulation", "physical", "independent")
 STATES = ("PASS", "FAIL", "UNAVAILABLE", "NOT RUN")
@@ -14,8 +14,7 @@ MAX_RECORDS = 4096
 
 
 def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
-                                    ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+    return sha256_object(value)
 
 
 def _fields(value, expected):

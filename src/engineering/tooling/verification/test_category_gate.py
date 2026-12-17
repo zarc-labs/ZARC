@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
+
+from engineering.local_exchange.serialization import sha256_object
 
 CATEGORIES = ("positive", "negative", "boundary")
 
 
 def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
-                                     ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+    # Canonical shared encoding (sorted keys, compact separators, ensure_ascii=False,
+    # allow_nan=False, UTF-8), identical to structural_coverage_gate.digest so both
+    # gates agree on the bytes they hash.
+    return sha256_object(value)
 
 
 def require(condition, message):
