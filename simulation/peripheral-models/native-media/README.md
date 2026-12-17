@@ -13,7 +13,7 @@ Build both candidate profiles using the separate workspace:
 
 From this fixture directory:
 
-    python -m unittest -v test_run
+    python -m unittest -v test_native_media_run
     python run.py I2S /tmp/zarc-media-i2s/zephyr/zephyr.exe /tmp/zarc-media-i2s-run
     python run.py TDM4 /tmp/zarc-media-tdm/zephyr/zephyr.exe /tmp/zarc-media-tdm-run
 

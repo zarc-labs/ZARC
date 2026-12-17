@@ -25,7 +25,7 @@ report. The host runner stops at the scoped success oracle; it does not
 test long-duration operation. The Buildroot baseline configuration,
 toolchain binaries and dependency licenses need admission before release.
 
-Host parser/subprocess test: python -m unittest -v test_run.
+Host parser/subprocess test: python -m unittest -v test_os_profiles_run.
 Native builds and target execution NOT RUN at authoring. No product
 application, networked topology, USB, GPU, camera, physical PCIe or storage
 qualification, deterministic system timing or formal acceptance is asserted.

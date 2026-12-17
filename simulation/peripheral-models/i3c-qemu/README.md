@@ -15,7 +15,7 @@ https://github.com/AspeedTech-BMC/openbmc/releases/download/v11.01/ast2600-defau
 
 Run in a disposable, offline Linux workspace with Python 3.11+:
 
-    python -m unittest -v test_run
+    python -m unittest -v test_i3c_qemu_run
     python run.py /absolute/path/to/qemu-system-arm /absolute/path/to/ast2600-default-image.tar.gz /tmp/zarc-i3c-run
 
 No network backends or physical devices, QEMU snapshot mode, exact archive
