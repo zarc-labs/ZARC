@@ -84,7 +84,8 @@ class CommunicationBoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'prerequisites'):
                 can.virtual_interface()
         with patch.object(can.shutil, 'which', return_value='/usr/bin/ip'), \
-                patch.object(can.socket, 'AF_CAN', 29, create=True), \
+                patch('engineering.simulation.can_platform.socket',
+                      SimpleNamespace(AF_CAN=29)), \
                 patch.object(can.subprocess, 'run') as command:
             command.return_value = SimpleNamespace(returncode=1, stdout=b'')
             with self.assertRaisesRegex(RuntimeError, 'interface unavailable'):
@@ -114,11 +115,9 @@ class CommunicationBoundaryTests(unittest.TestCase):
                                          can.encode(bytes(range(12)), fd=True)]
             with patch.object(can, 'virtual_interface', side_effect=[42, 43 if mode == 'changed' else 42]), \
                     patch.object(can.socket, 'socket', side_effect=[sender, receiver]), \
-                    patch.object(can.socket, 'AF_CAN', 29, create=True), \
-                    patch.object(can.socket, 'CAN_RAW', 1, create=True), \
-                    patch.object(can.socket, 'SOL_CAN_RAW', 101, create=True), \
-                    patch.object(can.socket, 'CAN_RAW_FD_FRAMES', 5, create=True), \
-                    patch.object(can.socket, 'CAN_RAW_FILTER', 1, create=True):
+                    patch('engineering.simulation.can_platform.socket',
+                          SimpleNamespace(AF_CAN=29, CAN_RAW=1, SOL_CAN_RAW=101,
+                                          CAN_RAW_FD_FRAMES=5, CAN_RAW_FILTER=1)):
                 if mode == 'success':
                     self.assertEqual(can.exchange()['observations'], [
                         {'fd': False, 'payload_hex': b'ZARC'.hex()},

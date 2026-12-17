@@ -4,6 +4,7 @@ import socket
 from contextlib import contextmanager
 from struct import pack
 
+from .can_platform import require
 from .communication_socketcan import INTERFACE, virtual_interface
 
 MAX_PAYLOAD = 256
@@ -23,11 +24,11 @@ def payload(data):
 @contextmanager
 def open_pair():
     """Open the fixed fixture peer pair on an explicitly allocated virtual bus."""
-    if not hasattr(socket, 'CAN_ISOTP'):
-        raise RuntimeError('kernel ISO-TP API unavailable')
+    isotp = require('CAN_ISOTP', 'kernel ISO-TP API unavailable')
+    af_can = require('AF_CAN', 'kernel ISO-TP API unavailable')
     index = virtual_interface()
-    with socket.socket(socket.AF_CAN, socket.SOCK_DGRAM, socket.CAN_ISOTP) as left, \
-            socket.socket(socket.AF_CAN, socket.SOCK_DGRAM, socket.CAN_ISOTP) as right:
+    with socket.socket(af_can, socket.SOCK_DGRAM, isotp) as left, \
+            socket.socket(af_can, socket.SOCK_DGRAM, isotp) as right:
         for peer, rx, tx in ((left, 0x601, 0x602), (right, 0x602, 0x601)):
             peer.settimeout(TIMEOUT)
             peer.setsockopt(SOL_CAN_ISOTP, CAN_ISOTP_RECV_FC, FLOW_CONTROL)

@@ -72,6 +72,26 @@ class LiveSessionTests(unittest.TestCase):
             admitted = self.session(root, output=root / "fresh")
             self.assertEqual(admitted[0].output, (root / "fresh").resolve())
 
+    def test_output_inside_input_is_refused(self):
+        # MD-D2C-02 regression: path independence is mutual. An output tree
+        # nested inside an input tree must be refused exactly like the
+        # reverse layout, so a run can never consume its own evidence. The
+        # input is expressed as a directory tree because that is the only
+        # layout in which an output can sit inside its input.
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            inside = self.configuration(root, image=root / "in",
+                                        output=root / "in" / "out")
+            with self.assertRaisesRegex(ValueError, "fresh independent output required"):
+                validate_paths(inside, LIVE_FIELDS, ("image", "binary", "output"))
+            with self.assertRaisesRegex(ValueError, "fresh independent output required"):
+                LiveSession(inside)
+            # The reverse direction (input inside output) stays refused too.
+            reversed_layout = self.configuration(root, image=root / "out" / "image.elf",
+                                                 output=root / "out")
+            with self.assertRaisesRegex(ValueError, "fresh independent output required"):
+                validate_paths(reversed_layout, LIVE_FIELDS, ("image", "binary", "output"))
+
     def test_lifetime_is_bounded_and_exactly_an_integer(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
@@ -312,6 +332,25 @@ class RenodeCaseSessionTests(unittest.TestCase):
                 self.assertIsNone(session.report)
                 with self.assertRaisesRegex(ValueError, "fresh native case required"):
                     session.run_batch()
+
+    def test_error_path_terminates_state_when_observer_raises(self):
+        # MD-D2C-03 regression: a raising observer on the failure path must
+        # not strand the batch at RUNNING; the original batch failure still
+        # propagates and the state machine always reaches FAILED.
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            ecu = Mock()
+            ecu.run.return_value = {"state": "COMPLETED", "report": None}
+            ecu.observe.side_effect = RuntimeError("observer down")
+            session, _ = self.session(root, ecu)
+            with self.assertRaisesRegex(ValueError, "native case did not pass"):
+                session.run_batch()
+            self.assertEqual(session.state, "FAILED")
+            self.assertIsNone(session.report)
+            self.assertEqual(session.raw["state"], "FAILED")
+            self.assertEqual(session.raw["observation_error"], "RuntimeError")
+            with self.assertRaisesRegex(ValueError, "fresh native case required"):
+                session.run_batch()
 
 
 if __name__ == "__main__":
