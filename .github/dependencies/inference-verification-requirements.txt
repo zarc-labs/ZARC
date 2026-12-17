@@ -1,4 +1,4 @@
-# CPU PyTorch inference runtime (torch==2.10.0+cpu) and its full transitive wheel
+# CPU PyTorch inference runtime (torch==2.13.0+cpu) and its full transitive wheel
 # closure, resolved for CPython 3.12 on Linux x86_64 (the ubuntu-latest CI hosts)
 # from https://download.pytorch.org/whl/cpu with --only-binary=:all:, so every
 # install of this lock must pass --require-hashes against that index.
@@ -12,7 +12,7 @@
 # advisory (low, patched in 84.1.0); the hash was recomputed from the real
 # PyPI wheel and matches the pin already used by build-requirements.txt.
 # The pip install report is still retained alongside for review.
-torch==2.10.0+cpu --hash=sha256:ee40b8a4b4b2cf0670c6fd4f35a7ef23871af956fecb238fbf5da15a72650b1d
+torch==2.13.0+cpu --hash=sha256:4ca4a9394b0c771238a4f73590fdbbc4debad85ed0fa63d026ae1b085da7d6e2
 filelock==4.6.1 --hash=sha256:0f1ee9110f1af1516e3261b747b6b0e37329f441130399837c305e1d1344a091
 fsspec==2026.9.0 --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f
 jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67

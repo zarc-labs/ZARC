@@ -40,7 +40,7 @@ if (sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 12)
 import torch
 from playwright.sync_api import sync_playwright
 
-if str(torch.__version__) != "2.10.0+cpu":
+if str(torch.__version__) != "2.13.0+cpu":
     raise RuntimeError("The full campaign requires the declared PyTorch CPU runtime")
 
 with tempfile.TemporaryDirectory() as root:

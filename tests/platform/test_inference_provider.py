@@ -77,7 +77,7 @@ class InferenceProviderTests(unittest.TestCase):
         with patch("engineering.platform.inference_provider._execute", return_value=("PROVIDER_FAILED",None)):
             self.assertEqual(self.evaluate()["reason"],"PROVIDER_FAILED")
         self.assertEqual(self.provider.observe()["reason"],"NO_CURRENT_OUTPUT")
-        bad={**self.manifest,"runtime_version":"2.10.0+cpu"}
+        bad={**self.manifest,"runtime_version":"2.13.0+cpu"}
         with self.assertRaises(ValueError):
             admit_model(self.model,bad,expected_manifest_sha256=digest(bad))
 

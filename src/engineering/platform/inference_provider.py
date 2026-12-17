@@ -51,7 +51,7 @@ def admit_model(model, manifest, *, expected_manifest_sha256):
     if runtime == "pytorch-cuda":
         if type(version) is not str or not re.fullmatch(r"2\.10\.0\+cu[0-9]{2,4}", version):
             raise ValueError("explicit pinned CUDA build required")
-    elif version != (platform.python_version() if runtime == "python-reference" else "2.10.0+cpu"):
+    elif version != (platform.python_version() if runtime == "python-reference" else "2.13.0+cpu"):
         raise ValueError("unsupported runtime version")
     if digest(manifest) != expected_manifest_sha256:
         raise ValueError("manifest digest mismatch")

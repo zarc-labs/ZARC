@@ -158,7 +158,7 @@ class ExecutionEvidenceRouteTests(unittest.TestCase):
 
     def test_the_workflow_installs_the_declared_verification_runtime(self):
         self.assertIn(".github/dependencies/platform-verification-requirements.txt", self.workflow)
-        self.assertIn("torch==2.10.0+cpu", self.workflow)
+        self.assertIn("torch==2.13.0+cpu", self.workflow)
 
     def test_the_workflow_reports_a_recorded_failure_but_not_a_refused_record(self):
         self.assertIn('if [ "$status" -eq 2 ]; then', self.workflow)

@@ -13,7 +13,7 @@ class InferenceEvaluationTests(unittest.TestCase):
         report = result["report"]
         self.assertEqual(result, evaluate_repeated(self.model, self.samples, repeats=3, max_mean_absolute_error=0))
         self.assertEqual(report["fixture_result"], "PASS")
-        self.assertEqual(report["runtime_version"], "2.10.0+cpu")
+        self.assertEqual(report["runtime_version"], "2.13.0+cpu")
         self.assertEqual(len(set(report["prediction_sha256"])), 1)
         self.assertFalse(report["deployment_authority"])
 
