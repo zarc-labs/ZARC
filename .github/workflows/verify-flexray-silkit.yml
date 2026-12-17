@@ -36,3 +36,25 @@ jobs:
           sleep 2
           kill -0 "$registry_pid"
           timeout 40s "$tmp/build/zarc-flexray-event-probe"
+  # 2026-12-17 production-readiness audit P1-2: tests/simulation/test_communication_flexray.py
+  # (the Python FlexRay schedule model) was referenced by no workflow; only the native SIL Kit
+  # probe above was gated. The estate CI model caps the reusable-workflow graph at 50 unique
+  # files (enforced by consolidated_gate_inventory), which is exactly full at this revision, so
+  # the isolated Python-model gate is folded into this already-called FlexRay workflow as a
+  # second hard-fail job instead of a new verify-flexray-virtual.yml file. The command sequence
+  # mirrors the verify-canopen-virtual.yml / verify-canxl-virtual.yml gate steps.
+  flexray-virtual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests/simulation -t . -p test_communication_flexray.py -v
+      - run: python -m unittest discover -s tests/simulation -t . -p test_flexray_dimensions.py -v

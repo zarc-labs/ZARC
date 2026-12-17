@@ -51,7 +51,11 @@ def load_json(path: Path) -> Any:
 
 
 def write_json(path: Path, value: Any) -> None:
-    """Write canonical JSON atomically. Only used for outputs, never inputs."""
+    """Flush canonical JSON to a temporary file before atomic replacement.
+
+    Only used for outputs, never inputs. The parent directory is not synced,
+    so successful replacement does not promise power-loss durability.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     data = canonical_bytes(value) + b"\n"
@@ -59,6 +63,8 @@ def write_json(path: Path, value: Any) -> None:
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.replace(tmp, path)
     except BaseException:
         try:

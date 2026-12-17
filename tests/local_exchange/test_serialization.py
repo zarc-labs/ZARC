@@ -57,5 +57,18 @@ class CanonicalTests(unittest.TestCase):
             self.assertEqual(list(path.parent.iterdir()), [path])
 
 
+    def test_failed_sync_preserves_previous_output_and_removes_temp(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "record.json"
+            write_json(path, {"revision": 1})
+            original = path.read_bytes()
+            with patch("engineering.local_exchange.serialization.os.fsync",
+                       side_effect=OSError("sync failed")):
+                with self.assertRaisesRegex(OSError, "sync failed"):
+                    write_json(path, {"revision": 2})
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+
 if __name__ == "__main__":
     unittest.main()
