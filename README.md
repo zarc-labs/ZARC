@@ -6,7 +6,34 @@
 
 [![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![Main verification](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml/badge.svg)](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml) [![Software 0.1.0](https://img.shields.io/badge/version-0.1.0-blue.svg)](pyproject.toml) [![Requirements 5.0.0](https://img.shields.io/badge/requirements-5.0.0-blue.svg)](docs/requirements/5.0.0/README.md)
 
-ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/5.0.0/baseline.json) and [review record](docs/architecture/5.0.0/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding.
+## Quickstart
+
+A full Git checkout with the published tags, Python 3.10+, OpenSSH and Poppler. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$PWD"
+python -m engineering requirements verify
+python -m engineering architecture trace --check
+python -m engineering architecture verify
+python -m engineering publication check-terminology --enforce
+```
+
+The full workspace-verification, publication-build and local-portal commands are under [Verify the workspace](#verify-the-workspace); the full Python test campaign is under [Full Python verification campaign](#full-python-verification-campaign).
+
+## Status and claims
+
+This section is the single record of the project's claim boundaries; the sections below link here.
+
+- **No software release.** The Python software version (0.1.0) is independent of the requirements revision (5.0.0). No new release or tag is implied by the development history; see the [changelog](CHANGELOG.md).
+- **Approval state.** The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08 ([maintainer decision](docs/architecture/5.0.0/baseline.json), [review record](docs/architecture/5.0.0/review-record.md)). Formal requirements signing, independent review and formal freeze remain outstanding.
+- **Product acceptance.** Product acceptance remains `NOT RUN` and conformance C0. This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. See the [integration status](docs/verification/integration-status.md).
+- **OAIF.** The [experimental OAIF review candidate](https://github.com/zarc-labs/OAIF/tree/main/candidates/0.1.0-candidate.1) is not a normative specification or an approved production release. No industry recognition, interoperability qualification or product acceptance is asserted.
+- **ZARC-Studio.** Existing executable Studio-related paths remain available during migration until their replacement and regression evidence are established. No product acceptance status changes.
+- **Verification campaigns.** A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. The full Python campaign command is not a substitute for the dedicated native and provider campaigns or for independent qualification. The selected five-node native project execution is an engineering candidate, not product qualification.
+- **Artwork.** The hero image above is concept artwork illustrating the project vision; it is not a product screenshot or acceptance claim.
+- **Governance.** Scope approval and a successful merge do not establish product acceptance.
+
+ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/5.0.0/baseline.json) and [review record](docs/architecture/5.0.0/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding (see [Status and claims](#status-and-claims)).
 
 ## Explore ZARC
 
@@ -25,17 +52,17 @@ For visual vehicle engineering, synthetic vehicle simulation and signal explorat
 | Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
 | Operate the public portal | [Website operations](docs/guides/website-guide.md) |
 
-This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
+This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development; product acceptance remains `NOT RUN` and conformance C0, and the full claim boundary is recorded in [Status and claims](#status-and-claims). See the [integration status](docs/verification/integration-status.md).
 
 ## OAIF and interface authority
 
 [OAIF — Open Automotive Interface Framework](https://github.com/zarc-labs/OAIF) is the proposed independent upstream framework for reviewed, rights-cleared public automotive interface specifications and conformance contracts. ZARC is a reference runtime and engineering implementation; ZARC-Studio provides engineering tooling and virtual environments. OAIF is intended to be consumable without either product checkout.
 
-ZARC retains its present contract authority and both products retain their existing contract pins until an authorized cutover. The [experimental OAIF review candidate](https://github.com/zarc-labs/OAIF/tree/main/candidates/0.1.0-candidate.1) is not a normative specification or an approved production release. The [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231) requires rights-cleared classification, an approved immutable release, verified consumer compatibility and rollback before any retirement of duplicate authoring authority. See the [supplier adoption guide](docs/guides/supplier-adoption.md#oaif-interface-transition) for the adoption boundary. No industry recognition, interoperability qualification or product acceptance is asserted.
+ZARC retains its present contract authority and both products retain their existing contract pins until an authorized cutover. The [experimental OAIF review candidate](https://github.com/zarc-labs/OAIF/tree/main/candidates/0.1.0-candidate.1) is not a normative specification or an approved production release. The [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231) requires rights-cleared classification, an approved immutable release, verified consumer compatibility and rollback before any retirement of duplicate authoring authority. See the [supplier adoption guide](docs/guides/supplier-adoption.md#oaif-interface-transition) for the adoption boundary. No industry recognition, interoperability qualification or product acceptance is asserted (see [Status and claims](#status-and-claims)).
 
 ## ZARC-Studio separation
 
-[ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio) is the intended home for the engineering UI, virtual vehicle and ECU orchestration, simulated environments, and integration campaigns. ZARC remains the source of product requirements, runtime, public interfaces, and product verification. The [migration boundary and retirement gates](docs/design/local-engineering/studio-separation.md) describe the staged cutover. Existing executable Studio-related paths remain available during migration until their replacement and regression evidence are established. No product acceptance status changes.
+[ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio) is the intended home for the engineering UI, virtual vehicle and ECU orchestration, simulated environments, and integration campaigns. ZARC remains the source of product requirements, runtime, public interfaces, and product verification. The [migration boundary and retirement gates](docs/design/local-engineering/studio-separation.md) describe the staged cutover. Existing executable Studio-related paths remain available during migration until their replacement and regression evidence are established. No product acceptance status changes (see [Status and claims](#status-and-claims)).
 
 ## Engineering standards
 
@@ -78,7 +105,7 @@ Run this prerequisite check and full test command from a clean repository checko
 bash .github/scripts/full-python-campaign.sh
 ```
 
-The shared campaign script retains the exact source revision, clean worktree status, runner details, browser version, package versions, prerequisite log and complete test log in a new `build/full-python-campaign` directory. The [native review workflow](.github/workflows/native-review.yml) provisions and runs the same script and retains its dependency installation reports. A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. Additional native/provider campaigns use their dedicated verification workflows and toolchain provisioning. This command is not a substitute for those campaigns or for independent qualification.
+The shared campaign script retains the exact source revision, clean worktree status, runner details, browser version, package versions, prerequisite log and complete test log in a new `build/full-python-campaign` directory. The [native review workflow](.github/workflows/native-review.yml) provisions and runs the same script and retains its dependency installation reports. A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. Additional native/provider campaigns use their dedicated verification workflows and toolchain provisioning. This command is not a substitute for those campaigns or for independent qualification (see [Status and claims](#status-and-claims)).
 
 Use an empty output directory for each portal build; if `build/requirements-site` already contains a generated site, choose a new output directory and use that same path for verification and serving. Open [the local engineering portal](http://127.0.0.1:8760/).
 
@@ -102,6 +129,6 @@ Standalone manual campaign launchers and report-generation scripts not required 
 
 See [governance](GOVERNANCE.md), [support](SUPPORT.md), [community standards](CODE_OF_CONDUCT.md), [change history](CHANGELOG.md), and [security reporting](SECURITY.md). The source package lives under `src/engineering/`, `src/runtime/` and `src/website/`; verification fixtures live under `simulation/` and `tests/`. The canonical engineering tooling is grouped under `src/engineering/tooling/`, with existing pipeline implementations under `src/engineering/pipeline/`. The standalone tools directory and compatibility entry points have been removed. CI provisioning scripts and dependency manifests are under `.github/scripts/` and `.github/dependencies/`. Run `python -m engineering --help` or `python -m engineering list`; see [Python tooling layout](docs/guides/python-tooling.md).
 
-For the selected five-node native project, see [native project compilation and provisional observation](simulation/virtual-lab/native-project-execution.md). This is an engineering candidate, not product qualification.
+For the selected five-node native project, see [native project compilation and provisional observation](simulation/virtual-lab/native-project-execution.md). This is an engineering candidate, not product qualification (see [Status and claims](#status-and-claims)).
 
-The [approved paired engineering work-package scope](docs/governance/engineering-work-packages.md) records the ten user-approved targets. The [revision-bound engineering closure status](docs/governance/engineering-closure-status.md) records remaining integration and qualification work. Scope approval and a successful merge do not establish product acceptance.
+The [approved paired engineering work-package scope](docs/governance/engineering-work-packages.md) records the ten user-approved targets. The [revision-bound engineering closure status](docs/governance/engineering-closure-status.md) records remaining integration and qualification work. Scope approval and a successful merge do not establish product acceptance (see [Status and claims](#status-and-claims)).
