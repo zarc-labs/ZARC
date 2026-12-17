@@ -282,8 +282,8 @@ def approval_state(inputs: Inputs) -> dict:
     signature = inputs.approval.get("signature")
     if not isinstance(signature, str) or not signature.startswith(SIGNATURE_PREFIX):
         open_items.append(item("APPROVAL-SIGNATURE",
-                               f"approval.json signature is {'null' if signature is None else 'not a '
-                               'detached SSH signature block'}; a detached OpenSSH Ed25519 signature "
+                               f"approval.json signature is "
+                               f"{'null' if signature is None else 'not a detached SSH signature block'}; a detached OpenSSH Ed25519 signature "
                                "bound to the canonical decision bytes is required, and none has ever "
                                "been created (formal-approval-mechanism: actual_signatures_created 0)"))
     return field("APPROVAL", "Controlled requirements approval is signed", sources, open_items,

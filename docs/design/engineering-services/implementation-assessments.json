@@ -21838,8 +21838,8 @@
       "acceptance_criteria": "Review the exact configuration, function inventory, selected standard scope and edition, and documented applicability rationale. Exercise applicable, justified non-applicable and unresolved review cases; unresolved scope shall remain open. For applicable functions, review allocated operating-domain limits, triggering conditions, foreseeable misuse where applicable, uncertainty, mitigation, scenario coverage and unresolved risk. Verify retained scenario evidence against approved limits, applicable tool-confidence and physical-correlation requirements; obtain qualified independent review of the declared contribution. No vehicle-level approval follows from the platform record.",
       "disposition": "NOT_DEMONSTRATED",
       "finding": "Evidence-adequacy disposition, not a source-level semantic review. A candidate mapping declares src/engineering/services/assurance_review.py and src/engineering/services/profile_evidence.py as implementation sources for CMP-015 via INT-011 (gate G4, scope P). No dedicated test or workflow schedules these acceptance checks (TEST LINK OPEN); integrated execution is not demonstrated. Required evidence: Review the exact configuration, function inventory, selected standard scope and edition, and documented applicability rationale. Exercise applicable, justified non-applicable and unresolved review cases; unresolved scope shall remain open. For applicable functions, review allocated operating-domain limits, triggering conditions, foreseeable misuse where applicable, uncertainty, mitigation, scenario coverage and unresolved risk. Verify retained scenario evidence against approved limits, applicable tool-confidence and physical-correlation requirements; obtain qualified independent review of the declared contribution. No vehicle-level approval follows from the platform record. Absence of executed evidence is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; register wave adoption tree d8bd137622d682e8e1f1c6fb031919e4203dad82",
-      "reviewed_base": "d8bd137622d682e8e1f1c6fb031919e4203dad82",
+      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; register wave adoption tree 17c9dde35ba32e0feba777142bb64b9fdb1f8d7b",
+      "reviewed_base": "17c9dde35ba32e0feba777142bb64b9fdb1f8d7b",
       "candidate_link": {
         "requirement_id": "ZARC-SAF-002",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -21881,7 +21881,7 @@
         ],
         "verification_strategy": "Analysis, Test and HIL"
       },
-      "allocation_review_base": "d8bd137622d682e8e1f1c6fb031919e4203dad82"
+      "allocation_review_base": "17c9dde35ba32e0feba777142bb64b9fdb1f8d7b"
     },
     {
       "requirement_id": "ZARC-SEC-002",
@@ -21889,8 +21889,8 @@
       "acceptance_criteria": "Review the risk/control allocation and selected provider, event contract, retention and resource budgets. Execute benign normal, overload, unavailable-provider, and unauthorized-disclosure/response fixtures in an isolated environment. Reconcile generated, retained, dropped and refused event counts against the fixture, verify allocated timing and resource limits, and demonstrate that required evidence remains protected. Accountable security review records unresolved findings and selected response responsibilities.",
       "disposition": "NOT_DEMONSTRATED",
       "finding": "Evidence-adequacy disposition, not a source-level semantic review. The candidate inventory carries only a discovery-only record (associated workflow .github/workflows/verify-signed-records.yml retired); no versioned security-event interface, retention or incident-review implementation exists in this repository for CMP-016 via INT-012 (gate G4, scope P). Required evidence: Review the risk/control allocation and selected provider, event contract, retention and resource budgets. Execute benign normal, overload, unavailable-provider, and unauthorized-disclosure/response fixtures in an isolated environment. Reconcile generated, retained, dropped and refused event counts against the fixture, verify allocated timing and resource limits, and demonstrate that required evidence remains protected. Accountable security review records unresolved findings and selected response responsibilities. Absence of an implementation is recorded here as unassessed against execution, not as inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; register wave adoption tree d8bd137622d682e8e1f1c6fb031919e4203dad82",
-      "reviewed_base": "d8bd137622d682e8e1f1c6fb031919e4203dad82",
+      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; register wave adoption tree 17c9dde35ba32e0feba777142bb64b9fdb1f8d7b",
+      "reviewed_base": "17c9dde35ba32e0feba777142bb64b9fdb1f8d7b",
       "candidate_link": {
         "requirement_id": "ZARC-SEC-002",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -21925,7 +21925,7 @@
         ],
         "verification_strategy": "Analysis and Test"
       },
-      "allocation_review_base": "d8bd137622d682e8e1f1c6fb031919e4203dad82"
+      "allocation_review_base": "17c9dde35ba32e0feba777142bb64b9fdb1f8d7b"
     }
   ]
 }
