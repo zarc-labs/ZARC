@@ -14,7 +14,10 @@ import csv
 import hashlib
 import re
 import subprocess
-import tomllib
+try:  # Python 3.11 and later
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 ships no standard TOML reader
+    tomllib = None
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,6 +54,8 @@ class ContributionPolicyTests(unittest.TestCase):
                       "licensing policy lost the notice-retention rule")
 
     def test_reuse_identifiers_each_have_license_text(self):
+        if tomllib is None:
+            self.skipTest("Python 3.10 ships no standard TOML reader")
         data = tomllib.loads(_read(ROOT / "REUSE.toml"))
         used = set()
         for entry in data.get("annotations", []):
