@@ -130,7 +130,11 @@ class MasterRtmHonestyTests(unittest.TestCase):
     def test_unreviewed_blanket_allocations_are_flagged_not_hidden(self):
         flagged = [row for row in self.rows
                    if row["review_status"] == "ALLOCATION_REVIEW_PENDING"]
-        self.assertEqual(len(flagged), 170)
+        # Zero is a derived value, not an aspiration: P3-ALLOC (zarc-labs#1395)
+        # recorded a delegated disposition for every blanket allocation row, so
+        # the register no longer carries an UNREVIEWED row. If a future wave
+        # re-opens a row, this count and the metric must rise together.
+        self.assertEqual(len(flagged), 0)
         review = master_rtm.read_csv(ROOT / master_rtm.ALLOCATION_REVIEW)
         unreviewed = {row["Requirement_ID"] for row in review
                       if row["Review_Disposition"] == "UNREVIEWED"}
@@ -272,9 +276,9 @@ class MasterRtmPointerTests(unittest.TestCase):
                 self.assertTrue((ROOT / path).exists(), path)
         counts = Counter(row["row_class"] for row in self.baseline
                          if row["test_file"] != "-")
-        self.assertEqual(counts["BASELINE_REQUIREMENT"], 341)
-        self.assertEqual(counts["BASELINE_CLAUSE"], 38)
-        self.assertEqual(sum(counts.values()), 379)
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 368)
+        self.assertEqual(counts["BASELINE_CLAUSE"], 44)
+        self.assertEqual(sum(counts.values()), 412)
 
     def test_cross_repo_rows_carry_no_in_tree_pointers(self):
         for row in self.rows:
@@ -348,11 +352,11 @@ class MasterRtmMetricTests(unittest.TestCase):
                 self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
-        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 287)
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 315)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
-        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 379)
+        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 412)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
-        self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 170)
+        self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 0)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
                          STUDIO_EXTERNAL_TOTAL)
 
@@ -364,8 +368,8 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        self.assertEqual(gap["unit_selector_gap"]["count"], 93)
-        self.assertEqual(gap["test_path_gap"]["count"], 39)
+        self.assertEqual(gap["unit_selector_gap"]["count"], 65)
+        self.assertEqual(gap["test_path_gap"]["count"], 12)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
 
@@ -386,7 +390,7 @@ class MasterRtmMetricTests(unittest.TestCase):
                          {"BASELINE_REQUIREMENT": 380, "BASELINE_CLAUSE": 46,
                           "CROSS_REPO_CANDIDATE": 0})
         self.assertEqual(entry["populated_rows_by_class"]["test_file"],
-                         {"BASELINE_REQUIREMENT": 341, "BASELINE_CLAUSE": 38,
+                         {"BASELINE_REQUIREMENT": 368, "BASELINE_CLAUSE": 44,
                           "CROSS_REPO_CANDIDATE": 0})
 
 
