@@ -23,7 +23,7 @@ def admit_model(model, manifest, *, expected_manifest_sha256, runtime, preproces
             or manifest["artifact_sha256"] != digest(model)):
         raise ValueError("model artifact mismatch")
     if (manifest["operations"] != ["linear"] or manifest["precision"] != "float64"
-            or manifest["runtime"] != runtime or runtime not in ("reference/1", "PyTorch/2.10.0+cpu")
+            or manifest["runtime"] != runtime or runtime not in ("reference/1", "PyTorch/2.13.0+cpu")
             or manifest["preprocessing"] != preprocessing
             or preprocessing != "identity-1"):
         raise ValueError("unsupported operation, precision, runtime or preprocessing")

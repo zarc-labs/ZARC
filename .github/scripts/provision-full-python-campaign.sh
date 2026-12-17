@@ -47,7 +47,7 @@ def resolution_root(line):
 
 roots = [resolution_root(pin) for pin in pins]
 roots.extend(resolution_root(line) for line in platform.read_text().splitlines())
-roots.extend(["torch==2.10.0+cpu", "playwright==1.58.0"])
+roots.extend(["torch==2.13.0+cpu", "playwright==1.58.0"])
 roots = [root for root in roots if root]
 if any(token.startswith("--") for root in roots for token in root.split()):
     raise ValueError("Resolution roots must not declare install options")

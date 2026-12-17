@@ -44,7 +44,7 @@ def evaluate_torch(model, samples, *, device, expected_version):
 
 
 def evaluate_cpu(model, samples):
-    return evaluate_torch(model, samples, device="cpu", expected_version="2.10.0+cpu")
+    return evaluate_torch(model, samples, device="cpu", expected_version="2.13.0+cpu")
 
 
 def evaluate_cuda(model, samples, expected_version):

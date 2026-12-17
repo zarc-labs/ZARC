@@ -8,7 +8,7 @@ from engineering.platform.inference_runtime import evaluate_cpu
 class InferenceRuntimeTests(unittest.TestCase):
     def test_upstream_cpu_linear(self):
         import torch
-        if str(torch.__version__) != "2.10.0+cpu":
+        if str(torch.__version__) != "2.13.0+cpu":
             self.skipTest("optional pinned CPU runtime missing")
         result = evaluate_cpu({"version": "fixture", "weights": [2, -1], "bias": 1},
                               [{"input": [3, 2], "expected": 5}, {"input": [0, 0], "expected": 1}])

@@ -174,7 +174,7 @@ jobs:
           mkdir -p build
           python -m pip install --require-hashes --only-binary=:all: --report build/protobuf-install.json -r .github/dependencies/native-verification-requirements.txt
           python -m pip install --require-hashes --only-binary=:all: --report build/platform-install.json -r .github/dependencies/platform-verification-requirements.txt
-          # The declared CPU inference runtime torch==2.10.0+cpu is hash-pinned with
+          # The declared CPU inference runtime torch==2.13.0+cpu is hash-pinned with
           # its full closure in the inference lock; the PyTorch CPU index stays the source.
           python -m pip install --require-hashes --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu -r .github/dependencies/inference-verification-requirements.txt
       - name: Test trace validators
