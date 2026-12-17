@@ -7,9 +7,9 @@ from collections import Counter
 import json
 from pathlib import Path
 
+from .generate_independent_review_pack import CLAUSE_ROWS, REGISTER_ROWS
 from .generate_implementation_register import make, make_test_trace
 from .record_unit_execution import checkout_identity, development_verdict, join_outcomes
-from ..services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 
 # Controlled inventory constants (docs/requirements/5.0.0).
 _TOTAL_ROWS = REGISTER_ROWS + CLAUSE_ROWS

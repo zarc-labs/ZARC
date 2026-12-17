@@ -11,6 +11,7 @@ import json
 import re
 from pathlib import Path
 
+from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 from engineering.tooling.architecture.verify_architecture_views import diagram_errors
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -60,8 +61,8 @@ def verify():
         err("baseline.json: pending revision cannot claim a published tag")
     if rb.get("acceptance_evidence") != "NOT RUN":
         err("baseline.json: acceptance_evidence is not NOT RUN")
-    if rb.get("counts", {}).get("requirements") != 380 or rb.get("counts", {}).get("clauses") != 46:
-        err("baseline.json: recorded counts are not 380/46")
+    if rb.get("counts", {}).get("requirements") != REGISTER_ROWS or rb.get("counts", {}).get("clauses") != CLAUSE_ROWS:
+        err(f"baseline.json: recorded counts are not {REGISTER_ROWS}/{CLAUSE_ROWS}")
     manifest_counts = json.loads(read_text(REQ_DIR / "manifest.json"))["counts"]
     for recorded, manifest_key in (("requirements", "requirements"), ("clauses", "clauses"),
                                    ("stakeholder_needs", "needs"), ("activation_conditions", "activation_conditions"),
@@ -84,10 +85,10 @@ def verify():
             err(f"baseline hash mismatch: {rel}")
     req_rows = read_csv(REQ_DIR / "requirements.csv")
     clause_rows = read_csv(REQ_DIR / "clauses.csv")
-    if len(req_rows) != 380:
-        err(f"requirements.csv: expected 380 rows, found {len(req_rows)}")
-    if len(clause_rows) != 46:
-        err(f"clauses.csv: expected 46 rows, found {len(clause_rows)}")
+    if len(req_rows) != REGISTER_ROWS:
+        err(f"requirements.csv: expected {REGISTER_ROWS} rows, found {len(req_rows)}")
+    if len(clause_rows) != CLAUSE_ROWS:
+        err(f"clauses.csv: expected {CLAUSE_ROWS} rows, found {len(clause_rows)}")
     req_ids = [r["ID"].strip() for r in req_rows]
     if len(set(req_ids)) != len(req_ids):
         err("requirements.csv: duplicate IDs")
@@ -155,8 +156,8 @@ def verify():
 
     # ---------- D. traceability ----------
     trace = read_csv(ARCH / "traceability" / "requirements-traceability.csv")
-    if len(trace) != 380:
-        err(f"traceability.csv: expected 380 rows, found {len(trace)}")
+    if len(trace) != REGISTER_ROWS:
+        err(f"traceability.csv: expected {REGISTER_ROWS} rows, found {len(trace)}")
     trace_ids = [r["Requirement_ID"] for r in trace]
     if len(set(trace_ids)) != len(trace_ids):
         err("traceability.csv: duplicate requirement IDs")

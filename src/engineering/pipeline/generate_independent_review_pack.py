@@ -11,13 +11,21 @@ import re
 import subprocess
 from pathlib import Path
 
-from ..services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
-
 ROOT = Path(__file__).resolve().parents[3]
+REQ = Path("docs/requirements/5.0.0")
+ARC = Path("docs/architecture/5.0.0")
 
 # Controlled inventory constants (docs/requirements/5.0.0 and docs/architecture/5.0.0).
-# The register halves are read from the controlled register module so a register
+# The register halves are read from the controlled register manifest so a register
 # amendment updates every consumer from one edit.
+def register_counts(root=None):
+    """Authoritative register census from the controlled register manifest.json."""
+    base = Path(root) if root else ROOT
+    counts = json.loads((base / REQ / "manifest.json").read_text(encoding="utf-8"))["counts"]
+    return counts["requirements"], counts["clauses"]
+
+
+REGISTER_ROWS, CLAUSE_ROWS = register_counts()
 _TOTAL_REQUIREMENTS = REGISTER_ROWS
 _TOTAL_CLAUSES = CLAUSE_ROWS
 _TOTAL_COMPONENTS = 30
@@ -26,8 +34,6 @@ _TOTAL_DELIVERABLES = 30
 _RISK_COUNT = 23
 _CHANGE_REQUEST_COUNT = 17
 _SELF_REVIEW_COUNT = 20
-REQ = Path("docs/requirements/5.0.0")
-ARC = Path("docs/architecture/5.0.0")
 
 
 def committed_sources(root, revision):

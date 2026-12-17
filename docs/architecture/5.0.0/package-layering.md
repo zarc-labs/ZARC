@@ -42,7 +42,7 @@ in the absolute module import graph fail the gate.
 | `tooling` | `local_exchange` | 27 | `downward` |
 | `tooling` | `pipeline` | 9 | `mutual debt` |
 | `tooling` | `platform` | 2 | `downward` |
-| `tooling` | `services` | 1 | `downward` |
+| `tooling` | `services` | 4 | `downward` |
 | `tooling` | `simulation` | 1 | `downward` |
 
 Acknowledged mutual pairs, recorded as debt rather than permission:
