@@ -29,6 +29,21 @@ class CampaignPinsTests(unittest.TestCase):
                 self.assertEqual(pins.check_pins([native, platform]), [
                     "jsonschema==4.26.0: not installed", "lxml==6.1.1: installed 6.0.0"])
 
+    def test_multiple_hash_entries_accepted(self):
+        # Packages publishing several x86_64 glibc wheels (e.g. cryptography's
+        # manylinux 2_17/2_28/2_34 variants) pin every runner-compatible hash;
+        # pip accepts a match against any enumerated entry.
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "pins.txt"
+            path.write_text("lxml==6.1.1 --hash=sha256:" + "a" * 64
+                            + " --hash=sha256:" + "b" * 64 + "\n")
+            with patch.object(pins.metadata, "version", return_value="6.1.1"):
+                self.assertEqual(pins.check_pins([path]), [])
+            path.write_text("lxml==6.1.1 --hash=sha256:" + "a" * 64
+                            + " --hash=sha256:zz\n")
+            with self.assertRaises(ValueError):
+                pins.check_pins([path])
+
     def test_invalid_empty_and_conflicting_manifests(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / "pins.txt"

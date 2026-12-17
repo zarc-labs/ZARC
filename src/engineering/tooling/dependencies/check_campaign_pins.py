@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import sys
 
-_PIN = re.compile(r"([a-z0-9][a-z0-9-]*)==([A-Za-z0-9.!+_-]+)(?: --hash=sha256:[0-9a-f]{64})?")
+_PIN = re.compile(r"([a-z0-9][a-z0-9-]*)==([A-Za-z0-9.!+_-]+)(?: --hash=sha256:[0-9a-f]{64})*")
 
 
 def check_pins(paths):
