@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
+from contextlib import ExitStack
 import ctypes as c
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,12 +21,17 @@ class NativeE2E(unittest.TestCase):
         if not compiler:
             self.skipTest('native C compiler required')
         root = Path(__file__).resolve().parents[2] / 'src/runtime/core'
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, ExitStack() as cleanup:
             lib = Path(tmp) / 'e2e.so'
             subprocess.run([compiler, '-std=c11', '-Wall', '-Wextra', '-Werror', '-pedantic',
                             '-shared', '-fPIC', '-I', str(root / 'include'),
                             str(root / 'src/native_e2e.c'), '-o', str(lib)], check=True, timeout=30)
             api = c.CDLL(str(lib))
+            if os.name == 'nt':
+                # Windows locks a mapped DLL until the owning handle is released.
+                # Run this even on assertion failure, before removing the directory.
+                from _ctypes import FreeLibrary
+                cleanup.callback(FreeLibrary, api._handle)
             ptr = c.POINTER(c.c_uint8)
             api.zarc_e2e_init.argtypes = [c.POINTER(State), c.c_uint32, c.c_uint32]
             api.zarc_e2e_restart.argtypes = [c.POINTER(State), c.c_uint32]
