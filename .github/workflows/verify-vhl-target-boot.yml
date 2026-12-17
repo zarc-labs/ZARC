@@ -5,7 +5,10 @@ permissions:
   contents: read
 concurrency:
   group: vhl-target-boot-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Static false: this workflow has no pull_request trigger (workflow_call +
+  # workflow_dispatch only), so the previous conditional always evaluated
+  # false; the static value preserves the effective behavior exactly.
+  cancel-in-progress: false
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
