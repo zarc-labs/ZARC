@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "track": "A03",
+  "title": "Architecture and detailed design completeness reconciliation",
+  "record_type": "retroactive",
+  "recorded": "2026-12-17",
+  "repository": "zarc-labs/ZARC (cross-repo scope: ZARC, ZARC-Studio, OAIF design registers)",
+  "status": "NOT-RUN (implementation); investigation-only record exists",
+  "files": [
+    "docs/governance/prog-a/a03-ownership.json",
+    "docs/governance/prog-a/a03-track-report.md"
+  ],
+  "notes": [
+    "Retroactive record created 2026-12-17 (TR-23 DOC/GOV gap closure). No Programme A PR carrying track ID A03 was found in zarc-labs/ZARC, zarc-labs/ZARC-Studio or zarc-labs/OAIF (gh search 'Programme A in:title', 2026-12-17).",
+    "A read-only foundation inventory covering A02/A03 was produced 2026-12-17 in the coordination scratch area (C:/workspace/prog-a-reports/A02-A03-inventory.md). That file is NOT a repository artifact and is cited only as the investigation record.",
+    "No implementation, test or gate deliverable for A03 exists in any repository; the track report states this explicitly rather than implying completion."
+  ]
+}

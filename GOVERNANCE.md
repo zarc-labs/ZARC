@@ -108,6 +108,20 @@ Release process:
 4. Tag release commit
 5. Publish release notes
 
+### Release asset checksums
+
+Forward convention: every newly published release attaches its checksum file
+named `SHA256SUMS.txt`, one `<sha256>  <filename>` line per attached
+artifact.
+
+Historical names are preserved: earlier ZARC release tags attached the
+checksum file as `SHA256SUMS` (no extension) — observed for
+`requirements-v1.0.0`, `requirements-v1.1.0` and `architecture-v1.0.0`
+(release asset listing checked 2026-12-17). The `requirements-v5.0.0`
+release already uses `SHA256SUMS.txt`. Published tags and their assets are
+immutable, so historical checksum files are never renamed or re-published;
+the naming convention applies only to artifacts published after this record.
+
 ## External Engagement
 
 ### Vendor and Supplier Interaction

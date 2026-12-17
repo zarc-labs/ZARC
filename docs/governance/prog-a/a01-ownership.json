@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "track": "A01",
+  "title": "Master task register reconciliation against current mains",
+  "record_type": "retroactive",
+  "recorded": "2026-12-17",
+  "repository": "zarc-labs/ZARC",
+  "branch": "prog-a/a01-register-reconciliation",
+  "base_revision": "8101c5bdc7be3fcffa1e932613a773f92b8531fa",
+  "merged_via": "ZARC PR #1346 (Programme A (A01): reconcile master task register against current mains), merged 2026-12-16T15:01:47Z as part of integration PR #1363 (merge commit 96cd55d2 on main)",
+  "files": [
+    "docs/governance/prog-a/a01-ownership.json",
+    "docs/governance/prog-a/a01-track-report.md",
+    "docs/governance/master-task-register-reconciliation-2026-12-16.md",
+    "docs/governance/master-task-register-reconciliation-2026-12-16.json",
+    "docs/governance/master-task-register.csv",
+    "src/engineering/tooling/governance/reconcile_master_task_register.py"
+  ],
+  "notes": [
+    "Retroactive record created 2026-12-17 to close the TR-23 documentation gap (TR-20 finding: no docs/governance/prog-a/ surface existed). No ownership declaration was committed on the track branch at execution time; branch name and base revision are taken from the committed reconciliation document, not reconstructed.",
+    "The reconciliation script was committed at tools/reconcile_master_task_register.py (commit e634ba1d) and later moved under the canonical tooling tree as src/engineering/tooling/governance/reconcile_master_task_register.py (commit ad878d9a); the current path is listed.",
+    "Per the track's own honesty rules, no tests were executed during reconciliation and the Tests Executed register column was deliberately left empty; the track report records this rather than claiming test evidence."
+  ]
+}

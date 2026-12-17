@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "track": "A04",
+  "title": "Runnable/interrupt/callback inventory, timing analysis and nonblocking owner behaviour (cross-repo CI and evidence repairs)",
+  "record_type": "retroactive",
+  "recorded": "2026-12-17",
+  "repository": "cross-repo: zarc-labs/ZARC-Studio (PR #631) and zarc-labs/OAIF (PR #126); no ZARC-side A04 deliverable",
+  "status": "EXECUTED in sibling repositories (merged); recorded here as a cross-repo pointer",
+  "merged_prs": [
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "pr": 631,
+      "title": "Programme A (A04/A05): repair consolidated CI foundation",
+      "merged_at": "2026-12-16T10:54:52Z",
+      "merge_commit": "e09625bedcd358c5c55899047c224095fc9f0712"
+    },
+    {
+      "repository": "zarc-labs/OAIF",
+      "pr": 126,
+      "title": "Programme A (A04/A05): restore OAIF evidence integrity",
+      "merged_at": "2026-12-16T10:54:56Z",
+      "merge_commit": "8b700b63491f097409cd7e05661aab4b0918aabe"
+    }
+  ],
+  "files": [
+    "docs/governance/prog-a/a04-ownership.json",
+    "docs/governance/prog-a/a04-track-report.md"
+  ],
+  "notes": [
+    "Retroactive record created 2026-12-17 (TR-23 DOC/GOV gap closure). PR numbers, titles, merge timestamps and merge commits verified via gh CLI on 2026-12-17.",
+    "The delivering artifacts live in the ZARC-Studio and OAIF repositories, not in ZARC; this ZARC-side record is a pointer plus an honest summary, not a duplicate of the sibling reports.",
+    "Historical note: 'A04 codec reviewer handoff' material added to ZARC on 2026-12-03 (commits f0e2cb71, 79f4dcab, ddacc634, 4e299ed6) belongs to an earlier November/December work wave under the architecture-v1.0.0 gate identities and was removed from the tree by the clean-tree reset d33a477e; it is absent at current HEAD and is not claimed as a current deliverable."
+  ]
+}
