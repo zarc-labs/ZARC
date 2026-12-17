@@ -63,5 +63,32 @@ class StudioRecordedCanTests(unittest.TestCase):
         self.assertIsNone(result["minimum_ns"])
         self.assertEqual(result["timed_count"], 0)
 
+    def test_dbc_byte_order_flag_mapping(self):
+        # Golden vectors locking the Vector DBC text byte-order flag end-to-end:
+        # @1 = Intel/little-endian, @0 = Motorola/big-endian. Regression guard
+        # against MD-D1-01's inverted "adjacent finding" (it claimed @1 was
+        # Motorola); see estate-waves/ag4-adjudication.md. Inverting the parser
+        # flag would break this test and wp06-graph.dbc's @0 big-endian decode.
+        order_dbc = (b'VERSION ""\n'
+                     b'BU_: Fixture Observer\n'
+                     b'BO_ 900 OrderMsg: 8 Fixture\n'
+                     b' SG_ intel_le : 0|16@1+ (1,0) [0|65535] "" Observer\n'
+                     b' SG_ motorola_be : 23|16@0+ (1,0) [0|65535] "" Observer\n')
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "order.dbc"
+            path.write_bytes(order_dbc)
+            messages = dbc_database(path, hashlib.sha256(order_dbc).hexdigest())
+            signals = messages[900]["signals"]
+            # The disputed flag -> byte-order mapping itself.
+            self.assertTrue(signals["intel_le"]["little_endian"])       # @1 -> Intel
+            self.assertFalse(signals["motorola_be"]["little_endian"])   # @0 -> Motorola
+            # Parse -> layout over a crafted payload with distinct byte orders.
+            values = decode_dbc(messages, 900, bytes([0x78, 0x56, 0x12, 0x34, 0, 0, 0, 0]))
+            self.assertEqual(values["intel_le"], 0x5678)     # bytes 0-1 little-endian
+            self.assertEqual(values["motorola_be"], 0x1234)  # bytes 2-3 big-endian
+            # A flipped interpretation would yield the byte-swapped values.
+            self.assertNotEqual(values["intel_le"], 0x7856)
+            self.assertNotEqual(values["motorola_be"], 0x3412)
+
 if __name__ == "__main__":
     unittest.main()
