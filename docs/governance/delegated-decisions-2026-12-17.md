@@ -454,3 +454,22 @@ final-integration instruction:
 
 §10's untouched-state attestation remains true for this consolidation: no
 controlled requirements artifact, approval record or §30 status changed.
+
+## 12. Register adoption wave (merged same day, same delegation)
+
+PR #1405 adopted the completeness proposals ZARC-SEC-002 and ZARC-SAF-002
+into the controlled register (382 requirements / 46 clauses = 428
+obligations), with every downstream record rebuilt under the same
+delegated-owner authority: quality triage entries computed by the repo's
+own lexical scanner, owner-review dispositions (927 rows), blanket
+allocation review dispositions (172 rows, both new requirements recorded
+CONFIRMED_BY_SEMANTIC_REVIEW with wiring honestly stated — SAF-002 source
+paths only, TEST LINK OPEN; SEC-002 discovery-only, no implementation),
+seven stakeholder-need rebinds (N19/N20/N25/N31/N34/N49/N52), and two
+NOT_DEMONSTRATED evidence-adequacy assessments pinned by sha256 blob bytes
+of the adoption tree. The baseline's requirements-manifest digest was
+re-pinned to the regenerated publication manifest; approval.json remains
+PENDING with no signer. The assessment-pin drift ledger was refreshed
+afterwards as its own commit (PR #1406), honoring the ledger-last
+protocol. No §30 state changed: acceptance remains NOT RUN and no human
+identity is implied by any disposition.
