@@ -67,13 +67,29 @@ def collect(root):
                 manifest=manifest, links=links, assessments=assessments, digest=digests)
 
 
+def keyed_by_obligation(rows, label):
+    """Index rows by requirement_id, refusing duplicates instead of silently deduping.
+
+    A dict comprehension over these rows would let the last duplicate win and
+    hide a real register inconsistency (MD-D2A-03), so a repeated identity is
+    a refusal.
+    """
+    result = {}
+    for row in rows:
+        identity = row["requirement_id"]
+        if identity in result:
+            raise ValueError(f"duplicate {label} identity: {identity}")
+        result[identity] = row
+    return result
+
+
 def measure(data):
     requirements, clauses = data["requirements"], data["clauses"]
     requirement_ids = {row["ID"] for row in requirements}
     clause_ids = {row["Clause_ID"] for row in clauses}
     obligations = requirement_ids | clause_ids
-    linked = {link["requirement_id"]: link for link in data["links"]}
-    assessed = {record["requirement_id"]: record for record in data["assessments"]}
+    linked = keyed_by_obligation(data["links"], "candidate link")
+    assessed = keyed_by_obligation(data["assessments"], "assessment")
     traced = {row["Requirement_ID"] for row in data["trace"]}
 
     declared_needs = {row["ID"] for row in data["needs"]}

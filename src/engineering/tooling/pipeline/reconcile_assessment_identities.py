@@ -113,6 +113,11 @@ def reconcile(root, payload):
             counts[state] += 1
             if state in {"EXACT_BYTES", "CRLF_TEXT_BYTES", "ALREADY_BLOB_IDENTITY"}:
                 pins[path] = blob
+                # The emitted pin is a Git blob identity, so the record must declare
+                # the matching algorithm: verify_assessment_pins cross-checks the
+                # declared pin_algorithm against the hex length of every pin and
+                # refuses a 40-hex blob ID under a sha256 declaration.
+                record["pin_algorithm"] = "git-blob-sha1"
             else:
                 unresolved.append({"requirement_id": rid, "path": path, "state": state,
                                    "recorded_identity": digest})

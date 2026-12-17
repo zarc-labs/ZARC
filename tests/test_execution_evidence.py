@@ -5,6 +5,7 @@ import re
 import tempfile
 import unittest
 from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 
 from engineering.tooling.evidence.execution_evidence import (
@@ -32,8 +33,12 @@ ROWS = [
 ]
 
 
-def record(verdict="PASS"):
-    """A record whose every identity field agrees with the others."""
+def record(verdict="FAIL"):
+    """A record whose every identity field agrees with the others.
+
+    The linked outcomes carry one FAIL, so an honest record built from these
+    rows recomputes to a FAIL development verdict.
+    """
     return {"schema": "zarc.unit-execution/1", "source_commit": REVISION,
             "requirements_manifest_sha256": "b" * 64,
             "host": {"system": "Linux", "machine": "x86_64", "python_version": "3.12.0"},
@@ -46,6 +51,22 @@ def record(verdict="PASS"):
                       "summary": dict(Counter(row["execution_state"] for row in ROWS)),
                       "rows": [dict(row) for row in ROWS], "acceptance": "NOT RUN"},
             "development_verdict": verdict, "acceptance": "NOT RUN"}
+
+
+def passing_record(verdict="PASS"):
+    """A record whose every linked selector passed; it honestly recomputes to PASS."""
+    content = record(verdict)
+    rows = deepcopy(ROWS)
+    for row in rows:
+        for item in row["test_execution"]:
+            item["execution"] = "PASS"
+            row["execution_state"] = PASSING
+    outcomes = {item["test_id"]: "PASS" for row in rows for item in row["test_execution"]}
+    content["trace"]["rows"] = rows
+    content["trace"]["summary"] = dict(Counter(row["execution_state"] for row in rows))
+    content["test_outcomes"] = outcomes
+    content["test_summary"] = dict(Counter(outcomes.values()))
+    return content
 
 
 class ExecutionEvidenceTests(unittest.TestCase):
@@ -67,15 +88,26 @@ class ExecutionEvidenceTests(unittest.TestCase):
         self.assertIn("`tests.test_a.Case.test_two` | FAIL | ZARC-A-002", text)
         self.assertIn("Acceptance: NOT RUN", text)
 
-    def test_a_failing_verdict_exits_nonzero(self):
-        for verdict, expected in (("PASS", 0), ("FAIL", 1)):
-            with self.subTest(verdict=verdict):
-                path = self.written(record(verdict))
+    def test_a_recorded_failure_exits_one_and_an_honest_pass_exits_zero(self):
+        for content, expected in ((record("FAIL"), 1), (passing_record("PASS"), 0)):
+            with self.subTest(verdict=content["development_verdict"]):
+                path = self.written(content)
                 with tempfile.TemporaryDirectory() as directory:
                     summary = Path(directory, "summary.md")
                     self.assertEqual(main(["--record", str(path), "--commit", REVISION,
                                            "--summary", str(summary)]), expected)
-                    self.assertIn("**" + verdict + "**", summary.read_text(encoding="utf-8"))
+                    self.assertIn("**" + content["development_verdict"] + "**",
+                                  summary.read_text(encoding="utf-8"))
+
+    def test_a_declared_verdict_contradicting_the_outcomes_is_refused(self):
+        # MD-D2A-01 regression: the verdict is recomputed, never trusted. A stale
+        # or flattering declared verdict must be refused (exit 2), not reported.
+        for content in (record("PASS"), passing_record("FAIL")):
+            with self.subTest(declared=content["development_verdict"]):
+                path = self.written(content)
+                with self.assertRaisesRegex(ValueError, "contradicts"):
+                    read_record(path)
+                self.assertEqual(main(["--record", str(path), "--commit", REVISION]), 2)
 
     def test_a_record_bound_to_another_revision_is_refused_and_not_reported(self):
         path = self.written(record())

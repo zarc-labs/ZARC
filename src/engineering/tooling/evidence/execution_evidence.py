@@ -9,8 +9,9 @@ which carry only partial evidence and which carry no selector at all.
 The exit status separates a recorded result from a broken one: 0 when the
 record is bound to the requested revision and its development verdict is `PASS`,
 1 when the record is sound but some linked selector did not pass, and 2 when the
-record is refused (wrong schema, edited arithmetic, foreign revision, a claim of
-acceptance). A caller may report a 1 and must not report a 2.
+record is refused (wrong schema, edited arithmetic, a development verdict that
+contradicts its recorded outcomes, a foreign revision, a claim of acceptance).
+A caller may report a 1 and must not report a 2.
 
 Acceptance, independent review, native execution and physical evidence are
 outside a unit record and stay `NOT RUN`.
@@ -30,11 +31,25 @@ from pathlib import Path
 RECORD_SCHEMA = "zarc.unit-execution/1"
 TRACE_SCHEMA = "zarc.requirement-unit-execution/1"
 PASSING = "LINKED UNIT TESTS PASSED"
+# Terminal outcomes and linked states that make a development verdict FAIL.
+# These mirror engineering.pipeline.record_unit_execution.development_verdict;
+# the derivation is kept local so reading evidence back adds no new
+# tooling->pipeline import edge to the declared package-layering model.
+FAILED_OUTCOMES = {"FAIL", "ERROR", "UNEXPECTED_SUCCESS", "INCOMPLETE"}
+FAILED_LINK_STATES = ("MISSING EXECUTION", "LINKED UNIT TESTS NOT ALL PASSED")
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def recomputed_verdict(record, summary):
+    """Derive the development verdict from the recorded outcomes and linked states."""
+    if FAILED_OUTCOMES.intersection(record["test_outcomes"].values()) or any(
+            summary.get(state) for state in FAILED_LINK_STATES):
+        return "FAIL"
+    return "PASS"
 
 
 def read_record(path):
@@ -61,6 +76,14 @@ def read_record(path):
             "record claims acceptance")
     require(all(row.get("acceptance") == "NOT RUN" for row in rows), "row claims acceptance")
     require(isinstance(record.get("test_outcomes"), dict), "invalid test outcome inventory")
+    # The declared development verdict is recomputed rather than trusted, the same
+    # way the sibling gates re-derive it: a stale or flattering verdict must not
+    # carry the gate, so a contradiction is a refusal, never a silent pass.
+    declared = record.get("development_verdict")
+    verdict = recomputed_verdict(record, trace["summary"])
+    require(declared == verdict,
+            f"recorded development verdict {declared!r} contradicts its recorded "
+            f"outcomes, which recompute to {verdict}")
     return record, rows
 
 
@@ -144,7 +167,9 @@ def main(argv=None):
     if args.summary:
         args.summary.parent.mkdir(parents=True, exist_ok=True)
         args.summary.write_text(report, encoding="utf-8")
-    return 0 if record.get("development_verdict") == "PASS" else 1
+    # The exit status follows the recomputed verdict; read_record has already
+    # refused any record whose declared verdict contradicts it.
+    return 0 if recomputed_verdict(record, record["trace"]["summary"]) == "PASS" else 1
 
 
 if __name__ == "__main__":

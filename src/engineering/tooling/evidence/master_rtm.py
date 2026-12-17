@@ -191,7 +191,13 @@ def validate(data):
     declared = data["manifest"]["counts"]
     requirement_ids = {row["ID"] for row in data["requirements"]}
     clause_ids = {row["Clause_ID"] for row in data["clauses"]}
+    obligations = requirement_ids | clause_ids
     traced = {row["Requirement_ID"]: row for row in data["trace"]}
+    # Every obligation must carry a candidate link and an assessment before any
+    # row is rendered; reporting the omission is a gate failure, never a crash
+    # halfway through rendering (MD-D2A-03).
+    unlinked = sorted(obligations - {link["requirement_id"] for link in data["links"]})
+    unassessed = sorted(obligations - {row["requirement_id"] for row in data["assessments"]})
     checks = [
         (len(data["requirements"]) == declared["requirements"], "requirement count"),
         (len(data["clauses"]) == declared["clauses"], "clause count"),
@@ -211,10 +217,16 @@ def validate(data):
          "duplicate candidate link identity"),
         ({link["requirement_id"] for link in data["links"]} <= requirement_ids | clause_ids,
          "candidate link names an unknown obligation"),
+        (not unlinked,
+         "obligations without a candidate link: " + ", ".join(unlinked[:8])
+         + ("; ..." if len(unlinked) > 8 else "")),
         (len({row["requirement_id"] for row in data["assessments"]}) == len(data["assessments"]),
          "duplicate assessment identity"),
         ({row["requirement_id"] for row in data["assessments"]} <= requirement_ids | clause_ids,
          "assessment names an unknown obligation"),
+        (not unassessed,
+         "obligations without an assessment: " + ", ".join(unassessed[:8])
+         + ("; ..." if len(unassessed) > 8 else "")),
         (set(data["arch"]) == requirement_ids, "architecture trace identity drift"),
         (set(data["clause_arch"]) == clause_ids, "clause architecture trace identity drift"),
     ]
