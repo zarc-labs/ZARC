@@ -32,7 +32,7 @@ def basis(scope="H0", requirement="ZARC shall do the thing.", acceptance="Inspec
 
 class ClauseReviewVerifierTests(unittest.TestCase):
     def fixture(self, root, missing_trace=False, duplicate_trace=False, stale_basis=False,
-                repeated_support=False):
+                repeated_support=False, pending=False, with_note=False):
         # The verifier locates the checkout from its own depth, so the fixture
         # keeps the package layout that gives it the same relative position.
         script = root / "src/engineering/tooling/architecture/verify_clause_review.py"
@@ -59,7 +59,11 @@ class ClauseReviewVerifierTests(unittest.TestCase):
                               "CMP-001;CMP-001" if repeated_support else "CMP-001",
                               "INT-001", "finding", "review focus",
                               basis() if not stale_basis else basis(requirement="ZARC said something else."),
-                              "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING",
+                              "OWNER_ACCEPTED_WITH_NOTE; DELEGATED_AGENT_EXECUTED_2026-12-17"
+                              if with_note else
+                              "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING"
+                              if pending else
+                              "OWNER_ACCEPTED; DELEGATED_AGENT_EXECUTED_2026-12-17",
                               "NOT RUN"))) for cid in ids
         ])
         return script
@@ -104,6 +108,22 @@ class ClauseReviewVerifierTests(unittest.TestCase):
             result = self.run_tool(script)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("repeated supporting component", result.stderr)
+
+    def test_undispositioned_pending_status_is_rejected(self):
+        # After the 2026-12-17 delegated disposition wave a live row must carry a
+        # controlled delegated-owner disposition; the old pending status is refused.
+        with tempfile.TemporaryDirectory() as folder:
+            script = self.fixture(Path(folder), pending=True)
+            result = self.run_tool(script)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("not a recorded delegated-owner disposition", result.stderr)
+
+    def test_accept_with_note_disposition_is_accepted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            script = self.fixture(Path(folder), with_note=True)
+            result = self.run_tool(script)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("46/46", result.stdout)
 
 
 if __name__ == "__main__":

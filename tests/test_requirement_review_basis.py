@@ -23,7 +23,7 @@ class RequirementReviewBasisTests(unittest.TestCase):
         self.review = {"Requirement_ID": self.requirement["ID"], "Existing_Primary": "CMP-001",
                        "Proposed_Support": "CMP-002", "Candidate_Review_Finding": "Fixture finding",
                        "Reviewed_Basis": verifier.basis(self.requirement),
-                       "Review_Status": "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING",
+                       "Review_Status": verifier.DELEGATED_DISPOSITIONS[0],
                        "Acceptance": "NOT RUN"}
         self.write(self.requirement_path, tuple(self.requirement), [self.requirement])
         self.write(self.review_path, verifier.REVIEW_HEADER, [self.review])
@@ -77,6 +77,18 @@ class RequirementReviewBasisTests(unittest.TestCase):
             stream.write("extra,row\n")
         with self.assertRaisesRegex(ValueError, "incorrect row width"):
             self.verify()
+
+    def test_pending_and_promoted_statuses_refused(self):
+        # The pre-delegation pending status and any unlisted status are both unauthorized;
+        # only the controlled delegated-owner dispositions may stand in the register.
+        for status in ("AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING",
+                       "OWNER_ACCEPTED; INDEPENDENT_HUMAN_REVIEW",
+                       "ACCEPTED_AND_APPROVED"):
+            with self.subTest(status=status):
+                self.review["Review_Status"] = status
+                self.write(self.review_path, verifier.REVIEW_HEADER, [self.review])
+                with self.assertRaisesRegex(SystemExit, "unauthorized status promotion"):
+                    self.verify()
 
 
 if __name__ == "__main__":
