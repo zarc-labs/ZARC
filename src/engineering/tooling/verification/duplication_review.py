@@ -3,12 +3,12 @@
 import argparse
 import ast
 from collections import defaultdict
-import hashlib
 import json
 import sys
 from pathlib import Path
 
 from .source_quality import identity, identical_blob_groups, inventory
+from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
 
 
 MIN_AST_NODES = 30
@@ -26,7 +26,7 @@ def python_functions(raw, path):
         fields = dict(ast.iter_fields(node))
         fields["name"] = "_function"
         normalized = ast.dump(type(node)(**fields), include_attributes=False)
-        fingerprint = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+        fingerprint = sha256_bytes(normalized.encode("utf-8"))
         yield fingerprint, {"path": path, "name": name, "line": node.lineno}
 
 
@@ -54,8 +54,7 @@ def review(platform, studio):
                 counts["other_formats"] += 1
                 continue
             raw = (root / name).read_bytes()
-            blob = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw,
-                                usedforsecurity=False).hexdigest()
+            blob = git_blob_sha1(raw)
             if blob != row["blob"]:
                 raise ValueError("source changed: " + path)
             try:

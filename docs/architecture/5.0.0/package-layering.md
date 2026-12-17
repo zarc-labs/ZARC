@@ -39,7 +39,7 @@ in the absolute module import graph fail the gate.
 | `simulation` | `local_exchange` | 38 | `mutual debt` |
 | `simulation` | `platform` | 6 | `mutual debt` |
 | `simulation` | `services` | 7 | `mutual debt` |
-| `tooling` | `local_exchange` | 12 | `downward` |
+| `tooling` | `local_exchange` | 27 | `downward` |
 | `tooling` | `pipeline` | 9 | `mutual debt` |
 | `tooling` | `platform` | 2 | `downward` |
 | `tooling` | `services` | 1 | `downward` |
@@ -55,6 +55,26 @@ Acknowledged mutual pairs, recorded as debt rather than permission:
 - `platform` <-> `simulation`: 4 measured imports `platform` -> `simulation`, 6 measured imports `simulation` -> `platform` (acknowledged_debt).
 - `services` <-> `simulation`: 2 measured imports `services` -> `simulation`, 7 measured imports `simulation` -> `services` (acknowledged_debt).
 <!-- package-layering:census:end -->
+
+### 1.1 Reciprocal pair outside the measured scope: `engineering` <-> `website`
+
+The census above measures packages under `src/engineering/` only, so it cannot see the
+`website` package even though both roots ship in the same `zarc-engineering` distribution
+(`pyproject.toml`: `include = ["engineering*", "website*"]`). The dependency between them is
+reciprocal, and it is declared here explicitly rather than left implicit, because "no package
+may import a package that is absent from the table" would otherwise read as though `website`
+were unreachable:
+
+| Direction | Measured imports | Files | What it is |
+| --- | --- | --- | --- |
+| `engineering` -> `website` | 5 | `tooling/publication/build_requirements_site.py`, `tooling/publication/verify_site.py` | The publication tools build and verify the portal. |
+| `website` -> `engineering` | 4 | `src/website/data.py`, `src/website/engineering_evidence.py` | Portal generation reads the controlled approval vocabulary and the studio/evidence records. |
+
+This pair is therefore a genuine cycle at distribution level and belongs to the same
+acknowledged-debt category as the pairs in §1, not to the `downward` category. It is recorded,
+not approved: the cycle is not machine-gated, because the census and the module-cycle gate both
+stop at the `src/engineering/` boundary. Extending either gate to cover `src/website/` would
+make this pair measurable; until then this section is the only place the relationship is stated.
 
 ## 2. Direction classes
 
@@ -81,6 +101,27 @@ No package may import a package that is absent from the table. There is no wildc
   [ARC-006](06-software-design.md) applies to the C runtime, contract and transport layers. That
   rule is about include direction in `src/runtime/`, is still intended, and is unaffected by the
   Python repository census in §1.
+
+### 3.1 Claim boundary for the runtime include direction
+
+The rule in the last bullet is a design intent, and this repository does not currently verify
+it. No gate in this checkout parses `#include` directives in `src/runtime/` or scores their
+direction: the verification tools that mention `src/runtime/` (`tooling/verification/source_quality`,
+`verify_source_syntax`, `header_status_surface`, the OAIF reviewers) check syntax, tracked-object
+identity, header status surface and pinned upstream bytes, and none of them classifies or
+constrains include direction between the seven runtime layers.
+
+So the honest reading is:
+
+- for `src/engineering/` the import direction is measured and gated (§1, §4);
+- for `src/engineering/` <-> `src/website/` the reciprocal pair is declared but not gated (§1.1);
+- for `src/runtime/` the include direction is stated and not gated at all.
+
+A sentence such as "seven-layer structure with enforced dependency direction" must not be used
+for the C runtime while no such gate exists; `docs/architecture-baseline-review-phase-d.md` has
+been worded to match this boundary. Adding a runtime include-direction census is the way to
+close the gap; that is a gate to be built, and recording the absence here does not weaken or
+replace any existing check.
 
 ## 4. Using the gate
 

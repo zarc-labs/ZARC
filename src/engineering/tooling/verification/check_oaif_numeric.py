@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Offline review of selected native numeric functions against pinned OAIF vectors."""
 import argparse
-import hashlib
 import itertools
 import json
 import math
@@ -10,6 +9,7 @@ import random
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
+from engineering.local_exchange.serialization import git_blob_sha1
 
 OAIF_COMMIT = "0741c52b534628dc2db5bd291031c0db177e5a1f"
 ZARC_BASE = "3cad0ff986021a4b5589db3f9db37ba283847c04"
@@ -50,7 +50,7 @@ int main(void) {
 
 def verify_blob(path, expected):
     data = path.read_bytes()
-    actual = hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+    actual = git_blob_sha1(data)
     if actual != expected:
         raise ValueError(f"review blob mismatch: {path}")
     return data

@@ -8,11 +8,11 @@
 
 ## 1. Executive Summary
 
-The ZARC architecture baseline at v5.0.0 is comprehensive in scope, covering 30 deliverables from context and scope (ARC-001) through deployment profiles (ARC-030). The architecture defines a layered, contract-centric embedded platform with 30 components (CMP-001 through CMP-030) and 28 interfaces (INT-001 through INT-028). All deliverables are at **Draft** maturity; the maintainer has APPROVED the snapshot but formal baseline freeze is pending independent review.
+The ZARC architecture baseline at v5.0.0 is comprehensive in scope, covering 30 deliverables from context and scope (ARC-001) through deployment profiles (ARC-030). The architecture defines a layered, contract-centric embedded platform with 30 components (CMP-001 through CMP-030) and 28 interfaces (INT-001 through INT-028). All deliverables are recorded at **Draft** maturity. Separately, the owner has recorded an `OWNER_DIRECTION` decision on the snapshot (`docs/architecture/5.0.0/baseline.json` `maintainer_approval`, whose verbatim statement reads "Nothing is draft. I reviewed everything and APPROVED"); that record's own `statement_scope` says it is an owner direction decision and **not** a formal signed baseline approval. The two statements are therefore not in conflict, and neither one is a formal freeze: formal requirements signing, independent review and formal baseline freeze remain unrecorded.
 
 **Key findings:**
 
-- **Strong layering model:** Seven-layer module structure with enforced dependency direction (portable domain → service infrastructure → contract runtime → binding adapters → platform integration → evidence → offline tooling)
+- **Strong layering model:** Seven-layer module structure with a stated dependency direction (portable domain → service infrastructure → contract runtime → binding adapters → platform integration → evidence → offline tooling). This is the design intent for the target runtime; no gate in this repository measures `#include` direction in `src/runtime/`, and the Python package census measures reciprocal imports instead — see [package layering §3 and §3.1](architecture/5.0.0/package-layering.md).
 - **Complete component inventory:** 30 components with explicit requirement counts (total 380 requirements at v5.0.0)
 - **28 interfaces defined** but all 28 ICDs are at "Planned" status — no detailed interface contracts exist yet
 - **Error model is well-defined:** Six error classes (admission, contract, transport, service fault, safety fault, evidence error) with explicit fail-closed/fail-contained/fail-safe principles
@@ -25,7 +25,7 @@ The ZARC architecture baseline at v5.0.0 is comprehensive in scope, covering 30 
 
 ### 2.1 Maturity Status
 
-All 30 deliverables are at **Draft** maturity. The maintainer approved the source snapshot on 2026-12-08 against commit `73ff514c`. Formal requirements signing, independent review, and baseline freeze remain outstanding.
+All 30 deliverables are at **Draft** maturity. The owner confirmed the direction on the source snapshot on 2026-12-08 against commit `73ff514c`; that act is recorded as `OWNER_DIRECTION`, and it does not by itself constitute a formal baseline approval. Formal requirements signing, independent review, and baseline freeze remain outstanding.
 
 ### 2.2 Deliverable Completeness
 
