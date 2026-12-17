@@ -157,6 +157,6 @@
     "Prepare reproducible setup and clean-machine timing protocol with independent reviewer.",
     "Execute and retain qualification evidence per selected OS/architecture and workflow; publish only verified support matrix."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

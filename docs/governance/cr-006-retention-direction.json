@@ -41,6 +41,6 @@
     "Integrate expiry candidate with trusted storage and exact-identity disposal workflow; exercise synthetic positive and refusal cases.",
     "Obtain applicable data/legal disposition and actual execution evidence."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "DEFERRED",
   "acceptance": "NOT RUN"
 }

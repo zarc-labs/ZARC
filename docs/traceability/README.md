@@ -47,7 +47,7 @@ value sets instead of a single entry:
 
 ## Honest-status guarantees
 
-- The baseline is DRAFT with approval PENDING (issue #345); no row may claim an
+- The baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no row may claim an
   approved baseline.
 - Every trace row records `NOT RUN`; `verification_status` is `NOT_EXECUTED`
   and `evidence_status` is `MISSING` for all baseline rows.

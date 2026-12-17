@@ -89,6 +89,6 @@
     "Integrate or complete missing ownership and conflict checks; exercise lifecycle, buffer, DMA and recovery cases.",
     "Measure selected target timing and isolation under approved contention/workload and obtain applicable review."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

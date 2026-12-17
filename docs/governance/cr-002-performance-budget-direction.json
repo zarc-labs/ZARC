@@ -345,6 +345,6 @@
     "Define Studio reference host, representative workloads, measurement protocol and regression gate; run qualified measurements.",
     "Execute physical G1 campaign and obtain separate accepted response-time analysis; retain actual test evidence."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

@@ -6,9 +6,9 @@ Status: draft.
 
 Probability: H = likely within the current release cycle; M = plausible; L = unlikely but possible.
 Impact: H = blocks a profile claim or a commercial milestone; M = forces rework or re-scoping; L = contained local cost.
-Scores combine as a qualitative class (e.g. H/H = critical), not a numeric product. No risk is accepted or closed in this package; each has an owner role and a trigger.
+Scores combine as a qualitative class (e.g. H/H = critical), not a numeric product. No risk is closed in this package; each has an owner role and a trigger. On 2026-12-17 the owner accepted the residual risk of every row under the conditions recorded in [docs/governance/delegated-decisions-2026-12-17.md](../../governance/delegated-decisions-2026-12-17.md) §4; that acceptance waives no required evidence and closes no risk.
 
-All 23 risks are linked to the applicable confirmed strategic decisions in the [owner decision register](owner-decisions.json). These links provide mitigation direction only; no residual risk is accepted and no required evidence is waived.
+All 23 risks are linked to the applicable confirmed strategic decisions in the [owner decision register](owner-decisions.json). These links provide mitigation direction; the owner residual-risk acceptances of 2026-12-17 are recorded per risk in [docs/governance/delegated-decisions-2026-12-17.md](../../governance/delegated-decisions-2026-12-17.md) §4 and mirrored in the [owner decision register](owner-decisions.json); no required evidence is waived and no risk is closed by that acceptance.
 
 ## 2. Register
 
@@ -36,7 +36,7 @@ All 23 risks are linked to the applicable confirmed strategic decisions in the [
 | RISK-020 | Reference port effort on the second silicon vendor exceeds plan | H | M | Thin BSP boundary, vendor support agreements, staged port | Port not booting by its milestone | Platform lead | ZARC-PL-006 |
 | RISK-021 | External alignment annex is read as certification, endorsement or a normative adoption of vendor material | M | H | Non-normative label, claim vocabulary, no third-party marks, review before external use | Any external citation of the annex as a certificate or endorsement | Architecture lead | ZARC-PRF-003, ZARC-VER-022 |
 | RISK-022 | Profile catalogue is sold or scoped as a pre-validated product configuration | M | H | Exact profile and configuration claims, per-profile evidence, no blanket conformance | Any proposal quoting a profile without its evidence set | Programme lead | ZARC-VER-021, ZARC-ENG-032 |
-| RISK-023 | Security monitoring or SOTIF text added before requirement disposition is treated as normative | M | M | CR-016/CR-017 remain Proposed, analysis lens labelled, active SRS untouched | Any claim that monitoring or SOTIF is a closed requirement | Requirements owner | ZARC-R3-GV-07, ZARC-ASR-003 |
+| RISK-023 | Security monitoring or SOTIF text added before requirement disposition is treated as normative | M | M | CR-016/CR-017 dispositioned for the 5.1.0 lane on 2026-12-17, analysis lens labelled, active SRS untouched | Any claim that monitoring or SOTIF is a closed requirement | Requirements owner | ZARC-R3-GV-07, ZARC-ASR-003 |
 
 ## 3. Review cadence
 

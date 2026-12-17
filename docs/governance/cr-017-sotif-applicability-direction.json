@@ -129,6 +129,6 @@
     "Review current assurance and Studio models, allocate exact selected functions and required work products, implement missing integrations.",
     "Execute applicable virtual scenarios and required physical correlation, obtain tool-confidence and independent safety review, retain unresolved risks."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

@@ -99,6 +99,6 @@
     "Execute independent reference comparison, synchronization and failure cases with predefined tolerance; retain actual scope and limitations.",
     "Obtain applicable tool confidence, validation and physical correlation review before safety-related evidence reuse."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }
