@@ -12982,10 +12982,20 @@
         "src/engineering/local_exchange/supplier_contract.py",
         "src/engineering/local_exchange/supplier_evidence_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-037 allocated to CMP-024; interfaces INT-020; gate G3; scope LAB; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/local_exchange/test_engineering_studio.py",
+        "tests/local_exchange/test_studio_project.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-037 allocated to CMP-024; interfaces INT-020; gate G3; scope LAB; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/local_exchange/test_studio_project.py",
+          "selector": "def test_project_and_plan_are_deterministic(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -12995,7 +13005,13 @@
         "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
         "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
       },
-      "retired_workflow": ".github/workflows/verify-local-engineering.yml"
+      "retired_workflow": ".github/workflows/verify-local-engineering.yml",
+      "unit_test_ids": [
+        "tests.local_exchange.test_studio_project.StudioProjectTests.test_project_and_plan_are_deterministic",
+        "tests.local_exchange.test_studio_project.StudioProjectTests.test_invalid_project_rejected",
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_contract_version_and_unknown_capability_refused",
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_portable_cli_runs_without_checkout"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-040",
@@ -13007,10 +13023,20 @@
         "src/engineering/local_exchange/supplier_contract.py",
         "src/engineering/local_exchange/supplier_evidence_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-040 allocated to CMP-024; interfaces INT-020; gate G3; scope LAB; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/local_exchange/test_supplier_contract.py",
+        "tests/local_exchange/test_supplier_evidence_review.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-040 allocated to CMP-024; interfaces INT-020; gate G3; scope LAB; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/local_exchange/test_supplier_contract.py",
+          "selector": "def test_contract_and_build_decision(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13020,7 +13046,13 @@
         "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
         "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
       },
-      "retired_workflow": ".github/workflows/verify-local-engineering.yml"
+      "retired_workflow": ".github/workflows/verify-local-engineering.yml",
+      "unit_test_ids": [
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_contract_and_build_decision",
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_scope_and_artifact_rejection",
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_reject_wrong_signer",
+        "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_verified_scope_and_independent_hold"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-004",
@@ -13033,10 +13065,19 @@
         "src/engineering/platform/physical_artifacts.py",
         "src/engineering/platform/physical_campaign.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-004 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_power_domain_observer.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-004 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_power_domain_observer.py",
+          "selector": "def test_dependency_and_inrush_allocation(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13046,7 +13087,12 @@
         "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
         "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
       },
-      "retired_workflow": ".github/workflows/verify-simulator-readiness.yml"
+      "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_dependency_and_inrush_allocation",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_overcurrent_never_confirms",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_unsolicited_transition_does_not_establish_availability"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-023",
@@ -13084,10 +13130,19 @@
         "src/engineering/platform/physical_artifacts.py",
         "src/engineering/platform/physical_campaign.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-006 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/simulation/test_communication_uart.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-006 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/simulation/test_communication_uart.py",
+          "selector": "def test_exchange(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13097,7 +13152,12 @@
         "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
         "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
       },
-      "retired_workflow": ".github/workflows/verify-simulator-readiness.yml"
+      "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_uart.UARTTests.test_exchange",
+        "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline",
+        "tests.simulation.test_communication_uart.UARTTests.test_native_request_link_over_private_pty"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-020",
@@ -13108,10 +13168,19 @@
         "src/engineering/simulation/mailbox_transport.py",
         "src/engineering/simulation/communication_session.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-020 allocated to CMP-009; interfaces INT-003; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/simulation/test_transport_contracts.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-020 allocated to CMP-009; interfaces INT-003; gate G3; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/simulation/test_transport_contracts.py",
+          "selector": "def test_every_registered_host_provider_has_explicit_contract(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13120,7 +13189,11 @@
         "src/engineering/simulation/mailbox_transport.py": "54491cd8f93ab9227fc1ed14c311655fb242738914adcae13b126a4223a5be4e",
         "src/engineering/simulation/communication_session.py": "072fafc7a58028eb52428154fbd5983c01aa07c60b7d6970d70385e1b65b12d8"
       },
-      "retired_workflow": ".github/workflows/verify-native-binding.yml"
+      "retired_workflow": ".github/workflows/verify-native-binding.yml",
+      "unit_test_ids": [
+        "tests.simulation.test_transport_contracts.TransportContractsTests.test_every_registered_host_provider_has_explicit_contract",
+        "tests.simulation.test_transport_contracts.TransportContractsTests.test_unallocated_or_undeclared_provider_refusal"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-045",
@@ -13182,17 +13255,31 @@
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-024 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_assurance_review.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-024 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_assurance_review.py",
+          "selector": "def test_complete_inventory_never_grants_approval(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_missing_stages_and_empty_selection",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_intended_function_and_lifecycle_risks_remain_open"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-025",
@@ -13202,17 +13289,33 @@
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-025 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_hardware_lifecycle.py",
+        "tests/engineering_services/test_qualification_review.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-025 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_hardware_lifecycle.py",
+          "selector": "def test_stepping_changes_and_all_impact_domains(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_stepping_changes_and_all_impact_domains",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_stale_review_and_cross_target_refused",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_unreviewed_erratum_exclusion_refused",
+        "tests.engineering_services.test_qualification_review.QualificationReviewTests.test_inherited_context_must_match_parent"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-026",
@@ -13224,10 +13327,19 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-026 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/platform/test_lifecycle_authority.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-026 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_lifecycle_authority.py",
+          "selector": "def test_all_phases_and_scope(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13237,7 +13349,12 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.platform.test_lifecycle_authority.LifecycleAuthorityTests.test_all_phases_and_scope",
+        "tests.platform.test_lifecycle_authority.LifecycleAuthorityTests.test_missing_phase_and_competing_owner",
+        "tests.platform.test_lifecycle_authority.LifecycleAuthorityTests.test_duplicate_and_configuration_mismatch"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-030",
@@ -13249,10 +13366,19 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-030 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_configuration_applicability.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-030 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_configuration_applicability.py",
+          "selector": "def test_exact_register_and_derived_ai(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13262,7 +13388,12 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_exact_register_and_derived_ai",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_topologies_and_qualifier_facts",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_independent_clause_inventory_and_scope_review"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-033",
@@ -13408,10 +13539,19 @@
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-032 allocated to CMP-028; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/test_completion_inventory.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-032 allocated to CMP-028; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/test_completion_inventory.py",
+          "selector": "def test_inventory_and_no_acceptance_promotion(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13422,7 +13562,12 @@
         "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.test_completion_inventory.CompletionInventoryTests.test_inventory_and_no_acceptance_promotion",
+        "tests.test_completion_inventory.CompletionInventoryTests.test_forged_join_or_summary_refused",
+        "tests.test_completion_inventory.CompletionInventoryTests.test_other_revision_and_incomplete_register_refused"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-009",
@@ -13559,10 +13704,20 @@
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-039.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_maintenance_turnaround.py",
+        "tests/local_exchange/test_archive_retrieval.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-039.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/local_exchange/test_archive_retrieval.py",
+          "selector": "def test_fresh_restore_agrees_with_existing_verifier(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13573,7 +13728,13 @@
         "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.local_exchange.test_archive_retrieval.ArchiveRetrievalTests.test_fresh_restore_agrees_with_existing_verifier",
+        "tests.local_exchange.test_archive_retrieval.ArchiveRetrievalTests.test_wrong_trusted_pins_and_changed_artifact_refused",
+        "tests.local_exchange.test_archive_retrieval.ArchiveRetrievalTests.test_source_with_undeclared_file_cannot_be_archived",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_incomplete_and_unavailable_never_restore"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-030.1",
@@ -13585,10 +13746,19 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-030.1 allocated to CMP-016; interfaces INT-012; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_configuration_applicability.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-030.1 allocated to CMP-016; interfaces INT-012; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_configuration_applicability.py",
+          "selector": "def test_ai_disabled_requires_reviewed_absence(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13598,7 +13768,12 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_ai_disabled_requires_reviewed_absence",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_unknown_alias_conflicting_absence_and_bad_pins_refused",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_clause_pins_and_unallocated_reviews_refused"
+      ]
     },
     {
       "requirement_id": "ZARC-PL-013",
@@ -13830,10 +14005,21 @@
         "src/runtime/core/include/zarc/zephyr_timing_marker.h",
         "src/runtime/core/include/zarc/zephyr_smp_channel.h"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-RT-022 allocated to CMP-005; interfaces INT-007; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/platform/test_independent_timing_capture.py",
+        "tests/platform/test_physical_campaign.py",
+        "tests/platform/test_response_time_analysis.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-RT-022 allocated to CMP-005; interfaces INT-007; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_response_time_analysis.py",
+          "selector": "def test_interference(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/design/engineering-services/native-core.md": "18a0030c95d14009acbc4688fed3cb143cf5a6026ff55ba392c35b616b7ebcab",
@@ -13867,6 +14053,14 @@
           "anchor": "static inline enum zarc_result zarc_smp_receive(struct zarc_smp_channel *c,",
           "scope": "Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open."
         }
+      ],
+      "unit_test_ids": [
+        "tests.platform.test_response_time_analysis.ResponseTimeTests.test_interference",
+        "tests.platform.test_response_time_analysis.ResponseTimeTests.test_blocking_and_jitter",
+        "tests.platform.test_response_time_analysis.ResponseTimeTests.test_invalid_priorities",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_exact_capture",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_overlap",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_physical_campaign_uses_reviewed_sources_for_each_measured_resource"
       ]
     },
     {
@@ -13966,10 +14160,20 @@
         "src/engineering/simulation/host_domain_observations.py",
         "src/engineering/simulation/host_resources.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-TEC-010 allocated to CMP-019; interfaces INT-015; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_host_isolation.py",
+        "tests/simulation/test_transport_contracts.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-TEC-010 allocated to CMP-019; interfaces INT-015; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/simulation/test_transport_contracts.py",
+          "selector": "def test_every_registered_host_provider_has_explicit_contract(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -13979,7 +14183,12 @@
         "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
         "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
       },
-      "retired_workflow": ".github/workflows/verify-renode-host.yml"
+      "retired_workflow": ".github/workflows/verify-renode-host.yml",
+      "unit_test_ids": [
+        "tests.simulation.test_transport_contracts.TransportContractsTests.test_every_registered_host_provider_has_explicit_contract",
+        "tests.simulation.test_transport_contracts.TransportContractsTests.test_unallocated_or_undeclared_provider_refusal",
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_invalid_allocation_and_operation"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-027",
@@ -13991,10 +14200,20 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-027 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_derivative_lifecycle.py",
+        "tests/platform/test_guest_shutdown.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-027 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_derivative_lifecycle.py",
+          "selector": "def test_supersession_and_withdrawal(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14004,7 +14223,13 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_supersession_and_withdrawal",
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_tamper_truncation_and_unauthorized",
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_no_reapproval",
+        "tests.platform.test_guest_shutdown.GuestShutdownTests.test_all_required_and_revocation"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-001",
@@ -14014,17 +14239,32 @@
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-001 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_profile_ownership.py",
+        "tests/platform/test_physical_approval.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-001 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_profile_ownership.py",
+          "selector": "def test_unassigned_duplicate_and_unknown_obligations_refused(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_unassigned_duplicate_and_unknown_obligations_refused",
+        "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_candidate_cannot_claim_evidence_or_higher_conformance",
+        "tests.platform.test_physical_approval.PhysicalApprovalTests.test_authentication_and_binding"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-003",
@@ -14036,10 +14276,20 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-003 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_assurance_review.py",
+        "tests/engineering_services/test_profile_evidence.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-003 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_assurance_review.py",
+          "selector": "def test_intended_function_and_lifecycle_risks_remain_open(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14049,7 +14299,13 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_intended_function_and_lifecycle_risks_remain_open",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_tool_qualification_and_validation_holds",
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_refuses_scope_identity_inventory_and_conclusion_errors",
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_complete_inventory_never_approves"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-005",
@@ -14061,10 +14317,21 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-005 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_update_admission.py",
+        "tests/engineering_services/test_update_versions.py",
+        "tests/platform/test_local_tls.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-005 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_update_admission.py",
+          "selector": "def test_valid_signed_compatible_update(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14074,7 +14341,14 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_valid_signed_compatible_update",
+        "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals",
+        "tests.engineering_services.test_update_versions.UpdateVersionTests.test_exact_signed_recovery",
+        "tests.platform.test_local_tls.LocalTlsTests.test_trusted_local_peer",
+        "tests.platform.test_local_tls.LocalTlsTests.test_wrong_trust_refused"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-009",
@@ -14154,10 +14428,19 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-011 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/platform/test_supply_chain_statement.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-011 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_supply_chain_statement.py",
+          "selector": "def test_subject_correspondence_not_authenticity(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14167,7 +14450,12 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.platform.test_supply_chain_statement.SupplyChainStatementTests.test_subject_correspondence_not_authenticity",
+        "tests.platform.test_supply_chain_statement.SupplyChainStatementTests.test_wrong_content",
+        "tests.platform.test_supply_chain_statement.SupplyChainStatementTests.test_wrong_builder_and_duplicate"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-012",
@@ -14366,17 +14654,33 @@
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-SAF-001 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_host_isolation.py",
+        "tests/engineering_services/test_lifecycle_supervision.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-SAF-001 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_lifecycle_supervision.py",
+          "selector": "def test_deadline_boundary_and_late_completion(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_lifecycle_supervision.LifecycleSupervisionTests.test_deadline_boundary_and_late_completion",
+        "tests.engineering_services.test_lifecycle_supervision.LifecycleSupervisionTests.test_failure_containment_and_explicit_recovery",
+        "tests.engineering_services.test_lifecycle_supervision.LifecycleSupervisionTests.test_policy_identity_and_configuration_are_frozen",
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_timeout_and_independent_measured_progress"
+      ]
     },
     {
       "requirement_id": "ZARC-TEC-007",
@@ -14392,16 +14696,30 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_diagnostic_event.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/simulation/test_diagnostic_campaign.py",
+        "tests/simulation/test_diagnostic_session.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-TEC-007 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. G6-01 CI-reality (W5b): the native-review.yml host job CTest scope (L49) compiles and runs the core fixture suite that includes this header's tests, so the link now names the current workflow and carries the explicit workflow_test_ref; linkage records CI wiring, not executed acceptance.",
+      "scope": "Candidate mapping for ZARC-TEC-007 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. G6-01 CI-reality (W5b): the native-review.yml host job CTest scope (L49) compiles and runs the core fixture suite that includes this header's tests, so the link names the current workflow and carries the explicit workflow_test_ref. Traceability mapping pass 2026-12-18: the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .`, so each linked tests/ module is scheduled there; discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
       "workflow_test_refs": [
         {
           "job": "host",
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "#include \"test_diagnostic_event.h\"",
           "scope": "The native-review.yml host job builds src/runtime/core/tests and runs the CTest portable_core suite (L49), which compiles and executes this fixture in blocking CI; wiring record only, not executed acceptance."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_diagnostic_event.h",
+          "selector": "CHECK(zarc_diag_dispatch(true, &dep, 1, 0, diag_call, &f) == ZARC_DENIED);",
+          "scope": "Selected diagnostic dependency denial compiled into the host ctest suite."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_diagnostic_event.h",
+          "selector": "CHECK(zarc_diag_sample(&e,&p,1,ZARC_DIAG_FAIL,true,false,42,diag_sink,&f)==ZARC_OK);",
+          "scope": "Diagnostic sample publication through the approved seam, host suite."
         }
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
@@ -14416,7 +14734,12 @@
         "src/runtime/core/include/zarc/diagnostic_history_codec.h": "19baf6f0abc7f67838c5fa4d5b6465f74448d9b1a618eb6e59ef8f66f9dd86c9",
         "src/runtime/core/tests/test_diagnostic_event.h": "cc45599d5a4b4ad7f5717c4cf0b395c16fa256a889e8a944d5543e224e3a72c3"
       },
-      "retired_workflow": ".github/workflows/verify-native-core.yml"
+      "retired_workflow": ".github/workflows/verify-native-core.yml",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
+        "tests.simulation.test_diagnostic_campaign.CampaignTests.test_pin_scope_and_authority_refusals"
+      ]
     },
     {
       "requirement_id": "ZARC-TEC-009",
@@ -14463,8 +14786,31 @@
         "src/engineering/services/component_contract.py"
       ],
       "test_paths": [
+        "src/runtime/core/tests/test_cbor_schema.h",
         "src/runtime/core/tests/test_core.c",
-        "src/runtime/core/tests/test_cbor_schema.h"
+        "src/runtime/core/zephyr-tests/rt-002/src/main.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_decode(b,sizeof b-1,&decoded)==ZARC_INVALID);",
+          "scope": "Host GCC build of the portable core exercises the bound contract without any ZARC-specific runtime."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_cbor_schema.h",
+          "selector": "void test_cbor_schema(void)",
+          "scope": "Selected definite-length CBOR schema boundary compiled by the host toolchain."
+        },
+        {
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-002/src/main.c",
+          "selector": "ZTEST(rt002,test_generated_descriptor_drives_real_thread)",
+          "scope": "Second existing runtime (Zephyr native_sim) builds the same portable core and drives real threads; two toolchains, no shared proprietary runtime."
+        }
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated. G6-01 CI-reality (W5b): the native-review.yml host job CTest scope (L49) compiles and runs this portable core fixture, so the link now names the current workflow and carries the explicit workflow_test_ref; linkage records CI wiring, not executed acceptance.",
@@ -14498,10 +14844,20 @@
         "src/engineering/simulation/tls_protection.py",
         "src/engineering/platform/local_tls.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-SEC-001.1 allocated to CMP-016; interfaces INT-012; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/local_exchange/test_incident_reproduction.py",
+        "tests/simulation/test_tls_protection.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-SEC-001.1 allocated to CMP-016; interfaces INT-012; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/local_exchange/test_incident_reproduction.py",
+          "selector": "def test_scoped_relative_stimulus_and_provenance(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14511,7 +14867,13 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_scoped_relative_stimulus_and_provenance",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_missing_stimulus_requires_open_disposition",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_refuses_invalid_identity_and_fabricated_status",
+        "tests.simulation.test_tls_protection.TLSTests.test_context_policy"
+      ]
     },
     {
       "requirement_id": "ZARC-GOV-002",
@@ -14522,10 +14884,20 @@
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/platform_report.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-GOV-002 allocated to CMP-026; interfaces INT-023; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_update_versions.py",
+        "tests/platform/test_compatibility_matrix.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-GOV-002 allocated to CMP-026; interfaces INT-023; gate D; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_compatibility_matrix.py",
+          "selector": "def test_complete_product_and_missing_cells(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14534,7 +14906,13 @@
         "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
         "src/engineering/platform/platform_report.py": "87453ec34e47e52869d2a0e7091cecfa380fad0b604c809474f8dd6535c32132"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.platform.test_compatibility_matrix.CompatibilityMatrixTests.test_complete_product_and_missing_cells",
+        "tests.platform.test_compatibility_matrix.CompatibilityMatrixTests.test_runtime_failure_and_unverified_target_not_hidden",
+        "tests.platform.test_compatibility_matrix.CompatibilityMatrixTests.test_pass_requires_evidence_in_every_applicable_cell",
+        "tests.engineering_services.test_update_versions.UpdateVersionTests.test_upgrade_and_incompatibility"
+      ]
     },
     {
       "requirement_id": "ZARC-STD-004",
@@ -14548,10 +14926,19 @@
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-004 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/traceability/test_publication_governance.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-STD-004 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/traceability/test_publication_governance.py",
+          "selector": "def test_contributor_policy_files_are_published(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14562,7 +14949,14 @@
         "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.traceability.test_publication_governance.ContributionPolicyTests.test_contributor_policy_files_are_published",
+        "tests.traceability.test_publication_governance.ContributionPolicyTests.test_contributing_flow_binds_the_licensing_policy",
+        "tests.traceability.test_publication_governance.ContributionPolicyTests.test_licensing_policy_covers_patent_rights_and_notices",
+        "tests.traceability.test_publication_governance.ContributionPolicyTests.test_reuse_identifiers_each_have_license_text",
+        "tests.traceability.test_publication_governance.ContributionPolicyTests.test_new_and_legacy_grants_remain_distinguishable"
+      ]
     },
     {
       "requirement_id": "ZARC-STD-005",
@@ -14576,10 +14970,20 @@
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-005 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/test_apache_policy.py",
+        "tests/traceability/test_publication_governance.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-STD-005 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/test_apache_policy.py",
+          "selector": "def test_license_texts_and_legacy_grant(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14590,7 +14994,12 @@
         "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.test_apache_policy.ApachePolicyTests.test_license_texts_and_legacy_grant",
+        "tests.test_apache_policy.ApachePolicyTests.test_reuse_distinguishes_new_and_legacy_material",
+        "tests.traceability.test_publication_governance.ContributionPolicyTests.test_new_and_legacy_grants_remain_distinguishable"
+      ]
     },
     {
       "requirement_id": "ZARC-STD-012",
@@ -14601,10 +15010,19 @@
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/platform_report.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-012 allocated to CMP-026; interfaces INT-023; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/test_requirements_verifier.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-STD-012 allocated to CMP-026; interfaces INT-023; gate D; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/test_requirements_verifier.py",
+          "selector": "def test_normative_text_in_a_supporting_table_is_rejected(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -14613,7 +15031,12 @@
         "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
         "src/engineering/platform/platform_report.py": "87453ec34e47e52869d2a0e7091cecfa380fad0b604c809474f8dd6535c32132"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.test_requirements_verifier.RequirementsVerifierTests.test_normative_text_in_a_supporting_table_is_rejected",
+        "tests.test_requirements_verifier.RequirementsVerifierTests.test_controlled_method_grammar",
+        "tests.test_requirements_verifier.RequirementsVerifierTests.test_duplicate_labelled_fields_are_rejected"
+      ]
     },
     {
       "requirement_id": "ZARC-STD-031",
@@ -14841,17 +15264,33 @@
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-OUT-011 allocated to CMP-015; interfaces INT-011; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_qualification_review.py",
+        "tests/platform/test_physical_campaign.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-OUT-011 allocated to CMP-015; interfaces INT-011; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_qualification_review.py",
+          "selector": "def test_missing_and_conflicting_review_authority(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_qualification_review.QualificationReviewTests.test_missing_and_conflicting_review_authority",
+        "tests.engineering_services.test_qualification_review.QualificationReviewTests.test_failure_and_deviation_cannot_be_promoted",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_candidate_not_acceptance",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_assessment_retains_exact_evidence_for_external_review"
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-013",
@@ -14957,17 +15396,33 @@
         "src/engineering/platform/capability_maturity.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-039 allocated to CMP-027; interfaces INT-022; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_conformance_appeals.py",
+        "tests/platform/test_capability_maturity.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-STD-039 allocated to CMP-027; interfaces INT-022; gate R; scope R; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_capability_maturity.py",
+          "selector": "def test_all_reported_passes_never_authorize_publication(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/platform/capability_maturity.py": "57687ec73162a405725585435db634007d3b8127d364d935a8092f851e4ca15c",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/verify-engineering-services.yml"
+      "retired_workflow": ".github/workflows/verify-engineering-services.yml",
+      "unit_test_ids": [
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_all_reported_passes_never_authorize_publication",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_other_board_or_build_cannot_inherit_evidence",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_pin_and_duplicate_refusal",
+        "tests.engineering_services.test_conformance_appeals.ConformanceAppealsTests.test_reject_unreviewed_reassessment_and_tamper"
+      ]
     },
     {
       "requirement_id": "ZARC-STD-062",
@@ -15037,10 +15492,19 @@
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-064 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/simulation/test_simulation_evidence_claims.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-STD-064 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/simulation/test_simulation_evidence_claims.py",
+          "selector": "def test_bound_external_claim_passes(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -15051,7 +15515,13 @@
         "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.simulation.test_simulation_evidence_claims.GateFixtureTests.test_bound_external_claim_passes",
+        "tests.simulation.test_simulation_evidence_claims.GateFixtureTests.test_completion_claim_with_resolution_none_fails",
+        "tests.simulation.test_simulation_evidence_claims.GateFixtureTests.test_unregistered_completion_claim_fails",
+        "tests.simulation.test_simulation_evidence_claims.LiveRepositoryTests.test_completion_claims_are_all_bound"
+      ]
     },
     {
       "requirement_id": "ZARC-R3-GV-05.1",
@@ -15065,10 +15535,20 @@
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-R3-GV-05.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/test_requirements_verifier.py",
+        "tests/traceability/test_publication_governance.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-R3-GV-05.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/traceability/test_publication_governance.py",
+          "selector": "def test_historical_mapping_is_unique_and_resolves(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -15079,7 +15559,14 @@
         "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.traceability.test_publication_governance.ReleaseIdentityTests.test_historical_mapping_is_unique_and_resolves",
+        "tests.traceability.test_publication_governance.ReleaseIdentityTests.test_clause_identities_stay_derived_from_parents",
+        "tests.traceability.test_publication_governance.ReleaseIdentityTests.test_manifest_binds_controlled_files_to_git_blobs",
+        "tests.traceability.test_publication_governance.ReleaseIdentityTests.test_manifest_binds_publications_by_sha256",
+        "tests.test_requirements_verifier.RequirementsVerifierTests.test_signers_file_is_named_for_the_current_baseline"
+      ]
     },
     {
       "requirement_id": "ZARC-R3-GV-06.1",
@@ -15093,10 +15580,20 @@
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/services/qualification_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-R3-GV-06.1 allocated to CMP-028; scope H1; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/local_exchange/test_registry.py",
+        "tests/test_architecture_trace_report.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-R3-GV-06.1 allocated to CMP-028; scope H1; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/test_architecture_trace_report.py",
+          "selector": "def test_controlled_register_refuses_header_width_padding_and_duplicate_identity(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -15107,7 +15604,13 @@
         "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.test_architecture_trace_report.ArchitectureTraceReportTests.test_controlled_register_refuses_header_width_padding_and_duplicate_identity",
+        "tests.test_architecture_trace_report.ArchitectureTraceReportTests.test_equal_priority_conflict_requires_explicit_allocation_precedence",
+        "tests.local_exchange.test_registry.RegistryTests.test_current_schema_resolves_and_has_digest",
+        "tests.local_exchange.test_registry.RegistryTests.test_incompatible_major_version_is_refused"
+      ]
     },
     {
       "requirement_id": "ZARC-GOV-002.1",
@@ -15118,10 +15621,20 @@
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/platform_report.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-GOV-002.1 allocated to CMP-026; interfaces INT-023; scope R; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_maintenance_turnaround.py",
+        "tests/local_exchange/test_archive_retrieval.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-GOV-002.1 allocated to CMP-026; interfaces INT-023; scope R; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_maintenance_turnaround.py",
+          "selector": "def test_phase_and_total_budget_exceeded(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -15130,7 +15643,13 @@
         "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
         "src/engineering/platform/platform_report.py": "87453ec34e47e52869d2a0e7091cecfa380fad0b604c809474f8dd6535c32132"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_phase_and_total_budget_exceeded",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_refuses_wrong_identity_order_role_and_clock",
+        "tests.local_exchange.test_archive_retrieval.ArchiveRetrievalTests.test_missing_artifact_refused_and_missing_dependency_reported",
+        "tests.local_exchange.test_archive_retrieval.ArchiveCodecTests.test_roundtrip_is_deterministic"
+      ]
     },
     {
       "requirement_id": "ZARC-GOV-003.1",
@@ -15170,10 +15689,20 @@
         "src/engineering/simulation/host_domain_observations.py",
         "src/engineering/simulation/host_resources.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-HOST-012 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/engineering_services/test_controller_placement.py",
+        "tests/engineering_services/test_host_isolation.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-HOST-012 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/engineering_services/test_host_isolation.py",
+          "selector": "def test_pool_exhaustion_and_restart_budget(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -15183,7 +15712,12 @@
         "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
         "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
       },
-      "retired_workflow": ".github/workflows/verify-renode-host.yml"
+      "retired_workflow": ".github/workflows/verify-renode-host.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_pool_exhaustion_and_restart_budget",
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_invalid_allocation_and_operation",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner"
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-001",
@@ -15228,10 +15762,20 @@
         "src/engineering/simulation/host_domain_observations.py",
         "src/engineering/simulation/host_resources.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-HOST-011 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "tests/platform/test_isolation_budget.py",
+        "tests/platform/test_processor_domains.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-HOST-011 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "workflow_test_refs": [
+        {
+          "job": "full-python-campaign",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_exact_and_one_over_each_dimension(self):",
+          "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -15241,7 +15785,14 @@
         "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
         "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
       },
-      "retired_workflow": ".github/workflows/verify-renode-host.yml"
+      "retired_workflow": ".github/workflows/verify-renode-host.yml",
+      "unit_test_ids": [
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_unsupported_and_overallocated_admission",
+        "tests.platform.test_processor_domains.ProcessorDomainTests.test_independent_restart_and_compatibility",
+        "tests.platform.test_processor_domains.ProcessorDomainTests.test_unresolved_ownership_and_dependencies"
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-010",

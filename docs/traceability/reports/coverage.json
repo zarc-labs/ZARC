@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:566d1f1e7ca6367c17e88695c0a58342f8c42db6aeddb4f91c644e573b5dc39d",
+  "input_digest": "sha256:bdf30d23e28e2ab5105a476c38340304758c027733dffacb0c5561eb10048f32",
   "row_counts": {
     "BASELINE_REQUIREMENT": 380,
     "BASELINE_CLAUSE": 46,
@@ -59,22 +59,22 @@
     },
     {
       "name": "unit_selector_traceability",
-      "numerator": 287,
+      "numerator": 315,
       "denominator": 380,
       "formula": "requirements with at least one explicit unit_test_ids selector (TR-11 census definition) / requirements",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 75.5,
+      "value": 82.9,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "test_path_traceability",
-      "numerator": 379,
+      "numerator": 412,
       "denominator": 426,
       "formula": "obligations with at least one candidate test path / controlled obligations (TR-05 census definition)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 89.0,
+      "value": 96.7,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
@@ -119,12 +119,12 @@
     },
     {
       "name": "unreviewed_blanket_allocations",
-      "numerator": 170,
+      "numerator": 0,
       "denominator": 380,
       "formula": "requirements whose blanket allocation review is UNREVIEWED / requirements; this is a gap metric, a lower value is better",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 44.7,
+      "value": 0.0,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
@@ -152,15 +152,15 @@
     "unlinked_requirement_denominators": {
       "unit_selector_gap": {
         "definition": "requirements without any explicit unit_test_ids selector (TR-11 census)",
-        "count": 93,
+        "count": 65,
         "denominator": 380
       },
       "test_path_gap": {
         "definition": "requirements whose candidate link carries no test_paths at all (TR-05 census)",
-        "count": 39,
+        "count": 12,
         "denominator": 380
       },
-      "resolution": "Both figures are correct for different questions. The 39-requirement figure counts requirements with no candidate test file linkage at all; the 93-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
+      "resolution": "Both figures are correct for different questions. The 12-requirement figure counts requirements with no candidate test file linkage at all; the 65-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
       "test_path_gap_subset_of_selector_gap": true
     },
     "native_ecu_fleet": {
@@ -184,8 +184,8 @@
           "CROSS_REPO_CANDIDATE": 0
         },
         "test_file": {
-          "BASELINE_CLAUSE": 38,
-          "BASELINE_REQUIREMENT": 341,
+          "BASELINE_CLAUSE": 44,
+          "BASELINE_REQUIREMENT": 368,
           "CROSS_REPO_CANDIDATE": 0
         }
       },
