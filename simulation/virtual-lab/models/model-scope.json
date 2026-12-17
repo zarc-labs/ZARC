@@ -34,6 +34,7 @@
         "tests/test_model_scope_gate.py"
       ],
       "workflow_references": [
+        ".github/workflows/verify-renode-host.yml",
         ".github/workflows/verify-renode.yml",
         ".github/workflows/verify-vhl-target-boot.yml"
       ],
