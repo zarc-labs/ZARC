@@ -379,3 +379,5 @@ ZARC-STD-039,V-ZARC-STD-039,Independent review and test when the acceptance crit
 ZARC-STD-062,V-ZARC-STD-062,Independent review and test when the acceptance criterion specifies a fixture,NOT RUN
 ZARC-STD-063,V-ZARC-STD-063,Independent review and test when the acceptance criterion specifies a fixture,NOT RUN
 ZARC-STD-064,V-ZARC-STD-064,Independent review and test when the acceptance criterion specifies a fixture,NOT RUN
+ZARC-SEC-002,V-ZARC-SEC-002,Analysis and Test,NOT RUN
+ZARC-SAF-002,V-ZARC-SAF-002,"Analysis, Test and HIL",NOT RUN

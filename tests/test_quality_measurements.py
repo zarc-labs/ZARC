@@ -56,7 +56,7 @@ class QualityMeasurementTests(unittest.TestCase):
         manifest = subprocess.check_output(
             ["git", "show", revision + ":docs/requirements/5.0.0/manifest.json"], cwd=root)
         obligations, gates = controlled_inventory(revision, hashlib.sha256(manifest).hexdigest(), root=root)
-        self.assertEqual(len(obligations), 426)
+        self.assertEqual(len(obligations), 428)
         self.assertIn("Verify architecture package", gates)
         with self.assertRaisesRegex(ValueError, "manifest mismatch"):
             controlled_inventory(revision, "0"*64, root=root)

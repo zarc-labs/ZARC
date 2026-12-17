@@ -3,8 +3,8 @@
 **Generated file.** `python -m engineering evidence master-rtm` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 
-- Input digest: `sha256:21b671ccad3ff2b6f03ae599057711eea572efbb7a7a11e86e8ccc6efc5d3ad6`
-- Matrix rows: BASELINE_CLAUSE 46, BASELINE_REQUIREMENT 380, CROSS_REPO_CANDIDATE 161
+- Input digest: `sha256:83ebf418868c5857f2dce2b856f5df7e2bf7d6cfe51ac01a129d9af71b999bba`
+- Matrix rows: BASELINE_CLAUSE 46, BASELINE_REQUIREMENT 382, CROSS_REPO_CANDIDATE 161
 - Every metric publishes numerator, denominator, formula and exclusions.
 - No metric is an acceptance, approval or certification claim.
 
@@ -12,18 +12,18 @@
 
 | Metric | Numerator | Denominator | Value |
 | --- | ---: | ---: | ---: |
-| requirements_analysis_coverage | 426 | 426 | 100.0% |
+| requirements_analysis_coverage | 428 | 428 | 100.0% |
 | stakeholder_need_traceability | 54 | 54 | 100.0% |
-| obligation_candidate_link_coverage | 426 | 426 | 100.0% |
-| architecture_allocation_coverage | 426 | 426 | 100.0% |
-| source_realization_traceability | 426 | 426 | 100.0% |
-| unit_selector_traceability | 315 | 380 | 82.9% |
-| test_path_traceability | 412 | 426 | 96.7% |
-| executed_verification_coverage | 0 | 380 | 0.0% |
-| evidence_integrity | 0 | 380 | 0.0% |
-| integration_verification_coverage | 0 | 380 | 0.0% |
-| physical_verification_planning | 17 | 17 | 100.0% |
-| unreviewed_blanket_allocations | 0 | 380 | 0.0% |
+| obligation_candidate_link_coverage | 428 | 428 | 100.0% |
+| architecture_allocation_coverage | 428 | 428 | 100.0% |
+| source_realization_traceability | 427 | 428 | 99.8% |
+| unit_selector_traceability | 315 | 382 | 82.5% |
+| test_path_traceability | 412 | 428 | 96.3% |
+| executed_verification_coverage | 0 | 382 | 0.0% |
+| evidence_integrity | 0 | 382 | 0.0% |
+| integration_verification_coverage | 0 | 382 | 0.0% |
+| physical_verification_planning | 18 | 18 | 100.0% |
+| unreviewed_blanket_allocations | 0 | 382 | 0.0% |
 | cross_repo_mirror_coverage_studio | 71 | 71 | 100.0% |
 | cross_repo_mirror_coverage_oaif | 90 | n/a | n/a |
 
@@ -48,11 +48,11 @@
 
 ### 2.1 Unlinked-requirement denominators (TR-05 vs TR-11)
 
-- Requirements without any explicit unit selector (TR-11 definition): **65 / 380**.
-- Requirements whose candidate link carries no test path at all (TR-05 definition): **12 / 380**.
+- Requirements without any explicit unit selector (TR-11 definition): **67 / 382**.
+- Requirements whose candidate link carries no test path at all (TR-05 definition): **14 / 382**.
 - The test-path gap is a strict subset of the selector gap: **True**.
 
-Both figures are correct for different questions. The 12-requirement figure counts requirements with no candidate test file linkage at all; the 65-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.
+Both figures are correct for different questions. The 14-requirement figure counts requirements with no candidate test file linkage at all; the 67-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.
 
 ### 2.2 native_ecu_fleet (TR-05 vs TR-11)
 

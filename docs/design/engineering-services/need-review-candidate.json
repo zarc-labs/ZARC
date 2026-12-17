@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source_blobs": {
     "needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
-    "requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a"
+    "requirements.csv": "34b6193e02ee211625856ba5d3a8b2d5cbd41457"
   },
   "reviews": [
     {
@@ -503,10 +503,11 @@
         "ZARC-ADOPT-031",
         "ZARC-EVD-003",
         "ZARC-SEC-001",
-        "ZARC-OUT-011"
+        "ZARC-OUT-011",
+        "ZARC-SEC-002"
       ],
       "status": "ADDRESSED_IN_REQUIREMENTS",
-      "rationale": "ASR-003/004/005/011/026, NET-011 and HOST-010 establish risk allocation, authorization, credentials, trust chain and defensive provider boundaries; SEC-001 and ADOPT-031 cover lifecycle and remediation. SUP-011 and VER-003 preserve licensing/provenance; OUT-011 limits claims.",
+      "rationale": "ASR-003/004/005/011/026, NET-011 and HOST-010 establish risk allocation, authorization, credentials, trust chain and defensive provider boundaries; SEC-001 and ADOPT-031 cover lifecycle and remediation. SUP-011 and VER-003 preserve licensing/provenance; OUT-011 limits claims. Register wave 2026-12-17 additionally links ZARC-SEC-002 (adopted 2026-12-17 completeness obligation for the versioned security-event interface, retention and incident-review path (delegated owner acceptance; TEST LINK OPEN; acceptance NOT RUN)).",
       "remaining_evidence": "Approved risk and trust policy, defensive tests, dependency and provenance review, authorized security assessment and separate product approval."
     },
     {
@@ -531,10 +532,11 @@
         "ZARC-SAF-001",
         "ZARC-STD-048",
         "ZARC-OUT-008",
-        "ZARC-OUT-011"
+        "ZARC-OUT-011",
+        "ZARC-SAF-002"
       ],
       "status": "ADDRESSED_IN_REQUIREMENTS",
-      "rationale": "VER-021/022 and OUT-008 bind change impact and independent evidence reuse; ASR-001/002/009/028 and ADOPT-024/025 allocate assurance and safety behavior. R3-EC-03 requires matched cost improvement; ENG-012 and ENG-036 scope correlation and intended-functionality evidence.",
+      "rationale": "VER-021/022 and OUT-008 bind change impact and independent evidence reuse; ASR-001/002/009/028 and ADOPT-024/025 allocate assurance and safety behavior. R3-EC-03 requires matched cost improvement; ENG-012 and ENG-036 scope correlation and intended-functionality evidence. Register wave 2026-12-17 additionally links ZARC-SAF-002 (adopted 2026-12-17 completeness obligation for the recorded product-owner safety-applicability review (delegated owner acceptance; TEST LINK OPEN; acceptance NOT RUN)).",
       "remaining_evidence": "Accountable safety allocations, impact oracle and independent review, matched verification workload and actual assurance cost evidence."
     },
     {
@@ -638,10 +640,11 @@
         "ZARC-ASR-029",
         "ZARC-ENG-023",
         "ZARC-OUT-011",
-        "ZARC-TEC-008"
+        "ZARC-TEC-008",
+        "ZARC-SEC-002"
       ],
       "status": "ADDRESSED_IN_REQUIREMENTS",
-      "rationale": "ADOPT-029 explicitly covers purpose, minimization, retention, access and deletion; ASR-027/029 scope lifecycle and access; ENG-015/023 constrain reproduction and AI data. STD-005/028/031 establish rights, provenance and derivation; HOST-014 limits fleet data.",
+      "rationale": "ADOPT-029 explicitly covers purpose, minimization, retention, access and deletion; ASR-027/029 scope lifecycle and access; ENG-015/023 constrain reproduction and AI data. STD-005/028/031 establish rights, provenance and derivation; HOST-014 limits fleet data. Register wave 2026-12-17 additionally links ZARC-SEC-002 (adopted 2026-12-17 completeness obligation for the versioned security-event interface, retention and incident-review path (delegated owner acceptance; TEST LINK OPEN; acceptance NOT RUN)).",
       "remaining_evidence": "Jurisdiction-specific approved data policy, authorized data fixtures, access/deletion/redaction tests and accountable rights review."
     },
     {
@@ -750,10 +753,11 @@
         "ZARC-ADOPT-070",
         "ZARC-TEC-005",
         "ZARC-STD-048",
-        "ZARC-OUT-014"
+        "ZARC-OUT-014",
+        "ZARC-SAF-002"
       ],
       "status": "ADDRESSED_IN_REQUIREMENTS",
-      "rationale": "ADOPT-056–059/061–065/067–070 cover model identity, budgets, uncertainty, compatibility, rollback, evaluation, monitoring and revision. ADOPT-054 and OUT-014 constrain advisory authority; TEC-005 forbids unapproved online learning; VER-019 requires review and trace.",
+      "rationale": "ADOPT-056–059/061–065/067–070 cover model identity, budgets, uncertainty, compatibility, rollback, evaluation, monitoring and revision. ADOPT-054 and OUT-014 constrain advisory authority; TEC-005 forbids unapproved online learning; VER-019 requires review and trace. Register wave 2026-12-17 additionally links ZARC-SAF-002 (adopted 2026-12-17 completeness obligation for the recorded product-owner safety-applicability review (delegated owner acceptance; TEST LINK OPEN; acceptance NOT RUN)).",
       "remaining_evidence": "Pinned datasets and model/runtime identity, approved domain and tolerances, repeated quality/resource measurements and accountable deployment decisions."
     },
     {
@@ -830,10 +834,11 @@
         "ZARC-SUP-017",
         "ZARC-TEC-007",
         "ZARC-GOV-003",
-        "ZARC-STD-064"
+        "ZARC-STD-064",
+        "ZARC-SAF-002"
       ],
       "status": "ADDRESSED_IN_REQUIREMENTS",
-      "rationale": "ADOPT-025/026/027/030/032/033 and GOV-003 allocate scoped assurance, tool confidence and regional obligations. ASR-008 and ADOPT-043 require honest maturity publication; TEC-007 and SUP-017 distinguish product responsibilities; STD-064 limits recognition claims.",
+      "rationale": "ADOPT-025/026/027/030/032/033 and GOV-003 allocate scoped assurance, tool confidence and regional obligations. ASR-008 and ADOPT-043 require honest maturity publication; TEC-007 and SUP-017 distinguish product responsibilities; STD-064 limits recognition claims. Register wave 2026-12-17 additionally links ZARC-SAF-002 (adopted 2026-12-17 completeness obligation for the recorded product-owner safety-applicability review (delegated owner acceptance; TEST LINK OPEN; acceptance NOT RUN)).",
       "remaining_evidence": "Actual jurisdiction and product applicability review by accountable experts, legal access to standards and independently assessed work products."
     },
     {
@@ -1116,10 +1121,11 @@
         "ZARC-TEC-005",
         "ZARC-OUT-008",
         "ZARC-OUT-011",
-        "ZARC-STD-064"
+        "ZARC-STD-064",
+        "ZARC-SEC-002"
       ],
       "status": "ADDRESSED_IN_REQUIREMENTS",
-      "rationale": "ENG-007/009 require unresolved evidence to remain open and recipient decisions separate; R3-GV-05/06/07 allocate exact scope, change and owner decisions; R3-VE-04 preserves nonpassing states. ENG-033/024 and TEC-004/005 separate update/AI authority and acceptance.",
+      "rationale": "ENG-007/009 require unresolved evidence to remain open and recipient decisions separate; R3-GV-05/06/07 allocate exact scope, change and owner decisions; R3-VE-04 preserves nonpassing states. ENG-033/024 and TEC-004/005 separate update/AI authority and acceptance. Register wave 2026-12-17 additionally links ZARC-SEC-002 (adopted 2026-12-17 completeness obligation for the versioned security-event interface, retention and incident-review path (delegated owner acceptance; TEST LINK OPEN; acceptance NOT RUN)).",
       "remaining_evidence": "Authorized release reviewer, complete applicable evidence matrix and refusal tests for missing, stale or incompatible evidence; independent decisions."
     },
     {
@@ -1158,10 +1164,11 @@
         "ZARC-ENG-036",
         "ZARC-SAF-001",
         "ZARC-STD-048",
-        "ZARC-OUT-011"
+        "ZARC-OUT-011",
+        "ZARC-SAF-002"
       ],
       "status": "PARTIAL",
-      "rationale": "ENG-036 directly allocates contribution to intended-functionality safety analysis; STD-048 requires accountable assumptions and influence limits; SAF-001 and OUT-011 address allocated safety boundaries. Links do not alone establish product-level sensing insufficiency scenarios, ODD or residual risk acceptance.",
+      "rationale": "ENG-036 directly allocates contribution to intended-functionality safety analysis; STD-048 requires accountable assumptions and influence limits; SAF-001 and OUT-011 address allocated safety boundaries. Links do not alone establish product-level sensing insufficiency scenarios, ODD or residual risk acceptance. Register wave 2026-12-17 additionally links ZARC-SAF-002 (adopted 2026-12-17 completeness obligation for the recorded product-owner safety-applicability review (delegated owner acceptance; TEST LINK OPEN; acceptance NOT RUN)).",
       "remaining_evidence": "Product safety owner selects applicable intended-functionality analysis, scenario/ODD criteria, insufficiency cases and independent residual-risk decision."
     },
     {

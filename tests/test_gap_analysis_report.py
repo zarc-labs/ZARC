@@ -17,7 +17,7 @@ class GapAnalysisReportTests(unittest.TestCase):
     def test_a_stale_copy_is_rejected(self):
         # A freshness check that cannot fail is decoration, so the stale figures the
         # retired report published must be reported as STALE by the same code path.
-        retired = expected_report(ROOT).replace("= 426**", "= 500**")
+        retired = expected_report(ROOT).replace("= 428**", "= 500**")
         self.assertEqual(compare(ROOT / REPORT, retired), "STALE")
 
     def test_a_missing_report_is_rejected(self):
