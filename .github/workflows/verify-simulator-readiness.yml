@@ -66,7 +66,7 @@ jobs:
           path.write_text(json.dumps(record, sort_keys=True) + "\n", encoding="utf-8")
           PY
           sha256sum build/qemu-evidence/provenance.json > build/qemu-evidence/provenance.sha256
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: qemu-logical-evidence
@@ -87,7 +87,7 @@ jobs:
           sha256sum "$RUNNER_TEMP/zarc-qemu-native-campaign/campaign.json" > build/qemu-evidence/campaign.sha256
           python -B simulation/virtual-lab/native-ecu/run.py --campaign "$RUNNER_TEMP/zarc-qemu-native-campaign" --output "$RUNNER_TEMP/zarc-wp04-native-ecu" --arm-qemu "$arm_qemu" --riscv-qemu "$riscv_qemu"
           python -B simulation/virtual-lab/native-ecu/run_live.py --campaign "$RUNNER_TEMP/zarc-qemu-native-campaign" --output "$RUNNER_TEMP/zarc-wp04-live-ecu" --arm-qemu "$arm_qemu" --riscv-qemu "$riscv_qemu"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: qemu-repeated-native-campaign
@@ -128,7 +128,7 @@ jobs:
           kill -0 "$pid"
           timeout 40s build/time/zarc-time-grants | tee build/time-evidence/grants.txt
           grep -Fx 'ZARC-TIME COORDINATED GRANTS PASS' build/time-evidence/grants.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: silkit-coordinated-time-evidence
@@ -169,7 +169,7 @@ jobs:
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$repo/releases/download/v5.0/vss.json" -o build/vss-evidence/v5.0.json
           python3 -m unittest -v tests.simulation.test_vss_release_pair
           python3 simulation/providers/verify_vss_release_pair.py --previous build/vss-evidence/v4.2.json --candidate build/vss-evidence/v5.0.json --previous-metadata build/vss-evidence/v4.2-release.json --candidate-metadata build/vss-evidence/v5.0-release.json --previous-commit "$(cut -f1 build/vss-evidence/v4.2-ref.txt)" --candidate-commit "$(cut -f1 build/vss-evidence/v5.0-ref.txt)" | tee build/vss-evidence/release-pair-report.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: vss-mapping-evidence

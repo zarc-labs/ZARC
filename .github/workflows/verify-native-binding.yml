@@ -57,7 +57,7 @@ jobs:
           sha256sum build/core-binding/*/zephyr/zephyr.elf > build/binding-evidence/elf.sha256
           renode-test --results-dir build/binding-results src/runtime/core/bindings/canfd/binding.robot | tee build/binding-evidence/console.log
           python src/runtime/core/bindings/canfd/verify_metrics.py build/binding-evidence
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: native-binding-evidence

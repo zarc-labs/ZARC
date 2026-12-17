@@ -127,7 +127,7 @@ jobs:
             runuser -u "$1" -- env "PATH=$2" "LD_LIBRARY_PATH=$3" "PYTHONPATH=$4" python -B -m engineering.simulation.lockstep_native_campaign --source "$5" --commit "$6" --renode "$7" --registry "$8" --output "$9" --repeats 2
           ' _ "$(id -un)" "$PATH" "$LD_LIBRARY_PATH" "$PYTHONPATH" "$GITHUB_WORKSPACE" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode" "$REGISTRY" "$RUNNER_TEMP/zarc-lockstep-native-campaign"
           sha256sum "$RUNNER_TEMP/zarc-lockstep-native-campaign/campaign.json" "$RUNNER_TEMP/zarc-lockstep-native-campaign/evidence/manifest.json" > build/lockstep-evidence/campaign.sha256
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: renode-silkit-repeated-native-campaign
@@ -176,13 +176,13 @@ jobs:
           sha256sum -c build/runtime-native-evidence/inputs.sha256
           test "$(git rev-parse HEAD)" = "$ZARC_EXPECTED_COMMIT"
           test -z "$(git status --porcelain --untracked-files=no)"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: reference-qemu-native-vector-campaign
           path: build/reference-qemu-evidence/
           if-no-files-found: warn
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: selected-runtime-native-campaign
@@ -196,7 +196,7 @@ jobs:
             build/runtime-qemu-firmware/zephyr/zephyr.map
             build/runtime-qemu-firmware/zephyr/.config
           if-no-files-found: warn
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: renode-silkit-clock-evidence

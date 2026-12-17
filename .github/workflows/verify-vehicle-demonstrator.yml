@@ -76,14 +76,14 @@ jobs:
           bash simulation/vehicle/run-native.sh "$VARIANT" "$RUNNER_TEMP/renode" python
       - name: Retain native artifacts
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: vehicle-${{ matrix.variant }}
           path: build/vehicle-evidence/
           if-no-files-found: error
       - name: Retain diagnostic output
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: vehicle-debug-${{ matrix.variant }}
           path: |
@@ -109,7 +109,7 @@ jobs:
           path: build/captures/revised
       - name: Execute shared native engineering exchange in isolated network namespace
         run: bash simulation/vehicle/run-exchange.sh isolated python3
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: vehicle-engineering-exchange
           path: |

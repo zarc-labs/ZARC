@@ -19,7 +19,7 @@ jobs:
           git rev-parse HEAD > build/h1-rehearsal/revision.txt
           openssl version > build/h1-rehearsal/openssl.txt
           python3 -B -m unittest -v tests.local_exchange.test_json_schema tests.test_interfaces_schema_package tests.local_exchange.test_one_to_many tests.local_exchange.test_recipient_review tests.local_exchange.test_recipient_decision tests.local_exchange.test_h1_candidate_rehearsal 2>&1 | tee build/h1-rehearsal/tests.log
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: h1-synthetic-rehearsal-${{ github.sha }}

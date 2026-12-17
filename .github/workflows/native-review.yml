@@ -197,7 +197,7 @@ jobs:
         run: python3 -m engineering.pipeline.record_unit_execution --linked-only --output build/candidate-units.json
       - name: Retain exact-revision unit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: candidate-unit-execution
           path: |
@@ -249,7 +249,7 @@ jobs:
         run: |
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"
           python "$GITHUB_WORKSPACE/src/engineering/platform/generate_runnable_allocations.py" --source "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests/rt-002/allocations.json" --results "$GITHUB_WORKSPACE/build/virtual-runtime-results"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: zephyr-native-sim-evidence
@@ -298,7 +298,7 @@ jobs:
           bash .github/scripts/full-python-campaign.sh
       - name: Retain actual prerequisite and test records
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: full-python-campaign
           path: |
