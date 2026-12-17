@@ -176,7 +176,9 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --report build/platform-install.json -r .github/dependencies/platform-verification-requirements.txt
           # The declared CPU inference runtime torch==2.10.0+cpu is hash-pinned with
           # its full closure in the inference lock; the PyTorch CPU index stays the source.
-          python -m pip install --require-hashes --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu -r .github/dependencies/inference-verification-requirements.txt
+          # setuptools==84.1.0 (security remediation) is not published on the CPU index,
+          # so PyPI is an extra index; --require-hashes still enforces every pinned sha256.
+          python -m pip install --require-hashes --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple -r .github/dependencies/inference-verification-requirements.txt
       - name: Test trace validators
         run: python3 -m unittest -v tests.test_native_source_anchors tests.test_unit_execution_record tests.test_bidirectional_trace tests.test_native_sdk_surface tests.test_header_status_surface
       - name: Execute the protobuf wire binding coverage
