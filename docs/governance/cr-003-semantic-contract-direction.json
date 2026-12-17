@@ -104,6 +104,6 @@
     "Define independently derived positive, malformed, incompatible and one-over-limit fixtures and run applicable conformance campaigns.",
     "Review exact protocol editions and claims independently."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

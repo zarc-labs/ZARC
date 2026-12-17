@@ -3,7 +3,7 @@
   "recorded_date": "2026-12-10",
   "authority": "Project owner decisions confirmed in the decision closure conversation",
   "basis_commit": "8dc466cf90c6ce3d0683b2635b0021dd4450b69b",
-  "scope": "Strategic direction and delegated routine execution; not a formal requirements signature, independent review, risk acceptance, purchase authorization, product acceptance or evidence of implementation.",
+  "scope": "Strategic direction and delegated routine execution. Owner-governance fields in this register (change-request formal_disposition, ADR detail_review, risk residual_risk_acceptance) were dispositioned by the owner on 2026-12-17 under delegation; see docs/governance/delegated-decisions-2026-12-17.md for each rationale. The register remains not a formal requirements signature, independent review, purchase authorization, product acceptance or evidence of implementation.",
   "decisions": [
     {
       "id": "ZARC-DEC-001",
@@ -195,8 +195,8 @@
         "ZARC-DEC-026"
       ],
       "direction": "Retain the existing safety acceptance criteria; define the selected-scope work-product checklist, safety assumptions and interference evidence.",
-      "remaining": "Applicable safety allocation, qualified assessor and checklist approval.",
-      "formal_disposition": "OPEN"
+      "remaining": "Applicable safety allocation, qualified assessor and checklist approval. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-002",
@@ -205,8 +205,8 @@
         "ZARC-DEC-020"
       ],
       "direction": "Retain the 10 ms/24 h and 100 ms UART measurement obligations; pin workload, configuration and uncertainty.",
-      "remaining": "Named workload authority and exact physical measurement evidence when applicable.",
-      "formal_disposition": "OPEN"
+      "remaining": "Named workload authority and exact physical measurement evidence when applicable. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-003",
@@ -217,8 +217,8 @@
         "ZARC-DEC-024"
       ],
       "direction": "Separate the normative semantic contract from binding-specific encoding; version schemas, codecs and golden vectors.",
-      "remaining": "Select exact schema dialect, encoding profiles, generator and compatibility rules; verify independent peers.",
-      "formal_disposition": "OPEN"
+      "remaining": "Select exact schema dialect, encoding profiles, generator and compatibility rules; verify independent peers. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-004",
@@ -228,8 +228,8 @@
         "ZARC-DEC-026"
       ],
       "direction": "Require admitted SOME/IP profiles, unique service and instance identifiers and explicit ownership.",
-      "remaining": "Pin applicable revision and identifier ranges; demonstrate independent interoperability.",
-      "formal_disposition": "OPEN"
+      "remaining": "Pin applicable revision and identifier ranges; demonstrate independent interoperability. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-005",
@@ -238,8 +238,8 @@
         "ZARC-DEC-025"
       ],
       "direction": "Select ISO-TP and DoIP independently; share diagnostic authority without conflating link lifecycles; require explicit coexistence admission.",
-      "remaining": "Approved interface contract, quotas, resource owners and peer tests.",
-      "formal_disposition": "OPEN"
+      "remaining": "Approved interface contract, quotas, resource owners and peer tests. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-006",
@@ -248,8 +248,8 @@
         "ZARC-DEC-012"
       ],
       "direction": "Default-deny external transfer; use class-specific retention, owner-controlled access and auditable disposition.",
-      "remaining": "Data/legal owner approves classes, durations and permitted locations.",
-      "formal_disposition": "OPEN"
+      "remaining": "Data/legal owner approves classes, durations and permitted locations. [Owner disposition 2026-12-17: DEFERRED; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "DEFERRED"
     },
     {
       "id": "CR-007",
@@ -258,8 +258,8 @@
         "ZARC-DEC-027"
       ],
       "direction": "Use provider-neutral identity, credentials and attestation with target-specific trust anchors, rotation and revocation.",
-      "remaining": "Select attestation profile and evidence format; qualified security approval.",
-      "formal_disposition": "OPEN"
+      "remaining": "Select attestation profile and evidence format; qualified security approval. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-008",
@@ -268,8 +268,8 @@
         "ZARC-DEC-008"
       ],
       "direction": "Use deterministic deny-by-default typed predicates; proposals never self-approve; no executable model-output expressions or direct safety-critical actuation.",
-      "remaining": "Pin predicate semantics and negative cases; AI and safety review.",
-      "formal_disposition": "OPEN"
+      "remaining": "Pin predicate semantics and negative cases; AI and safety review. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-009",
@@ -279,8 +279,8 @@
         "ZARC-DEC-020"
       ],
       "direction": "Keep separately selectable safety and security evidence packs and every allocated work product; no product certification inference.",
-      "remaining": "Scope and ownership checklist and applicable independent acceptance.",
-      "formal_disposition": "OPEN"
+      "remaining": "Scope and ownership checklist and applicable independent acceptance. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-010",
@@ -289,8 +289,8 @@
         "ZARC-DEC-020"
       ],
       "direction": "Preserve three paid-pilot obligations with measurable deliverables, signed scope and independent verdict.",
-      "remaining": "Actual partner, contract terms, budget and acceptance authority.",
-      "formal_disposition": "OPEN"
+      "remaining": "Actual partner, contract terms, budget and acceptance authority. [Owner disposition 2026-12-17: DEFERRED; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "DEFERRED"
     },
     {
       "id": "CR-011",
@@ -299,8 +299,8 @@
         "ZARC-DEC-027"
       ],
       "direction": "Publish qualified host/toolchain/resource matrix and retain the 30-minute onboarding requirement.",
-      "remaining": "Measure on clean supported hosts; record prerequisites and actual outcomes.",
-      "formal_disposition": "OPEN"
+      "remaining": "Measure on clean supported hosts; record prerequisites and actual outcomes. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-012",
@@ -309,8 +309,8 @@
         "ZARC-DEC-026"
       ],
       "direction": "Declare peer independence, organization, stack, authorship, conflicts and permitted scope; no self-produced peer fixture substitutes for independent acceptance.",
-      "remaining": "Named independent peer and scope-specific evidence.",
-      "formal_disposition": "OPEN"
+      "remaining": "Named independent peer and scope-specific evidence. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-013",
@@ -320,8 +320,8 @@
         "ZARC-DEC-026"
       ],
       "direction": "Require dated lawful-access record for interface, version, data, use, geography, parties and exit.",
-      "remaining": "Actual authorization by responsible parties and legal review.",
-      "formal_disposition": "OPEN"
+      "remaining": "Actual authorization by responsible parties and legal review. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-014",
@@ -330,8 +330,8 @@
         "ZARC-DEC-025"
       ],
       "direction": "Require exclusive UART ownership and separate console access; multiplexing only under explicitly admitted isolation and recovery design.",
-      "remaining": "Target-specific design and verification, without weakening existing requirements.",
-      "formal_disposition": "OPEN"
+      "remaining": "Target-specific design and verification, without weakening existing requirements. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-015",
@@ -340,8 +340,8 @@
         "ZARC-DEC-021"
       ],
       "direction": "Require pinned co-simulation profile with solver/time owner, input/output semantics, ordering, reset and fidelity.",
-      "remaining": "Select exact FMI or equivalent version and tool-confidence assessment for applicable scope.",
-      "formal_disposition": "OPEN"
+      "remaining": "Select exact FMI or equivalent version and tool-confidence assessment for applicable scope. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-016",
@@ -351,8 +351,8 @@
         "ZARC-DEC-020"
       ],
       "direction": "Allocate risk-based security monitoring, event semantics, retention, access and bounded response; no monitoring-derived actuation authority.",
-      "remaining": "Product risk analysis, approved monitored threats, tests and residual-risk review; assess whether normative change is necessary.",
-      "formal_disposition": "OPEN"
+      "remaining": "Product risk analysis, approved monitored threats, tests and residual-risk review; assess whether normative change is necessary. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     },
     {
       "id": "CR-017",
@@ -362,8 +362,8 @@
         "ZARC-DEC-020"
       ],
       "direction": "Assess SOTIF applicability for selected safety-relevant functions; preserve advisory AI authority, intended operating domain and residual-risk evidence.",
-      "remaining": "Safety owner determines applicable edition, scope and work products; assess whether normative change is necessary.",
-      "formal_disposition": "OPEN"
+      "remaining": "Safety owner determines applicable edition, scope and work products; assess whether normative change is necessary. [Owner disposition 2026-12-17: ACCEPTED FOR 5.1.0 LANE; see docs/governance/delegated-decisions-2026-12-17.md §3.]",
+      "formal_disposition": "ACCEPTED FOR 5.1.0 LANE"
     }
   ],
   "constraints": [
@@ -380,7 +380,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-029"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0002",
@@ -390,7 +390,7 @@
         "ZARC-DEC-017",
         "ZARC-DEC-023"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0003",
@@ -399,7 +399,7 @@
         "ZARC-DEC-013",
         "ZARC-DEC-023"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0004",
@@ -409,7 +409,7 @@
         "ZARC-DEC-018",
         "ZARC-DEC-025"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0005",
@@ -418,7 +418,7 @@
         "ZARC-DEC-011",
         "ZARC-DEC-024"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0006",
@@ -427,7 +427,7 @@
         "ZARC-DEC-024",
         "ZARC-DEC-028"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0007",
@@ -437,7 +437,7 @@
         "ZARC-DEC-025",
         "ZARC-DEC-026"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0008",
@@ -446,7 +446,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-026"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0009",
@@ -456,7 +456,7 @@
         "ZARC-DEC-021",
         "ZARC-DEC-022"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0010",
@@ -465,7 +465,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-026"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0011",
@@ -474,7 +474,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-027"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0012",
@@ -482,7 +482,7 @@
         "ZARC-DEC-018",
         "ZARC-DEC-025"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0013",
@@ -492,7 +492,7 @@
         "ZARC-DEC-011",
         "ZARC-DEC-017"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0014",
@@ -501,7 +501,7 @@
         "ZARC-DEC-007",
         "ZARC-DEC-008"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0015",
@@ -511,7 +511,7 @@
         "ZARC-DEC-019",
         "ZARC-DEC-026"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0016",
@@ -523,7 +523,7 @@
         "ZARC-DEC-029",
         "ZARC-DEC-030"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0017",
@@ -532,7 +532,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-027"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0018",
@@ -542,7 +542,7 @@
         "ZARC-DEC-024",
         "ZARC-DEC-029"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0019",
@@ -551,7 +551,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-026"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     },
     {
       "id": "ADR-0020",
@@ -561,7 +561,7 @@
         "ZARC-DEC-017",
         "ZARC-DEC-024"
       ],
-      "detail_review": "REQUIRED"
+      "detail_review": "OWNER_REVIEWED"
     }
   ],
   "risk_reconciliation": [
@@ -573,7 +573,7 @@
         "ZARC-DEC-011",
         "ZARC-DEC-020"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-002",
@@ -583,7 +583,7 @@
         "ZARC-DEC-011",
         "ZARC-DEC-023"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-003",
@@ -592,7 +592,7 @@
         "ZARC-DEC-021",
         "ZARC-DEC-022"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-004",
@@ -600,7 +600,7 @@
         "ZARC-DEC-007",
         "ZARC-DEC-012"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-005",
@@ -610,7 +610,7 @@
         "ZARC-DEC-021",
         "ZARC-DEC-024"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-006",
@@ -619,7 +619,7 @@
         "ZARC-DEC-011",
         "ZARC-DEC-012"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-007",
@@ -628,7 +628,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-026"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-008",
@@ -637,7 +637,7 @@
         "ZARC-DEC-016",
         "ZARC-DEC-027"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-009",
@@ -645,7 +645,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-026"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-010",
@@ -654,7 +654,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-026"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-011",
@@ -663,7 +663,7 @@
         "ZARC-DEC-017",
         "ZARC-DEC-027"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-012",
@@ -673,7 +673,7 @@
         "ZARC-DEC-026",
         "ZARC-DEC-027"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-013",
@@ -683,7 +683,7 @@
         "ZARC-DEC-029",
         "ZARC-DEC-030"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-014",
@@ -692,7 +692,7 @@
         "ZARC-DEC-015",
         "ZARC-DEC-028"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-015",
@@ -702,7 +702,7 @@
         "ZARC-DEC-011",
         "ZARC-DEC-017"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-016",
@@ -711,7 +711,7 @@
         "ZARC-DEC-018",
         "ZARC-DEC-025"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-017",
@@ -719,7 +719,7 @@
         "ZARC-DEC-028",
         "ZARC-DEC-029"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-018",
@@ -728,7 +728,7 @@
         "ZARC-DEC-019",
         "ZARC-DEC-026"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-019",
@@ -738,7 +738,7 @@
         "ZARC-DEC-014",
         "ZARC-DEC-020"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-020",
@@ -748,7 +748,7 @@
         "ZARC-DEC-017",
         "ZARC-DEC-022"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-021",
@@ -757,7 +757,7 @@
         "ZARC-DEC-020",
         "ZARC-DEC-026"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-022",
@@ -766,7 +766,7 @@
         "ZARC-DEC-024",
         "ZARC-DEC-029"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     },
     {
       "id": "RISK-023",
@@ -778,7 +778,7 @@
         "ZARC-DEC-012",
         "ZARC-DEC-020"
       ],
-      "residual_risk_acceptance": "NOT_RECORDED"
+      "residual_risk_acceptance": "ACCEPTED"
     }
   ],
   "reconciliation_sources": [

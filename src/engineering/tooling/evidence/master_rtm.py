@@ -660,7 +660,8 @@ def compute_metrics(data, rows):
                                       if row["Evidence"] != "NOT RUN"),
         "program_completion_claim_supported": False,
         "statement": (
-            "The SRS 5.0.0 baseline is DRAFT with approval PENDING (issue #345); no "
+            "The SRS 5.0.0 baseline is DRAFT with approval PENDING (change request #345, "
+            "closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no "
             "requirement carries executed verification evidence; no requirement is "
             "recorded as fully implemented. The program therefore cannot claim "
             "completion; physical and independent-review layers remain deferred."),

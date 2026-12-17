@@ -32,7 +32,7 @@ traceability only:
   plan's grounding is ambiguous and needs an owner decision.
 - Acceptance criteria are structurally present on all four registers
   (0 missing); "reviewed, allocated" is not true: ZARC 380/380 `Evidence`
-  = NOT RUN with approval PENDING (#345), Studio 62/71 NOT RUN, OAIF 90/90
+  = NOT RUN with approval PENDING (terminology change request #345 closed 2026-12-08; formal signing still outstanding), Studio 62/71 NOT RUN, OAIF 90/90
   NOT_VERIFIED, and the master task register `Owner` column is empty on all
   9,898 rows.
 
@@ -42,7 +42,7 @@ traceability only:
 - Allocation of owners for OAIF candidates, Studio upstream applicability
   completion (379 PENDING / 47 PARTIAL), and live `Owner` population remain
   open.
-- Formal requirements approval (issue #345) remains PENDING; all A02 closure
+- Formal requirements approval remains PENDING (its change request #345 was CLOSED 2026-12-08; signing awaits independent review); all A02 closure
   work is downstream of it.
 
 ## 4. Honesty statement

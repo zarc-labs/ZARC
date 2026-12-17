@@ -183,6 +183,6 @@
     "Exercise virtual positive, refusal, unavailable, expiry, reset, overload and AI-disabled cases; demonstrate independently allocated deterministic operation for selected scope.",
     "Record actual provider, data rights, evaluation, approved policy and qualified evidence before any production claim."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }
