@@ -218,8 +218,10 @@ def consolidated_gate_inventory(root):
                for p in directory.iterdir() if p.suffix in {".yml", ".yaml"}}
     if CONSOLIDATED_FILE not in sources or not MANUAL_ONLY_WORKFLOWS <= sources.keys():
         raise ValueError("incomplete consolidated workflow inventory")
+    # 2026-12-17 CI-model pivot: the consolidated caller triggers on every main
+    # push plus manual dispatch; per-PR triggers were removed estate-wide.
     if _trigger_block(sources[CONSOLIDATED_FILE]) != (
-            "on:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n  workflow_dispatch:"):
+            "on:\n  push:\n    branches: [main]\n  workflow_dispatch:"):
         raise ValueError("consolidated main trigger is not unconditional")
     for filename, text in sources.items():
         if filename == CONSOLIDATED_FILE:
