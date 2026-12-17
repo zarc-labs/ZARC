@@ -59,13 +59,22 @@ jobs:
           python -m unittest discover -s simulation/peripheral-models/native-media -p 'test_*.py' -v
           python -m unittest discover -s simulation/virtual-lab/models/vehicle-plant -p 'test_*.py' -v
           python -m unittest discover -s simulation/virtual-lab/verification -p 'test_*.py' -v
+      # The four virtual-lab suites below assert through bare pytest-style test
+      # functions rather than TestCase classes, so the aggregate runner above finds
+      # zero cases in them and only the pytest driver executes their assertions.
+      # Files are listed by literal path because the enclosing directory also holds
+      # the hardware-bound live suite noted as out of scope below. pytest itself is
+      # installed by the root collection gate step.
+      - name: Execute virtual-lab pytest-function suites
+        run: |
+          PYTHONPATH=src python -m pytest -q \
+            simulation/virtual-lab/tests/test_sensor_models.py \
+            simulation/virtual-lab/tests/test_actuator_models.py \
+            simulation/virtual-lab/tests/test_peripheral_models.py \
+            simulation/virtual-lab/tests/test_integrated_vehicle.py
       # Deliberately not wired here, tracked separately:
       #   simulation/virtual-lab/tests/test_native_ecu_live.py is hardware-bound
       #     (live QEMU/Renode lifecycle per its README) and hardware is out of scope.
-      #   simulation/virtual-lab/tests/{test_sensor_models,test_actuator_models,
-      #     test_peripheral_models,test_integrated_vehicle}.py are pytest-function
-      #     style, so plain unittest collection finds zero cases from them; wiring that
-      #     directory as a whole would also pull in the live suite above.
       #   simulation/virtual-lab/tests/test_native_ecu.py overlaps the direct-run
       #     fleet/scenario suites in verify-wp04-native-ecu.yml and is pending an
       #     owner consolidation decision.
