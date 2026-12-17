@@ -101,7 +101,13 @@ jobs:
         entry = (WORKFLOWS / "main-verification.yml").read_text(encoding="utf-8")
         trigger = entry.split("permissions:", 1)[0]
         self.assertIn("  push:\n    branches: [main]", trigger)
-        self.assertIn("  pull_request:\n    branches: [main]", trigger)
+        # Estate CI model (2026-12): per-PR verification was stopped in favour of
+        # one consolidated run on push to main; the trigger shape below is the
+        # reviewed successor of the original pull_request assertion. The
+        # substantive claims of this test (no path filters, target-boot reached
+        # through the call graph) are unchanged.
+        self.assertIn("  workflow_dispatch:", trigger)
+        self.assertNotIn("pull_request", trigger)
         self.assertNotIn("paths:", trigger)
         self.assertNotIn("paths-ignore:", trigger)
         self.assertIn("uses: ./.github/workflows/verify-vhl-target-boot.yml", entry)
