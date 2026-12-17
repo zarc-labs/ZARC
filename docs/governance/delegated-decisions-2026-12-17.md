@@ -347,6 +347,11 @@ setuptools/torch refresh only via a hash-verified re-resolution against the
 CPU index). Execution: the orchestrator performs the close; no close,
 comment or merge was performed by this document's commits.
 
+Status: **EXECUTED 2026-12-17** — the orchestrator commented the full rationale and
+closed PR #1377 (master-directive owner-decision-log §C3, decision MD-OWN-1377);
+the trigger-mismatch triage above is appended to the close comment's record.
+No merge was performed.
+
 ## 8. WP activities blocked on owner governance
 
 From `C:\workspace\master-directive\owner-decision-log.md` (items
