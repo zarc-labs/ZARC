@@ -378,7 +378,7 @@ jobs:
               raise SystemExit("Native campaign grant count differs")
           path = output / "studio-recording.jsonl"
           revision = os.environ["GITHUB_SHA"]
-          rec.record(path, [native.source(captures, guest, 7)], revision)
+          rec.record(path, [native.source(captures, guest, 7)], revision, revision_state="MEASURED")
           report = verify_recording(path, frames, revision, output / "studio-recording-replay.jsonl")
           (output / "studio-recording-report.json").write_text(json.dumps(report, indent=2) + "\n")
           PY
