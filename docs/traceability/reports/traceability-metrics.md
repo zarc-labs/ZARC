@@ -3,7 +3,7 @@
 **Generated file.** `python -m engineering evidence master-rtm` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 
-- Input digest: `sha256:7f8abe7543f1e87ea95fcc557699137433274ec4c23ed05cb3c1575c66aae76f`
+- Input digest: `sha256:c6f42a0a00bbec10b03aa2859454d62c08b2751de7ccf600d4bc1c02ff220e69`
 - Matrix rows: BASELINE_CLAUSE 46, BASELINE_REQUIREMENT 380, CROSS_REPO_CANDIDATE 161
 - Every metric publishes numerator, denominator, formula and exclusions.
 - No metric is an acceptance, approval or certification claim.
@@ -17,8 +17,8 @@
 | obligation_candidate_link_coverage | 426 | 426 | 100.0% |
 | architecture_allocation_coverage | 426 | 426 | 100.0% |
 | source_realization_traceability | 426 | 426 | 100.0% |
-| unit_selector_traceability | 285 | 380 | 75.0% |
-| test_path_traceability | 377 | 426 | 88.5% |
+| unit_selector_traceability | 287 | 380 | 75.5% |
+| test_path_traceability | 379 | 426 | 89.0% |
 | executed_verification_coverage | 0 | 380 | 0.0% |
 | evidence_integrity | 0 | 380 | 0.0% |
 | integration_verification_coverage | 0 | 380 | 0.0% |
@@ -48,11 +48,11 @@
 
 ### 2.1 Unlinked-requirement denominators (TR-05 vs TR-11)
 
-- Requirements without any explicit unit selector (TR-11 definition): **95 / 380**.
-- Requirements whose candidate link carries no test path at all (TR-05 definition): **41 / 380**.
+- Requirements without any explicit unit selector (TR-11 definition): **93 / 380**.
+- Requirements whose candidate link carries no test path at all (TR-05 definition): **39 / 380**.
 - The test-path gap is a strict subset of the selector gap: **True**.
 
-Both figures are correct for different questions. The 41-requirement figure counts requirements with no candidate test file linkage at all; the 95-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.
+Both figures are correct for different questions. The 39-requirement figure counts requirements with no candidate test file linkage at all; the 93-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.
 
 ### 2.2 native_ecu_fleet (TR-05 vs TR-11)
 

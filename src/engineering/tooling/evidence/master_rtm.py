@@ -620,13 +620,15 @@ def compute_metrics(data, rows):
                 "count": len(no_test_paths),
                 "denominator": len(requirements)},
             "resolution": (
-                "Both figures are correct for different questions. The 41-requirement "
-                "figure counts requirements with no candidate test file linkage at all; "
-                "the 95-requirement figure counts requirements without a machine-checkable "
-                "unit selector (unit_test_ids), which also includes requirements whose "
-                "link carries test paths but no unit selectors. The test-path gap is a "
-                "strict subset of the selector gap; the master RTM reports both as "
-                "separate metrics with their own formulas instead of merging them."),
+                "Both figures are correct for different questions. The "
+                f"{len(no_test_paths)}-requirement figure counts requirements with no "
+                "candidate test file linkage at all; the "
+                f"{len(no_selectors)}-requirement figure counts requirements without a "
+                "machine-checkable unit selector (unit_test_ids), which also includes "
+                "requirements whose link carries test paths but no unit selectors. The "
+                "test-path gap is a strict subset of the selector gap; the master RTM "
+                "reports both as separate metrics with their own formulas instead of "
+                "merging them."),
             "test_path_gap_subset_of_selector_gap": set(no_test_paths) <= set(no_selectors),
         },
         "native_ecu_fleet": {
