@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
+from engineering.simulation.can_platform import CanPlatformUnavailable, require
 from engineering.simulation.communication_j1939 import decode, match, validate_datagram
 
 
@@ -44,14 +47,23 @@ class J1939Tests(unittest.TestCase):
                 decode(identifier, data)
 
 
+    def test_exchange_virtual_raises_typed_precondition_error_without_constants(self):
+        # MD-D2C-01 regression: an interpreter without the J1939 binding
+        # gets the typed precondition failure, never a bare AttributeError.
+        from engineering.simulation.communication_j1939 import exchange_virtual
+        with patch('engineering.simulation.can_platform.socket', SimpleNamespace()):
+            with self.assertRaises(CanPlatformUnavailable) as raised:
+                exchange_virtual()
+        self.assertEqual(raised.exception.capability, 'CAN_J1939')
+        self.assertIn('J1939 socket API unavailable', str(raised.exception))
+        self.assertIsInstance(raised.exception, RuntimeError)
+
     def test_native_virtual_datagrams(self):
         import os
-        import socket
         from engineering.simulation.communication_socketcan import virtual_interface
         from engineering.simulation.communication_j1939 import exchange_virtual
         try:
-            if not hasattr(socket, 'CAN_J1939'):
-                raise RuntimeError('J1939 socket API unavailable')
+            require('CAN_J1939', 'J1939 socket API unavailable')
             virtual_interface()
         except RuntimeError as exc:
             if os.environ.get('ZARC_REQUIRE_J1939') == '1':

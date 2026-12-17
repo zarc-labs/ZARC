@@ -61,14 +61,15 @@ def validate_datagram(observed, address, expected, *, interface, pgn, source,
 def exchange_virtual():
     """Actual kernel J1939 datagrams, only fixed benign data on dedicated vcan."""
     import socket
+    from .can_platform import require
     from .communication_socketcan import INTERFACE, virtual_interface
 
-    if not hasattr(socket, 'CAN_J1939'):
-        raise RuntimeError('J1939 socket API unavailable')
+    j1939 = require('CAN_J1939', 'J1939 socket API unavailable')
+    af_can = require('AF_CAN', 'J1939 socket API unavailable')
     index = virtual_interface()
     pgn, source, destination = 0xef00, 0x80, 0x81
-    with socket.socket(socket.AF_CAN, socket.SOCK_DGRAM, socket.CAN_J1939) as tx, \
-            socket.socket(socket.AF_CAN, socket.SOCK_DGRAM, socket.CAN_J1939) as rx:
+    with socket.socket(af_can, socket.SOCK_DGRAM, j1939) as tx, \
+            socket.socket(af_can, socket.SOCK_DGRAM, j1939) as rx:
         for peer, address in ((tx, source), (rx, destination)):
             peer.settimeout(3)
             peer.bind((INTERFACE, 0, pgn, address))

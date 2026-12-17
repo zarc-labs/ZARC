@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 import os
-import socket
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
+from engineering.simulation.can_platform import CanPlatformUnavailable, require
 from engineering.simulation.communication_isotp import exchange, payload
 from engineering.simulation.communication_socketcan import virtual_interface
 
@@ -14,10 +16,19 @@ class IsoTpTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 payload(value)
 
+    def test_exchange_raises_typed_precondition_error_without_constants(self):
+        # MD-D2C-01 regression: an interpreter without the ISO-TP binding
+        # gets the typed precondition failure, never a bare AttributeError.
+        with patch('engineering.simulation.can_platform.socket', SimpleNamespace()):
+            with self.assertRaises(CanPlatformUnavailable) as raised:
+                exchange()
+        self.assertEqual(raised.exception.capability, 'CAN_ISOTP')
+        self.assertIn('kernel ISO-TP API unavailable', str(raised.exception))
+        self.assertIsInstance(raised.exception, RuntimeError)
+
     def test_virtual_kernel_exchange(self):
         try:
-            if not hasattr(socket, 'CAN_ISOTP'):
-                raise RuntimeError('ISO-TP API unavailable')
+            require('CAN_ISOTP', 'kernel ISO-TP API unavailable')
             virtual_interface()
         except RuntimeError as exc:
             if os.environ.get('ZARC_REQUIRE_ISOTP') == '1':
