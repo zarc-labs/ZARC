@@ -30,7 +30,7 @@ The build discovers packages under `src/` only, and only these two roots:
 | Root | Packages | Content |
 | --- | --- | --- |
 | `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif_consumer`, `engineering.local_exchange`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its ten `engineering.tooling.*` subpackages | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. |
-| `website` | `website` | The portal generation modules used by `engineering publication build`. |
+| `website` | `website`, `website.locales` | The portal generation modules used by `engineering publication build`, and the per-locale page resources the builders resolve translated strings from. |
 
 The relationship between these two roots is reciprocal and is declared here as such: the
 `engineering` distribution imports `website` (`engineering.tooling.publication.build_requirements_site`
@@ -43,7 +43,7 @@ between independently versioned packages. The import census that gates package d
 installed-surface document from implying that `website` is a leaf the engineering root merely
 drives.
 
-That is the whole surface: 20 packages, with Python module membership checked against the actual source tree. Packaging them does
+That is the whole surface: 21 packages, with Python module membership checked against the actual source tree. Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states that standalone wheel installation is not supported because
 the candidate reads controlled schemas and fixtures from the checkout. The wheel

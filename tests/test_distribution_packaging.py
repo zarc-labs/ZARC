@@ -62,7 +62,7 @@ EXPECTED_PACKAGES = frozenset({
     "engineering.tooling.simulation",
     "engineering.tooling.studio",
     "engineering.tooling.verification",
-    "website",
+    "website", "website.locales",
 })
 
 # A source distribution is allowed to carry the checkout documents below and
