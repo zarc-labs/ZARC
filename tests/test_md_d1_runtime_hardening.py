@@ -387,5 +387,93 @@ class ExecQueueEvidenceTests(unittest.TestCase):
                       " aggregate overflow", source)
 
 
+class UpdateHealthPendingTests(unittest.TestCase):
+    """MD-D1-06: HEALTH_PENDING is an accepted input state, never a produced one.
+
+    The adjudicated choice for a dead state is either honest removal or wiring it
+    with a test. Removal was rejected because this enum is the published unit
+    state vocabulary: dropping the middle enumerator renumbers ACCEPTED, FAILED and
+    RECOVERED for no behavioural gain, and producing it would duplicate ACTIVATED.
+    The retained disposition is pinned instead - the module never assigns it, the
+    two resolution paths accept it, and the ordinals do not move.
+    """
+
+    UPDATE_DRIVER = r"""
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "zarc/update_admission.h"
+
+#include <stdio.h>
+
+_Static_assert(ZARC_UPDATE_EMPTY == 0, "unit state ordinals are published");
+_Static_assert(ZARC_UPDATE_INSTALLED == 1, "unit state ordinals are published");
+_Static_assert(ZARC_UPDATE_ACTIVATED == 2, "unit state ordinals are published");
+_Static_assert(ZARC_UPDATE_HEALTH_PENDING == 3, "unit state ordinals are published");
+_Static_assert(ZARC_UPDATE_ACCEPTED == 4, "unit state ordinals are published");
+_Static_assert(ZARC_UPDATE_FAILED == 5, "unit state ordinals are published");
+_Static_assert(ZARC_UPDATE_RECOVERED == 6, "unit state ordinals are published");
+
+int main(void)
+{
+    printf("ZARC-UPDATE-STATE-ORDINAL PASS\n");
+    return 0;
+}
+"""
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_update_admission_module_regression_passes(self):
+        code, output = build_and_run(*module_test("update_admission"),
+                                     name="test_update_admission")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-UPDATE-ADMISSION PASS", output)
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_published_state_ordinals_are_unchanged(self):
+        from pathlib import Path
+        import tempfile as temporary
+
+        with temporary.TemporaryDirectory(prefix="md-d1-06-") as raw:
+            directory = Path(raw)
+            driver = directory / "update_state_driver.c"
+            driver.write_text(self.UPDATE_DRIVER, encoding="utf-8")
+            command = [CC, *STRICT_FLAGS, "-I", str(INCLUDE_DIR), str(driver),
+                       "-o", str(directory / "update_state_driver")]
+            linked = subprocess.run(command, capture_output=True, text=True, timeout=300)
+            self.assertEqual(linked.returncode, 0, linked.stdout + linked.stderr)
+            ran = _execute(directory / "update_state_driver", directory)
+            self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+            self.assertIn("ZARC-UPDATE-STATE-ORDINAL PASS", ran.stdout)
+
+    def test_no_transition_produces_the_pending_state(self):
+        source = (MODULE_SOURCES / "update_admission.c").read_text(encoding="utf-8")
+        for needle in ("unit->state = ZARC_UPDATE_INSTALLED;",
+                       "unit->state = ZARC_UPDATE_ACTIVATED;",
+                       "unit->state = ZARC_UPDATE_ACCEPTED;",
+                       "unit->state = ZARC_UPDATE_FAILED;",
+                       "unit->state = ZARC_UPDATE_RECOVERED;"):
+            self.assertIn(needle, source, f"missing produced state {needle!r}")
+        # The dead-state form the finding reported must not come back silently.
+        self.assertNotIn("state = ZARC_UPDATE_HEALTH_PENDING", source)
+
+    def test_both_resolution_paths_accept_the_state(self):
+        source = (MODULE_SOURCES / "update_admission.c").read_text(encoding="utf-8")
+        self.assertEqual(
+            source.count("unit->state != ZARC_UPDATE_ACTIVATED && "
+                         "unit->state != ZARC_UPDATE_HEALTH_PENDING"), 2,
+            "zarc_update_health and zarc_update_restart must both accept it")
+        self.assertIn("ZARC_UPDATE_HEALTH_PENDING",
+                      (INCLUDE_DIR / "zarc" / "update_admission.h").read_text(encoding="utf-8"))
+
+    def test_input_state_vectors_are_pinned_in_the_module_test(self):
+        test = (MODULE_TESTS / "test_update_admission.c").read_text(encoding="utf-8")
+        for needle in (
+            "static void test_health_pending_input_state(void)",
+            "unit.state = ZARC_UPDATE_HEALTH_PENDING;",
+            "CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_CONFLICT);",
+            "CHECK(zarc_update_restart(&unit, \"previous-image\", &log) == ZARC_OK);",
+            "test_health_pending_input_state();",
+        ):
+            self.assertIn(needle, test, f"missing pending vector {needle!r}")
+
+
 if __name__ == "__main__":
     unittest.main()

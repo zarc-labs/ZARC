@@ -236,6 +236,10 @@ enum zarc_result zarc_update_install(struct zarc_update_unit *unit,
 {
     enum zarc_update_refusal refusal = ZARC_UPDATE_ADMITTED;
     if (unit == NULL || policy == NULL || artifact == NULL) return ZARC_INVALID;
+    /* Only a settled unit may be re-installed. An activation awaiting health
+     * confirmation - ACTIVATED here, HEALTH_PENDING as recorded by a caller -
+     * must be resolved by zarc_update_health or zarc_update_restart first, so an
+     * interrupted update cannot be papered over by a fresh install (MD-D1-06). */
     if (unit->configured && unit->state != ZARC_UPDATE_EMPTY &&
         unit->state != ZARC_UPDATE_RECOVERED && unit->state != ZARC_UPDATE_FAILED)
         return ZARC_CONFLICT;
@@ -276,6 +280,11 @@ enum zarc_result zarc_update_health(struct zarc_update_unit *unit, bool healthy,
     const char *reason)
 {
     if (unit == NULL || !unit->configured) return ZARC_INVALID;
+    /* ACTIVATED is the state this module produces for an unconfirmed activation;
+     * HEALTH_PENDING is the equivalent window as recorded by a caller that lost
+     * the process between activation and confirmation. Neither is accepted
+     * silently, and no transition in this module assigns HEALTH_PENDING
+     * (MD-D1-06). */
     if (unit->state != ZARC_UPDATE_ACTIVATED && unit->state != ZARC_UPDATE_HEALTH_PENDING)
         return ZARC_CONFLICT;
     if (!healthy && !named(reason)) return ZARC_INVALID;
@@ -302,6 +311,9 @@ enum zarc_result zarc_update_restart(struct zarc_update_unit *unit,
 {
     if (unit == NULL || !unit->configured) return ZARC_INVALID;
     if (unit->state == ZARC_UPDATE_ACCEPTED) return ZARC_OK;
+    /* Same accepted-input pair as zarc_update_health: an interrupted activation
+     * that a caller recorded as HEALTH_PENDING resolves through this path rather
+     * than being reported as an unresolvable state (MD-D1-06). */
     if (unit->state != ZARC_UPDATE_ACTIVATED && unit->state != ZARC_UPDATE_HEALTH_PENDING)
         return ZARC_CONFLICT;
     if (!named(unavailable_disposition)) return ZARC_UNAVAILABLE;

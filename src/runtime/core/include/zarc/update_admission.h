@@ -44,6 +44,19 @@ enum zarc_update_state {
     ZARC_UPDATE_EMPTY,
     ZARC_UPDATE_INSTALLED,
     ZARC_UPDATE_ACTIVATED,
+    /* Post-activation window in which the new schema is running and the health
+     * confirmation has not been recorded yet. This module never assigns it:
+     * zarc_update_activate reaches ZARC_UPDATE_ACTIVATED, which already carries
+     * that meaning (health_confirmed is cleared there), and this enum is the
+     * published state vocabulary whose ordinals callers may persist. The value
+     * is kept as an accepted *input* state so a caller that records the window
+     * externally - a watchdog snapshot, a rebooted process resuming a pending
+     * confirmation - can drive the same unit through zarc_update_health and
+     * zarc_update_restart without a synthetic transition (MD-D1-06). Removing it
+     * would renumber ACCEPTED, FAILED and RECOVERED for no behavioural gain;
+     * inventing a producing transition would duplicate ACTIVATED. The module test
+     * pins both readings: no module path yields this state, and a unit found in
+     * it resolves exactly like an ACTIVATED one. */
     ZARC_UPDATE_HEALTH_PENDING,
     ZARC_UPDATE_ACCEPTED,
     ZARC_UPDATE_FAILED,
