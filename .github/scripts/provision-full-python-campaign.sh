@@ -84,16 +84,39 @@ PYTHON
 python -m engineering.tooling.dependencies.lock_python_report \
     "$output/resolution.json" --out "$output/candidate.lock" \
     --materialize-missing "$output/wheelhouse"
-python - "$native" "$output/candidate.lock" <<'PYTHON'
+python - "$native" "$platform" "$output/candidate.lock" <<'PYTHON'
+import re
 import sys
 from pathlib import Path
 
-native, lock = map(Path, sys.argv[1:])
-expected = {line.strip() for line in native.read_text().splitlines()
-            if line.strip() and not line.lstrip().startswith("#")}
-actual = set(lock.read_text().splitlines())
-if not expected <= actual:
-    raise ValueError("Candidate lock differs from the admitted native wheel pins")
+def admitted(path):
+    rows = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "==" not in line:
+            continue
+        rows[line.split()[0]] = set(re.findall(r"--hash=sha256:([0-9a-f]{64})", line))
+    return rows
+
+# Root stripping (above) intentionally removed the declared hashes from the
+# resolution input, so this is the only place every reviewed digest — native
+# and platform closure alike — is re-enforced before the offline replay.
+admitted_map = {}
+for path in (sys.argv[1], sys.argv[2]):
+    for spec, hashes in admitted(path).items():
+        admitted_map[spec] = admitted_map.get(spec, set()) | hashes
+
+lock = {}
+for line in Path(sys.argv[3]).read_text().splitlines():
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    lock[line.split()[0]] = set(re.findall(r"--hash=sha256:([0-9a-f]{64})", line))
+missing = [spec for spec, hashes in admitted_map.items()
+           if spec not in lock or not lock[spec] or not lock[spec] <= hashes]
+if missing:
+    raise ValueError("Candidate lock deviates from admitted wheel pins: "
+                     + ", ".join(sorted(missing)))
 PYTHON
 
 python -m pip --isolated download --require-hashes --no-deps --only-binary=:all: \
