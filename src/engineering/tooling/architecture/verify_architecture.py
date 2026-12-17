@@ -20,6 +20,37 @@ REQ_DIR = ROOT / "docs" / "requirements" / "5.0.0"
 
 REGISTER_ROW = re.compile(r"^\| (ARC-\d{3}) \| (.*?) \| (.*?) \| (.*?) \|$", re.M)
 
+# Markdown inline link destination, ignoring any #anchor. Same shape as the
+# README check in verify(), hoisted so the .github/ sweep can share it.
+MD_LINK = re.compile(r"\]\(([^)#\s]+)\)")
+# Destinations that are not repository paths and so cannot be stat-ed here.
+EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "tel:")
+
+
+def unresolved_relative_links(directory, root=ROOT):
+    """Return (path, destination) for every relative markdown link that does not resolve.
+
+    A relative link in a markdown file renders against that file's own directory,
+    which is how GitHub resolves it too. Repository-root-relative destinations
+    written inside a subdirectory (the `docs/...` form that survives a repo-wide
+    grep but 404s on the rendered page) therefore resolve to nothing here.
+    `root` bounds the walk: a link may climb out of the scanned directory, so the
+    containment test runs against the repository root rather than the directory
+    under scan, and only destinations escaping the repository are rejected.
+    """
+    directory = Path(directory)
+    root = Path(root).resolve()
+    problems = []
+    for doc in sorted(directory.rglob("*.md")):
+        text = doc.read_text(encoding="utf-8")
+        for target in MD_LINK.findall(text):
+            if target.startswith(EXTERNAL_PREFIXES):
+                continue
+            resolved = (doc.parent / target).resolve()
+            if not resolved.exists() or not resolved.is_relative_to(root):
+                problems.append((doc, target))
+    return problems
+
 
 def read_csv(path):
     with open(path, newline="", encoding="utf-8") as f:
@@ -109,6 +140,14 @@ def verify():
             continue
         if not (ARCH / target).exists():
             err(f"README.md: broken link {target}")
+
+    # Repository metadata under .github/ is rendered on the same host as the docs, but
+    # no gate swept it: the README check above covers only docs/architecture and the
+    # site verifier only sees built HTML. Three issue-template links had quietly become
+    # repo-root-relative paths that 404 on the rendered form. Extend the same relative
+    # link discipline to .github/ so the class cannot return.
+    for doc, target in unresolved_relative_links(ROOT / ".github"):
+        err(f"{doc.relative_to(ROOT).as_posix()}: broken link {target}")
 
     arc_docs = sorted(ARCH.glob("[0-9][0-9]-*.md"))
     for doc in arc_docs:
