@@ -73,7 +73,7 @@ enum zarc_result zarc_packed_encode(const struct zarc_packed_signal *signal,
     }
     unsigned int position = signal->start_bit;
     for (unsigned int index = 0; index < signal->length; ++index) {
-        const uint8_t mask = (uint8_t)(1u << (7u - position % 8u));
+        const uint8_t mask = (uint8_t)(1u << (position % 8u));
         const unsigned int source = signal->length - 1u - index;
         if ((raw >> source) & 1u) frame[position / 8u] |= mask;
         else frame[position / 8u] &= (uint8_t)~mask;
@@ -99,7 +99,7 @@ enum zarc_result zarc_packed_decode(const struct zarc_packed_signal *signal,
         unsigned int position = signal->start_bit;
         for (unsigned int index = 0; index < signal->length; ++index) {
             const unsigned int source = signal->length - 1u - index;
-            if ((frame[position / 8u] >> (7u - position % 8u)) & 1u)
+            if ((frame[position / 8u] >> (position % 8u)) & 1u)
                 raw |= UINT64_C(1) << source;
             position = (position % 8u == 0u) ? position + 15u : position - 1u;
         }

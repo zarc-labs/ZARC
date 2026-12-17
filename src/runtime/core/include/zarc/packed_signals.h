@@ -13,10 +13,11 @@ extern "C" {
  *
  * Start-bit numbering follows the conventional DBC convention: Intel
  * (little-endian) fields number bits LSB-first from byte 0 and grow upward;
- * Motorola (big-endian) fields name the most significant bit using the
- * sawtooth numbering where bit 0 is the most significant bit of byte 0 and
- * the field continues at bit 7 of the next byte after crossing a byte
- * boundary. Lengths are 1..64 bits and must fit the declared frame.
+ * Motorola (big-endian) fields name the most significant bit; within each
+ * byte bit 0 is the least significant bit and bit 7 the most significant,
+ * and after bit 0 of a byte the field continues at bit 7 of the next byte
+ * (the sawtooth walk). Lengths are 1..64 bits and must fit the declared
+ * frame.
  *
  * Encoding refuses a value outside the declared signed or unsigned width
  * instead of truncating or saturating. Encoding preserves every bit outside
