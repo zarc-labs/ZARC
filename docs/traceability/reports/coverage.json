@@ -11,7 +11,7 @@
       "name": "requirements_analysis_coverage",
       "numerator": 428,
       "denominator": 428,
-      "formula": "obligations carrying a recorded implementation assessment / controlled obligations (380 requirements + 46 clauses)",
+      "formula": "obligations carrying a recorded implementation assessment / controlled obligations (382 requirements + 46 clauses)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,

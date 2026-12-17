@@ -29,7 +29,7 @@
 
 ### Formulas and exclusions
 
-- **requirements_analysis_coverage**: obligations carrying a recorded implementation assessment / controlled obligations (380 requirements + 46 clauses). Exclusions: none. Justification: no exclusions applied.
+- **requirements_analysis_coverage**: obligations carrying a recorded implementation assessment / controlled obligations (382 requirements + 46 clauses). Exclusions: none. Justification: no exclusions applied.
 - **stakeholder_need_traceability**: declared needs referenced by at least one requirement / declared needs. Exclusions: none. Justification: no exclusions applied.
 - **obligation_candidate_link_coverage**: obligations carrying a candidate implementation link / controlled obligations. Exclusions: none. Justification: no exclusions applied.
 - **architecture_allocation_coverage**: baseline rows carrying an architecture allocation / baseline rows. Exclusions: none. Justification: no exclusions applied.
