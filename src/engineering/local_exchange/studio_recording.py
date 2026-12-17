@@ -9,11 +9,13 @@ from collections import defaultdict
 from html import escape
 from importlib.metadata import version, PackageNotFoundError
 
-SCHEMA = "zarc.studio-recording/1"
+SCHEMA = "zarc.studio-recording/2"
 MAX_BYTES = 128 * 1024 * 1024
 MAX_ROWS = 1000000
 MAX_LINE = 4096
 MAX_QUERY = 10000
+REVISION_STATES = ("MEASURED", "PLACEHOLDER")
+PLACEHOLDER_REVISION = "0" * 40
 CLOCKS = ("DEVICE_UPTIME_MS", "LOGICAL_TICK", "APPLICATION_LOGICAL_MS")
 QUALITIES = ("UNVERIFIED_OBSERVATION", "FUNCTIONAL_MODEL", "NATIVE_CAPTURE_MATCHED")
 FIELDS = {"source", "provider", "clock", "domain", "tick", "signal", "unit", "value", "quality"}
@@ -74,19 +76,42 @@ class Inventory:
         self.domains[domain] = identity
 
 
-def record(path, sources, revision, *, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
+def revision_identity(revision, revision_state):
+    """Validate the source revision and its provenance state as a pair.
+
+    ``MEASURED`` declares a revision actually read from the source checkout
+    and forbids the all-zero placeholder; ``PLACEHOLDER`` declares that the
+    revision could not be measured and requires the all-zero placeholder, so
+    a placeholder value can never travel under a measured label.
+    """
+    require(type(revision) is str and re.fullmatch(r"[0-9a-f]{40}", revision),
+            "Invalid source revision")
+    require(type(revision_state) is str and revision_state in REVISION_STATES,
+            "Invalid source revision state")
+    if revision_state == "MEASURED":
+        require(revision != PLACEHOLDER_REVISION,
+                "Placeholder revision cannot be declared MEASURED")
+    else:
+        require(revision == PLACEHOLDER_REVISION,
+                "PLACEHOLDER state requires the all-zero placeholder revision")
+
+
+def record(path, sources, revision, *, revision_state, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
     """Pull from up to 32 finite or streaming sources, in arrival/pull order.
 
     A capacity limit or source error leaves an incomplete file, never a successful seal.
     Caller selects a new path for the next recording; no automatic deletion.
+    ``revision_state`` is stored in the sealed header so a reader can always
+    distinguish a measured revision from a disclosed placeholder.
     """
-    require(type(revision) is str and re.fullmatch(r"[0-9a-f]{40}", revision), "Invalid source revision")
+    revision_identity(revision, revision_state)
     require(type(max_rows) is int and 1 <= max_rows <= MAX_ROWS and
             type(max_bytes) is int and 8192 <= max_bytes <= MAX_BYTES, "Invalid recording capacity")
     require(type(sources) in (tuple, list) and 1 <= len(sources) <= 32, "Invalid source inventory")
     pending = [iter(source) for source in sources]
     path = Path(path)
-    header = {"schema": SCHEMA, "source_commit": revision, "acceptance": "NOT RUN",
+    header = {"schema": SCHEMA, "source_commit": revision,
+              "source_revision_state": revision_state, "acceptance": "NOT RUN",
               "cross_clock_order": "NOT ASSERTED", "reverse_authority": False}
     digest = hashlib.sha256()
     count, size = 0, 0
@@ -151,11 +176,14 @@ def query(path, *, source=None, signal=None, domain=None, search="", start=None,
             require(encode(value) == data, "Noncanonical recording row")
             return data, value
         raw, header = line()
-        require(type(header) is dict and set(header) == {"schema", "source_commit", "acceptance",
-                "cross_clock_order", "reverse_authority"} and header["schema"] == SCHEMA and
-                type(header["source_commit"]) is str and re.fullmatch(r"[0-9a-f]{40}", header["source_commit"]) and
+        require(type(header) is dict and set(header) == {"schema", "source_commit",
+                "source_revision_state", "acceptance", "cross_clock_order",
+                "reverse_authority"} and header["schema"] == SCHEMA and
+                type(header["source_commit"]) is str and
+                type(header["source_revision_state"]) is str and
                 header["acceptance"] == "NOT RUN" and header["cross_clock_order"] == "NOT ASSERTED" and
                 header["reverse_authority"] is False, "Invalid recording header")
+        revision_identity(header["source_commit"], header["source_revision_state"])
         digest.update(raw)
         while True:
             raw, row = line()

@@ -41,7 +41,8 @@ class RecordingTests(unittest.TestCase):
 
     def test_round_robin_search_time_and_pagination(self):
         result = rec.record(self.path, [(sample(i) for i in range(5)),
-                                        (sample(i, "second") for i in range(5))], REVISION)
+                                        (sample(i, "second") for i in range(5))], REVISION,
+                    revision_state="MEASURED")
         self.assertEqual(result["rows"], 10)
         first = rec.query(self.path, limit=2)
         self.assertEqual([r["source"] for r in first["observations"]], ["uart-baseline", "second"])
@@ -54,10 +55,10 @@ class RecordingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rec.query(self.path, start=1)
         with self.assertRaises(FileExistsError):
-            rec.record(self.path, [[sample(1)]], REVISION)
+            rec.record(self.path, [[sample(1)]], REVISION, revision_state="MEASURED")
 
     def test_corruption_trailing_and_partial_rejected(self):
-        rec.record(self.path, [[sample(1), sample(2)]], REVISION)
+        rec.record(self.path, [[sample(1), sample(2)]], REVISION, revision_state="MEASURED")
         original = self.path.read_bytes()
         for data in (original + b"\n", original.replace(b'"value":1', b'"value":9'),
                      b"\n".join(original.splitlines()[:-1]) + b"\n"):
@@ -75,18 +76,20 @@ class RecordingTests(unittest.TestCase):
                 ([sample(1, value=1.5)], {}))):
             path = self.path.with_name(str(index))
             with self.subTest(index=index), self.assertRaises(ValueError):
-                rec.record(path, [rows], REVISION, **options)
+                rec.record(path, [rows], REVISION, revision_state="MEASURED", **options)
             with self.assertRaises(ValueError):
                 rec.query(path)
 
     def test_uart_capture_mapping_and_incomplete_source(self):
-        result = rec.record(self.path, [rec.uart_source(uart_rows(), "baseline", False)], REVISION)
+        result = rec.record(self.path, [rec.uart_source(uart_rows(), "baseline", False)], REVISION,
+                    revision_state="MEASURED")
         self.assertEqual(result["rows"], 24)
         rows = rec.query(self.path, domain="body.device-uptime")["observations"]
         self.assertEqual([r["value"] for r in rows], [False, 0, True, 50, False, 0])
         other = self.path.with_name("incomplete")
         with self.assertRaises(ValueError):
-            rec.record(other, [rec.uart_source(list(uart_rows())[:-1], "baseline", False)], REVISION)
+            rec.record(other, [rec.uart_source(list(uart_rows())[:-1], "baseline", False)], REVISION,
+               revision_state="MEASURED")
         with self.assertRaises(ValueError):
             rec.query(other)
 
@@ -97,7 +100,7 @@ class RecordingTests(unittest.TestCase):
                           "peripherals": {"lamp": "gpio", "motor": "pwm"}}]})
         session.schedule(10, "body", "lamp", 1)
         session.schedule(20, "body", "motor", 5000)
-        result = rec.record(self.path, [rec.functional_source(session)], REVISION)
+        result = rec.record(self.path, [rec.functional_source(session)], REVISION, revision_state="MEASURED")
         self.assertEqual(result["rows"], 4)
         rows = rec.query(self.path, signal="motor")["observations"]
         self.assertEqual([(r["tick"], r["value"], r["unit"]) for r in rows],
@@ -107,9 +110,9 @@ class RecordingTests(unittest.TestCase):
             rec.mdf_profile(self.path, "functional", "body")
 
     def test_comparison_plot_and_mdf_profile(self):
-        rec.record(self.path, [[sample(1, signal="<script>"), sample(2, signal="<script>")]], REVISION)
+        rec.record(self.path, [[sample(1, signal="<script>"), sample(2, signal="<script>")]], REVISION, revision_state="MEASURED")
         second = self.path.with_name("second")
-        rec.record(second, [[sample(3)]], REVISION)
+        rec.record(second, [[sample(3)]], REVISION, revision_state="MEASURED")
         results = rec.compare(self.path, second)
         self.assertEqual(results["alignment"], "NOT ASSERTED")
         page = rec.chart_html(results["recordings"])
@@ -126,7 +129,8 @@ class RecordingTests(unittest.TestCase):
 
     def test_streaming_load(self):
         count = 20000
-        result = rec.record(self.path, [(sample(i) for i in range(count))], REVISION)
+        result = rec.record(self.path, [(sample(i) for i in range(count))], REVISION,
+                    revision_state="MEASURED")
         self.assertEqual(result["rows"], count)
         page = rec.query(self.path, limit=10, offset=count - 10)
         self.assertEqual(page["observations"][-1]["tick"], count - 1)

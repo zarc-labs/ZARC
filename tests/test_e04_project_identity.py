@@ -353,12 +353,13 @@ class RecordingReplayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "capture.jsonl"
             result = studio_recording.record(path, [[recording_row(tick) for tick in range(3)]],
-                                             revision)
+                                             revision, revision_state="MEASURED")
             self.assertEqual(result["rows"], 3)
             lines = path.read_bytes().splitlines()
             header = json.loads(lines[0])
-            self.assertEqual(header["schema"], "zarc.studio-recording/1")
+            self.assertEqual(header["schema"], "zarc.studio-recording/2")
             self.assertEqual(header["source_commit"], revision)
+            self.assertEqual(header["source_revision_state"], "MEASURED")
             self.assertEqual(header["acceptance"], "NOT RUN")
             self.assertFalse(header["reverse_authority"])
             footer = json.loads(lines[-1])
@@ -371,7 +372,34 @@ class RecordingReplayTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 studio_recording.query(path)
             with self.assertRaisesRegex(ValueError, "Invalid source revision"):
-                studio_recording.record(Path(directory) / "bad.jsonl", [[recording_row(1)]], "not-a-commit")
+                studio_recording.record(Path(directory) / "bad.jsonl", [[recording_row(1)]],
+                                        "not-a-commit", revision_state="MEASURED")
+
+    def test_studio_recording_placeholder_revision_is_disclosed(self):
+        """A placeholder revision seals only under an explicit PLACEHOLDER state."""
+        placeholder = "0" * 40
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "placeholder.jsonl"
+            result = studio_recording.record(path, [[recording_row(1)]],
+                                             placeholder, revision_state="PLACEHOLDER")
+            header = json.loads(path.read_bytes().splitlines()[0])
+            self.assertEqual(header["source_commit"], placeholder)
+            self.assertEqual(header["source_revision_state"], "PLACEHOLDER")
+            self.assertEqual(studio_recording.query(path)["recording"]
+                             ["source_revision_state"], "PLACEHOLDER")
+            self.assertEqual(result["source_revision_state"], "PLACEHOLDER")
+            mismatched = Path(directory) / "mismatched.jsonl"
+            with self.assertRaisesRegex(ValueError, "cannot be declared MEASURED"):
+                studio_recording.record(mismatched, [[recording_row(1)]],
+                                        placeholder, revision_state="MEASURED")
+            fabricated = Path(directory) / "fabricated.jsonl"
+            with self.assertRaisesRegex(ValueError, "all-zero placeholder"):
+                studio_recording.record(fabricated, [[recording_row(1)]],
+                                        "a" * 40, revision_state="PLACEHOLDER")
+            invalid = Path(directory) / "invalid-state.jsonl"
+            with self.assertRaisesRegex(ValueError, "Invalid source revision state"):
+                studio_recording.record(invalid, [[recording_row(1)]],
+                                        "a" * 40, revision_state="ESTIMATED")
 
     def test_capture_view_identity_modes(self):
         view = CaptureView("LIVE_CAPTURE", "baseline")

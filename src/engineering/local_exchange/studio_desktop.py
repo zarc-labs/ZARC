@@ -762,7 +762,8 @@ class Desktop:
         filename = self.dialog.asksaveasfilename(defaultextension=".jsonl")
         if filename:
             self.rec_first.set(filename)
-            self.background(lambda: recordings.record(filename, [native.completed_run(report)], self.head))
+            self.background(lambda: recordings.record(filename, [native.completed_run(report)], self.head,
+                                              revision_state="MEASURED"))
 
     def make_functional(self):
         frame = self.functional_tab
@@ -908,7 +909,7 @@ class Desktop:
                 raise ValueError("Checkout revision changed; restart Studio")
             source = native_recordings.source(directory, guest, count, follow=mode == "follow",
                                               idle_timeout=idle, duration_limit=duration)
-            return recordings.record(filename, [source], revision)
+            return recordings.record(filename, [source], revision, revision_state="MEASURED")
 
         self.rec_first.set(filename)
         self.background(acquire)
@@ -957,7 +958,8 @@ class Desktop:
                 live = capture_mode == "live"
                 rows = sessions.stream(Path(capture), variant, live)
                 sources.append(recordings.uart_source(rows, variant, live, "uart-" + variant))
-            return recordings.record(filename, sources, revision, max_rows=max_rows, max_bytes=max_bytes)
+            return recordings.record(filename, sources, revision, revision_state="MEASURED",
+                                      max_rows=max_rows, max_bytes=max_bytes)
 
         self.background(acquire)
 
