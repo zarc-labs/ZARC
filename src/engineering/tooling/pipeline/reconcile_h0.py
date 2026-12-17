@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 from pathlib import Path
 import subprocess
 
 from engineering.pipeline.generate_implementation_register import make, make_test_trace
+from engineering.local_exchange.serialization import git_blob_sha1_file
 from engineering.pipeline.record_unit_execution import join_outcomes
 
 BASE = Path("docs/requirements/5.0.0")
@@ -17,8 +17,8 @@ NOTES = Path("docs/design/local-engineering/h0-candidate-review.json")
 
 
 def git_blob(path):
-    data = path.read_bytes()
-    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    """Controlled-file identity through the single canonical blob helper (MD-D2A-18)."""
+    return git_blob_sha1_file(path)
 
 
 def read_rows(path, key):

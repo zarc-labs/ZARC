@@ -2,7 +2,7 @@
 """Offline lifecycle campaign against a trusted pinned OAIF source."""
 import argparse
 from copy import deepcopy
-from hashlib import sha1, sha256
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -14,6 +14,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from engineering.tooling.verification.oaif_governed_history import replay  # noqa: E402
+from engineering.local_exchange.serialization import git_blob_sha1  # noqa: E402
 
 OAIF_COMMIT = "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01"
 PINS = {
@@ -28,7 +29,7 @@ def source_bytes(root):
     result = {}
     for path, expected in PINS.items():
         data = (root / path).read_bytes()
-        if sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != expected:
+        if git_blob_sha1(data) != expected:
             raise ValueError("OAIF review blob drift: " + path)
         result[path] = data
     return result

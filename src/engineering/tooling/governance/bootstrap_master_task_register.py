@@ -6,7 +6,6 @@ Run from an up-to-date authorized checkout after the snapshot is integrated.
 
 import argparse
 import csv
-import hashlib
 import io
 import json
 import os
@@ -15,6 +14,7 @@ import tempfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
 
 SNAPSHOT = Path("docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip")
 CANONICAL = Path("docs/governance/master-task-register.csv")
@@ -37,7 +37,7 @@ PRIORITIES = {"P0", "P1", "P2", "P3"}
 
 
 def migrate(archive: bytes, priority_map: dict, *, expected_blob: str, expected_rows: int, timestamp: str) -> bytes:
-    blob = hashlib.sha1(f"blob {len(archive)}\0".encode() + archive).hexdigest()
+    blob = git_blob_sha1(archive)
     if blob != expected_blob:
         raise ValueError("snapshot Git blob identity mismatch")
     with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
@@ -126,7 +126,7 @@ def main() -> None:
                       expected_rows=9898, timestamp=timestamp)
     if not args.check_only:
         publish_local(CANONICAL, payload)
-    print(f"Validated 9898 records; candidate SHA-256 {hashlib.sha256(payload).hexdigest()}")
+    print(f"Validated 9898 records; candidate SHA-256 {sha256_bytes(payload)}")
     print("Validation only" if args.check_only else "Local candidate created; publish by authorized PR")
 
 

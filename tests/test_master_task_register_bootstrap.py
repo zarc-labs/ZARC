@@ -1,8 +1,8 @@
 import csv
-import hashlib
 import io
 import tempfile
 import unittest
+from engineering.local_exchange.serialization import git_blob_sha1
 import zipfile
 from pathlib import Path
 
@@ -27,7 +27,7 @@ def fixture(*overrides, members=(MEMBER,)):
 
 
 def convert(archive, mapping=None, count=1, identity=None):
-    blob = hashlib.sha1(f"blob {len(archive)}\0".encode() + archive).hexdigest()
+    blob = git_blob_sha1(archive)
     return migrate(archive, {"Highest": "P0"} if mapping is None else mapping,
                    expected_blob=blob if identity is None else identity, expected_rows=count,
                    timestamp="2026-12-16T01:00:00+00:00")

@@ -3,10 +3,10 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 import json
 from pathlib import Path
 import subprocess
+from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
 import sys
 
 CODE = {".py", ".c", ".cpp", ".h", ".hpp", ".js", ".mjs", ".cjs", ".sh", ".S", ".ld", ".css"}
@@ -81,8 +81,7 @@ def inventory(root):
         if mode not in ("100644", "100755") or kind != "blob" or path.is_symlink():
             raise ValueError(f"unsupported tracked object: {name}")
         raw = path.read_bytes()
-        actual = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw,
-                              usedforsecurity=False).hexdigest()
+        actual = git_blob_sha1(raw)
         if actual != blob:
             raise ValueError(f"Git object mismatch: {name}")
         try:
@@ -268,7 +267,7 @@ def analyze(root, out, files, jobs=3, python_executable=None):
                     handle.write(str(exc).encode("utf-8"))
                     status = "ERROR"
         return name, {"status": status, "exit_code": code, "command": command,
-                      "paths": paths, "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
+                      "paths": paths, "log_sha256": sha256_bytes(log.read_bytes())}
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         return dict(pool.map(run_one, commands.items()))

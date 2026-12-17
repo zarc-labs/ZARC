@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Candidate inventory consistency, not physical or procurement admission."""
 import csv
-import hashlib
 import json
 from pathlib import Path
 import unittest
+from engineering.local_exchange.serialization import git_blob_sha1
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/research/physical-reference-portfolio"
 
 def git_blob(data):
-    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+    return git_blob_sha1(data)
 
 class SourcingInventoryTests(unittest.TestCase):
     def test_exact_pins_and_preserved_rows(self):

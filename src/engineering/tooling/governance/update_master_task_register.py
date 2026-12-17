@@ -7,7 +7,6 @@ never pushes, approves, reassigns, closes a task, or bypasses a merge gate.
 
 import argparse
 import csv
-import hashlib
 import io
 import json
 import os
@@ -15,6 +14,7 @@ import re
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from engineering.local_exchange.serialization import sha256_bytes
 
 from engineering.tooling.governance.bootstrap_master_task_register import ADDED_COLUMNS, CANONICAL, SOURCE_COLUMNS
 
@@ -41,7 +41,8 @@ EDITABLE = {"Description", "Files", "Commit", "Pull Request", "CI Status", "Test
 
 
 def digest(payload: bytes) -> str:
-    return hashlib.sha256(payload).hexdigest()
+    """Payload identity through the single canonical byte-digest helper (MD-D2A-18)."""
+    return sha256_bytes(payload)
 
 
 def read_register(payload: bytes):

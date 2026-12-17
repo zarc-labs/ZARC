@@ -17,7 +17,7 @@ Run:  python -m engineering evidence gap-analysis [--check]
 # SPDX-License-Identifier: MIT
 import argparse
 from collections import Counter
-import hashlib
+from engineering.local_exchange.serialization import sha256_input_set
 import json
 from pathlib import Path
 
@@ -40,12 +40,12 @@ def read_json(path):
 
 
 def digest_of(root, paths):
-    """Identity of the inputs, so the report only changes when the data does."""
-    accumulator = hashlib.sha256()
-    for path in paths:
-        accumulator.update(str(path).replace("\\", "/").encode("ascii") + b"\0")
-        accumulator.update((root / path).read_bytes())
-    return accumulator.hexdigest()
+    """Identity of the inputs, so the report only changes when the data does.
+
+    Shared with master_rtm through `sha256_input_set`; the byte stream is unchanged,
+    so every digest recorded by a committed gap-analysis artifact still reproduces.
+    """
+    return sha256_input_set(root, paths)
 
 
 def pct(part, whole):

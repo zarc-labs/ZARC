@@ -45,6 +45,41 @@ def sha256_object(value: Any) -> str:
     return sha256_bytes(canonical_bytes(value))
 
 
+def git_blob_sha1(data: bytes) -> str:
+    """Git blob object identity for `data`, the one canonical implementation.
+
+    MD-D2A-18: this index identity was independently re-implemented in at least
+    eight modules (`f"blob {len(data)}\\0" + data` through SHA-1), several of them
+    passing `usedforsecurity=False` and several not. The keyword cannot change the
+    digest; it only tells a FIPS-aware backend that the value is an integrity
+    label rather than a security control, which is exactly what a blob id is. The
+    canonical helper therefore always passes it, and every migrated site keeps
+    producing byte-identical digests.
+    """
+    header = b"blob " + str(len(data)).encode("ascii") + b"\0"
+    return hashlib.sha1(header + data, usedforsecurity=False).hexdigest()
+
+
+def git_blob_sha1_file(path: Path) -> str:
+    return git_blob_sha1(Path(path).read_bytes())
+
+
+def sha256_input_set(root: Path, paths) -> str:
+    """Order-sensitive identity of a set of input files: path, NUL, contents.
+
+    Shared by the gap analysis and master-RTM report digests, which carried
+    byte-identical private copies of this accumulator (MD-D2A-18). Paths are
+    normalised to forward slashes and encoded ASCII so the digest does not depend
+    on the host path separator; the byte stream, and therefore every existing
+    recorded digest, is unchanged.
+    """
+    accumulator = hashlib.sha256()
+    for path in paths:
+        accumulator.update(str(path).replace("\\", "/").encode("ascii") + b"\0")
+        accumulator.update((Path(root) / path).read_bytes())
+    return accumulator.hexdigest()
+
+
 def load_json(path: Path) -> Any:
     with Path(path).open("r", encoding="utf-8") as handle:
         return json.load(handle)

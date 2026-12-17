@@ -1,16 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """PL-002 candidate audit of compiler-reported transitive dependencies."""
-from hashlib import sha256
 from pathlib import Path
+from engineering.local_exchange.serialization import sha256_bytes, sha256_file
 import re
 
 
 def digest(path):
-    with path.open('rb') as stream:
-        h = sha256()
-        for block in iter(lambda: stream.read(65536), b''):
-            h.update(block)
-    return h.hexdigest()
+    """File identity through the single canonical file-digest helper (MD-D2A-18)."""
+    return sha256_file(path)
 
 
 def dependencies(raw):
@@ -65,7 +62,7 @@ def audit_build(*, repo, profile, kind, units, generic_roots, system_roots):
                 source_hashes[path.relative_to(repo).as_posix()] = digest(path)
             elif not any(_within(path, root) for root in system):
                 denied.append(str(path))
-        rows.append({'source': name, 'depfile_sha256': sha256(raw).hexdigest(),
+        rows.append({'source': name, 'depfile_sha256': sha256_bytes(raw),
                      'dependency_count': len(paths), 'denied': denied})
     return {'profile': profile, 'kind': kind, 'units': rows, 'generic_sha256': source_hashes,
             'gate': 'HOLD' if any(r['denied'] for r in rows) else 'PASS',
