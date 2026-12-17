@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan, engineering_evidence, studio_page
+from .locales import de as de_locale
 from .data import ARCH, BASELINE, ROOT, SITE, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
@@ -50,7 +51,7 @@ MAIN_PAGES = [
     ("documentation.html", project_pages.documentation),
     ("design.html", project_pages.design),
     ("releases.html", project_pages.releases),
-    ("de/index.html", project_pages.german),
+    ("de/index.html", de_locale.landing),
     ("404.html", project_pages.not_found),
 ]
 
