@@ -419,3 +419,38 @@ Approval remains PENDING, signatures absent, independent review NOT
 RECORDED, product acceptance NOT RUN, conformance C0, freeze pending.
 Machine checks prove structure, not judgement (ADR-0016); this document is
 owner governance, not independent review.
+
+## 11. Final consolidation decisions (recorded, same delegation)
+
+Executed 2026-12-17 under the same owner delegation, on the campaign's
+final-integration instruction:
+
+- **Studio pin re-point b0cd578a**: the cross-repository pin moved to the
+  newest ZARC-Studio main revision whose consolidated verification run
+  succeeded (zarc-labs/ZARC-Studio run 50109867396). Pin drift tolerance,
+  frozen historical baselines and every contract check remain enforced as
+  declared; no gate was widened.
+- **ZARC-SUP-016 re-base**: the assessment was re-based to the consolidated
+  pre-main revision with all twelve reviewed-file pins recomputed from the
+  committed blobs at that base (each reproduces exactly), the CRLF
+  working-copy `pin_validation` disclosure retired with the re-base, and the
+  finding text corrected to the tracked Apache-2.0 license (the prior MIT
+  wording did not match the committed LICENSE blob). The twelve
+  `ZL-ZR-PIN-ZARC-SUP-016-*` reconciliation rows closed as reconciled with
+  the evidence recorded in place.
+- **Candidate-link re-homing (63 paths)**: assessment candidate links still
+  citing the retired `tools/` home now name the current
+  `src/engineering/tooling/...` files (one unique relocated home per script,
+  verified). Historical `reviewed_files` pins were deliberately NOT
+  re-pointed: they reproduce against the bases they declare, and the drift
+  ledger enumerates them as content that has not been re-reviewed at HEAD.
+- **Divergent main absorbed, not rewritten**: the parallel early main push
+  was a merge commit whose tree content is fully subsumed by this lineage;
+  it was absorbed by merge (empty tree difference) instead of any
+  force-push or history rewrite.
+- **Ledger-last protocol honored**: the assessment-pin drift ledger was
+  refreshed only after every register edit landed, as its own commit, on a
+  clean tracked checkout, per the controlled-refresh precedent.
+
+§10's untouched-state attestation remains true for this consolidation: no
+controlled requirements artifact, approval record or §30 status changed.
