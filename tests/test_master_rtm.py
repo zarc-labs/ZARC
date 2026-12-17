@@ -316,6 +316,27 @@ class MasterRtmRegisterValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_rows(shrunk)
 
+    def test_an_unlinked_or_unassessed_obligation_is_reported_not_crashed(self):
+        # MD-D2A-03 regression: an obligation with no candidate link (or no
+        # assessment) used to crash rendering with a KeyError; the traceability
+        # chain must name the omission as a register validation failure.
+        data = collect(ROOT)
+        orphan = data["links"][0]["requirement_id"]
+        broken = json.loads(json.dumps(data))
+        broken["links"] = [link for link in broken["links"]
+                           if link["requirement_id"] != orphan]
+        with self.assertRaises(ValueError) as caught:
+            build_rows(broken)
+        self.assertIn("obligations without a candidate link", str(caught.exception))
+        self.assertIn(orphan, str(caught.exception))
+        broken = json.loads(json.dumps(data))
+        broken["assessments"] = [record for record in broken["assessments"]
+                                 if record["requirement_id"] != orphan]
+        with self.assertRaises(ValueError) as caught:
+            build_rows(broken)
+        self.assertIn("obligations without an assessment", str(caught.exception))
+        self.assertIn(orphan, str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

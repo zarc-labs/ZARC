@@ -45,5 +45,46 @@ class GapAnalysisReportTests(unittest.TestCase):
         self.assertEqual(text.count("VERIFIED"), text.count("NOT_VERIFIED"))
 
 
+def minimal_data():
+    """One obligation, one link, one assessment: the smallest honest register."""
+    return {"requirements": [{"ID": "R1", "Stakeholder_needs": "N1", "Status": "DRAFT",
+                              "Evidence": "NOT RUN", "Scope": "P",
+                              "Verification_method": "SIMULATION"}],
+            "clauses": [{"Clause_ID": "R1.1", "Parent_ID": "R1"}],
+            "trace": [{"Requirement_ID": "R1", "Evidence": "NOT RUN"}],
+            "needs": [{"ID": "N1"}],
+            "manifest": {"counts": {"requirements": 1, "clauses": 1,
+                                    "trace_rows": 1, "needs": 1}},
+            "links": [{"requirement_id": "R1", "design": "d", "source_paths": ["a"],
+                       "test_paths": ["t"], "workflow": "w"}],
+            "assessments": [{"requirement_id": "R1", "disposition": "PARTIAL"}]}
+
+
+class GapAnalysisDuplicateIdentityTests(unittest.TestCase):
+    """MD-D2A-03 regression: a repeated link/assessment identity is a refusal.
+
+    The old dict comprehension silently deduped duplicates and let the last row
+    win, masking a real register inconsistency in the published report.
+    """
+
+    def test_duplicate_candidate_link_identity_is_refused(self):
+        data = minimal_data()
+        data["links"].append(dict(data["links"][0]))
+        with self.assertRaisesRegex(ValueError, "duplicate candidate link identity"):
+            measure(data)
+
+    def test_duplicate_assessment_identity_is_refused(self):
+        data = minimal_data()
+        data["assessments"].append(dict(data["assessments"][0]))
+        with self.assertRaisesRegex(ValueError, "duplicate assessment identity"):
+            measure(data)
+
+    def test_distinct_identities_are_measured(self):
+        data = minimal_data()
+        data["clauses"].append({"Clause_ID": "R1.2", "Parent_ID": "R1"})
+        data["manifest"]["counts"]["clauses"] = 2
+        self.assertEqual(measure(data)["obligations"], 3)
+
+
 if __name__ == "__main__":
     unittest.main()
