@@ -19,7 +19,7 @@ jobs:
       - name: Provision optional candidate peers and retain resolved dependency identities
         run: |
           mkdir -p build/studio-mdf
-          python -m pip install --report build/studio-mdf/install.json -r .github/dependencies/studio-mdf-verification-requirements.txt
+          python -m pip install --require-hashes --only-binary=:all: --report build/studio-mdf/install.json -r .github/dependencies/studio-mdf-verification-requirements.txt
           python -m pip check
           python -m pip freeze --all > build/studio-mdf/dependencies.txt
           python -c "from importlib.metadata import version; assert version('asammdf') == '8.8.35' and version('mdfreader') == '4.8.1'"

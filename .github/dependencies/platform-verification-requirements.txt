@@ -1,5 +1,13 @@
-# Selected direct verification-runtime versions; no production dependency admission.
-# Full transitive wheel hashes are not locked here. Retain pip install reports for review.
-cryptography==50.0.0
-lxml==6.1.1
-jsonschema==4.26.0
+# Selected verification-runtime versions plus their full transitive wheel closure.
+# Resolved for CPython 3.12 on Linux x86-64 (the ubuntu-latest CI hosts) with
+# --only-binary=:all:, so every install of this lock must pass --require-hashes.
+# The pip install report is still retained alongside for review.
+cryptography==50.0.0 --hash=sha256:b42a28c1844fd9de8f3f7d540e36b66f3a9c83fceac7170ebc7a6a19edd9dcae
+lxml==6.1.1 --hash=sha256:ebe6af670449830d6d9b752c256a983291c766a1365ba5d5460048f9e33a7818
+jsonschema==4.26.0 --hash=sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce
+attrs==26.1.0 --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
+cffi==2.1.1 --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf
+jsonschema-specifications==2025.9.1 --hash=sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe
+pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+referencing==0.37.0 --hash=sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231
+rpds-py==2026.9.1 --hash=sha256:addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab

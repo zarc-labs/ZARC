@@ -20,7 +20,7 @@ jobs:
           set -euxo pipefail
           mkdir -p build/mdf-source-boundary
           git rev-parse HEAD > build/mdf-source-boundary/revision.txt
-          python -m pip install --report build/mdf-source-boundary/dependencies.json -r .github/dependencies/studio-mdf-verification-requirements.txt
+          python -m pip install --require-hashes --only-binary=:all: --report build/mdf-source-boundary/dependencies.json -r .github/dependencies/studio-mdf-verification-requirements.txt
           python -m pip check
           python -B -m unittest -v tests.local_exchange.test_studio_native_recording.PeerTests 2>&1 | tee build/mdf-source-boundary/tests.log
           ! grep -F 'skipped' build/mdf-source-boundary/tests.log
