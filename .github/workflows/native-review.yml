@@ -227,6 +227,14 @@ jobs:
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"
           cd "$RUNNER_TEMP/zephyr-workspace"
           west twister -T "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests" -p native_sim/native/64 --inline-logs --keep-artifacts generated/zarc_runnable_allocations.h --keep-artifacts zephyr/zephyr.exe --keep-artifacts zephyr/.config --outdir "$GITHUB_WORKSPACE/build/virtual-runtime-results"
+      - name: Execute native application fixture (ZARC-RT-003, ZARC-RT-004, ZARC-SYS-001)
+        run: |
+          set -euxo pipefail
+          source "$RUNNER_TEMP/zephyr-venv/bin/activate"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west twister -T "$GITHUB_WORKSPACE/src/runtime/core/bindings/native-app" -p native_sim/native/64 --inline-logs --keep-artifacts zephyr/zephyr.exe --keep-artifacts zephyr/.config --outdir "$GITHUB_WORKSPACE/build/virtual-runtime-application-results"
+          grep -rl "ZARC-NATIVE-APP PASS" "$GITHUB_WORKSPACE/build/virtual-runtime-application-results" > "$GITHUB_WORKSPACE/build/virtual-runtime-application-results/fixture-pass.proof"
+          test -s "$GITHUB_WORKSPACE/build/virtual-runtime-application-results/fixture-pass.proof"
       - name: Reconcile generated allocations with actual build
         run: |
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"
@@ -238,6 +246,7 @@ jobs:
           path: |
             build/virtual-runtime-evidence/
             build/virtual-runtime-results/
+            build/virtual-runtime-application-results/
           if-no-files-found: warn
 
   full-python-campaign:

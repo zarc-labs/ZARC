@@ -620,13 +620,18 @@ def compute_metrics(data, rows):
                 "count": len(no_test_paths),
                 "denominator": len(requirements)},
             "resolution": (
-                "Both figures are correct for different questions. The 41-requirement "
+                "Both figures are correct for different questions. The 9-requirement "
                 "figure counts requirements with no candidate test file linkage at all; "
-                "the 95-requirement figure counts requirements without a machine-checkable "
+                "the 62-requirement figure counts requirements without a machine-checkable "
                 "unit selector (unit_test_ids), which also includes requirements whose "
                 "link carries test paths but no unit selectors. The test-path gap is a "
                 "strict subset of the selector gap; the master RTM reports both as "
-                "separate metrics with their own formulas instead of merging them."),
+                "separate metrics with their own formulas instead of merging them. "
+                "Pre-closure figures were 41 and 95; the 2026-12-18 traceability mapping "
+                "pass closed the anchored remainder and left only the physical/external "
+                "gates (ZARC-ADOPT-023, ZARC-ADOPT-045, ZARC-STD-036, ZARC-STD-008, "
+                "ZARC-STD-059, ZARC-STD-062, ZARC-STD-063, ZARC-GOV-003, ZARC-ADP-001 "
+                "and the ZARC-GOV-003.1 clause) recorded as open in the decision log."),
             "test_path_gap_subset_of_selector_gap": set(no_test_paths) <= set(no_selectors),
         },
         "native_ecu_fleet": {

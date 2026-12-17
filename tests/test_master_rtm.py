@@ -220,9 +220,12 @@ class MasterRtmMetricTests(unittest.TestCase):
                 self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
-        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 285)
+        # 2026-12-18 traceability mapping pass: the zero-test-link closure wave moved the
+        # register from 285/380 and 377/426 to the values below; the original TR-11/TR-05
+        # census figures (285, 377, 95, 41) describe the pre-closure register revision.
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 318)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
-        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 377)
+        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 416)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
         self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 170)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
@@ -236,8 +239,8 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        self.assertEqual(gap["unit_selector_gap"]["count"], 95)
-        self.assertEqual(gap["test_path_gap"]["count"], 41)
+        self.assertEqual(gap["unit_selector_gap"]["count"], 62)
+        self.assertEqual(gap["test_path_gap"]["count"], 9)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
 

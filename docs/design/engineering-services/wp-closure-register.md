@@ -20,7 +20,7 @@ by editing this repository.
 | WP | Work package | Status | Activities | Not started | Unverified | Blocked |
 | --- | --- | --- | --- | --- | --- | --- |
 | WP-01 | Final integration | PARTIALLY IMPLEMENTED | 15 | 0 | 6 | 1 |
-| WP-02 | Requirement implementation assessment | PARTIALLY IMPLEMENTED | 15 | 1 | 3 | 0 |
+| WP-02 | Requirement implementation assessment | PARTIALLY IMPLEMENTED | 15 | 0 | 3 | 0 |
 | WP-03 | Detailed design | PARTIALLY IMPLEMENTED | 15 | 0 | 1 | 1 |
 | WP-04 | Native contract | PARTIALLY IMPLEMENTED | 15 | 0 | 0 | 0 |
 | WP-05 | Lifecycle and resources | PARTIALLY IMPLEMENTED | 18 | 0 | 0 | 0 |
@@ -120,7 +120,7 @@ Activity statuses: PARTIALLY IMPLEMENTED 8, IMPLEMENTED — NOT VERIFIED 6, BLOC
 | WP-02.06 | Establish function-level source traceability. | PARTIALLY IMPLEMENTED |
 | WP-02.07 | Identify missing, partial and redundant implementations. | PARTIALLY IMPLEMENTED |
 | WP-02.08 | Map positive, negative and boundary test cases. | PARTIALLY IMPLEMENTED |
-| WP-02.09 | Resolve the 70 unassigned verification workflows. | NOT STARTED |
+| WP-02.09 | Resolve the 70 unassigned verification workflows. | PARTIALLY IMPLEMENTED |
 | WP-02.10 | Map the six recently integrated native modules. | PARTIALLY IMPLEMENTED |
 | WP-02.11 | Validate native source and test selectors. | IMPLEMENTED — NOT VERIFIED |
 | WP-02.12 | Reconcile exact-revision execution evidence. | PARTIALLY IMPLEMENTED |
@@ -128,7 +128,7 @@ Activity statuses: PARTIALLY IMPLEMENTED 8, IMPLEMENTED — NOT VERIFIED 6, BLOC
 | WP-02.14 | Implement bidirectional change-impact analysis. | IMPLEMENTED — NOT VERIFIED |
 | WP-02.15 | Maintain an accountable obligation closure register. | PARTIALLY IMPLEMENTED |
 
-Activity statuses: NOT STARTED 1, PARTIALLY IMPLEMENTED 11, IMPLEMENTED — NOT VERIFIED 3.
+Activity statuses: PARTIALLY IMPLEMENTED 12, IMPLEMENTED — NOT VERIFIED 3.
 
 
 ## WP-03 — Detailed design
