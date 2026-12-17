@@ -61,9 +61,10 @@ The ZARC repository implements security and reliability measures through archite
 | `build-requirements.txt` | Yes — SHA-256 | Full transitive wheel hashes |
 | `verification-requirements.txt` | Yes — SHA-256 | Full transitive wheel hashes |
 | `native-verification-requirements.txt` | Yes — SHA-256 | Full transitive wheel hashes |
-| `platform-verification-requirements.txt` | No — intentional | Comment: "Full transitive wheel hashes are not locked here" |
-| `studio-mdf-verification-requirements.txt` | No — intentional | Comment: "Full transitive wheel hashes are not locked here" |
-| `verification-poppler-lock.txt` | Yes — SHA-256 | Poppler lock file |
+| `platform-verification-requirements.txt` | Yes — SHA-256 | Full transitive wheel hashes, resolved for CPython 3.12 on Linux x86-64 |
+| `studio-mdf-verification-requirements.txt` | Yes — SHA-256 | Full transitive wheel hashes, resolved for CPython 3.12 on Linux x86-64 |
+| `inference-verification-requirements.txt` | Yes — SHA-256 | Full transitive wheel hashes for the `torch==2.10.0+cpu` closure from the PyTorch CPU index |
+| `verification-poppler-lock.txt` | Yes — SHA-256 | Poppler lock file (sha256sum format, `.deb` packages; not a pip lock) |
 
 ### 3.2 Tool Verification
 
