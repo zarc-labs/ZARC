@@ -6,10 +6,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 ARCH = ROOT / "docs/architecture/5.0.0"
-REGISTER_COUNT = 380
+# The register amendment adopting ZARC-SEC-002 and ZARC-SAF-002 raises the census
+# from 380 to 382; this pin refreshes upward only with a register amendment.
+REGISTER_COUNT = 382
 REVIEW_HEADER = ("Requirement_ID", "Existing_Primary", "Proposed_Support",
                  "Candidate_Review_Finding", "Reviewed_Basis", "Review_Status", "Acceptance")
 BOUND_FIELDS = ("Scope", "Requirement", "Acceptance")
+CANDIDATE_STATUS = "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING"
+# Owner dispositions recorded under the 2026-12-17 delegation (provenance anchor:
+# docs/governance/owner-delegation-2026-12-17.md on pre-main). The provenance token is
+# mandatory: it discloses owner-delegated / agent-executed review and forbids implying
+# a named-human personal review. On this pre-migration branch the adopted records are
+# candidate rows; the adopting amendment records are delegated-owner rows.
+DELEGATED_DISPOSITIONS = ("OWNER_ACCEPTED; DELEGATED_AGENT_EXECUTED_2026-12-17",
+                          "OWNER_ACCEPTED_WITH_NOTE; DELEGATED_AGENT_EXECUTED_2026-12-17",
+                          "OWNER_REJECTED; DELEGATED_AGENT_EXECUTED_2026-12-17")
 
 
 def read(path, header=None):
@@ -59,14 +70,16 @@ def main():
             errors.append(f"{rid}: missing individualized review finding")
         if rid in by_id and row["Reviewed_Basis"] != basis(by_id[rid]):
             errors.append(f"{rid}: review is not bound to the current requirement text and acceptance criterion")
-        if row["Review_Status"] != "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING":
+        if (row["Review_Status"] != CANDIDATE_STATUS
+                and row["Review_Status"] not in DELEGATED_DISPOSITIONS):
             errors.append(f"{rid}: unauthorized status promotion")
         if row["Acceptance"] != "NOT RUN":
             errors.append(f"{rid}: unauthorized acceptance promotion")
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"PASS: {len(rows)} exact requirement review records bound to the reviewed text across {len(paths)} files. "
-          "Candidate findings only; owner disposition and independent acceptance remain open.")
+          "Findings are candidate or delegated-owner adoption records (2026-12-17 anchor); "
+          "independent acceptance remains NOT RUN.")
 
 
 if __name__ == "__main__":
