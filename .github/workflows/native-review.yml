@@ -156,6 +156,19 @@ jobs:
           dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' clang lld poppler-utils > build/candidate-host-tools.tsv
           clang --version
           pdftotext -v
+      - name: Provision the dedicated CAN FD virtual interface
+        # ZARC-CON-019 links the kernel ISO-TP diagnostic selector, which admits
+        # execution only against a dedicated up CAN-FD vcan. Without this fixture the
+        # selector self-skips and the linked-unit recorder honestly reports the
+        # requirement as not fully executed, so the interface is provisioned here
+        # instead of tolerating the gap.
+        run: |
+          sudo modprobe vcan
+          sudo modprobe can-isotp || true
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72
+          sudo ip link set dev vcan-zarc up
+          ip -details -json link show dev vcan-zarc
       - name: Install selected verification runtimes
         run: |
           mkdir -p build
@@ -176,6 +189,11 @@ jobs:
       - name: Execute the complete resource high-water regression module
         run: python3 -m unittest -v tests.platform.test_resource_high_water
       - name: Record linked unit outcomes
+        # The dedicated vcan above is present, so the kernel ISO-TP selector must
+        # genuinely execute; a stated skip would mean the fixture did not attach and
+        # the requirement stays honestly unfilled rather than quietly green.
+        env:
+          ZARC_REQUIRE_ISOTP: '1'
         run: python3 -m engineering.pipeline.record_unit_execution --linked-only --output build/candidate-units.json
       - name: Retain exact-revision unit evidence
         if: always()
