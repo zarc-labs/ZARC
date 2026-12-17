@@ -57,3 +57,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests/simulation -t . -p test_communication_flexray.py -v
+      - run: python -m unittest discover -s tests/simulation -t . -p test_flexray_dimensions.py -v

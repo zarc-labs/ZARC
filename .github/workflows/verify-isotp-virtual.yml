@@ -26,3 +26,4 @@ jobs:
           python-version: "3.12"
       - run: python -m unittest discover -s tests/simulation -t . -p test_communication_isotp.py -v
       - run: python -m unittest discover -s tests/simulation -t . -p test_diagnostic_isotp.py -v
+      - run: python -m unittest discover -s tests/simulation -t . -p test_isotp_dimensions.py -v

@@ -64,6 +64,7 @@ jobs:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests/simulation -t . -p 'test_can_*.py' -v
       - run: python3 -B -m unittest discover -s tests/simulation -t . -p test_communication_socketcan.py -v
+      - run: python3 -m unittest discover -s tests/simulation -t . -p test_socketcan_frame_dimensions.py -v
   verify-free-quota-gate:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-free-quota-gate'
