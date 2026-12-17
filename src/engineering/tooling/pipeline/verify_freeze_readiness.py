@@ -35,13 +35,14 @@ from __future__ import annotations
 
 import argparse
 import csv
-from hashlib import sha1, sha256
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 
+from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
 from engineering.tooling.verification import verify_requirement_review as semantic
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -95,11 +96,18 @@ class Refused(Exception):
 
 
 def digest(data: bytes) -> str:
-    return sha256(data).hexdigest()
+    """Byte identity through the single canonical helper (MD-D2A-18); same digest."""
+    return sha256_bytes(data)
 
 
 def git_blob(data: bytes) -> str:
-    return sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    """Git blob object identity through the canonical helper (MD-D2A-18).
+
+    The private copy here (`sha1(b"blob %d\0" % len(data) + data)`) builds the exact
+    same byte stream as the shared helper, so every blob comparison below is
+    unchanged; only the duplicate implementation is removed.
+    """
+    return git_blob_sha1(data)
 
 
 def rel(root: Path, path) -> str:

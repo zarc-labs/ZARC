@@ -1,7 +1,6 @@
 """Measure repeated runs of the existing host execution benchmark."""
 # SPDX-License-Identifier: MIT
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -9,6 +8,7 @@ import platform
 import re
 import statistics
 import subprocess
+from engineering.local_exchange.serialization import sha256_bytes, sha256_file
 
 FIELDS = {"object_bytes", "grants", "queue_high_water", "elapsed_ns", "ns_per_submit_grant"}
 
@@ -73,11 +73,8 @@ def parse_run(raw):
 
 
 def digest(path):
-    h = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(block)
-    return h.hexdigest()
+    """File identity through the single canonical file-digest helper (MD-D2A-18)."""
+    return sha256_file(path)
 
 
 def measure(executable, revision, config, repeats=5, timeout=30):
@@ -137,7 +134,7 @@ def assess_budget(report, budget_bytes, expected_sha256):
     if (type(expected_sha256) is not str
             or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256)
             or type(budget_bytes) is not bytes or not 0 < len(budget_bytes) <= 16384
-            or hashlib.sha256(budget_bytes).hexdigest() != expected_sha256):
+            or sha256_bytes(budget_bytes) != expected_sha256):
         raise ValueError("benchmark budget identity mismatch")
 
     def unique(pairs):

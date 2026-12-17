@@ -8,11 +8,11 @@ passing: an unchecked file must not read as a checked one.
 # SPDX-License-Identifier: Apache-2.0
 import argparse
 from collections import Counter
-import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+from engineering.local_exchange.serialization import git_blob_sha1
 
 LANGUAGES = {".py": "python", ".js": "javascript", ".sh": "shell"}
 SHELLS = {"sh": "sh", "dash": "sh", "bash": "bash", "zsh": "zsh", "ksh": "ksh"}
@@ -108,8 +108,7 @@ def inspect(root):
         if mode not in ("100644", "100755") or kind != "blob" or path.is_symlink():
             raise ValueError(f"unsupported tracked source: {name}")
         source = path.read_bytes()
-        digest = hashlib.sha1(f"blob {len(source)}\0".encode("ascii") + source,
-                              usedforsecurity=False).hexdigest()
+        digest = git_blob_sha1(source)
         if digest != object_id:
             raise ValueError(f"tracked source differs from Git object: {name}")
         status, parser, detail = parse(path, source, language, root)

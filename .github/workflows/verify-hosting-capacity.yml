@@ -5,10 +5,6 @@ permissions:
   contents: read
 jobs:
   capacity:
-    # Thin wrapper: the delegated gate job inside
-    # verify-offline-review-gates.yml is capped at 5 minutes; 10 minutes
-    # covers reusable-workflow spawn overhead without the 6h default.
-    timeout-minutes: 10
     uses: ./.github/workflows/verify-offline-review-gates.yml
     with:
       selection: verify-hosting-capacity

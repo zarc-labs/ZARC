@@ -3,6 +3,7 @@
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import hashlib
 import json
 import shutil
 import unittest
@@ -425,8 +426,10 @@ class MasterRtmFreshnessTests(unittest.TestCase):
                 handle.write(b"\n")
             self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
             manifest = json.loads((root / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
+            # Computed independently of the module under test: the assertion must not
+            # inherit master_rtm's own helper, or a wrong digest would satisfy itself.
             self.assertEqual(manifest["inputs"][relative.as_posix()],
-                             master_rtm.hashlib.sha256((root / relative).read_bytes()).hexdigest())
+                             hashlib.sha256((root / relative).read_bytes()).hexdigest())
             self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 0)
             (root / OUTPUT / "reports" / "coverage.json").write_text("{}", encoding="utf-8")
             self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 1)

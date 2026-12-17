@@ -56,7 +56,10 @@ enum zarc_result zarc_quota_release_core(struct zarc_quota_broker *broker,
     uint32_t units);
 
 /* ZARC-HOST-010: reviewed identity delegation from an authenticated principal
- * to scoped service authority, verified against the authenticated principal. */
+ * to scoped service authority, verified against the authenticated principal.
+ * A grant is one-shot per (principal, capability) pair: a repeat of a pair the
+ * table already holds is refused with ZARC_CONFLICT and never rewrites the
+ * stored scope, and a revoked pair cannot be re-granted into the same table. */
 struct zarc_delegation {
     uint32_t principal;
     uint32_t capability;
@@ -76,6 +79,9 @@ enum zarc_result zarc_delegation_grant(struct zarc_delegation_table *table,
 /* The principal argument is the authenticated identity, never a claimant. */
 enum zarc_result zarc_delegation_check(const struct zarc_delegation_table *table,
     uint32_t authenticated_principal, uint32_t capability, uint32_t required_scope);
+/* Revokes an active delegation. The entry is retained as a conflict marker, so
+ * the same (principal, capability) pair cannot be granted again in this table;
+ * reinstating authority means provisioning a fresh table. */
 enum zarc_result zarc_delegation_revoke(struct zarc_delegation_table *table,
     uint32_t principal, uint32_t capability);
 

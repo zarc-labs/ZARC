@@ -56,6 +56,22 @@ static int scheduling_analysis_test(void)
     changed=tasks[0]; changed.execution=9;
     CHECK(zarc_schedule_observe(&changed,&a,1,2,1)==ZARC_INVALID && a.samples==3);
     CHECK(zarc_schedule_observe(&tasks[1],&b,1,1,2)==ZARC_INVALID && b.samples==1);
+    /* MD-D1 scheduling observation: the cumulative fault counters saturate at
+     * the record width, so a record seeded near the width cannot wrap into an
+     * apparently clean epoch. */
+    struct zarc_schedule_evidence saturated=a;
+    saturated.deadline_misses=UINT32_MAX;
+    saturated.execution_overruns=UINT32_MAX;
+    CHECK(zarc_schedule_observe(&tasks[0],&saturated,1,9,4)==ZARC_UNAVAILABLE);
+    CHECK(saturated.deadline_misses==UINT32_MAX &&
+          saturated.execution_overruns==UINT32_MAX);
+    CHECK(saturated.samples==a.samples+1u);
+    /* One step below the width still accumulates. */
+    saturated.deadline_misses=UINT32_MAX-1u;
+    saturated.execution_overruns=UINT32_MAX-1u;
+    CHECK(zarc_schedule_observe(&tasks[0],&saturated,1,9,4)==ZARC_UNAVAILABLE);
+    CHECK(saturated.deadline_misses==UINT32_MAX &&
+          saturated.execution_overruns==UINT32_MAX);
     return 0;
 }
 

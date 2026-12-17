@@ -1,10 +1,11 @@
 """Validate candidate need reviews without granting stakeholder acceptance."""
 # SPDX-License-Identifier: Apache-2.0
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import sys
+
+from engineering.local_exchange.serialization import git_blob_sha1_file
 
 STATUSES = {"ADDRESSED_IN_REQUIREMENTS", "PARTIAL", "GAP"}
 FIELDS = {"need_id", "need", "linked_requirement_ids", "status", "rationale", "remaining_evidence"}
@@ -53,8 +54,8 @@ def reconcile(validation, review, source_blobs):
 
 
 def git_blob(path):
-    data = path.read_bytes()
-    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    """Controlled-file identity through the single canonical blob helper (MD-D2A-18)."""
+    return git_blob_sha1_file(path)
 
 
 def exit_status(report, require_complete):
