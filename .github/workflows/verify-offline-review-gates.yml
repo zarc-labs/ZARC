@@ -13,6 +13,7 @@ on:
         default: all
         options:
           - all
+          - verify-can-virtual
           - verify-free-quota-gate
           - verify-hosting-capacity
           - verify-master-rtm
@@ -31,9 +32,38 @@ jobs:
       - name: Require an existing selected gate
         run: |
           case "$SELECTION" in
-            all|verify-free-quota-gate|verify-hosting-capacity|verify-master-rtm|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
+            all|verify-can-virtual|verify-free-quota-gate|verify-hosting-capacity|verify-master-rtm|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
             *) echo "Invalid offline gate selection" >&2; exit 1 ;;
           esac
+  # 2026-12-17 production-readiness audit P1-1: virtual CAN (socket-CAN transport, bus
+  # lifecycle, Linux CAN state parsing/observation) had no dedicated gate; it was covered
+  # only inside the aggregate verify-vehicle-demonstrator discovery of tests/simulation.
+  # The estate CI model caps the reusable-workflow graph at 50 unique files (enforced by
+  # consolidated_gate_inventory), exactly full at this revision, so the isolated gate is
+  # folded into this already-called shared workflow instead of a new verify-can-virtual.yml
+  # file (the documented folding mechanism; the verify-master-rtm job is the precedent for
+  # a selection without a standalone wrapper). Hard-fail: no continue-on-error. The command
+  # sequence mirrors verify-canopen-virtual.yml; two discovery invocations are used because
+  # the runner keeps only the last -p pattern. test_studio_recorded_can.py and
+  # test_b05_cyclic_exchange.py remain in the aggregate suite only, for the
+  # protocol-dimensions wave to weigh.
+  verify-can-virtual:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-can-virtual'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # The discover start directory is tests/simulation, which the repository's
+          # checkout-history gate requires to fetch full history (evidence-claims
+          # resolution); see tests/test_workflow_history_depth.py.
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests/simulation -t . -p 'test_can_*.py' -v
+      - run: python3 -B -m unittest discover -s tests/simulation -t . -p test_communication_socketcan.py -v
   verify-free-quota-gate:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-free-quota-gate'
