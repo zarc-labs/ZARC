@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "track": "A05",
+  "title": "ZARC evidence-drift reconciliation and assessment-pin verification",
+  "record_type": "retroactive",
+  "recorded": "2026-12-17",
+  "repository": "zarc-labs/ZARC (with A04/A05 sibling repairs in ZARC-Studio PR #631 and OAIF PR #126)",
+  "branch": "consolidated Programme A stream; ZARC increment commit a946b5d8",
+  "base_revision": "8101c5bdc7be3fcffa1e932613a773f92b8531fa",
+  "merged_via": "ZARC PR #1345 (Programme A (A05/A06): reconcile ZARC evidence drift, correct CI-status overclaim), merged 2026-12-16T15:01:47Z as part of integration PR #1363 (merge commit 96cd55d2 on main)",
+  "files": [
+    "docs/governance/prog-a/a05-ownership.json",
+    "docs/governance/prog-a/a05-track-report.md",
+    "docs/design/engineering-services/assessment-pin-drift-reconciliation-20261216.json",
+    "docs/design/engineering-services/implementation-assessment.md",
+    "docs/verification/realization-and-acceptance-path.md"
+  ],
+  "notes": [
+    "Retroactive record created 2026-12-17 (TR-23 DOC/GOV gap closure). No pre-execution ownership declaration JSON was committed on the track branch; branch/base taken from the merged PR and commit e634ba1d-era reconciliation records.",
+    "Commit a946b5d8 touched 3 files (+20,590/-1): the drift reconciliation JSON, an 18-line addition to implementation-assessment.md and a 1-line correction in realization-and-acceptance-path.md.",
+    "The track's own commit body records the gates it ran (test_reuse_coverage.py, test_apache_policy.py, test_licensing_inventory.py: 10 passed / 45 subtests; test_assessment_pin_verification.py: 13 passed / 11 subtests; verify_assessment_pins PASS at 8101c5bd) and states acceptance remains NOT RUN."
+  ]
+}

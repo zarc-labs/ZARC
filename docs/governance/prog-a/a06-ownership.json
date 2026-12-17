@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "track": "A06",
+  "title": "Interface/lifecycle bounds and honest CI-status correction",
+  "record_type": "retroactive",
+  "recorded": "2026-12-17",
+  "repository": "zarc-labs/ZARC",
+  "merged_via": "ZARC PR #1345 (Programme A (A05/A06): reconcile ZARC evidence drift, correct CI-status overclaim), merged 2026-12-16T15:01:47Z as part of integration PR #1363 (merge commit 96cd55d2 on main); track commit a946b5d8",
+  "status": "EXECUTED (partial, honesty correction only); gate criteria remain OPEN",
+  "files": [
+    "docs/governance/prog-a/a06-ownership.json",
+    "docs/governance/prog-a/a06-track-report.md",
+    "docs/verification/realization-and-acceptance-path.md"
+  ],
+  "notes": [
+    "Retroactive record created 2026-12-17 (TR-23 DOC/GOV gap closure).",
+    "The executed A06 increment is the CI-status overclaim correction recorded in commit a946b5d8: the Platform/Host row of the per-domain acceptance table claimed 'CI green on main' without a successful consolidated main-verification run existing for 8101c5bd; the cell now states the honest pending status.",
+    "No interface/lifecycle-bounds deliverable for A06 exists; the track report states this explicitly."
+  ]
+}

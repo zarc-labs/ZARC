@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "track": "A07",
+  "title": "Verification procedures, evidence allocation, accountable reviewer and independence",
+  "record_type": "retroactive",
+  "recorded": "2026-12-17",
+  "repository": "zarc-labs/ZARC",
+  "status": "NOT-RUN / UNVERIFIED — no December 2026 Programme A execution evidence found",
+  "files": [
+    "docs/governance/prog-a/a07-ownership.json",
+    "docs/governance/prog-a/a07-track-report.md"
+  ],
+  "notes": [
+    "Retroactive record created 2026-12-17 (TR-23 DOC/GOV gap closure).",
+    "Search performed 2026-12-17: gh pr list --search 'Programme A in:title' across zarc-labs/ZARC, zarc-labs/ZARC-Studio and zarc-labs/OAIF returns only ZARC #1346 (A01), ZARC #1345 (A05/A06), ZARC-Studio #631 (A04/A05), OAIF #126 (A04/A05); git log searches for A07 track commits return none for December 2026.",
+    "The architecture-v1.0.0 release record lists the A07 gate as OPEN. No deliverable, test, gate or approval for A07 exists in any repository; nothing in this record claims completion."
+  ]
+}
