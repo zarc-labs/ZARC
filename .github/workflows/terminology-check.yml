@@ -9,6 +9,9 @@ jobs:
   terminology:
     # Pin the supported Ubuntu LTS rather than the rolling runner image.
     runs-on: ubuntu-24.04
+    # Provisioning + full-repo terminology sweep on the scale of the other
+    # 15-minute baseline gates (verify-architecture, verify-local-engineering).
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
