@@ -43,6 +43,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/repository-inventory"
           python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"
           python3 -m engineering.tooling.verification.repository_inventory --root "$RUNNER_TEMP/audit-studio" --commit "$STUDIO_COMMIT" --output "$RUNNER_TEMP/repository-inventory/studio.json"
+      - name: Byte-compare the 16 vendored shared contracts against the pinned Studio tree
+        # ZARC_STUDIO_ROOT turns the E01 parity suite from an explicit SKIP
+        # into a real gate against the audited pinned revision; drift FAILS.
+        env:
+          ZARC_STUDIO_ROOT: ${{ runner.temp }}/audit-studio
+        run: python3 -m unittest tests.test_e01_contract_parity -v
       - name: Verify paired scope and closure publication bytes
         run: |
           set -euo pipefail
