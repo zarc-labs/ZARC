@@ -220,9 +220,9 @@ class MasterRtmMetricTests(unittest.TestCase):
                 self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
-        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 285)
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 287)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
-        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 377)
+        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 379)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
         self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 170)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
@@ -236,8 +236,8 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        self.assertEqual(gap["unit_selector_gap"]["count"], 95)
-        self.assertEqual(gap["test_path_gap"]["count"], 41)
+        self.assertEqual(gap["unit_selector_gap"]["count"], 93)
+        self.assertEqual(gap["test_path_gap"]["count"], 39)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
 

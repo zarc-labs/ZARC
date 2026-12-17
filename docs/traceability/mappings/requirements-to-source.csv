@@ -31,6 +31,8 @@ ZARC-ADOPT-009,src/runtime/core/include/zarc/portfolio_lifecycle.h,CANDIDATE_SOU
 ZARC-ADOPT-010,src/engineering/platform/hardware_lifecycle.py,CANDIDATE_SOURCE
 ZARC-ADOPT-010,src/engineering/platform/profile_budget.py,CANDIDATE_SOURCE
 ZARC-ADOPT-011,src/engineering/simulation/can_bus_lifecycle.py,CANDIDATE_SOURCE
+ZARC-ADOPT-011,src/engineering/simulation/can_platform.py,CANDIDATE_SOURCE
+ZARC-ADOPT-011,src/engineering/simulation/communication_socketcan.py,CANDIDATE_SOURCE
 ZARC-ADOPT-012,src/engineering/simulation/lin.py,CANDIDATE_SOURCE
 ZARC-ADOPT-012,src/engineering/simulation/lin_cluster.py,CANDIDATE_SOURCE
 ZARC-ADOPT-013,src/engineering/simulation/ethernet_link.py,CANDIDATE_SOURCE
@@ -45,6 +47,7 @@ ZARC-ADOPT-020,src/engineering/simulation/communication_session.py,CANDIDATE_SOU
 ZARC-ADOPT-020,src/engineering/simulation/mailbox_transport.py,CANDIDATE_SOURCE
 ZARC-ADOPT-020,src/engineering/simulation/transport_budget.py,CANDIDATE_SOURCE
 ZARC-ADOPT-020,src/engineering/simulation/transport_contracts.py,CANDIDATE_SOURCE
+ZARC-ADOPT-021,src/engineering/simulation/communication_j1939.py,CANDIDATE_SOURCE
 ZARC-ADOPT-021,src/engineering/simulation/isobus_gateway.py,CANDIDATE_SOURCE
 ZARC-ADOPT-022,src/engineering/simulation/reference_graph_campaign.py,CANDIDATE_SOURCE
 ZARC-ADOPT-022,src/engineering/simulation/reference_host_campaign.py,CANDIDATE_SOURCE
@@ -218,6 +221,8 @@ ZARC-ADOPT-069,src/engineering/platform/inference_provider.py,CANDIDATE_SOURCE
 ZARC-ADOPT-069,src/engineering/platform/inference_runtime.py,CANDIDATE_SOURCE
 ZARC-ADOPT-069,src/engineering/platform/model_admission.py,CANDIDATE_SOURCE
 ZARC-ADOPT-069,src/engineering/platform/model_drift.py,CANDIDATE_SOURCE
+ZARC-ADOPT-069,src/engineering/services/assurance_review.py,CANDIDATE_SOURCE
+ZARC-ADOPT-069,src/engineering/services/policy.py,CANDIDATE_SOURCE
 ZARC-ADOPT-070,src/engineering/platform/inference_evaluation.py,CANDIDATE_SOURCE
 ZARC-ADOPT-070,src/engineering/platform/inference_runtime.py,CANDIDATE_SOURCE
 ZARC-ADOPT-074,simulation/vehicle/reference_host_model.c,CANDIDATE_SOURCE
@@ -351,6 +356,7 @@ ZARC-CON-023,src/runtime/core/include/zarc/cbor_schema.h,CANDIDATE_SOURCE
 ZARC-CON-023,src/runtime/core/include/zarc/core.h,CANDIDATE_SOURCE
 ZARC-CON-023,src/runtime/core/src/cbor_schema.c,CANDIDATE_SOURCE
 ZARC-CON-023,src/runtime/core/src/core.c,CANDIDATE_SOURCE
+ZARC-CON-027,src/engineering/simulation/communication_canopen.py,CANDIDATE_SOURCE
 ZARC-CON-027,src/engineering/simulation/protocol_admission.py,CANDIDATE_SOURCE
 ZARC-CON-027,src/engineering/simulation/transport_contracts.py,CANDIDATE_SOURCE
 ZARC-CON-028,src/runtime/core/include/zarc/grouped_signals.h,CANDIDATE_SOURCE
@@ -486,6 +492,7 @@ ZARC-GOV-003.1,src/engineering/platform/supply_chain_statement.py,CANDIDATE_SOUR
 ZARC-GOV-003.1,src/engineering/services/qualification_review.py,CANDIDATE_SOURCE
 ZARC-HOST-001,src/engineering/platform/isolation_budget.py,CANDIDATE_SOURCE
 ZARC-HOST-001,src/engineering/platform/processor_domains.py,CANDIDATE_SOURCE
+ZARC-HOST-001,src/engineering/services/controller_placement.py,CANDIDATE_SOURCE
 ZARC-HOST-001,src/engineering/services/host_isolation.py,CANDIDATE_SOURCE
 ZARC-HOST-001,src/engineering/simulation/host_domain_observations.py,CANDIDATE_SOURCE
 ZARC-HOST-001,src/engineering/simulation/host_resources.py,CANDIDATE_SOURCE
@@ -542,6 +549,7 @@ ZARC-NET-002,src/engineering/simulation/mailbox_transport.py,CANDIDATE_SOURCE
 ZARC-NET-003,src/engineering/platform/processor_domains.py,CANDIDATE_SOURCE
 ZARC-NET-004,src/engineering/platform/zonal_endpoint.py,CANDIDATE_SOURCE
 ZARC-NET-005,src/engineering/simulation/communication_canxl.py,CANDIDATE_SOURCE
+ZARC-NET-005,src/engineering/simulation/communication_flexray.py,CANDIDATE_SOURCE
 ZARC-NET-006,src/engineering/simulation/pcie_link.py,CANDIDATE_SOURCE
 ZARC-NET-007,src/engineering/platform/zonal_traffic.py,CANDIDATE_SOURCE
 ZARC-NET-010,src/engineering/simulation/communication_session.py,CANDIDATE_SOURCE
