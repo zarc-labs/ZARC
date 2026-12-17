@@ -68,8 +68,11 @@ EXPECTED_PACKAGES = frozenset({
 # A source distribution is allowed to carry the checkout documents below and
 # the package tree. ``tests/test*.py`` arrives through the distutils sdist
 # default; the wheel, which is the install artifact, carries none of it.
+# NOTICE is a root redistribution document (Apache-2.0 section 4(d) and the
+# LICENSING.md dual-posture rule); setuptools carries it into the sdist like
+# the LICENSE files, so it belongs in the documented allowance.
 SDIST_EXTRA_ALLOWANCE = ("pyproject.toml", "README.md", "AUTHORS.md", "LICENSE", "LICENSE-MIT",
-                         "PKG-INFO", "setup.cfg")
+                         "NOTICE", "PKG-INFO", "setup.cfg")
 
 ARTIFACTS = {}
 
