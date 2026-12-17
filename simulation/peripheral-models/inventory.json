@@ -35,8 +35,8 @@
       "build_system": "python-runner",
       "execution_targets": ["qemu-system-arm-11.0.0-ast2600"],
       "test_rig": "python-host-parser",
-      "host_checks": ["python test_run.py host parser/command tests"],
-      "host_test_files": ["test_run.py"],
+      "host_checks": ["python test_i3c_qemu_run.py host parser/command tests"],
+      "host_test_files": ["test_i3c_qemu_run.py"],
       "emulator_required": true,
       "execution_status": "NOT_RUN",
       "note": "Host parser tests never establish guest execution; the QEMU 11.0.0 binary and the trusted Aspeed SDK image are absent on the B07 host."
@@ -70,8 +70,8 @@
       "build_system": "zephyr-cmake",
       "execution_targets": ["native_sim"],
       "test_rig": "python-host-parser",
-      "host_checks": ["python test_run.py host runner tests for I2S/TDM4 wiring"],
-      "host_test_files": ["test_run.py"],
+      "host_checks": ["python test_native_media_run.py host runner tests for I2S/TDM4 wiring"],
+      "host_test_files": ["test_native_media_run.py"],
       "emulator_required": false,
       "execution_status": "NOT_RUN",
       "note": "Host runner tests do not establish native or physical I2S/TDM behaviour."

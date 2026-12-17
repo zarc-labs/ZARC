@@ -42,7 +42,7 @@
           "selector": "run_independent_lifecycle"
         },
         {
-          "path": "simulation/os-profiles/linux-virt/test_run.py",
+          "path": "simulation/os-profiles/linux-virt/test_linux_virt_run.py",
           "selector": "test_isolated_command"
         },
         {

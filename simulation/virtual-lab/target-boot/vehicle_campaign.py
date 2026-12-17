@@ -7,6 +7,7 @@ here. Native role status is not a production safety or actuator permission.
 """
 import argparse
 from contextlib import ExitStack
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,9 +15,32 @@ import re
 import subprocess
 import sys
 
-from run import PROFILES, ZEPHYR, capture, digest, verify_identity
 from aggregate import probe
 from session import NativeSession, command_for, parse_status
+
+
+def _load_local(name):
+    """Import the module that sits next to this file, resolved by absolute path.
+
+    A bare ``from run import ...`` resolves through sys.path and sys.modules,
+    so under a repository-wide pytest collection it can pick up a different
+    simulation directory's module with the same basename (for example
+    simulation/hardware-validation/run.py, which defines no PROFILES).
+    Deriving the path from __file__ keeps the import deterministic whether
+    this file is run as a script, imported by a test, or collected from the
+    repository root. See issue #1368; same pattern as session.py and
+    aggregate.py.
+    """
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_target_boot_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+run = _load_local("run")
+PROFILES, ZEPHYR, capture, digest, verify_identity = (
+    run.PROFILES, run.ZEPHYR, run.capture, run.digest, run.verify_identity)
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT / "src"))

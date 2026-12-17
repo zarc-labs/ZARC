@@ -26,7 +26,7 @@
         "src/engineering/simulation/p01_project.py"
       ],
       "test_importers": [
-        "simulation/virtual-lab/target-boot/test_run.py",
+        "simulation/virtual-lab/target-boot/test_target_boot_run.py",
         "simulation/virtual-lab/tests/test_integrated_vehicle.py",
         "simulation/virtual-lab/verification/test_protocol_validation.py",
         "simulation/virtual-lab/visualization/test_vehicle_live_view.py",
