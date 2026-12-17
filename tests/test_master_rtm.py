@@ -152,8 +152,9 @@ class MasterRtmDanglingReferenceTests(unittest.TestCase):
             elif row["row_class"] == "BASELINE_CLAUSE":
                 self.assertIn(row["obligation_id"], clause_ids)
                 self.assertIn(row["requirement_id"], requirement_ids)
-            if row["stakeholder_need_id"] != "-":
-                self.assertIn(row["stakeholder_need_id"], needs)
+            for token in row["stakeholder_need_id"].split(";"):
+                if token != "-":
+                    self.assertIn(token, needs)
 
     def test_cross_repo_rows_resolve_against_the_mirror_register(self):
         tasks = self.data["tasks"]
@@ -199,6 +200,133 @@ class MasterRtmDanglingReferenceTests(unittest.TestCase):
             self._selector_exists("tests.test_master_rtm.MasterRtmSchemaTests.test_nonexistent_method")
 
 
+class MasterRtmPointerTests(unittest.TestCase):
+    """G4-02: baseline rows are pointer records, transcribed verbatim or '-'.
+
+    Every populated pointer must equal the controlled-input value set for that
+    obligation, every '-' must mean the inputs record nothing, and anchors the
+    inputs do not carry (symbols, line ranges, commits, executed identities)
+    must stay '-'.
+    """
+
+    def setUp(self):
+        self.data = collect(ROOT)
+        self.rows = rows_of(self.data)
+        self.baseline = [row for row in self.rows
+                         if row["row_class"] in BASELINE_CLASSES]
+        self.requirement_rows = [row for row in self.baseline
+                                 if row["row_class"] == "BASELINE_REQUIREMENT"]
+        self.clause_rows = [row for row in self.baseline
+                            if row["row_class"] == "BASELINE_CLAUSE"]
+
+    @staticmethod
+    def cell(row, column):
+        return [] if row[column] == "-" else row[column].split(";")
+
+    def test_the_full_stakeholder_need_set_renders_verbatim_per_requirement_row(self):
+        declared = {row["ID"]: row["Stakeholder_needs"] for row in self.data["requirements"]}
+        for row in self.requirement_rows:
+            self.assertEqual(row["stakeholder_need_id"], declared[row["obligation_id"]])
+        for row in self.clause_rows + [r for r in self.rows
+                                       if r["row_class"] == "CROSS_REPO_CANDIDATE"]:
+            self.assertEqual(row["stakeholder_need_id"], "-")
+
+    def test_every_declared_need_appears_in_the_rtm_need_column(self):
+        declared = {row["ID"] for row in self.data["needs"]}
+        referenced = {token for row in self.rows
+                      for token in row["stakeholder_need_id"].split(";")
+                      if token != "-"}
+        self.assertEqual(len(declared), 54)
+        self.assertEqual(referenced, declared)
+        # The three needs that only ever followed a first entry (audit G4-03)
+        # must now be reachable from the matrix column alone.
+        for late_need in ("N44", "N48", "N49"):
+            self.assertIn(late_need, referenced)
+
+    def test_source_file_pointers_mirror_the_candidate_link_exactly(self):
+        linked = {link["requirement_id"]: link for link in self.data["links"]}
+        for row in self.baseline:
+            expected = sorted(linked[row["obligation_id"]].get("source_paths") or [])
+            actual = self.cell(row, "source_file")
+            self.assertEqual(actual, expected, row["obligation_id"])
+            for path in actual:
+                self.assertTrue((ROOT / path).exists(), path)
+        counts = Counter(row["row_class"] for row in self.baseline
+                         if row["source_file"] != "-")
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 380)
+        self.assertEqual(counts["BASELINE_CLAUSE"], 46)
+        self.assertEqual(sum(counts.values()), 426)
+
+    def test_test_file_pointers_mirror_the_mapping_register_exactly(self):
+        expected = {}
+        for row in self.data["mapping_tests"]:
+            if row["Kind"] in master_rtm.TEST_POINTER_KINDS:
+                value = (row["Value"] or "").strip()
+                if value and value != "-":
+                    expected.setdefault(row["Obligation_ID"], set()).add(value)
+        for row in self.baseline:
+            want = sorted(expected.get(row["obligation_id"], []))
+            actual = self.cell(row, "test_file")
+            self.assertEqual(actual, want, row["obligation_id"])
+            for path in actual:
+                self.assertTrue((ROOT / path).exists(), path)
+        counts = Counter(row["row_class"] for row in self.baseline
+                         if row["test_file"] != "-")
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 341)
+        self.assertEqual(counts["BASELINE_CLAUSE"], 38)
+        self.assertEqual(sum(counts.values()), 379)
+
+    def test_cross_repo_rows_carry_no_in_tree_pointers(self):
+        for row in self.rows:
+            if row["row_class"] == "CROSS_REPO_CANDIDATE":
+                self.assertEqual(row["source_file"], "-")
+                self.assertEqual(row["test_file"], "-")
+
+    def test_anchors_the_inputs_do_not_record_stay_hyphen(self):
+        for row in self.rows:
+            for column in ("source_symbol", "source_start_line", "source_end_line",
+                           "implementation_commit_sha", "source_permalink",
+                           "test_case_id", "test_symbol", "test_assertion"):
+                self.assertEqual(row[column], "-", f"{row['obligation_id']}.{column}")
+
+    def test_the_test_mapping_register_is_a_declared_input(self):
+        self.assertIn(master_rtm.MAPPING_TESTS, master_rtm.INPUT_PATHS)
+        manifest = json.loads((ROOT / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
+        self.assertIn(master_rtm.MAPPING_TESTS.as_posix(), manifest["inputs"])
+
+    def test_a_link_without_source_paths_renders_hyphen(self):
+        # Synthetic input: pointers never fabricate a value the link omits.
+        mutated = json.loads(json.dumps(self.data))
+        for link in mutated["links"]:
+            link["source_paths"] = []
+        rows = build_rows(mutated)
+        for row in rows:
+            if row["row_class"] in BASELINE_CLASSES:
+                self.assertEqual(row["source_file"], "-", row["obligation_id"])
+
+    def test_dropping_mapping_rows_hyphens_only_the_affected_rows(self):
+        mutated = json.loads(json.dumps(self.data))
+        victim = next(row["obligation_id"] for row in self.clause_rows
+                      if row["test_file"] != "-")
+        mutated["mapping_tests"] = [entry for entry in mutated["mapping_tests"]
+                                    if entry["Obligation_ID"] != victim]
+        rendered = {row["obligation_id"]: row for row in build_rows(mutated)}
+        self.assertEqual(rendered[victim]["test_file"], "-")
+        for row in self.baseline:
+            if row["obligation_id"] != victim:
+                self.assertEqual(rendered[row["obligation_id"]]["test_file"],
+                                 row["test_file"], row["obligation_id"])
+
+    def test_a_multi_need_requirement_keeps_its_full_cell_after_mutation(self):
+        mutated = json.loads(json.dumps(self.data))
+        target = next(row for row in mutated["requirements"]
+                      if ";" in row["Stakeholder_needs"])
+        target["Stakeholder_needs"] = target["Stakeholder_needs"] + ";N01"
+        rendered = {row["obligation_id"]: row for row in build_rows(mutated)}
+        self.assertEqual(rendered[target["ID"]]["stakeholder_need_id"],
+                         target["Stakeholder_needs"])
+
+
 class MasterRtmMetricTests(unittest.TestCase):
     def setUp(self):
         self.data = collect(ROOT)
@@ -220,9 +348,9 @@ class MasterRtmMetricTests(unittest.TestCase):
                 self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
-        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 285)
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 287)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
-        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 377)
+        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 379)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
         self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 170)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
@@ -236,8 +364,8 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        self.assertEqual(gap["unit_selector_gap"]["count"], 95)
-        self.assertEqual(gap["test_path_gap"]["count"], 41)
+        self.assertEqual(gap["unit_selector_gap"]["count"], 93)
+        self.assertEqual(gap["test_path_gap"]["count"], 39)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
 
@@ -246,6 +374,20 @@ class MasterRtmMetricTests(unittest.TestCase):
         self.assertEqual(done["baseline_approval_status"], "PENDING")
         self.assertEqual(done["executed_evidence_rows"], 0)
         self.assertFalse(done["program_completion_claim_supported"])
+
+    def test_pointer_reconciliation_reports_the_exact_population(self):
+        entry = self.metrics["reconciliation"]["rtm_pointer_columns"]
+        self.assertEqual(entry["distinct_needs_referenced_in_rtm"], 54)
+        self.assertEqual(entry["distinct_needs_declared"], 54)
+        self.assertEqual(entry["populated_rows_by_class"]["stakeholder_need_id"],
+                         {"BASELINE_REQUIREMENT": 380, "BASELINE_CLAUSE": 0,
+                          "CROSS_REPO_CANDIDATE": 0})
+        self.assertEqual(entry["populated_rows_by_class"]["source_file"],
+                         {"BASELINE_REQUIREMENT": 380, "BASELINE_CLAUSE": 46,
+                          "CROSS_REPO_CANDIDATE": 0})
+        self.assertEqual(entry["populated_rows_by_class"]["test_file"],
+                         {"BASELINE_REQUIREMENT": 341, "BASELINE_CLAUSE": 38,
+                          "CROSS_REPO_CANDIDATE": 0})
 
 
 class MasterRtmFreshnessTests(unittest.TestCase):

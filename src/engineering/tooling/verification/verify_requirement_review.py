@@ -1,4 +1,4 @@
-"""Check completeness and identity of the candidate semantic review, not its approval."""
+"""Check completeness and identity of the requirement review, not its acceptance."""
 # SPDX-License-Identifier: Apache-2.0
 import csv
 import hashlib
@@ -10,6 +10,13 @@ REGISTER_COUNT = 380
 REVIEW_HEADER = ("Requirement_ID", "Existing_Primary", "Proposed_Support",
                  "Candidate_Review_Finding", "Reviewed_Basis", "Review_Status", "Acceptance")
 BOUND_FIELDS = ("Scope", "Requirement", "Acceptance")
+# Owner dispositions recorded under the 2026-12-17 delegation (provenance anchor:
+# docs/governance/owner-delegation-2026-12-17.md). The provenance token is mandatory:
+# it discloses owner-delegated / agent-executed review and forbids implying a
+# named-human personal review. Undispositioned or promoted statuses are refused.
+DELEGATED_DISPOSITIONS = ("OWNER_ACCEPTED; DELEGATED_AGENT_EXECUTED_2026-12-17",
+                          "OWNER_ACCEPTED_WITH_NOTE; DELEGATED_AGENT_EXECUTED_2026-12-17",
+                          "OWNER_REJECTED; DELEGATED_AGENT_EXECUTED_2026-12-17")
 
 
 def read(path, header=None):
@@ -59,14 +66,15 @@ def main():
             errors.append(f"{rid}: missing individualized review finding")
         if rid in by_id and row["Reviewed_Basis"] != basis(by_id[rid]):
             errors.append(f"{rid}: review is not bound to the current requirement text and acceptance criterion")
-        if row["Review_Status"] != "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING":
-            errors.append(f"{rid}: unauthorized status promotion")
+        if row["Review_Status"] not in DELEGATED_DISPOSITIONS:
+            errors.append(f"{rid}: unauthorized status promotion "
+                          "(not a recorded delegated-owner disposition)")
         if row["Acceptance"] != "NOT RUN":
             errors.append(f"{rid}: unauthorized acceptance promotion")
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"PASS: {len(rows)} exact requirement review records bound to the reviewed text across {len(paths)} files. "
-          "Candidate findings only; owner disposition and independent acceptance remain open.")
+          "Owner dispositions recorded under delegated authority (2026-12-17); independent acceptance NOT RUN.")
 
 
 if __name__ == "__main__":

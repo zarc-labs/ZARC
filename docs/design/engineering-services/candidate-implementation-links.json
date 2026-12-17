@@ -4535,7 +4535,7 @@
         "src/runtime/core/zephyr-tests/rt-013/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Zephyr timer ISR nonblocking queue submission tested at saturation and available capacity; actual full ISR timing, approved bounds and uncertainty remain open. Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open.",
+      "scope": "Zephyr timer ISR nonblocking queue submission tested at saturation and available capacity; actual full ISR timing, approved bounds and uncertainty remain open. Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open. G5-02 verification (trace-links wave): the bindings/native-app link was audited as CI-orphaned; re-inspection shows it is built and executed by the verify-synchronized-simulation.yml clock job via simulation/providers/runtime-lockstep/run-native-isolated.sh (west twister -T src/runtime/core/bindings/native-app on qemu_cortex_m3 and qemu_riscv32), so the candidate link is retained and now carries the explicit current workflow_test_ref above instead of only the retired-workflow record. Linkage documents CI wiring; physical interrupt-duration and device-pending evidence remain open.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -4543,6 +4543,13 @@
           "test_path": "src/runtime/core/zephyr-tests/rt-013/src/main.c",
           "selector": "ZTEST(rt013,test_native_isr_ingress)",
           "scope": "Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open."
+        },
+        {
+          "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(atomic_get(&release_in_isr) && atomic_get(&release_count)==2 && !atomic_get(&enqueue_failed));",
+          "scope": "The native-app Zephyr fixture is built and executed inside CI: the verify-synchronized-simulation.yml clock job runs simulation/providers/runtime-lockstep/run-native-isolated.sh, which invokes west twister -T src/runtime/core/bindings/native-app on qemu_cortex_m3 and qemu_riscv32; the timer-ISR release and saturation-refusal CHECK executes in the virtual firmware."
         }
       ],
       "retired_workflow": ".github/workflows/verify-synchronized-simulation.yml",
@@ -4598,7 +4605,7 @@
         "src/runtime/core/bindings/native-app/src/main.c"
       ],
       "workflow": ".github/workflows/verify-synchronized-simulation.yml",
-      "scope": "Virtual local execution continues while host waits; actual external transport and approved interference/timing campaign remain open. Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture is assigned to the restored clock workflow; exact-revision execution remains separate.",
+      "scope": "Virtual local execution continues while host waits; actual external transport and approved interference/timing campaign remain open. Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture is assigned to the restored clock workflow; exact-revision execution remains separate. G5-02 verification (trace-links wave): audited as a dead candidate link; re-inspection confirms the verify-synchronized-simulation.yml clock job builds and runs this native-app fixture via simulation/providers/runtime-lockstep/run-native-isolated.sh (west twister on qemu_cortex_m3/qemu_riscv32), so the named workflow and refs are current and retained unchanged; linkage is not an executed-acceptance claim.",
       "workflow_test_refs": [
         {
           "job": "clock",
@@ -5661,19 +5668,41 @@
       "requirement_id": "ZARC-NET-005",
       "design": "simulation/vehicle/communication-canxl.md",
       "source_paths": [
-        "src/engineering/simulation/communication_canxl.py"
+        "src/engineering/simulation/communication_canxl.py",
+        "src/engineering/simulation/communication_flexray.py"
       ],
       "test_paths": [
-        "tests/simulation/test_communication_canxl.py"
+        "tests/simulation/test_communication_canxl.py",
+        "tests/simulation/test_communication_flexray.py",
+        "tests/simulation/test_flexray_dimensions.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected CAN XL bounded host frame codec; native virtual bus execution, other allocated network providers and physical timing remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected CAN XL bounded host frame codec; native virtual bus execution, other allocated network providers and physical timing remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Additional candidate (trace-links wave): tests/simulation/test_communication_flexray.py and tests/simulation/test_flexray_dimensions.py exercise the bounded FlexRay static-slot schedule contract (cycle expansion, unallocated-slot refusal, strict valid-flag identity, deterministic schedule replay) as traced by simulation/vehicle/communication-flexray.md; the flexray-virtual job runs both explicitly. Pure host fixtures; the FlexRay PHY, clock synchronization, dynamic segments and an independent peer remain open.",
       "unit_test_ids": [
         "tests.simulation.test_communication_canxl.CanXLTests.test_roundtrip",
-        "tests.simulation.test_communication_canxl.CanXLTests.test_refusals"
+        "tests.simulation.test_communication_canxl.CanXLTests.test_refusals",
+        "tests.simulation.test_communication_flexray.FlexRayTests.test_admission",
+        "tests.simulation.test_communication_flexray.FlexRayTests.test_overlap_and_bounds",
+        "tests.simulation.test_flexray_dimensions.FlexRayDimensionTests.test_cycle_expansion_boundaries_per_repetition",
+        "tests.simulation.test_flexray_dimensions.FlexRayDimensionTests.test_unallocated_slot_refused_even_when_invalid"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-flexray-silkit.yml",
+          "job": "flexray-virtual",
+          "test_path": "tests/simulation/test_communication_flexray.py",
+          "selector": "def test_admission(self):",
+          "scope": "The folded flexray-virtual job explicitly discovers the FlexRay static-slot suite."
+        },
+        {
+          "workflow": ".github/workflows/verify-flexray-silkit.yml",
+          "job": "flexray-virtual",
+          "test_path": "tests/simulation/test_flexray_dimensions.py",
+          "selector": "def test_unallocated_slot_refused_even_when_invalid(self):",
+          "scope": "The folded flexray-virtual job explicitly discovers the FlexRay dimension regression suite."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-NET-011",
@@ -5738,12 +5767,18 @@
       ],
       "test_paths": [
         "tests/simulation/test_communication_isotp.py",
-        "src/runtime/core/tests/test_contract_path.c"
+        "src/runtime/core/tests/test_contract_path.c",
+        "tests/simulation/test_isotp_dimensions.py",
+        "tests/simulation/test_diagnostic_isotp.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected ISO-TP application payload admission; actual kernel transport and diagnostic fixture require separately executed virtual-CAN workflow; independent peer remains open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open.",
+      "scope": "Selected ISO-TP application payload admission; actual kernel transport and diagnostic fixture require separately executed virtual-CAN workflow; independent peer remains open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open. Additional CI wiring (trace-links wave): tests.simulation.test_isotp_dimensions pins the ISO-TP UAPI constants, flow-control serialization and exact payload bounds and is explicitly discovered by the dedicated verify-isotp-virtual gate; linkage records CI wiring at declaration level only, not an executed acceptance claim; the independent peer and full protocol conformance remain open. The kernel-transport diagnostic exchange fixture tests/simulation/test_diagnostic_isotp.py (verify-isotp-virtual gate) exercises a segmented response and explicit negative-response reporting over the Linux ISO-TP binding on a virtual interface; kernel-transport execution only, independent peer and timeout campaigns remain open.",
       "unit_test_ids": [
-        "tests.simulation.test_communication_isotp.IsoTpTests.test_payload_bounds"
+        "tests.simulation.test_communication_isotp.IsoTpTests.test_payload_bounds",
+        "tests.simulation.test_isotp_dimensions.IsoTpDimensionTests.test_kernel_uapi_constants_are_pinned",
+        "tests.simulation.test_isotp_dimensions.IsoTpDimensionTests.test_flow_control_serialization_is_pinned",
+        "tests.simulation.test_isotp_dimensions.IsoTpDimensionTests.test_payload_accepts_exact_boundary_lengths",
+        "tests.simulation.test_diagnostic_isotp.DiagnosticIsoTpTests.test_native_read_only_exchange"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": [
@@ -5781,6 +5816,20 @@
           "test_path": "src/runtime/core/tests/test_contract_path.c",
           "selector": "CHECK(zarc_isotp_receiver_failure(&receiver) == ZARC_ISOTP_FAIL_SEQUENCE);",
           "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "workflow": ".github/workflows/verify-isotp-virtual.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_isotp_dimensions.py",
+          "selector": "def test_kernel_uapi_constants_are_pinned(self):",
+          "scope": "Dedicated verify-isotp-virtual gate explicitly discovers the ISO-TP dimension regression suite."
+        },
+        {
+          "workflow": ".github/workflows/verify-isotp-virtual.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_diagnostic_isotp.py",
+          "selector": "def test_native_read_only_exchange(self):",
+          "scope": "Dedicated verify-isotp-virtual gate explicitly discovers the kernel ISO-TP diagnostic exchange fixture (segmented 67-byte response and explicit negative-response reporting); the fixture skips without kernel CAN_ISOTP and states acceptance NOT RUN."
         }
       ],
       "native_source_anchors": [
@@ -5910,19 +5959,50 @@
       "requirement_id": "ZARC-ADOPT-021",
       "design": "simulation/vehicle/isobus-gateway.md",
       "source_paths": [
-        "src/engineering/simulation/isobus_gateway.py"
+        "src/engineering/simulation/isobus_gateway.py",
+        "src/engineering/simulation/communication_j1939.py"
       ],
       "test_paths": [
-        "tests/simulation/test_isobus_gateway.py"
+        "tests/simulation/test_isobus_gateway.py",
+        "tests/simulation/test_communication_j1939.py",
+        "tests/simulation/test_j1939_dimensions.py",
+        "tests/simulation/test_isobus_dimensions.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected synthetic ISOBUS gateway signal and authority mapping; actual protocol peers, complete application catalog and independent conformance remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected synthetic ISOBUS gateway signal and authority mapping; actual protocol peers, complete application catalog and independent conformance remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Additional candidate (trace-links wave): tests/simulation/test_communication_j1939.py, tests/simulation/test_j1939_dimensions.py and tests/simulation/test_isobus_dimensions.py exercise passive J1939 PDU1/PDU2 identifier interpretation, datagram metadata typing and the synthetic ISOBUS gateway signal/ABI boundaries, as traced by simulation/vehicle/communication-j1939.md and simulation/vehicle/isobus-gateway.md; the verify-j1939-virtual and verify-isobus-virtual gates run them explicitly. Independent existing peers, address claiming, the SPN database and approved edition admission remain open.",
       "unit_test_ids": [
         "tests.simulation.test_isobus_gateway.GatewayTests.test_selected_mapping",
-        "tests.simulation.test_isobus_gateway.GatewayTests.test_abi_mapping_and_authority"
+        "tests.simulation.test_isobus_gateway.GatewayTests.test_abi_mapping_and_authority",
+        "tests.simulation.test_communication_j1939.J1939Tests.test_pdu1_and_pdu2",
+        "tests.simulation.test_communication_j1939.J1939Tests.test_bounds",
+        "tests.simulation.test_j1939_dimensions.J1939DimensionTests.test_pdu1_pdu2_boundary_at_pf_239_240",
+        "tests.simulation.test_isobus_dimensions.IsobusDimensionTests.test_little_endian_signal_extraction_is_pinned",
+        "tests.simulation.test_isobus_dimensions.IsobusDimensionTests.test_abi_record_dlc_trims_payload_beyond_declared_size"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-j1939-virtual.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_communication_j1939.py",
+          "selector": "def test_pdu1_and_pdu2(self):",
+          "scope": "Dedicated verify-j1939-virtual gate explicitly discovers the passive J1939 identifier suite."
+        },
+        {
+          "workflow": ".github/workflows/verify-j1939-virtual.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_j1939_dimensions.py",
+          "selector": "def test_pdu1_pdu2_boundary_at_pf_239_240(self):",
+          "scope": "Dedicated verify-j1939-virtual gate explicitly discovers the J1939 dimension regression suite."
+        },
+        {
+          "workflow": ".github/workflows/verify-isobus-virtual.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_isobus_dimensions.py",
+          "selector": "def test_little_endian_signal_extraction_is_pinned(self):",
+          "scope": "Dedicated verify-isobus-virtual gate explicitly discovers the ISOBUS gateway dimension regression suite."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-021",
@@ -5963,18 +6043,42 @@
       "requirement_id": "ZARC-ADOPT-011",
       "design": "simulation/vehicle/can-bus-lifecycle.md",
       "source_paths": [
-        "src/engineering/simulation/can_bus_lifecycle.py"
+        "src/engineering/simulation/can_bus_lifecycle.py",
+        "src/engineering/simulation/communication_socketcan.py",
+        "src/engineering/simulation/can_platform.py"
       ],
       "test_paths": [
-        "tests/simulation/test_can_bus_lifecycle.py"
+        "tests/simulation/test_can_bus_lifecycle.py",
+        "tests/simulation/test_communication_socketcan.py",
+        "tests/simulation/test_socketcan_frame_dimensions.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected CAN/CAN FD state and explicit recovery policy; actual controller behavior, bus workload and independent physical evidence remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected CAN/CAN FD state and explicit recovery policy; actual controller behavior, bus workload and independent physical evidence remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Additional candidate (trace-links wave): tests/simulation/test_communication_socketcan.py and tests/simulation/test_socketcan_frame_dimensions.py exercise the selected Linux SocketCAN classical/CAN FD ABI codec for the dedicated virtual-interface fixture (kernel layout and mask pinning, unsupported-frame refusal, non-virtual-interface refusal, every legal FD DLC and DLC truncation), recorded as the WP06 classical CAN/CAN FD scope in simulation/vehicle/communication-portfolio.md; the verify-can-virtual job runs both explicitly. Virtual-only codec admission; the independent physical peer, approved frame sizes on hardware, peak bus load and approved recovery evidence remain open.",
       "unit_test_ids": [
-        "tests.simulation.test_can_bus_lifecycle.BusLifecycle.test_error_and_recovery"
+        "tests.simulation.test_can_bus_lifecycle.BusLifecycle.test_error_and_recovery",
+        "tests.simulation.test_communication_socketcan.SocketCANTests.test_kernel_layout",
+        "tests.simulation.test_communication_socketcan.SocketCANTests.test_refuses_unsupported_frames",
+        "tests.simulation.test_communication_socketcan.SocketCANTests.test_rejects_nonvirtual_interface",
+        "tests.simulation.test_socketcan_frame_dimensions.SocketcanFrameDimensionTests.test_fd_round_trip_covers_every_legal_dlc",
+        "tests.simulation.test_socketcan_frame_dimensions.SocketcanFrameDimensionTests.test_dlc_truncation_ignores_padding_beyond_declared_length"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-offline-review-gates.yml",
+          "job": "verify-can-virtual",
+          "test_path": "tests/simulation/test_communication_socketcan.py",
+          "selector": "def test_kernel_layout(self):",
+          "scope": "The folded verify-can-virtual job explicitly discovers the SocketCAN fixture suite."
+        },
+        {
+          "workflow": ".github/workflows/verify-offline-review-gates.yml",
+          "job": "verify-can-virtual",
+          "test_path": "tests/simulation/test_socketcan_frame_dimensions.py",
+          "selector": "def test_fd_round_trip_covers_every_legal_dlc(self):",
+          "scope": "The folded verify-can-virtual job explicitly discovers the SocketCAN frame dimension suite."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-006",
@@ -6354,7 +6458,7 @@
         "src/runtime/core/bindings/native-app/src/main.c"
       ],
       "workflow": ".github/workflows/verify-synchronized-simulation.yml",
-      "scope": "Selected native virtual local dispatch continuity during host outage and recovery; autonomous function inventory and actual physical link outage remain open. Selected local outbox boundary; actual autonomy and physical link-loss campaign remain open.",
+      "scope": "Selected native virtual local dispatch continuity during host outage and recovery; autonomous function inventory and actual physical link outage remain open. Selected local outbox boundary; actual autonomy and physical link-loss campaign remain open. G5-02 verification (trace-links wave): audited as a dead candidate link; re-inspection confirms the verify-synchronized-simulation.yml clock job builds and runs this native-app fixture via simulation/providers/runtime-lockstep/run-native-isolated.sh (west twister on qemu_cortex_m3/qemu_riscv32), so the named workflow and refs are current and retained unchanged; linkage is not an executed-acceptance claim.",
       "workflow_test_refs": [
         {
           "job": "clock",
@@ -9400,20 +9504,28 @@
       "design": "simulation/vehicle/protocol-host-adapter-runtime.md",
       "source_paths": [
         "src/engineering/simulation/protocol_admission.py",
-        "src/engineering/simulation/transport_contracts.py"
+        "src/engineering/simulation/transport_contracts.py",
+        "src/engineering/simulation/communication_canopen.py"
       ],
       "test_paths": [
         "tests/simulation/test_protocol_admission.py",
-        "tests/simulation/test_transport_contracts.py"
+        "tests/simulation/test_transport_contracts.py",
+        "tests/simulation/test_communication_canopen.py",
+        "tests/simulation/test_canopen_dimensions.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected host adapter version/placement, role, operation and size admission with explicit delivery, failure and backpressure declarations. Independent selected sector peers, actual normal/unavailable/version mismatch execution and proof of no mandatory core growth remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Selected host adapter version/placement, role, operation and size admission with explicit delivery, failure and backpressure declarations. Independent selected sector peers, actual normal/unavailable/version mismatch execution and proof of no mandatory core growth remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Additional candidate (trace-links wave): tests/simulation/test_communication_canopen.py and tests/simulation/test_canopen_dimensions.py exercise the selected passive CANopen heartbeat/boot-up monitor against the allocated CANopen binding boundary of this contract, as traced by simulation/vehicle/communication-canopen.md; the verify-canopen-virtual gate runs both explicitly. NMT transmission, SDO access, device profile and an independent compatible peer remain open.",
       "unit_test_ids": [
         "tests.simulation.test_protocol_admission.BindingAdmissionTests.test_exact_admission_and_json_inventory",
         "tests.simulation.test_protocol_admission.BindingAdmissionTests.test_identity_role_version_and_budget_refusal",
         "tests.simulation.test_protocol_admission.BindingAdmissionTests.test_distinct_edition_and_placement",
         "tests.simulation.test_transport_contracts.TransportContractsTests.test_every_registered_host_provider_has_explicit_contract",
-        "tests.simulation.test_transport_contracts.TransportContractsTests.test_unallocated_or_undeclared_provider_refusal"
+        "tests.simulation.test_transport_contracts.TransportContractsTests.test_unallocated_or_undeclared_provider_refusal",
+        "tests.simulation.test_communication_canopen.CANopenTests.test_bootup_operational_expiry_recovery",
+        "tests.simulation.test_communication_canopen.CANopenTests.test_invalid_and_stale",
+        "tests.simulation.test_canopen_dimensions.CanopenDimensionTests.test_tick_ordering_is_global_and_strict",
+        "tests.simulation.test_canopen_dimensions.CanopenDimensionTests.test_expiry_age_boundary_and_recovery",
+        "tests.simulation.test_canopen_dimensions.CanopenDimensionTests.test_generation_counts_every_bootup"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": [
@@ -9430,6 +9542,20 @@
           "test_path": "tests/simulation/test_transport_contracts.py",
           "selector": "def test_unallocated_or_undeclared_provider_refusal(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/verify-canopen-virtual.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_communication_canopen.py",
+          "selector": "def test_bootup_operational_expiry_recovery(self):",
+          "scope": "Dedicated verify-canopen-virtual gate explicitly discovers the passive CANopen monitor suite."
+        },
+        {
+          "workflow": ".github/workflows/verify-canopen-virtual.yml",
+          "job": "gate",
+          "test_path": "tests/simulation/test_canopen_dimensions.py",
+          "selector": "def test_expiry_age_boundary_and_recovery(self):",
+          "scope": "Dedicated verify-canopen-virtual gate explicitly discovers the CANopen dimension regression suite."
         }
       ]
     },
@@ -11822,11 +11948,16 @@
         "src/engineering/platform/inference_runtime.py",
         "src/engineering/platform/inference_provider.py",
         "src/engineering/platform/inference_evaluation.py",
-        "src/engineering/platform/inference_input_quality.py"
+        "src/engineering/platform/inference_input_quality.py",
+        "src/engineering/services/assurance_review.py",
+        "src/engineering/services/policy.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-069 allocated to CMP-022; interfaces INT-018; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/test_b10_assurance_quality.py",
+        "tests/engineering_services/test_assurance_review.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-069 allocated to CMP-022; interfaces INT-018; gate G3; scope P; candidate source exists; integrated execution not demonstrated. Additional candidate (trace-links wave): tests/test_b10_assurance_quality.py and tests/engineering_services/test_assurance_review.py exercise the advisory AI-input gate that refuses authority transfer for integrity-bound decision records and the assurance-argument inventory that keeps operating-domain, output-insufficiency and unresolved-risk records open and never grants approval from an inventory. Synthetic defensive fixtures, not automotive safety assurance evidence; the independent assessment of data/model evidence against approved sector references and residual-risk acceptance remain open.",
       "workflow_test_refs": [],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
@@ -11838,7 +11969,14 @@
         "src/engineering/platform/inference_evaluation.py": "aaa2faa0ce9058e68006c09ddf838aa8c16ea51dabafe36903f9013d333359c7",
         "src/engineering/platform/inference_input_quality.py": "485155f0e011586d4947c087a46c32cfd308cc3724493a26742864fc692bd4c4"
       },
-      "retired_workflow": ".github/workflows/verify-engineering-services.yml"
+      "retired_workflow": ".github/workflows/verify-engineering-services.yml",
+      "unit_test_ids": [
+        "tests.test_b10_assurance_quality.AdvisoryDecisionIntegrityTests.test_decision_record_is_integrity_bound_and_authority_free",
+        "tests.test_b10_assurance_quality.AdvisoryDecisionIntegrityTests.test_malformed_proposal_shapes_are_refused",
+        "tests.test_b10_assurance_quality.AdvisoryDecisionIntegrityTests.test_all_boundary_reasons_accumulate_without_granting_anything",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_intended_function_and_lifecycle_risks_remain_open",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-032",
@@ -13606,11 +13744,14 @@
         "src/engineering/platform/processor_domains.py",
         "src/engineering/platform/isolation_budget.py",
         "src/engineering/simulation/host_domain_observations.py",
-        "src/engineering/simulation/host_resources.py"
+        "src/engineering/simulation/host_resources.py",
+        "src/engineering/services/controller_placement.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-HOST-001 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_controller_placement.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-HOST-001 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated. Additional candidate (trace-links wave): tests/engineering_services/test_controller_placement.py exercises the composition resolver that assigns each global physical host-link resource exactly one owner and refuses a conflicting direct assignment unless a named broker with a pinned arbitration policy is declared (test_global_conflict_requires_explicit_arbitration). Declaration-layer candidate only; the resolver itself reports physical_arbitration=NOT RUN, and actual broker enforcement in a deployed broker-mediated configuration remains open.",
       "workflow_test_refs": [],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
@@ -13621,7 +13762,12 @@
         "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
         "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
       },
-      "retired_workflow": ".github/workflows/verify-renode-host.yml"
+      "retired_workflow": ".github/workflows/verify-renode-host.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_unmapped_resource_and_budget_refusal"
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-011",

@@ -61,15 +61,23 @@ def validate_datagram(observed, address, expected, *, interface, pgn, source,
 def exchange_virtual():
     """Actual kernel J1939 datagrams, only fixed benign data on dedicated vcan."""
     import socket
-    from .can_platform import require
+    from .can_platform import probe_socket, require
     from .communication_socketcan import INTERFACE, virtual_interface
 
     j1939 = require('CAN_J1939', 'J1939 socket API unavailable')
     af_can = require('AF_CAN', 'J1939 socket API unavailable')
     index = virtual_interface()
     pgn, source, destination = 0xef00, 0x80, 0x81
-    with socket.socket(af_can, socket.SOCK_DGRAM, j1939) as tx, \
-            socket.socket(af_can, socket.SOCK_DGRAM, j1939) as rx:
+    # Probe through the capability seam so a kernel that defines CAN_J1939
+    # but refuses the socket fails with the typed CanPlatformUnavailable.
+    with probe_socket(af_can, socket.SOCK_DGRAM, j1939,
+                      capability_name='CAN_J1939',
+                      message='J1939 socket API unavailable',
+                      factory=socket.socket) as tx, \
+            probe_socket(af_can, socket.SOCK_DGRAM, j1939,
+                         capability_name='CAN_J1939',
+                         message='J1939 socket API unavailable',
+                         factory=socket.socket) as rx:
         for peer, address in ((tx, source), (rx, destination)):
             peer.settimeout(3)
             peer.bind((INTERFACE, 0, pgn, address))

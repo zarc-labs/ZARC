@@ -6,7 +6,7 @@ import socket
 import subprocess
 from struct import Struct
 
-from .can_platform import capability, require
+from .can_platform import capability, probe_socket, require
 
 INTERFACE = 'vcan-zarc'
 FIXTURE_ID = 0x321
@@ -78,8 +78,17 @@ def exchange(*, observer=None):
     fd_frames = require('CAN_RAW_FD_FRAMES', 'SocketCAN prerequisites unavailable')
     raw_filter = require('CAN_RAW_FILTER', 'SocketCAN prerequisites unavailable')
     index = virtual_interface()
-    with socket.socket(af_can, socket.SOCK_RAW, can_raw) as sender, \
-            socket.socket(af_can, socket.SOCK_RAW, can_raw) as receiver:
+    # Probe through the capability seam: on a kernel that defines the
+    # constants but refuses AF_CAN sockets (CAN support not compiled in),
+    # the fixture fails with the typed CanPlatformUnavailable, not a bare
+    # OSError. The factory keeps this module's socket reference as the
+    # constructor seam that the mocked-boundary tests inject.
+    with probe_socket(af_can, socket.SOCK_RAW, can_raw,
+                      message='SocketCAN prerequisites unavailable',
+                      factory=socket.socket) as sender, \
+            probe_socket(af_can, socket.SOCK_RAW, can_raw,
+                         message='SocketCAN prerequisites unavailable',
+                         factory=socket.socket) as receiver:
         for peer in (sender, receiver):
             peer.settimeout(2)
             peer.setsockopt(sol_can_raw, fd_frames, 1)
