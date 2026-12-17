@@ -475,5 +475,117 @@ int main(void)
             self.assertIn(needle, test, f"missing pending vector {needle!r}")
 
 
+# Header-only portable fixture: the MD-D1-07 clock edge. zarc::Execution's only
+# constructor is noexcept and its construction-time steady_clock read is the
+# origin for the reported callback instants, so a throwing now() would be a
+# terminate edge rather than an error value. The property cannot be forced from
+# the outside (the standard requires it only from C++20), so the driver proves it
+# holds for the toolchain building the candidate and that the clock origin is
+# actually in the reported statistics.
+EXECUTION_CLOCK_DRIVER = r"""
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "zarc/execution.hpp"
+
+#include <chrono>
+#include <cstdio>
+#include <type_traits>
+
+using namespace zarc;
+namespace {
+struct ClockPeer : Provider {
+    std::uint32_t capabilities() const noexcept override { return cap_all; }
+    bool configure(std::uint32_t, std::uint64_t) noexcept override { return true; }
+    bool initialize() noexcept override { return true; }
+    bool receive(const Message&) noexcept override { return true; }
+    bool step(std::uint64_t) noexcept override { return true; }
+    bool reset() noexcept override { return true; }
+    bool shutdown() noexcept override { return true; }
+};
+}
+
+int main()
+{
+    static_assert(std::is_nothrow_constructible<Execution, Limits>::value,
+                  "Execution must be constructible in a noexcept context (MD-D1-07)");
+    static_assert(noexcept(std::chrono::steady_clock::now()),
+                  "the host steady clock read must not throw (MD-D1-07)");
+    /* Constructed exactly as the runtime constructs it: no propagate path. If the
+     * clock read inside the class were able to throw, the header static_assert
+     * would have stopped this translation unit from compiling at all. */
+    static Execution execution{Limits{2, 8, 0, false, 0}};
+    static ClockPeer peer;
+    int failures = 0;
+    if (execution.health().state != State::stopped) {
+        std::fprintf(stderr, "FAIL initial state\n"); ++failures;
+    }
+    if (execution.add(1, 0, peer) != Result::ok) {
+        std::fprintf(stderr, "FAIL add\n"); ++failures;
+    }
+    if (execution.start() != Result::ok) {
+        std::fprintf(stderr, "FAIL start\n"); ++failures;
+    }
+    if (execution.advance(5) != Result::ok) {
+        std::fprintf(stderr, "FAIL advance\n"); ++failures;
+    }
+    ProviderStats stats{};
+    if (execution.provider_stats(1, stats) != Result::ok) {
+        std::fprintf(stderr, "FAIL stats\n"); ++failures;
+    } else {
+        /* The reported instants are durations since construction: ordered and
+         * bounded by this test's own runtime, never a raw clock epoch. */
+        constexpr std::uint64_t ten_minutes_ns = 600ull * 1000ull * 1000ull * 1000ull;
+        if (stats.last_begin_ns > stats.last_end_ns ||
+            stats.last_end_ns >= ten_minutes_ns) {
+            std::fprintf(stderr, "FAIL instant range %llu %llu\n",
+                         static_cast<unsigned long long>(stats.last_begin_ns),
+                         static_cast<unsigned long long>(stats.last_end_ns));
+            ++failures;
+        }
+    }
+    if (execution.shutdown() != Result::ok) {
+        std::fprintf(stderr, "FAIL shutdown\n"); ++failures;
+    }
+    if (failures != 0) return 1;
+    std::printf("ZARC-EXECUTION-CLOCK PASS\n");
+    return 0;
+}
+"""
+
+
+class ExecutionClockNoexceptTests(unittest.TestCase):
+    """MD-D1-07: the noexcept constructor cannot inherit a throwing clock read."""
+
+    @unittest.skipUnless(CXX, "no host C++ compiler available")
+    def test_execution_clock_driver_passes(self):
+        from pathlib import Path
+        import tempfile as temporary
+
+        with temporary.TemporaryDirectory(prefix="md-d1-07-") as raw:
+            directory = Path(raw)
+            driver = directory / "execution_clock_driver.cpp"
+            driver.write_text(EXECUTION_CLOCK_DRIVER, encoding="utf-8")
+            command = [CXX, *STRICT_CXX_FLAGS, "-pthread", "-I", str(INCLUDE_DIR),
+                       str(driver), "-o", str(directory / "execution_clock_driver")]
+            linked = subprocess.run(command, capture_output=True, text=True, timeout=300)
+            self.assertEqual(linked.returncode, 0, linked.stdout + linked.stderr)
+            ran = _execute(directory / "execution_clock_driver", directory)
+            self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+            self.assertIn("ZARC-EXECUTION-CLOCK PASS", ran.stdout)
+
+    def test_header_asserts_the_clock_property(self):
+        header = (INCLUDE_DIR / "zarc" / "execution.hpp").read_text(encoding="utf-8")
+        self.assertIn(
+            'static_assert(noexcept(std::chrono::steady_clock::now()),', header)
+        member = "const std::chrono::steady_clock::time_point created_=" \
+                 "std::chrono::steady_clock::now();"
+        self.assertIn(member, header)
+        # The assertion has to precede the initializer it is guarding.
+        self.assertLess(header.index("static_assert(noexcept(std::chrono::steady_clock"),
+                        header.index(member),
+                        "the compile-time gate must guard the clock read")
+        self.assertIn("LWG 2992", header)
+        self.assertIn("explicit Execution(Limits limits) noexcept", header)
+
+
 if __name__ == "__main__":
     unittest.main()
