@@ -55,7 +55,7 @@ class DetailedDesignTraceTests(unittest.TestCase):
         self.assertEqual(check_icd_dispositions(good, registry), 1)
 
     def test_full_baseline_shape_and_drift(self):
-        requirements = [{"ID": f"ZARC-X-{i:03d}"} for i in range(1, 381)]
+        requirements = [{"ID": f"ZARC-X-{i:03d}"} for i in range(1, 383)]
         clauses = [{"Clause_ID": f"ZARC-X-{i:03d}.1", "Parent_ID": f"ZARC-X-{i:03d}"}
                    for i in range(1, 47)]
         components = [{"Component_ID": f"CMP-{i:03d}", "Interface_IDs": f"INT-{i:03d}" if i <= 28 else "-",
@@ -92,7 +92,7 @@ class DetailedDesignTraceTests(unittest.TestCase):
         report = check(*args)
         self.assertEqual(report["structural_verdict"], "PASS")
         self.assertEqual(report["programme_only_rows"], 2)
-        self.assertEqual(report["component_allocated_rows"], 424)
+        self.assertEqual(report["component_allocated_rows"], 426)
         self.assertEqual(report["programme_only_ids"], ["ZARC-X-046", "ZARC-X-046.1"])
         self.assertEqual(report["acceptance"], "NOT RUN")
         for field, value in (("Subsystem", "SYS-X"), ("Disposition", "COMPONENT"),

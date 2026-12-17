@@ -60,7 +60,7 @@
     "statement_scope": "Owner direction decision as stated; it is not a formal signed baseline approval.",
     "reviewed_commit": "73ff514c03e1590d2449a8dddcc411dbf565546c",
     "reviewed_tree": "2d1248f0a887e92c1423f8bf5188070d1c9c422b",
-    "requirements_manifest_sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
+    "requirements_manifest_sha256": "97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d",
     "scope": [
       "Active SRS 5.0.0 terminology revision, requirements, clauses and stakeholder needs",
       "Architecture package, decisions, diagrams and deployment profiles",

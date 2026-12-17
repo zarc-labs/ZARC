@@ -28,8 +28,8 @@ class ImplementationTraceTests(unittest.TestCase):
 
     def test_trace_distinguishes_test_case_links_and_unassessed_clauses(self):
         trace = make_test_trace(make(ROOT))
-        self.assertEqual(len(trace["rows"]), 426)
-        self.assertEqual(sum(trace["summary"].values()), 426)
+        self.assertEqual(len(trace["rows"]), 428)
+        self.assertEqual(sum(trace["summary"].values()), 428)
         planner = next(row for row in trace["rows"] if row["requirement_id"] == "ZARC-ENG-008")
         self.assertEqual(planner["trace_state"], "CASE_LINKED")
         self.assertIn("tests.engineering_services.test_services.CompositionTests.test_change_plan_keeps_mandatory_tests",
@@ -55,7 +55,7 @@ class ImplementationTraceTests(unittest.TestCase):
             self.assertEqual(discovery["candidate_link"]["source_paths"], discovery["source_paths"])
             self.assertEqual(discovery["candidate_link"]["design"], discovery["design"])
             self.assertEqual(by_id[discovery["id"]]["acceptance"], "NOT RUN")
-        self.assertEqual(len(register["rows"]), 426)
+        self.assertEqual(len(register["rows"]), 428)
 
     def test_explicit_mapping_summary_covers_register(self):
         register = make(ROOT)

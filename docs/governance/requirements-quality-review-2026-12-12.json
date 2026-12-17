@@ -26,8 +26,8 @@
    },
    {
     "path": "docs/architecture/5.0.0/review/requirements-asr-host-saf-sec.csv",
-    "blob": "b95a55de4e5ce0fa5b5a27fcfd5c351a419fdf7b",
-    "blob_refreshed": "2026-12-17 (delegated disposition wave)"
+    "blob": "d213df32dc84105af108dbaca379b09fd4a59198",
+    "blob_refreshed": "2026-12-17 (register wave)"
    },
    {
     "path": "docs/architecture/5.0.0/review/requirements-con-net.csv",
@@ -82,8 +82,8 @@
  ],
  "triage": {
   "counts": {
-   "CONTEXT_QUALIFIER": 13,
-   "CONFIGURATION_OR_AUTHORITY_REFERENCE": 223,
+   "CONTEXT_QUALIFIER": 14,
+   "CONFIGURATION_OR_AUTHORITY_REFERENCE": 225,
    "SHORT_ACCEPTANCE": 74
   },
   "meaning": "Lexical review signals, not defects. No flag does not imply semantic quality. Legitimate configuration-specific terms must not be mechanically removed.",
@@ -3494,6 +3494,25 @@
     "kind": "clause",
     "signals": [],
     "review": "QUALITY_PASS"
+   },
+   {
+    "id": "ZARC-SEC-002",
+    "kind": "requirement",
+    "signals": [
+     "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+    ],
+    "review": "QUALITY_PASS_WITH_NOTE",
+    "disposition_note": "Lexical signal(s) CONFIGURATION_OR_AUTHORITY_REFERENCE reviewed against exact text; wording retained (signals are review prompts, not defects)."
+   },
+   {
+    "id": "ZARC-SAF-002",
+    "kind": "requirement",
+    "signals": [
+     "CONTEXT_QUALIFIER",
+     "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+    ],
+    "review": "QUALITY_PASS_WITH_NOTE",
+    "disposition_note": "Lexical signal(s) CONTEXT_QUALIFIER CONFIGURATION_OR_AUTHORITY_REFERENCE reviewed against exact text; wording retained (signals are review prompts, not defects)."
    }
   ]
  },

@@ -1,16 +1,16 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:21b671ccad3ff2b6f03ae599057711eea572efbb7a7a11e86e8ccc6efc5d3ad6",
+  "input_digest": "sha256:83ebf418868c5857f2dce2b856f5df7e2bf7d6cfe51ac01a129d9af71b999bba",
   "row_counts": {
-    "BASELINE_REQUIREMENT": 380,
+    "BASELINE_REQUIREMENT": 382,
     "BASELINE_CLAUSE": 46,
     "CROSS_REPO_CANDIDATE": 161
   },
   "metrics": [
     {
       "name": "requirements_analysis_coverage",
-      "numerator": 426,
-      "denominator": 426,
+      "numerator": 428,
+      "denominator": 428,
       "formula": "obligations carrying a recorded implementation assessment / controlled obligations (380 requirements + 46 clauses)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -29,8 +29,8 @@
     },
     {
       "name": "obligation_candidate_link_coverage",
-      "numerator": 426,
-      "denominator": 426,
+      "numerator": 428,
+      "denominator": 428,
       "formula": "obligations carrying a candidate implementation link / controlled obligations",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -39,8 +39,8 @@
     },
     {
       "name": "architecture_allocation_coverage",
-      "numerator": 426,
-      "denominator": 426,
+      "numerator": 428,
+      "denominator": 428,
       "formula": "baseline rows carrying an architecture allocation / baseline rows",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -49,38 +49,38 @@
     },
     {
       "name": "source_realization_traceability",
-      "numerator": 426,
-      "denominator": 426,
+      "numerator": 427,
+      "denominator": 428,
       "formula": "obligations with at least one candidate source path / controlled obligations",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 100.0,
+      "value": 99.8,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "unit_selector_traceability",
       "numerator": 315,
-      "denominator": 380,
+      "denominator": 382,
       "formula": "requirements with at least one explicit unit_test_ids selector (TR-11 census definition) / requirements",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 82.9,
+      "value": 82.5,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "test_path_traceability",
       "numerator": 412,
-      "denominator": 426,
+      "denominator": 428,
       "formula": "obligations with at least one candidate test path / controlled obligations (TR-05 census definition)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 96.7,
+      "value": 96.3,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "executed_verification_coverage",
       "numerator": 0,
-      "denominator": 380,
+      "denominator": 382,
       "formula": "trace rows recording a verdict other than NOT RUN / trace rows",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -90,7 +90,7 @@
     {
       "name": "evidence_integrity",
       "numerator": 0,
-      "denominator": 380,
+      "denominator": 382,
       "formula": "requirements with a formally linked in-tree evidence binding / requirements; the simulation evidence-claims register carries 0 in-tree bindings",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -100,7 +100,7 @@
     {
       "name": "integration_verification_coverage",
       "numerator": 0,
-      "denominator": 380,
+      "denominator": 382,
       "formula": "requirements with recorded integration verification / requirements",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -109,8 +109,8 @@
     },
     {
       "name": "physical_verification_planning",
-      "numerator": 17,
-      "denominator": 17,
+      "numerator": 18,
+      "denominator": 18,
       "formula": "HIL-method requirements carrying a recorded deferral / HIL-method requirements (verification method contains HIL)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -120,7 +120,7 @@
     {
       "name": "unreviewed_blanket_allocations",
       "numerator": 0,
-      "denominator": 380,
+      "denominator": 382,
       "formula": "requirements whose blanket allocation review is UNREVIEWED / requirements; this is a gap metric, a lower value is better",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
@@ -152,15 +152,15 @@
     "unlinked_requirement_denominators": {
       "unit_selector_gap": {
         "definition": "requirements without any explicit unit_test_ids selector (TR-11 census)",
-        "count": 65,
-        "denominator": 380
+        "count": 67,
+        "denominator": 382
       },
       "test_path_gap": {
         "definition": "requirements whose candidate link carries no test_paths at all (TR-05 census)",
-        "count": 12,
-        "denominator": 380
+        "count": 14,
+        "denominator": 382
       },
-      "resolution": "Both figures are correct for different questions. The 12-requirement figure counts requirements with no candidate test file linkage at all; the 65-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
+      "resolution": "Both figures are correct for different questions. The 14-requirement figure counts requirements with no candidate test file linkage at all; the 67-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
       "test_path_gap_subset_of_selector_gap": true
     },
     "native_ecu_fleet": {
@@ -175,12 +175,12 @@
       "populated_rows_by_class": {
         "stakeholder_need_id": {
           "BASELINE_CLAUSE": 0,
-          "BASELINE_REQUIREMENT": 380,
+          "BASELINE_REQUIREMENT": 382,
           "CROSS_REPO_CANDIDATE": 0
         },
         "source_file": {
           "BASELINE_CLAUSE": 46,
-          "BASELINE_REQUIREMENT": 380,
+          "BASELINE_REQUIREMENT": 381,
           "CROSS_REPO_CANDIDATE": 0
         },
         "test_file": {

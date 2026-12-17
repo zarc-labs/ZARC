@@ -3,19 +3,19 @@
 **Generated file.** `python -m engineering evidence gap-analysis` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 
-- Controlled obligations: **380 requirements + 46 clauses = 426**
+- Controlled obligations: **382 requirements + 46 clauses = 428**
 - Stakeholder needs: **54**
-- Input digest: `sha256:0f37130ab87eaf6c74ef5b3f05cfee5ec8963d6acb564a771fbe7b09cec39312`
+- Input digest: `sha256:39e1f029af30c1b1e904e36bcbc89b45b9af0bebe8f34af94609ebf34430f13e`
 - Controlled verification state: reported as found, never promoted here.
 
 ## 1. Cross-reference integrity
 
 | Check | Observed | Expected |
 | --- | --- | --- |
-| requirements allocated in trace | 380 | 380 |
-| trace rows recording a verdict | 0 | 380 |
-| obligations carrying a candidate link | 426 | 426 |
-| obligations carrying an assessment | 426 | 426 |
+| requirements allocated in trace | 382 | 382 |
+| trace rows recording a verdict | 0 | 382 |
+| obligations carrying a candidate link | 428 | 428 |
+| obligations carrying an assessment | 428 | 428 |
 | clauses whose parent requirement exists | 46 | 46 |
 | link rows naming an unknown obligation | 0 | 0 |
 | assessments naming an unknown obligation | 0 | 0 |
@@ -29,11 +29,11 @@ The register is the authority for verification, and it has not been touched:
 
 | Status | Count |
 | --- | --- |
-| DRAFT | 380 |
+| DRAFT | 382 |
 
 | Evidence | Count |
 | --- | --- |
-| NOT RUN | 380 |
+| NOT RUN | 382 |
 
 ## 3. Realization layers (linkage, not evidence)
 
@@ -42,21 +42,20 @@ obligation. It is not execution evidence and it is not acceptance.
 
 | Layer | Obligations | Share |
 | --- | --- | --- |
-| design | 426 | 100.0% |
-| source | 426 | 100.0% |
-| test | 379 | 89.0% |
-| workflow | 377 | 88.5% |
-| tri_artefact | 379 | 89.0% |
+| design | 428 | 100.0% |
+| source | 427 | 99.8% |
+| test | 412 | 96.3% |
+| workflow | 412 | 96.3% |
+| tri_artefact | 412 | 96.3% |
 
 ## 4. Assessment dispositions
 
 | Disposition | Count |
 | --- | --- |
-| EXTERNAL_GATE | 1 |
-| NOT_DEMONSTRATED | 106 |
-| NOT_VERIFIED | 130 |
-| PARTIAL | 188 |
-| PHYSICAL_GATE | 1 |
+| EXTERNAL_GATE | 3 |
+| NOT_DEMONSTRATED | 108 |
+| PARTIAL | 312 |
+| PHYSICAL_GATE | 5 |
 
 ## 5. Scope distribution
 
@@ -66,7 +65,7 @@ obligation. It is not execution evidence and it is not acceptance.
 | H0 | 15 |
 | H1 | 17 |
 | LAB | 121 |
-| P | 153 |
+| P | 155 |
 | PORT | 40 |
 | R | 5 |
 
@@ -74,8 +73,8 @@ obligation. It is not execution evidence and it is not acceptance.
 
 | Method | Count |
 | --- | --- |
-| Analysis and Test | 28 |
-| Analysis, Test and HIL | 16 |
+| Analysis and Test | 29 |
+| Analysis, Test and HIL | 17 |
 | Independent review and test when the acceptance criterion specifies a fixture | 18 |
 | Review | 3 |
 | Review and Analysis | 83 |
@@ -90,7 +89,7 @@ obligation. It is not execution evidence and it is not acceptance.
 
 ## 7. Obligations with no candidate link
 
-None: all 426 obligations carry a candidate link.
+None: all 428 obligations carry a candidate link.
 
 ## 8. What this report does not claim
 

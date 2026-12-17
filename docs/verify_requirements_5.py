@@ -43,11 +43,15 @@ COLUMNS = {
 ARTIFACTS = {"software-requirements.docx", "software-requirements.pdf"}
 FILES = {*COLUMNS, *ARTIFACTS, "README.md"}
 SCOPE = "Requirements-only terminology revision; product acceptance NOT RUN."
+# The register amendment adopting ZARC-SEC-002 and ZARC-SAF-002 plus the
+# SELECTED:SECURITY_MONITORING condition raises these census values from
+# 380/111/131. A change here is a register amendment and must match manifest.json.
 COUNTS = {
-    "requirements": 380, "clauses": 46, "needs": 54,
-    "activation_conditions": 111, "scope_qualifiers": 20, "trace_rows": 380,
+    "requirements": 382, "clauses": 46, "needs": 54,
+    "activation_conditions": 112, "scope_qualifiers": 20, "trace_rows": 382,
     "historical_mapping_rows": 267,
 }
+VOCABULARY_ROWS = 132
 SCOPES = {"H0", "H1", "D", "LAB", "P", "PORT", "R"}
 GATES = {"H0", "H1", "D", "G0", "G1", "G2", "G3", "G4", "G5", "P", "R"}
 OWNERS = {
@@ -56,6 +60,26 @@ OWNERS = {
     "Security Owner", "Tooling Owner", "Verification Owner",
 }
 METHODS = {"Review", "Analysis", "Test", "Inspection", "Simulation", "HIL"}
+# Profile is one controlled profile code, a slash-joined compound of distinct codes,
+# or one controlled non-profile record label. Adopting another code or label requires
+# an explicit edit here, in the register and in the service-side copy
+# (src/engineering/services/configuration_applicability.py). A prose description of a
+# review or a comma-joined compound is not a Profile; the SRS separates distinct
+# selectable profiles with a slash only.
+PROFILE_CODES = frozenset({
+    "P-ACCEL", "P-AAOS", "P-AI", "P-BROKER", "P-CALIBRATION", "P-COMPANION",
+    "P-DATA", "P-DIAG", "P-FLEET", "P-HPC", "P-INDUSTRIAL", "P-INTEROP",
+    "P-LEGACY", "P-MIGRATION", "P-PLATFORM", "P-POWER", "P-PROVIDER", "P-SAFETY",
+    "P-SDV", "P-SECURITY", "P-SMP", "P-TOOLING", "P-UPDATE", "P-VIRTUAL",
+    "P-ZBUS", "P-ZONAL",
+})
+RECORD_PROFILES = frozenset({
+    "Core", "Engineering handoff", "Public specification",
+    "Standard governance and interoperability",
+})
+PROGRAMME_PROFILES = frozenset(
+    f"Programme / {area}" for area in
+    ("Adoption", "Economics", "Governance", "Manufacturing", "Supplier"))
 # One controlled criterion states a complete condition rather than a method list.
 # It is a recorded value, so adopting another sentence requires an explicit edit here.
 METHOD_SENTENCES = {
@@ -77,6 +101,16 @@ def controlled_method(value):
     if value in METHOD_SENTENCES:
         return True
     return all(part in METHODS for part in re.split(r",\s*|\s+and\s+", value))
+
+
+def controlled_profile(value):
+    """True only for a controlled Profile record: label, code or distinct-code compound."""
+    if not isinstance(value, str) or not value:
+        return False
+    if value in RECORD_PROFILES or value in PROGRAMME_PROFILES:
+        return True
+    parts = value.split(" / ")
+    return all(part in PROFILE_CODES for part in parts) and len(set(parts)) == len(parts)
 
 
 def default_signers_path():
@@ -296,7 +330,7 @@ def validate(allowed_signers=None, require_approved=False):
                   activation_conditions=sum(row["Kind"] == "activation" for row in vocab),
                   scope_qualifiers=sum(row["Kind"] == "qualifier" for row in vocab),
                   trace_rows=len(trace), historical_mapping_rows=len(mapping))
-    require(actual == COUNTS and len(vocab) == 131, "record count mismatch")
+    require(actual == COUNTS and len(vocab) == VOCABULARY_ROWS, "record count mismatch")
     req_ids = record_index(req, "ID", "requirements")
     need_ids = record_index(needs, "ID", "needs")
     vocabulary = record_index(vocab, "Condition", "vocabulary")
@@ -310,8 +344,9 @@ def validate(allowed_signers=None, require_approved=False):
         links = row["Stakeholder_needs"].split(";")
         require(re.fullmatch(REQ_ID, identifier) and row["Parent"] == links[0] and
                 set(links) <= need_ids.keys() and len(links) == len(set(links)), f"{identifier}: ID or needs")
-        require(row["Scope"] in SCOPES and row["Gate"] in GATES and row["Owner"] in OWNERS,
-                f"{identifier}: scope, gate or owner outside the controlled vocabulary")
+        require(row["Scope"] in SCOPES and row["Gate"] in GATES and row["Owner"] in OWNERS
+                and controlled_profile(row["Profile"]),
+                f"{identifier}: scope, gate, owner or profile outside the controlled vocabulary")
         require(controlled_method(row["Verification_method"]),
                 f"{identifier}: unrecognised verification method {row['Verification_method']!r}")
         require(set(row["Applicability"].split(" / ")) <= vocabulary.keys(),
@@ -321,7 +356,8 @@ def validate(allowed_signers=None, require_approved=False):
     for row in clauses:
         identifier = row["Clause_ID"]
         require(re.fullmatch(CLAUSE_ID, identifier) and identifier.rsplit(".", 1)[0] == row["Parent_ID"]
-                and row["Parent_ID"] in req_ids, f"{identifier}: clause parent or ID")
+                and row["Parent_ID"] in req_ids and row["Scope"] in SCOPES,
+                f"{identifier}: clause parent, ID or scope outside the controlled values")
     trace_by_req = record_index(trace, "Requirement_ID", "trace")
     record_index(trace, "Verification_ID", "trace")
     require(trace_by_req.keys() == req_ids.keys(), "trace must cover exactly the register")

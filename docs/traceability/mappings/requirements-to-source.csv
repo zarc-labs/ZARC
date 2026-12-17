@@ -786,6 +786,8 @@ ZARC-RT-034,src/runtime/core/include/zarc/zephyr_health.h,CANDIDATE_SOURCE
 ZARC-SAF-001,src/engineering/platform/physical_approval.py,CANDIDATE_SOURCE
 ZARC-SAF-001,src/engineering/platform/physical_records.py,CANDIDATE_SOURCE
 ZARC-SAF-001,src/engineering/services/lifecycle_supervision.py,CANDIDATE_SOURCE
+ZARC-SAF-002,src/engineering/services/assurance_review.py,CANDIDATE_SOURCE
+ZARC-SAF-002,src/engineering/services/profile_evidence.py,CANDIDATE_SOURCE
 ZARC-SEC-001,src/engineering/services/signed_update.py,CANDIDATE_SOURCE
 ZARC-SEC-001,src/engineering/services/trust.py,CANDIDATE_SOURCE
 ZARC-SEC-001,src/engineering/tooling/dependencies/dependency_review.py,CANDIDATE_SOURCE
