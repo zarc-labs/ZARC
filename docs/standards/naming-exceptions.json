@@ -152,6 +152,12 @@
       "requirement": "exact"
     },
     {
+      "path": "NOTICE",
+      "reason": "Apache-2.0 NOTICE filename required for the licence attribution record",
+      "owner": "repository maintainers",
+      "requirement": "license-metadata"
+    },
+    {
       "path": "src/engineering/tooling/verification/check_oaif_provider_graph.mjs",
       "reason": "Existing OAIF verification module or command identity; preserve current imports and checked-in evidence references during scoped CI repair",
       "owner": "repository maintainers",
