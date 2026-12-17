@@ -19,5 +19,5 @@ The separate Renode matrix, OS profiles and other specialist results must
 be executed and reconciled by the coordinator. This is not the final
 portfolio gate or a production ECU inventory.
 
-Host parser tests: cd simulation/hardware-validation && python -m unittest -v test_run
+Host parser tests: cd simulation/hardware-validation && python -m unittest -v test_hardware_validation_run
 Native execution NOT RUN at authoring. No electrical/physical acceptance.

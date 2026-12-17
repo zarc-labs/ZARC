@@ -48,7 +48,7 @@ python simulation/renode/lab.py --case smoke \
   --output /tmp/zarc-lab-smoke
 ```
 
-Use repeated `--case` options for a selected campaign or `--all` for all 18 local cases. Each selected case gets a separate detached Git worktree in the new output directory, so ELF files, Robot logs and variant outputs cannot overwrite a preceding case. Local runs execute sequentially to avoid conflicts in emulator ports and shared Zephyr tooling; the existing CI peripheral and vehicle matrices execute independent jobs in parallel.
+Use repeated `--case` options for a selected campaign or `--all` for all 19 local cases. Each selected case gets a separate detached Git worktree in the new output directory, so ELF files, Robot logs and variant outputs cannot overwrite a preceding case. Local runs execute sequentially to avoid conflicts in emulator ports and shared Zephyr tooling; the existing CI peripheral and vehicle matrices execute independent jobs in parallel.
 
 The lab retains the worktrees for inspection. After copying the desired results, remove each with `git worktree remove --force /tmp/zarc-lab-smoke/smoke/checkout` (this removes generated files in that worktree). Never use that command on a working tree containing your own edits.
 
@@ -57,7 +57,7 @@ The lab retains the worktrees for inspection. After copying the desired results,
 | Subsystem | Local cases | Observable |
 | --- | --- | --- |
 | CPU and Zephyr | smoke | Boot, codec, scheduled wakeups |
-| Digital and analog I/O | gpio, pwm, adc, adc-voltage, pwm-duty | Native driver results, simulated input and output |
+| Digital and analog I/O | gpio, pwm, adc, adc-voltage, pwm-duty, dac | Native driver results, simulated input and output |
 | Memory and reset | flash, watchdog | Erase/write/read and native reboot |
 | Embedded buses | i2c, spi | Controlled mock response |
 | Vehicle communications | can, can-network, canfd, canfd-peer, ethernet | Native loopback or isolated peer exchange |

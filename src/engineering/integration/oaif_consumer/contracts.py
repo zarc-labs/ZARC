@@ -2,11 +2,14 @@
 """Read-only resolution of the sibling OAIF DRAFT contract surface.
 
 The consumer locates the OAIF checkout through the ``OAIF_ROOT`` environment
-variable, defaulting to ``../../OAIF`` relative to the ZARC repository root.
-The checkout is treated as strictly read-only: files are hashed and parsed,
-never written, branched or committed. When the checkout is absent the surface
-resolves to an explicit SKIP with a reason rather than raising, so callers can
-degrade gracefully.
+variable, defaulting to the first existing candidate among ``../OAIF`` and
+``../../OAIF`` relative to the ZARC repository root: ``../OAIF`` is the
+standard sibling checkout layout (repo at C:/workspace/ZARC next to
+C:/workspace/OAIF); ``../../OAIF`` covers nested worktree layouts such as
+C:/workspace/<group>/<worktree>. The checkout is treated as strictly
+read-only: files are hashed and parsed, never written, branched or committed.
+When no candidate checkout is found the surface resolves to an explicit SKIP
+with a reason rather than raising, so callers can degrade gracefully.
 
 No network access occurs here. Every digest is computed locally from bytes on
 disk. The OAIF HEAD commit is resolved from the local ``.git`` metadata on a
@@ -20,7 +23,11 @@ import os
 from pathlib import Path
 
 OAIF_ROOT_ENVIRONMENT = "OAIF_ROOT"
+# Legacy single-candidate default, kept for API compatibility.
 DEFAULT_OAIF_ROOT = "../../OAIF"
+# Candidate default locations relative to the repository root, tried in order
+# when neither an explicit root nor OAIF_ROOT is given.
+DEFAULT_OAIF_ROOT_CANDIDATES = ("../OAIF", "../../OAIF")
 
 OBSERVATION_CONTRACT = "draft.oaif.observation/1"
 ENVELOPE_CONTRACT = "draft.oaif.observation-envelope/1"
@@ -93,32 +100,63 @@ def sha256_object(value) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _oaif_checkout_status(candidate: Path) -> str:
+    """Classify a candidate path: ``valid``, ``incomplete`` or ``absent``."""
+    if not candidate.is_dir():
+        return "absent"
+    if (candidate / "schemas").is_dir() and (candidate / "specifications").is_dir():
+        return "valid"
+    return "incomplete"
+
+
 def resolve_oaif_root(root=None):
     """Resolve the OAIF checkout root. Return ``(path_or_none, reason)``.
 
     Precedence: an explicit ``root`` argument, then ``OAIF_ROOT`` from the
-    environment, then the ``../../OAIF`` default relative to the repository
-    root. A missing or non-directory checkout yields ``(None, reason)``.
+    environment, then the default candidates ``../OAIF`` and ``../../OAIF``
+    relative to the repository root. For explicit and environment sources the
+    named location must itself be a valid checkout (no fall-through). For the
+    default candidates the first *valid* checkout wins; an existing but
+    incomplete directory does not mask a later valid candidate. A missing or
+    invalid checkout yields ``(None, reason)``.
     """
     if root is not None:
         source, origin = str(root), "explicit"
     else:
-        source = os.environ.get(OAIF_ROOT_ENVIRONMENT)
-        if source:
-            origin = OAIF_ROOT_ENVIRONMENT
+        env = os.environ.get(OAIF_ROOT_ENVIRONMENT)
+        if env:
+            source, origin = env, OAIF_ROOT_ENVIRONMENT
         else:
-            source, origin = DEFAULT_OAIF_ROOT, "default"
-    candidate = Path(source)
-    if not candidate.is_absolute():
-        candidate = repository_root() / candidate
-    candidate = candidate.resolve()
-    if not candidate.is_dir():
-        return None, (f"OAIF checkout absent at {candidate} "
-                      f"(resolved from {origin}='{source}')")
-    if not (candidate / "schemas").is_dir() or not (candidate / "specifications").is_dir():
+            source, origin = None, "default"
+    if source is not None:
+        candidate = Path(source)
+        if not candidate.is_absolute():
+            candidate = repository_root() / candidate
+        candidate = candidate.resolve()
+        status = _oaif_checkout_status(candidate)
+        if status == "valid":
+            return candidate, None
+        if status == "absent":
+            return None, (f"OAIF checkout absent at {candidate} "
+                          f"(resolved from {origin}='{source}')")
         return None, (f"OAIF checkout at {candidate} lacks schemas/ or specifications/ "
                       f"(resolved from {origin}='{source}')")
-    return candidate, None
+    # Default: try each candidate in order; the first valid checkout wins.
+    resolved_base = repository_root()
+    candidates = [ (resolved_base / rel).resolve() for rel in DEFAULT_OAIF_ROOT_CANDIDATES ]
+    first_incomplete = None
+    for candidate in candidates:
+        status = _oaif_checkout_status(candidate)
+        if status == "valid":
+            return candidate, None
+        if status == "incomplete" and first_incomplete is None:
+            first_incomplete = candidate
+    listing = ", ".join(str(c) for c in candidates)
+    if first_incomplete is not None:
+        return None, (f"OAIF checkout at {first_incomplete} lacks schemas/ or specifications/ "
+                      f"(resolved from default: no valid candidate among ({listing}))")
+    return None, (f"OAIF checkout absent (resolved from default: no candidate "
+                  f"directory exists among ({listing}))")
 
 
 def _oaif_head_commit(root: Path):
@@ -288,6 +326,7 @@ def candidate_comparison(surface):
 __all__ = [
     "OAIF_ROOT_ENVIRONMENT",
     "DEFAULT_OAIF_ROOT",
+    "DEFAULT_OAIF_ROOT_CANDIDATES",
     "OBSERVATION_CONTRACT",
     "ENVELOPE_CONTRACT",
     "NEGOTIATED_ADMISSION_CONTRACT",

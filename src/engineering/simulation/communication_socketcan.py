@@ -6,6 +6,8 @@ import socket
 import subprocess
 from struct import Struct
 
+from .can_platform import capability, require
+
 INTERFACE = 'vcan-zarc'
 FIXTURE_ID = 0x321
 # Linux CAN_RAW_FILTER uses the error flag in the mask to select error
@@ -49,7 +51,7 @@ def decode(frame):
 def virtual_interface():
     """Check link kind, not only its name; never create or modify any interface."""
     ip = shutil.which('ip')
-    if not ip or not hasattr(socket, 'AF_CAN'):
+    if not ip or capability('AF_CAN') is None:
         raise RuntimeError('SocketCAN prerequisites unavailable')
     result = subprocess.run([ip, '-details', '-json', 'link', 'show', 'dev', INTERFACE],
                             capture_output=True, timeout=3)
@@ -67,14 +69,22 @@ def exchange(*, observer=None):
     """Two independent kernel sockets; fixed benign data on an isolated vcan only."""
     if observer is not None and not callable(observer):
         raise ValueError('invalid fixture observer')
+    # Resolve every SocketCAN constant once, through the capability seam, so
+    # an interpreter without the Linux bindings fails with the typed,
+    # documented precondition error instead of a bare AttributeError.
+    af_can = require('AF_CAN', 'SocketCAN prerequisites unavailable')
+    can_raw = require('CAN_RAW', 'SocketCAN prerequisites unavailable')
+    sol_can_raw = require('SOL_CAN_RAW', 'SocketCAN prerequisites unavailable')
+    fd_frames = require('CAN_RAW_FD_FRAMES', 'SocketCAN prerequisites unavailable')
+    raw_filter = require('CAN_RAW_FILTER', 'SocketCAN prerequisites unavailable')
     index = virtual_interface()
-    with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as sender, \
-            socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as receiver:
+    with socket.socket(af_can, socket.SOCK_RAW, can_raw) as sender, \
+            socket.socket(af_can, socket.SOCK_RAW, can_raw) as receiver:
         for peer in (sender, receiver):
             peer.settimeout(2)
-            peer.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FD_FRAMES, 1)
+            peer.setsockopt(sol_can_raw, fd_frames, 1)
             peer.bind((INTERFACE,))
-        receiver.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
+        receiver.setsockopt(sol_can_raw, raw_filter,
                             Struct('=II').pack(FIXTURE_ID, CAN_SFF_DATA_MASK))
         if virtual_interface() != index:
             raise RuntimeError('virtual interface changed during admission')

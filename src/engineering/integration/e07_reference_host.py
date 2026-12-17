@@ -392,7 +392,7 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
              "interrupted_files_rejected": sum(1 for item in results
                                                if item["interrupted_file_rejected"]),
              "source_revision_state": revision_state,
-             "trials": results}
+             "results": results}
     return record_metric(
         "process_interruption_recovery", value,
         f"{trials} trial(s): a child process hard-terminating mid-recording "

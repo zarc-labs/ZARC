@@ -7,8 +7,11 @@ no branch, commit, or write ever touches it.
 
 Sibling root resolution:
   - environment variable ``ZARC_STUDIO_ROOT`` when set, else
-  - ``../../ZARC-Studio`` relative to this repository root (the worktree
-    parent directory convention used by the Programme E worktrees).
+  - the first existing candidate among ``../ZARC-Studio`` and
+    ``../../ZARC-Studio`` relative to this repository root: ``../ZARC-Studio``
+    is the standard sibling checkout layout (repo at C:/workspace/ZARC next
+    to C:/workspace/ZARC-Studio); ``../../ZARC-Studio`` covers nested
+    worktree layouts such as C:/workspace/<group>/<worktree>.
 
 If the sibling checkout is absent the parity tests SKIP with an explicit
 reason -- they never silently pass. If the checkout is present but the
@@ -31,7 +34,13 @@ import unittest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ZARC_PACKAGE_DIR = REPO_ROOT / "interfaces" / "schemas"
 STUDIO_VENDORED_SUBDIR = Path("contracts") / "zarc-interfaces"
-DEFAULT_STUDIO_ROOT = REPO_ROOT.parent.parent / "ZARC-Studio"
+# Candidate default locations for the sibling checkout, tried in order when
+# ZARC_STUDIO_ROOT is unset: the standard sibling layout (repository root's
+# parent directory) first, then the nested-worktree layout (grandparent).
+STUDIO_ROOT_CANDIDATES = (
+    REPO_ROOT.parent / "ZARC-Studio",
+    REPO_ROOT.parent.parent / "ZARC-Studio",
+)
 DOCUMENTED_PARITY_COUNT = 16
 
 # The documented 16-file shared contract set, as paths relative to
@@ -62,7 +71,19 @@ def _resolve_studio_root() -> Path:
     env = os.environ.get("ZARC_STUDIO_ROOT")
     if env:
         return Path(env).resolve()
-    return DEFAULT_STUDIO_ROOT
+    # Prefer the first candidate that actually carries the vendored contract
+    # subtree; an existing but subtree-less directory (stray placeholder)
+    # must not mask a later valid candidate. If no candidate carries the
+    # subtree, fall back to the first existing directory so the drift check
+    # still reports honestly; otherwise keep the first candidate so the SKIP
+    # reason is deterministic.
+    existing = [c for c in STUDIO_ROOT_CANDIDATES if c.is_dir()]
+    for candidate in existing:
+        if (candidate / STUDIO_VENDORED_SUBDIR).is_dir():
+            return candidate
+    if existing:
+        return existing[0]
+    return STUDIO_ROOT_CANDIDATES[0]
 
 
 STUDIO_ROOT = _resolve_studio_root()
@@ -71,10 +92,18 @@ STUDIO_VENDORED_DIR = STUDIO_ROOT / STUDIO_VENDORED_SUBDIR
 
 def _require_studio_checkout() -> None:
     if not STUDIO_ROOT.is_dir():
+        env = os.environ.get("ZARC_STUDIO_ROOT")
+        if env:
+            hint = ("(ZARC_STUDIO_ROOT points at a location that does not "
+                    "exist; unset it to fall back to the sibling candidates)")
+        else:
+            candidates = ", ".join(str(c) for c in STUDIO_ROOT_CANDIDATES)
+            hint = (f"no candidate directory exists among ({candidates}); "
+                    "set ZARC_STUDIO_ROOT or place the checkout beside the "
+                    "repository root")
         raise unittest.SkipTest(
             "sibling ZARC-Studio checkout absent: resolved root "
-            f"{STUDIO_ROOT} (set ZARC_STUDIO_ROOT or place the checkout at "
-            "../../ZARC-Studio relative to the repository root); cross-repo "
+            f"{STUDIO_ROOT} {hint}; cross-repo "
             "parity cannot be verified here -- this is an explicit SKIP, "
             "never a silent pass"
         )

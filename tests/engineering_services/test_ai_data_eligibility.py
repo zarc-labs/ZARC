@@ -77,6 +77,12 @@ class AIDataEligibilityTests(unittest.TestCase):
         self.approval = None
         self.assertEqual(self.review()["reasons"], ["APPROVAL_MISSING"])
 
+    def test_approval_validity_window_is_half_open(self):
+        self.assertEqual(self.review(now_ms=199)["decision"], "ELIGIBLE_FOR_AUTHORIZED_REVIEW")
+        self.assertIn("APPROVAL_NOT_CURRENT", self.review(now_ms=200)["reasons"])
+        self.assertIn("APPROVAL_NOT_CURRENT", self.review(now_ms=201)["reasons"])
+        self.assertIn("APPROVAL_NOT_CURRENT", self.review(now_ms=99)["reasons"])
+
     def test_changed_request_invalidates_existing_approval(self):
         self.request["items"][0]["sha256"] = "c"*64
         self.assertIn("APPROVAL_SCOPE_MISMATCH", self.review(refresh=False)["reasons"])

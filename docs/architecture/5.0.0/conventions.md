@@ -20,7 +20,7 @@ This file fixes the identifier and traceability conventions used by every artefa
 
 ## Trace columns
 
-`traceability.csv` contains exactly one row per active requirement:
+`traceability/requirements-traceability.csv` contains exactly one row per active requirement:
 
 `Requirement_ID, Scope, Gate, Profile, Capability_ID, Subsystem, Component_ID, Interface_IDs, ADR_IDs, Disposition, Verification_Strategy, Evidence_Plan, Review_Note`
 
@@ -64,7 +64,7 @@ and non-placeholder:
 
 ## Rules for editing
 
-1. Never edit `traceability.csv` by hand; edit `allocation-rules.csv` (or the override row) and regenerate.
+1. Never edit `traceability/requirements-traceability.csv` by hand; edit `traceability/allocation-rules.csv` (or the override row) and regenerate.
 2. Adding a capability/component/interface requires a row in the matching CSV and a definition in the narrative document.
 3. Deleting an ADR requires that no trace row references it.
 4. Documents referenced from `README.md` must exist; links are validated.

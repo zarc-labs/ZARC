@@ -14,7 +14,7 @@ From this directory:
 
     sh build.sh /tmp/zarc-linux-initramfs
     python run.py /absolute/path/to/qemu-system-aarch64 /absolute/path/to/Image /tmp/zarc-linux-initramfs/initramfs.cpio /tmp/zarc-linux-run
-    python -m unittest -v test_run
+    python -m unittest -v test_linux_virt_run
 
 Choose fresh output directories. Never deploy this init to a physical target.
 Only the two disposable guest disks are intended to be writable.
