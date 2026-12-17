@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from engineering.integration import e07_reference_host as harness
 
@@ -26,6 +27,29 @@ class MeasurementRecordShapeTests(unittest.TestCase):
             self.assertIn(key, facts)
         self.assertGreater(facts["cpu_logical_cores"], 0)
 
+    def test_host_facts_disclose_revision_state_alongside_revision(self):
+        facts = harness.host_facts()
+        self.assertIn(facts["source_revision_state"], ("MEASURED", "PLACEHOLDER"))
+        revision = facts["measured_source_revision"]
+        if facts["source_revision_state"] == "MEASURED":
+            self.assertRegex(revision, r"^[0-9a-f]{40}$")
+            self.assertNotEqual(revision, "0" * 40)
+        else:
+            self.assertEqual(revision, "0" * 40)
+
+    def test_source_revision_falls_back_to_disclosed_placeholder(self):
+        with patch.object(harness.subprocess, "run", side_effect=OSError("git missing")):
+            self.assertEqual(harness._source_revision(),
+                             (harness.PLACEHOLDER_REVISION, "PLACEHOLDER"))
+        unusable = subprocess.CompletedProcess([], 0, stdout=b"not-a-revision\n")
+        with patch.object(harness.subprocess, "run", return_value=unusable):
+            self.assertEqual(harness._source_revision(),
+                             (harness.PLACEHOLDER_REVISION, "PLACEHOLDER"))
+        measured = subprocess.CompletedProcess(
+            [], 0, stdout=("a" * 40 + "\n").encode("ascii"))
+        with patch.object(harness.subprocess, "run", return_value=measured):
+            self.assertEqual(harness._source_revision(), ("a" * 40, "MEASURED"))
+
 
 class BoundedMeasurementTests(unittest.TestCase):
     def test_single_startup_shutdown_cycle(self):
@@ -39,6 +63,8 @@ class BoundedMeasurementTests(unittest.TestCase):
     def test_small_recording_volume_and_throughput(self):
         with tempfile.TemporaryDirectory(prefix="e07-test-") as workdir:
             record = harness.recording_volume_record(500, workdir)
+            sealed_header = json.loads((Path(workdir) / "volume.jsonl")
+                                       .read_bytes().splitlines()[0])
         value = record["value"]
         self.assertEqual(value["rows"], 500)
         self.assertGreater(value["bytes"], 0)
@@ -46,6 +72,11 @@ class BoundedMeasurementTests(unittest.TestCase):
         self.assertGreater(value["seal_validation_rows_per_second"], 0)
         self.assertEqual(value["state"], "SEALED")
         self.assertTrue(record["limitations"])
+        self.assertIn(value["source_revision_state"], ("MEASURED", "PLACEHOLDER"))
+        self.assertEqual(sealed_header["source_revision_state"],
+                         value["source_revision_state"])
+        self.assertEqual(sealed_header["source_commit"],
+                         harness._source_revision()[0])
 
     def test_interruption_and_recovery_single_trial(self):
         with tempfile.TemporaryDirectory(prefix="e07-interrupt-") as workdir:
@@ -56,6 +87,7 @@ class BoundedMeasurementTests(unittest.TestCase):
         value = record["value"]
         self.assertEqual(value["recovered"], 1)
         self.assertEqual(value["interrupted_files_rejected"], 1)
+        self.assertEqual(value["source_revision_state"], harness._source_revision()[1])
         trial = value["trials"][0]
         self.assertGreaterEqual(trial["surviving_complete_rows"], 0)
         self.assertTrue(record["limitations"])
@@ -86,6 +118,9 @@ class ModuleEntryPointSmokeTests(unittest.TestCase):
             record = json.loads(line)
             self.assertEqual(set(record), {"metric", "value", "scope", "limitations"})
             metrics.add(record["metric"])
+            if record["metric"] == "host_facts":
+                self.assertIn(record["value"]["source_revision_state"],
+                              ("MEASURED", "PLACEHOLDER"))
         self.assertEqual(metrics, {"host_facts", "startup_shutdown_cycle_seconds",
                                    "recording_volume"})
 

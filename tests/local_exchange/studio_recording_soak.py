@@ -35,7 +35,8 @@ def run(path, revision, seconds, rate, source_count):
 
     tracemalloc.start()
     try:
-        result = rec.record(path, [source(i) for i in range(source_count)], revision)
+        result = rec.record(path, [source(i) for i in range(source_count)], revision,
+                          revision_state="MEASURED")
         duration = time.monotonic() - started
         query_start = time.monotonic()
         for index in range(source_count):

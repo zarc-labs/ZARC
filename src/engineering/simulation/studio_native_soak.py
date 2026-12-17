@@ -41,7 +41,8 @@ def verify_recording(path, frames, revision, replay_path):
     actual = rec.query(path, limit=1)["recording"]
     rec.require(actual["source_commit"] == revision and actual["rows"] == len(frames) * 19,
                 "Native recording identity or sample count mismatch")
-    replay = rec.record(replay_path, [(row for frame in frames for row in native.frame_rows(frame))], revision)
+    replay = rec.record(replay_path, [(row for frame in frames for row in native.frame_rows(frame))],
+                        revision, revision_state="MEASURED")
     rec.require(actual["sha256"] == replay["sha256"] and actual["rows"] == replay["rows"],
                 "Live recording differs from final validated native evidence")
     return {"recording_sha256": actual["sha256"], "replay_sha256": replay["sha256"],
@@ -224,7 +225,7 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None,
     thread.start()
     try:
         path = output / "recording.jsonl"
-        rec.record(path, [acquisition()], revision)
+        rec.record(path, [acquisition()], revision, revision_state="MEASURED")
         campaign = result["campaign"]
         rec.require(campaign["native_execution"] == "PASS_SCOPED", "Native campaign did not pass")
         frames = campaign["observations"]["projection"]["frames"]

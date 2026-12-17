@@ -9,7 +9,12 @@ the existing bounded Studio recording runtime
 Every measurement emits a structured record with exactly four fields:
 ``metric``, ``value``, ``scope`` and ``limitations``. No number is
 fabricated: every value is produced by a real measurement performed in
-this process (or in a child process it spawns and observes). No single
+this process (or in a child process it spawns and observes). The source
+revision carries an explicit provenance companion field:
+``source_revision_state`` is ``"MEASURED"`` when git supplied the real
+checkout HEAD, and ``"PLACEHOLDER"`` when the all-zero placeholder was
+substituted because the revision could not be measured; the state also
+seals into every recording header it is passed to. No single
 measurement here exceeds the track's ~10 minute hard bound; multi-hour
 long-duration campaigns, UI responsiveness and emulation-dependent checks
 are out of scope and are recorded as NOT RUN in the track report.
@@ -46,6 +51,8 @@ MAX_TRIALS = 10
 MAX_PACED_ROWS = 100000
 
 PLACEHOLDER_REVISION = "0" * 40
+MEASURED = "MEASURED"
+PLACEHOLDER = "PLACEHOLDER"
 
 
 def record_metric(metric, value, scope, limitations):
@@ -55,7 +62,14 @@ def record_metric(metric, value, scope, limitations):
 
 
 def _source_revision():
-    """The measured checkout's HEAD revision, or a disclosed placeholder."""
+    """The checkout's HEAD revision and its provenance state.
+
+    Returns ``(revision, state)``: ``state`` is ``"MEASURED"`` when git
+    supplied a genuine 40-hex revision, and ``"PLACEHOLDER"`` when the
+    revision could not be measured and the all-zero placeholder is emitted
+    instead. The state travels with the revision into every record and
+    sealed recording so a placeholder is never presented as measured.
+    """
     try:
         completed = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=str(REPO_ROOT),
@@ -63,10 +77,10 @@ def _source_revision():
         revision = completed.stdout.decode().strip()
         if completed.returncode == 0 and len(revision) == 40 and \
                 all(c in "0123456789abcdef" for c in revision):
-            return revision
+            return revision, MEASURED
     except (OSError, subprocess.SubprocessError):
         pass
-    return PLACEHOLDER_REVISION
+    return PLACEHOLDER_REVISION, PLACEHOLDER
 
 
 def _child_environment():
@@ -123,6 +137,7 @@ def _command_version(executable, arguments):
 
 def host_facts():
     """Discoverable facts about the host running the harness; no estimates."""
+    revision, revision_state = _source_revision()
     facts = {
         "os": platform.platform(),
         "os_build": None,
@@ -136,7 +151,8 @@ def host_facts():
         "node": _command_version("node", ["--version"]),
         "compiler_gcc": _command_version("gcc", ["--version"]),
         "compiler_cl": _command_version("cl", []),
-        "measured_source_revision": _source_revision(),
+        "measured_source_revision": revision,
+        "source_revision_state": revision_state,
     }
     if hasattr(sys, "getwindowsversion"):
         windowed = sys.getwindowsversion()
@@ -224,11 +240,12 @@ def measure_recording(rows, workdir, label):
     if type(rows) is not int or not 1 <= rows <= MAX_ROWS:
         raise ValueError("Recording row count out of bounded range")
     path = Path(workdir) / f"{label}.jsonl"
+    revision, revision_state = _source_revision()
     tracemalloc.start()
     try:
         started = time.perf_counter()
         sealed = studio_recording.record(path, [_observation_source(rows)],
-                                         _source_revision())
+                                         revision, revision_state=revision_state)
         record_seconds = time.perf_counter() - started
         started = time.perf_counter()
         page = studio_recording.query(path)
@@ -244,7 +261,8 @@ def measure_recording(rows, workdir, label):
             "write_rows_per_second": round(rows / record_seconds, 1),
             "seal_validation_rows_per_second": round(rows / query_seconds, 1),
             "peak_traced_python_bytes": peak_bytes,
-            "recording_sha256": sealed["sha256"], "state": sealed["state"]}
+            "recording_sha256": sealed["sha256"], "state": sealed["state"],
+            "source_revision_state": revision_state}
 
 
 def recording_volume_record(rows, workdir):
@@ -280,7 +298,8 @@ def sustained_recording_record(rows, workdir):
 _CHILD_TEMPLATE = """\
 import json, sys, time
 from engineering.local_exchange import studio_recording
-path, rows, pace, revision = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
+path, rows, pace = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
+revision, revision_state = sys.argv[4], sys.argv[5]
 
 def source():
     for tick in range(rows):
@@ -291,7 +310,8 @@ def source():
                "signal": "measurement", "unit": "count", "value": tick % 1024,
                "quality": "FUNCTIONAL_MODEL"}
 
-sealed = studio_recording.record(path, [source()], revision)
+sealed = studio_recording.record(path, [source()], revision,
+                                 revision_state=revision_state)
 page = studio_recording.query(path)
 if page["matched"] != rows:
     raise SystemExit("recovery validation mismatch")
@@ -319,7 +339,7 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
     from engineering.local_exchange import studio_recording
     work = Path(workdir) if workdir is not None else Path(tempfile.mkdtemp(prefix="e07-interruption-"))
     work.mkdir(parents=True, exist_ok=True)
-    revision = _source_revision()
+    revision, revision_state = _source_revision()
     results = []
     for trial in range(trials):
         interrupted = work / f"interrupted-{trial}.jsonl"
@@ -327,7 +347,7 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
         started = time.perf_counter()
         child = subprocess.Popen(
             [sys.executable, "-c", child_script, str(interrupted),
-             str(paced_rows), str(pace_seconds), revision],
+             str(paced_rows), str(pace_seconds), revision, revision_state],
             cwd=str(REPO_ROOT), env=_child_environment(),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         time.sleep(kill_after_seconds)
@@ -358,7 +378,7 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
         recovered_path = work / f"recovered-{trial}.jsonl"
         recovery = subprocess.run(
             [sys.executable, "-c", child_script, str(recovered_path),
-             str(recovery_rows), "0", revision],
+             str(recovery_rows), "0", revision, revision_state],
             cwd=str(REPO_ROOT), env=_child_environment(),
             capture_output=True, timeout=120, check=False)
         recovered = recovery.returncode == 0 and recovered_path.is_file()
@@ -371,6 +391,7 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
              "recovered": sum(1 for item in results if item["recovered"]),
              "interrupted_files_rejected": sum(1 for item in results
                                                if item["interrupted_file_rejected"]),
+             "source_revision_state": revision_state,
              "trials": results}
     return record_metric(
         "process_interruption_recovery", value,

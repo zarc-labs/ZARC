@@ -37,7 +37,8 @@ class NativeRecordingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "recording.jsonl"
             result = rec.record(path, [native.source(temp, Path(temp) / "guest", 2, follow=True,
-                                                      poll_interval=.001)], REVISION)
+                                                      poll_interval=.001)], REVISION,
+                       revision_state="MEASURED")
             self.assertEqual(result["rows"], 22)
             query = rec.query(path, source="p01", domain="front.application-grant", signal="adc")
             self.assertEqual([r["tick"] for r in query["observations"]], [1000, 2000])
@@ -60,7 +61,8 @@ class NativeRecordingTests(unittest.TestCase):
                 path = Path(temp) / str(index)
                 with self.assertRaises(ValueError):
                     rec.record(path, [native.source(temp, Path(temp) / "guest", 2, follow=follow,
-                                                    poll_interval=.001)], REVISION)
+                                                    poll_interval=.001)], REVISION,
+              revision_state="MEASURED")
                 with self.assertRaises(ValueError):
                     rec.query(path)
 
@@ -80,7 +82,7 @@ class NativeRecordingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "cancelled.jsonl"
             with self.assertRaisesRegex(ValueError, "acquisition cancelled"):
-                rec.record(path, [drain()], REVISION)
+                rec.record(path, [drain()], REVISION, revision_state="MEASURED")
             with self.assertRaises(ValueError):
                 rec.query(path)
         self.assertEqual(capture.call_count, 1)
@@ -109,7 +111,8 @@ class NativeRecordingTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "acquisition " + stop):
                         rec.record(path, [native.source(temp, Path(temp) / "guest", 1,
                                                        duration_limit=1,
-                                                       cancelled=lambda: cancelled)], REVISION)
+                                                       cancelled=lambda: cancelled)], REVISION,
+              revision_state="MEASURED")
                 self.assertEqual(reads, 2)
                 with self.assertRaises(ValueError):
                     rec.query(path)
@@ -125,7 +128,7 @@ class NativeRecordingTests(unittest.TestCase):
                       "quality": "NATIVE_CAPTURE_MATCHED", "frames": [captured]}}}
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "run.jsonl"
-            result = rec.record(path, [native.completed_run(report)], REVISION)
+            result = rec.record(path, [native.completed_run(report)], REVISION, revision_state="MEASURED")
             self.assertEqual(result["rows"], 19)
             rows = rec.query(path, source="p01-" + "a" * 32, domain="body.application-grant")
             self.assertEqual(rows["matched"], 4)
@@ -181,7 +184,7 @@ class PeerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path, folder = Path(temp) / "recording.jsonl", Path(temp) / "export"
             rec.record(path, [[scalar(100), scalar(100, "button"),
-                               scalar(200), scalar(200, "button")]], REVISION)
+                               scalar(200), scalar(200, "button")]], REVISION, revision_state="MEASURED")
             rec.export_mdf(path, folder, "uart", "body.device-uptime")
             report = peer.verify(path, folder)
             self.assertEqual(report["selected_profile_verdict"], "PASS")

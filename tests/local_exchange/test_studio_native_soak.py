@@ -226,7 +226,7 @@ class SustainedNativeTests(unittest.TestCase):
             frames, _ = capture_frames(root, guest)
             self.assertEqual(len(frames), MAX_GRANTS)
             path = root / "recording.jsonl"
-            sealed = rec.record(path, [native.source(root, guest, MAX_GRANTS)], REVISION)
+            sealed = rec.record(path, [native.source(root, guest, MAX_GRANTS)], REVISION, revision_state="MEASURED")
             self.assertEqual(sealed["rows"], MAX_GRANTS * 19)
             report = soak.verify_recording(path, frames, REVISION, root / "replay.jsonl")
             self.assertEqual(report["integrity"], "PASS_SCOPED")
@@ -257,7 +257,7 @@ class SustainedNativeTests(unittest.TestCase):
             guest = build_capture(root, 1, self.model)
             frames, _ = capture_frames(root, guest)
             path = root / "recording.jsonl"
-            rec.record(path, [native.source(root, guest, 1)], REVISION)
+            rec.record(path, [native.source(root, guest, 1)], REVISION, revision_state="MEASURED")
             frames[0]["outputs"]["front"]["adc"] += 1
             with self.assertRaises(ValueError):
                 soak.verify_recording(path, frames, REVISION, root / "replay.jsonl")
