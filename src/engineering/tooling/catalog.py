@@ -93,6 +93,7 @@ TOOLS = {
     "outreach_gate": Tool("governance", "engineering.tooling.governance.outreach_gate", False),
     "assess_implementation": Tool("pipeline", "engineering.tooling.pipeline.assess_implementation", True),
     "verify_assessment_pins": Tool("pipeline", "engineering.tooling.pipeline.verify_assessment_pins", True),
+    "verify_freeze_readiness": Tool("pipeline", "engineering.tooling.pipeline.verify_freeze_readiness", True),
     "merge_assessment_batches": Tool("pipeline", "engineering.tooling.pipeline.merge_assessment_batches", True),
     "reconcile_assessment_pins": Tool("pipeline", "engineering.tooling.pipeline.reconcile_assessment_pins", True),
     "reconcile_assessment_identities": Tool("pipeline", "engineering.tooling.pipeline.reconcile_assessment_identities", True),
