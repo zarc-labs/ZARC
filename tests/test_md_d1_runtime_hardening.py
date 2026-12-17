@@ -167,5 +167,115 @@ class ServiceGraphCycleTests(unittest.TestCase):
         self.assertIn("registry->cycles++;", source)
 
 
+# Header-only portable fixture: compiled by this harness rather than by the host
+# CMake project, following the inline-driver precedent of
+# tests/test_b02_native_contract_gate.py. campaign_capture.h exposes no clearing
+# API for its fault latch ("All counters and the fault latch survive draining"),
+# so the ordinal-attribution case re-arms the latch by field assignment; that is
+# the only way to observe which release a completed sample is credited to.
+CAMPAIGN_DRIVER = r"""
+/* SPDX-License-Identifier: Apache-2.0 */
+#include "zarc/campaign_capture.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static int failures;
+
+#define CHECK(expr) do { if (!(expr)) { \
+    fprintf(stderr, "FAIL %s:%d %s\n", __FILE__, __LINE__, #expr); failures++; } } while (0)
+
+static void drain_numbering(void)
+{
+    struct zarc_campaign_capture c = {0};
+    struct zarc_campaign_sample row = {0};
+    for (unsigned n = 0; n < ZARC_CAMPAIGN_CAPACITY; ++n) {
+        zarc_campaign_release(&c, 2u * n);
+        zarc_campaign_complete(&c, 2u * n + 1u, true);
+    }
+    for (unsigned n = 0; n < ZARC_CAMPAIGN_CAPACITY; ++n) {
+        CHECK(zarc_campaign_read(&c, &row));
+        CHECK(row.sequence == n);
+    }
+    CHECK(!zarc_campaign_read(&c, &row));
+    CHECK(c.released == ZARC_CAMPAIGN_CAPACITY);
+}
+
+static void refused_release_keeps_accepted_ordinal(void)
+{
+    struct zarc_campaign_capture d = {0};
+    struct zarc_campaign_sample row = {0};
+    zarc_campaign_release(&d, 10u);       /* accepted, ordinal 0 */
+    zarc_campaign_release(&d, 20u);       /* overlapping, refused after counting */
+    CHECK(d.released == 2u);
+    CHECK(d.fault == true);
+    CHECK(d.active == true);
+    CHECK(d.release_tick == 10u);
+    d.fault = false;                      /* caller re-arms without resetting */
+    zarc_campaign_complete(&d, 21u, true);
+    CHECK(zarc_campaign_read(&d, &row));
+    CHECK(row.sequence == 0u);            /* not the refused release's ordinal */
+    CHECK(row.release_tick == 10u);
+    CHECK(row.completion_tick == 21u);
+}
+
+static void clock_refusal_ordinal_after_reaccept(void)
+{
+    struct zarc_campaign_capture e = {0};
+    struct zarc_campaign_sample row = {0};
+    zarc_campaign_release(&e, 10u);
+    zarc_campaign_complete(&e, 11u, true);
+    CHECK(zarc_campaign_read(&e, &row));
+    CHECK(row.sequence == 0u);
+    zarc_campaign_release(&e, 9u);        /* clock regression, refused */
+    CHECK(e.released == 2u && e.lost == 1u && e.fault == true);
+    e.fault = false;
+    zarc_campaign_release(&e, 12u);       /* accepted, ordinal 2 */
+    zarc_campaign_complete(&e, 13u, true);
+    CHECK(zarc_campaign_read(&e, &row));
+    CHECK(row.sequence == 2u);
+    CHECK(row.release_tick == 12u);
+}
+
+int main(void)
+{
+    drain_numbering();
+    refused_release_keeps_accepted_ordinal();
+    clock_refusal_ordinal_after_reaccept();
+    if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }
+    printf("ZARC-CAMPAIGN-ORDINAL PASS\n");
+    return 0;
+}
+"""
+
+
+class CampaignOrdinalTests(unittest.TestCase):
+    """MD-D1-04: a completed sample is credited to the accepted release."""
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_campaign_capture_header_driver_passes(self):
+        from pathlib import Path
+        import tempfile as temporary
+
+        with temporary.TemporaryDirectory(prefix="md-d1-04-") as raw:
+            directory = Path(raw)
+            driver = directory / "campaign_driver.c"
+            driver.write_text(CAMPAIGN_DRIVER, encoding="utf-8")
+            command = [CC, *STRICT_FLAGS, "-I", str(INCLUDE_DIR), str(driver),
+                       "-o", str(directory / "campaign_driver")]
+            linked = subprocess.run(command, capture_output=True, text=True, timeout=300)
+            self.assertEqual(linked.returncode, 0, linked.stdout + linked.stderr)
+            ran = _execute(directory / "campaign_driver", directory)
+            self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+            self.assertIn("ZARC-CAMPAIGN-ORDINAL PASS", ran.stdout)
+
+    def test_header_does_not_derive_identity_from_the_release_counter(self):
+        header = (INCLUDE_DIR / "zarc" / "campaign_capture.h").read_text(encoding="utf-8")
+        self.assertNotIn("c->released-1,", header.replace(" ", ""))
+        self.assertIn("release_sequence", header)
+        self.assertIn("c->samples[index]=(struct zarc_campaign_sample){\n"
+                      "        c->release_sequence,c->release_tick,tick,ok};", header)
+
+
 if __name__ == "__main__":
     unittest.main()
