@@ -333,6 +333,25 @@ class RenodeCaseSessionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "fresh native case required"):
                     session.run_batch()
 
+    def test_error_path_terminates_state_when_observer_raises(self):
+        # MD-D2C-03 regression: a raising observer on the failure path must
+        # not strand the batch at RUNNING; the original batch failure still
+        # propagates and the state machine always reaches FAILED.
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            ecu = Mock()
+            ecu.run.return_value = {"state": "COMPLETED", "report": None}
+            ecu.observe.side_effect = RuntimeError("observer down")
+            session, _ = self.session(root, ecu)
+            with self.assertRaisesRegex(ValueError, "native case did not pass"):
+                session.run_batch()
+            self.assertEqual(session.state, "FAILED")
+            self.assertIsNone(session.report)
+            self.assertEqual(session.raw["state"], "FAILED")
+            self.assertEqual(session.raw["observation_error"], "RuntimeError")
+            with self.assertRaisesRegex(ValueError, "fresh native case required"):
+                session.run_batch()
+
 
 if __name__ == "__main__":
     unittest.main()

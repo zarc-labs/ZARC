@@ -151,7 +151,14 @@ class RenodeCaseSession:
             self.state = "COMPLETED"
             return self.observe()
         except BaseException:
-            self.raw = self.ecu.observe()
+            # Terminate the state machine first, then report best-effort:
+            # a raising observer must never mask the batch failure or
+            # strand the batch state at RUNNING.
             self.report = None
             self.state = "FAILED"
+            try:
+                self.raw = self.ecu.observe()
+            except BaseException as observer_error:
+                self.raw = {"state": "FAILED",
+                            "observation_error": type(observer_error).__name__}
             raise
