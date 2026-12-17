@@ -7,8 +7,6 @@ jobs:
   studio-native:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    env:
-      STUDIO_COMMIT: 75bb04ce534efb850601475d0e1d2d6c82573cad
     steps:
       - name: Checkout candidate ZARC revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -16,11 +14,24 @@ jobs:
           path: zarc
           fetch-depth: 0
           persist-credentials: false
+      - name: Resolve ZARC-Studio pin from .github/zarc-studio-pin.json
+        id: studio-pin
+        # Single source for all cross-repo Studio pins; see the "//" note in that file.
+        # Read from the ZARC checkout above, which precedes the Studio checkout.
+        run: |
+          set -euo pipefail
+          commit="$(python3 -c 'import json; print(json.load(open("zarc/.github/zarc-studio-pin.json"))["studio_commit"])')"
+          max_behind="$(python3 -c 'import json; print(json.load(open("zarc/.github/zarc-studio-pin.json"))["max_commits_behind_main"])')"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          {
+            echo "STUDIO_COMMIT=$commit"
+            echo "STUDIO_MAX_BEHIND=$max_behind"
+          } >> "$GITHUB_ENV"
       - name: Checkout reviewed Studio verification implementation
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: zarc-labs/ZARC-Studio
-          ref: 75bb04ce534efb850601475d0e1d2d6c82573cad
+          ref: ${{ steps.studio-pin.outputs.commit }}
           path: studio
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -35,6 +46,10 @@ jobs:
           git -C studio merge-base --is-ancestor "$STUDIO_COMMIT" FETCH_HEAD
           lag="$(git -C studio rev-list --count "$STUDIO_COMMIT"..FETCH_HEAD)"
           echo "pinned Studio revision $STUDIO_COMMIT is merged into main, which is $lag commits ahead"
+          if [ "$lag" -gt "$STUDIO_MAX_BEHIND" ]; then
+            echo "::error::Studio pin $STUDIO_COMMIT is $lag commits behind main $(git -C studio rev-parse FETCH_HEAD); refresh studio_commit in .github/zarc-studio-pin.json in this repository"
+            exit 1
+          fi
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'

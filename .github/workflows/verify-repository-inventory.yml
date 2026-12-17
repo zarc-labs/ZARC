@@ -9,11 +9,18 @@ jobs:
     timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
-      STUDIO_COMMIT: 833ff7c65e90905cc239ced9e5c4b2f1057e8e9f
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Resolve ZARC-Studio pin from .github/zarc-studio-pin.json
+        # Single source for all cross-repo Studio pins; see the "//" note in that file.
+        run: |
+          set -euo pipefail
+          {
+            echo "STUDIO_COMMIT=$(python3 -c 'import json; print(json.load(open(".github/zarc-studio-pin.json"))["studio_commit"])')"
+            echo "STUDIO_MAX_BEHIND=$(python3 -c 'import json; print(json.load(open(".github/zarc-studio-pin.json"))["max_commits_behind_main"])')"
+          } >> "$GITHUB_ENV"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -29,6 +36,10 @@ jobs:
           git -C "$RUNNER_TEMP/audit-studio" merge-base --is-ancestor "$STUDIO_COMMIT" FETCH_HEAD
           lag="$(git -C "$RUNNER_TEMP/audit-studio" rev-list --count "$STUDIO_COMMIT"..FETCH_HEAD)"
           echo "pinned paired revision $STUDIO_COMMIT is merged into main, which is $lag commits ahead"
+          if [ "$lag" -gt "$STUDIO_MAX_BEHIND" ]; then
+            echo "::error::Studio pin $STUDIO_COMMIT is $lag commits behind main $(git -C "$RUNNER_TEMP/audit-studio" rev-parse FETCH_HEAD); refresh studio_commit in .github/zarc-studio-pin.json in this repository"
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/repository-inventory"
           python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"
           python3 -m engineering.tooling.verification.repository_inventory --root "$RUNNER_TEMP/audit-studio" --commit "$STUDIO_COMMIT" --output "$RUNNER_TEMP/repository-inventory/studio.json"
