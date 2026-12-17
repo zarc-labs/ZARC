@@ -137,11 +137,11 @@ VEHICLE = """
   <g font-family="system-ui,sans-serif" font-size="11" fill="#c1d9e7"><text x="26" y="39">P-ZONAL / P-HPC · CONCEPT</text><text x="614" y="39" text-anchor="end">NOT LIVE</text><text x="320" y="316" text-anchor="middle">Product owns vehicle-level safety and security decisions</text></g>
 </svg>"""
 
-def automotive_home(site: Site) -> str:
+def automotive_home(site: Site, lang: str = "en") -> str:
     count = site.counts
     profile_count = sum(len(rows) for _, rows in PROFILES)
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <title>ZARC | Software-defined vehicle engineering and verification</title>
 {publication_meta(site)}

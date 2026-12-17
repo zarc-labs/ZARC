@@ -6,6 +6,7 @@ from html import escape
 import re
 
 from .data import REPO, SITE, TAG, Site, Source
+from .locales import GERMAN_PAGES, chrome, nav_label
 
 
 NAV = [
@@ -21,22 +22,12 @@ NAV = [
     ("documentation.html", "Documentation", "library"),
 ]
 
-NAV_DE = {
-    "start": "Einstieg",
-    "industry": "Umfeld",
-    "ecosystem": "Ökosystem",
-    "requirements": "Anforderungen",
-    "architecture": "Architektur",
-    "roadmap": "Fahrplan",
-    "prototype": "Prototyp",
-    "transparency": "Transparenz",
-    "partners": "Partner",
-    "library": "Dokumentation",
-}
-
-# Only the landing page exists in German. Every other navigation target is an
-# English page, so a German label there must say which language it opens.
-GERMAN_PAGES = {"de/index.html"}
+# Translated navigation labels, page-chrome strings and the routes that exist
+# in a locale other than the source one live in the per-locale resource
+# modules under ``website/locales/``. Only the landing page exists in German;
+# every other navigation target is an English page, so a German label there
+# must say which language it opens (see ``_nav_html`` below and
+# ``tests/test_website_i18n.py``).
 
 CSP = (
     "default-src 'self'; base-uri 'none'; object-src 'none'; "
@@ -174,7 +165,7 @@ def _nav_html(root: str, active: str, lang: str) -> str:
     entries = [entry for entry in NAV if entry[2] in {"requirements", "architecture", "roadmap", "prototype", "transparency", "library"}] if active == "home" else NAV
     for href, label, key in entries:
         english_only = lang == "de" and href not in GERMAN_PAGES
-        text = NAV_DE.get(key, label) if lang == "de" else label
+        text = nav_label("de", key, label) if lang == "de" else label
         if english_only:
             text = f"{text} (EN)"
         current = ' aria-current="page"' if key == active else ""
@@ -185,23 +176,24 @@ def _nav_html(root: str, active: str, lang: str) -> str:
 
 def _footer(site: Site, lang: str, root: str) -> str:
     decision = site.approval["decision"]
-    requirements_state = "Genehmigt" if decision["status"] == "APPROVED" else "Genehmigung ausstehend"
     if lang == "de":
+        from .locales import de as de_locale
+
         return f"""
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div>
       <p class="brand-line"><span class="brand-mark" aria-hidden="true">Z</span> ZARC</p>
-      <p class="muted small">Herstellerneutraler Austausch von Engineering-Nachweisen unter Beibehaltung der vorhandenen Werkzeuge.</p>
-      <p class="tiny muted">Projektleitung: {e(site.maintainer_status)} · Formale Anforderungsgenehmigung: {requirements_state} · Architektur {e(site.architecture_baseline['architecture_baseline'])} · Kandidatenumsetzung · Abnahme nicht durchgeführt.</p>
+      <p class="muted small">{de_locale.FOOTER["tagline"]}</p>
+      <p class="tiny muted">{de_locale.FOOTER["project-line"].format(maintainer_status=e(site.maintainer_status), requirements_state=de_locale.status_label(decision["status"]), architecture_baseline=e(site.architecture_baseline['architecture_baseline']))}</p>
     </div>
-    <div><p class="footer-title">Prüfen</p><a href="{root}requirements.html">Anforderungen</a><a href="{root}architecture.html">Architektur</a><a href="{root}transparency.html">Transparenz</a></div>
-    <div><p class="footer-title">Projekt</p><a href="{REPO}" rel="external noopener">Quellcode</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historische signierte Version</a><a href="{e(site.licence_url)}" rel="external noopener">MIT-Lizenz</a></div>
-    <div><p class="footer-title">Sprache</p><a href="{root}index.html" lang="en" hreflang="en">English</a><a href="{root}de/index.html" lang="de" hreflang="de">Deutsch</a></div>
+    <div><p class="footer-title">{de_locale.FOOTER["verify-title"]}</p><a href="{root}requirements.html">{de_locale.FOOTER["requirements"]}</a><a href="{root}architecture.html">{de_locale.FOOTER["architecture"]}</a><a href="{root}transparency.html">{de_locale.FOOTER["transparency"]}</a></div>
+    <div><p class="footer-title">{de_locale.FOOTER["project-title"]}</p><a href="{REPO}" rel="external noopener">{de_locale.FOOTER["source"]}</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">{de_locale.FOOTER["historical-release"]}</a><a href="{e(site.licence_url)}" rel="external noopener">{de_locale.FOOTER["mit-licence"]}</a></div>
+    <div><p class="footer-title">{de_locale.FOOTER["language-title"]}</p><a href="{root}index.html" lang="en" hreflang="en">English</a><a href="{root}de/index.html" lang="de" hreflang="de">Deutsch</a></div>
   </div>
   <div class="wrap footer-base">
-    <span>Keine Zertifizierungs-, Konformitäts- oder Produktaussage.</span>
-    <span>Diese Seite ist eine Zusammenfassung; verbindlich sind die englischen Dokumente.</span>
+    <span>{de_locale.FOOTER["base-claim"]}</span>
+    <span>{de_locale.FOOTER["base-summary"]}</span>
   </div>
 </footer>"""
     return f"""
@@ -277,22 +269,22 @@ def page(
   <script defer src="{root}app.js"></script>
 </head>
 <body class="{e(body_class)}">
-  <a class="skip" href="#main">{'Zum Inhalt springen' if lang == 'de' else 'Skip to content'}</a>
+  <a class="skip" href="#main">{chrome(lang, "skip-to-content", "Skip to content")}</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{root}index.html" aria-label="ZARC {'Startseite' if lang == 'de' else 'home'}">
+      <a class="brand" href="{root}index.html" aria-label="ZARC {chrome(lang, "home", "home")}">
         <span class="brand-mark" aria-hidden="true">Z</span><span>ZARC</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
-        {'Menü' if lang == 'de' else 'Menu'}
+        {chrome(lang, "menu", "Menu")}
       </button>
-      <nav id="site-nav" class="site-nav" aria-label="{'Hauptnavigation' if lang == 'de' else 'Primary'}">
+      <nav id="site-nav" class="site-nav" aria-label="{chrome(lang, "primary-navigation", "Primary")}">
         {_nav_html(root, nav, lang)}
       </nav>
       <div class="header-tools">
         {lang_switch}
         <a class="tool" href="{REPO}" rel="external noopener" aria-label="ZARC on GitHub">GitHub</a>
-        <button class="tool" type="button" data-theme-toggle aria-label="{'Farbschema wechseln' if lang == 'de' else 'Switch colour theme'}">{'Farbe' if lang == 'de' else 'Theme'}</button>
+        <button class="tool" type="button" data-theme-toggle aria-label="{chrome(lang, "colour-theme", "Switch colour theme")}">{chrome(lang, "theme", "Theme")}</button>
       </div>
     </div>
   </header>
