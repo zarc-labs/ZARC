@@ -23,7 +23,7 @@ Status: draft. View: VIEW-010.
 | Host link | INT-015 | broker-mediated, quota-controlled | P-HPC | ZARC-HOST-001..003 |
 | LIN | INT-025 variant | controller/responder roles and schedule | body/actuator zones | ZARC-ADOPT-012 |
 
-Transport selection is recorded in the manifest; an unsupported combination fails admission. SOME/IP, DDS and MQTT are candidate Ethernet bindings; their editions, feature sets and service-ID authority are not yet pinned (CR-004). The schema language and encoding are likewise open (CR-003). No binding may claim interoperability closure while these items are unresolved.
+Transport selection is recorded in the manifest; an unsupported combination fails admission. SOME/IP, DDS and MQTT are candidate Ethernet bindings; their editions, feature sets and service-ID authority are not yet pinned (CR-004). The schema language and encoding are likewise unpinned (CR-003); CR-003/CR-004 were dispositioned for the 5.1.0 lane on 2026-12-17 (docs/governance/delegated-decisions-2026-12-17.md §3). No binding may claim interoperability closure until the selections are recorded.
 
 ## 3. Time-sensitive networking
 
