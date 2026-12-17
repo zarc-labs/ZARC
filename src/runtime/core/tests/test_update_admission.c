@@ -254,6 +254,84 @@ static void test_restart_recovery(void)
     CHECK(zarc_update_accepted(&unit));
 }
 
+/* MD-D1-06: ZARC_UPDATE_HEALTH_PENDING is an accepted input state, never a state
+ * this module produces. Both halves are pinned so that removing the enumerator,
+ * silently producing it, or rejecting a resumed unit is a deliberate change. */
+static void test_health_pending_input_state(void)
+{
+    struct zarc_update_policy policy = make_policy();
+    struct zarc_update_artifact artifact = make_artifact();
+    struct zarc_update_unit unit;
+    struct zarc_update_log log;
+    memset(&unit, 0, sizeof(unit));
+    memset(&log, 0, sizeof(log));
+
+    /* No transition of the module leaves a unit in HEALTH_PENDING: install stops
+     * at INSTALLED and activation stops at ACTIVATED with the confirmation
+     * outstanding. */
+    CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_OK);
+    CHECK(unit.state == ZARC_UPDATE_INSTALLED);
+    CHECK(unit.state != ZARC_UPDATE_HEALTH_PENDING);
+    CHECK(zarc_update_activate(&unit, &policy, &log) == ZARC_OK);
+    CHECK(unit.state == ZARC_UPDATE_ACTIVATED);
+    CHECK(unit.state != ZARC_UPDATE_HEALTH_PENDING);
+    CHECK(!unit.health_confirmed);
+    CHECK(zarc_update_health(&unit, true, NULL) == ZARC_OK);
+    CHECK(unit.state == ZARC_UPDATE_ACCEPTED);
+    CHECK(log.recoveries == 0u);
+
+    /* A resumed unit found in HEALTH_PENDING behaves exactly like an ACTIVATED
+     * one: a healthy confirmation is accepted. */
+    memset(&unit, 0, sizeof(unit));
+    CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_OK);
+    CHECK(zarc_update_activate(&unit, &policy, &log) == ZARC_OK);
+    unit.state = ZARC_UPDATE_HEALTH_PENDING;
+    CHECK(zarc_update_health(&unit, true, NULL) == ZARC_OK);
+    CHECK(unit.state == ZARC_UPDATE_ACCEPTED && unit.health_confirmed);
+    CHECK(zarc_update_accepted(&unit));
+
+    /* A failed confirmation still needs a reason and still never accepts. */
+    memset(&unit, 0, sizeof(unit));
+    CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_OK);
+    CHECK(zarc_update_activate(&unit, &policy, &log) == ZARC_OK);
+    unit.state = ZARC_UPDATE_HEALTH_PENDING;
+    CHECK(zarc_update_health(&unit, false, "") == ZARC_INVALID);
+    CHECK(unit.state == ZARC_UPDATE_HEALTH_PENDING);
+    CHECK(zarc_update_health(&unit, false, "watchdog") == ZARC_UNAVAILABLE);
+    CHECK(unit.state == ZARC_UPDATE_FAILED);
+    CHECK(strcmp(unit.disposition, "watchdog") == 0);
+    CHECK(!zarc_update_accepted(&unit));
+
+    /* An interrupted confirmation resolves through restart, and the actual
+     * identity stays readable while it is unresolved. */
+    memset(&unit, 0, sizeof(unit));
+    CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_OK);
+    CHECK(zarc_update_activate(&unit, &policy, &log) == ZARC_OK);
+    unit.state = ZARC_UPDATE_HEALTH_PENDING;
+    CHECK(zarc_update_restart(&unit, "", &log) == ZARC_UNAVAILABLE);
+    CHECK(unit.state == ZARC_UPDATE_HEALTH_PENDING);
+    CHECK(strcmp(unit.identity, "mcu-a") == 0);
+    CHECK(zarc_update_restart(&unit, "previous-image", &log) == ZARC_OK);
+    CHECK(unit.state == ZARC_UPDATE_RECOVERED);
+    CHECK(!zarc_update_accepted(&unit));
+
+    /* A pending unit is not a settled one: re-install is refused until the
+     * confirmation is resolved, and an unconfirmed unit is never accepted. */
+    memset(&unit, 0, sizeof(unit));
+    CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_OK);
+    CHECK(zarc_update_activate(&unit, &policy, &log) == ZARC_OK);
+    unit.state = ZARC_UPDATE_HEALTH_PENDING;
+    CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_CONFLICT);
+    CHECK(unit.state == ZARC_UPDATE_HEALTH_PENDING);
+    CHECK(!zarc_update_accepted(&unit));
+    /* The pre-activation state stays out of the pending window. */
+    memset(&unit, 0, sizeof(unit));
+    CHECK(zarc_update_install(&unit, &policy, &artifact, &log) == ZARC_OK);
+    CHECK(zarc_update_health(&unit, true, NULL) == ZARC_CONFLICT);
+    CHECK(zarc_update_restart(&unit, "previous-image", &log) == ZARC_CONFLICT);
+    CHECK(unit.state == ZARC_UPDATE_INSTALLED);
+}
+
 int main(void)
 {
     test_trust_declaration();
@@ -261,6 +339,7 @@ int main(void)
     test_recovery_permit();
     test_unit_lifecycle();
     test_restart_recovery();
+    test_health_pending_input_state();
     if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }
     printf("ZARC-UPDATE-ADMISSION PASS\n");
     return 0;

@@ -149,6 +149,18 @@ enum zarc_result zarc_isotp_send_flow_control(struct zarc_isotp_sender *sender,
     const uint8_t status = frame[0] & ZARC_ISOTP_PCI_KIND;
     switch (status) {
     case ZARC_ISOTP_FC_CTS: {
+        /* Separation byte, per ISO 15765-2 (ISO 15765:2016 sec. 7.3.3.1, STmin
+         * field): 0x00..0x7F is 0..127 ms, 0x80..0xF0 is reserved and 0xF1..0xF9
+         * is 100 us..900 us. This module has a whole-millisecond time base
+         * (config.stmin_ms is validated to <= 127 and every deadline here is
+         * computed in ms), so the sub-millisecond band cannot be honoured
+         * exactly. It is quantized UP to 1 tick rather than down to 0: rounding
+         * down would let the sender outrun a receiver that explicitly asked for
+         * spacing, which is the failure mode the field exists to prevent, while
+         * rounding up costs at most one tick per consecutive frame. A reserved or
+         * out-of-range byte is a malformed flow control and aborts the transfer;
+         * it is never interpreted as 0 ms or as 127 ms (MD-D1-09, behaviour
+         * pinned by isotp_separation_time_test). */
         uint8_t separation = 0;
         if (frame[2] <= 0x7Fu) separation = frame[2];
         else if (frame[2] >= 0xF1u && frame[2] <= 0xF9u) separation = 1u;

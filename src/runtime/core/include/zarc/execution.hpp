@@ -129,6 +129,23 @@ class Execution final {
     QueueMetrics queue_metrics_{};
     std::size_t epoch_discarded_{};
     std::uint64_t active_budget_ns_{};
+    // Construction-time clock origin, used to report callback begin/end against
+    // the epoch the Execution object started (see last_callback statistics).
+    //
+    // The only Execution constructor is noexcept, so a steady_clock::now() that
+    // throws inside this default member initializer would reach std::terminate
+    // with no diagnostic -- there is no error channel to fail through. The
+    // standard does not close that door: the clock requirements only require
+    // `static time_point now() noexcept` from C++20 onward (LWG 2992), and this
+    // header is consumed as C++17. Rather than assume the property the toolchain
+    // happens to provide, it is asserted at compile time: a steady clock that can
+    // throw fails to build here instead of terminating a running ECU during
+    // construction. The other now() reads in this class (invoke, health) sit in
+    // functions that are not noexcept, where a throw propagates to the caller as
+    // an ordinary diagnostic rather than a terminate edge.
+    static_assert(noexcept(std::chrono::steady_clock::now()),
+                  "zarc::Execution is constructed in a noexcept context; the steady"
+                  " clock read must not be able to throw (MD-D1-07)");
     const std::chrono::steady_clock::time_point created_=std::chrono::steady_clock::now();
     std::chrono::steady_clock::time_point callback_started_{};
     std::array<std::size_t,max_providers> order_{};

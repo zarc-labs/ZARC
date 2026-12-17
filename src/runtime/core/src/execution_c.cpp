@@ -142,7 +142,9 @@ int zarc_exec_provider_queue_read(zarc_exec *e,uint32_t source,zarc_exec_provide
 int zarc_exec_queue_evidence_read(zarc_exec *e,uint32_t source,zarc_exec_queue_evidence *out) {
     if (!e || !out) return ZARC_EXEC_INVALID;
     zarc::QueueEvidence q{}; const auto result=e->execution.queue_evidence(source,q);
-    if (result==zarc::Result::ok) *out={q.admitted,q.committed,q.cancelled,q.unresolved,q.full,q.queued,q.high_water};
+    /* The saturation disclosure crosses the C ABI too (MD-D1-05); a caller that
+     * sees an unknown source keeps its previous evidence, including the bit. */
+    if (result==zarc::Result::ok) *out={q.admitted,q.committed,q.cancelled,q.unresolved,q.full,q.queued,q.high_water,q.counter_precision_lost?1:0};
     return status(result);
 }
 int zarc_exec_reset(zarc_exec *e) { return e?status(e->execution.reset()):ZARC_EXEC_INVALID; }
