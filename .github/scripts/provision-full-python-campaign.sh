@@ -9,8 +9,14 @@ export PYTHONPATH="$PWD/src:$PWD"
 output=build/full-python-prerequisites
 mkdir -p "$output"
 mkdir "$output/wheelhouse"
-# Keep the already admitted protobuf hash intact; remove it only from the
-# resolution roots, then require exactly the same hash in the candidate lock.
+# The resolution roots must never declare hashes: the dry-run resolver below
+# runs without --require-hashes, but pip switches hash-checking on automatically
+# as soon as any requirement in the file carries one, which then fails every
+# hash-free root (CI run 50061287453, job 154333932555: the hashed platform pin
+# lines auto-triggered the mode and protobuf==6.33.6 had no hash). Keep the
+# already admitted protobuf hash intact in the native lock, strip hash options
+# from every resolution root, then require exactly the same hash in the
+# candidate lock, which is where hash enforcement actually happens.
 native=.github/dependencies/native-verification-requirements.txt
 platform=.github/dependencies/platform-verification-requirements.txt
 python - "$native" "$platform" "$output/roots.txt" <<'PYTHON'
@@ -25,9 +31,26 @@ if not pins or any(not re.fullmatch(
     r"[a-z0-9][a-z0-9-]*==[A-Za-z0-9.!+_-]+ --hash=sha256:[0-9a-f]{64}", pin
 ) for pin in pins):
     raise ValueError("Unexpected native verification pin format")
-roots = [pin.split()[0] for pin in pins]
-roots.extend(platform.read_text().splitlines())
+
+def resolution_root(line):
+    """Reduce a declared pin line to its bare name==version requirement.
+
+    Comments and blank lines yield None; every "--hash=" option and inline
+    comment tail is stripped so no root can re-enable pip's automatic
+    hash-checking mode.
+    """
+    line = line.strip()
+    if not line or line.startswith("#"):
+        return None
+    spec = line.split(" --hash=", 1)[0]
+    return spec.split(" #", 1)[0].strip() or None
+
+roots = [resolution_root(pin) for pin in pins]
+roots.extend(resolution_root(line) for line in platform.read_text().splitlines())
 roots.extend(["torch==2.10.0+cpu", "playwright==1.58.0"])
+roots = [root for root in roots if root]
+if any(token.startswith("--") for root in roots for token in root.split()):
+    raise ValueError("Resolution roots must not declare install options")
 output.write_text("\n".join(roots) + "\n", encoding="utf-8")
 PYTHON
 
