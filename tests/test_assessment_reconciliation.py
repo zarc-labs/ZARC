@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 from contextlib import redirect_stderr, redirect_stdout
 import copy
-import hashlib
 import io
 import json
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
 
 import engineering.tooling.pipeline.reconcile_assessment_pins as tool
 
@@ -22,7 +22,7 @@ WORKFLOW = ".github/workflows/verify-architecture.yml"
 
 def blob(content: str) -> str:
     data = content.encode("utf-8")
-    return hashlib.sha1(f"blob {len(data)}\0".encode("utf-8") + data).hexdigest()
+    return git_blob_sha1(data)
 
 
 def record(rid: str, component: str = "CMP-001", **overrides) -> dict:
@@ -163,7 +163,7 @@ class AssessmentReconciliationTests(unittest.TestCase):
         self.assertEqual(other["pin_states"], {"CHANGED": 1, "NON_BLOB_IDENTITY_FORMAT": 1})
 
     def test_historical_sha256_pin_can_never_satisfy_the_consumer(self):
-        digest = hashlib.sha256(b"source").hexdigest()
+        digest = sha256_bytes(b"source")
         pins = tool.compare_file_pins([record("R1", reviewed_files={SOURCE: digest})], self.blobs, self.root)
         self.assertEqual(pins["pin_states"], {"NON_BLOB_IDENTITY_FORMAT": 1})
         self.assertEqual(pins["pins_still_matching_working_tree"], 1)

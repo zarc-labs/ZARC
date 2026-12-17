@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from engineering.local_exchange.serialization import sha256_bytes, sha256_file
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -59,11 +60,8 @@ def output(root, *args):
 
 
 def digest(path):
-    h = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    """Archive identity through the single canonical file-digest helper (MD-D2A-18)."""
+    return sha256_file(path)
 
 
 def check_tree(root, commit):

@@ -35,7 +35,7 @@ Run:  python -m engineering evidence master-rtm [--check]
 import argparse
 import csv
 from collections import Counter
-import hashlib
+from engineering.local_exchange.serialization import sha256_bytes, sha256_input_set
 import json
 from pathlib import Path
 
@@ -149,12 +149,13 @@ def read_json(path):
 
 
 def digest_of(root, paths):
-    """Identity of the inputs, so artifacts only change when the data does."""
-    accumulator = hashlib.sha256()
-    for path in paths:
-        accumulator.update(str(path).replace("\\", "/").encode("ascii") + b"\0")
-        accumulator.update((root / path).read_bytes())
-    return accumulator.hexdigest()
+    """Identity of the inputs, so artifacts only change when the data does.
+
+    The gap-analysis module carried a byte-identical private copy of this accumulator;
+    both now call `sha256_input_set` (MD-D2A-18). The byte stream is unchanged, so the
+    committed master-RTM artifacts keep reproducing without regeneration.
+    """
+    return sha256_input_set(root, paths)
 
 
 INPUT_PATHS = [
@@ -188,7 +189,7 @@ def collect(root):
                 assessments=assessments, arch=arch, clause_arch=clause_arch,
                 allocation_review=allocation_review, tasks=tasks,
                 claims=claims, mapping_tests=mapping_tests, digest=digests,
-                input_hashes={path.as_posix(): hashlib.sha256((root / path).read_bytes()).hexdigest()
+                input_hashes={path.as_posix(): sha256_bytes((root / path).read_bytes())
                               for path in INPUT_PATHS})
 
 
