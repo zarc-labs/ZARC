@@ -646,5 +646,83 @@ class DelegationRegrantTests(unittest.TestCase):
             self.assertIn(needle, test, f"missing re-grant vector {needle!r}")
 
 
+class TransportReviewNoteTests(unittest.TestCase):
+    """MD-D1-09: two recorded transport observations, pinned rather than changed.
+
+    DoIP: with routing activation optional, one inbound diagnostic frame is
+    authorized twice by the policy callback (a connection-creation pre-gate plus
+    the mandatory per-message re-check). ISO 13400-2 makes the second one
+    non-optional, so the observation is recorded and the call counts are pinned -
+    a stateful policy is charged twice per accepted frame, once per pre-refused
+    frame, and once per frame on an activation-gated connection.
+
+    ISO-TP: the flow-control separation byte quantizes the sub-millisecond band
+    0xF1..0xF9 UP to one millisecond, because the module's time base is whole
+    milliseconds; rounding down would let the sender outrun a receiver that asked
+    for spacing. Reserved/out-of-range bytes abort the transfer. Cited to
+    ISO 15765-2 in the source and pinned across all bands.
+    """
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_doip_module_regression_passes(self):
+        code, output = build_and_run(*module_test("doip"), name="test_doip")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-DOIP PASS", output)
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_contract_path_regression_passes(self):
+        """test_contract_path is the registered ISO-TP target (four sources)."""
+        code, output = build_and_run(
+            [MODULE_TESTS / "test_contract_path.c"],
+            [MODULE_SOURCES / name for name in
+             ("cyclic_exchange.c", "packed_signals.c", "isotp.c",
+              "observation_freshness.c")],
+            name="test_contract_path")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-CONTRACT PASS", output)
+
+    def test_doip_admit_counts_are_pinned(self):
+        test = (MODULE_TESTS / "test_doip.c").read_text(encoding="utf-8")
+        for needle in (
+            "static int test_admit_reevaluation(void)",
+            "if (test_admit_reevaluation()) return 1;",
+            "CHECK(admit_calls == 2u);",   # optional activation: pre-gate + re-check
+            "CHECK(admit_calls == 4u);",   # per frame, not per connection
+            "CHECK(admit_calls == 5u);",   # a pre-refused frame is charged once
+            "CHECK(admit_calls == 1u);",   # activation request alone
+            "CHECK(admit_calls == 3u);",   # gated connection: one per frame
+        ):
+            self.assertIn(needle, test, f"missing admit-accounting vector {needle!r}")
+        source = (MODULE_SOURCES / "doip.c").read_text(encoding="utf-8")
+        self.assertIn("MD-D1-09", source)
+        self.assertIn("ISO 13400-2", source)
+        self.assertIn("test_admit_reevaluation", source)
+        self.assertEqual(
+            source.count("node->config.admit(node->config.context, source)"), 2,
+            "the pre-gate and the per-frame re-check are the two documented sites")
+
+    def test_isotp_separation_bands_are_pinned(self):
+        test = (MODULE_TESTS / "test_contract_path.c").read_text(encoding="utf-8")
+        for needle in (
+            "static int isotp_separation_time_test(void)",
+            "isotp_separation_time_test() ||",
+            "{0x7Fu, 127u},",
+            "{0xF1u, 1u}, {0xF5u, 1u}, {0xF9u, 1u}",
+            "static const uint8_t refused[] = {0x80u, 0xB3u, 0xF0u, 0xFAu, 0xFFu};",
+            "CHECK(sender.failure == ZARC_ISOTP_FAIL_FLOW_CONTROL);",
+            "CHECK(quantized.stmin_ms == 1u && quantized.next_ms == 301u);",
+        ):
+            self.assertIn(needle, test, f"missing STmin vector {needle!r}")
+        source = (MODULE_SOURCES / "isotp.c").read_text(encoding="utf-8")
+        self.assertIn("ISO 15765-2", source)
+        self.assertIn("MD-D1-09", source)
+        # The quantization and the refusal band must stay exactly as documented.
+        self.assertIn("if (frame[2] <= 0x7Fu) separation = frame[2];", source)
+        self.assertIn("else if (frame[2] >= 0xF1u && frame[2] <= 0xF9u) separation = 1u;",
+                      source)
+        self.assertIn("sender_fail(sender, ZARC_ISOTP_FAIL_FLOW_CONTROL, ZARC_DENIED)",
+                      source)
+
+
 if __name__ == "__main__":
     unittest.main()
