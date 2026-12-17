@@ -4,7 +4,9 @@ import hashlib
 from pathlib import Path
 import unittest
 
-from engineering.services.configuration_applicability import resolve_applicability, resolve_obligation_applicability
+from engineering.services.configuration_applicability import (
+    controlled_profile, controlled_scope, resolve_applicability,
+    resolve_obligation_applicability)
 from engineering.local_exchange.serialization import sha256_object
 
 
@@ -33,9 +35,9 @@ class ApplicabilityTests(unittest.TestCase):
         result = self.run_manifest(manifest)
         self.assertEqual(manifest, original)
         self.assertEqual(result, self.run_manifest(manifest))
-        self.assertEqual(len(result["rows"]), 380)
-        self.assertEqual(len({r["requirement_id"] for r in result["rows"]}), 380)
-        self.assertEqual(sum(result["counts"].values()), 380)
+        self.assertEqual(len(result["rows"]), 382)
+        self.assertEqual(len({r["requirement_id"] for r in result["rows"]}), 382)
+        self.assertEqual(sum(result["counts"].values()), 382)
         self.assertIn("AI", result["selected_features"])
         self.assertIn("EDGE_AI_OR_EXTERNAL_AI", result["selected_features"])
         rows = {r["requirement_id"]: r for r in result["rows"]}
@@ -82,7 +84,7 @@ class ApplicabilityTests(unittest.TestCase):
                 manifest["bindings"] = ["UART"] if topology == "companion" else ["IPC"] if topology == "integrated" else []
                 report = self.run_manifest(manifest)
                 self.assertEqual("ZONE" in report["selected_features"], topology == "zonal")
-                self.assertEqual(len(report["rows"]), 380)
+                self.assertEqual(len(report["rows"]), 382)
                 for condition, expected in (("C:UART", topology == "companion"),
                                             ("I:IPC", topology == "integrated")):
                     matching = [r for r in report["rows"] if r["condition"] == condition and r["allocation"] == "IMAGE"]
@@ -102,6 +104,43 @@ class ApplicabilityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fingerprint"):
             self.run_manifest(self.fixture(), expected_requirements_sha256="b"*64)
 
+
+    def test_controlled_scope_and_profile_reject_prose(self):
+        self.assertTrue(controlled_scope("H1"))
+        self.assertFalse(controlled_scope("H1 scope review"))
+        self.assertTrue(controlled_profile("P-SAFETY / P-SECURITY"))
+        self.assertFalse(controlled_profile("P-SAFETY and P-SECURITY"))
+        self.assertFalse(controlled_profile("P-SECURITY / P-SECURITY"))
+        self.assertFalse(controlled_profile("Safety obligations and more prose"))
+
+    def test_prose_scope_and_profile_are_refused_from_register(self):
+        for label, needle, replacement in (
+                ("profile", b"ZARC-INT-003,N13,P,G3,Platform Owner,P-INTEROP,",
+                 b"ZARC-INT-003,N13,P,G3,Platform Owner,Interoperability and legacy coexistence,"),
+                ("scope", b"ZARC-INT-003,N13,P,G3,Platform Owner,P-INTEROP,",
+                 b"ZARC-INT-003,N13,H1 scope review,G3,Platform Owner,P-INTEROP,")):
+            mutated = self.requirements.replace(needle, replacement, 1)
+            self.assertNotEqual(mutated, self.requirements, label)
+            original = self.requirements
+            self.requirements = mutated
+            try:
+                with self.subTest(field=label), self.assertRaisesRegex(
+                        ValueError, "controlled register value sets"):
+                    self.run_manifest(self.fixture())
+            finally:
+                self.requirements = original
+
+    def test_clause_prose_scope_is_refused(self):
+        original = self.clauses
+        self.clauses = original.replace(b"ZARC-PL-001.1,ZARC-PL-001,H1,",
+                                        b"ZARC-PL-001.1,ZARC-PL-001,H1 scope review,", 1)
+        self.assertNotEqual(self.clauses, original)
+        policy = {"schema": "zarc.clause-scope-policy/1", "scopes": {}, "reviews": {}}
+        try:
+            with self.assertRaisesRegex(ValueError, "clause Scope is not a controlled value"):
+                self.obligations(self.fixture(), policy)
+        finally:
+            self.clauses = original
 
     def test_binding_facts_cannot_contradict_topology(self):
         for topology, binding in (("standalone", "UART"), ("distributed", "IPC"),
@@ -125,9 +164,9 @@ class ApplicabilityTests(unittest.TestCase):
                   "scopes": {"D": {"authority": "Quality Owner", "allocation_sha256": "a"*64}},
                   "reviews": {}}
         report = self.obligations(self.fixture(), policy)
-        self.assertEqual(report["obligation_count"], 426)
+        self.assertEqual(report["obligation_count"], 428)
         self.assertEqual(len(report["clause_rows"]), 46)
-        self.assertEqual(sum(report["counts"].values()), 426)
+        self.assertEqual(sum(report["counts"].values()), 428)
         self.assertEqual(report["candidate_complete"], "HOLD")
         rows = {r["clause_id"]: r for r in report["clause_rows"]}
         target = rows["ZARC-SYS-003.1"]

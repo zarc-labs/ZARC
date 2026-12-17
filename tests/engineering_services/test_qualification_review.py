@@ -65,8 +65,8 @@ class QualificationReviewTests(unittest.TestCase):
 
     def test_signed_review_does_not_cover_clause(self):
         report = self.review([self.signed()])
-        self.assertEqual(len(report["rows"]), 426)
-        self.assertEqual(report["counts"], {"REVIEW_INPUT_CONSISTENT": 1, "HOLD": 0, "MISSING": 1, "OTHER_SCOPE_OPEN": 424})
+        self.assertEqual(len(report["rows"]), 428)
+        self.assertEqual(report["counts"], {"REVIEW_INPUT_CONSISTENT": 1, "HOLD": 0, "MISSING": 1, "OTHER_SCOPE_OPEN": 426})
         self.assertEqual(report["selected_input_result"], "HOLD")
         self.assertFalse(report["qualification_authority"])
         self.assertEqual(report["acceptance"], "NOT RUN")
@@ -89,8 +89,17 @@ class QualificationReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fingerprint"):
             self.review([self.signed()])
 
+    def test_prose_scope_and_profile_are_not_planned_items(self):
+        for update in ({"profile": "P-SAFETY and P-SECURITY, each independently selectable"},
+                       {"scope": "H1 scope review"}):
+            with self.subTest(update=update):
+                worklist = deepcopy(self.worklist)
+                worklist[0].update(update)
+                with self.assertRaisesRegex(ValueError, "invalid or duplicate planned item"):
+                    validate_worklist(worklist)
+
     def test_inherited_context_must_match_parent(self):
-        for update in ({"planning_basis": RECORDED_BASIS}, {"gate": ""}, {"profile": "other"}):
+        for update in ({"planning_basis": RECORDED_BASIS}, {"gate": ""}, {"profile": "Core"}):
             with self.subTest(update=update):
                 worklist = deepcopy(self.worklist)
                 next(row for row in worklist if row["id"] == self.clause["id"]).update(update)

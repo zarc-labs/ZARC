@@ -13845,6 +13845,39 @@
         "src/engineering/platform/inference_input_quality.py": "485155f0e011586d4947c087a46c32cfd308cc3724493a26742864fc692bd4c4"
       },
       "retired_workflow": ".github/workflows/verify-engineering-services.yml"
+    },
+    {
+      "requirement_id": "ZARC-SAF-002",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/assurance_review.py",
+        "src/engineering/services/profile_evidence.py"
+      ],
+      "test_paths": [],
+      "workflow": null,
+      "scope": "Candidate mapping for ZARC-SAF-002 allocated to CMP-015; interfaces INT-011; gate G4; scope P; configuration-bound applicability review and retained-scenario evidence sources exist; no dedicated test or workflow schedules these acceptance checks; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "956fcaf2962568ed9b91dbc11f5ce8beb75c7027",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/services/assurance_review.py": "60b9f88252bdd5d49d4164f1feafb864e9d635ab45eed76fd135c515c8338880",
+        "src/engineering/services/profile_evidence.py": "d07b8d8ef455247cd46e0f9adf17841526866bbd73efcac7ea781e651d9c0b7d"
+      },
+      "retired_workflow": ".github/workflows/verify-architecture.yml"
+    },
+    {
+      "requirement_id": "ZARC-SEC-002",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [],
+      "test_paths": [],
+      "workflow": null,
+      "scope": "Candidate mapping for ZARC-SEC-002 allocated to CMP-016; interfaces INT-012; gate G4; scope P; no security-event interface, retention, or incident-review implementation exists in this repository; discovery-only record, TEST LINK OPEN; acceptance not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "956fcaf2962568ed9b91dbc11f5ce8beb75c7027",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+      },
+      "retired_workflow": ".github/workflows/verify-signed-records.yml"
     }
   ]
 }

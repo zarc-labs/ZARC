@@ -9,10 +9,13 @@ from pathlib import Path
 from .generate_independent_review_pack import ARC, REQ, pack, read
 from .workflow_test_refs import validate_candidate_workflow, validate_workflow_test_refs
 from .workflow_test_refs import validate_native_source_anchors
+from ..services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 from ..tooling.pipeline.bidirectional_trace import build_trace
 
 # Controlled inventory constants (docs/requirements/5.0.0 and docs/architecture/5.0.0).
-_TOTAL_ROWS = 426
+# The register halves come from the controlled register module; a register amendment
+# changes them once. Component and interface counts are architecture-side.
+_TOTAL_ROWS = REGISTER_ROWS + CLAUSE_ROWS
 _TOTAL_COMPONENTS = 30
 _TOTAL_INTERFACES = 28
 

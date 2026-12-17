@@ -20,10 +20,10 @@ def fixture():
             "source_paths": ["source.py"], "test_paths": ["test.py"], "scope": "Partial fixture",
             "workflow": "verify.yml", "unit_test_ids": ["tests.test_fixture.FixtureTests.test_case"]}
     rows = []
-    for i in range(426):
+    for i in range(428):
         rid = "REQ-" + str(i)
-        rows.append({"id": rid, "parent_id": "" if i < 380 else "REQ-0",
-                     "kind": "requirement" if i < 380 else "clause", "scope": "LAB", "gate": "G1",
+        rows.append({"id": rid, "parent_id": "" if i < 382 else "REQ-0",
+                     "kind": "requirement" if i < 382 else "clause", "scope": "LAB", "gate": "G1",
                      "requirement": "Requirement " + str(i), "acceptance_criteria": "Criterion " + str(i),
                      "component": "CMP-001", "interfaces": ["INT-001"], "adrs": ["ADR-0001"], "verification_strategy": "Test",
                      "acceptance": "NOT RUN",
@@ -120,9 +120,9 @@ class ImplementationAssessmentTests(unittest.TestCase):
     def test_explicit_partial_and_unassessed_clause(self):
         report = assess(*fixture())
         self.assertEqual(report["recorded_reviews"], 1)
-        self.assertEqual(report["pending_reviews"], 425)
-        self.assertEqual(report["assessment_counts"], {"PARTIAL": 1, "NOT ASSESSED": 425})
-        self.assertEqual(report["rows"][380]["disposition"], "NOT ASSESSED")
+        self.assertEqual(report["pending_reviews"], 427)
+        self.assertEqual(report["assessment_counts"], {"PARTIAL": 1, "NOT ASSESSED": 427})
+        self.assertEqual(report["rows"][382]["disposition"], "NOT ASSESSED")
         self.assertTrue(all(r["acceptance"] == "NOT RUN" for r in report["rows"]))
         self.assertEqual(len(report["component_worklists"]), 30)
         self.assertEqual(len(report["interface_worklists"]), 28)
@@ -137,14 +137,14 @@ class ImplementationAssessmentTests(unittest.TestCase):
                 report = assess(register, execution, reviews, blobs)
                 self.assertEqual(report["recorded_reviews"], 1)
                 self.assertEqual(report["technical_reviews_recorded"], 0)
-                self.assertEqual(report["semantic_reviews_pending"], 426)
+                self.assertEqual(report["semantic_reviews_pending"], 428)
                 self.assertEqual(report["rows"][0]["review_depth"], depth)
                 self.assertEqual(report["rows"][0]["next_action"], action)
                 self.assertEqual(report["rows"][0]["acceptance"], "NOT RUN")
         reviews["records"][0].update(disposition="PARTIAL", review_method="Synthetic review")
         report = assess(register, execution, reviews, blobs)
         self.assertEqual(report["technical_reviews_recorded"], 1)
-        self.assertEqual(report["semantic_reviews_pending"], 425)
+        self.assertEqual(report["semantic_reviews_pending"], 427)
 
     def test_changed_review_inputs_are_stale(self):
         for changed in ("text", "link", "file"):
@@ -216,7 +216,7 @@ class ImplementationAssessmentTests(unittest.TestCase):
         execution["development_verdict"] = "FAIL"
         report = assess(register, execution, reviews, blobs)
         self.assertEqual(report["rows"][0]["disposition"], "NOT_VERIFIED")
-        self.assertEqual(report["pending_reviews"], 426)
+        self.assertEqual(report["pending_reviews"], 428)
 
     def test_report_outputs_new_only(self):
         report = assess(*fixture())
@@ -234,14 +234,14 @@ class ImplementationAssessmentTests(unittest.TestCase):
         self.assertEqual(report["rows"][0]["disposition"], "IMPLEMENTED")
         # Acceptance is never run, so it cannot be the discriminator for open work.
         self.assertTrue(all(row["acceptance"] == "NOT RUN" for row in report["rows"]))
-        self.assertEqual(report["open_rows"], 425)
-        self.assertEqual(len(report["component_worklists"][0]["open_requirement_ids"]), 425)
+        self.assertEqual(report["open_rows"], 427)
+        self.assertEqual(len(report["component_worklists"][0]["open_requirement_ids"]), 427)
         self.assertNotIn("REQ-0", report["component_worklists"][0]["open_requirement_ids"])
         with tempfile.TemporaryDirectory() as folder:
             write_reports(report, Path(folder) / "report")
             gaps = json.loads((Path(folder) / "report" / "implementation-gaps.json").read_text(encoding="utf-8"))
-            self.assertEqual(gaps["open_rows"], 425)
-            self.assertEqual(gaps["total_rows"], 426)
+            self.assertEqual(gaps["open_rows"], 427)
+            self.assertEqual(gaps["total_rows"], 428)
             self.assertEqual(gaps["acceptance"], "NOT RUN")
             self.assertIn("NOT RUN", gaps["gap_basis"])
             self.assertEqual([row["requirement_id"] for row in gaps["rows"] if row["disposition"] == "IMPLEMENTED"], [])
@@ -251,7 +251,7 @@ class ImplementationAssessmentTests(unittest.TestCase):
         reviews["records"][0]["disposition"] = "NOT_APPLICABLE"
         report = assess(register, execution, reviews, blobs)
         self.assertEqual(report["rows"][0]["disposition"], "NOT_APPLICABLE")
-        self.assertEqual(report["open_rows"], 425)
+        self.assertEqual(report["open_rows"], 427)
         self.assertNotIn("REQ-0", report["component_worklists"][0]["open_requirement_ids"])
 
     def test_design_inventory_expectation_is_derived_not_hardcoded(self):

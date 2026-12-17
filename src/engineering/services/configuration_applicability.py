@@ -44,6 +44,52 @@ REQUIREMENT_FIELDS = (
     "Claim_scope", "Requirement", "Acceptance", "Verification_method",
     "Stakeholder_needs", "Status", "Evidence",
 )
+# Controlled register value sets, fail-closed on the service side as well as in the
+# canonical verifier (docs/verify_requirements_5.py). Scope is a single controlled
+# applicability code; the SRS separates an applicability condition from its
+# assessment scope with a slash, so a prose description of a review is not a Scope.
+CONTROLLED_SCOPES = frozenset({"H0", "H1", "D", "LAB", "P", "PORT", "R"})
+# Profile is one controlled profile code, a slash-joined compound of distinct codes,
+# or one controlled non-profile record label. Adopting another code or label
+# requires an explicit edit here, in the register and in the canonical verifier.
+PROFILE_CODES = frozenset({
+    "P-ACCEL", "P-AAOS", "P-AI", "P-BROKER", "P-CALIBRATION", "P-COMPANION",
+    "P-DATA", "P-DIAG", "P-FLEET", "P-HPC", "P-INDUSTRIAL", "P-INTEROP",
+    "P-LEGACY", "P-MIGRATION", "P-PLATFORM", "P-POWER", "P-PROVIDER", "P-SAFETY",
+    "P-SDV", "P-SECURITY", "P-SMP", "P-TOOLING", "P-UPDATE", "P-VIRTUAL",
+    "P-ZBUS", "P-ZONAL",
+})
+RECORD_PROFILES = frozenset({
+    "Core", "Engineering handoff", "Public specification",
+    "Standard governance and interoperability",
+})
+PROGRAMME_AREAS = frozenset({
+    "Adoption", "Economics", "Governance", "Manufacturing", "Supplier",
+})
+PROGRAMME_PROFILES = frozenset(f"Programme / {area}" for area in PROGRAMME_AREAS)
+# The controlled register inventory. A row-count change is a register amendment:
+# it is recorded in the register manifest and repeated here deliberately.
+REGISTER_ROWS = 382
+CLAUSE_ROWS = 46
+NEED_ROWS = 54
+VOCABULARY_ROWS = 132
+ACTIVATION_CONDITIONS = 112
+SCOPE_QUALIFIERS = 20
+
+
+def controlled_scope(value):
+    """True only for one controlled applicability scope code."""
+    return isinstance(value, str) and value in CONTROLLED_SCOPES
+
+
+def controlled_profile(value):
+    """True only for a controlled Profile record: label, code or distinct-code compound."""
+    if not isinstance(value, str) or not value:
+        return False
+    if value in RECORD_PROFILES or value in PROGRAMME_PROFILES:
+        return True
+    parts = value.split(" / ")
+    return all(part in PROFILE_CODES for part in parts) and len(set(parts)) == len(parts)
 
 
 def _require(condition, reason):
@@ -75,24 +121,30 @@ def _selection(values, allowed, name):
 
 def resolve_applicability(requirements_csv, vocabulary_csv, manifest, *,
                           expected_requirements_sha256, expected_vocabulary_sha256):
-    """Report each of the 380 controlled requirement IDs, not product acceptance.
+    """Report each of the 382 controlled requirement IDs, not product acceptance.
 
     Explicit feature facts must originate in the caller's resolved configuration.
     No requirement-ID toggles are accepted. Absence review records and input pins
     are caller declarations, not authenticated owner decisions. Portfolio and
     other non-image obligations are never waived by an image manifest.
     """
-    requirements = _read_csv(requirements_csv, expected_requirements_sha256, REQUIREMENT_FIELDS, 380)
-    vocabulary = _read_csv(vocabulary_csv, expected_vocabulary_sha256, ("Condition", "Meaning", "Kind"), 131)
+    requirements = _read_csv(requirements_csv, expected_requirements_sha256, REQUIREMENT_FIELDS,
+                             REGISTER_ROWS)
+    vocabulary = _read_csv(vocabulary_csv, expected_vocabulary_sha256, ("Condition", "Meaning", "Kind"),
+                           VOCABULARY_ROWS)
     conditions = {r["Condition"]: r["Kind"] for r in vocabulary}
-    _require(len(conditions) == 131, "duplicate vocabulary identity")
+    _require(len(conditions) == VOCABULARY_ROWS, "duplicate vocabulary identity")
     features = {k.removeprefix("SELECTED:") for k, v in conditions.items()
                 if v == "activation" and k.startswith("SELECTED:")}
     qualifiers = {k for k, v in conditions.items() if v == "qualifier"}
-    _require(len(features) == 111 and len(qualifiers) == 20, "unexpected vocabulary kind")
+    _require(len(features) == ACTIVATION_CONDITIONS and len(qualifiers) == SCOPE_QUALIFIERS,
+             "unexpected vocabulary kind")
     ids = {row["ID"] for row in requirements}
-    _require(len(ids) == 380 and all(re.fullmatch(r"ZARC-[A-Z0-9-]+", i) for i in ids),
+    _require(len(ids) == REGISTER_ROWS and all(re.fullmatch(r"ZARC-[A-Z0-9-]+", i) for i in ids),
              "invalid requirement identities")
+    _require(all(controlled_scope(row["Scope"]) for row in requirements)
+             and all(controlled_profile(row["Profile"]) for row in requirements),
+             "requirement Scope or Profile is outside the controlled register value sets")
     fields = {"schema", "ruleset", "configuration", "topology", "scopes",
               "profile_assignments", "features", "reviewed_absence", "qualifiers", "bindings"}
     _require(isinstance(manifest, dict) and set(manifest) == fields
@@ -219,7 +271,9 @@ def resolve_applicability(requirements_csv, vocabulary_csv, manifest, *,
 
 
 CLAUSE_FIELDS = ("Clause_ID", "Parent_ID", "Scope", "Requirement", "Acceptance")
-SEPARATE_CLAUSE_SCOPES = {"D", "H1", "H1 scope review", "R"}
+# Clause scopes that are allocated outside the image manifest. "H1 scope review" was
+# prose, not a controlled Scope; the clause carries the controlled code H1.
+SEPARATE_CLAUSE_SCOPES = {"D", "H1", "R"}
 
 
 def resolve_obligation_applicability(requirements_csv, vocabulary_csv, clauses_csv, manifest,
@@ -237,11 +291,12 @@ def resolve_obligation_applicability(requirements_csv, vocabulary_csv, clauses_c
     base = resolve_applicability(requirements_csv, vocabulary_csv, manifest,
                                  expected_requirements_sha256=expected_requirements_sha256,
                                  expected_vocabulary_sha256=expected_vocabulary_sha256)
-    clauses = _read_csv(clauses_csv, expected_clauses_sha256, CLAUSE_FIELDS, 46)
+    clauses = _read_csv(clauses_csv, expected_clauses_sha256, CLAUSE_FIELDS, CLAUSE_ROWS)
     parents = {row["requirement_id"]: row for row in base["rows"]}
     ids = set()
     for clause in clauses:
         cid, parent, scope = (clause[k] for k in ("Clause_ID", "Parent_ID", "Scope"))
+        _require(controlled_scope(scope), f"clause Scope is not a controlled value: {cid}")
         _require(parent in parents and cid not in ids
                  and re.fullmatch(re.escape(parent) + r"\.[1-9][0-9]*", cid)
                  and scope in SEPARATE_CLAUSE_SCOPES | {"P"}

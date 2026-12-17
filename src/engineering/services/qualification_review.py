@@ -3,16 +3,19 @@
 import re
 
 from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
+from .configuration_applicability import CLAUSE_ROWS, CONTROLLED_SCOPES, REGISTER_ROWS, controlled_profile
 from .trust import verify_detached, MAX_RECORD
 
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
 MAX_ARTIFACTS_PER_CASE = 32
-SCOPES = {"H0", "H1", "D", "LAB", "P", "PORT", "R", "H1 scope review"}
+# The controlled register Scope set; a planned obligation may not carry a prose scope.
+SCOPES = set(CONTROLLED_SCOPES)
 ENVIRONMENTS = {"SYNTHETIC_HOST", "SIL", "HIL", "PHYSICAL", "ENGINEERING_REVIEW", "INDEPENDENT_WORKFLOW"}
 VERDICTS = {"PASS", "FAIL", "INCONCLUSIVE", "UNAVAILABLE", "NOT RUN"}
 DECISIONS = {"CONCUR", "REJECT", "HOLD"}
 RECORDED_BASIS = "RECORDED_REQUIREMENT"
 INHERITED_BASIS = "INHERITED_PARENT_CONTEXT; INDEPENDENT_CLAUSE_PLANNING_NOT_PERFORMED"
+WORKLIST_ROWS = REGISTER_ROWS + CLAUSE_ROWS
 
 
 def require(condition, reason):
@@ -33,7 +36,7 @@ def exact(value, fields, reason):
 
 
 def validate_worklist(rows):
-    require(isinstance(rows, list) and len(rows) == 426, "incomplete qualification worklist")
+    require(isinstance(rows, list) and len(rows) == WORKLIST_ROWS, "incomplete qualification worklist")
     by_id = {}
     fields = ("id", "parent_id", "scope", "gate", "profile", "component", "interfaces",
               "method", "acceptance_criterion", "execution", "approval")
@@ -46,13 +49,14 @@ def validate_worklist(rows):
         exact(row, fields, "invalid qualification worklist row")
         require(all(isinstance(value, str) for value in row.values())
                 and identifier(row["id"]) and row["id"] not in by_id and row["scope"] in SCOPES
+                and controlled_profile(row["profile"])
                 and row["acceptance_criterion"].strip() and row["method"].strip()
                 and row["execution"] == "NOT RUN" and row["approval"] == "NOT RECORDED",
                 "invalid or duplicate planned item")
         by_id[row["id"]] = row
     parents = {key for key, row in by_id.items() if not row["parent_id"]}
     clauses = set(by_id) - parents
-    require(len(parents) == 380 and len(clauses) == 46
+    require(len(parents) == REGISTER_ROWS and len(clauses) == CLAUSE_ROWS
             and all(by_id[key]["parent_id"] in parents for key in clauses),
             "requirement and clause inventory mismatch")
     if explicit_basis:
