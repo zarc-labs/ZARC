@@ -5,8 +5,8 @@ This is the single consolidated traceability artifact for the ZARC baseline. It
 reads the immutable requirements registers, the controlled architecture
 traceability registers, the candidate implementation register, the assessment
 register, the allocation review register, the cross-repository mirror rows in
-the master task register and the simulation evidence-claims register, and
-renders:
+the master task register, the simulation evidence-claims register and the
+normalized test mapping register, and renders:
 
 - docs/traceability/reports/master-rtm.csv       (one row per obligation)
 - docs/traceability/reports/coverage.json        (metrics with formulas)
@@ -50,6 +50,11 @@ ALLOCATION_REVIEW = Path("docs/architecture/5.0.0/review/allocation-review.csv")
 TASK_REGISTER = Path("docs/governance/master-task-register.csv")
 EVIDENCE_CLAIMS = Path("simulation/evidence-claims.json")
 OUTPUT = Path("docs/traceability")
+# The normalized test mapping is the row-level test-pointer source for the RTM
+# (G4-02): WORKFLOW_TEST_REF and CANDIDATE_TEST_PATH rows become the verbatim
+# test_file cells. It is a generated file, listed as an input so the freshness
+# gate and the manifest digest cover exactly what determines the matrix.
+MAPPING_TESTS = OUTPUT / "mappings" / "requirements-to-tests.csv"
 SCHEMA = "zarc.master-rtm/1"
 
 # Recorded external reference (not re-derivable inside this repository): the
@@ -157,7 +162,7 @@ INPUT_PATHS = [
     REGISTER / "trace.csv", REGISTER / "needs.csv",
     REGISTER / "manifest.json", REGISTER / "approval.json",
     LINKS, ASSESSMENTS, ARCH_TRACE, CLAUSE_TRACE, ALLOCATION_REVIEW,
-    TASK_REGISTER, EVIDENCE_CLAIMS,
+    TASK_REGISTER, EVIDENCE_CLAIMS, MAPPING_TESTS,
 ]
 
 
@@ -176,14 +181,49 @@ def collect(root):
                          for row in read_csv(root / ALLOCATION_REVIEW)}
     tasks = read_csv(root / TASK_REGISTER)
     claims = read_json(root / EVIDENCE_CLAIMS)
+    mapping_tests = read_csv(root / MAPPING_TESTS)
     digests = digest_of(root, INPUT_PATHS)
     return dict(requirements=requirements, clauses=clauses, trace=trace,
                 needs=needs, manifest=manifest, approval=approval, links=links,
                 assessments=assessments, arch=arch, clause_arch=clause_arch,
                 allocation_review=allocation_review, tasks=tasks,
-                claims=claims, digest=digests,
+                claims=claims, mapping_tests=mapping_tests, digest=digests,
                 input_hashes={path.as_posix(): hashlib.sha256((root / path).read_bytes()).hexdigest()
                               for path in INPUT_PATHS})
+
+
+# --- Row-level implementation pointers (G4-02) ---------------------------------
+# The RTM turns from a status ledger into a pointer graph by transcribing, per
+# obligation, exactly what the controlled inputs record. Nothing is invented:
+# each cell is the verbatim, semicolon-joined value set taken from
+# candidate-implementation-links.json (source paths) and the normalized
+# mappings/requirements-to-tests.csv register (test paths); a hyphen means the
+# inputs genuinely carry no such row. The mappings/ tables stay authoritative
+# for the individual edges.
+
+TEST_POINTER_KINDS = ("CANDIDATE_TEST_PATH", "WORKFLOW_TEST_REF")
+
+
+def join_pointer(values):
+    return ";".join(values) if values else NONE
+
+
+def source_pointers(links):
+    """Obligation -> sorted candidate source paths, verbatim from the links."""
+    return {link["requirement_id"]: sorted(link.get("source_paths") or [])
+            for link in links}
+
+
+def test_pointers(mapping_rows):
+    """Obligation -> sorted candidate test paths from the normalized register."""
+    collected = {}
+    for row in mapping_rows:
+        if row["Kind"] not in TEST_POINTER_KINDS:
+            continue
+        value = (row["Value"] or "").strip()
+        if value and value != NONE:
+            collected.setdefault(row["Obligation_ID"], set()).add(value)
+    return {obligation: sorted(paths) for obligation, paths in collected.items()}
 
 
 def validate(data):
@@ -254,6 +294,8 @@ def baseline_rows(data):
     traced = {row["Requirement_ID"]: row for row in data["trace"]}
     linked = {link["requirement_id"]: link for link in data["links"]}
     assessed = {record["requirement_id"]: record for record in data["assessments"]}
+    sources = source_pointers(data["links"])
+    tests = test_pointers(data["mapping_tests"])
     approval_status = data["approval"]["decision"]["status"]
     rows = []
     for obligation in sorted(set(requirements) | set(clauses)):
@@ -265,7 +307,8 @@ def baseline_rows(data):
         disposition = assessment["disposition"]
         if disposition not in IMPLEMENTATION_STATUS_BY_DISPOSITION:
             raise ValueError("unknown assessment disposition: " + disposition)
-        needs = [] if is_clause else source["Stakeholder_needs"].split(";")
+        needs = [] if is_clause else [token for token in
+                                      source["Stakeholder_needs"].split(";") if token]
         method = (arch["Verification_Strategy"] if is_clause
                   else traced[obligation]["Method"])
         selectors = link.get("unit_test_ids") or []
@@ -295,7 +338,7 @@ def baseline_rows(data):
             "parent_requirement_id": NONE,
             "obligation_id": obligation,
             "row_class": "BASELINE_CLAUSE" if is_clause else "BASELINE_REQUIREMENT",
-            "stakeholder_need_id": needs[0] if needs else NONE,
+            "stakeholder_need_id": join_pointer(needs),
             "clause_id": obligation if is_clause else NONE,
             "requirement_text": source["Requirement"],
             "requirement_type": NONE,
@@ -311,7 +354,7 @@ def baseline_rows(data):
             "package": NONE,
             "module": NONE,
             "interface_id": NONE,
-            "source_file": NONE,
+            "source_file": join_pointer(sources.get(obligation, [])),
             "source_symbol": NONE,
             "source_start_line": NONE,
             "source_end_line": NONE,
@@ -322,7 +365,7 @@ def baseline_rows(data):
             "verification_id": NONE if is_clause else "V-" + obligation,
             "verification_method": method,
             "test_case_id": NONE,
-            "test_file": NONE,
+            "test_file": join_pointer(tests.get(obligation, [])),
             "test_symbol": NONE,
             "test_assertion": NONE,
             "expected_result": NONE,
@@ -545,6 +588,15 @@ def compute_metrics(data, rows):
     with_sources = sum(1 for obligation in obligations
                        if linked[obligation].get("source_paths"))
     hil = [row for row in requirement_rows if row["physical_verification_required"] == "YES"]
+    pointer_classes = sorted({row["row_class"] for row in rows})
+    pointer_columns = {}
+    for column in ("stakeholder_need_id", "source_file", "test_file"):
+        pointer_columns[column] = {
+            row_class: sum(1 for row in rows if row["row_class"] == row_class
+                           and row[column] != NONE)
+            for row_class in pointer_classes}
+    rtm_needs = {token for row in rows for token in
+                 row["stakeholder_need_id"].split(";") if token != NONE}
     studio_rows = [row for row in rows if row["row_class"] == "CROSS_REPO_CANDIDATE"
                    and row["responsible_repository"] == "ZARC-Studio"]
     oaif_rows = [row for row in rows if row["row_class"] == "CROSS_REPO_CANDIDATE"
@@ -620,13 +672,15 @@ def compute_metrics(data, rows):
                 "count": len(no_test_paths),
                 "denominator": len(requirements)},
             "resolution": (
-                "Both figures are correct for different questions. The 41-requirement "
-                "figure counts requirements with no candidate test file linkage at all; "
-                "the 95-requirement figure counts requirements without a machine-checkable "
-                "unit selector (unit_test_ids), which also includes requirements whose "
-                "link carries test paths but no unit selectors. The test-path gap is a "
-                "strict subset of the selector gap; the master RTM reports both as "
-                "separate metrics with their own formulas instead of merging them."),
+                "Both figures are correct for different questions. The "
+                f"{len(no_test_paths)}-requirement figure counts requirements with no "
+                "candidate test file linkage at all; the "
+                f"{len(no_selectors)}-requirement figure counts requirements without a "
+                "machine-checkable unit selector (unit_test_ids), which also includes "
+                "requirements whose link carries test paths but no unit selectors. The "
+                "test-path gap is a strict subset of the selector gap; the master RTM "
+                "reports both as separate metrics with their own formulas instead of "
+                "merging them."),
             "test_path_gap_subset_of_selector_gap": set(no_test_paths) <= set(no_selectors),
         },
         "native_ecu_fleet": {
@@ -650,6 +704,22 @@ def compute_metrics(data, rows):
                 "coverage is now 71/71. The engine asserts the mirror still carries all "
                 "71 recorded identifiers and fails when coverage drifts."),
         },
+        "rtm_pointer_columns": {
+            "resolution": (
+                "G4-02 closure: baseline rows now carry verbatim row-level pointers. "
+                "stakeholder_need_id lists every Stakeholder_needs entry of the "
+                "requirement (semicolon-joined, from requirements.csv, so the RTM "
+                "column alone reproduces stakeholder_need_traceability); source_file "
+                "lists the candidate source paths from candidate-implementation-links"
+                ".json; test_file lists the candidate test paths from mappings/"
+                "requirements-to-tests.csv (CANDIDATE_TEST_PATH and WORKFLOW_TEST_REF "
+                "rows). '-' records that the controlled inputs carry no such value; "
+                "the normalized mappings/ tables remain authoritative for individual "
+                "edges and no pointer column is promoted to executed evidence."),
+            "populated_rows_by_class": pointer_columns,
+            "distinct_needs_referenced_in_rtm": len(rtm_needs & declared_needs),
+            "distinct_needs_declared": len(declared_needs),
+        },
     }
     definition_of_done = {
         "baseline_approval_status": data["approval"]["decision"]["status"],
@@ -660,7 +730,8 @@ def compute_metrics(data, rows):
                                       if row["Evidence"] != "NOT RUN"),
         "program_completion_claim_supported": False,
         "statement": (
-            "The SRS 5.0.0 baseline is DRAFT with approval PENDING (issue #345); no "
+            "The SRS 5.0.0 baseline is DRAFT with approval PENDING (change request #345, "
+            "closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no "
             "requirement carries executed verification evidence; no requirement is "
             "recorded as fully implemented. The program therefore cannot claim "
             "completion; physical and independent-review layers remain deferred."),

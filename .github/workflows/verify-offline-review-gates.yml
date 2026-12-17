@@ -15,8 +15,10 @@ on:
           - all
           - verify-can-virtual
           - verify-free-quota-gate
+          - verify-freeze-readiness
           - verify-hosting-capacity
           - verify-master-rtm
+          - verify-need-review
           - verify-outreach-review
           - verify-physical-readiness-inventory
           - verify-profiling-capture-integration
@@ -32,7 +34,7 @@ jobs:
       - name: Require an existing selected gate
         run: |
           case "$SELECTION" in
-            all|verify-can-virtual|verify-free-quota-gate|verify-hosting-capacity|verify-master-rtm|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
+            all|verify-can-virtual|verify-free-quota-gate|verify-freeze-readiness|verify-hosting-capacity|verify-master-rtm|verify-need-review|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration) ;;
             *) echo "Invalid offline gate selection" >&2; exit 1 ;;
           esac
   # 2026-12-17 production-readiness audit P1-1: virtual CAN (socket-CAN transport, bus
@@ -77,6 +79,47 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_free_quota_gate.py -v
+  # 2026-12-18 audit gap G7-06: requirements freeze readiness existed only as a hand
+  # record. docs/governance/audit-snapshots/2026-12-13-requirements-freeze-readiness.json
+  # carries publication_sha256 = "NOT INDEPENDENTLY RECOMPUTED" and semantic_review =
+  # "NOT COMPLETED", and no command could answer "is this freeze ready?" on demand. This
+  # job recomputes all thirteen readiness fields from the checked-out bytes instead of
+  # reading that record back. Folding point: the reusable-workflow graph is capped at 50
+  # unique files by consolidated_gate_inventory and is exactly full at this revision, so a
+  # new verify-freeze-readiness.yml file is not available (same mechanism as the
+  # verify-can-virtual and verify-master-rtm jobs above; a wrapper-less selection is
+  # permitted, and adding a job here does not change main-verification's verdict count).
+  # Exit discipline copied from record-requirement-execution.yml: exit 2 means a controlled
+  # input was missing or malformed so nothing was measured, which fails the job; exit 1 is
+  # a measured NOT_READY verdict, which is a recorded result and is reported as a warning
+  # with every open item named by ID in the step summary. At the current revision the
+  # honest verdict is NOT_READY (owner approval PENDING, freeze direction HOLD), so this
+  # gate warns rather than reddens the run; it turns silent only when every field closes.
+  verify-freeze-readiness:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-freeze-readiness'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -t . -p test_freeze_readiness_gate.py -v
+      - name: Recompute requirements freeze readiness from this checkout
+        run: |
+          set +e
+          python3 -B -m engineering pipeline verify-freeze-readiness --out build/governance/freeze-readiness.json --summary "$GITHUB_STEP_SUMMARY"
+          status=$?
+          set -e
+          if [ "$status" -eq 2 ]; then
+            echo "::error::freeze readiness was refused, so nothing was measured"
+            exit 1
+          fi
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::requirements freeze readiness is NOT_READY; the step summary names every open item by ID"
+          fi
   verify-hosting-capacity:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-hosting-capacity'
@@ -104,6 +147,32 @@ jobs:
       # this revision, and its self-tests must hold.
       - run: python3 -B -m unittest discover -s tests -t . -p test_master_rtm.py -v
       - run: python3 -B -m engineering.tooling.evidence.master_rtm --check
+  # 2026-12-18 req-trace audit gap G7-03: the stakeholder need-review reconciliation
+  # (check-need-review) passed locally at 54/54 controlled needs but was wired into no CI
+  # workflow, so review completeness could silently rot. Folded into this shared workflow
+  # under the documented 50-workflow cap (see verify-can-virtual above); the gate is too
+  # small to justify displacing a wrapper-owned selection. Hard-fail: no continue-on-error.
+  # --require-complete withholds success while any controlled need has no candidate review,
+  # matching the E06 vehicle-needs stage (src/engineering/integration/e06_lifecycle_campaign.py).
+  verify-need-review:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-need-review'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      # The reconcile logic must hold, then the committed candidate record must pass it
+      # (the verify-master-rtm job's test-then-command pattern).
+      - run: python3 -B -m unittest discover -s tests -t . -p test_need_review.py -v
+      # The candidate review JSON must reconcile against the controlled needs/requirements
+      # blobs (source_blobs pin) and cover every need; stakeholder acceptance stays
+      # explicitly NOT RECORDED, which this gate asserts without claiming.
+      - name: Reconcile candidate need reviews against the controlled needs
+        run: python3 -B -m engineering requirements check-need-review docs/design/engineering-services/need-review-candidate.json --require-complete
   verify-outreach-review:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-outreach-review'

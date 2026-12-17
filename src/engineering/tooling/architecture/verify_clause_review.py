@@ -19,7 +19,13 @@ HEADER = ("Clause_ID", "Inherited_Primary", "Proposed_Support", "Proposed_Interf
           "Candidate_Finding", "Acceptance_Review_Focus", "Reviewed_Basis",
           "Review_Status", "Acceptance")
 BOUND_FIELDS = ("Scope", "Requirement", "Acceptance")
-REVIEW_STATUS = "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING"
+# Owner dispositions recorded under the 2026-12-17 delegation (provenance anchor:
+# docs/governance/owner-delegation-2026-12-17.md). The provenance token is mandatory:
+# it discloses delegated owner-delegated / agent-executed review and forbids implying a
+# named-human personal review. Undispositioned or promoted statuses are refused.
+DELEGATED_DISPOSITIONS = ("OWNER_ACCEPTED; DELEGATED_AGENT_EXECUTED_2026-12-17",
+                          "OWNER_ACCEPTED_WITH_NOTE; DELEGATED_AGENT_EXECUTED_2026-12-17",
+                          "OWNER_REJECTED; DELEGATED_AGENT_EXECUTED_2026-12-17")
 
 
 def rows(path):
@@ -83,8 +89,8 @@ def check():
             errors.append(f"{cid}: empty finding or review focus")
         if cid in frozen_by_id and r.get("Reviewed_Basis") != basis(frozen_by_id[cid]):
             errors.append(f"{cid}: review is not bound to the current clause text and acceptance criterion")
-        if r["Review_Status"] != REVIEW_STATUS:
-            errors.append(f"{cid}: unexpected Review_Status")
+        if r["Review_Status"] not in DELEGATED_DISPOSITIONS:
+            errors.append(f"{cid}: review status is not a recorded delegated-owner disposition")
         if r["Acceptance"] != "NOT RUN":
             errors.append(f"{cid}: acceptance is not NOT RUN")
     return errors
@@ -96,8 +102,9 @@ def main():
         for message in errors:
             print(f"FAIL: {message}", file=sys.stderr)
         return 1
-    print("46/46 separate candidate clause review records bound to the reviewed clause text; "
-          "no independent approval or acceptance.")
+    print("46/46 separate clause review records bound to the reviewed clause text; owner "
+          "dispositions recorded under delegated authority (2026-12-17); "
+          "no independent acceptance.")
     return 0
 
 

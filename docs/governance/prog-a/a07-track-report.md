@@ -31,7 +31,7 @@ for traceability, not claimed as A07 deliverables):
 - No named independent reviewer or H1 recipient (issues #318/#319/#374
   open); independent-review instrument exists but is unsigned.
 - All 380 requirements carry Evidence NOT RUN; no sanctioned evidence-column
-  writer exists (baseline immutable, approval PENDING via #345).
+  writer exists (baseline immutable, approval PENDING; its change request #345 closed 2026-12-08).
 
 ## 3. Honesty statement
 

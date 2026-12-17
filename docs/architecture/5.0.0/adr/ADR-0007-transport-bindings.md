@@ -14,7 +14,7 @@ ZARC-CON-010/013/014/018 require bounded transport behaviour, capacity budgets a
 - Freshness includes producer and receiver clock identities, sync epoch and transport age (ZARC-CON-014); link loss invalidates remote observations and pending assumptions (ZARC-CON-012).
 - Protection (e.g., link-layer security) is a profile option with allocated key lifecycle and latency, not a default.
 - Each binding publishes an interoperability declaration and is exercised against an independent peer in its profile evidence.
-- Ethernet binding editions, feature sets and service-ID authority are not pinned by this decision; the open choice is recorded as CR-004, and the schema language as CR-003. A profile may not claim binding closure while either is unresolved (ARC-030).
+- Ethernet binding editions, feature sets and service-ID authority are not pinned by this decision; the open choice is recorded as CR-004, and the schema language as CR-003; both received owner dispositions for the 5.1.0 lane on 2026-12-17 (docs/governance/delegated-decisions-2026-12-17.md §3) without pinning the selection. A profile may not claim binding closure until the pins are recorded (ARC-030).
 
 ## Consequences
 

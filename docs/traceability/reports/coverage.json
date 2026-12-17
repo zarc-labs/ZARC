@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:7f8abe7543f1e87ea95fcc557699137433274ec4c23ed05cb3c1575c66aae76f",
+  "input_digest": "sha256:566d1f1e7ca6367c17e88695c0a58342f8c42db6aeddb4f91c644e573b5dc39d",
   "row_counts": {
     "BASELINE_REQUIREMENT": 380,
     "BASELINE_CLAUSE": 46,
@@ -59,22 +59,22 @@
     },
     {
       "name": "unit_selector_traceability",
-      "numerator": 285,
+      "numerator": 287,
       "denominator": 380,
       "formula": "requirements with at least one explicit unit_test_ids selector (TR-11 census definition) / requirements",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 75.0,
+      "value": 75.5,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "test_path_traceability",
-      "numerator": 377,
+      "numerator": 379,
       "denominator": 426,
       "formula": "obligations with at least one candidate test path / controlled obligations (TR-05 census definition)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 88.5,
+      "value": 89.0,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
@@ -152,15 +152,15 @@
     "unlinked_requirement_denominators": {
       "unit_selector_gap": {
         "definition": "requirements without any explicit unit_test_ids selector (TR-11 census)",
-        "count": 95,
+        "count": 93,
         "denominator": 380
       },
       "test_path_gap": {
         "definition": "requirements whose candidate link carries no test_paths at all (TR-05 census)",
-        "count": 41,
+        "count": 39,
         "denominator": 380
       },
-      "resolution": "Both figures are correct for different questions. The 41-requirement figure counts requirements with no candidate test file linkage at all; the 95-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
+      "resolution": "Both figures are correct for different questions. The 39-requirement figure counts requirements with no candidate test file linkage at all; the 93-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
       "test_path_gap_subset_of_selector_gap": true
     },
     "native_ecu_fleet": {
@@ -169,6 +169,28 @@
     "studio_mirror_gap": {
       "unmirrored_ids": [],
       "resolution": "Earlier revisions of the ZARC master task register mirrored only 64 of the 71 Studio requirements (STU-3D-001..007 were absent, verified 2026-12-16 against Studio main c9865d9). At this revision the register history merge (main 057cd992) brought all seven into the mirror, so coverage is now 71/71. The engine asserts the mirror still carries all 71 recorded identifiers and fails when coverage drifts."
+    },
+    "rtm_pointer_columns": {
+      "resolution": "G4-02 closure: baseline rows now carry verbatim row-level pointers. stakeholder_need_id lists every Stakeholder_needs entry of the requirement (semicolon-joined, from requirements.csv, so the RTM column alone reproduces stakeholder_need_traceability); source_file lists the candidate source paths from candidate-implementation-links.json; test_file lists the candidate test paths from mappings/requirements-to-tests.csv (CANDIDATE_TEST_PATH and WORKFLOW_TEST_REF rows). '-' records that the controlled inputs carry no such value; the normalized mappings/ tables remain authoritative for individual edges and no pointer column is promoted to executed evidence.",
+      "populated_rows_by_class": {
+        "stakeholder_need_id": {
+          "BASELINE_CLAUSE": 0,
+          "BASELINE_REQUIREMENT": 380,
+          "CROSS_REPO_CANDIDATE": 0
+        },
+        "source_file": {
+          "BASELINE_CLAUSE": 46,
+          "BASELINE_REQUIREMENT": 380,
+          "CROSS_REPO_CANDIDATE": 0
+        },
+        "test_file": {
+          "BASELINE_CLAUSE": 38,
+          "BASELINE_REQUIREMENT": 341,
+          "CROSS_REPO_CANDIDATE": 0
+        }
+      },
+      "distinct_needs_referenced_in_rtm": 54,
+      "distinct_needs_declared": 54
     }
   },
   "definition_of_done": {
@@ -178,7 +200,7 @@
     "requirements_fully_verified": 0,
     "executed_evidence_rows": 0,
     "program_completion_claim_supported": false,
-    "statement": "The SRS 5.0.0 baseline is DRAFT with approval PENDING (issue #345); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred."
+    "statement": "The SRS 5.0.0 baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred."
   },
   "limitations": [
     "Candidate links identify partial design and implementation, not verified coverage.",

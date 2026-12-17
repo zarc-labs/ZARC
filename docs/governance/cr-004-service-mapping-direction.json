@@ -68,6 +68,6 @@
     "Complete mapping integration and member-level allocation review across actual binding and Studio registry.",
     "Run independent method, event, version, discovery, expiry and recovery conformance with selected peers."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }

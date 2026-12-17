@@ -84,6 +84,6 @@
     "Integrate Studio evidence views and verify appropriate data minimization, negative cases and evidence separation.",
     "Obtain actual configuration-bound independent review before making a security or hardware-backed claim."
   ],
-  "formal_change_request_disposition": "OPEN",
+  "formal_change_request_disposition": "ACCEPTED FOR 5.1.0 LANE",
   "acceptance": "NOT RUN"
 }
