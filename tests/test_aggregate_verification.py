@@ -116,7 +116,10 @@ class AggregateVerificationTests(unittest.TestCase):
             caller.write_text(text.replace("      - verify-architecture\n", ""), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "verdict"):
                 consolidated_gate_inventory(directory)
-            caller.write_text(text.replace("  pull_request:\n    branches: [main]\n", ""), encoding="utf-8")
+            # Successor mutation for the 2026-12-17 CI-model pivot: the canonical
+            # caller is push[main] + workflow_dispatch; dropping the push coverage
+            # (dispatch-only) must still be rejected as a non-unconditional trigger.
+            caller.write_text(text.replace("  push:\n    branches: [main]\n", ""), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "trigger"):
                 consolidated_gate_inventory(directory)
             caller.write_text(text, encoding="utf-8")
