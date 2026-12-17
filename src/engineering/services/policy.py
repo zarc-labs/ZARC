@@ -20,7 +20,9 @@ def gate(proposal, registry, *, now_ms, authorized, minimum_confidence_permille=
     if authorized is not True: reasons.append("UNAUTHORIZED")
     if not model or model.get("digest")!=p["model_sha256"] or model.get("domain")!=p["domain"]: reasons.append("MODEL_NOT_ADMITTED")
     if p["kind"] not in ALLOWED: reasons.append("FORBIDDEN_AUTHORITY")
-    if not p["created_ms"]<=now_ms<=p["expires_ms"]: reasons.append("STALE_OR_FUTURE")
+    # Validity windows are half-open [created_ms, expires_ms): a record is
+    # current strictly before its expiry instant (matches the approval gate).
+    if not p["created_ms"]<=now_ms<p["expires_ms"]: reasons.append("STALE_OR_FUTURE")
     if p["confidence_permille"]<minimum_confidence_permille: reasons.append("LOW_CONFIDENCE")
     return {"schema":"zarc.advisory-decision/1","proposal_sha256":sha256_object(p),
             "decision":"REJECT" if reasons else "REVIEW_CANDIDATE","reasons":reasons,

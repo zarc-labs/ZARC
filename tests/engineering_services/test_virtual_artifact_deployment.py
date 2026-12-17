@@ -89,6 +89,18 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.open().observation(source_commit="b" * 40)
 
+    def test_inspect_is_read_only_and_refuses_missing_store(self):
+        missing = self.root / "missing.db"
+        obj = VirtualArtifactDeployment(missing, unit="bench", configuration_sha256=self.config)
+        with self.assertRaises(ValueError):
+            obj.inspect()
+        self.assertFalse(missing.exists())
+        before = self.path.read_bytes()
+        summary = self.open().inspect()
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(summary["sequence"], 0)
+        self.assertEqual(summary["phase"], "READY")
+
     def test_signed_install_and_reopen(self):
         self.assertEqual(self.stage()[0], 1)
         self.assertEqual(self.open().selected_artifact()[3], self.old)

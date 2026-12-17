@@ -149,6 +149,15 @@ class PolicyTests(unittest.TestCase):
                 decision=gate(proposal,registry,now_ms=15,authorized=authorization)
                 self.assertEqual(decision["decision"],"REJECT")
                 self.assertIn("UNAUTHORIZED",decision["reasons"])
+    def test_validity_window_is_half_open(self):
+        proposal={"model_id":"m1","model_sha256":"a"*64,"input_sha256":"b"*64,"kind":"recommend-test",
+                  "created_ms":10,"expires_ms":20,"confidence_permille":900,"domain":"bench","target":"body","proposed_value":"repeat"}
+        registry={"m1":{"digest":"a"*64,"domain":"bench"}}
+        self.assertEqual(gate(proposal,registry,now_ms=19,authorized=True)["decision"],"REVIEW_CANDIDATE")
+        for now in (20,21):
+            decision=gate(proposal,registry,now_ms=now,authorized=True)
+            self.assertEqual(decision["decision"],"REJECT")
+            self.assertIn("STALE_OR_FUTURE",decision["reasons"])
 class DeploymentTests(unittest.TestCase):
     def test_stage_health_recovery(self):
         original=State("a"*64,1)

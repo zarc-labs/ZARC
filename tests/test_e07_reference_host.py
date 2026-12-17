@@ -85,10 +85,14 @@ class BoundedMeasurementTests(unittest.TestCase):
                 pace_seconds=0.003, kill_after_seconds=0.6,
                 recovery_rows=500)
         value = record["value"]
+        self.assertEqual(value["trials"], 1)
+        self.assertIs(type(value["trials"]), int)
         self.assertEqual(value["recovered"], 1)
         self.assertEqual(value["interrupted_files_rejected"], 1)
         self.assertEqual(value["source_revision_state"], harness._source_revision()[1])
-        trial = value["trials"][0]
+        self.assertIs(type(value["results"]), list)
+        self.assertEqual(len(value["results"]), value["trials"])
+        trial = value["results"][0]
         self.assertGreaterEqual(trial["surviving_complete_rows"], 0)
         self.assertTrue(record["limitations"])
 

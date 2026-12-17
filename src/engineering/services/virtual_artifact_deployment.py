@@ -186,13 +186,23 @@ class VirtualArtifactDeployment:
             return next_sequence
 
     def inspect(self):
-        with self._transaction() as db:
+        """Read-only deployment summary; cannot initialize, stage or mutate the store."""
+        path = self._journal.path
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("existing trusted deployment store required")
+        db = sqlite3.connect(path.resolve(strict=True).as_uri() + "?mode=ro",
+                             uri=True, isolation_level=None, timeout=5)
+        try:
+            db.execute("PRAGMA query_only=ON")
+            db.execute("BEGIN")
             sequence, state = self._read(db)
             return {"unit": self._journal.unit, "sequence": sequence,
                     "phase": state.phase, "accepted_digest": state.active_digest,
                     "pending_digest": state.pending_digest,
                     "artifact_integrity": "PASS",
                     "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
+        finally:
+            db.close()
 
     def observation(self, *, source_commit):
         """Export a coherent, integrity-checked local virtual deployment snapshot.
