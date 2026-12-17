@@ -9,6 +9,7 @@ import subprocess
 
 from engineering.pipeline.generate_implementation_register import make
 from engineering.pipeline.record_unit_execution import checkout_identity
+from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 
 AREAS = frozenset(("src", "tests", "simulation", "interfaces", ".github", "website"))
 
@@ -222,7 +223,9 @@ def main():
             raise ValueError("incomplete controlled candidate inventory")
     else:
         register = make(root)
-        if register["source_commit"] != revision or len(register["rows"]) != 426:
+        # The register projection covers every requirement and clause obligation. The
+        # candidate figure above belongs to the assessment ledger and refreshes with it.
+        if register["source_commit"] != revision or len(register["rows"]) != REGISTER_ROWS + CLAUSE_ROWS:
             raise ValueError("incomplete or changed controlled inventory")
         report = inventory(register, tracked_blobs(root, revision))
     if checkout_identity(root) != revision:

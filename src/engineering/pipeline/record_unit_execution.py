@@ -11,9 +11,10 @@ import subprocess
 import unittest
 
 from .generate_implementation_register import make, make_test_trace
+from ..services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 
 # Controlled inventory constant (docs/requirements/5.0.0).
-_TOTAL_TRACE_ROWS = 426
+_TOTAL_TRACE_ROWS = REGISTER_ROWS + CLAUSE_ROWS
 
 STATES = {"PASS", "FAIL", "ERROR", "SKIPPED", "PARTIAL", "EXPECTED_FAILURE",
           "UNEXPECTED_SUCCESS", "INCOMPLETE"}

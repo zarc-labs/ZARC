@@ -9,6 +9,8 @@ import re
 import subprocess
 import sys
 
+from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
+
 ARCH = Path("docs/architecture/5.0.0")
 SRS = Path("docs/requirements/5.0.0")
 DESIGN = Path("docs/design/engineering-services")
@@ -97,7 +99,7 @@ def check(requirements, clauses, requirement_trace, clause_trace, components,
     ct = index(clause_trace, "Clause_ID")
     cmp = index(components, "Component_ID")
     itf = index(interfaces, "Interface_ID")
-    if (len(req), len(cls), len(cmp), len(itf)) != (380, 46, 30, 28):
+    if (len(req), len(cls), len(cmp), len(itf)) != (REGISTER_ROWS, CLAUSE_ROWS, 30, 28):
         raise ValueError("unexpected baseline cardinality")
     if req.keys() != rt.keys() or cls.keys() != ct.keys() or req.keys() & cls.keys():
         raise ValueError("controlled and allocation identity sets differ")

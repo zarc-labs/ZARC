@@ -25,8 +25,8 @@ class CompletionInventoryTests(unittest.TestCase):
 
     def test_inventory_and_no_acceptance_promotion(self):
         report = reconcile(self.register, self.execution)
-        self.assertEqual(len(report["rows"]), 426)
-        self.assertEqual(sum(report["next_action_counts"].values()), 426)
+        self.assertEqual(len(report["rows"]), 428)
+        self.assertEqual(sum(report["next_action_counts"].values()), 428)
         self.assertTrue(all(row["acceptance"] == "NOT RUN" for row in report["rows"]))
         self.assertTrue(all(row["semantic_review"] == "NOT REVIEWED" for row in report["rows"]))
         lin = next(row for row in report["rows"] if row["requirement_id"] == "ZARC-ADOPT-012")

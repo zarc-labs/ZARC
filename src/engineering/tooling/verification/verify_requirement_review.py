@@ -6,7 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 ARCH = ROOT / "docs/architecture/5.0.0"
-REGISTER_COUNT = 380
+# The register amendment adopting ZARC-SEC-002 and ZARC-SAF-002 raises the census
+# from 380 to 382; this pin refreshes upward only with a register amendment.
+REGISTER_COUNT = 382
 REVIEW_HEADER = ("Requirement_ID", "Existing_Primary", "Proposed_Support",
                  "Candidate_Review_Finding", "Reviewed_Basis", "Review_Status", "Acceptance")
 BOUND_FIELDS = ("Scope", "Requirement", "Acceptance")

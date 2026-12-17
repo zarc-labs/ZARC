@@ -11,11 +11,15 @@ import re
 import subprocess
 from pathlib import Path
 
+from ..services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
+
 ROOT = Path(__file__).resolve().parents[3]
 
 # Controlled inventory constants (docs/requirements/5.0.0 and docs/architecture/5.0.0).
-_TOTAL_REQUIREMENTS = 380
-_TOTAL_CLAUSES = 46
+# The register halves are read from the controlled register module so a register
+# amendment updates every consumer from one edit.
+_TOTAL_REQUIREMENTS = REGISTER_ROWS
+_TOTAL_CLAUSES = CLAUSE_ROWS
 _TOTAL_COMPONENTS = 30
 _TOTAL_INTERFACES = 28
 _TOTAL_DELIVERABLES = 30
