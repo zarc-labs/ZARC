@@ -4,7 +4,7 @@ import socket
 from contextlib import contextmanager
 from struct import pack
 
-from .can_platform import require
+from .can_platform import probe_socket, require
 from .communication_socketcan import INTERFACE, virtual_interface
 
 MAX_PAYLOAD = 256
@@ -27,8 +27,16 @@ def open_pair():
     isotp = require('CAN_ISOTP', 'kernel ISO-TP API unavailable')
     af_can = require('AF_CAN', 'kernel ISO-TP API unavailable')
     index = virtual_interface()
-    with socket.socket(af_can, socket.SOCK_DGRAM, isotp) as left, \
-            socket.socket(af_can, socket.SOCK_DGRAM, isotp) as right:
+    # Probe through the capability seam so a kernel that defines CAN_ISOTP
+    # but refuses the socket fails with the typed CanPlatformUnavailable.
+    with probe_socket(af_can, socket.SOCK_DGRAM, isotp,
+                      capability_name='CAN_ISOTP',
+                      message='kernel ISO-TP API unavailable',
+                      factory=socket.socket) as left, \
+            probe_socket(af_can, socket.SOCK_DGRAM, isotp,
+                         capability_name='CAN_ISOTP',
+                         message='kernel ISO-TP API unavailable',
+                         factory=socket.socket) as right:
         for peer, rx, tx in ((left, 0x601, 0x602), (right, 0x602, 0x601)):
             peer.settimeout(TIMEOUT)
             peer.setsockopt(SOL_CAN_ISOTP, CAN_ISOTP_RECV_FC, FLOW_CONTROL)
