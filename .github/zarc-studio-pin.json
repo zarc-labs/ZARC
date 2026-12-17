@@ -1,6 +1,6 @@
 {
   "//": "Single source of truth for cross-repository ZARC-Studio commit pins used by .github/workflows/verify-repository-inventory.yml, .github/workflows/verify-studio-journeys.yml and .github/workflows/verify-studio-paired-native.yml. Refresh studio_commit to the current zarc-labs/ZARC-Studio main SHA (gh api repos/zarc-labs/ZARC-Studio/branches/main --jq .sha). Each workflow fetches origin/main of ZARC-Studio and fails when studio_commit lags main by more than max_commits_behind_main commits. frozen_baselines holds deliberately fixed historical revisions whose content no longer exists on Studio main; those workflows warn instead of failing on drift.",
-  "studio_commit": "b68f388d28b0fafbddcf03badcc7b9823da1a094",
+  "studio_commit": "98229d5288208a970c4ef9eff561bf520a5f99f6",
   "max_commits_behind_main": 50,
   "frozen_baselines": {
     "verify-studio-journeys.yml:legacy-browser": "9ba97ed85997a7c002fce5f4be40e25dc737a5fb"
