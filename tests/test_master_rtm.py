@@ -130,7 +130,10 @@ class MasterRtmHonestyTests(unittest.TestCase):
     def test_unreviewed_blanket_allocations_are_flagged_not_hidden(self):
         flagged = [row for row in self.rows
                    if row["review_status"] == "ALLOCATION_REVIEW_PENDING"]
-        self.assertEqual(len(flagged), 170)
+        # The 170 blanket rows were dispositioned by the 2026-12-17 delegated owner
+        # review (#1395, 159 CONFIRMED_BY_SEMANTIC_REVIEW + 11 DEFERRED_CHANGE_REQUEST);
+        # the census is now zero and stays honest by matching the register exactly.
+        self.assertEqual(len(flagged), 0)
         review = master_rtm.read_csv(ROOT / master_rtm.ALLOCATION_REVIEW)
         unreviewed = {row["Requirement_ID"] for row in review
                       if row["Review_Disposition"] == "UNREVIEWED"}
@@ -352,7 +355,7 @@ class MasterRtmMetricTests(unittest.TestCase):
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 380)
         self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 379)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 426)
-        self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 170)
+        self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 0)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
                          STUDIO_EXTERNAL_TOTAL)
 

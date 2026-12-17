@@ -3,7 +3,7 @@
 **Generated file.** `python -m engineering evidence master-rtm` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 
-- Input digest: `sha256:566d1f1e7ca6367c17e88695c0a58342f8c42db6aeddb4f91c644e573b5dc39d`
+- Input digest: `sha256:92cec6ba5350f9d9a8f8ba6feeab277c6b4ff443ecf4089ca8b4ffb8e31ea92e`
 - Matrix rows: BASELINE_CLAUSE 46, BASELINE_REQUIREMENT 380, CROSS_REPO_CANDIDATE 161
 - Every metric publishes numerator, denominator, formula and exclusions.
 - No metric is an acceptance, approval or certification claim.
@@ -23,7 +23,7 @@
 | evidence_integrity | 0 | 380 | 0.0% |
 | integration_verification_coverage | 0 | 380 | 0.0% |
 | physical_verification_planning | 17 | 17 | 100.0% |
-| unreviewed_blanket_allocations | 170 | 380 | 44.7% |
+| unreviewed_blanket_allocations | 0 | 380 | 0.0% |
 | cross_repo_mirror_coverage_studio | 71 | 71 | 100.0% |
 | cross_repo_mirror_coverage_oaif | 90 | n/a | n/a |
 

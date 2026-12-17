@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:566d1f1e7ca6367c17e88695c0a58342f8c42db6aeddb4f91c644e573b5dc39d",
+  "input_digest": "sha256:92cec6ba5350f9d9a8f8ba6feeab277c6b4ff443ecf4089ca8b4ffb8e31ea92e",
   "row_counts": {
     "BASELINE_REQUIREMENT": 380,
     "BASELINE_CLAUSE": 46,
@@ -119,12 +119,12 @@
     },
     {
       "name": "unreviewed_blanket_allocations",
-      "numerator": 170,
+      "numerator": 0,
       "denominator": 380,
       "formula": "requirements whose blanket allocation review is UNREVIEWED / requirements; this is a gap metric, a lower value is better",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 44.7,
+      "value": 0.0,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
