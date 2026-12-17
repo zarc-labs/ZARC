@@ -233,7 +233,7 @@ document status.
   §8 (WP-09.09). Retain.
 - **ADR-0009 (simulation first-class but distinct evidence).** Read in full.
   Same logical scenarios on virtual and physical, simulated-tag rules,
-  predeclared correlation tolerances — matches `docs/architecture/5.0.0/14-…`
+  predeclared correlation tolerances — matches `14-simulation-twin.md`
   posture and RISK-003/015/016 acceptances; FMI version openness is CR-015
   (5.1.0-lane). Retain.
 - **ADR-0010 (allocated safety mechanisms, no certification claim).** Read
