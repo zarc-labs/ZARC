@@ -5,10 +5,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import queue
 import re
-import select
 import shutil
 import subprocess as sp
+import threading
 import time
 
 PINS = {"freertos-m3": "881f542f23a85141254a73b3326a66e24dfbcd31",
@@ -45,13 +46,36 @@ def capture(command, log, profile, timeout=120):
     total = 0
     with log.open("xb") as raw:
         proc = sp.Popen(command, stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.STDOUT)
+        # select() only accepts sockets on Windows (an OS pipe raises WinError
+        # 10093 there), so a pump thread delivers chunks — and a None sentinel
+        # at EOF — through a queue instead. The main loop keeps the identical
+        # deadline semantics: no delivery before the deadline is a timeout.
+        chunks = queue.Queue()
+
+        def pump():
+            try:
+                while True:
+                    chunk = os.read(proc.stdout.fileno(), 4096)
+                    if not chunk:
+                        break
+                    chunks.put(chunk)
+            except OSError:
+                pass
+            finally:
+                chunks.put(None)
+
+        pump_thread = threading.Thread(target=pump, daemon=True)
+        pump_thread.start()
         try:
             while not oracle.done:
                 wait = deadline - time.monotonic()
-                if wait <= 0 or not select.select([proc.stdout], [], [], wait)[0]:
+                if wait <= 0:
                     raise TimeoutError("guest oracle timeout")
-                chunk = os.read(proc.stdout.fileno(), 4096)
-                if not chunk:
+                try:
+                    chunk = chunks.get(timeout=wait)
+                except queue.Empty:
+                    raise TimeoutError("guest oracle timeout")
+                if chunk is None:
                     raise RuntimeError("guest ended before complete oracle")
                 raw.write(chunk)
                 total += len(chunk)
@@ -72,6 +96,10 @@ def capture(command, log, profile, timeout=120):
                 except sp.TimeoutExpired:
                     proc.kill()
                     proc.wait()
+            # The child is gone, so the pump reaches EOF and drains before the
+            # pipe handle is closed underneath it; bounded join keeps a wedged
+            # host from hanging the gate.
+            pump_thread.join(timeout=5)
             proc.stdout.close()
 
 

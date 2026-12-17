@@ -28,10 +28,18 @@ command, initial_disk, verify, pattern, MARKERS = (
 
 class RunnerTests(unittest.TestCase):
     def test_isolated_command(self):
-        argv = command(Path('/qemu'), Path('/Image'), Path('/initramfs'), Path('/scratch,raw'), Path('/usb,raw'))
+        scratch, usb = Path('/scratch,raw'), Path('/usb,raw')
+        argv = command(Path('/qemu'), Path('/Image'), Path('/initramfs'), scratch, usb)
         self.assertEqual(argv[argv.index('-nic') + 1], 'none')
         self.assertEqual(argv[argv.index('-machine') + 1], 'virt-9.2')
-        self.assertEqual([json.loads(argv[i+1])['file']['filename'] for i, a in enumerate(argv) if a == '-blockdev'], ['/scratch,raw', '/usb,raw'])
+        # The two -blockdev arguments must carry exactly the disk paths handed
+        # in. command() renders them with str(), which uses the host separator,
+        # so compare against the same Path objects instead of a POSIX spelling
+        # that Windows reparses to '\\scratch,raw'. On Linux str(Path(s)) == s,
+        # so this stays the original literal-equality check there.
+        filenames = [json.loads(argv[i+1])['file']['filename'] for i, a in enumerate(argv) if a == '-blockdev']
+        self.assertEqual(filenames, [str(scratch), str(usb)])
+        self.assertEqual([Path(name) for name in filenames], [scratch, usb])
         self.assertIn('virtio-blk-pci,drive=scratch', argv)
         self.assertIn('usb-storage,bus=xhci.0,drive=usb-scratch', argv)
         self.assertIn('virtio-gpu-pci', argv)
