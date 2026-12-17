@@ -7,7 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 
-BASELINE_TREE = "83f09139ee6e50739ad8e84e1aef7990c8283247"
+# Frozen docs/requirements/5.0.0 tree: the adopted 382-row register (PR #1405
+# squash 17c9dde3); a register amendment re-pins this sentinel.
+BASELINE_TREE = "28377d144ee8b6de870078616f582d4309b20288"
 SUITES = (
     ("local-exchange", ("discover","-s","tests/local_exchange","-t",".")),
     ("simulation", ("discover","-s","tests/simulation","-t",".")),
