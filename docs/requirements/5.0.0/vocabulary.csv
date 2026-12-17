@@ -94,6 +94,7 @@ SELECTED:ROUTING,Signal/service gateway or routing mapping allocated.,activation
 SELECTED:RUNTIME_RELOCATION,A product proposes actual runtime movement of an admitted component; requires selected relocatable component and separately approved authority/state/timing allocation.,activation
 SELECTED:SAFETY_COMMUNICATION,Safety-related communication allocated; implies SAFETY_SCOPE and transport.,activation
 SELECTED:SAFETY_SCOPE,Safety responsibility allocated by item/system analysis.,activation
+SELECTED:SECURITY_MONITORING,Monitoring selected or required by approved cybersecurity risk/control allocation for the exact configuration; unresolved allocation remains open.,activation
 SELECTED:SAMPLE_CONSUMER,"A selected typed consumer admits samples under an allocated value, quality and temporal policy, including local and remote sources; derive from the actual interface contract, not a feature opt-out.",activation
 SELECTED:SDV,High-performance SDV host interface; implies HOST.,activation
 SELECTED:SENSORS,Typed sensor samples from allocated device/provider.,activation

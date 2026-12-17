@@ -9,11 +9,12 @@ from pathlib import Path
 
 from .generate_implementation_register import make, make_test_trace
 from .record_unit_execution import checkout_identity, development_verdict, join_outcomes
+from ..services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 
 # Controlled inventory constants (docs/requirements/5.0.0).
-_TOTAL_ROWS = 426
-_REQUIREMENT_ROWS = 380
-_CLAUSE_ROWS = 46
+_TOTAL_ROWS = REGISTER_ROWS + CLAUSE_ROWS
+_REQUIREMENT_ROWS = REGISTER_ROWS
+_CLAUSE_ROWS = CLAUSE_ROWS
 
 
 def reconcile(register, execution):

@@ -32,7 +32,7 @@ class IndependentReviewPackTests(unittest.TestCase):
         manifest = subprocess.check_output(
             ["git", "show", f"{report['source_commit']}:{(REQ / 'manifest.json').as_posix()}"], cwd=ROOT)
         self.assertEqual(report["requirements_manifest_sha256"], hashlib.sha256(manifest).hexdigest())
-        self.assertEqual(len(report["requirements_and_clauses"]), 426)
+        self.assertEqual(len(report["requirements_and_clauses"]), 428)
         self.assertEqual(len(report["deliverables"]), 30)
         self.assertTrue(all(path.startswith((REQ.as_posix(), ARC.as_posix())) for path in report["source_sha256"]))
         self.assertEqual(report["approval"], "NOT RECORDED")
