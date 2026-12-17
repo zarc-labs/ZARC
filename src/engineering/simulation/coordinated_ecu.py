@@ -17,8 +17,10 @@ def validate_paths(value, fields, paths):
         require(isinstance(value[key], (str, Path)) and bool(str(value[key])),
                 "invalid native ECU path: " + key)
     output = Path(value["output"]).resolve()
+    # Independence is mutual: neither tree may contain the other.
     require(not output.exists() and all(output != Path(value[key]).resolve()
             and output not in Path(value[key]).resolve().parents
+            and Path(value[key]).resolve() not in output.parents
             for key in paths if key != "output"), "fresh independent output required")
     return output
 
@@ -115,8 +117,12 @@ class RenodeCaseSession:
 
     def __init__(self, value):
         from .native_ecu_renode import RenodeECU
-        self.output = validate_paths(value, CASE_FIELDS, ("image", "source_root", "runner", "output"))
-        require(Path(value["source_root"]).resolve() not in self.output.parents,
+        self.output = validate_paths(value, CASE_FIELDS, ("image", "runner", "output"))
+        require(isinstance(value["source_root"], (str, Path)) and bool(str(value["source_root"])),
+                "invalid native ECU path: source_root")
+        source = Path(value["source_root"]).resolve()
+        require(source != self.output and source not in self.output.parents
+                and self.output not in source.parents,
                 "case output must be outside source")
         self.ecu = RenodeECU(deepcopy(value["ecu"]))
         self.case = value["ecu"]["case"]

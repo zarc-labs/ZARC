@@ -72,6 +72,26 @@ class LiveSessionTests(unittest.TestCase):
             admitted = self.session(root, output=root / "fresh")
             self.assertEqual(admitted[0].output, (root / "fresh").resolve())
 
+    def test_output_inside_input_is_refused(self):
+        # MD-D2C-02 regression: path independence is mutual. An output tree
+        # nested inside an input tree must be refused exactly like the
+        # reverse layout, so a run can never consume its own evidence. The
+        # input is expressed as a directory tree because that is the only
+        # layout in which an output can sit inside its input.
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            inside = self.configuration(root, image=root / "in",
+                                        output=root / "in" / "out")
+            with self.assertRaisesRegex(ValueError, "fresh independent output required"):
+                validate_paths(inside, LIVE_FIELDS, ("image", "binary", "output"))
+            with self.assertRaisesRegex(ValueError, "fresh independent output required"):
+                LiveSession(inside)
+            # The reverse direction (input inside output) stays refused too.
+            reversed_layout = self.configuration(root, image=root / "out" / "image.elf",
+                                                 output=root / "out")
+            with self.assertRaisesRegex(ValueError, "fresh independent output required"):
+                validate_paths(reversed_layout, LIVE_FIELDS, ("image", "binary", "output"))
+
     def test_lifetime_is_bounded_and_exactly_an_integer(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
