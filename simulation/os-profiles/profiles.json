@@ -14,6 +14,17 @@
       "state": "IMPLEMENTED NOT RUN"
     },
     {
+      "id": "freertos-mps2",
+      "cpu": "ARM Cortex-M3",
+      "role": "zone controller candidate",
+      "os": "FreeRTOS",
+      "source": "https://github.com/FreeRTOS/FreeRTOS-Kernel/tree/0adc196d4bd52a2d91102b525b0aafc1e14a2386",
+      "machine": "mps2-an385",
+      "runner": "freertos-mps2/run.py",
+      "oracle": "Exact native UART markers ending at the completion marker",
+      "state": "IMPLEMENTED NOT RUN"
+    },
+    {
       "id": "linux-a53",
       "cpu": "ARM Cortex-A53",
       "role": "central compute candidate",
