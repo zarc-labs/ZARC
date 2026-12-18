@@ -50,6 +50,13 @@ against it by `tests/test_release_version_consistency.py`. The historical
   [docs/governance/ci-workflow-duplication-audit-2026-12-18.md](docs/governance/ci-workflow-duplication-audit-2026-12-18.md).
   The delegation is first-party trust, not independent assessment: the organisation profile
   repository is maintained under the same identity as this one.
+- One cross-repository Studio pin check, `.github/scripts/verify-studio-pin.sh`, shared by the
+  four workflows that bind work to `ZARC-Studio` and read from
+  `.github/zarc-studio-pin.json`. The script removes any checkout graft before measuring, so the
+  reachability rule and the drift count describe the revision relation rather than the shallow
+  window; `tests/test_studio_pin_shared_gate.py` asserts the four callers, the absence of
+  inline re-implementations, the explicit per-caller severity, and that the deepening happens
+  before both measurements.
 
 ### What 1.0.0 does not claim
 
