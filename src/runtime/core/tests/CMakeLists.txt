@@ -137,6 +137,17 @@ endif()
 add_test(NAME vehicle_mode COMMAND test_vehicle_mode)
 set_tests_properties(vehicle_mode PROPERTIES TIMEOUT 15)
 
+# MD-D1-F2: the installed contract headers that previously collided on
+# enumerator identifiers compile as one TU with value-pinned assertions.
+add_executable(test_header_coexistence test_header_coexistence.c)
+target_include_directories(test_header_coexistence PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_header_coexistence PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_header_coexistence PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME header_coexistence COMMAND test_header_coexistence)
+set_tests_properties(header_coexistence PROPERTIES TIMEOUT 15)
+
 # Integrated portable candidate module regression tests.
 foreach(module doip someip_service power_sequence broker_lease sensor_sample
     safety_monitor

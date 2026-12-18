@@ -59,28 +59,28 @@ static int portfolio_ownership_test(void)
 static int portfolio_modes_test(void)
 {
     struct zarc_mode_plan p={.target=1,.configuration=2,.function=3,.mode=4,
-        .required=(1u<<ZARC_MODE_NORMAL)|(1u<<ZARC_MODE_HOST_LOSS),.allocation_evidence=5};
-    p.budget[ZARC_MODE_NORMAL]=(struct zarc_mode_budget){10,20,30,false};
-    p.budget[ZARC_MODE_HOST_LOSS]=(struct zarc_mode_budget){10,20,30,true};
+        .required=(1u<<ZARC_MODE_CASE_NORMAL)|(1u<<ZARC_MODE_CASE_HOST_LOSS),.allocation_evidence=5};
+    p.budget[ZARC_MODE_CASE_NORMAL]=(struct zarc_mode_budget){10,20,30,false};
+    p.budget[ZARC_MODE_CASE_HOST_LOSS]=(struct zarc_mode_budget){10,20,30,true};
     struct zarc_mode_campaign c={0};
     CHECK(zarc_mode_bind(&c,&p,false)==ZARC_DENIED);
     CHECK(zarc_mode_bind(&c,&p,true)==ZARC_OK);
     struct zarc_mode_sample s={.target=1,.configuration=2,.function=3,.mode=4,
-        .scenario=ZARC_MODE_NORMAL,.latency_us=10,.ram_bytes=20,.energy_uj=30,
+        .scenario=ZARC_MODE_CASE_NORMAL,.latency_us=10,.ram_bytes=20,.energy_uj=30,
         .evidence=6,.physical=true,.measurements_valid=true,.function_ok=true,.autonomous=true};
     CHECK(zarc_mode_observe(&c,&s)==ZARC_OK && zarc_mode_result(&c)==ZARC_PORT_OPEN);
     CHECK(zarc_mode_observe(&c,&s)==ZARC_CONFLICT);
-    s.scenario=ZARC_MODE_HOST_LOSS; s.physical=false; s.evidence=7;
+    s.scenario=ZARC_MODE_CASE_HOST_LOSS; s.physical=false; s.evidence=7;
     CHECK(zarc_mode_observe(&c,&s)==ZARC_OK && zarc_mode_result(&c)==ZARC_PORT_OPEN);
     memset(&c,0,sizeof c);
     CHECK(zarc_mode_bind(&c,&p,true)==ZARC_OK);
     s.physical=true;
     CHECK(zarc_mode_observe(&c,&s)==ZARC_OK);
-    s.scenario=ZARC_MODE_NORMAL;
+    s.scenario=ZARC_MODE_CASE_NORMAL;
     CHECK(zarc_mode_observe(&c,&s)==ZARC_OK && zarc_mode_result(&c)==ZARC_PORT_MET);
     memset(&c,0,sizeof c);
     CHECK(zarc_mode_bind(&c,&p,true)==ZARC_OK);
-    s.scenario=ZARC_MODE_HOST_LOSS; s.autonomous=false;
+    s.scenario=ZARC_MODE_CASE_HOST_LOSS; s.autonomous=false;
     CHECK(zarc_mode_observe(&c,&s)==ZARC_OK && zarc_mode_result(&c)==ZARC_PORT_MISSED);
     return 0;
 }

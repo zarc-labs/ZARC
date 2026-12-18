@@ -52,13 +52,15 @@ message(STATUS "install-surface consumer compiles ${zarc_c_header_count} C and $
 # Per-header self-containment check: every header the installed tree delivers is
 # compiled as its own translation unit from the installed include path only.
 #
-# One header per TU is deliberate. Several installed headers declare enumerators
-# with the same identifier for different types (host_adapter.h and
-# lifecycle_ownership.h both declare ZARC_PHASE_*, portfolio_evidence.h and
-# vehicle_mode.h both declare ZARC_MODE_*), so a single combined TU is not a
-# contract this API makes and merging them would report a defect that is not one.
-# Renaming those identifiers would break the published surface and is out of
-# scope for the install-surface fix.
+# One header per TU is deliberate because it proves self-containment. It is not
+# a comment on combinability: the enumerator-identifier collisions this check
+# originally tolerated (host_adapter.h vs lifecycle_ownership.h on ZARC_PHASE_*,
+# portfolio_evidence.h vs vehicle_mode.h on ZARC_MODE_NORMAL, zephyr_health.h vs
+# service_descriptor.h on ZARC_HEALTH_UNAVAILABLE) were fixed by renaming the
+# qualified enumerator families (MD-D1-F2); the underlying values are unchanged
+# and pinned by _Static_assert in each header. Combined-TU coexistence of the
+# installed contract headers is asserted by tests/test_header_coexistence.c in
+# the native host test project.
 set(zarc_generated_dir "${CMAKE_CURRENT_BINARY_DIR}/installed-headers")
 file(MAKE_DIRECTORY "${zarc_generated_dir}")
 set(zarc_generated_units "")

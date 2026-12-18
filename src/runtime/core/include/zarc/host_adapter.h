@@ -96,13 +96,21 @@ enum zarc_result zarc_shutdown_poll(struct zarc_shutdown_coordination *coord,
 
 /* ZARC-HOST-013: independent startup, reset, maintenance and communication
  * availability for each integrated host/guest node, plus the approved recovery
- * order. Availability is per node and per phase; nothing is shared implicitly. */
+ * order. Availability is per node and per phase; nothing is shared implicitly.
+ * Enumerator names carry the ZARC_HOST_PHASE_ prefix so this enum can share a
+ * translation unit with zarc/lifecycle_ownership.h, whose zarc_owner_phase
+ * reserves the unprefixed ZARC_PHASE_* names with different values (MD-D1-F2).
+ * The underlying values (0..3) are unchanged; only the source identifiers were
+ * qualified, so wire/memory layout is unaffected. */
 enum zarc_host_phase {
-    ZARC_PHASE_STARTUP = 0,
-    ZARC_PHASE_RESET = 1,
-    ZARC_PHASE_MAINTENANCE = 2,
-    ZARC_PHASE_COMMUNICATION = 3
+    ZARC_HOST_PHASE_STARTUP = 0,
+    ZARC_HOST_PHASE_RESET = 1,
+    ZARC_HOST_PHASE_MAINTENANCE = 2,
+    ZARC_HOST_PHASE_COMMUNICATION = 3
 };
+_Static_assert(ZARC_HOST_PHASE_STARTUP == 0 && ZARC_HOST_PHASE_RESET == 1 &&
+    ZARC_HOST_PHASE_MAINTENANCE == 2 && ZARC_HOST_PHASE_COMMUNICATION == 3,
+    "zarc_host_phase wire values are frozen; rename only, never renumber");
 
 struct zarc_host_node {
     char name[ZARC_HOST_NAME_MAX];
