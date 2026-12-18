@@ -83,14 +83,30 @@ The ZARC repository has a multi-level verification system spanning 37+ CI workfl
 
 ### 4.2 Action Version Assessment
 
-All actions are pinned by SHA (not tag), which is the recommended security practice:
+All actions are pinned by SHA (not tag), which is the recommended security practice.
+The revision, count and upstream release below were re-measured on 2026-12-18 across
+`.github/workflows/`, because the currency column of this table had itself drifted:
 
-| Action | Version SHA | Currency |
-|---|---|---|
-| `actions/checkout` | `11bd71901bbe5b1630ceea73d27597364c9af683` | v4.2.2 — current |
-| `actions/setup-python` | `a26af69be951a213d495a4c3e4e4022e16d87065` | v5.5.0 — current |
-| `actions/upload-artifact` | `v4.6.2` SHA | Current |
-| `actions/download-artifact` | `v4.2.1` SHA | Current |
+| Action | Pinned SHA | Uses | Version | Upstream latest |
+|---|---|---|---|---|
+| `actions/checkout` | `11bd71901bbe5b1630ceea73d27597364c9af683` | 82 | v4.2.2 | v7.0.1 |
+| `actions/setup-python` | `a26af69be951a213d495a4c3e4e4022e16d87065` | 48 | v5.6.0 | v7.1.0 |
+| `actions/upload-artifact` | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | 48 | v7.0.2 | v7.0.2 |
+| `actions/download-artifact` | `9000827ccba6bdab643e8b6fd33ac0654aef8333` | 4 | v8.0.2 | v8.0.2 |
+| `actions/setup-node` | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` | 4 | v7.2.0 | v7.2.0 |
+| `actions/cache` | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` | 1 | v6.1.0 | v6.1.0 |
+| `actions/deploy-pages` | `d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e` | 1 | v4.0.5 | v5.0.1 |
+| `actions/upload-pages-artifact` | `fc324d3547104276b827a68afc52ff2a11cc49c9` | 1 | v5.0.0 | v5.0.1 |
+
+`tests/test_action_pin_consistency.py` now holds two properties that this measurement
+depends on: no `uses:` may be unpinned, and each action appears at exactly one revision.
+The 2026-12-18 audit found one violation of the second (`actions/upload-artifact` also
+ran at v4.6.2 in `verify-offline-review-gates.yml`); it was aligned to v7.0.2.
+
+Major-version upgrades for `checkout`, `setup-python`, `deploy-pages` and
+`upload-pages-artifact` are deliberately **not** performed here: they change runner and
+action runtime requirements across 132 call sites, so they belong to a single
+supply-chain change verified by the consolidated verdict, not to a CI de-duplication.
 
 ---
 

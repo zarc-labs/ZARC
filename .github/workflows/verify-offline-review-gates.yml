@@ -277,7 +277,7 @@ jobs:
       - name: Gate the duplication surface against the reviewed baseline
         run: python3 -B .github/scripts/check_duplication_baseline.py --report duplication-report.json --baseline docs/governance/prog-e/duplication-cross-repo-baseline.json
       - name: Retain revision-bound duplication evidence
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: zarc-cross-repo-duplication-evidence
