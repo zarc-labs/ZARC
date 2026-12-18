@@ -1,6 +1,26 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Zero-legacy structural migration inventory — issue #1269 item 1
 
+## Authority and reconciliation (single authoritative statement)
+
+This section is the authoritative division of record for #1269 checklist item 1 across
+the zero-legacy inventory artifacts, and `tests/test_zero_legacy_inventory_consistency.py`
+fails if the records below contradict it again:
+
+- [`zero-legacy-migration-inventory-2026-12-18.md`](zero-legacy-migration-inventory-2026-12-18.md)
+  is authoritative for the **element/owner-disposition view**: the 13 legacy-structural
+  elements and their owner dispositions. Its original "single revision-bound migration
+  inventory" sentence is scoped by this section to that view only.
+- [`zero-legacy-migration-inventory.json`](zero-legacy-migration-inventory.json)
+  (schema `zarc.zero-legacy-migration-inventory/1`), described by this file, is
+  authoritative for the **machine-readable leg/path/identity view**: from/to paths,
+  revision pins, blob identities, consumer locators and measured state per leg.
+- Neither view supersedes the other, and no other artifact may claim to be the whole of
+  #1269 item 1. Historical records that predate the JSON (including the 2026-12-18 prose
+  register and the branch-consolidation row that calls it "the single revision-bound
+  inventory") are retained as evidence of their moments; where they conflict with this
+  division, this section governs.
+
 Machine-readable register:
 [`zero-legacy-migration-inventory.json`](zero-legacy-migration-inventory.json)
 (`zarc.zero-legacy-migration-inventory/1`).
@@ -26,7 +46,7 @@ It closes the "what remains" item 1 of
 [`structural-migration-status-2026-12-17.md`](structural-migration-status-2026-12-17.md),
 which recorded that no such artifact existed and bound revisions that are no longer tips.
 That document stays in place as a historical coordination snapshot; this register is the
-live inventory.
+live leg/path/identity inventory (see "Authority and reconciliation" above).
 
 ## Bound revisions
 

@@ -85,10 +85,39 @@ that is an ancestor of the current `main` of its repository (checked 2026-12-18 
 `v0.1.0`, `requirements-v1.0.0`, `requirements-v1.1.0`, `requirements-v5.0.0` and the
 Studio `v0.3.0-rc.1`), so the commits survive in the branch history even though the
 names do not. The separate `archive/2026-12-18/*` rescue tags did name commits that
-were already unreachable from any branch; those commits are held by `refs/rescue/*`
-pins in the maintainer's local clones and by the three
-`estate-recovery-2026-12-18/*-rescue-refs-2026-12-18.bundle` archives, and they are
-not recoverable from the remotes. Cutting `1.0.0` tags or GitHub Releases remains a
+were already unreachable from any branch; those commits were reported as held only by
+`refs/rescue/*` pins in the maintainer's local clones and by the three
+`estate-recovery-2026-12-18/*-rescue-refs-2026-12-18.bundle` archives, and as **not
+recoverable from the remotes**. That final clause is falsified by direct re-measurement
+and is corrected below.
+
+#### Remote re-measurement correction — 2026-12-18 (same-day re-check at `c9e23c85`)
+
+Re-measured on the live remotes at this branch's base revision, the deletion pass
+removed the **product** tag namespace but left the **`archive/2026-12-18/*` rescue
+namespace live on all three remotes**:
+
+- ZARC: `git ls-remote --tags origin` and
+  `gh api repos/zarc-labs/ZARC/git/refs/tags --jq '.[].ref'` both return **25 refs, all
+  under `refs/tags/archive/2026-12-18/`** (4 `prebundle-2026-12-17/*`, 7 `zarc-2026-12-18/*`,
+  14 `zarc-residual-final/*`); the non-`archive/` tag count is **0**. Each of the 25 tagged
+  commits resolves to an object unreachable from `origin/main` (`git merge-base
+  --is-ancestor` against `origin/main` fails for 25 of 25), so the rescue targets **are**
+  currently recoverable from the ZARC remote.
+- ZARC-Studio: `gh api repos/zarc-labs/ZARC-Studio/git/refs/tags` returns **23 refs, all
+  `archive/*`**; OAIF: `gh api repos/zarc-labs/OAIF/git/refs/tags` returns **11 refs, all
+  `archive/*`**. These match the 25/23/11 census recorded in
+  [`release-1.0.0-baseline-2026-12-18.md`](release-1.0.0-baseline-2026-12-18.md) §3.
+
+The correct statement is therefore: product tags (`v0.1.0`, `v0.3.0-rc.1`,
+`requirements-v1.0.0`, `requirements-v1.1.0`, `requirements-v5.0.0`, terminology
+candidates) are absent from the remotes, while the `archive/2026-12-18/*` rescue tags
+are live remote refs and remain one of the retention layers for otherwise-unreachable
+commits, alongside the local `refs/rescue/*` pins and the bundles. Anyone deciding
+whether to delete the rescue namespace should treat the remote tags as the only
+remote-side pin holding those commits; deleting them would leave the local pins and
+bundles as the sole copies again. The earlier "not recoverable from the remotes"
+sentence stands above only as the superseded report of that moment. Cutting `1.0.0` tags or GitHub Releases remains a
 separate authorised step.
 
 ## Consolidated-run remedy and the Studio repair refs — 2026-12-18 (later pass)

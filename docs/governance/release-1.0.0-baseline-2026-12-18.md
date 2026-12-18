@@ -57,8 +57,12 @@ namespace falsifies evidence.
 
 ## 3. Tag namespace retirement
 
-On 2026-12-18 every tag in all three code repositories was deleted, so that a `1.0.0`
-tag could later be cut as the organization's first release from a clean namespace. The
+On 2026-12-18 every **product** tag in all three code repositories was deleted, so that
+a `1.0.0` tag could later be cut as the organization's first release from a clean
+namespace; the same-day remote re-measurement recorded in
+[`branch-consolidation-2026-12-16.md`](branch-consolidation-2026-12-16.md) (§ "Remote
+re-measurement correction") found the `archive/2026-12-18/*` rescue namespace **still
+live on all three remotes** — the deletion pass did not reach it. The
 measured consequences, all repaired:
 
 - `docs/verify_requirements_5.py` no longer resolves a tag name. It asserts that each
@@ -86,15 +90,22 @@ on a tag for the current revision.
 
 Separately, the `archive/2026-12-18/*` rescue tags — 98 tag names over 59 distinct
 commits (25 in ZARC, 23 in ZARC Studio, 11 in OAIF) — carried work that was **not**
-reachable from any branch. Deleting the tag namespace unpinned them. They were
-re-anchored on 2026-12-18 as 59 `refs/rescue/*` pins in the maintainer's local clones
-and as three bundles in `estate-recovery-2026-12-18/`, and all 98 census targets were
-re-verified as reachable from a rescue ref. This is an open exposure, not a closed one:
-those objects exist only on one machine, and a `git gc --prune=now` in a clone would
-discard any copy not covered by a rescue ref. The remedy is to publish them as ordinary
-branches, which is deliberately **not** done here because it would re-introduce
-non-`main`/`pre-main` refs into an estate the owner asked to keep pruned. It is listed
-in section 6 as an owner decision.
+reachable from any branch. The deletion pass was reported to have unpinned them; that
+report does not hold on re-measurement at this revision: `gh api
+repos/zarc-labs/ZARC/git/refs/tags --jq '.[].ref'` and `git ls-remote --tags origin`
+return exactly 25 `archive/*` refs for ZARC, 23 for ZARC-Studio and 11 for OAIF — the
+full census count per repository — so these tags were never removed from the remotes
+and still pin their otherwise-unreachable commits there. Re-measured 25-of-25 ZARC
+tagged commits fail `git merge-base --is-ancestor` against `origin/main`. They were
+additionally re-anchored on 2026-12-18 as 59 `refs/rescue/*` pins in the maintainer's
+local clones and as three bundles in `estate-recovery-2026-12-18/`, and all 98 census
+targets were re-verified as reachable from a rescue ref. This remains an open exposure,
+but a narrower one than previously recorded: the objects exist on the remotes **and**
+on one machine; if the rescue tags are ever deleted, a `git gc --prune=now` in a clone
+would discard any copy not covered by a rescue ref or bundle. The remedy is to publish
+them as ordinary branches, which is deliberately **not** done here because it would
+re-introduce non-`main`/`pre-main` refs into an estate the owner asked to keep pruned.
+It is listed in section 6 as an owner decision.
 
 ## 4. What 1.0.0 is
 

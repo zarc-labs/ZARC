@@ -11,21 +11,42 @@ Owner directives context: [review-record.md](../architecture/5.0.0/review-record
 
 ## 1. Gated population (from the controlled register)
 
+Counts are a literal re-census of `docs/requirements/5.0.0/requirements.csv`, field-for-field
+over all 382 rows, at the revision named below. Census rules: "physically scoped" means the
+`Scope` field is exactly `P` or exactly `R` (an exact-token match, *not* a substring match —
+`PORT` contains both letters and is counted separately as the L4 portability bucket); "HIL"
+means the `Verification_method` field contains the token `HIL`.
+
 | Bucket | Requirements | Owner concentration | Layer |
 | --- | --- | --- | --- |
-| Physically scoped (Scope = P, R) | 158 | Platform (most), Safety, Product | L6 |
-| HIL verification method | 17 (16 "Analysis, Test and HIL" + 1 "Test and HIL") | Verification, Safety | L6 |
+| Physically scoped (Scope = P or R) | 160 (155 `P` + 5 `R`) | Platform (most), Safety, Product | L6 |
+| HIL verification method | 18 (17 "Analysis, Test and HIL" + 1 "Test and HIL") | Verification, Safety | L6 |
 | Independent review/test method | 18 | Verification, Quality | L5 |
 | Independent recipient scope (H1) | 17 | Adoption, Quality | L5 |
 | Portability scope (PORT) | 40 | Platform | L4 (multi-host) |
 
+Census basis — recompute before reusing these numbers; they are revision-bound:
+
+- Counted at commit `3892706850379f6778a637a692e417006647ab05` (`pre-main`).
+- Counted from `docs/requirements/5.0.0/requirements.csv`, blob
+  `34b6193e02ee211625856ba5d3a8b2d5cbd41457`, SHA-256
+  `1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88`, last changed by
+  commit `17c9dde35ba32e0feba777142bb64b9fdb1f8d7b`.
+- The HIL bucket was cross-checked against `docs/requirements/5.0.0/trace.csv` at the same
+  revision, which independently yields the same 18 rows (17 + 1) and the same 382 total.
+- Earlier revisions of this document stated 158 physically scoped requirements and 17 HIL
+  rows; that census is superseded by the register above.
+
 All 382 requirements remain `Evidence = NOT RUN` in `trace.csv` until executed and recorded
-through the approved process. This campaign does not pre-populate any of them.
+through the approved process (verified over all 382 rows at the census revision above). This
+campaign does not pre-populate any of them.
 
 ## 2. Evidence contract the gate requires (L6)
 
-`p01_gate.py` verifies retained artifacts bound to the exact commit; it is currently FAIL
-locally because these CI-native outputs are absent. To reach `PASS_SCOPED`:
+`p01_gate.py` verifies retained artifacts bound to the exact commit. The gate has **not been
+executed in this branch**; the `build/p01*` inputs it consumes are absent from the repository
+and from the working tree at the census revision in §1, so on an absence-of-inputs basis its
+verdict here is FAIL, not a measured failure of the target software. To reach `PASS_SCOPED`:
 
 | Directory | Required files | Producer |
 | --- | --- | --- |
@@ -72,8 +93,14 @@ satisfy independent acceptance.
 
 ## 4. Runtime timing / resource (L6)
 
-- Host/sim resource monitor and time-sync pass on **virtual clocks only** (0.000% miss,
-  100 µs jitter — synthetic). These are **not** physical measurements.
+- Host/sim resource monitor and time-sync have been reported as passing on **virtual clocks
+  only** (a 0.000% miss figure and 100 µs jitter). **That result is NOT VERIFIED here:** the
+  figures are quoted from earlier host/sim runs, no retained report at the census revision in
+  §1 carries them, and they were not re-executed while this document was updated. Treat the
+  numbers as unbound historical host/sim output, not as evidence.
+- Either way these are virtual-clock figures and **not** physical measurements: no
+  deadline-miss detector is fed from real time at this revision (see
+  [vhl-physical-replacement-review](vhl-physical-replacement-review.md) §4).
 - Required: approved G1 workload, 10 ms/24 h reapproval and 100 ms companion UART
   boundaries per CR-002; full-system footprint on target silicon; heterogeneous
   clock synchronization across real ECUs. RISK-001/002 remain open until measured.
