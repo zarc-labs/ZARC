@@ -11,6 +11,7 @@ it; it has to stay honest. These assertions are the cheap, static half of that; 
 half is that the guards asserted here are executed against an empty selection so each one
 has a demonstrated fail path rather than a passing-by-accident one.
 """
+import ast
 import csv
 import json
 from pathlib import Path
@@ -302,6 +303,35 @@ class VacuousGuardTests(unittest.TestCase):
         body = whole(load("verify-priority-batch.yml"))
         self.assertIn("raise SystemExit(0 if passed else 1)", body)
         self.assertIn("checkout changed during verification", body)
+
+    def test_priority_batch_drives_spawn_cases_from_a_file_not_from_stdin(self):
+        """A spawn-based selection cannot be fed to `python -`.
+
+        Nine cases in the diagnostics and service_interfaces groups hand their peer to
+        `multiprocessing.get_context("spawn")`, which reconstructs the parent's
+        `__main__` from its file path. Reading the driver from stdin leaves that path
+        as `<stdin>`, the child dies with `OSError: [Errno 22] Invalid argument`, and
+        the parent reports an unrelated-looking socket timeout. So two things must
+        hold at once: the driver must be a file, and importing that file must be
+        inert, because the child does import it.
+        """
+        body = whole(load("verify-priority-batch.yml"))
+        self.assertNotIn("build/priority-venv/bin/python - <<'PY'", body,
+                         "the priority driver is back on stdin, which silently kills "
+                         "every spawn-based peer in the selection")
+        match = re.search(r"cat > (\S+priority-driver\.py) <<'PY'\n(.*?)\nPY\n"
+                          r"\s*build/priority-venv/bin/python \1", body, re.S)
+        self.assertTrue(match, "the driver is not written to and executed as the same file")
+        tree = ast.parse(match.group(2))
+        shapes = {type(node).__name__ for node in tree.body}
+        self.assertEqual(shapes, {"Import", "ImportFrom", "Assign", "FunctionDef", "If"},
+                         f"module level of the driver is {sorted(shapes)}; a spawned child "
+                         "re-imports it, so only imports, the selection table, main() and "
+                         "the __main__ guard may sit there")
+        self.assertEqual(len([node for node in tree.body if isinstance(node, ast.If)]), 1)
+        guard = [node for node in tree.body if isinstance(node, ast.If)][0]
+        self.assertEqual(ast.unparse(guard.test).replace('"', "'"), "__name__ == '__main__'")
+        self.assertEqual([ast.unparse(stmt) for stmt in guard.body], ["main()"])
 
 
 class HeavyGateCapabilityTests(unittest.TestCase):

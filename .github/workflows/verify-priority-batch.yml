@@ -67,12 +67,28 @@ jobs:
         # a failed verdict rather than a green job. The same rule is applied here: the
         # dedicated vcan above and the hash-pinned Protobuf wheel make the kernel and
         # wire-binding selectors executable, so both require flags are set.
+        #
+        # The driver is written to a file and run as that file, not fed to `python -`.
+        # Nine cases in the diagnostics and service_interfaces groups start their peer
+        # with multiprocessing.get_context("spawn"), and a spawned child rebuilds the
+        # parent's __main__ from its path; a script read from stdin has no path, so the
+        # child dies before it signals readiness. Measured both ways in this checkout:
+        # tests.simulation.test_diagnostic_doip.DoIPFramingTests
+        # .test_actual_loopback_udp_discovery_and_tcp_uds run through `python - <<'PY'`
+        # fails with `OSError: [Errno 22] Invalid argument: '<stdin>'` on the child's
+        # stderr and an unfired ready event, and the same selection run from a guarded
+        # file passes. In CI the child's death appeared as EOFError from ready.recv() in
+        # test_diagnostic_doip and test_commonapi_contract and as ready.wait(5)
+        # returning False in test_service_ipc -- a provisioning-shaped failure with no
+        # provisioning in it. The __main__ guard below is what lets the child's
+        # re-import define the driver without executing the campaign a second time.
         env:
           ZARC_REQUIRE_PROTOBUF: '1'
           ZARC_REQUIRE_ISOTP: '1'
         run: |
           set -euo pipefail
-          build/priority-venv/bin/python - <<'PY'
+          mkdir -p build/priority-evidence
+          cat > build/priority-driver.py <<'PY'
           import json, platform, subprocess, sys, unittest
           from pathlib import Path
           from engineering.pipeline.record_unit_execution import (
@@ -120,36 +136,43 @@ jobs:
                   "tests.local_exchange.test_incident_reproduction",
                   "tests.local_exchange.test_observation_replay"),
           }
-          revision = checkout_identity(Path.cwd())
-          groups, passed = {}, True
-          for name, selectors in GROUPS.items():
-              suite = unittest.defaultTestLoader.loadTestsFromNames(selectors)
-              discovered = discovered_test_ids(suite)
-              result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
-              outcomes = dict(result.outcomes)
-              for identity in discovered:
-                  outcomes.setdefault(identity, "INCOMPLETE")
-              loose = sorted(f"{i}={s}" for i, s in outcomes.items() if s != "PASS")
-              verdict = "PASS" if result.wasSuccessful() and not loose else "NOT ALL PASSED"
-              groups[name] = dict(selectors=list(selectors), discovered=len(discovered),
-                                  outcomes=outcomes, verdict=verdict, non_pass=loose)
-              passed = passed and verdict == "PASS"
-          if checkout_identity(Path.cwd()) != revision:
-              raise SystemExit("checkout changed during verification")
-          manifest = subprocess.check_output(
-              ["git", "rev-parse", "HEAD:docs/requirements/5.0.0/manifest.json"], text=True).strip()
-          report = dict(schema="zarc.priority-execution/1", source_commit=revision,
-                        requirements_manifest_blob=manifest, python=sys.version,
-                        platform=platform.platform(), groups=groups,
-                        development_verdict="PASS" if passed else "NOT ALL PASSED",
-                        acceptance="NOT RUN", scope="SELECTED_HOST_AND_VIRTUAL_KERNEL")
-          out = Path("build/priority-evidence/host-results.json")
-          out.parent.mkdir(parents=True, exist_ok=True)
-          out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-          for name, group in groups.items():
-              print(f"{name}: {group['verdict']} ({group['discovered']} cases) {group['non_pass']}")
-          raise SystemExit(0 if passed else 1)
+          def main():
+              revision = checkout_identity(Path.cwd())
+              groups, passed = {}, True
+              for name, selectors in GROUPS.items():
+                  suite = unittest.defaultTestLoader.loadTestsFromNames(selectors)
+                  discovered = discovered_test_ids(suite)
+                  result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
+                  outcomes = dict(result.outcomes)
+                  for identity in discovered:
+                      outcomes.setdefault(identity, "INCOMPLETE")
+                  loose = sorted(f"{i}={s}" for i, s in outcomes.items() if s != "PASS")
+                  verdict = "PASS" if result.wasSuccessful() and not loose else "NOT ALL PASSED"
+                  groups[name] = dict(selectors=list(selectors), discovered=len(discovered),
+                                      outcomes=outcomes, verdict=verdict, non_pass=loose)
+                  passed = passed and verdict == "PASS"
+              if checkout_identity(Path.cwd()) != revision:
+                  raise SystemExit("checkout changed during verification")
+              manifest = subprocess.check_output(
+                  ["git", "rev-parse", "HEAD:docs/requirements/5.0.0/manifest.json"],
+                  text=True).strip()
+              report = dict(schema="zarc.priority-execution/1", source_commit=revision,
+                            requirements_manifest_blob=manifest, python=sys.version,
+                            platform=platform.platform(), groups=groups,
+                            development_verdict="PASS" if passed else "NOT ALL PASSED",
+                            acceptance="NOT RUN", scope="SELECTED_HOST_AND_VIRTUAL_KERNEL")
+              out = Path("build/priority-evidence/host-results.json")
+              out.parent.mkdir(parents=True, exist_ok=True)
+              out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+              for name, group in groups.items():
+                  print(f"{name}: {group['verdict']} ({group['discovered']} cases) {group['non_pass']}")
+              raise SystemExit(0 if passed else 1)
+
+
+          if __name__ == "__main__":
+              main()
           PY
+          build/priority-venv/bin/python build/priority-driver.py
       - name: Execute native request, observation and CAN FD cases
         # ZARC_NATIVE_PROTOBUF_PEER=ON registers the independent upstream-Protobuf peer
         # case that no other admitted gate configures, and the scope check turns "the
