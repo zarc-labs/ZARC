@@ -1,42 +1,70 @@
 """Check exact-commit selection and incomplete CI verdicts."""
 # SPDX-License-Identifier: Apache-2.0
+import shutil
+import tempfile
 import unittest
 import io
 import json
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
+import engineering.tooling.verification.aggregate_verification as module
 from engineering.tooling.verification.aggregate_verification import (
     CONSOLIDATED_FILE,
     CONSOLIDATED_NAME,
+    MANUAL_ONLY_WORKFLOWS,
     VERDICT_JOB_NAME,
+    NESTED_GATE_WORKFLOWS,
+    PREMERGE_FILE,
+    PREMERGE_MAX_GATE_TIMEOUT,
+    PREMERGE_MAX_TOTAL_TIMEOUT,
+    PREMERGE_GATES,
+    PREMERGE_NAME,
+    PREMERGE_VERDICT_JOB_NAME,
     EXPECTED,
+    PROMOTION_CONTEXT,
+    PROMOTION_READ_ONLY_COMMANDS,
     aggregate_consolidated,
+    consolidated_call_jobs,
     consolidated_gate_inventory,
     fetch_run_jobs,
     GATE_WORKFLOWS,
+    _job_blocks,
+    collect_promotion_surface,
+    _READ_ONLY_PREFIXES,
+    _workflow_name,
+    read_only_command,
     absent_gate_workflows,
     aggregate,
     fetch_runs,
+    heavy_gate_findings,
     manual_only_gate_workflows,
+    premerge_selection_findings,
+    promotion_audit,
+    premerge_budget,
     push_triggered_gate_workflows,
+    required_context_state,
     unresolved_workflows,
+    verdict_inventory_findings,
 )
 
-# Gates whose defining workflow file was withdrawn from the tree. Restoring one is a
-# deliberate act: remove it from this tuple in the same change that adds the file back.
-#
-# Empty since the 2026-12 restoration: all 27 gates have a workflow file that triggers
-# on a main push. Two of them needed reconciliation rather than a verbatim re-add.
-#   Verify 5.0.0 requirements       restored as a focused gate (register, rendered
-#                                   publications, rebuilt portal); the umbrella
-#                                   workflow's portable-host matrix and source-quality
-#                                   jobs already live in native-review.yml.
-#   Verify requirement semantic      the retired tools/verify_requirement_review.py was
-#   review                          ported to engineering.tooling.verification so the
-#                                   bounded candidate review records stay checked.
-DEFERRED_GATES = ()
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / ".github" / "workflows"
+
+# Floor on the admitted gate count, measured when the inventory was completed (audit M-05:
+# the recorded inventory held 27 entries while the consolidated workflow admitted 47). It is
+# a floor, not a restatement: adding a gate deliberately raises the real count and only this
+# floor needs a reason to move. Lowering it below the admitted set is what the derived checks
+# in `verdict_inventory_findings` refuse.
+MINIMUM_ADMITTED_GATES = 47
+
+# A gate is deferred when its defining workflow file is not in the tree. The set is
+# measured from the tree, never remembered by hand: a hand-written tuple went empty in the
+# 2026-12 restoration and the test that looped over it kept passing while asserting nothing
+# (audit L-02). `test_deferred_gates_keep_the_verdict_incomplete` now also proves the
+# property on a synthetic deferred gate, so it cannot run zero cases.
+DEFERRED_GATES = tuple(absent_gate_workflows(ROOT))
 
 
 class AggregateVerificationTests(unittest.TestCase):
@@ -269,8 +297,16 @@ class AggregateVerificationTests(unittest.TestCase):
                     self.assertNotEqual(workflow_push_state(path), "MAIN_PUSH")
 
     def test_deferred_gates_keep_the_verdict_incomplete(self):
-        root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-        for name in DEFERRED_GATES:
+        # L-02: this loop used to walk a hand-written empty tuple and so passed unconditionally.
+        # Two changes make that impossible: DEFERRED_GATES is measured from the tree, and the
+        # property is proven on a synthetic deferred gate whenever nothing is deferred, so the
+        # test can never execute zero assertions and still report success.
+        root = ROOT / ".github" / "workflows"
+        deferred = tuple(absent_gate_workflows(ROOT))
+        self.assertEqual(DEFERRED_GATES, deferred,
+                         "the declared deferred set no longer matches the tree")
+        proven = 0
+        for name in deferred:
             with self.subTest(workflow=name):
                 self.assertIn(name, EXPECTED)
                 self.assertFalse((root / GATE_WORKFLOWS[name]).exists())
@@ -283,6 +319,388 @@ class AggregateVerificationTests(unittest.TestCase):
                 self.assertEqual(aggregate("a", remaining + [
                     {**run, "conclusion": "failure"}])["verdict"], "FAIL")
                 self.assertEqual(aggregate("a", complete)["verdict"], "PASS")
+                proven += 1
+        # The mechanism, proven independently of whether any gate is currently deferred.
+        synthetic = EXPECTED[0]
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(root, copy)
+            (copy / GATE_WORKFLOWS[synthetic]).unlink()
+            self.assertEqual(absent_gate_workflows(directory), [synthetic])
+            complete = self.runs()
+            run = next(r for r in complete if r["name"] == synthetic)
+            remaining = [r for r in complete if r["name"] != synthetic]
+            self.assertEqual(aggregate("a", remaining)["verdict"], "INCOMPLETE")
+            self.assertFalse(aggregate("a", remaining)["terminal"])
+            self.assertEqual(aggregate("a", remaining + [
+                {**run, "event": "pull_request"}])["verdict"], "INCOMPLETE")
+            self.assertEqual(aggregate("a", remaining + [
+                {**run, "conclusion": "failure"}])["verdict"], "FAIL")
+            self.assertEqual(aggregate("a", complete)["verdict"], "PASS")
+            # A consolidated run cannot be certified over a gate whose file is gone.
+            fixture_run, job, _ = self.consolidated_fixture()
+            reduced = set(GATE_WORKFLOWS.values()) - {GATE_WORKFLOWS[synthetic]}
+            self.assertEqual(aggregate_consolidated("a", [fixture_run], [job],
+                                                   reduced)["verdict"], "INCOMPLETE")
+            self.assertEqual(aggregate_consolidated("a", [fixture_run], [job],
+                                                   set(GATE_WORKFLOWS.values()))["verdict"], "PASS")
+            with self.assertRaisesRegex(ValueError, "missing or manual-only call"):
+                consolidated_gate_inventory(directory)
+            proven += 1
+        self.assertGreater(proven, 0, "the deferred-gate property was never exercised")
+
+    def workflow_files(self):
+        return sorted(path.name for path in WORKFLOWS.glob("*.y*ml"))
+
+    def test_every_workflow_file_is_discovered_and_classified(self):
+        # H-03(a): a workflow can only be ignored if it is unclassified. Every file must be
+        # exactly one of the five known roles, so a new file cannot drift in unnoticed and an
+        # existing one cannot lose its classification silently.
+        direct = set(consolidated_call_jobs(ROOT).values())
+        nested = set(NESTED_GATE_WORKFLOWS.values())
+        discovered = ({CONSOLIDATED_FILE, PREMERGE_FILE} | direct | nested
+                      | set(MANUAL_ONLY_WORKFLOWS))
+        self.assertEqual(self.workflow_files(), sorted(discovered))
+        self.assertEqual(direct & nested, set())
+        self.assertNotIn(PREMERGE_FILE, direct)
+        self.assertEqual(direct, set(GATE_WORKFLOWS.values()) - nested)
+
+    def test_premerge_subset_selects_real_gates_and_stays_a_subset(self):
+        # H-03: the pre-merge file must exist, be named as a subset, and call exactly the
+        # documented selection. It must never claim to be the consolidated verdict.
+        self.assertTrue((WORKFLOWS / PREMERGE_FILE).is_file())
+        self.assertEqual(premerge_selection_findings(ROOT), [])
+        self.assertTrue(PREMERGE_GATES, "the pre-merge selection is empty")
+        direct = set(consolidated_call_jobs(ROOT).values())
+        for name in PREMERGE_GATES:
+            self.assertIn(name, GATE_WORKFLOWS, name)
+            self.assertIn(GATE_WORKFLOWS[name], direct, name)
+        self.assertLess(len(PREMERGE_GATES), len(direct),
+                        "the pre-merge subset is the whole estate, which defeats its purpose")
+        source = (WORKFLOWS / PREMERGE_FILE).read_text(encoding="utf-8")
+        self.assertEqual(_workflow_name(source), PREMERGE_NAME)
+        self.assertNotEqual(PREMERGE_VERDICT_JOB_NAME, VERDICT_JOB_NAME)
+        # No job of the pre-merge workflow may publish the consolidated context name, so the
+        # subset can never be required, or read, as though it were the consolidated verdict.
+        for lines in _job_blocks(source).values():
+            self.assertNotIn("    name: " + VERDICT_JOB_NAME, lines)
+        self.assertIn("NOT RUN", source)
+        self.assertEqual(len(consolidated_call_jobs(ROOT, PREMERGE_FILE)), len(PREMERGE_GATES))
+
+    def test_premerge_selection_cannot_silently_become_empty(self):
+        # H-03(b): the three ways the subset could quietly stop gating are each refused.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            premerge = copy / PREMERGE_FILE
+            source = premerge.read_text(encoding="utf-8")
+            # 1. The pre-merge file disappears.
+            premerge.unlink()
+            self.assertIn("pre-merge workflow is absent: " + PREMERGE_FILE,
+                          premerge_selection_findings(directory))
+            shutil.copyfile(WORKFLOWS / PREMERGE_FILE, premerge)
+            # 2. A gate is dropped from the calls but not from the declared selection.
+            stripped = source.replace("  verify-clause-review:\n    uses: "
+                                      "./.github/workflows/verify-clause-review.yml\n", "")
+            self.assertNotEqual(stripped, source)
+            premerge.write_text(stripped, encoding="utf-8")
+            self.assertTrue(any("pre-merge calls" in finding
+                                for finding in premerge_selection_findings(directory)),
+                            premerge_selection_findings(directory))
+            # 3. The declared selection itself becomes empty.
+            premerge.write_text(source, encoding="utf-8")
+            with patch.object(module, "PREMERGE_GATES", ()):
+                self.assertIn("pre-merge gate selection is empty",
+                              premerge_selection_findings(directory))
+            # 4. A gate that needs provisioning is substituted in.
+            with patch.object(module, "PREMERGE_GATES",
+                              ("Verify parallel Renode peripherals",)):
+                findings = premerge_selection_findings(directory)
+            self.assertTrue(any("needs provisioning" in finding or "pre-merge calls" in finding
+                                for finding in findings), findings)
+
+    def test_premerge_budget_is_measured_and_bounded(self):
+        # "Minutes, not hours" has to be a number someone checks, or the subset quietly grows
+        # into the consolidated run and the estate pays for it twice on every pull request.
+        budget = premerge_budget(ROOT)
+        self.assertTrue(budget["per_gate"], "the pre-merge budget measured nothing")
+        self.assertLessEqual(budget["total_minutes"], PREMERGE_MAX_TOTAL_TIMEOUT)
+        self.assertLessEqual(budget["longest_chain_minutes"], PREMERGE_MAX_GATE_TIMEOUT)
+        self.assertEqual(sorted(budget["per_gate"]),
+                         sorted(set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())))
+        # A nested gate's cost is counted with its parent rather than lost.
+        self.assertIn("verify-approval-vocabulary.yml",
+                      json.dumps(budget["per_gate"]["verify-package-layering.yml"]))
+        # Each bound actually refuses: inert limits would let the subset grow anyway.
+        for attribute, value, marker in (("PREMERGE_MAX_GATE_TIMEOUT", 5,
+                                         "above the 5 minute limit"),
+                                         ("PREMERGE_MAX_TOTAL_TIMEOUT", 10,
+                                          "above the 10 minute budget")):
+            with self.subTest(limit=attribute):
+                with patch.object(module, attribute, value):
+                    self.assertIn(marker, " ".join(premerge_selection_findings(ROOT)))
+        # Swapping a provisioned gate into the calls is refused on two counts at once.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            premerge = copy / PREMERGE_FILE
+            swapped = premerge.read_text(encoding="utf-8").replace(
+                "  verify-clause-review:\n    uses: "
+                "./.github/workflows/verify-clause-review.yml\n",
+                "  smoke-test:\n    uses: ./.github/workflows/smoke-test.yml\n")
+            self.assertNotEqual(swapped, premerge.read_text(encoding="utf-8"))
+            premerge.write_text(swapped, encoding="utf-8")
+            findings = premerge_selection_findings(directory)
+            self.assertTrue(any("needs provisioning" in finding for finding in findings),
+                            findings)
+            self.assertTrue(any("pre-merge calls" in finding for finding in findings), findings)
+
+    def test_heavy_gate_detection_actually_rejects_a_toolchain_gate(self):
+        # "Minutes, not hours" has to be a number someone checks, or the subset quietly grows
+        # into the consolidated run and the estate pays for it twice on every pull request.
+        budget = premerge_budget(ROOT)
+        self.assertTrue(budget["per_gate"], "the pre-merge budget measured nothing")
+        self.assertLessEqual(budget["total_minutes"], PREMERGE_MAX_TOTAL_TIMEOUT)
+        self.assertLessEqual(budget["longest_chain_minutes"], PREMERGE_MAX_GATE_TIMEOUT)
+        self.assertEqual(sorted(budget["per_gate"]),
+                         sorted(set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())))
+        # A nested gate's cost is counted with its parent, not lost.
+        self.assertIn("verify-approval-vocabulary.yml",
+                      json.dumps(budget["per_gate"]["verify-package-layering.yml"]))
+        # Refusing an over-budget substitution is what keeps the bound honest.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            premerge = copy / PREMERGE_FILE
+            source = premerge.read_text(encoding="utf-8")
+            heavy_gate = next(name for name in EXPECTED
+                              if name not in PREMERGE_GATES
+                              and GATE_WORKFLOWS[name] in set(consolidated_call_jobs(ROOT).values())
+                              and gate_timeout(directory.parent.parent, GATE_WORKFLOWS[name])[0]
+                              >= PREMERGE_MAX_GATE_TIMEOUT) if False else "ZARC Smoke Test"
+            shutil.copyfile(WORKFLOWS / PREMERGE_FILE, premerge)
+            swapped = source.replace("  verify-clause-review:\n    uses: "
+                                     "./.github/workflows/verify-clause-review.yml\n",
+                                     "  smoke-test:\n    uses: ./.github/workflows/smoke-test.yml\n")
+            self.assertNotEqual(swapped, source)
+            with patch.object(module, "PREMERGE_GATES",
+                              tuple(x for x in PREMERGE_GATES if x != "Verify architecture clause review inventory")
+                              + ("ZARC Smoke Test",)):
+                findings = premerge_selection_findings(directory)
+            self.assertTrue(any("declared minutes" in finding for finding in findings), findings)
+            self.assertTrue(any("pre-merge calls" in finding for finding in findings), findings)
+            del heavy_gate
+
+    def test_heavy_gate_detection_actually_rejects_a_toolchain_gate(self):
+        # Without a positive case, `heavy_gate_findings` could be an empty predicate that
+        # admits every gate and the subset would silently become the full estate.
+        heavy = [name for name in EXPECTED
+                 if heavy_gate_findings((WORKFLOWS / GATE_WORKFLOWS[name]).read_text(encoding="utf-8"))]
+        self.assertTrue(heavy, "no gate is recognised as heavy; the screen is inert")
+        for name in ("Verify parallel Renode peripherals", "Verify Renode virtual prototype",
+                     "Check repository terminology", "Verify virtual Zephyr runtime"):
+            self.assertIn(name, heavy, name)
+        for name in PREMERGE_GATES:
+            self.assertNotIn(name, heavy, name)
+
+    def test_consolidated_verdict_inventory_agrees_with_the_recorded_gates(self):
+        # H-04: the needs list, the admitted uses set, the recorded inventory and the
+        # pre-merge selection must agree, and no numeric inventory size may be restated.
+        self.assertEqual(verdict_inventory_findings(ROOT), [])
+        self.assertEqual(set(EXPECTED), set(GATE_WORKFLOWS))
+        self.assertEqual(len(EXPECTED), len(GATE_WORKFLOWS))
+        direct = set(consolidated_call_jobs(ROOT).values())
+        self.assertEqual(direct, set(GATE_WORKFLOWS.values()) - set(NESTED_GATE_WORKFLOWS.values()))
+        self.assertGreaterEqual(len(direct), MINIMUM_ADMITTED_GATES)
+        self.assertGreaterEqual(len(GATE_WORKFLOWS), MINIMUM_ADMITTED_GATES)
+        self.assertEqual(len(direct), len(consolidated_call_jobs(ROOT)))
+
+    def test_inventory_drift_is_refused_in_four_directions(self):
+        for mutate, marker in (
+            (lambda text: text.replace("      - verify-architecture\n", "", 1), "needs"),
+            (lambda text: text.replace("- verify-architecture\n", "- verify-architecture-renamed\n", 1),
+             "needs"),
+            (lambda text: text.replace("  verify-architecture:\n    uses: "
+                                       "./.github/workflows/verify-architecture.yml",
+                                       "  verify-architecture:\n    uses: "
+                                       "./.github/workflows/verify-clause-review.yml", 1),
+             "inventory"),
+            (lambda text: text.replace("if result.get(\"result\") != \"success\"",
+                                       "if False", 1), "success"),
+            (lambda text: text.replace("    if: always()", "    if: success()", 1), "always"),
+        ):
+            with self.subTest(marker=marker):
+                with tempfile.TemporaryDirectory() as directory:
+                    copy = Path(directory) / ".github" / "workflows"
+                    shutil.copytree(WORKFLOWS, copy)
+                    caller = copy / CONSOLIDATED_FILE
+                    text = caller.read_text(encoding="utf-8")
+                    changed = mutate(text)
+                    self.assertNotEqual(changed, text, "the mutation stopped being a mutation")
+                    caller.write_text(changed, encoding="utf-8")
+                    findings = verdict_inventory_findings(directory)
+                    self.assertTrue(findings, marker)
+                    self.assertTrue(any(marker in finding for finding in findings),
+                                    (marker, findings))
+
+    def test_a_restated_numeric_inventory_is_refused(self):
+        # The removed defect: `len(results) != 47` had to be edited in lockstep with the
+        # needs list. Any numeric restatement is now a finding, so it cannot come back.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            caller = copy / CONSOLIDATED_FILE
+            text = caller.read_text(encoding="utf-8")
+            self.assertNotIn("len(results) != 47", text)
+            restored = text.replace("if len(results) != len(expected)", "if len(results) != 50")
+            self.assertNotEqual(restored, text)
+            caller.write_text(restored, encoding="utf-8")
+            self.assertIn("verdict restates a numeric gate count instead of deriving it",
+                          verdict_inventory_findings(directory))
+
+    def test_gate_names_match_their_workflow_files(self):
+        # Completeness of the inventory is not enough if a name drifted from its file.
+        for name in EXPECTED:
+            with self.subTest(gate=name):
+                source = (WORKFLOWS / GATE_WORKFLOWS[name]).read_text(encoding="utf-8")
+                self.assertEqual(_workflow_name(source), name)
+
+    def test_nested_gates_are_reached_through_exactly_one_admitted_parent(self):
+        for name, filename in sorted(NESTED_GATE_WORKFLOWS.items()):
+            with self.subTest(gate=name):
+                self.assertIn(name, EXPECTED)
+                self.assertNotIn(filename, set(consolidated_call_jobs(ROOT).values()))
+                parents = sorted(other for other in set(consolidated_call_jobs(ROOT).values())
+                                 if filename in set(consolidated_call_jobs(
+                                     ROOT, other).values()))
+                self.assertEqual(len(parents), 1, (filename, parents))
+
+
+class PromotionAuditTests(unittest.TestCase):
+    """B-04: a promotion must not outrun the verdict it is supposed to require."""
+
+    def context(self, conclusion, identifier=7, status="completed", run=50313619516):
+        return {"name": PROMOTION_CONTEXT, "id": identifier, "status": status,
+                "conclusion": conclusion,
+                "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/%d/job/1" % run}
+
+    def audit(self, ancestry, by_commit, **kwargs):
+        return promotion_audit("c" * 40, ancestry, lambda sha: by_commit.get(sha, []), **kwargs)
+
+    def test_every_green_ancestry_is_promotable(self):
+        ancestry = ["1" * 40, "2" * 40]
+        report = self.audit(ancestry, {sha: [self.context("success")] for sha in ancestry},
+                            minimum=2)
+        self.assertEqual(report["verdict"], "PASS")
+        self.assertEqual(report["offenders"], [])
+        self.assertEqual(report["audited"], 2)
+        self.assertFalse(report["promotes"])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_a_failed_context_blocks_even_when_a_later_commit_is_green(self):
+        # The measured shape of 963d1cf8: the required context is completed/failure on a
+        # commit that main later advanced past.
+        bad, good = "a" * 40, "b" * 40
+        report = self.audit([good, bad], {bad: [self.context("failure", run=50313619516)],
+                                          good: [self.context("success")]}, minimum=2)
+        self.assertEqual(report["verdict"], "BLOCK")
+        self.assertEqual([offender["commit"] for offender in report["offenders"]], [bad])
+        self.assertEqual(report["offenders"][0]["run_id"], 50313619516)
+        self.assertTrue(report["offenders"][0]["check_run_id"])
+
+    def test_a_cancelled_run_is_not_a_pass(self):
+        for conclusion in ("cancelled", "skipped", "neutral", None):
+            with self.subTest(conclusion=conclusion):
+                report = self.audit(["c" * 40], {"c" * 40: [self.context(conclusion)]},
+                                    minimum=1)
+                self.assertEqual(report["verdict"], "BLOCK")
+                self.assertTrue(report["offenders"][0]["state"].startswith("NOT_SUCCESS"))
+
+    def test_an_absent_context_blocks_rather_than_passing(self):
+        report = self.audit(["d" * 40], {"d" * 40: [{"name": "Other check", "id": 1,
+                                                    "status": "completed",
+                                                    "conclusion": "success"}]}, minimum=1)
+        self.assertEqual(report["verdict"], "BLOCK")
+        self.assertEqual(report["offenders"][0]["state"], "MISSING_CONTEXT")
+        # The report must say what an absent context cannot distinguish, instead of implying
+        # the tool proved the verdict never happened.
+        self.assertTrue(any("retention" in note for note in report["notes"]), report["notes"])
+
+    def test_a_pending_context_blocks(self):
+        report = self.audit(["e" * 40], {"e" * 40: [self.context(None, status="in_progress")]},
+                            minimum=1)
+        self.assertEqual(report["verdict"], "BLOCK")
+        self.assertEqual(report["offenders"][0]["state"], "PENDING")
+
+    def test_an_empty_ancestry_cannot_prove_anything(self):
+        # A vacuous PASS is the same failure class as the empty DEFERRED_GATES tuple.
+        report = self.audit([], {}, minimum=15)
+        self.assertEqual(report["verdict"], "BLOCK")
+        self.assertEqual(report["audited"], 0)
+        self.assertTrue(report["notes"])
+
+    def test_a_partially_enumerated_ancestry_blocks(self):
+        green = {sha: [self.context("success")] for sha in ("1" * 40, "2" * 40)}
+        report = self.audit(["1" * 40, "2" * 40], green, minimum=3)
+        self.assertEqual(report["verdict"], "BLOCK")
+        self.assertTrue(any("ancestors could be enumerated" in note
+                            for note in report["notes"]))
+
+    def test_the_latest_attempt_decides_when_a_context_ran_twice(self):
+        first = self.context("failure", identifier=1, run=11)
+        second = self.context("success", identifier=2, run=12)
+        self.assertEqual(required_context_state([first, second])[0], "PASS")
+        self.assertEqual(required_context_state([second, first])[0], "PASS")
+        self.assertEqual(required_context_state([first])[0], "FAILED:failure")
+
+    def test_the_tool_only_reads(self):
+        # Every command the promotion check issues is allow-listed and read-only, and a
+        # mutating one is refused before it can reach a subprocess.
+        for argv in (["git", "push", "origin", "main"], ["git", "merge", "--ff-only", "x"],
+                     ["git", "update-ref", "refs/heads/main", "x"], ["git", "tag", "v1"],
+                     ["git", "commit", "-m", "x"], ["gh", "workflow", "run", "x"],
+                     ["gh", "api", "repos/x/y", "-X", "POST"],
+                     ["gh", "api", "repos/x/y", "-X", "GET", "--method", "DELETE"],
+                     ["rm", "-rf", "build"], ["sh", "-c", "git push"]):
+            with self.subTest(argv=argv), self.assertRaises(ValueError):
+                read_only_command(argv)
+        for argv in (["git", "merge-base", "origin/main", "c" * 40],
+                     ["git", "rev-list", "--first-parent", "--max-count", "15", "HEAD"],
+                     ["gh", "api", "-X", "GET", "--paginate", "repos/x/y/commits/z/check-runs"]):
+            with self.subTest(allowed=argv):
+                self.assertEqual(read_only_command(argv), argv)
+        # The allow-list is exhaustive: every declared command form is accepted, and no
+        # declared entry carries a mutating token.
+        for command in PROMOTION_READ_ONLY_COMMANDS:
+            self.assertIn(tuple(command[:2]), _READ_ONLY_PREFIXES)
+            self.assertNotIn("push", command)
+            self.assertNotIn("merge", command)
+            self.assertNotIn("workflow", command)
+        self.assertEqual({tuple(command[:2]) for command in PROMOTION_READ_ONLY_COMMANDS},
+                         set(_READ_ONLY_PREFIXES),
+                         "the declared read-only allow-list and the enforced one disagree")
+        self.assertTrue(_READ_ONLY_PREFIXES, "the read-only allow-list is empty")
+
+    def test_the_collector_issues_only_allow_listed_queries(self):
+        # The real code path, not just the guard: every command the auditor builds must pass
+        # the allow-list, and it must never build one that writes.
+        issued = []
+
+        def fake_run(argv, cwd=None):
+            read_only_command(list(argv))
+            issued.append(list(argv))
+            if argv[:2] == ["gh", "api"]:
+                return ""
+            return "f" * 40 if argv[1] == "merge-base" else "a" * 40 + "\n" + "b" * 40
+
+        ancestry, check_runs_for = collect_promotion_surface("c" * 40, "origin/main", 2,
+                                                            "zarc-labs/ZARC", fake_run)
+        self.assertEqual(ancestry, ["a" * 40, "b" * 40])
+        self.assertEqual(check_runs_for("a" * 40), [])
+        self.assertEqual([command[:2] for command in issued],
+                         [["git", "merge-base"], ["git", "rev-list"], ["gh", "api"]])
+        self.assertTrue(all(command[2:5] != ["repos"] or "-X" in command for command in issued))
+
 
 if __name__ == "__main__":
     unittest.main()

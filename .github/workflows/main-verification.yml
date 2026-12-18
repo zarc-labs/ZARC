@@ -171,17 +171,45 @@ jobs:
     env:
       CALL_RESULTS: ${{ toJSON(needs) }}
     steps:
+      # The admitted inventory is derived from this checked-out workflow file, never
+      # restated as a number here. An earlier revision hard-coded the gate count in the
+      # completeness test below, which silently desynced the moment a gate was added or
+      # removed anywhere else in this file (audit H-04).
+      - name: Read the admitted inventory from this revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
       - name: Require every admitted verification call to succeed
+        env:
+          PYTHONPATH: src
         run: |
           python3 - <<'PY'
           import json
           import os
+          from pathlib import Path
+          from engineering.tooling.verification.aggregate_verification import (
+              GATE_WORKFLOWS, NESTED_GATE_WORKFLOWS, PREMERGE_FILE, PREMERGE_GATES,
+              consolidated_call_jobs, verdict_inventory_findings)
           results = json.loads(os.environ["CALL_RESULTS"])
-          if len(results) != 47:
-              raise SystemExit("Incomplete consolidated verification inventory")
+          expected = consolidated_call_jobs(Path("."))
+          drift = verdict_inventory_findings(Path("."))
+          if drift:
+              raise SystemExit("Consolidated verification inventory drifted: "
+                               + "; ".join(drift))
+          if len(results) != len(expected) or set(results) != set(expected):
+              raise SystemExit("Incomplete consolidated verification inventory: "
+                               + json.dumps({"seen": sorted(results),
+                                             "admitted": sorted(expected)}, sort_keys=True))
           incomplete = {name: result.get("result") for name, result in results.items()
                         if result.get("result") != "success"}
           if incomplete:
               raise SystemExit("Consolidated verification incomplete: " + json.dumps(incomplete, sort_keys=True))
           print("All admitted verification calls succeeded; product acceptance NOT RUN")
+          print("certified %d direct gates plus %d nested gates; the pre-merge subset is "
+                "%d gates in %s" % (len(expected), len(NESTED_GATE_WORKFLOWS),
+                                    len(PREMERGE_GATES), PREMERGE_FILE))
+          print("scope: this verdict means the admitted jobs exited 0, and that their names "
+                "match the recorded inventory; it does not verify that any gate's content "
+                "still demonstrates its claim, and no product acceptance is implied")
           PY
