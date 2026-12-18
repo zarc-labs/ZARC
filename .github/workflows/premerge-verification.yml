@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: MIT
+# Pre-merge verification subset (audit H-03).
+#
+# WHY THIS EXISTS
+# The estate's CI model is one consolidated verification run on push to main (owner
+# decision, commit 5fa8d834, recorded in docs/verification/configuration-control.md).
+# That run is the authority, and it costs on the order of 1300 machine-minutes, so it
+# cannot be moved onto every pull request. But `main` only ever receives post-merge
+# pushes: the protected context `Required consolidated verification verdict` is produced
+# by a job inside the run that happens *after* the change has landed, so it certifies
+# history rather than gating it. Meanwhile `pre-main` -- the branch pull requests
+# actually target, and the branch the owner promotes from -- carried no check at all.
+# PRs #1487, #1488 and #1489 merged with zero reviews, zero approving check-runs on the
+# PR head, and no protection on the base branch.
+#
+# This workflow closes that gap with the cheapest honest thing that can work: a
+# minutes-scale subset of the consolidated gates that runs on the pull request itself,
+# so a change that breaks a structural gate is refused before it reaches `pre-main`
+# instead of being discovered afterwards on `main`.
+#
+# WHAT IS DELIBERATELY NOT HERE (deferred to the consolidated post-merge run)
+# Every class of verification that needs more than `setup-python` on an Ubuntu runner is
+# deferred, because pre-merge checks must cost minutes to be tolerable on every PR:
+#   - native C/C++ build and test (native-review, verify-native-core, verify-native-binding):
+#     needs cmake, gcc/clang, UBSan and protobuf peers.
+#   - Renode and SIL Kit simulation (verify-renode*, verify-synchronized-simulation,
+#     verify-flexray-silkit, verify-vehicle-demonstrator): needs the emulator runtime and
+#     the .NET host.
+#   - Zephyr / virtual target builds (verify-zephyr-runtime-virtual, verify-vhl-target-boot,
+#     verify-wp04-native-ecu): needs a cross toolchain and target images.
+#   - installed-candidate and host-reference checks (verify-arm64-installed-candidate,
+#     verify-rk3588-host-reference, verify-environmental-candidate,
+#     verify-h1-candidate-rehearsal): need containers, QEMU or specific hardware hosts.
+#   - Studio journeys/integration/recordings (verify-studio-*): need a Node toolchain and a
+#     pinned cross-repository build.
+#   - dependency and packaging surfaces (verify-mdf-source-boundary,
+#     verify-distribution-packaging, verify-repository-inventory): need `pip install
+#     --require-hashes` or a second repository clone.
+#   - protocol virtual regressions (verify-canopen/canxl/isobus/isotp/j1939/tsn-taprio,
+#     verify-priority-batch, verify-engineering-services, smoke-test, terminology-check):
+#     need socket-CAN host setup, apt packages, artifact builds or long discovery suites.
+#   - register/record restoration and the signed-record chain (record-requirement-execution,
+#     verify-signed-records, prepare-*, verify-offline-review-gates, verify-requirement-review
+#     heavy halves, verify-local-engineering): retained evidence, network reads or long suites.
+# The consolidated run on push to main remains the only place those are certified, and this
+# workflow must never be described as having verified them.
+#
+# HONESTY CONSTRAINTS (machine-checked by tests/test_aggregate_verification.py through
+# aggregate_verification.premerge_selection_findings)
+#   - The check name says "(subset)". It is not the consolidated verdict and cannot be
+#     required in its place: the required context name differs by construction.
+#   - The selection is derived from `PREMERGE_GATES`, whose single source of truth is
+#     `src/engineering/tooling/verification/aggregate_verification.py`. A gate may only be
+#     added here if it is already an admitted consolidated gate and needs no provisioning.
+#   - An empty selection, a silent drop, a path filter or a `workflow_call` exposure all
+#     fail the gate rather than quietly narrowing it, and the concurrency block must state
+#     that a superseded run still reports its result.
+#   - Nothing is verified about product behaviour here; NOT RUN is the standing value.
+name: Pre-merge verification subset
+on:
+  pull_request:
+    branches: [pre-main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zarc-premerge-verification-${{ github.event.pull_request.number || github.ref }}
+  # Same rule as the consolidated caller and tests/test_workflow_triggers.py: a superseded
+  # run must still report, so a revision is never left with no verdict at all.
+  cancel-in-progress: false
+jobs:
+  # Each job calls an existing consolidated gate unchanged, so the pre-merge subset cannot
+  # drift from the definition of the same gate that runs after merge.
+  verify-architecture:
+    uses: ./.github/workflows/verify-architecture.yml
+  verify-clause-review:
+    uses: ./.github/workflows/verify-clause-review.yml
+  verify-package-layering:
+    uses: ./.github/workflows/verify-package-layering.yml
+  verify-requirement-review:
+    uses: ./.github/workflows/verify-requirement-review.yml
+  required-verdict:
+    name: Required pre-merge verification verdict (subset)
+    if: always()
+    needs:
+      - verify-architecture
+      - verify-clause-review
+      - verify-package-layering
+      - verify-requirement-review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CALL_RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - name: Read the declared subset from this revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Require the declared pre-merge subset to succeed
+        env:
+          PYTHONPATH: src
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from engineering.tooling.verification.aggregate_verification import (
+              CONSOLIDATED_FILE, GATE_WORKFLOWS, NESTED_GATE_WORKFLOWS, PREMERGE_GATES,
+              consolidated_call_jobs, premerge_selection_findings, verdict_inventory_findings)
+          results = json.loads(os.environ["CALL_RESULTS"])
+          declared = {job for job, filename in consolidated_call_jobs(
+              Path("."), "premerge-verification.yml").items()}
+          findings = premerge_selection_findings(Path("."))
+          findings += ["consolidated inventory drifted: " + item
+                       for item in verdict_inventory_findings(Path("."))]
+          if findings:
+              raise SystemExit("Pre-merge subset is not the declared subset: "
+                               + "; ".join(findings))
+          if not results or len(results) != len(declared) or set(results) != declared:
+              raise SystemExit("Empty or incomplete pre-merge verification inventory: "
+                               + json.dumps({"seen": sorted(results),
+                                             "declared": sorted(declared)}, sort_keys=True))
+          incomplete = {name: result.get("result") for name, result in results.items()
+                        if result.get("result") != "success"}
+          if incomplete:
+              raise SystemExit("Pre-merge verification incomplete: "
+                               + json.dumps(incomplete, sort_keys=True))
+          print("Pre-merge SUBSET of consolidated verification passed: %d of %d recorded "
+                "gates (%d direct, %d nested)." % (len(PREMERGE_GATES), len(GATE_WORKFLOWS),
+                len(GATE_WORKFLOWS) - len(NESTED_GATE_WORKFLOWS), len(NESTED_GATE_WORKFLOWS)))
+          print("Deferred to the consolidated run in " + CONSOLIDATED_FILE
+                + " on push to main: native build/test, Renode and SIL Kit simulation, "
+                  "Zephyr and target boot, installed-candidate and host-reference, Studio, "
+                  "packaging and dependency, protocol virtual regressions, signed records.")
+          print("Product acceptance NOT RUN. Independent and physical acceptance NOT RUN. "
+                "Consolidated verification NOT RUN by this workflow.")
+          PY
