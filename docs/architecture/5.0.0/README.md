@@ -66,7 +66,14 @@ keyword at all and allocated the requirement from its identity prefix alone. The
 report lists both counts separately. `verify-allocation-review` requires a recorded
 review disposition for every `BLANKET_DEFAULT` requirement in
 [review/allocation-review.csv](review/allocation-review.csv); those rows are seeded
-`UNREVIEWED`, so the gate is red until a named reviewer disposition is recorded.
+`UNREVIEWED`, so the gate is red until a reviewer identity records a disposition.
+What is recorded there is a **delegated owner disposition executed by an agent**, not a
+human review: all 172 blanket rows carry the delegation disclosure `Owner (delegated -
+orchestrator agent on behalf of owner)` and none records an independent human
+assessment. Independent review of the blanket allocations remains **OPEN** (see
+[review/independence-declaration.md](review/independence-declaration.md), an unsigned
+template); `tests/test_review_provenance_truth.py` recomputes those counts from the rows
+and refuses any text in this package that credits those rows to a person who read them.
 Neither the attribution nor a passing gate claims that an allocation is correct.
 
 ## Scope boundary

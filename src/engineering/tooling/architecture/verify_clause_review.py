@@ -102,9 +102,18 @@ def main():
         for message in errors:
             print(f"FAIL: {message}", file=sys.stderr)
         return 1
-    print("46/46 separate clause review records bound to the reviewed clause text; owner "
-          "dispositions recorded under delegated authority (2026-12-17); "
-          "no independent acceptance.")
+    trace_rows, _ = rows(A / "traceability/clause-traceability.csv")
+    blanket = sorted(r["Clause_ID"] for r in trace_rows
+                     if r.get("Allocation_Basis") == "BLANKET_DEFAULT")
+    print(f"46/46 separate clause review records bound to the reviewed clause text; owner "
+          f"dispositions recorded under delegated authority (2026-12-17); "
+          f"no independent acceptance.")
+    print(f"{len(blanket)}/46 clause rows are blanket-allocated by a keyword-free rule. "
+          "Their records above bind clause text only, not the winning rule or allocation "
+          "basis, so they carry no rule-bound blanket allocation review; they are declared "
+          "out of the requirement-keyed obligation set in "
+          "verify_allocation_review.CLAUSE_BLANKET_OUT_OF_SCOPE, where the population is "
+          "recomputed and machine-checked. Independent review of them remains OPEN.")
     return 0
 
 

@@ -14,10 +14,32 @@ Reference: [review-record.md](../review-record.md) §4, §10, §11; [ARC-027](..
 | --- | --- |
 | Commit (40-hex) | `______________________________` |
 | Tree | `______________________________` |
-| Requirements manifest SHA-256 | `______` (expected `72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4`) |
+| Requirements manifest SHA-256 | `______` (assessor fills from the exact candidate revision; revision-bound reference values in §1.1) |
 | Architecture identity | `5.0.0-draft.1` |
 | Reviewed scope | full package ARC-001..ARC-030 + registers + 24 views + `build/realization/` |
 | Review date | `____-__-__` |
+
+## 1.1 Revision-bound reference values (measurements, not a verdict)
+
+These values were computed by an agent from the checkout named below. They are
+conveniences for the assessor, not the identity the verdict was rendered against, and
+they bind nothing: **every pin in this form is revision-bound**, so the assessor
+re-measures at the exact candidate commit before signing.
+
+| Reference | Measured value |
+| --- | --- |
+| Revision the values were measured at | `3892706850379f6778a637a692e417006647ab05` |
+| `docs/requirements/5.0.0/manifest.json` SHA-256 | `97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d` |
+| `docs/requirements/5.0.0/manifest.json` git blob | `bcda01805217ff51e46c9185afaef335469b11d5` |
+| Superseded value previously printed in §1 | `72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4` |
+
+`72ea4672…` was the manifest digest at the recording revision
+`1ae01da926cf06b2e57e05837ef557edaaed5379`; the register has moved since, so printing it
+as the *expected* digest at any later revision asserted a stale pin. `tests/test_independence_declaration_pin.py`
+recomputes the manifest digest and the git blob at the checkout under test and fails if
+the values in §1.1 drift from it. The form itself stays a template awaiting an
+independent assessor: no reviewer identity, date or signature is recorded here, and this
+edit is not a review.
 
 ## 2. Reviewer identity and competence
 

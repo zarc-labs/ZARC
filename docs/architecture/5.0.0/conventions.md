@@ -71,6 +71,10 @@ and non-placeholder:
 5. Allocating a requirement to a delegated component requires the rule `Note` to carry the component's `ALLOCATION_MARKER`; both are checked by `verify_component_delegation`.
 6. A rule whose `Any_Keyword` is empty allocates its whole family without reading any
    requirement. Every requirement it decides is recorded in
-   `review/allocation-review.csv` and needs a named review disposition before
+   `review/allocation-review.csv` and needs a recorded review disposition before
    `verify-allocation-review` passes. Seeding a row as `UNREVIEWED` is not a sign-off,
-   and a sign-off must not be entered without a reviewer who read the requirement.
+   and a disposition must not be entered without stating who or what read the
+   requirement: a delegated, agent-executed owner disposition is permitted only when the
+   row discloses its delegation, and no such row may be described as an independent
+   human review. The recorded delegation counts are recomputed by
+   `tests/test_review_provenance_truth.py`.

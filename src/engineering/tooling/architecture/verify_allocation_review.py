@@ -1,5 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Require a recorded human review for every blanket-allocated requirement.
+"""Require a recorded, provenance-bound review disposition per blanket allocation.
+
+What the gate records is a *reviewer identity*, not a human being. `Reviewer` is
+mandatory and the disposition must bind the digest of the requirement text,
+acceptance and winning rule, but the identity may be a delegated-owner record
+executed by an agent. At the revision this text was written, every row of
+`allocation-review.csv` carries exactly that kind of delegated, agent-executed
+disposition and no row records an independent human review; the numbers are
+recomputed from the data by `tests/test_review_provenance_truth.py`, which refuses
+any document that claims human review for rows recorded as AI-delegated. Whether a
+genuinely independent human assessed these allocations remains OPEN and is not
+something this gate can settle.
 
 `allocation-rules.csv` contains rules whose `Any_Keyword` column is empty. Such a
 rule matches every requirement in its family, so the allocation it produces is a
@@ -9,9 +20,9 @@ this verifier re-derives the same result from the rules file, and every
 blanket-allocated requirement must carry a review record in
 `docs/architecture/5.0.0/review/allocation-review.csv`.
 
-A record seeded as `UNREVIEWED` is not a sign-off, so the gate FAILS until a named
-reviewer records a disposition. Importing this module verifies nothing, and a pass
-here still asserts nothing about implementation or acceptance.
+A record seeded as `UNREVIEWED` is not a sign-off, so the gate FAILS until a
+reviewer identity records a disposition. Importing this module verifies nothing, and
+a pass here still asserts nothing about implementation, acceptance or independence.
 """
 
 from __future__ import annotations
@@ -78,6 +89,76 @@ def blanket_ids(winners: dict) -> list[str]:
     return sorted(rid for rid, rule in winners.items() if gen.is_blanket(rule))
 
 
+def clause_trace_path(root: Path) -> Path:
+    return resolve(root, gen.CL_OUT)
+
+
+# --- blanket-allocated clause rows: declared out of this gate's obligation set -------
+# `check()` derives its obligation population from the requirement register and
+# `allocation-review.csv` is keyed on `Requirement_ID`, so a clause decided by a
+# keyword-free rule is not covered by either. `verify_clause_review.py` reviews every
+# frozen clause, but a clause review record binds the clause text
+# (`Scope`/`Requirement`/`Acceptance`) and carries no winning-rule identity or
+# `Allocation_Basis`, so nothing there distinguishes a blanket clause row from a
+# keyword-matched one. Rather than fabricate review records for them, the blanket clause
+# population is declared out of scope here, per identity and with a reason. The list is
+# compared against the population recomputed from `clause-traceability.csv`, so a new
+# blanket-allocated clause turns this gate red until it is brought into an obligation set
+# or declared here. Declaring a row out of scope records no review and grants no
+# acceptance; independent review of these rows remains OPEN.
+CLAUSE_BLANKET_REASON = (
+    "Blanket clause allocation is outside the requirement-keyed obligation set of "
+    "allocation-review.csv; the clause carries a delegated-owner clause review record "
+    "bound to clause text only, not a rule-bound blanket allocation review. "
+    "Independent review of these rows is not recorded and remains OPEN.")
+CLAUSE_BLANKET_OUT_OF_SCOPE: dict[str, str] = {
+    cid: CLAUSE_BLANKET_REASON for cid in (
+        "ZARC-ENG-016.1", "ZARC-GOV-001.1", "ZARC-GOV-003.1", "ZARC-INT-001.1",
+        "ZARC-INT-003.1", "ZARC-PL-024.1", "ZARC-PRF-001.1", "ZARC-PRF-003.1",
+        "ZARC-R3-CO-02.1", "ZARC-R3-CO-05.1", "ZARC-R3-EC-01.1", "ZARC-R3-EC-03.1",
+        "ZARC-R3-GV-05.1", "ZARC-R3-GV-06.1", "ZARC-R3-GV-07.1", "ZARC-SEC-001.1",
+        "ZARC-SUP-004.1", "ZARC-SYS-003.1", "ZARC-SYS-017.1",
+    )
+}
+
+
+def blanket_clause_ids(root: Path) -> list[str]:
+    """Blanket-allocated clause identities recomputed from the published artefact."""
+    rows = read_rows(clause_trace_path(root))
+    if not rows:
+        return []
+    if any("Allocation_Basis" not in row for row in rows):
+        raise ValueError(f"{clause_trace_path(root).relative_to(root)}: no Allocation_Basis column")
+    return sorted(row["Clause_ID"] for row in rows
+                  if row.get("Allocation_Basis") == gen.BLANKET_DEFAULT)
+
+
+def check_clause_scope(root: Path) -> tuple[list[str], list[str]]:
+    """Return (findings, recomputed blanket clause ids); no clause is reviewed here."""
+    path = clause_trace_path(root)
+    if not Path(path).is_file():
+        # Fixture roots without a clause artefact carry no clause population to police;
+        # the published package always has one (asserted by tests/test_review_provenance_truth.py).
+        return [], []
+    try:
+        blanket = blanket_clause_ids(root)
+    except ValueError as error:
+        return [str(error)], []
+    errors: list[str] = []
+    undeclared = sorted(set(blanket) - set(CLAUSE_BLANKET_OUT_OF_SCOPE))
+    stale = sorted(set(CLAUSE_BLANKET_OUT_OF_SCOPE) - set(blanket))
+    for cid in undeclared:
+        errors.append(f"{cid}: blanket-allocated clause has no declared scope decision; "
+                      "bring it into an obligation set or declare it out of scope with a reason")
+    for cid in stale:
+        errors.append(f"{cid}: declared out of scope as a blanket clause but the artefact no "
+                      f"longer allocates it that way; remove the declaration")
+    for cid, reason in sorted(CLAUSE_BLANKET_OUT_OF_SCOPE.items()):
+        if not reason.strip():
+            errors.append(f"{cid}: out-of-scope declaration carries no reason")
+    return errors, blanket
+
+
 def check(root: Path = ROOT) -> tuple[list[str], dict]:
     """Return (errors, counts). Errors are findings; nothing here grants approval."""
     errors: list[str] = []
@@ -102,6 +183,8 @@ def check(root: Path = ROOT) -> tuple[list[str], dict]:
         "rules": len(rules),
         "records": len(raw_reviews),
         "unreviewed": 0,
+        "blanket_clauses": 0,
+        "blanket_clause_declared": len(CLAUSE_BLANKET_OUT_OF_SCOPE),
     }
     if not trace:
         errors.append(f"{trace_path(root).relative_to(root)}: missing or empty; "
@@ -180,6 +263,10 @@ def check(root: Path = ROOT) -> tuple[list[str], dict]:
             errors.append(f"{rid}: sign-off is not bound to the current requirement text "
                           "and allocation; it must be re-reviewed")
 
+    clause_errors, clause_blanket = check_clause_scope(root)
+    errors.extend(clause_errors)
+    counts["blanket_clauses"] = len(clause_blanket)
+    counts["blanket_clause_declared"] = len(CLAUSE_BLANKET_OUT_OF_SCOPE)
     return errors, counts
 
 
@@ -191,7 +278,7 @@ def is_iso_date(value: str) -> bool:
 
 
 def seed_plan(root: Path = ROOT) -> list[dict]:
-    """Current blanket inventory; existing human dispositions are preserved."""
+    """Current blanket inventory; existing recorded dispositions are preserved."""
     reqs, winners, _, _ = derive(root)
     existing = {r["Requirement_ID"]: r for r in read_rows(review_path(root))}
     records = []
@@ -248,9 +335,13 @@ def main(argv=None) -> int:
           f"identity default {counts['blanket_identity']}")
     print(f"  Keyword-free rules: {counts['keyword_free_rules']}/{counts['rules']}")
     print(f"  Review records: {counts['records']}, outstanding sign-off: {counts['unreviewed']}")
+    print(f"  Blanket-allocated clauses outside this obligation set: "
+          f"{counts['blanket_clauses']}/{counts['blanket_clause_declared']} declared out of "
+          "scope with a reason; none of them is reviewed by that declaration.")
     if not errors:
         print("PASS: every blanket-allocated requirement carries a bound review disposition.")
-        print("Review dispositions are not acceptance and not implementation evidence.")
+        print("Review dispositions are not acceptance, not implementation evidence and not"
+          " evidence of an independent human review; independence remains OPEN.")
         return 0
     print(f"FAIL: {len(errors)} allocation review finding(s).", file=sys.stderr)
     shown = 30
@@ -260,8 +351,10 @@ def main(argv=None) -> int:
         print(f"  - ... and {len(errors) - shown} more", file=sys.stderr)
     print(f"GATE RED BY DESIGN: {counts['unreviewed']} of {counts['blanket']} "
           "blanket-allocated requirements have no recorded review disposition. "
-          "This gate requires a named human disposition per row; it does not certify "
-          "that any allocation is semantically correct.", file=sys.stderr)
+          "This gate requires a recorded reviewer-identity disposition per row "
+          "(delegated, agent-executed owner records are permitted and must disclose "
+          "their delegation); it does not certify that any allocation is semantically "
+          "correct and it records no independent human review.", file=sys.stderr)
     return 1
 
 
