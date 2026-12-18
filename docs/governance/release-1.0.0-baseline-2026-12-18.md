@@ -125,10 +125,14 @@ These non-claims are load-bearing. A version number is not an approval, and this
 section is the reason the estate records `NOT RUN`, `NOT RECORDED` and `NOT REVIEWED`
 rather than substituting a number for a judgement.
 
-- **No published artifact and no release.** No `1.0.0` tag, GitHub Release, wheel,
-  installer, deployment package or binary exists. Publication is a separate authorised
-  step. Standalone wheel installation remains unsupported because the tools read
-  controlled schemas and fixtures from a full checkout.
+- **Publication is a separate act from this record.** At the revision this bullet is
+  written at, no `1.0.0` tag, GitHub Release, wheel, installer, deployment package or
+  binary exists for this repository. The release act — annotated tag, GitHub Release and
+  the CI-built artifacts attached to it — is authorised separately and is recorded, with
+  its measured tag object, peeled commit, release url, per-asset SHA-256 digests and
+  verification run ids, in the dated addendum in section 9. Standalone wheel installation
+  remains unsupported because the tools read controlled schemas and fixtures from a full
+  checkout.
 - **Product acceptance NOT RUN; conformance C0.** Reaching a version number is not an
   acceptance decision.
 - **No independent review.** Recorded maintainer decisions are internal. Registers keep
@@ -154,7 +158,9 @@ rather than substituting a number for a judgement.
 
 Verified state and outstanding owner decisions. Current branch tips are not recorded
 here because they move; read them with
-`gh api repos/zarc-labs/<repo>/branches/main --jq .commit.sha`.
+`gh api repos/zarc-labs/<repo>/branches/main --jq .commit.sha`. Steps 1 to 4 below are the
+sequence; section 9 states, with measured identities, which of them have been executed and
+in which run. Steps 5 and 6 are owner decisions that stay open whatever the release act does.
 
 1. Each repository's default branch carries a green consolidated verification run for
    the revision it points at. ZARC and ZARC Studio certify on pushes to `main`, so a

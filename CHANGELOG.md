@@ -47,12 +47,14 @@ against it by `tests/test_release_version_consistency.py`. The historical
   hardware qualification remains open; the runtime evidence in this tree is
   synthetic, fixture, simulated or host-reference only, and a skipped test is
   not a passed test.
-- **No published release artifact yet.** This entry declares the version; it does
-  not create the `v1.0.0` tag or a GitHub Release, and it publishes no wheel,
-  installer or deployment package. Standalone wheel installation stays
-  unsupported because the tools read controlled schemas and fixtures from a
-  full checkout. Those publication steps are separate and require their own
-  authorisation.
+- **This entry publishes nothing by itself.** It declares the version. The `v1.0.0` tag,
+  the GitHub Release and the CI-built artifacts are a separate, separately authorised act.
+  At the revision this line is written at, no `1.0.0` tag or GitHub Release exists yet; the
+  act that creates them is recorded with its measured identities — tag object, peeled
+  commit, release url, per-asset SHA-256 digests and verification run ids — in the dated
+  addendum to `docs/governance/release-1.0.0-baseline-2026-12-18.md`. Standalone wheel
+  installation stays unsupported because the tools read controlled schemas and fixtures
+  from a full checkout.
 
 ## [0.1.0] - 2026-12-17
 
