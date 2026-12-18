@@ -55,9 +55,40 @@ class ActionPinConsistencyTests(unittest.TestCase):
         # The owner is the FIRST path segment, not the whole prefix: actions/cache is one
         # repository published as two nested action paths (restore and save), and treating
         # the nesting as a separate owner would let a real new org hide behind the same
-        # name shape. A non-actions org still fails here.
+        # name shape. Any owner outside the set below still fails here.
+        #
+        # 2026-12-18 deliberate record for the one admitted non-actions owner, `zarc-labs`,
+        # entered with the adoption of the organisation-owned advisory review (PR #1493,
+        # owner-authorised the same day). Measured basis at the act: the pinned revision
+        # c274b6b43efcc26043f8bc4026ad30e547c53c19 is an ancestor of zarc-labs/.github `main`
+        # (01c4d647926e58850015604d4ac96a7f6fc44f86, reached by merged PR #12), and that
+        # branch's copy of shared-free-quality-review.yml is byte-identical to the pinned one
+        # (both 5190 bytes, sha256 3a31db82a7bc…), so the pin names published default-branch
+        # content rather than a stranded branch tip. The workflow it reaches declares
+        # `permissions: contents: read`, references only actions/checkout at a full SHA, and
+        # executes no code from the reviewed repository. Residual risk, recorded not accepted
+        # away: the organisation profile repository is maintained by the same agent identity
+        # as this one, so the call is first-party trust and not independent assessment. It is
+        # inert to the consolidated verdict, which
+        # tests/test_workflow_actions.py now asserts structurally rather than by prose.
         owners = sorted({ref.split("@")[0].split("/")[0] for _, ref in self.refs})
-        self.assertEqual(owners, ["actions"])
+        self.assertEqual(owners, ["actions", "zarc-labs"])
+
+    def test_the_admitted_owner_is_scoped_to_one_repository_and_file(self):
+        # The admission above must not be reusable as a general opening for org-owned calls:
+        # every non-actions reference has to be the profile repository itself, from the file
+        # that was granted the exemption.
+        org = [(name, "/".join(ref.split("@")[0].split("/")[:2]))
+               for name, ref in self.refs if not ref.split("@")[0].startswith("actions/")]
+        self.assertEqual(org, [("shared-free-quality-review.yml", "zarc-labs/.github")])
+
+    def test_the_admitted_call_carries_no_input_or_secret_surface(self):
+        # A reusable workflow call inherits secrets only if the caller passes them. Nothing is
+        # passed, so the org-side review cannot be handed a credential by a later edit here
+        # without failing this assertion alongside test_workflow_actions.
+        text = (WORKFLOWS / "shared-free-quality-review.yml").read_text(encoding="utf-8")
+        self.assertNotIn("with:", text)
+        self.assertNotIn("secrets", text)
 
 
 if __name__ == "__main__":

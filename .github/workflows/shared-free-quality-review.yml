@@ -1,6 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Shared free quality review
 
+# ZARC-DISPATCH-ONLY: deliberate on-demand advisory entry point (audit finding L-13). Nothing
+# in this repository calls this file and no trigger in it fires automatically: it is a
+# workflow_dispatch wrapper whose single job delegates to the reusable advisory review in
+# zarc-labs/.github at the pinned revision c274b6b43efcc26043f8bc4026ad30e547c53c19, so an
+# operator can request that review against a chosen revision. It is declared rather than
+# deleted because that delegation is the only in-tree route from this repository to the
+# shared review, and the estate runs no pull_request CI by design.
+# ZARC-DISPATCH-EXECUTES: what this wrapper can produce is not an admitted verification call.
+# The consolidated verdict comes solely from .github/workflows/main-verification.yml; the
+# advisory findings reached through this file gate nothing, record no approval and cannot make
+# that verdict pass or fail (tests.test_workflow_actions.DispatchOnlyWorkflowDeclarationTests).
 on:
   workflow_dispatch:
 
