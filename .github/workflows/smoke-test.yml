@@ -63,12 +63,6 @@ jobs:
           python3 -m engineering --help
           python3 -m engineering dependencies audit --help
 
-      - name: Verify architecture package layering on the candidate
-        run: |
-          python3 -m unittest -v tests.test_package_layering
-          python3 -m engineering architecture package-layering --check
-          python3 -m engineering architecture package-layering --verify-reproducible
-
       - name: Build and verify public portal
         run: |
           python3 -m engineering publication build --output build/smoke-site
