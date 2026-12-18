@@ -6,6 +6,10 @@
 # below. `tools/run_priority_verification.py` itself was retired deliberately in
 # c26f6fa3, so its selected inventory and its all-PASS verdict are reproduced here on
 # the current `engineering.pipeline.record_unit_execution` primitives.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify priority host and virtual regressions
 
 on: [workflow_call, workflow_dispatch]
@@ -40,14 +44,24 @@ jobs:
           { cc --version; c++ --version; cmake --version;
             build/priority-venv/bin/python -m pip freeze; } > build/priority-evidence/tool-versions.txt
       - name: Provision private virtual CAN interface
+        # Both modules stay unconditional exactly as before the withdrawal. The gate sets
+        # ZARC_REQUIRE_ISOTP=1 below, so a runner without can-isotp must turn red rather
+        # than lose its ISO-TP coverage; `|| true` here would only relocate the failure.
+        # vcan-zarc at mtu 72 is the link communication_socketcan.virtual_interface()
+        # demands (communication_socketcan.py:11,18,61-64), and the seam re-check proves it.
         run: |
           set -euxo pipefail
           sudo modprobe vcan
-          sudo modprobe can-isotp || true
+          sudo modprobe can-isotp
           sudo ip link add dev vcan-zarc type vcan
           sudo ip link set dev vcan-zarc mtu 72
           sudo ip link set dev vcan-zarc up
           ip -details -json link show dev vcan-zarc
+          python - <<'PY'
+          from engineering.simulation.communication_socketcan import FD, INTERFACE, virtual_interface
+          print(f"{INTERFACE} accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {FD.size}")
+          PY
       - name: Execute host and virtual priority groups
         # The retired batch runner refused any non-PASS outcome, so a stated skip meant
         # a failed verdict rather than a green job. The same rule is applied here: the
@@ -170,7 +184,7 @@ jobs:
           path: |
             build/priority-evidence/
             build/priority-native/CTestTestfile.cmake
-          if-no-files-found: warn
+          if-no-files-found: error
   review-inputs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -188,6 +202,73 @@ jobs:
           python -m engineering pipeline source-discovery-inventory --out build/review-inputs/source-discovery-inventory.json
           python -m engineering pipeline generate-independent-review-pack --out build/review-inputs/independent-review
           python -m engineering requirements generate-validation-plan --out build/review-inputs/validation-plan
+      - name: Refuse empty or truncated review inputs
+        # Generators that exit 0 prove only that they ran. This gate's name claims host and
+        # virtual regression coverage, and the job publishes these three artifacts as its
+        # output, so the published shape is asserted here: every obligation appears exactly
+        # once, the CSV agrees with the JSON, and no row is blank.
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, json, pathlib, subprocess
+          from engineering.pipeline.generate_independent_review_pack import CLAUSE_ROWS, REGISTER_ROWS
+
+          expected = REGISTER_ROWS + CLAUSE_ROWS
+          root = pathlib.Path("build/review-inputs")
+          revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+
+          def document(path):
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"REFUSING: missing or empty artifact {path}")
+              return json.loads(path.read_text(encoding="utf-8"))
+
+          def table(path):
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"REFUSING: missing or empty artifact {path}")
+              with path.open(encoding="utf-8-sig", newline="") as handle:
+                  return list(csv.DictReader(handle))
+
+          inventory = document(root / "source-discovery-inventory.json")
+          pack = document(root / "independent-review" / "review-input.json")
+          summary = document(root / "validation-plan" / "summary.json")
+          pack_rows = table(root / "independent-review" / "review-input.csv")
+          needs = table(root / "validation-plan" / "need-validation.csv")
+          qualifications = table(root / "validation-plan" / "qualification-plan.csv")
+
+          faults = []
+          if inventory["schema"] != "zarc.source-discovery-inventory/1":
+              faults.append(f"unexpected inventory schema {inventory['schema']!r}")
+          if inventory["source_commit"] != revision:
+              faults.append("inventory revision differs from the checkout")
+          if inventory["obligations"] != expected or len(inventory["files"]) != inventory["tracked_files"]:
+              faults.append(f"inventory covers {inventory['obligations']} of {expected} obligations")
+          if pack["source_commit"] != revision:
+              faults.append("review pack revision differs from the checkout")
+          if len(pack["requirements_and_clauses"]) != expected:
+              faults.append(f"review pack has {len(pack['requirements_and_clauses'])} of {expected} obligations")
+          if len(pack_rows) != len(pack["requirements_and_clauses"]):
+              faults.append("review-input.csv does not match review-input.json")
+          kinds = {row["kind"] for row in pack_rows}
+          if kinds != {"requirement", "clause"}:
+              faults.append(f"review-input.csv kinds {sorted(kinds)} are not requirement+clause")
+          if len({row["id"] for row in pack_rows}) != len(pack_rows):
+              faults.append("review-input.csv repeats an obligation id")
+          if any(not row.get("id", "").strip() or not row.get("kind", "").strip()
+                 or not row["review_state"].strip() for row in pack_rows):
+              faults.append("review-input.csv carries a blank id, kind or review state")
+          if len(needs) != summary["needs"] or len(qualifications) != summary["qualification_records"]:
+              faults.append("validation-plan CSVs disagree with summary.json")
+          if not needs or not qualifications:
+              faults.append("validation plan produced an empty queue")
+          if summary["commit"] != revision:
+              faults.append("validation plan revision differs from the checkout")
+          if summary["independently_accepted"] != 0:
+              faults.append("generated inputs must not claim independent acceptance")
+          if faults:
+              raise SystemExit("REFUSING: " + "; ".join(faults))
+          print(f"review inputs verified: {expected} obligations, {inventory['tracked_files']} "
+                f"tracked artifacts, {len(needs)} needs, {len(qualifications)} qualification records")
+          PY
       - name: Retain generated review inputs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -195,4 +276,4 @@ jobs:
           name: unsigned-review-and-discovery-inputs-${{ github.run_id }}
           retention-days: 90
           path: build/review-inputs/
-          if-no-files-found: warn
+          if-no-files-found: error

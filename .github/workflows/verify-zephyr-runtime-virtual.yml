@@ -7,6 +7,10 @@
 # chain also runs in native-review.yml's "Zephyr native simulator runtime fixtures"
 # job; this gate additionally refuses a vacuous or partially skipped twister result, so
 # the duplication buys a strictness the sibling leg does not assert.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify virtual Zephyr runtime
 
 on: [workflow_call, workflow_dispatch]
@@ -53,7 +57,7 @@ jobs:
           cd "$RUNNER_TEMP/zephyr-workspace"
           west twister -T "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests" -p native_sim/native/64 --inline-logs --keep-artifacts generated/zarc_runnable_allocations.h --keep-artifacts zephyr/zephyr.exe --keep-artifacts zephyr/.config --outdir "$GITHUB_WORKSPACE/build/virtual-runtime-results"
       - name: Refuse a vacuous or partially skipped runtime fixture result
-        # Twelve fixture packages under src/runtime/core/zephyr-tests declare
+        # 12 fixture packages under src/runtime/core/zephyr-tests declare
         # native_sim/native/64, so a green twister exit that executed fewer than all of
         # them, or skipped any of them, is a silent coverage loss rather than a pass.
         run: |

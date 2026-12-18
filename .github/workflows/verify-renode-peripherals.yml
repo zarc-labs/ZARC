@@ -17,9 +17,23 @@
 #     which no longer exists in this tree, so that leg cannot be restored verbatim. SIL
 #     Kit execution is admitted separately in verify-synchronized-simulation.yml (which
 #     builds simulation/renode/peripherals/silkit) and verify-flexray-silkit.yml.
+#
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify parallel Renode peripherals
 
 on: [workflow_call, workflow_dispatch]
+
+# Restored with the gate: the pre-withdrawal file grouped these legs by revision and
+# never cancelled one, so a re-run of the same commit queues instead of duplicating four
+# 45-minute Zephyr/Renode provisioning jobs. The group name is a literal, not
+# `${{ github.workflow }}`, which in a called workflow resolves to the caller and would
+# make every gate share one group.
+concurrency:
+  group: renode-peripherals-${{ github.sha }}
+  cancel-in-progress: false
 
 permissions:
   contents: read

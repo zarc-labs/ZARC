@@ -4,6 +4,10 @@
 # CANopen selectors self-skipped while the job reported green. The vcan setup, the
 # matching ZARC_REQUIRE_CANOPEN=1 and the teardown below are restored together from
 # the pre-withdrawal workflow, ported to the current layout.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify isolated native CANopen
 
 on: [workflow_call, workflow_dispatch]
@@ -27,6 +31,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Provision dedicated virtual bus
+        # The MTU is read from the codec rather than guessed: communication_socketcan.py:18
+        # defines FD = Struct('=IB3x8s'), i.e. a 72-byte CAN FD frame, and its
+        # virtual_interface() (communication_socketcan.py:61-64) raises unless the live link
+        # named INTERFACE == 'vcan-zarc' (communication_socketcan.py:11) reports kind vcan,
+        # the UP flag and mtu == FD.size. The fixture predicate is re-checked through the
+        # same function the selectors call, so a wrong name, kind, flag or MTU fails here
+        # instead of surfacing later as an unexplained socket timeout.
         run: |
           set -euxo pipefail
           sudo modprobe vcan
@@ -34,19 +45,37 @@ jobs:
           sudo ip link set dev vcan-zarc mtu 72
           sudo ip link set dev vcan-zarc up
           ip -details -json link show dev vcan-zarc
+          python - <<'PY'
+          from engineering.simulation.communication_socketcan import FD, INTERFACE, virtual_interface
+          print(f"{INTERFACE} accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {FD.size}")
+          PY
       - name: Assert the selected CANopen inventory is real
-        # `unittest discover` exits 0 when its pattern matches nothing, so an empty
-        # selection is indistinguishable from a pass unless it is refused first.
-        # `discovered_test_ids` is the repository's own non-empty inventory guard.
+        # A selection whose pattern matches no file still exits 0, so an empty inventory is
+        # indistinguishable from a pass unless the step refuses it. `discovered_test_ids` is
+        # the repository's own inventory guard; the explicit refusals below keep this step
+        # honest even if that helper is ever loosened, and pin the native selector this gate
+        # exists to execute.
         run: |
           set -euo pipefail
           python - <<'PY'
           import unittest
           from engineering.pipeline.record_unit_execution import discovered_test_ids
-          for pattern in ("test_communication_canopen.py", "test_canopen_dimensions.py"):
+
+          PATTERNS = ("test_communication_canopen.py", "test_canopen_dimensions.py")
+          NATIVE = "CANopenTests.test_native_virtual_heartbeat_and_pdo"
+          selected = []
+          for pattern in PATTERNS:
               suite = unittest.defaultTestLoader.discover(
                   "tests/simulation", pattern=pattern, top_level_dir=".")
-              print(f"{pattern}: {len(discovered_test_ids(suite))} selected cases")
+              cases = discovered_test_ids(suite)
+              if len(cases) == 0:
+                  raise SystemExit(f"REFUSING: {pattern} selected zero cases")
+              print(f"{pattern}: {len(cases)} selected cases")
+              selected.extend(cases)
+          if not any(case.endswith(NATIVE) for case in selected):
+              raise SystemExit(f"REFUSING: required native selector {NATIVE} is absent")
+          print(f"{len(selected)} selected cases include the required native selector")
           PY
       - name: Execute native heartbeat and PDO observation
         # tests/simulation/test_communication_canopen.py turns a RuntimeError from

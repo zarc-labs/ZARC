@@ -4,6 +4,10 @@
 # so the H0 demonstration, the offline package verification, the externally isolated
 # read-only inspection and the reproducibility proof were all absent. The full
 # pre-withdrawal sequence is restored below and ported to the current module layout.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify local engineering workflow
 
 on: [workflow_call, workflow_dispatch]

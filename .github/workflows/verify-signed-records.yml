@@ -3,6 +3,10 @@
 # restoration that followed dropped the signature-provider probe. Restored below and
 # ported to the current layout. The gate name binds two scopes, so both are executed
 # here rather than left to a sibling gate.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify signed records and update validation
 
 on: [workflow_call, workflow_dispatch]
@@ -36,19 +40,35 @@ jobs:
           mkdir -p build/signed-records-evidence
           { openssl version; command -v openssl; } > build/signed-records-evidence/provider.txt
       - name: Assert the selected inventory is real
+        # A name that resolves to nothing still exits 0, so an empty inventory is
+        # indistinguishable from a pass unless the step refuses it. Each selector module of
+        # this gate's scope must contribute at least one case: a renamed or deleted module
+        # reduces coverage silently otherwise. `discovered_test_ids` is the repository's own
+        # inventory guard; the explicit refusals below keep the step honest even if that
+        # helper is loosened.
         run: |
           set -euo pipefail
           python - <<'PY'
           import unittest
           from engineering.pipeline.record_unit_execution import discovered_test_ids
+
           selectors = (
               "tests.engineering_services.test_signed_evidence",
               "tests.engineering_services.test_update_qualification",
               "tests.engineering_services.test_update_admission",
               "tests.engineering_services.test_update_versions",
           )
-          suite = unittest.defaultTestLoader.loadTestsFromNames(selectors)
-          print(f"{len(discovered_test_ids(suite))} selected cases")
+          total = 0
+          for selector in selectors:
+              cases = discovered_test_ids(
+                  unittest.defaultTestLoader.loadTestsFromNames([selector]))
+              if len(cases) == 0:
+                  raise SystemExit(f"REFUSING: {selector} selected zero cases")
+              print(f"{selector}: {len(cases)} selected cases")
+              total += len(cases)
+          if total == 0:
+              raise SystemExit("REFUSING: the signed-record selection contained no cases")
+          print(f"{total} selected cases across the {len(selectors)} gate selectors")
           PY
       - name: Verify signed records and update validation
         # Signed records come from the pre-withdrawal command; the update-qualification,
