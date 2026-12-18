@@ -158,7 +158,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/vss-evidence
-          git clone --branch v5.0 --depth 1 https://github.com/COVESA/vehicle_signal_specification.git "$RUNNER_TEMP/vss"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=10 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" \
+            clone --branch v5.0 --depth 1 \
+            https://github.com/COVESA/vehicle_signal_specification.git "$RUNNER_TEMP/vss"
           test "$(git -C "$RUNNER_TEMP/vss" rev-parse HEAD)" = f23ba53be78a8bf2b8df2496bbfccb2860913892
           python3 -m venv "$RUNNER_TEMP/vss-venv"
           "$RUNNER_TEMP/vss-venv/bin/pip" install 'vss-tools==5.0'
@@ -174,7 +177,12 @@ jobs:
           repo=https://github.com/COVESA/vehicle_signal_specification
           api=https://api.github.com/repos/COVESA/vehicle_signal_specification
           for tag in v4.2 v5.0; do
-            git ls-remote --exit-code "$repo.git" "refs/tags/$tag" > "build/vss-evidence/$tag-ref.txt"
+            # 60s per attempt because a tag lookup answers in seconds: the measured
+            # failure was a socket that stalled for five minutes before erroring out.
+            GIT_FETCH_ATTEMPTS=3 GIT_FETCH_ATTEMPT_TIMEOUT=60 GIT_FETCH_RETRY_DELAY=10 \
+              bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" \
+              ls-remote --exit-code "$repo.git" "refs/tags/$tag" \
+              > "build/vss-evidence/$tag-ref.txt"
             test "$(wc -l < "build/vss-evidence/$tag-ref.txt")" -eq 1
             echo "Fetching official release metadata: $tag"
             curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 --retry 3 --header "Authorization: Bearer $GH_TOKEN" --header "Accept: application/vnd.github+json" --header "X-GitHub-Api-Version: 2022-11-28" "$api/releases/tags/$tag" -o "build/vss-evidence/$tag-release.json"

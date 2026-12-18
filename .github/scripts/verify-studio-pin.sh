@@ -26,7 +26,13 @@ if [[ "$severity" != error && "$severity" != warn ]]; then
   echo "Severity must be error or warn, observed: $severity" >&2
   exit 1
 fi
-git -C "$dir" fetch --no-tags "$remote" main
+# The pin check is a network gate, so a stalled transport must not decide the verdict: this fetch
+# sits in every job that audits the Studio baseline, including verify-repository-inventory, whose
+# 15-minute budget also carries three inventory runs. Same class as #1512 and #1513. The unshallow
+# fetch below is deliberately left bare: a refusal to deepen is a real answer that the warning
+# branch already handles, and retrying it would only spend budget re-asking.
+GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=180 GIT_FETCH_RETRY_DELAY=10 \
+  bash "$(cd "$(dirname "$0")" && pwd)/git-fetch.sh" -C "$dir" fetch --no-tags "$remote" main
 # A grafted checkout makes rev-list count the shallow window instead of the drift, because the
 # pinned commit's own ancestry is truncated at the graft. Measured 2026-12-18: against an
 # actions/checkout default (fetch-depth 1) Studio tree this script reported the pin "2968 commits

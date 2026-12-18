@@ -78,6 +78,23 @@ against it by `tests/test_release_version_consistency.py`. The historical
   `west manifest --freeze` assertions. `tests/test_dependency_shared_provisioning.py` and
   `tests/test_gate_restoration.py` fail if a bare `west update` returns to CI.
 
+- One external fetch recipe, `.github/scripts/git-fetch.sh`, used by every remaining CI fetch of a
+  repository outside this one: the pinned COVESA VSS catalog clone and its two tag lookups, the
+  pinned Buildroot and Renode source clones, the pinned Studio and OAIF trees read by the inventory
+  job, and the Studio pin check's own `git fetch`. The same class that #1512 absorbed for
+  `west update` took `verify-simulator-readiness / vss` in run 50399050395: `SSL connection
+  timeout` on a `git ls-remote` of the VSS repository, exit 128, five minutes into a ten-minute
+  job, while the `curl` calls in that same step carried `--retry 3` and its `git` calls carried
+  nothing. The wrapper retries only the transport, caps the attempts, and puts a per-attempt
+  `timeout` ceiling around each one so a stalled socket cannot silently consume the job budget;
+  `git ls-remote --exit-code` returning 2 is passed straight through because an absent ref is a
+  result about the upstream, not a network fault. The unshallow fetch in `verify-studio-pin.sh`
+  stays bare on purpose - a refusal to deepen a grafted tree is an answer that script already
+  reports as a lower-bound warning, and re-asking cannot make it deepen-able. Nothing downstream was
+  loosened: every call site keeps its `verify-dependency-source.sh`, pinned `rev-parse HEAD` and
+  ref-count assertions, and `tests/test_dependency_shared_provisioning.py` fails if an unguarded
+  fetch returns anywhere in `.github/workflows`, `.github/scripts` or the container build.
+
 ### What 1.0.0 does not claim
 
 - **Product acceptance is NOT RUN** and conformance remains **C0**. Reaching a
