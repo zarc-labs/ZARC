@@ -620,6 +620,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_offline_gate_selection_parity.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_outreach_gate.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -3203,6 +3208,9 @@
     "tests/test_oaif_consumer_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_offline_gate_selection_parity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_outreach_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
@@ -3417,11 +3425,11 @@
   "totals": {
     "ci_source_files": 124,
     "discovery_rules": 51,
-    "suites": 552,
-    "suites_only_in_aggregate_campaign": 190,
-    "suites_under_tests": 506,
+    "suites": 553,
+    "suites_only_in_aggregate_campaign": 191,
+    "suites_under_tests": 507,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 210
+    "suites_with_one_executor": 211
   },
   "uncovered_unexempt": []
 }
