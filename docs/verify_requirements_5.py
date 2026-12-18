@@ -447,7 +447,7 @@ def validate_approval(payload, manifest, directory, allowed_signers, require_app
         require(approval["signature"] is None and all(decision[k] is None for k in
                 PENDING_EVIDENCE), "pending approval claims assent")
         require(not require_approved, f"signed requirements approval is pending "
-                f"(trust anchor: {anchor['state']} — {anchor['reason']})")
+                f"(trust anchor: {anchor['state']}: {anchor['reason']})")
         return {"status": "PENDING", "anchor": anchor, "signature": "NOT RUN",
                 "detail": "no signature to check while the approval is pending"}
     # Reached only in the APPROVED state, so an approved baseline is verifiable:
