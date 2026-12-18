@@ -114,7 +114,102 @@
         "evidence_class": {
           "const": "SYNTHETIC_HOST"
         }
-      }
+      },
+      "allOf": [
+        {
+          "description": "Each check identifier is one declaration check against one recipient limit; the pairings are the CHECKS table that src/engineering/local_exchange/one_to_many.py emits and src/engineering/tooling/studio/exchange_recipient_verifier.py refuses anything else against.",
+          "oneOf": [
+            {
+              "properties": {
+                "check_id": {
+                  "const": "CHECK-CHARGE"
+                },
+                "comparison": {
+                  "const": "max"
+                },
+                "dependency": {
+                  "const": "ITM-BAT-001.max_charge_current"
+                },
+                "unit": {
+                  "const": "A"
+                }
+              }
+            },
+            {
+              "properties": {
+                "check_id": {
+                  "const": "CHECK-EFFICIENCY"
+                },
+                "comparison": {
+                  "const": "min"
+                },
+                "dependency": {
+                  "const": "ITM-INV-001.peak_efficiency"
+                },
+                "unit": {
+                  "const": "ratio"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "description": "An observation either resolved to a positive measured value against a declared limit or it resolved to nothing; the ZARC recipient verifier refuses every other combination. The value against the limit still needs the digest-and-arithmetic rules this dialect cannot state.",
+          "oneOf": [
+            {
+              "properties": {
+                "observed": {
+                  "type": "null"
+                },
+                "result": {
+                  "const": "UNRESOLVED"
+                }
+              }
+            },
+            {
+              "properties": {
+                "fact_id": {
+                  "type": "string"
+                },
+                "observed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "result": {
+                  "enum": [
+                    "PASS",
+                    "FAIL"
+                  ]
+                },
+                "unit": {
+                  "const": "A"
+                }
+              }
+            },
+            {
+              "properties": {
+                "fact_id": {
+                  "type": "string"
+                },
+                "observed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "result": {
+                  "enum": [
+                    "PASS",
+                    "FAIL"
+                  ]
+                },
+                "unit": {
+                  "const": "ratio"
+                }
+              }
+            }
+          ]
+        }
+      ]
     },
     "observation_envelope": {
       "type": "object",
@@ -182,7 +277,72 @@
         "matches_full_reference": {
           "type": "boolean"
         }
-      }
+      },
+      "allOf": [
+        {
+          "description": "A check element seals exactly the two observations of its own kind; the ZARC recipient verifier compares row check_id against both envelopes and refuses anything else, which is what kept a delivery from carrying a CHECK-CHARGE row that sealed an efficiency observation.",
+          "oneOf": [
+            {
+              "properties": {
+                "baseline": {
+                  "properties": {
+                    "record": {
+                      "properties": {
+                        "check_id": {
+                          "const": "CHECK-CHARGE"
+                        }
+                      }
+                    }
+                  }
+                },
+                "check_id": {
+                  "const": "CHECK-CHARGE"
+                },
+                "observation": {
+                  "properties": {
+                    "record": {
+                      "properties": {
+                        "check_id": {
+                          "const": "CHECK-CHARGE"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "baseline": {
+                  "properties": {
+                    "record": {
+                      "properties": {
+                        "check_id": {
+                          "const": "CHECK-EFFICIENCY"
+                        }
+                      }
+                    }
+                  }
+                },
+                "check_id": {
+                  "const": "CHECK-EFFICIENCY"
+                },
+                "observation": {
+                  "properties": {
+                    "record": {
+                      "properties": {
+                        "check_id": {
+                          "const": "CHECK-EFFICIENCY"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
     },
     "recipient": {
       "type": "object",

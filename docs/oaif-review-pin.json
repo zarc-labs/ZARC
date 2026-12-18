@@ -4,7 +4,7 @@
   "candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
   "candidate_version": "0.1.0-candidate.1",
   "manifest_path": "candidates/0.1.0-candidate.1/manifest.json",
-  "manifest_git_blob": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+  "manifest_git_blob": "65bb2960d48e5007ce56d38935f23841f5069805",
   "status": "REVIEW_ONLY",
   "authority": "zarc-labs/ZARC",
   "qualification": {

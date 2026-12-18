@@ -12,7 +12,7 @@
     "vendor_directory": "contracts/zarc-interfaces",
     "integrity_pin": "contracts/integrity.json",
     "validator": "contracts/schema-subset.mjs mirrors the keyword subset and the semantics of src/engineering/local_exchange/json_schema.py so both repositories apply one dialect.",
-    "refresh": "Use package_commit as the immutable non-manifest schema basis. Copy all package files from an exact published ZARC revision whose non-manifest blob pins match that basis. Record the actual published revision and manifest digest separately from the schema basis in Studio integrity pins. Verify offline against both the manifest and the pins; no Studio network fetch is required."
+    "refresh": "Use package_commit as the immutable non-manifest schema basis. Copy all package files from an exact published ZARC revision whose non-manifest blob pins match that basis. Record the actual published revision and manifest digest separately from the schema basis in Studio integrity pins. Verify offline against both the manifest and the pins; no Studio network fetch is required. Basis disclosure measured 2026-12-18: package_commit 923972b09ee1bc4521e9ac8781caed6195a28d1b is the last published basis and does NOT contain the strengthened interfaces/schemas/engineering-exchange/delivery.json recorded above (git rev-parse 923972b09ee1bc4521e9ac8781caed6195a28d1b:interfaces/schemas/engineering-exchange/delivery.json yields d7fc54c0f0013a63def86912b30d84865991aadb, not e6876a652e92ff645422fe2dd63818316463c881). It is deliberately left at the published revision rather than filled with an unpublished branch revision: the basis moves to the first published ZARC revision whose non-manifest blob pins match this manifest, and that move plus the ZARC-Studio re-vendor is an outstanding action, not a claim made here. Consequence of the 2026-12-18 strengthening, measured in this repository: until ZARC-Studio re-vendors delivery.json and this manifest and refreshes contracts/integrity.json, tests/test_e01_contract_parity.py reports byte drift against any local sibling ZARC-Studio checkout, and the Studio package gate refuses both pins at its pinned revision. That gate is the refresh being demanded, not a regression to work around; it skips when no sibling checkout is present, so it is not a substitute for the Studio-side refresh."
   },
   "published_files": [
     {
@@ -197,9 +197,9 @@
     },
     {
       "path": "interfaces/schemas/engineering-exchange/delivery.json",
-      "bytes": 6547,
-      "git_blob": "d7fc54c0f0013a63def86912b30d84865991aadb",
-      "sha256": "0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa",
+      "bytes": 11498,
+      "git_blob": "e6876a652e92ff645422fe2dd63818316463c881",
+      "sha256": "90aa73d5ae06be718745ca746b3a97a5f8d4b1c7eeb4eb450090cea9494a7ccc",
       "kind": "record-schema",
       "record_type": "synthetic.one-to-many-delivery",
       "schema_id": null,
@@ -208,7 +208,7 @@
       "platform_validator": "supported",
       "status": "authoritative-schema-consumed",
       "studio_handles_record": true,
-      "basis": "ZARC writes one delivery per recipient. The Studio CLI delivery preview uses the byte-pinned schema through the contract loader. The recorded paired native workflow exercised actual producer output for all three recipients at the listed revisions. This establishes only read-only synthetic structural preview, not source authentication, canonical digest verification, semantic verification, recipient acceptance or conformance.",
+      "basis": "ZARC writes one delivery per recipient. The Studio CLI delivery preview uses the byte-pinned schema through the contract loader. The recorded paired native workflow exercised actual producer output for all three recipients at the listed revisions. This establishes only read-only synthetic structural preview, not source authentication, canonical digest verification, semantic verification, recipient acceptance or conformance. The definition was strengthened on 2026-12-18 for IFC-DEF-005 (git blob e6876a652e92ff645422fe2dd63818316463c881, sha256 90aa73d5ae06be718745ca746b3a97a5f8d4b1c7eeb4eb450090cea9494a7ccc, 11498 bytes); the ZARC-Studio copy vendored at contracts/zarc-interfaces/engineering-exchange/delivery.json and pinned in contracts/integrity.json at source_commit 65268916e223012287b5a90c1415287ffe0bb6be still holds the previous 6547-byte revision d7fc54c0f0013a63def86912b30d84865991aadb, so a re-vendor with a refreshed pin is outstanding and the strengthened rules are not yet applied by the Studio consumer.",
       "studio_execution_scope": "product",
       "studio_consumers": [
         "contracts/contract-package.mjs",
@@ -287,7 +287,7 @@
       "platform_validator": "not-a-schema",
       "status": "ad-hoc-pending",
       "studio_handles_record": true,
-      "basis": "ZARC-Studio reads this file by path from the pinned ZARC checkout in runtime/bridge.py and interprets the declared range with its own comparison in runtime/bridge.mjs, so the shape is restated rather than validated against the published definition. The file is outside the revision ZARC-Studio vendors (package_commit) and carries no entry in contracts/integrity.json, so the Studio package gate cannot refuse drift in it. Recorded as IFC-DEF-006 and not counted as consumed coverage."
+      "basis": "Measured 2026-12-18 at ZARC-Studio main 80f7603705200dae1499c56911008b54a870ee57. The file is vendored at contracts/zarc-interfaces/studio-bridge/provider-protocol.json with 388 bytes, git blob b7ffdef9ffa9dd6f2eb17f9883f0ce369d7bffc3 and sha256 b0f5a60e31afc0f4907e36a5f32ec712c1ab4b6884396a8f3b3fff00a7db261e, identical to the pins recorded above, and it is one of the 16 files in contracts/integrity.json (source_commit 65268916e223012287b5a90c1415287ffe0bb6be, schema_source_commit 923972b09ee1bc4521e9ac8781caed6195a28d1b). runtime/bridge.py pinned_protocol_bytes re-hashes the vendored copy against those pins and provider_protocol refuses a checkout advertisement whose bytes differ, so a revision of this file that ZARC-Studio has not vendored no longer passes the Studio gate. Residual, recorded as IFC-DEF-006: the Studio consumer states its own protocol version and supported range as the literal BRIDGE_PROTOCOL in runtime/bridge.mjs and re-implements the range comparison there, while runtime/bridge.py restates the advertisement shape in hand-written PROTOCOL_FIELDS, PROTOCOL_SCHEMA, PROTOCOL_RULE and PROTOCOL_SEMVER constants; no record schema for this advertisement is published (kind package-metadata, platform_validator not-a-schema), so the advertisement is byte-bound to its pin rather than validated against a definition. Not counted as consumed coverage."
     }
   ],
   "shared_record_types": {
@@ -392,7 +392,7 @@
         "defect": "IFC-DEF-003",
         "zarc_files": [
           "src/engineering/simulation/p01_retained.py",
-          "virtual-lab/models/vehicle-plant/p01_thermal.py"
+          "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"
         ],
         "studio_files": [
           "lab/project.mjs",
@@ -407,7 +407,7 @@
         "defect": "IFC-DEF-003",
         "zarc_files": [
           "src/engineering/simulation/p01_demo.py",
-          "renode/p01_plant.py"
+          "simulation/renode/p01_plant.py"
         ],
         "studio_files": [
           "runtime/bridge.mjs"
@@ -462,7 +462,7 @@
           "src/engineering/simulation/p01_demo.py",
           "src/engineering/simulation/p01_project.py",
           "src/engineering/simulation/studio_native_soak.py",
-          "virtual-lab/models/vehicle-plant/p01_thermal.py"
+          "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"
         ],
         "studio_files": [
           "lab/project.mjs",
@@ -674,13 +674,13 @@
       "id": "IFC-DEF-003",
       "severity": "P1",
       "record_type": "shared record types listed under shared_record_types.entries",
-      "description": "Record types that both repositories emit and admit carry no published definition, so each side restates the shape independently. ZARC-Studio hand-written assertions in core/contracts.mjs, runtime/bridge.mjs, studio/runtime-observation.mjs, lab/project.mjs, lab/measurement.mjs, desktop/ipc.mjs and desktop/development.mjs have no schema to consume. Publishing those definitions is a separate decision and is not taken here."
+      "description": "Record types that both repositories emit and admit carry no published definition, so each side restates the shape independently. ZARC-Studio hand-written assertions in core/contracts.mjs, runtime/bridge.mjs, studio/runtime-observation.mjs, lab/project.mjs, lab/measurement.mjs, desktop/ipc.mjs and desktop/development.mjs have no schema to consume. The list is now re-derived rather than asserted: tests/test_interfaces_coverage_integrity.py refuses an entry whose named ZARC producer file is absent from the working tree or does not name its record type, which is how three references to simulation/virtual-lab/models/vehicle-plant/p01_thermal.py and simulation/renode/p01_plant.py were found missing their simulation/ prefix on 2026-12-18; every Studio path named was re-checked to exist at ZARC-Studio main 80f7603705200dae1499c56911008b54a870ee57 on the same date. Reducing the 22 is blocked on the consumer side and was not forced from here: ZARC-Studio contracts/contract-package.mjs admits only the statuses authoritative-schema-consumed, ad-hoc-pending and not-shared and refuses a shared entry whose status is not ad-hoc-pending or whose published_definition is not null, and tests/test_interfaces_schema_package.py asserts the same, so a definition recorded against an entry today would fail the Studio package gate at its pinned revision and would overclaim consumption that has not been measured. The honest sequence is a ZARC-Studio change that widens the status vocabulary with an adoption-pending state, then a re-vendor, then publishing the definitions here with the counts moved in the same revision. That decision is not taken in this repository."
     },
     {
       "id": "IFC-DEF-005",
       "severity": "P2",
       "record_type": "synthetic.one-to-many-delivery",
-      "description": "The published definition is weaker than the contract the producer and the standalone recipient verifier actually enforce. It does not bind record_sha256 to the canonical digest of the record it carries, it does not require the two checks to be CHECK-CHARGE then CHECK-EFFICIENCY (two checks of the same kind are admitted), it does not require baseline_revision to differ from active_revision, and it does not tie an observation result to its comparison and limit. A structure-only consumer can therefore accept a delivery that the ZARC recipient verifier refuses. ZARC-Studio demonstrates this with a named test instead of adding private rules that would create a second competing definition."
+      "description": "Narrowed by measurement on 2026-12-18. Closed by the published definition at git blob e6876a652e92ff645422fe2dd63818316463c881: each observation now pins check_id, comparison, dependency and unit together, a check element must seal two observations of its own check_id, and an observation result is bound to the presence and range of its value (UNRESOLVED carries none; PASS or FAIL carries a positive value, at most 1 for a ratio). Those are exactly the pairings src/engineering/local_exchange/one_to_many.py emits and src/engineering/tooling/studio/exchange_recipient_verifier.py refuses anything else against, and tests/test_interfaces_delivery_contract.py measures both directions with real producer output. Still open because the shared dialect cannot state them: record_sha256 is not bound to the canonical digest of the record it carries, which no JSON Schema construct expresses at all; the two checks are not required to be CHECK-CHARGE then CHECK-EFFICIENCY, which needs prefixItems or if and then, implemented by neither src/engineering/local_exchange/json_schema.py nor the ZARC-Studio contracts/schema-subset.mjs port and not declarable as an extension because the Studio gate refuses an extension keyword outside its own dialect; baseline_revision is not required to differ from active_revision and an observation result is not tied to its comparison and limit, because JSON Schema compares no two sibling values. A structure-only consumer can therefore still accept a delivery the ZARC recipient verifier refuses, and ZARC-Studio demonstrates this with a named test instead of adding private rules that would create a second competing definition. The remaining half closes only with a coordinated validator change in both repositories; re-vendoring alone applies the closed half."
     },
     {
       "id": "IFC-DEF-004",
@@ -692,7 +692,7 @@
       "id": "IFC-DEF-006",
       "severity": "P3",
       "record_type": "studio-provider-bridge-protocol",
-      "description": "interfaces/schemas/studio-bridge/provider-protocol.json is read from the pinned checkout by path rather than from the byte-vendored contract package, and ZARC-Studio restates the supported-range comparison in its own code. A revision of this file that ZARC-Studio has not vendored therefore passes both gates while the two sides disagree about the advertisement. Closing it means vendoring the file into ZARC-Studio contracts/ with a git blob and sha256 pin in contracts/integrity.json and validating the bridge advertisement against the vendored copy; that decision is not taken here."
+      "description": "Measured 2026-12-18 at ZARC-Studio main 80f7603705200dae1499c56911008b54a870ee57; the earlier premise is refuted and the finding is narrowed. The file is vendored at contracts/zarc-interfaces/studio-bridge/provider-protocol.json (388 bytes, git blob b7ffdef9ffa9dd6f2eb17f9883f0ce369d7bffc3, sha256 b0f5a60e31afc0f4907e36a5f32ec712c1ab4b6884396a8f3b3fff00a7db261e) and pinned in contracts/integrity.json alongside the other 15 package files, and runtime/bridge.py verifies that pin before provider_protocol compares the pinned checkout's bytes against it, so an unvendored revision is refused rather than passing both gates. The residue is that the consumer never derives anything from the published definition: runtime/bridge.mjs hard-codes BRIDGE_PROTOCOL as version 1.0.0 supported 1.0.0 to 1.0.0 and applies its own semver comparison, and runtime/bridge.py restates the advertisement's field set, schema identifier, compatibility rule and semver pattern in constants, because no record schema for the advertisement is published. Bytes can therefore only agree while the range and the shape can still disagree: a revision that widens protocol_supported and is vendored and pinned without a matching change to those literals leaves the two sides applying different ranges to identical bytes. Closing it needs a ZARC-Studio change, not a ZARC change: derive the consumer version and supported range from the vendored pinned advertisement, and validate the advertisement against a published record schema once one exists. Consumer-side action outstanding as of 2026-12-18; not taken here."
     }
   ],
   "declared_extensions": [

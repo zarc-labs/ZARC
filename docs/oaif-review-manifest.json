@@ -10,19 +10,20 @@
       "id": "synthetic.one-to-many-delivery/1",
       "path": "delivery.json",
       "license": "MIT",
-      "bytes": 6547,
-      "git_blob": "d7fc54c0f0013a63def86912b30d84865991aadb",
-      "sha256": "0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa",
+      "bytes": 11498,
+      "git_blob": "e6876a652e92ff645422fe2dd63818316463c881",
+      "sha256": "90aa73d5ae06be718745ca746b3a97a5f8d4b1c7eeb4eb450090cea9494a7ccc",
       "source": {
         "repository": "zarc-labs/ZARC",
-        "commit": "2b24eb595767c30564c66170c4a2079c87a6d35b",
+        "commit": "5e85dbdb7f3ecd7348f1e4d991d46a5437cca7e4",
         "path": "interfaces/schemas/engineering-exchange/delivery.json"
       },
       "consumer_reference": {
         "repository": "zarc-labs/ZARC-Studio",
-        "commit": "ef51dc4d5440927f44810d00b790e247c32b73bd",
+        "commit": "80f7603705200dae1499c56911008b54a870ee57",
         "path": "contracts/zarc-interfaces/engineering-exchange/delivery.json"
-      }
+      },
+      "parity_note": "Re-pinned 2026-12-18 after the IFC-DEF-005 strengthening. The bytes recorded here come from ZARC commit 5e85dbdb7f3ecd7348f1e4d991d46a5437cca7e4, not from the published package basis 923972b09ee1bc4521e9ac8781caed6195a28d1b. ZARC-Studio main 80f7603705200dae1499c56911008b54a870ee57 still vendors the previous 6547-byte revision d7fc54c0f0013a63def86912b30d84865991aadb at contracts/zarc-interfaces/engineering-exchange/delivery.json, so consumer parity is STALE pending a Studio re-vendor and integrity pin refresh. The recorded OAIF candidate comparison in docs/governance/audit-snapshots was made against the previous bytes and has not been re-run against these; this document stays REVIEW_ONLY with normative_admission false."
     }
   ]
 }
