@@ -279,6 +279,9 @@ per-suite executor list is in `test-command-map.json`.
 - Reaching a suite is not the same as executing it: the heavyweight aggregate campaign job is
   the only executor for the count shown above, so its prerequisites bound how much of the
   inventory produces evidence in a given run.
-- Coverage is out of scope: `pyproject.toml` declares `[tool.coverage.run]`, and no workflow in
-  `.github/` runs a coverage measurement (verified by `grep -rniE -- '-m coverage|pytest-cov|--cov' .github/`,
-  which matches nothing). The C `gcov` reporting in `verify-native-core.yml` is separate.
+- Coverage is out of scope: `pyproject.toml` declares `[tool.coverage.run]` and
+  `.github/dependencies/verification-requirements.txt` pins `coverage==7.6.12`, but no workflow
+  invokes it — `grep -rnE -- '-m coverage|pytest-cov|--cov ' .github/` and
+  `grep -rnE 'coverage (run|report|combine|html)' .github/` both match nothing. The one
+  `--coverage` occurrence in `verify-native-core.yml` is the C `gcov` compiler flag, not a
+  Python measurement, so no Python statement or branch coverage figure exists to publish.
