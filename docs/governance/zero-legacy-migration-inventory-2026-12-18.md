@@ -30,7 +30,7 @@ matched. A SHA that exists on no remote is never cited here.
 
 | Repository | Bound SHA | Branch state at binding |
 | --- | --- | --- |
-| zarc-labs/ZARC | `2eb68bfb2e12ce7890c8d2c401d35dc739f3e151` | `origin/main` == `origin/pre-main` |
+| zarc-labs/ZARC | `2eb68bfb2e12ce7890c8d2c401d35dc739f3e151` | `origin/main` at binding; `origin/pre-main` has since advanced to `df9745a8ca1e1eecaf4ff8911652d64faff45f05` with two Dependabot action-version merges (#1426, #1427), neither touching any element below |
 | zarc-labs/ZARC-Studio | `9944724da405417140c670660f76036323dab529` | `origin/main` == `origin/pre-main` |
 | zarc-labs/OAIF | `0ca442da3ea61d6a2673d86fd63c2f3dbef164bb` | `origin/main` == `origin/pre-main` |
 
@@ -78,7 +78,7 @@ recorded below and deliberately not decided.
 
 | ID | Legacy-structural element | Action | Owner status | Responsible issue/PR |
 | --- | --- | --- | --- | --- |
-| ZL-X1 | 46 cross-repository exact-blob groups (governance records and the vendored contract package) accounted in [`prog-e/duplication-cross-repo-baseline.json`](prog-e/duplication-cross-repo-baseline.json); single-source hosting for the governance-record copies is not yet assigned | The coordinated migration must assign a canonical hosting repository for each identical record group; this is tracked as OWNER-DECISION-REQUIRED (ODR-2 in the companion registry, `component-ownership-registry.json`, entry CMP-X22) under #1208 WP02 and is not decided here. The baseline gate stays green meanwhile; no baseline entry is modified. | OWNER-DECISION-REQUIRED | ZARC #1208 (WP02); registry CMP-X22 |
+| ZL-X1 | 46 cross-repository exact-blob groups (governance records and the vendored contract package) accounted in [`prog-e/duplication-cross-repo-baseline.json`](prog-e/duplication-cross-repo-baseline.json); single-source hosting for the governance-record copies is not yet assigned | The coordinated migration must assign a canonical hosting repository for each identical record group; this is tracked as OWNER-DECISION-REQUIRED (companion registry entry CMP-X22, question ODR-R1) under #1208 WP02 and is not decided here. The baseline gate stays green meanwhile; no baseline entry is modified. | OWNER-DECISION-REQUIRED | ZARC #1208 (WP02); registry CMP-X22 |
 
 ## Counts and open decisions
 
