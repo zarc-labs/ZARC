@@ -39,7 +39,7 @@
         ".github/workflows/verify-vhl-target-boot.yml"
       ],
       "documentation_references": [
-        "docs/vehicle-physics-review-phase-f.md",
+        "docs/reviews/phased/vehicle-physics-review-phase-f.md",
         "docs/verification/vhl-physical-replacement-review.md",
         "simulation/virtual-lab/README.md",
         "simulation/virtual-lab/target-boot/README.md"
@@ -80,7 +80,7 @@
       ],
       "workflow_references": [],
       "documentation_references": [
-        "docs/ee-architecture-review-phase-h.md",
+        "docs/reviews/phased/ee-architecture-review-phase-h.md",
         "docs/verification/vhl-physical-replacement-review.md",
         "simulation/virtual-lab/README.md",
         "simulation/virtual-lab/p01-implementation-status.md"
@@ -102,7 +102,7 @@
       ],
       "workflow_references": [],
       "documentation_references": [
-        "docs/ee-architecture-review-phase-h.md",
+        "docs/reviews/phased/ee-architecture-review-phase-h.md",
         "docs/verification/vhl-physical-replacement-review.md",
         "simulation/virtual-lab/README.md",
         "simulation/virtual-lab/p01-implementation-status.md"
