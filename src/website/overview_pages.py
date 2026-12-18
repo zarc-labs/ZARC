@@ -469,11 +469,11 @@ def evolution(site: Site) -> str:
         "Version history",
         f"""
 <ol class="timeline">
-  <li><p class="kicker">requirements-v1.0.0</p><h3>{mapping.get('historical_mapping_rows', 267)} requirements</h3><p>Historical baseline. Its verifier passes at its own tag. It is not the active scope.</p></li>
-  <li><p class="kicker">requirements-v1.1.0</p><h3>Maintenance baseline</h3><p>A separate historical tag. Its verifier and realization evidence are retained at that tag, not migrated into 5.0.0.</p></li>
+  <li><p class="kicker">requirements-v1.0.0</p><h3>{mapping.get('historical_mapping_rows', 267)} requirements</h3><p>Historical baseline. Its verifier passes at its own commit. It is not the active scope.</p></li>
+  <li><p class="kicker">requirements-v1.1.0</p><h3>Maintenance baseline</h3><p>A separate historical baseline. Its verifier and realization evidence are retained at that commit, not migrated into 5.0.0.</p></li>
   <li class="is-previous"><p class="kicker">requirements-v5.0.0 · {e(site.tag_commit[:12])}</p><h3>{site.historical_counts['requirements']} requirements · {site.historical_counts['clauses']} clauses</h3><p>Historical signed requirements-only baseline on 4 December 2026. The active terminology revision is {site.requirements_status}. Acceptance remains NOT RUN.</p></li>
 </ol>
-<p class="tiny muted">The <a href="{REPO}/releases/tag/requirements-v5.0.0" rel="external noopener">signed release</a> is historical; the <a href="documentation.html#requirements">active register</a> is {site.requirements_status}. Historical tags are never moved or rewritten.</p>""",
+<p class="tiny muted">The <a href="{REPO}/commit/{site.tag_commit}" rel="external noopener">signed baseline</a> is historical; the <a href="documentation.html#requirements">active register</a> is {site.requirements_status}. Historical baselines are addressed by immutable commit.</p>""",
         anchor="history",
         kicker="Baselines",
     )
@@ -514,7 +514,7 @@ def evolution(site: Site) -> str:
         table(
             ["Material", "State", "Use"],
             [
-                ["requirements-v1.0.0 / v1.1.0", badge("Historical", "neutral"), "Immutable tags; own verification; not the active scope"],
+                ["requirements-v1.0.0 / v1.1.0", badge("Historical", "neutral"), "Immutable commits; own verification; not the active scope"],
                 ["5.0.0 mapping", badge("Active record", "approved"), "Accounts for legacy IDs and dispositions"],
                 ["Architecture 5.0.0", badge("Draft", "draft"), "Design context; maintainer decision shown separately from formal freeze"],
                 ["This portal", badge("Generated", "cited"), "Derived from the controlled files at the build commit"],
@@ -847,7 +847,7 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
       <div class="card"><h3>Source files</h3>
         <p class="small"><a href="../downloads/requirements.csv">requirements.csv</a> · <a href="../downloads/trace.csv">trace.csv</a></p>
         <p class="small"><a href="{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/requirements.csv">Register at the build commit</a></p>
-        <p class="small"><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historical signed release {TAG}</a></p>
+        <p class="small"><a href="{REPO}/commit/{site.tag_commit}" rel="external noopener">Historical signed release {TAG}</a></p>
         <p class="small"><a href="{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf" rel="external noopener">SRS publication</a></p>
       </div>
       <div class="card"><h3>Nearby</h3><p class="small"><a href="../architecture.html">Architecture package</a> · <a href="../decisions.html">Decisions</a> · <a href="../glossary.html">Glossary</a></p></div>

@@ -188,7 +188,7 @@ def _footer(site: Site, lang: str, root: str) -> str:
       <p class="tiny muted">{de_locale.FOOTER["project-line"].format(maintainer_status=e(site.maintainer_status), requirements_state=de_locale.status_label(decision["status"]), architecture_baseline=e(site.architecture_baseline['architecture_baseline']))}</p>
     </div>
     <div><p class="footer-title">{de_locale.FOOTER["verify-title"]}</p><a href="{root}requirements.html">{de_locale.FOOTER["requirements"]}</a><a href="{root}architecture.html">{de_locale.FOOTER["architecture"]}</a><a href="{root}transparency.html">{de_locale.FOOTER["transparency"]}</a></div>
-    <div><p class="footer-title">{de_locale.FOOTER["project-title"]}</p><a href="{REPO}" rel="external noopener">{de_locale.FOOTER["source"]}</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">{de_locale.FOOTER["historical-release"]}</a><a href="{e(site.licence_url)}" rel="external noopener">{de_locale.FOOTER["mit-licence"]}</a></div>
+    <div><p class="footer-title">{de_locale.FOOTER["project-title"]}</p><a href="{REPO}" rel="external noopener">{de_locale.FOOTER["source"]}</a><a href="{REPO}/commit/{site.tag_commit}" rel="external noopener">{de_locale.FOOTER["historical-release"]}</a><a href="{e(site.licence_url)}" rel="external noopener">{de_locale.FOOTER["mit-licence"]}</a></div>
     <div><p class="footer-title">{de_locale.FOOTER["language-title"]}</p><a href="{root}index.html" lang="en" hreflang="en">English</a><a href="{root}de/index.html" lang="de" hreflang="de">Deutsch</a></div>
   </div>
   <div class="wrap footer-base">
@@ -205,7 +205,7 @@ def _footer(site: Site, lang: str, root: str) -> str:
       <p class="tiny muted">Maintainer decision {e(site.maintainer_status)} · Formal requirements decision {e(decision['status'].lower())} · Architecture {e(site.architecture_baseline['architecture_baseline'])} · Candidate implementation · Acceptance {e(decision['acceptance_evidence'].lower())}.</p>
     </div>
     <div><p class="footer-title">Inspect</p><a href="{root}requirements.html">Requirements</a><a href="{root}architecture.html">Architecture</a><a href="{root}transparency.html">Transparency</a><a href="{root}qa.html">Site QA</a></div>
-    <div><p class="footer-title">Project</p><a href="{REPO}" rel="external noopener">Repository</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historical signed release</a><a href="{e(site.licence_url)}" rel="external noopener">MIT licence</a><a href="{root}participate.html">Contribute</a></div>
+    <div><p class="footer-title">Project</p><a href="{REPO}" rel="external noopener">Repository</a><a href="{REPO}/commit/{site.tag_commit}" rel="external noopener">Historical signed release</a><a href="{e(site.licence_url)}" rel="external noopener">MIT licence</a><a href="{root}participate.html">Contribute</a></div>
     <div><p class="footer-title">Language</p><a href="{root}index.html" lang="en" hreflang="en">English</a><a href="{root}de/index.html" lang="de" hreflang="de">Deutsch</a></div>
   </div>
   <div class="wrap footer-base">

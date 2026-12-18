@@ -217,7 +217,7 @@ def make(root):
     if len(rows)!=_TOTAL_ROWS or len({r["id"] for r in rows})!=_TOTAL_ROWS:
         raise ValueError("incomplete register")
     return {"schema":"zarc.implementation-register/1","source_commit":source["source_commit"],
-            "requirements_revision":source["requirements_revision"],"requirements_manifest_sha256":source["requirements_manifest_sha256"],"previous_requirements_tag":source["previous_requirements_tag"],"acceptance":"NOT RUN",
+            "requirements_revision":source["requirements_revision"],"requirements_manifest_sha256":source["requirements_manifest_sha256"],"previous_requirements_commit":source["previous_requirements_commit"],"acceptance":"NOT RUN",
             "summary":dict(Counter(r["implementation_state"] for r in rows)),
             "explicit_candidate_mapping": explicit_mapping_summary(rows),
             "discovery_only": discovery_only,

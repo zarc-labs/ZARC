@@ -527,8 +527,12 @@ def _rendered_text(svg: str) -> str:
 def load() -> Site:
     approval = json.loads((BASELINE / "approval.json").read_text(encoding="utf-8"))
     manifest = json.loads((BASELINE / "manifest.json").read_text(encoding="utf-8"))
-    historical_manifest = json.loads(_git("show", f"{TAG}:docs/requirements/5.0.0/manifest.json"))
     architecture_baseline = json.loads((ARCH / "baseline.json").read_text(encoding="utf-8"))
+    # The previous requirements baseline is addressed by the commit recorded in the
+    # architecture baseline record, not by a tag: that tag namespace was retired
+    # before the 1.0.0 release, so no tag exists to resolve.
+    historical_commit = architecture_baseline["requirements_baseline"]["previous_tag_commit"]
+    historical_manifest = json.loads(_git("show", f"{historical_commit}:docs/requirements/5.0.0/manifest.json"))
     candidate_register = ROOT / "docs/design/engineering-services/candidate-implementation-links.json"
     candidate_links = json.loads(candidate_register.read_text(encoding="utf-8"))
     repeated_links = sorted(
@@ -544,7 +548,7 @@ def load() -> Site:
     site = Site(
         checkout=_git("rev-parse", "HEAD"),
         commit_date=_git("show", "-s", "--format=%cs", "HEAD"),
-        tag_commit=_git("rev-parse", f"{TAG}^{{commit}}"),
+        tag_commit=historical_commit,
         approval=approval,
         manifest=manifest,
         historical_counts=historical_manifest["counts"],
