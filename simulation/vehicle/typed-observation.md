@@ -84,7 +84,7 @@ The optional runtime must be available to use the Protobuf binding.
 | ZARC-CON-023 | test_bad_json_recovery, test_protobuf_refusals, test_bounds_and_types, test_pre_origin_records_are_refused_not_defaulted | native resource measurement and selected production limits |
 | ZARC-PL-011 | test_actual_protobuf_golden_and_cross_binding, test_generated_json_schema | generated native bindings and cross-target ABI |
 
-Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_typed*.py' -v`.
+Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_typed*.py' -v`.
 The origin tests above are selected from `tests/simulation/test_typed_observation.py`
 and `tests/simulation/test_observation_native.py`; `test_no_call_site_claims_an_unearned_origin`
 censuses the repository call sites that build a record, so a new producer cannot omit

@@ -26,7 +26,7 @@ claim.
 
 ```sh
 PYTHONPATH=src python -m engineering.simulation.communication_console --websocket --port 8766
-PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_communication*.py' -v
+PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_communication*.py' -v
 ```
 
 The tests exercise the HTTP/SSE peer with the standard library, the optional

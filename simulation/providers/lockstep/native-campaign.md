@@ -13,7 +13,7 @@ namespace, build or download dependencies, or accept arbitrary Robot scripts.
 PYTHONPATH="$ZARC/src:$ZARC" python -m engineering.simulation.lockstep_native_campaign \
   --source "$ZARC" --commit "$COMMIT" --renode "$RENODE_DIR" \
   --registry "$REGISTRY" --output "$NEW_OUTPUT" --repeats 2
-PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p test_lockstep_native_campaign.py -v
+PYTHONPATH=src:. python -m unittest discover -s tests/simulation -t . -p test_lockstep_native_campaign.py -v
 ```
 
 Each of two to four runs gets its own fresh registry process, capture directory,

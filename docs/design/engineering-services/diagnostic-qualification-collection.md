@@ -23,7 +23,7 @@ physical safety mechanism. The supplied admission boolean is trusted composition
 not proof of policy approval. No external diagnostic endpoint is added.
 
 Tests: existing native core CI runs the new C test; Python tests:
-`PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p 'test_diagnostic*.py' -v`.
+`PYTHONPATH=src:. python -m unittest discover -s tests/simulation -t . -p 'test_diagnostic*.py' -v`.
 Clock calibration inputs must be independently pinned; the collector does not measure
 or assert actual synchronization. Capture streams are finite, not live transport.
 All acceptance remains NOT RUN until the approved evidence is available.

@@ -18,7 +18,7 @@ and observations. No real vehicle connections or control are used.
 Run from the repository root:
 
 ```sh
-PYTHONPATH=src python -m unittest discover -s tests/simulation -p test_communication_session.py -v
+PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p test_communication_session.py -v
 ```
 
 Existing native Renode CAN FD, LIN cluster, and synchronized provider evidence

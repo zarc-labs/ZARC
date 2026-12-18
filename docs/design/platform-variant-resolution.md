@@ -12,7 +12,7 @@ The resolved document identifies all layer digests, the input digest, the
 resolved selections digest and ownership. The Python JSON serialization is
 the selected local fingerprint convention, not a cross-language standard.
 
-Run: PYTHONPATH=src python -m unittest discover -s tests/platform -p test_variant_resolution.py
+Run: PYTHONPATH=src python -m unittest discover -s tests/platform -t . -p test_variant_resolution.py
 
 Local fixture evidence: Python 3.13.5, five tests passed in isolation; full
 checkout and native builds not run. No native Kconfig/devicetree parser,

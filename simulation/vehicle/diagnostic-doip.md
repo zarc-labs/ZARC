@@ -6,6 +6,6 @@ Candidate scope: Generic header and bounded stream codec for a selected version-
 
 Public technical reference: https://eclipse-opensovd.github.io/classic-diagnostic-adapter/02_requirements/04_communication.html
 
-Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_diagnostic_doip.py'`.
+Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_diagnostic_doip.py'`.
 
 The test uses independently authored tester framing over two real kernel socket types and a separate process. No vehicle or external listener is used; local peer authority is an explicit test allocation. No ISO 13400 conformance claim.

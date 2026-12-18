@@ -16,7 +16,7 @@ The existing communication fixture now has two additional real transports:
   discovery, TLS, independent automotive peer or native telemetry claim.
   Provision optional dependencies separately; no required dependency change.
 
-Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_communication*.py' -v`.
+Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_communication*.py' -v`.
 The gRPC test skips if the pinned dependencies are unavailable. All observations
 remain synthetic; no physical, independent automotive interoperability or
 acceptance claim. See communication-session.md and communication-console.md.

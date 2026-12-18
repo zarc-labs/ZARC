@@ -6,4 +6,4 @@ Candidate scope: Trusted provider status quality adapter; monotonic local age, g
 
 Technical reference: https://www.linuxptp.org/documentation/pmc/
 
-Evidence: candidate software only; acceptance NOT RUN. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_gptp_quality.py'`. No approved edition, independent hardware or safety claim.
+Evidence: candidate software only; acceptance NOT RUN. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_gptp_quality.py'`. No approved edition, independent hardware or safety claim.
