@@ -16,9 +16,11 @@ import fnmatch
 import hashlib
 import json
 import ntpath
+import os
 import posixpath
 import re
 import subprocess
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 
@@ -59,11 +61,52 @@ def relative(path, evidence):
     return path.relative_to(evidence).as_posix()
 
 
+class EvidenceIndex(list):
+    """The discovered file list, plus each path's evidence-relative name.
+
+    A retained CI `build` tree holds the whole buildroot and toolchain output, so
+    resolving bindings by recomputing relative paths once per binding costs more
+    than the observations themselves. The names are derived during the single walk
+    and reused by every binding; the list stays an ordinary ordered list of paths,
+    so callers that build their own list still resolve through the slow path.
+    """
+
+    names = ()
+
+
 def discover(evidence):
     """Index regular evidence files so bindings resolve against disk."""
-    return sorted(path for path in evidence.rglob("*")
-                  if path.is_file() and not path.is_symlink()
-                  and path.stat().st_size and path.stat().st_size <= MAX_ARTIFACT)
+    evidence = Path(evidence)
+    found = []
+    names = []
+    directories = [evidence]
+    while directories:
+        current = directories.pop()
+        try:
+            entries = list(os.scandir(current))
+        except OSError:
+            continue
+        for entry in entries:
+            if entry.is_symlink():
+                continue
+            if entry.is_dir(follow_symlinks=False):
+                directories.append(Path(entry.path))
+                continue
+            if not entry.is_file(follow_symlinks=False):
+                continue
+            try:
+                size = entry.stat(follow_symlinks=False).st_size
+            except OSError:
+                continue
+            if not size or size > MAX_ARTIFACT:
+                continue
+            path = Path(entry.path)
+            found.append(path)
+            names.append(path.relative_to(evidence).as_posix())
+    pairs = sorted(zip(found, names), key=lambda pair: pair[0])
+    index = EvidenceIndex(path for path, _ in pairs)
+    index.names = tuple(name for _, name in pairs)
+    return index
 
 
 def matching(files, evidence, pattern):
@@ -72,6 +115,11 @@ def matching(files, evidence, pattern):
     if not isinstance(pattern, str) or not pattern or posixpath.isabs(pattern) \
             or ntpath.isabs(pattern) or ".." in PurePosixPath(pattern).parts:
         raise ValueError("binding artifact must be a relative glob: " + repr(pattern))
+    names = getattr(files, "names", ())
+    if len(names) == len(files):
+        return [path for path, name in zip(files, names)
+                if fnmatch.fnmatch(name, pattern)
+                or fnmatch.fnmatch(name, "*/" + pattern)]
     return sorted(p for p in files
                   if fnmatch.fnmatch(relative(p, evidence), pattern)
                   or fnmatch.fnmatch(relative(p, evidence), "*/" + pattern))
@@ -90,11 +138,15 @@ def observe_uart(files, evidence, binding):
     candidates = matching(files, evidence, binding["artifact"])
     if not candidates:
         raise AbsentEvidence(f"no retained artifact matches {binding['artifact']}")
-    readable = [p for p in candidates if read_text(p) is not None]
+    texts = {path: read_text(path) for path in candidates}
+    readable = [path for path in candidates if texts[path] is not None]
     fail(readable, f"retained artifacts are not text captures: {binding['artifact']}")
-    hits = [{"artifact": relative(p, evidence), "sha256": sha256(p), "line": line.strip()}
-            for p in readable for line in read_text(p).splitlines()
-            if compiled.fullmatch(line.strip())]
+    hits = []
+    for path in readable:
+        artifact = relative(path, evidence)
+        for line in texts[path].splitlines():
+            if compiled.fullmatch(line.strip()):
+                hits.append({"artifact": artifact, "sha256": sha256(path), "line": line.strip()})
     fail(hits, f"no retained native line matches {binding['pattern']!r} "
                f"in {binding['artifact']}")
     return {"kind": "UART_MARKER", "pattern": binding["pattern"], "captures": len(readable),
@@ -230,7 +282,11 @@ def main():
     commit = args.commit or subprocess.check_output(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
     fail(re.fullmatch(r"[0-9a-f]{40}", commit) is not None, "invalid commit")
+    started = time.monotonic()
+    print(f"Indexing retained evidence under {evidence} ...", flush=True)
     files = discover(evidence)
+    print(f"Evidence index complete: {len(files)} retained files in "
+          f"{time.monotonic() - started:.1f}s", flush=True)
     known = controlled_ids()
     origin, stamps = provenance(files, evidence, commit)
     names = args.select or sorted(p.name for p in args.scenarios.glob("p01-*.json"))
