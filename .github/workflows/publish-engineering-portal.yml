@@ -32,6 +32,11 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # The only executable job in the repository with no declared bound, so it
+    # inherited GitHub's 360-minute default. The publication deploys an artifact
+    # the build job already assembled and measured 0.1 min; 15 min matches the
+    # build job's own bound and turns a hung deploy into a fast, visible failure.
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write

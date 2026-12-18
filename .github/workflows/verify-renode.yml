@@ -86,7 +86,9 @@ jobs:
   sil:
     needs: p01-host
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    # Measured 0.9-10.6 min over 6 consolidated runs; the p01-hpc leg below keeps
+    # its 360 because it carries dispatch-gated 180/35-minute campaign steps.
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash

@@ -25,7 +25,9 @@ jobs:
       - run: bash -n simulation/vehicle/build.sh && bash -n simulation/vehicle/run-native.sh && bash -n simulation/vehicle/run-exchange.sh
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Bound from 45 to 25 min: 1.2-7.6 measured over the last 12 consolidated runs,
+    # and no step in this job declares its own timeout, so nothing is truncated.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:

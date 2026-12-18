@@ -243,7 +243,9 @@ jobs:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-cross-repo-duplication'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Measured 0.1-0.3 min over 6 consolidated runs (max run sample 50214128531);
+    # 15 min keeps a 50x margin while bounding a hung clone at 15 min instead of 45.
+    timeout-minutes: 15
     env:
       PYTHONPATH: src
     steps:

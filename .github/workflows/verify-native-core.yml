@@ -76,7 +76,9 @@ jobs:
           path: build/core-evidence/
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    # Bound from 50 to 25 min: 1.2-7.6 measured over the last 12 consolidated runs,
+    # and no step in this job declares its own timeout, so nothing is truncated.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
