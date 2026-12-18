@@ -1,5 +1,7 @@
 # Development integration and verification status
 
+
+Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
 The active development tree targets the controlled [5.0.0 requirements](../requirements/5.0.0/README.md) (382 requirements and 46 independently scoped clauses) and [draft architecture](../architecture/5.0.0/README.md). Maintainer approval was recorded for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c` on 2026-12-08; see the [maintainer decision](../architecture/5.0.0/baseline.json). The formal requirements signature, independent review and formal freeze remain outstanding. Read the current approval record for requirements status. Source integration does not establish independent architecture approval, physical validation, product release or acceptance. Product acceptance remains NOT RUN; conformance is C0.
 
 ## Current sources of status

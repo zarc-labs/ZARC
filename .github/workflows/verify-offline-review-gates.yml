@@ -24,6 +24,7 @@ on:
           - verify-physical-readiness-inventory
           - verify-profiling-capture-integration
           - verify-source-quality-screening
+          - verify-verification-pins
 permissions:
   contents: read
 jobs:
@@ -36,7 +37,7 @@ jobs:
       - name: Require an existing selected gate
         run: |
           case "$SELECTION" in
-            all|verify-can-virtual|verify-cross-repo-duplication|verify-free-quota-gate|verify-freeze-readiness|verify-hosting-capacity|verify-master-rtm|verify-need-review|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration|verify-source-quality-screening) ;;
+            all|verify-can-virtual|verify-cross-repo-duplication|verify-free-quota-gate|verify-freeze-readiness|verify-hosting-capacity|verify-master-rtm|verify-need-review|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration|verify-source-quality-screening|verify-verification-pins) ;;
             *) echo "Invalid offline gate selection" >&2; exit 1 ;;
           esac
   # 2026-12-17 production-readiness audit P1-1: virtual CAN (socket-CAN transport, bus
@@ -239,6 +240,29 @@ jobs:
   # ZARC-side path is not accounted for in
   # docs/governance/prog-e/duplication-cross-repo-baseline.json. Function-level
   # candidates remain under semantic review and are retained as evidence only.
+  # 2026-12-18 verification-evidence audit finding L-04: 16 of the 28 reports under
+  # docs/verification/ carried no commit pin at 3892706850379f6778a637a692e417006647ab05,
+  # so a reader could not tell which revision each statement described. Every report is now
+  # pinned and this gate keeps a new unpinned report from landing. Folded into this shared
+  # workflow under the documented 50-workflow cap (see verify-can-virtual above).
+  # Hard-fail: no continue-on-error.
+  verify-verification-pins:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-verification-pins'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -t . -p test_verification_commit_pins.py -v
+      - run: python3 -B -m engineering.tooling.verification.check_verification_commit_pins
+      # The committed execution ledger must stand on its own terms: canonical ordering, no
+      # acceptance claim anywhere, and no PASS row whose own recorded outcomes do not
+      # corroborate it. Hard-fail: no continue-on-error.
+      - run: python3 -B -m engineering.tooling.evidence.execution_ledger --validate
   verify-cross-repo-duplication:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-cross-repo-duplication'

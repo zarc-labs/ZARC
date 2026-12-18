@@ -1,5 +1,7 @@
 # Problem resolution
 
+
+Commit pin: 92dba0eaac68e8d873c140f04f4947a3302a4254
 Use the [repository issue templates](../../.github/ISSUE_TEMPLATE/) to record the affected commit, configuration, expected result, observed result and evidence. Follow the [security reporting policy](../../SECURITY.md) for suspected vulnerabilities. Capture incomplete or failed runs as such and retain diagnostic artifacts when available.
 
 | Severity | Triage criterion |

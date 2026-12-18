@@ -1,5 +1,7 @@
 # Independent architecture review preparation
 
+
+Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
 Development merge does not approve the architecture. Issue #318 is the authority
 checklist. Run the existing requirements and architecture verifiers and then:
 

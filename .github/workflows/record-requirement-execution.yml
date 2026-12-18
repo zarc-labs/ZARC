@@ -64,6 +64,59 @@ jobs:
           if [ "$status" -eq 1 ]; then
             echo "::warning::the record is sound but some linked selectors did not pass; the report names them"
           fi
+      # Audit finding L-10 / H-06: the recorder above is deliberately non-blocking, so the
+      # job conclusion and the recorded development verdict are different facts. Surfacing
+      # is the missing route: publish the verdict as a machine-readable document, a
+      # step-summary block and job-level annotations, so a green run cannot hide a FAIL.
+      # The surfaced verdict is the worse of the declared and the recomputed one, so neither
+      # an edited record nor a flattering caller can turn a recorded FAIL into a PASS.
+      # Exit 2 (refused record) still fails this step; a sound FAIL does not, because this
+      # step is a messenger and must not become the blocking half of a non-blocking recorder.
+      - name: Surface the recorded development verdict
+        if: always()
+        run: |
+          set +e
+          python3 -m engineering.tooling.evidence.verdict_surface \
+            --record build/execution/unit-execution.json \
+            --output build/execution/development-verdict.json \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --annotations
+          status=$?
+          set -e
+          if [ "$status" -eq 2 ]; then
+            echo "::error::the execution record was refused, so no verdict could be surfaced"
+            exit 1
+          fi
+      - name: State the surfaced verdict in the job summary
+        if: always()
+        run: |
+          set -euo pipefail
+          verdict=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["surfaced_verdict"])' \
+            build/execution/development-verdict.json 2>/dev/null || echo "UNPUBLISHED")
+          echo "## Surfaced development verdict: **$verdict**" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$verdict" = "FAIL" ]; then
+            echo "::error::development_verdict=FAIL: this run is green and the record is not a pass"
+          fi
+      # Audit finding H-02: the record is a 90-day artifact and nothing committed reproduces
+      # it. This derives the durable ledger entry -- one row per (commit, gate), built only
+      # from the record's own fields, with the surfaced (never the declared) outcome -- and
+      # retains it beside the record. docs/verification/execution-ledger.json is the committed
+      # ledger; `--check` re-derives a committed entry from its record and compares byte for
+      # byte, so a committed row is a claim that can be re-verified, not prose.
+      - name: Derive the durable ledger entry for this revision
+        if: always()
+        run: |
+          set +e
+          python3 -m engineering.tooling.evidence.execution_ledger             --append --record build/execution/unit-execution.json             --ledger build/execution/execution-ledger.json             --provenance github-actions
+          status=$?
+          set -e
+          if [ "$status" -eq 2 ]; then
+            echo "::error::the execution record was refused, so no ledger entry could be derived"
+            exit 1
+          fi
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::a ledger entry for this revision already exists and differs; it is never rewritten"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

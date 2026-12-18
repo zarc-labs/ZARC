@@ -1,5 +1,7 @@
 # Realization and acceptance path (ZARC 5.0.0)
 
+
+Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
 This document maps each review domain from its **genuinely-executed** state to full
 acceptance, names the owner, and states the exact gate or artifact that must be produced.
 It is the honest counterpart to the stale single-figure scores: it does not claim any

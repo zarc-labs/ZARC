@@ -1,5 +1,7 @@
 # CommonAPI dependency qualification
 
+
+Commit pin: 55821f99247c9e9e3dbb686fc04902bf07b98c51
 Status: NOT RUN; optional provider remains unqualified. Trace ZARC-HOST-006. Use the existing simulation/vehicle/native-commonapi.md candidate and its five pinned upstream source commits.
 
 Before execution, obtain the approved generator binaries and their independent SHA-256 values, source checkout identities, compiler/Boost/JVM and runtime library versions, licences and dependency closure. Keep all execution in an isolated Linux test environment with no physical vehicle access.

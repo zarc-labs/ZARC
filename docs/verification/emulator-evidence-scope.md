@@ -1,5 +1,7 @@
 # Emulator evidence scope and retained-artifact status
 
+
+Commit pin: c8e5fabbe92a03237879eb3819d53eeb5c8d43bd
 **Audit findings addressed:** ZARC-REV-000003 (P2, simulation evidence scope) and
 ZARC-REV-000006 (P3, undocumented Renode platform and prerequisite guards).
 **Basis revision:** the commit this document is recorded against; the gate re-resolves
