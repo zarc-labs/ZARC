@@ -209,7 +209,7 @@ jobs:
       # A release needs a machine-readable dependency inventory produced by the
       # pipeline, not by whoever remembers to run the exporter. The exporters ran
       # only as a side effect of simulation/renode/record-workspace.sh, buried in
-      # generic native-evidence artifacts and named by no workflow until now.
+      # generic native-evidence uploads and named by no workflow until now.
       - name: Export the dependency inventories for this build environment
         run: |
           set -euo pipefail
@@ -548,7 +548,7 @@ jobs:
             echo "## Local lab container image"
             echo "Revision: $(git rev-parse HEAD)"
             echo "Scope: the image was built at this revision, \`doctor\` ran inside it, and record-workspace.sh produced a native inventory with real west checkout rows."
-            echo "Evidence: container-image-evidence artifact (doctor.json, workspace SBOMs, west-checkouts.tsv, pip inspect, build log)."
+            echo "Evidence: the run upload named container-image-evidence (doctor.json, workspace SBOMs, west-checkouts.tsv, pip inspect, build log)."
             echo "Rebuild decision: ${{ needs.container-scope.outputs.reason }}"
             echo "Published: NO. No registry login, no remote tag, no push; publishing needs owner credentials and is not configured here."
             echo "Full campaign steps (quick, all, target-boot, studio): NOT RUN in this job; they belong to the lab console."

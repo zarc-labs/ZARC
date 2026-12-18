@@ -3,7 +3,7 @@
 
 The exporters in `engineering.tooling.dependencies` had unit tests and were reached
 indirectly by `simulation/renode/record-workspace.sh`, whose output landed inside
-generic native-evidence artifacts. No workflow named an SBOM, invoked an exporter
+generic native-evidence uploads. No workflow named an SBOM, invoked an exporter
 directly, or retained one under its own name, so nothing failed if the coupling
 disappeared and a release could be cut without an identifiable dependency inventory.
 That is the silent direction this pins: the generators are only evidence if a build
