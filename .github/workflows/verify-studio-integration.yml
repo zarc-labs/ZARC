@@ -6,7 +6,9 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    # Bound from 50 to 20 min: 0.6-0.9 measured over the last 6 consolidated runs,
+    # and no step in this job declares its own timeout, so nothing is truncated.
+    timeout-minutes: 20
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
     steps:

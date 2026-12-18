@@ -8,7 +8,9 @@ env:
 jobs:
   binding:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    # Bound from 40 to 20 min: 1.7-6.3 measured over the last 6 consolidated runs,
+    # and no step in this job declares its own timeout, so nothing is truncated.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

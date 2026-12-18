@@ -6,7 +6,9 @@ permissions:
 jobs:
   desktop-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Bound from 30 to 15 min: 0.3-0.7 measured over the last 6 consolidated runs,
+    # and no step in this job declares its own timeout, so nothing is truncated.
+    timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
       ZARC_STUDIO_GUI_TEST: '1'
@@ -21,7 +23,9 @@ jobs:
       - run: python3 -m unittest tests.test_studio_portal_link -v
   legacy-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Bound from 20 to 10 min: 0.2-0.6 measured over the last 6 consolidated runs,
+    # and no step in this job declares its own timeout, so nothing is truncated.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
