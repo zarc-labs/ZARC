@@ -1,0 +1,1509 @@
+{
+  "schema": "zarc.zero-legacy-migration-inventory/1",
+  "id": "zarc.zero-legacy-migration-inventory",
+  "title": "Revision-bound zero-legacy structural migration inventory across OAIF, ZARC and ZARC-Studio",
+  "issue": "zarc-labs/ZARC#1269 checklist item 1",
+  "status": "MEASURED_REGISTER",
+  "record_class": "Coordination inventory. It records what has been measured in the three trees and what is pinned where. It is not an approval, a review disposition, a verification result or a release claim.",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-18",
+  "measured": "2026-12-18",
+  "measured_timestamp_utc": "2026-12-18T03:29:27Z",
+  "rebound_at": "2026-12-18T03:29:27Z, when every identity in this file was recomputed against the tips then published; gh and git ls-remote were both queried in the same session.",
+  "authoring": "Hand-authored from direct measurement of the three trees at the bound revisions. No generator produces this file; every identity below was recomputed with the commands listed in measurement.",
+  "revision_binding": {
+    "zarc": {
+      "repository": "zarc-labs/ZARC",
+      "branch": "pre-main",
+      "commit": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+      "tree": "99f12b69bbe66b157a4d51be14aa35be106e355e",
+      "worktree_state": "CLEAN at 7ab94793ed9c9c8b043895d5a0d1e939f025a640 for the leg-register worktree C:/workspace/tail-465/zarc (git -C C:/workspace/ZARC worktree add -b feat/1269-leg-register C:/workspace/tail-465/zarc origin/main; git status --porcelain reported only the two untracked files of this register before they were committed)",
+      "main": "7ab94793ed9c9c8b043895d5a0d1e939f025a640"
+    },
+    "zarc_studio": {
+      "repository": "zarc-labs/ZARC-Studio",
+      "main": "ccb43586ebf98da40e9c10fd898de2d7106e6186",
+      "pre_main": "ccb43586ebf98da40e9c10fd898de2d7106e6186",
+      "note": "Studio main == Studio pre-main at re-measurement (gh api repos/zarc-labs/ZARC-Studio/branches/main --jq .commit.sha and git ls-remote both -> ccb43586ebf98da40e9c10fd898de2d7106e6186). Studio moved 9 commits past the previous binding 75bd6feb491228db0aea46bfd15e7c613d40454f, including PR #751 which renamed tools/reuse-catalog.py to tools/reuse_catalog.py and tools/standards-applicability.py to tools/standards_applicability.py.",
+      "tree": "36eb61f12984822014bd05a39f8bf7da74b7cf4b"
+    },
+    "oaif": {
+      "repository": "zarc-labs/OAIF",
+      "main": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+      "pre_main": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+      "note": "OAIF main == OAIF pre-main at re-measurement; unchanged since the previous binding, f235db18 is the merged codename cutover of PR #173. git ls-remote origin refs/heads/main refs/heads/pre-main -> both f235db18928c68dc77ad7c9b0363644cc68cb1d1.",
+      "tree": "683228d048f8490a9c84339fdf7704588ca8f2c7"
+    },
+    "rebinding": {
+      "previous_binding": {
+        "zarc": "134ae105325d432545dbdd5f5884aa5241f3f5e3",
+        "zarc_studio_main": "9944724da405417140c670660f76036323dab529",
+        "oaif_main": "7a57eeba6c6312cb84aad91c6ae1757366a470ff"
+      },
+      "reason": "ZARC pre-main advanced by 11 commits (PRs #1441, #1442, #1445, #1447) and Studio and OAIF both moved before this register was shipped. Every identity below was recomputed against the new base rather than carried forward.",
+      "reverification": "python build/inv-verify/verify_inventory.py at 121d6d8ac93c094ee9f3a6175efcb188cd44f045 -> identity nodes checked: 46, mismatches: 0; contract pins verified 16 of 16; deferral sites 14 of 14 still inline; drift ledger records 428, pins 3957, drifted_pins 1626, drifted_records 324, drift_manifest_sha256 05ba153331650e9ebd5fa4052171711d9daa73e27e68d101bc8958239da1c62a; naming exceptions 30 files / 5 directories; terminology 34 terms, 14 review_words, 28 acronyms; tracked .py 1116 with 1042 inline SPDX and 74 uncovered.",
+      "chain": [
+        {
+          "binding": "initial",
+          "zarc": "134ae105325d432545dbdd5f5884aa5241f3f5e3",
+          "zarc_studio_main": "9944724da405417140c670660f76036323dab529",
+          "oaif_main": "7a57eeba6c6312cb84aad91c6ae1757366a470ff",
+          "status": "SUPERSEDED_BEFORE_SHIP",
+          "note": "First authoring of this register. Recorded by the existing previous_binding, reason and reverification fields, which are left intact."
+        },
+        {
+          "binding": "rebind_1",
+          "zarc": "121d6d8ac93c094ee9f3a6175efcb188cd44f045",
+          "zarc_studio_main": "75bd6feb491228db0aea46bfd15e7c613d40454f",
+          "oaif_main": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "status": "SUPERSEDED_BY_REBIND_2",
+          "note": "The binding this file carried when authored in the orphaned worktree C:/workspace/actionable/zarc at commit 2df0186d, plus uncommitted edits. It was never landed on any remote branch, so it was a false record against current tips until this re-binding."
+        },
+        {
+          "binding": "rebind_2",
+          "zarc": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+          "zarc_tree": "99f12b69bbe66b157a4d51be14aa35be106e355e",
+          "zarc_studio_main": "ccb43586ebf98da40e9c10fd898de2d7106e6186",
+          "zarc_studio_tree": "36eb61f12984822014bd05a39f8bf7da74b7cf4b",
+          "oaif_main": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_tree": "683228d048f8490a9c84339fdf7704588ca8f2c7",
+          "status": "CURRENT",
+          "reason": "ZARC main and pre-main advanced 9 commits past 121d6d8a (PR #1448, #1449, #1450) and Studio main and pre-main advanced 9 commits past 75bd6feb (PR #751 among them). OAIF did not move. Two of this register's own pinned artifacts changed inside that window: .github/zarc-studio-pin.json was retargeted and the assessment pin-drift ledger was regenerated, so both were re-measured rather than carried forward. Every identity below was recomputed against the new base.",
+          "reverification": "Recomputed at 7ab94793ed9c9c8b043895d5a0d1e939f025a640: git rev-parse origin/main and origin/main^{tree}; git ls-remote for main and pre-main in all three repositories; git rev-parse <rev>:<path> plus git cat-file -s and sha256sum of git cat-file blob for 98 cited (repository, revision, path) triples -> all 98 resolve at the revision their own leg names, each resolved against that leg's own revision rather than by a set difference across tips. Deliberate non-existence claims were probed separately with git cat-file -e: the four Studio legacy/portal paths are absent at Studio main ccb43586 and present at the frozen baseline 9ba97ed8, and the five renamed OAIF from-paths cited by Studio tools/xrepo-sdk-bindings.mjs are absent at OAIF f235db18. Studio contracts/integrity.json re-diffed against the ZARC tree -> 16 of 16 in sync, 0 drift, 0 absent; the 14 deferred digest path:line sites re-checked -> 14 of 14 still calling json.dumps; SPDX recount -> 1116 tracked .py, 1042 with an inline identifier, 74 without (63 src, 8 tests, 3 simulation); gh api compare for every cross-repository ancestry claim. python build/inv-verify/verify_inventory.py was NOT RUN at this binding: local execution is out of scope for this change set, so its previous 121d6d8a result is left quoted only under the rebind_1 record above and is not asserted for the current binding."
+        }
+      ]
+    }
+  },
+  "identity_forms": {
+    "note": "This estate binds structural revisions with BOTH identity forms. A register that searches for one form alone will report the other as absent. Both forms are therefore recorded per entry, and the form actually used by each upstream register is named explicitly.",
+    "git_blob_sha1": "40 hex. SHA-1 over 'blob <byte length>\\0' then the bytes; the identity ZARC governance pins use, comparable across repositories.",
+    "sha256_blob_bytes": "64 hex. SHA-256 over the exact bytes.",
+    "observed_usage": {
+      "docs/design/engineering-services/implementation-assessment-pin-drift.json": {
+        "pin_algorithm_counts": {
+          "git-blob-sha1": 14,
+          "sha256-blob-bytes": 414
+        },
+        "conclusion": "The controlled assessment register mixes both algorithms; 14 records pin with 40-hex git-blob identity and 414 with 64-hex sha256."
+      },
+      "Studio contracts/integrity.json": "Both forms per file: git_blob (40 hex) and sha256 (64 hex).",
+      "docs/oaif-review-manifest.json": "Both forms per contract: git_blob (40 hex) and sha256 (64 hex), plus nested source and consumer_reference commit ids (40 hex).",
+      "docs/oaif-review-pin.json": "40-hex only: candidate_commit and manifest_git_blob.",
+      "docs/governance/prog-e/duplication-cross-repo-baseline.json": "40-hex commit ids only: platform_commit and studio_commit.",
+      ".github/zarc-studio-pin.json": "40-hex commit ids only: studio_commit and each frozen_baselines value."
+    }
+  },
+  "measurement": [
+    "git ls-remote https://github.com/zarc-labs/{ZARC,ZARC-Studio,OAIF}.git refs/heads/main refs/heads/pre-main -> main == pre-main in all three: 7ab94793, ccb43586, f235db18",
+    "gh api repos/zarc-labs/<repo>/branches/main --jq .commit.sha (and branches/pre-main) for the same six values; --jq .sha returns an empty string because the branch object has no top-level sha field",
+    "git -C C:/workspace/<repo> fetch origin && git rev-parse origin/main && git rev-parse 'origin/main^{tree}' -> ZARC tree 99f12b69bbe66b157a4d51be14aa35be106e355e, Studio tree 36eb61f12984822014bd05a39f8bf7da74b7cf4b, OAIF tree 683228d048f8490a9c84339fdf7704588ca8f2c7",
+    "git -C C:/workspace/ZARC rev-list --count 121d6d8a..7ab94793 -> 9; git -C C:/workspace/ZARC-Studio rev-list --count 75bd6feb..ccb43586 -> 9",
+    "for every (repository, revision, path) named in legs[].from, legs[].to, legs[].revision_pins and legs[].consumers: git rev-parse '<rev>:<path>' for the blob, git cat-file -s <blob> for the byte count, git cat-file blob <blob> | sha256sum for the sha256 -> 98 triples, all resolving, each against the revision its own leg names rather than by a set difference across tips. Deliberate absences were probed with git cat-file -e and are reported separately below.",
+    "git -C C:/workspace/ZARC-Studio cat-file -e ccb43586:legacy/portal/build.py -> absent, and the same for the other three legacy/portal paths listed in ZL-LEG-06; all four resolve at the frozen baseline 9ba97ed8",
+    "python: Studio contracts/integrity.json at ccb43586ebf98da40e9c10fd898de2d7106e6186 (blob 60940c7f3203677b598dfce46f64dadff3e586b6, 6210 bytes, e915e9757405f5006c5ef08e66ad718f8ebae52b8abcbb7398ddd246dc1a32ea) compared against the ZARC tree at 7ab94793ed9c9c8b043895d5a0d1e939f025a640 -> 16 files pinned, 16 in sync, 0 drifted, 0 absent",
+    "gh api repos/zarc-labs/ZARC/compare/65268916...7ab94793 -> status ahead, ahead_by 717 (the Studio integrity source_commit lag)",
+    "gh api repos/zarc-labs/ZARC-Studio/compare/7b14793c...ccb43586 -> status ahead, ahead_by 7 against max_commits_behind_main 50",
+    "gh api repos/zarc-labs/ZARC-Studio/compare/9ba97ed8...ccb43586 -> status ahead, ahead_by 2364",
+    "gh api repos/zarc-labs/OAIF/compare/9040bd3f...f235db18 -> status ahead, ahead_by 486; compare/d5e841f8...f235db18 -> status ahead, ahead_by 84",
+    "gh api repos/zarc-labs/OAIF/git/blobs/1d8ac911d37173dacdb1122472ed6b91315c8fb4 -> sha matches, size 1018",
+    "git -C C:/workspace/ZARC show 7ab94793:.github/zarc-studio-pin.json -> studio_commit 7b14793ce1571536150396e7634784373e14d326, max_commits_behind_main 50, frozen_baselines verify-studio-journeys.yml:legacy-browser 9ba97ed85997a7c002fce5f4be40e25dc737a5fb; blob 60ef9662c76f2f57060d965fe3fed92235af2994, 1095 bytes",
+    "python json load of the ZARC tree at 7ab94793: docs/design/engineering-services/implementation-assessment-pin-drift.json -> records 428, pins 3957, drifted_pins 1675, drifted_records 326, states {CONTENT_CHANGED_AT_HEAD: 1675}, pin_algorithm_counts {git-blob-sha1: 14, sha256-blob-bytes: 414}, drift_manifest_sha256 09fc39bb0db8c05812976994b91f9cc9545e61a0203654a27aab534b8bf0b2f0",
+    "python json load of implementation-assessments.json at 7ab94793 (blob 156ab76f, byte-identical to the previous binding): 428 records, 0 missing any of requirement_id/reviewed_base/pin_algorithm/reviewed_files, 859 distinct keys across all reviewed_files maps",
+    "python: re-check of the 14 recorded path:line deferred digest sites at 7ab94793 -> 14 of 14 present with json.dumps within the recorded line window",
+    "git -C C:/workspace/ZARC grep -L 'SPDX-License-Identifier:' 7ab94793 -- '*.py' -> 74 files: 63 src/, 8 tests/, 3 simulation/; git ls-tree -r --name-only 7ab94793 | count -> 1116 tracked .py of 2639 tracked paths",
+    "git -C C:/workspace/ZARC grep -l sha256_object 7ab94793 -- src -> 102 files",
+    "python json load of docs/standards/naming-exceptions.json and docs/standards/terminology.json at 7ab94793 -> 30 files, 5 directories; 34 terms, 14 review_words, 28 acronyms",
+    "git -C C:/workspace/ZARC ls-tree --name-only '7ab94793:src/engineering/integration/oaif_consumer' -> 7 modules",
+    "python: counted tracked paths per root directory at 7ab94793 -> config 0, examples 0, tools 0, scripts 0, deploy 0, reports 0, website 10, simulation 509, interfaces 16, docs 597, src 868, tests 538",
+    "git -C C:/workspace/OAIF diff --name-status -M f235db18^1 f235db18 | cut -f1 | sort | uniq -c -> 104 R entries (R051..R100), 37 M, 1 A, 142 lines total",
+    "git -C C:/workspace/OAIF rev-list --parents -n1 f235db18 -> parents a7ad0a96 and e47e1b8f, so the diff above is against the stated first parent",
+    "python: extracted the 104 distinct from-paths from governance/codename-cutover-decision-2026-12-18.json renames (104 from, 104 to) and grepped each as a literal across ZARC .github docs src tests at 7ab94793 -> 0 files; across Studio contracts docs tools runtime src at ccb43586ebf98da40e9c10fd898de2d7106e6186 -> 1 file, tools/xrepo-sdk-bindings.mjs",
+    "git -C C:/workspace/OAIF cat-file -e f235db18:<path> for the 5 renamed OAIF paths cited by Studio tools/xrepo-sdk-bindings.mjs -> all 5 from-paths absent, all 5 successor to-paths present",
+    "git -C C:/workspace/ZARC cat-file -e 7ab94793:docs/governance/zero-legacy-migration-inventory-2026-12-18.md -> 3d487f47cef4ac608aeebf07b57238e4978b6243, 11575 bytes; unchanged from the previous binding",
+    "git -C C:/workspace/ZARC-Studio cat-file -e ccb43586ebf98da40e9c10fd898de2d7106e6186:tools/reuse_catalog.py -> present; cat-file -e ccb43586ebf98da40e9c10fd898de2d7106e6186:tools/reuse-catalog.py -> absent; same result for standards_applicability.py / standards-applicability.py (PR #751, merged as ccb43586)",
+    "git -C C:/workspace/ZARC grep -c 'tools/' over this register's two files -> 0, so no leg path cites a Studio tools/ file",
+    "read-only gate inspection for the wiring of a new docs/governance pair: .github/workflows/verify-repository-inventory.yml, .github/workflows/terminology-check.yml, tests/test_repository_inventory.py, tests/test_repository_naming.py, tests/test_terminology_inventory.py, src/engineering/tooling/simulation/verify_model_scope.py, src/engineering/tooling/evidence/master_rtm.py inputs, REUSE.toml patterns. None was executed."
+  ],
+  "limitations": [
+    "Every state below is a structural observation of the named bytes at the named revisions. No test, build, qualification or product acceptance was executed to produce or to re-bind this inventory; acceptance is NOT RUN. Independent review: NOT RUN.",
+    "No reviewer, review date or approval disposition is recorded anywhere in this register. Entries needing an owner admission say so in blocking_scope instead.",
+    "ZARC pre-main moves. This register was rebound to 121d6d8a and then to 7ab94793 on 2026-12-18; revision_binding.rebinding.chain now records all three bindings. The rebind_1 reverification quoted a run of build/inv-verify/verify_inventory.py at 121d6d8a; that tool was NOT RUN at 7ab94793 because local execution is out of scope for this change, so no verify_inventory result is asserted for the current binding. Legs must be re-measured again before being cited at any later revision.",
+    "Cross-repository reachability and lag were measured through the GitHub API against the published repositories, corroborated by local git fetch and git ls-remote in C:/workspace/ZARC, C:/workspace/ZARC-Studio and C:/workspace/OAIF.",
+    "Paths whose content could not be located at a bound revision are recorded as ABSENT_AT_BOUND_REVISION rather than assumed to have moved.",
+    "This inventory enumerates the legs that the zero-legacy programme actually depends on, as evidenced by a file, register, workflow or documented decision in the tree. Legs with no such evidence are recorded in absent_legs instead of being given a stub entry.",
+    "Two figures quoted by the previous binding could not be reproduced at any revision by any definition tried, so they are corrected rather than carried: the drift-ledger note '154 distinct pinned source paths' measured 859 distinct reviewed_files keys at the byte-identical implementation-assessments.json blob, and the ZL-LEG-13 claim of '92 renames' in the OAIF merge diff measures 104. Neither number was re-derivable from the artifact.",
+    "The ZL-LEG-09 claim that 20 naming tests pass was observed by the previous author at 121d6d8a and was NOT re-executed here. tests/test_repository_naming.py itself is byte-identical at 7ab94793 (blob a043d6f6), which does not by itself make the pass claim current.",
+    "ZL-LEG-13's previous claim that a Studio-wide search for a renamed OAIF path returned no hit is FALSE at ccb43586 and has been replaced with the measured hit. See that leg's compatibility_obligations."
+  ],
+  "legs": [
+    {
+      "id": "ZL-LEG-01",
+      "title": "Published contract authority transfer from ZARC to an OAIF replacement contract",
+      "leg_kind": "cross-repository-authority-cutover",
+      "action": "NOT-STARTED",
+      "state": "BLOCKED-ON-OWNER-ADMISSION",
+      "what_moves": "Authority over the 16 published contract files. No file bytes move; the authoring authority would move from ZARC interfaces/schemas to an OAIF-owned replacement contract.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "interfaces/schemas/coverage-manifest.json",
+          "interfaces/schemas/engineering-exchange/delivery.json",
+          "interfaces/schemas/local-engineering/case.schema.json",
+          "interfaces/schemas/local-engineering/change-request.schema.json",
+          "interfaces/schemas/local-engineering/conformance.schema.json",
+          "interfaces/schemas/local-engineering/design.schema.json",
+          "interfaces/schemas/local-engineering/evidence.schema.json",
+          "interfaces/schemas/local-engineering/exchange-package.schema.json",
+          "interfaces/schemas/local-engineering/inventory.schema.json",
+          "interfaces/schemas/local-engineering/needs.schema.json",
+          "interfaces/schemas/local-engineering/permissions.schema.json",
+          "interfaces/schemas/local-engineering/registry.json",
+          "interfaces/schemas/local-engineering/requirements.schema.json",
+          "interfaces/schemas/local-engineering/verification.schema.json",
+          "interfaces/schemas/local-engineering/workspace.schema.json",
+          "interfaces/schemas/studio-bridge/provider-protocol.json"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/OAIF",
+        "paths": [],
+        "note": "No target path is documented at OAIF main/pre-main f235db18 (the merged codename cutover renames internal paths only). Programme D owns the replacement contract; recording a path here would be an invention."
+      },
+      "revision_pins": [
+        {
+          "artifact": "docs/oaif-review-pin.json",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "6e7f20c8372576f258b36fcc7b3c06a9eac0ddab",
+          "sha256": "aefbc2b470ac497a7b35f9d893b952f62aa1b66066b9a0b6624c413cf4eb0302",
+          "pinned_revisions": {
+            "oaif_candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+            "oaif_candidate_manifest_git_blob": "1d8ac911d37173dacdb1122472ed6b91315c8fb4"
+          }
+        },
+        {
+          "artifact": "docs/governance/prog-e/e01-contract-authority.md",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "a98af36ed79c1e637f31f48347bb04fe1258168d",
+          "sha256": "808dfe1ede394b8f535f28ee1b8e3a7a970f9f98da0108e7fb5ba97377f724fd",
+          "recorded_decision": "Status: ZARC contract authority is NOT retired. Until OAIF's approved replacement exists AND both consumers (ZARC, ZARC-Studio) have established compatibility against it, ZARC interfaces/schemas remains the single published contract authority."
+        }
+      ],
+      "consumers": [
+        {
+          "path": "tests/test_e01_contract_parity.py",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "95960c0a6bf0a462fb7007e7ead3d49fb3ce830d",
+          "role": "Asserts the 16-file byte parity between ZARC interfaces/schemas and the pinned Studio vendored copies; resolves the sibling checkout from ZARC_STUDIO_ROOT and SKIPs with an explicit reason when absent."
+        },
+        {
+          "path": "contracts/integrity.json (zarc-labs/ZARC-Studio)",
+          "role": "Consumer gate that re-computes the vendored digests and refuses a mismatch."
+        },
+        {
+          "path": ".github/workflows/verify-repository-inventory.yml",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "e4c41b3ff85780b3378d94842b3bac6eccc9d24b",
+          "role": "Runs the E01 parity suite with ZARC_STUDIO_ROOT set, turning the explicit SKIP into a real gate against the pinned Studio revision."
+        }
+      ],
+      "dependencies": [
+        "OAIF normative admission (zarc-labs/OAIF#16)",
+        "OAIF shared release consumption and cross-repository cutover (zarc-labs/OAIF#60)",
+        "Programme D OAIF replacement contract"
+      ],
+      "required_behavior": "Authority transfers only after the OAIF replacement is approved and both consumers are proven compatible. ZARC interfaces/schemas stays authoritative until then; no consumer may fork, patch or locally reinterpret a shared contract file.",
+      "compatibility_obligations": [
+        "normative_admission is recorded false in docs/oaif-review-pin.json and docs/oaif-review-manifest.json.",
+        "OAIF governance/admission-readiness.json records NOT RECORDED for all eight admission decisions, including consumer-cutover.",
+        "Published schema identifiers zarc.<type>/1.0.0 and zarc.schema-registry/1.0.0 are stable API identities and must survive any transfer."
+      ],
+      "evidence": [
+        "docs/governance/prog-e/e01-contract-authority.md sections 1-3",
+        "docs/governance/prog-e/e01-ownership.json (git_blob ec61fb7aa597a0c731daa2768d90bdd0f15a88c0, re-verified at 7ab94793)",
+        "gh api repos/zarc-labs/OAIF/compare/9040bd3f...f235db18 -> status ahead, ahead_by 486",
+        "OAIF main == OAIF pre-main == f235db18 at re-measurement (git ls-remote origin refs/heads/main refs/heads/pre-main), so the separate pre-main lag figure does not exist. OAIF did not move between rebind_1 and rebind_2.",
+        "The 16 published contract paths listed in from.paths all resolve at 7ab94793 (git rev-parse '<rev>:<path>' for each)."
+      ],
+      "blocking_scope": "Owner admission only. The harmonization programme verdict of 2026-12-17 is consolidate-existing-standards, pin-and-gate, no OAIF authority migration; executing or cancelling this leg is an owner decision, not an agent task.",
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269",
+          "zarc-labs/ZARC#1231",
+          "zarc-labs/OAIF#16",
+          "zarc-labs/OAIF#60"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-02",
+      "title": "ZARC published contract package vendored into ZARC-Studio",
+      "leg_kind": "cross-repository-content-mirror",
+      "action": "RETAIN-AND-RE-PIN",
+      "state": "MIGRATED-IN-SYNC",
+      "what_moves": "Byte-identical copies of the 16 published contract files from ZARC into the Studio vendored mirror. Studio never edits them.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "path_pattern": "interfaces/schemas/**"
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC-Studio",
+        "revision": "ccb43586ebf98da40e9c10fd898de2d7106e6186",
+        "path_pattern": "contracts/zarc-interfaces/**"
+      },
+      "revision_pins": [
+        {
+          "artifact": "contracts/integrity.json (zarc-labs/ZARC-Studio)",
+          "identity_form": "both",
+          "schema": "zarc.studio-contract-integrity/1.0.0",
+          "pinned_revisions": {
+            "source_repository": "zarc-labs/ZARC",
+            "source_commit": "65268916e223012287b5a90c1415287ffe0bb6be"
+          },
+          "measured_at_zarc_head": {
+            "files_pinned": 16,
+            "in_sync": 16,
+            "drifted": 0,
+            "absent_at_head": 0
+          },
+          "git_blob_sha1": "60940c7f3203677b598dfce46f64dadff3e586b6",
+          "sha256": "e915e9757405f5006c5ef08e66ad718f8ebae52b8abcbb7398ddd246dc1a32ea",
+          "bytes": 6210
+        }
+      ],
+      "contract_pins_at_zarc_head": {
+        "interfaces/schemas/coverage-manifest.json": {
+          "git_blob_sha1": "bff7f5c2d8980c7fd8b834498c0553090369f525",
+          "sha256": "cfd9efb229d98df3f8bdb0d10ae402295d76b8f4edcdc2902f88972192ee8813",
+          "bytes": 34916
+        },
+        "interfaces/schemas/engineering-exchange/delivery.json": {
+          "git_blob_sha1": "d7fc54c0f0013a63def86912b30d84865991aadb",
+          "sha256": "0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa",
+          "bytes": 6547
+        },
+        "interfaces/schemas/local-engineering/case.schema.json": {
+          "git_blob_sha1": "1f03944a062df0488f3e8c4dfa73861f35b57cda",
+          "sha256": "6ab9ca814f6715d433174a293c6d7008bb3a2f30054cd9750ef8e16a24e3b40e",
+          "bytes": 3212
+        },
+        "interfaces/schemas/local-engineering/change-request.schema.json": {
+          "git_blob_sha1": "47e4c03a6ba968d15441d94aaec9eabe12ecbe50",
+          "sha256": "bbb9cc7915bb7f44c3246eb2ff837cc25011e2364c9afa41fc6e4eccf4659873",
+          "bytes": 1394
+        },
+        "interfaces/schemas/local-engineering/conformance.schema.json": {
+          "git_blob_sha1": "559cdd946567c53f2bedc4756e23659bdc8481e9",
+          "sha256": "16192e4689bb2e0c81c00752d3c0d1f807c7d96be869e3cd4c242850f5a40079",
+          "bytes": 2177
+        },
+        "interfaces/schemas/local-engineering/design.schema.json": {
+          "git_blob_sha1": "5ec8546c6f1ef4d29a7f0741fbf3824496f9327c",
+          "sha256": "fdf3a60ac318bb6bec4191d01130e927ab2413cf040127640f7f934d3bd67939",
+          "bytes": 1074
+        },
+        "interfaces/schemas/local-engineering/evidence.schema.json": {
+          "git_blob_sha1": "b8eaa4997babd7924fe00042a042efde5a665bd1",
+          "sha256": "12e885729b169153ff281a0859aa4e4eba76d1e97c0c360de4be6e7e427bcc85",
+          "bytes": 2774
+        },
+        "interfaces/schemas/local-engineering/exchange-package.schema.json": {
+          "git_blob_sha1": "276a4961591da123608ae447278a9d6438f510c4",
+          "sha256": "e7fbea3a5316e77d8d95fe85c1ba65c1b69ff4481a02837f5afa18a9ff8cfcbb",
+          "bytes": 6024
+        },
+        "interfaces/schemas/local-engineering/inventory.schema.json": {
+          "git_blob_sha1": "de733ac719bfe051e6f94a8def50bc7c2a2e52d7",
+          "sha256": "0b55db423a4a42ad0d5507fd23367b5c80a07306995cfbeca20eaf2c88d8e008",
+          "bytes": 2583
+        },
+        "interfaces/schemas/local-engineering/needs.schema.json": {
+          "git_blob_sha1": "fb3fb9d2dcfa2f4e09bed8fb1d0bcacd1845100e",
+          "sha256": "3e1323d7457c0edd629f19ee3ae15e14f17635747cc70c775891f8e5ff1cd620",
+          "bytes": 711
+        },
+        "interfaces/schemas/local-engineering/permissions.schema.json": {
+          "git_blob_sha1": "199c6aee1b8ad14f20065ad0f279ce47c3d09682",
+          "sha256": "2dba237c65a3cc78755e4bc00a021dcfd322a67bb12fc39ced7206fe39007988",
+          "bytes": 1744
+        },
+        "interfaces/schemas/local-engineering/registry.json": {
+          "git_blob_sha1": "9fd21b0bd5a258e33127530c14063b9d158a09eb",
+          "sha256": "ebfae2bc61baf9600e0d83e93c1e64afa5e199bee023549efa11b7bbecf53a9d",
+          "bytes": 1260
+        },
+        "interfaces/schemas/local-engineering/requirements.schema.json": {
+          "git_blob_sha1": "bee4160a66fbaa9b10ae4fc5ec94abf70aac3998",
+          "sha256": "6e0df6dfbb2c939ab6d262c76c10f49fa850b341ea7d227d0f5291acd8f20abf",
+          "bytes": 1541
+        },
+        "interfaces/schemas/local-engineering/verification.schema.json": {
+          "git_blob_sha1": "129c3e5da7c8f8cca27d7e068f76902fc4bd67bc",
+          "sha256": "19c06cd153741ec3596411f201bdbce7c0a4a5babe15d4669ab8f7eff52728a8",
+          "bytes": 1566
+        },
+        "interfaces/schemas/local-engineering/workspace.schema.json": {
+          "git_blob_sha1": "7f7c893f3040c99983e8ecbc12007db19ba6262e",
+          "sha256": "d519a8bcb6b34909693b46a4b9148079f9a25ae35f95f30ff0af8159cb8e2d5e",
+          "bytes": 2543
+        },
+        "interfaces/schemas/studio-bridge/provider-protocol.json": {
+          "git_blob_sha1": "b7ffdef9ffa9dd6f2eb17f9883f0ce369d7bffc3",
+          "sha256": "b0f5a60e31afc0f4907e36a5f32ec712c1ab4b6884396a8f3b3fff00a7db261e",
+          "bytes": 388
+        }
+      },
+      "consumers": [
+        {
+          "path": "contracts/contract-package.mjs (zarc-labs/ZARC-Studio)",
+          "role": "Re-computes every digest from the vendored bytes and refuses a mismatch."
+        },
+        {
+          "path": "tests/test_e01_contract_parity.py",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "95960c0a6bf0a462fb7007e7ead3d49fb3ce830d",
+          "role": "ZARC-side parity assertion with exact paths on drift."
+        },
+        {
+          "path": ".github/workflows/verify-repository-inventory.yml",
+          "role": "Checks the Studio pin reaches main, forbids a lag above max_commits_behind_main, and clones the pinned Studio tree for the parity run."
+        }
+      ],
+      "dependencies": [
+        ".github/zarc-studio-pin.json studio_commit",
+        "Studio contracts/integrity.json source_commit"
+      ],
+      "required_behavior": "Byte identity is the parity rule; there is no tolerated equivalent-but-reflowed state. A contract change is authored in ZARC only and reaches Studio through a vendor plus integrity-pin refresh.",
+      "compatibility_obligations": [
+        "Studio integrity source_commit 65268916 is an ancestor of ZARC main and lags it by 717 commits (gh api repos/zarc-labs/ZARC/compare/65268916...7ab94793 -> status ahead, ahead_by 717). Content is unchanged, so the pin remains reproducible, but it no longer names a current revision. The previous binding recorded 708 in evidence and 697 in this same obligation line; both were replaced with the single figure measured now.",
+        "Re-pinning Studio integrity.json is a Studio-side change and is outside this repository's write scope."
+      ],
+      "evidence": [
+        "python comparison of all 16 pinned files against git rev-parse '<rev>:<path>' and sha256 of git cat-file blob output at 7ab94793 and Studio ccb43586: 16 in sync, 0 drifted, 0 absent",
+        "gh api repos/zarc-labs/ZARC/compare/65268916...7ab94793 -> status ahead, ahead_by 717",
+        "python: Studio contracts/integrity.json at ccb43586 (blob 60940c7f, 6210 bytes) compared with the ZARC tree at 7ab94793 -> 16 in sync, 0 drift, 0 absent; the 16-entry contract_pins_at_zarc_head block was re-measured path by path with 0 mismatches: every git_blob_sha1, sha256 and bytes value is unchanged from the previous binding because none of the 16 contract files moved."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269",
+          "zarc-labs/ZARC#1231"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-03",
+      "title": "Engineering publication trio duplicated across ZARC and ZARC-Studio",
+      "leg_kind": "cross-repository-controlled-duplication",
+      "action": "RETAIN",
+      "state": "IN-SYNC-NO-REMOVAL-LEG",
+      "what_moves": "Nothing moves. Three governance records are maintained byte-identically in both repositories and the pairing is gated by direct byte comparison.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "docs/governance/engineering-work-packages.json",
+          "docs/governance/engineering-work-packages.md",
+          "docs/governance/engineering-closure-status.md"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC-Studio",
+        "revision": "ccb43586ebf98da40e9c10fd898de2d7106e6186",
+        "paths": [
+          "docs/governance/engineering-work-packages.json",
+          "docs/governance/engineering-work-packages.md",
+          "docs/governance/engineering-closure-status.md"
+        ]
+      },
+      "revision_pins": [
+        {
+          "artifact": "docs/governance/engineering-work-packages.json",
+          "identity_form": "both",
+          "git_blob_sha1": "1e085b091ee6695ba9a28fc7fee5d142d191e8df",
+          "sha256": "53c0dd68dd28f47fc76a040f3f73166e31703f8bca18f7ea6ed43788a44b72d2",
+          "bytes": 4548,
+          "zarc_blob": "1e085b091ee6695ba9a28fc7fee5d142d191e8df",
+          "studio_blob_at_pinned_revision": "1e085b091ee6695ba9a28fc7fee5d142d191e8df"
+        },
+        {
+          "artifact": "docs/governance/engineering-work-packages.md",
+          "identity_form": "both",
+          "git_blob_sha1": "d23c101b4efd8834d642955071d9293e546d6c2b",
+          "sha256": "e60b5fab5d8b5d96e00ac10f84b3d9a0f9bab54c007810239596ef9bb886a02a",
+          "bytes": 4271,
+          "zarc_blob": "d23c101b4efd8834d642955071d9293e546d6c2b",
+          "studio_blob_at_pinned_revision": "d23c101b4efd8834d642955071d9293e546d6c2b"
+        },
+        {
+          "artifact": "docs/governance/engineering-closure-status.md",
+          "identity_form": "both",
+          "git_blob_sha1": "45b403283e3aba679c94d07a25b77ec1f4d36957",
+          "sha256": "514017ef3d296e16880ccceabe43011f5326fb0986ea47f32ddd1b42323d111c",
+          "bytes": 16825,
+          "zarc_blob": "45b403283e3aba679c94d07a25b77ec1f4d36957",
+          "studio_blob_at_pinned_revision": "45b403283e3aba679c94d07a25b77ec1f4d36957"
+        }
+      ],
+      "consumers": [
+        {
+          "path": ".github/workflows/verify-repository-inventory.yml",
+          "role": "cmp of each path against the pinned Studio checkout, then sha256sum of each."
+        },
+        {
+          "path": "docs/governance/prog-e/duplication-cross-repo-baseline.json",
+          "git_blob_sha1": "46022ea609b20ead07ce94b8db0dafc0e01ba4e4",
+          "role": "Accounted baseline the cross-repository duplication gate compares against; 46 ZARC paths are listed, including all three of these."
+        }
+      ],
+      "dependencies": [
+        "verify-offline-review-gates.yml selection verify-cross-repo-duplication"
+      ],
+      "required_behavior": "Both copies change together or the byte comparison and the duplication gate fail. An unaccounted cross-repository exact group fails the gate.",
+      "compatibility_obligations": [
+        "These paths are intentionally vendored governance publications; #1269 item 5 forbids turning them into archival dumping grounds, and removing them would break the Studio-side consumers."
+      ],
+      "evidence": [
+        "python git cat-file at Studio ccb43586 and ZARC 7ab94793: all three governance records carry the identical git blob id in both repositories (1e085b091ee6695ba9a28fc7fee5d142d191e8df, d23c101b4efd8834d642955071d9293e546d6c2b, 45b403283e3aba679c94d07a25b77ec1f4d36957) with identical byte counts and identical sha256 digests. Re-measured at this binding; the pairing still holds, so the IN-SYNC-NO-REMOVAL-LEG state is unchanged.",
+        "python json load of docs/governance/prog-e/duplication-cross-repo-baseline.json at 7ab94793 -> 46 entries in zarc_paths, all three trio paths present (blob 46022ea609b20ead07ce94b8db0dafc0e01ba4e4, unchanged)."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-04",
+      "title": "OAIF candidate delivery record vendored into ZARC",
+      "leg_kind": "cross-repository-content-mirror",
+      "action": "RE-PIN",
+      "state": "IN-SYNC-BUT-PINNED-REVISION-STALE",
+      "what_moves": "The OAIF 0.1.0-candidate.1 manifest bytes are carried into ZARC as docs/oaif-review-manifest.json, and the candidate delivery record is described by docs/oaif-review-pin.json.",
+      "from": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+        "paths": [
+          "candidates/0.1.0-candidate.1/manifest.json",
+          "candidates/0.1.0-candidate.1/delivery.json"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "docs/oaif-review-manifest.json"
+        ]
+      },
+      "revision_pins": [
+        {
+          "artifact": "docs/oaif-review-manifest.json",
+          "identity_form": "both",
+          "git_blob_sha1": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+          "sha256": "d6ca189acdc8b28615e3dac731b5984c4adddc9fde8bc0093f8f10315a34b663",
+          "bytes": 1018,
+          "note": "The ZARC-side blob id equals the OAIF-side manifest_git_blob pinned in docs/oaif-review-pin.json, and equals the git_blob recorded for candidates/0.1.0-candidate.1/manifest.json in OAIF governance/consumption-pin-manifest.json. Three registers, one identity."
+        },
+        {
+          "artifact": "docs/oaif-review-pin.json",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "6e7f20c8372576f258b36fcc7b3c06a9eac0ddab",
+          "sha256": "aefbc2b470ac497a7b35f9d893b952f62aa1b66066b9a0b6624c413cf4eb0302",
+          "pinned_revisions": {
+            "oaif_candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0"
+          }
+        },
+        {
+          "artifact": "governance/consumption-pin-manifest.json (zarc-labs/OAIF)",
+          "identity_form": "both",
+          "pinned_revisions": {
+            "oaif_revision": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+            "oaif_tree": "03d5b7f976e3328ef672dcadb142975cbab56c7e"
+          },
+          "schema": "oaif.consumption-pin-manifest/1",
+          "status": "REVIEW_ONLY",
+          "normative_admission": false
+        }
+      ],
+      "consumers": [
+        {
+          "path": "tests/test_interfaces_schema_package.py",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "1f7ee83e47e0bbc2ef9df09f3d0ac0c70e887a1e",
+          "role": "Loads docs/oaif-review-pin.json and asserts against it."
+        },
+        {
+          "path": "src/engineering/integration/e06_lifecycle_campaign.py",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "99b82c2f03faa0d396965f00d392391caa00e21b",
+          "role": "Names docs/oaif-review-pin.json as the checkout requirement for the OAIF interface-selection step."
+        },
+        {
+          "path": "docs/design/engineering-services/oaif-observation-review.md",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "411b5d56aabadbf63ade4c8219ec4559585339c2",
+          "role": "Review record that cites the candidate pin."
+        }
+      ],
+      "dependencies": [
+        "OAIF candidate delivery record stays REVIEW_ONLY until admission.",
+        "ZARC src/engineering/simulation/oaif_review.py projections bind to OAIF draft contracts with normative_admission false."
+      ],
+      "required_behavior": "A re-pin must keep the three registers agreeing on one manifest identity; the ZARC-side blob and the OAIF-side blob must remain equal.",
+      "compatibility_obligations": [
+        "Measured lag: OAIF main == pre-main f235db18 is 486 commits ahead of the pinned candidate 9040bd3f (gh api repos/zarc-labs/OAIF/compare/9040bd3f...f235db18 -> status ahead, ahead_by 486; unchanged from the previous binding because OAIF did not move). ZARC is reviewing a candidate that is far behind the upstream line.",
+        "OAIF's own consumption pin binds oaif_revision d5e841f8, which OAIF f235db18 is 84 commits ahead of (gh api repos/zarc-labs/OAIF/compare/d5e841f8...f235db18 -> ahead_by 84). Both values were re-read from OAIF governance/consumption-pin-manifest.json at f235db18 (blob ffae808df204c18f523dfec197e0112c4e28d9f4, 4080 bytes): the manifest still names oaif_revision d5e841f82bcedac9b63a7b71b7390f444e53927f and oaif_tree 03d5b7f976e3328ef672dcadb142975cbab56c7e, with status REVIEW_ONLY and normative_admission false.",
+        "docs/oaif-review-manifest.json and docs/oaif-review-pin.json are both listed in the cross-repository duplication baseline zarc_paths, so a re-pin must be mirrored or the gate reports an unaccounted group."
+      ],
+      "evidence": [
+        "gh api repos/zarc-labs/OAIF/git/blobs/1d8ac911d37173dacdb1122472ed6b91315c8fb4 -> sha matches, size 1018",
+        "git -C C:/workspace/ZARC rev-parse 7ab94793:docs/oaif-review-manifest.json -> 1d8ac911d37173dacdb1122472ed6b91315c8fb4 (1018 bytes, sha256 d6ca189acdc8b28615e3dac731b5984c4adddc9fde8bc0093f8f10315a34b663); docs/oaif-review-pin.json -> 6e7f20c8372576f258b36fcc7b3c06a9eac0ddab (564 bytes), still naming candidate_commit 9040bd3f and manifest_git_blob 1d8ac911",
+        "gh api repos/zarc-labs/OAIF/compare/9040bd3f...f235db18 -> ahead, 486",
+        "gh api repos/zarc-labs/OAIF/compare/d5e841f8...f235db18 -> ahead, 84",
+        "git -C C:/workspace/OAIF cat-file -e f235db18928c68dc77ad7c9b0363644cc68cb1d1:candidates/0.1.0-candidate.1/manifest.json and ...delivery.json -> both present at OAIF f235db18, and both also present at the pinned candidate 9040bd3f with the same blobs (1d8ac911 and d7fc54c0). The OAIF codename cutover of PR #173 did not rename the candidate tree.",
+        "State re-checked, not carried: IN-SYNC-BUT-PINNED-REVISION-STALE still holds because the ZARC-side mirror blob equals the OAIF-side pinned blob (so in sync) while the pinned candidate remains 486 commits behind OAIF main (so stale)."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269",
+          "zarc-labs/OAIF#16"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-05",
+      "title": "ZARC-side ZARC-Studio commit pin",
+      "leg_kind": "cross-repository-pin-maintenance",
+      "action": "RETAIN",
+      "state": "CURRENT-WITHIN-TOLERANCE",
+      "what_moves": "No path moves. One file is the single source of truth for every cross-repository Studio revision pin.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          ".github/zarc-studio-pin.json"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC-Studio",
+        "revision": "7b14793ce1571536150396e7634784373e14d326",
+        "paths": [],
+        "note": "The pin value itself, read from .github/zarc-studio-pin.json at ZARC 7ab94793: studio_commit 7b14793ce1571536150396e7634784373e14d326. Studio main has since advanced to ccb43586ebf98da40e9c10fd898de2d7106e6186, so the pin lags by 7 commits. The file was retargeted twice between the previous binding and this one (commits 01cb8039 and 65d5dbd2), so the recorded identity changed from blob c878f7038c8da9920d163cf2a7e6e06777309a54 (980 bytes, studio_commit 9944724da405417140c670660f76036323dab529) to blob 60ef9662c76f2f57060d965fe3fed92235af2994 (1095 bytes)."
+      },
+      "revision_pins": [
+        {
+          "artifact": ".github/zarc-studio-pin.json",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "60ef9662c76f2f57060d965fe3fed92235af2994",
+          "sha256": "d773ed7a4b57fb92d30be31f14e2e896b17d7bf9298ae4b284cfe222b24c53be",
+          "bytes": 1095,
+          "pinned_revisions": {
+            "studio_commit": "7b14793ce1571536150396e7634784373e14d326",
+            "max_commits_behind_main": 50,
+            "frozen_baselines": {
+              "verify-studio-journeys.yml:legacy-browser": "9ba97ed85997a7c002fce5f4be40e25dc737a5fb"
+            }
+          }
+        }
+      ],
+      "consumers": [
+        {
+          "path": ".github/workflows/verify-repository-inventory.yml",
+          "role": "Resolves studio_commit and max_commits_behind_main; fails when the pin lags Studio main beyond tolerance."
+        },
+        {
+          "path": ".github/workflows/verify-studio-journeys.yml",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "5e955ab040b682f4f3e89752a040be4b5a1fac31",
+          "role": "Resolves the frozen_baselines entry; warn-only drift because the content is deliberately historical."
+        },
+        {
+          "path": ".github/workflows/verify-studio-paired-native.yml",
+          "role": "Resolves studio_commit."
+        },
+        {
+          "path": ".github/workflows/verify-offline-review-gates.yml",
+          "role": "Selection verify-cross-repo-duplication resolves studio_commit."
+        }
+      ],
+      "dependencies": [
+        "Studio main must be reachable from the pin; the workflows enforce merge-base --is-ancestor."
+      ],
+      "required_behavior": "studio_commit stays an ancestor of Studio main and within max_commits_behind_main, or four workflows fail.",
+      "compatibility_obligations": [
+        "Measured: pin 7b14793c lags Studio main ccb43586 by 7 commits (gh api repos/zarc-labs/ZARC-Studio/compare/7b14793c...ccb43586 -> status ahead, ahead_by 7, behind_by 0) against max_commits_behind_main 50. Within tolerance with a margin of 43, so no refresh is due. The previous binding recorded 9944724d at a lag of 42 of 50 with a margin of 8; the retarget taken in 01cb8039 and 65d5dbd2 widened that margin. Note that the pinned revision 7b14793c predates Studio PR #751, so tools/reuse_catalog.py and tools/standards_applicability.py do NOT exist at the pinned revision; only the hyphenated predecessors do."
+      ],
+      "evidence": [
+        "gh api repos/zarc-labs/ZARC-Studio/branches/main --jq .commit.sha -> ccb43586ebf98da40e9c10fd898de2d7106e6186",
+        "Studio pre-main tip measured at ccb43586ebf98da40e9c10fd898de2d7106e6186 (equal to main; git ls-remote refs/heads/main refs/heads/pre-main)",
+        "git -C C:/workspace/ZARC rev-parse 7ab94793:.github/zarc-studio-pin.json -> 60ef9662c76f2f57060d965fe3fed92235af2994; git cat-file -s -> 1095; git cat-file blob | sha256sum -> d773ed7a4b57fb92d30be31f14e2e896b17d7bf9298ae4b284cfe222b24c53be",
+        "State re-evaluated from the measurement, not carried: CURRENT-WITHIN-TOLERANCE still holds because 7 <= max_commits_behind_main 50 and the pin is an ancestor of Studio main (behind_by 0)."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-06",
+      "title": "Legacy ZARC browser authoring workspace migrated into ZARC-Studio and retired from Studio main",
+      "leg_kind": "cross-repository-source-move",
+      "action": "RETAIN-FROZEN-ANCHOR",
+      "state": "MIGRATED-THEN-RETIRED",
+      "what_moves": "The legacy ZARC browser authoring workspace moved out of ZARC into Studio under legacy/portal, then Studio retired that tree from its main line. ZARC now reaches it only through a frozen historical revision.",
+      "from": {
+        "repository": "zarc-labs/ZARC-Studio",
+        "revision": "9ba97ed85997a7c002fce5f4be40e25dc737a5fb",
+        "paths": [
+          "legacy/portal/tests/test_studio_workspace.py",
+          "legacy/portal/tests/test_studio_portal.py",
+          "legacy/portal/build.py",
+          "legacy/portal/tests/studio_browser_journey.py"
+        ],
+        "note": "These paths exist at the frozen baseline and are the ones the ZARC workflow executes. They no longer exist on Studio main. Re-verified at this binding: all four resolve at 9ba97ed8 (blobs 69295b04c041ab17a8cca0c1d44a8e63ec90545f, 251b476fcf88ee463b959334a523309717c5dd1b, 11e932a16ad8826107dfa2199608a256b525fb38, 9946bda77b2adc0b66fad4e168cb0de8cf3677f0) and git cat-file -e returns non-zero for all four at Studio main ccb43586."
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC-Studio",
+        "revision": "ccb43586ebf98da40e9c10fd898de2d7106e6186",
+        "paths": [],
+        "note": "Retired by Studio commit 122205d0 (Retire previous frontend applications and legacy tree). No successor path is recorded in ZARC."
+      },
+      "revision_pins": [
+        {
+          "artifact": ".github/zarc-studio-pin.json frozen_baselines",
+          "identity_form": "commit-sha1",
+          "pinned_revisions": {
+            "verify-studio-journeys.yml:legacy-browser": "9ba97ed85997a7c002fce5f4be40e25dc737a5fb"
+          },
+          "measured": "9ba97ed8 is an ancestor of Studio main ccb43586 and lags it by 2364 commits (gh api repos/zarc-labs/ZARC-Studio/compare/9ba97ed8...ccb43586: status ahead, ahead_by 2364, behind_by 0). The previous binding recorded 2355 against main 75bd6feb; the figure grew by the 9 Studio merges since. Its commit message is 'Merge pull request #127 from zarc-labs/migration/legacy-browser-portal-20261212 - Migrate legacy ZARC browser authoring workspace into Studio'."
+        }
+      ],
+      "consumers": [
+        {
+          "path": ".github/workflows/verify-studio-journeys.yml",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "5e955ab040b682f4f3e89752a040be4b5a1fac31",
+          "role": "Checks out the frozen revision, asserts HEAD equals the pin, asserts the pin is still an ancestor of Studio main, then runs the four legacy portal scripts against the ZARC checkout."
+        }
+      ],
+      "dependencies": [
+        "The frozen revision must remain reachable from Studio main or the journey job fails by design."
+      ],
+      "required_behavior": "Growing lag on a frozen historical baseline is expected and must warn, not fail. Retargeting the journey to a live Studio revision is a separate migration, not a pin refresh.",
+      "compatibility_obligations": [
+        "#1269 item 5 forbids archival dumping grounds in production trees; the retained copy lives in the consumer repository, not in ZARC, and ZARC carries only a 40-hex anchor."
+      ],
+      "evidence": [
+        ".github/workflows/verify-studio-journeys.yml comment: 'Studio retired its legacy/portal tree in Studio commit 122205d0 ... so no current Studio main revision can supply these scripts.'",
+        "gh api repos/zarc-labs/ZARC-Studio/commits/9ba97ed8 -> message confirms the legacy browser portal migration",
+        "git ls-files 'legacy/*' 'portal/*' 'browser/*' in ZARC -> no matching tracked path; the tree is not present in ZARC",
+        "Re-measured at this binding: the frozen baseline blob 5e955ab040b682f4f3e89752a040be4b5a1fac31 for .github/workflows/verify-studio-journeys.yml is unchanged at ZARC 7ab94793 (4822 bytes), and the four legacy/portal paths are still absent from Studio main ccb43586."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-07",
+      "title": "Two parallel OAIF-facing surfaces inside ZARC awaiting a disposition",
+      "leg_kind": "in-tree-competing-hierarchy",
+      "action": "REVIEW-REQUIRED",
+      "state": "NO-MIGRATION-DECISION-RECORDED",
+      "what_moves": "Unresolved. The pre-existing projection modules in src/engineering/simulation and the consumer-scaffold package in src/engineering/integration are two live surfaces for the same external contract family. Nothing in the tree records which one supersedes the other, or whether both persist.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "src/engineering/simulation/oaif_review.py",
+          "src/engineering/simulation/oaif_host_review.py",
+          "src/engineering/simulation/oaif_collection_review.py",
+          "src/engineering/tooling/verification/check_oaif_consumer_review.py"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "src/engineering/integration/oaif_consumer/contracts.py",
+          "src/engineering/integration/oaif_consumer/consumer.py",
+          "src/engineering/integration/oaif_consumer/observation.py",
+          "src/engineering/integration/oaif_consumer/lifecycle.py",
+          "src/engineering/integration/oaif_consumer/negotiation.py",
+          "src/engineering/integration/oaif_consumer/report.py"
+        ],
+        "note": "Direction of consolidation is NOT DECIDED. The listed target paths are the other existing surface, not an approved destination."
+      },
+      "revision_pins": [
+        {
+          "artifact": "src/engineering/simulation/oaif_review.py",
+          "identity_form": "both",
+          "git_blob_sha1": "f2824f93fe16e196c0368968a808874df618b88c",
+          "sha256": "e450dfeeea333f5373b8026b9d496cce650ed1a350dc49b1d7065e8d1bd8e27f",
+          "bytes": 7961
+        },
+        {
+          "artifact": "src/engineering/simulation/oaif_host_review.py",
+          "identity_form": "both",
+          "git_blob_sha1": "6828dba8b5ae128971da97080c424063c1cbdf74",
+          "sha256": "8dbeee980715a83b9ebb48bbe942950322f2adb27bbbe5e674c200a5de9a8a3e",
+          "bytes": 10539
+        },
+        {
+          "artifact": "src/engineering/simulation/oaif_collection_review.py",
+          "identity_form": "both",
+          "git_blob_sha1": "496b2885b7bf4525cd88b9b4524f63a0b012e74f",
+          "sha256": "af11624b4d56cd0695c29798f8763220c9601646611890bc26b0ba5e7bb8a56a",
+          "bytes": 4114
+        },
+        {
+          "artifact": "src/engineering/tooling/verification/check_oaif_consumer_review.py",
+          "identity_form": "both",
+          "git_blob_sha1": "a37f2a7ffd9cff1980439f6ea8b53853edd5d497",
+          "sha256": "f3f41a19ed3c154e2e9abf1f27ca398a74e731c4057c616070f2b8e13d4236c8",
+          "bytes": 17850
+        },
+        {
+          "artifact": "src/engineering/integration/oaif_consumer/__init__.py",
+          "identity_form": "both",
+          "git_blob_sha1": "16de10cba314fed3e19cf37a32fef791c75391b7",
+          "sha256": "65f5cebb6d8cc974bd20601c4d110596bdaed2fe9edc24fcbbbf79318247e146",
+          "bytes": 1180
+        },
+        {
+          "artifact": "docs/governance/prog-e/e02-ownership.json",
+          "identity_form": "both",
+          "git_blob_sha1": "65f5e7941d25d6d1534ef743240c7eef3dca1b11",
+          "sha256": "b54afb451d0036d4594929e82ee08159c71169ddd2cfcd98bb8943af7b5c2752",
+          "bytes": 3138,
+          "recorded_decision": "policy: NEW FILES ONLY. No existing file is edited, moved or deleted by this track."
+        }
+      ],
+      "consumers": [
+        {
+          "path": "src/engineering/simulation/oaif_collection_review.py",
+          "locator": "line 8",
+          "role": "from engineering.simulation.oaif_review import project_diagnostic_review"
+        },
+        {
+          "path": "src/engineering/simulation/oaif_host_review.py",
+          "locator": "line 12",
+          "role": "from engineering.simulation.oaif_review import _identifier, _integer, _result"
+        },
+        {
+          "path": "src/engineering/tooling/verification/check_oaif_consumer_review.py",
+          "locator": "lines 44 and 256",
+          "role": "Imports from tests.simulation.test_oaif_review and names tests.simulation.test_oaif_review in its suite list"
+        },
+        {
+          "path": "tests/simulation/test_oaif_review.py",
+          "locator": "line 8",
+          "role": "Imports from engineering.simulation.oaif_review"
+        }
+      ],
+      "dependencies": [
+        "#1269 checklist item 2 requires an intended production tree with no competing source hierarchies.",
+        "#1269 checklist item 3 requires the replacement functionality and all active consumers to be verified before any obsolete shell, adapter or compatibility layer is removed."
+      ],
+      "required_behavior": "A disposition must name which surface is authoritative for consumer-direction use and which is authoritative for projection, then either merge them or record why both persist.",
+      "compatibility_obligations": [
+        "The four legacy consumers listed above are live; deleting any legacy module without rewiring them breaks tests and an offline review runner.",
+        "docs/governance/prog-e/e02-zarc-oaif.md states the new package deliberately does not duplicate the projections and adds the missing consumer-side direction, which is a scope statement, not a retirement plan."
+      ],
+      "evidence": [
+        "git grep for oaif_review at 7ab94793 returns the four consumers listed above",
+        "git -C C:/workspace/ZARC ls-tree --name-only '7ab94793:src/engineering/integration/oaif_consumer' -> 7 modules",
+        "No supersession, retirement or merge record found in docs/governance or docs/design at 7ab94793. Re-checked at this binding: all four from.paths, all six to.paths and src/engineering/integration/oaif_consumer/__init__.py resolve at 7ab94793, and every recorded blob identity (f2824f93, 6828dba8, 496b2885, a37f2a7f, 16de10cb, 65f5e794) is byte-identical to the previous binding, so the NO-MIGRATION-DECISION-RECORDED state is unchanged."
+      ],
+      "blocking_scope": "This is a genuine engineering disposition, not an environment limit: recording one without an owner decision would invent a migration that the tree does not contain. The inventory records the gap so #1269 item 2 can close it.",
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269",
+          "zarc-labs/ZARC#1208"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-08",
+      "title": "First-party Python inline SPDX header migration (LC-01-B/C)",
+      "leg_kind": "in-tree-content-migration",
+      "action": "CONTINUE",
+      "state": "OPEN-BLOCKED-ON-PER-FILE-PROVENANCE",
+      "what_moves": "Content, not paths: an inline SPDX-License-Identifier line must be added to each first-party Python file that still relies on the aggregate REUSE annotation, after its origin and relicensing authority are recorded.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "74 tracked *.py files without an inline SPDX identifier: 63 under src/, 8 under tests/, 3 under simulation/"
+        ],
+        "measured": {
+          "tracked_python_files": 1116,
+          "with_inline_spdx": 1042,
+          "without_inline_spdx": 74,
+          "without_in_src": 63,
+          "without_in_tests": 8,
+          "without_in_simulation": 3,
+          "simulation_paths": [
+            "simulation/hardware-validation/test_hardware_validation_run.py",
+            "simulation/os-profiles/run.py",
+            "simulation/os-profiles/test_os_profiles_run.py"
+          ]
+        }
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC",
+        "paths": [
+          "the same files, with an inline SPDX-License-Identifier line"
+        ]
+      },
+      "revision_pins": [
+        {
+          "artifact": "docs/governance/license-clearance-queue.md",
+          "identity_form": "both",
+          "git_blob_sha1": "3aa02be6cf186b25642e6ce39e88e521320a6ab2",
+          "sha256": "432f62606223b0e312e785f2f0ba32a51bc7b7d9fbba9a3c0dd7780ccbce5a64",
+          "bytes": 4676,
+          "pinned_revisions": {
+            "measured_at": "27edbbcb"
+          },
+          "re_measured_at_head": "Identical counts at 7ab94793: 74 tracked .py without an inline SPDX identifier, 63 of them under src/, 8 under tests/, 3 under simulation/. The published queue is still accurate at 7ab94793 (blob 3aa02be6cf186b25642e6ce39e88e521320a6ab2, 4676 bytes)."
+        },
+        {
+          "artifact": "REUSE.toml",
+          "identity_form": "both",
+          "git_blob_sha1": "25f17c8c8f5f3294a2f4bdd4c8d0de31b48e6bc8",
+          "sha256": "8e2106c5f9e9d971586052321d34a6a9f50ed24298d641bfb1047353a3cf4da9",
+          "bytes": 78633,
+          "role": "Aggregate MIT annotation that currently covers the uncovered files."
+        },
+        {
+          "artifact": "docs/governance/apache-header-integration-2026-12-16.md",
+          "identity_form": "both",
+          "git_blob_sha1": "f89caa00c21f35cd539a2d404c6847bdb9c4eed9",
+          "sha256": "efdd973de075c5cf92422b424cbe238a806fe01b19883f275eed80f561ad7927",
+          "bytes": 2408,
+          "role": "Records the completed portion of the wave: 1,479 migrated paths with deliberate residuals."
+        }
+      ],
+      "consumers": [
+        {
+          "path": "docs/governance/license-aggregate-disposition-2026-12-17.md",
+          "git_blob_sha1": "a2c569a8fe9f4711718bc34a27231c88dab0696e",
+          "role": "Issue #1370 dual-posture disposition that the queue implements."
+        },
+        {
+          "path": "LICENSING.md",
+          "git_blob_sha1": "e38cde332bbbbe6bba559e17e52fb237de58442a",
+          "role": "Describes the aggregate fallback the queue depends on."
+        },
+        {
+          "path": "src/engineering/tooling/verification/licensing_inventory.py",
+          "role": "Licensing inventory tooling over the same population."
+        }
+      ],
+      "dependencies": [
+        "LC-01-B classification must precede LC-01-C migration.",
+        "Branch licensing/first-party-apache-headers at 624807e3570e554718e9f6228bb19410779ea1cb is retained unmerged per docs/governance/branch-consolidation-2026-12-16.md."
+      ],
+      "required_behavior": "Record origin, applicable license, copyright holders and authority to relicense before any header is inserted. Blanket header insertion without per-file provenance review is prohibited.",
+      "compatibility_obligations": [
+        "Do not mark the retained licensing candidate merged or delete it.",
+        "The aggregate annotation must stay in force until every file is individually cleared, or the covered files lose their declaration."
+      ],
+      "evidence": [
+        "python recount over git ls-files at 7ab94793: 1116 tracked .py of 2639 tracked paths, 1042 with an inline SPDX-License-Identifier, 74 without",
+        "docs/governance/branch-consolidation-2026-12-16.md (git_blob c37b43e5a7efa25e458c426141a879d70719cfff) licensing candidate disposition. This blob CHANGED since the previous binding, which recorded e7ccba79344245f4eaa938b332ce6a12b04409a0; the file was rewritten by commit 18d919ea (the 2026-12-18 estate integration record) and is now 7295 bytes with sha256 54d821ad867d82f30c7916f3df49a110942963a0f1960c42253061d5cd3edf2e. The disposition it records for the licensing candidate is unchanged in substance: the branch stays retained unmerged."
+      ],
+      "blocking_scope": "Per-file rights provenance. The queue is a review input, not a rights clearance; completing LC-01-C requires per-file origin evidence that the tree does not yet hold.",
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269",
+          "zarc-labs/ZARC#1370"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-09",
+      "title": "Repository layout and naming convergence",
+      "leg_kind": "in-tree-layout-convergence",
+      "action": "CONTINUE",
+      "state": "IN-PROGRESS-FIRST-INCREMENT",
+      "what_moves": "Paths and identifiers toward the documented target layout, with every caller, import, link, test, generated output and CI reference moved in the same change.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "docs/standards/naming-exceptions.json entries: 30 file exceptions and 5 directory exceptions"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC",
+        "paths": [
+          "target layout: docs, src, interfaces, simulation, tests, and config, examples, tools, scripts, deploy, reports, website as required"
+        ]
+      },
+      "revision_pins": [
+        {
+          "artifact": "docs/standards/naming-conventions.md",
+          "identity_form": "both",
+          "git_blob_sha1": "8dd41d875c449125bd0df1b6f1a31df9e05822c1",
+          "sha256": "a6e0be0ced474165e4a43cfa8b55cb460c32a89e3230e854d5fafbbf3b93ad48",
+          "bytes": 7062,
+          "recorded_decision": "Status: first migration increment. The current layout does not yet match the target; migration must keep callers, imports, links, tests and CI coherent."
+        },
+        {
+          "artifact": "docs/standards/naming-exceptions.json",
+          "identity_form": "both",
+          "git_blob_sha1": "21f2884f1b26a337f641a0d7455d8ebeec70dfe2",
+          "sha256": "1e82d14949bccb9195af48bf1f355cfac5dfcdb5dad3a597e007aee23d76ca1e",
+          "bytes": 7861,
+          "measured": "schema 1; 30 entries in files; 5 entries in directories"
+        },
+        {
+          "artifact": "docs/standards/terminology.json",
+          "identity_form": "both",
+          "git_blob_sha1": "d82ae6e8b0be9661ba59496c0a8114ec6ba49379",
+          "sha256": "3a0452fbc782395dc36bcaba948991599d0d5222a8865b5ca9a79ebd1c4bc770",
+          "bytes": 6313,
+          "measured": "34 terms, 14 review_words, 28 acronyms"
+        }
+      ],
+      "consumers": [
+        {
+          "path": "src/engineering/tooling/publication/check_terminology.py",
+          "identity_form": "both",
+          "git_blob_sha1": "b3d79c2b06538f5fd67012a84e5b5b4718b01948",
+          "sha256": "b47564d9c12a5a8601813d889f961741347604c05bb3c183447d0a40df2e0896",
+          "bytes": 45814,
+          "role": "Constants EXCEPTIONS = docs/standards/naming-exceptions.json and POLICY = docs/standards/terminology.json; loads both registers and refuses an entry without a reason or owner, a duplicate path or an unknown requirement."
+        },
+        {
+          "path": "tests/test_repository_naming.py",
+          "identity_form": "both",
+          "git_blob_sha1": "a043d6f63ce2395e54643b3ece59470dad9b3d97",
+          "sha256": "1c90bed56e00a662336ec1f81c2a123deb3baee5477590d7128c7e5acb56bebd",
+          "role": "Naming regressions. The previous binding asserted 20 tests passing at 121d6d8a on the authoring host. That run was NOT re-executed at 7ab94793 (local test execution is out of scope for this change); the test file itself is byte-identical (blob a043d6f63ce2395e54643b3ece59470dad9b3d97, 14350 bytes), which does not make the pass claim current. Independent review: NOT RUN."
+        },
+        {
+          "path": ".github/workflows/terminology-check.yml",
+          "identity_form": "both",
+          "git_blob_sha1": "0987c53f6e5da4deaba27e247363403cce84ca5c",
+          "sha256": "97bd8db4c1af2a217ac33cf339d4d92625c13e334d1ad3f81ba9a09d26010d10",
+          "role": "Runs the naming tests, the full inventory with --enforce, then verify-review-inventory against the exact revision."
+        }
+      ],
+      "dependencies": [
+        "Adding an exception is a reviewed change to the register, not an edit to the checker.",
+        "A changed requirements baseline needs coordinated publication, traceability and approval metadata, so identifier migration cannot be a global text replacement."
+      ],
+      "required_behavior": "Existing requirement identifiers, architecture IDs and schema keys require a complete migration map and updated references if renamed. Do not create empty placeholders or duplicate implementations.",
+      "compatibility_obligations": [
+        "Stable API/schema identifiers and published tags must be preserved.",
+        "Measured target-layout divergence at 7ab94793: root directories config, examples, tools, scripts, deploy and reports hold 0 tracked files and do not exist as trees; website holds 10, simulation 509, interfaces 16, docs 597, src 868, tests 538. docs rose from 594 at the previous binding because three governance artifacts were merged since."
+      ],
+      "evidence": [
+        "python json load of docs/standards/naming-exceptions.json at 7ab94793: keys schema, files, directories; len(files) 30, len(directories) 5 (unchanged from the previous binding)",
+        "python json load of docs/standards/terminology.json at 7ab94793: 34 terms, 14 review_words, 28 acronyms (unchanged). All three register blobs and all three consumer blobs (b3d79c2b, a043d6f6, 0987c53f) are byte-identical to the previous binding, so IN-PROGRESS-FIRST-INCREMENT stands on the same evidence.",
+        "tests/test_repository_naming.py was NOT re-executed for this re-binding; no pass or fail count is asserted at 7ab94793. Independent review: NOT RUN."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-10",
+      "title": "Inline digest computation sites migrated to the canonical serialization helper",
+      "leg_kind": "in-tree-helper-single-sourcing",
+      "action": "CONTINUE",
+      "state": "PARTIALLY-MIGRATED-DEFERRALS-DOCUMENTED",
+      "what_moves": "Import direction: 12 modules moved from inline sha256(json.dumps(...)) to the shared helper; 14 sites stay inline because migrating them would change digests already recorded in registers, manifests and sealed records.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "src/engineering/platform/capability_discovery.py:99",
+          "src/engineering/platform/chain_budget.py:135",
+          "src/engineering/platform/processor_domains.py:107",
+          "src/engineering/platform/signed_campaign.py:64",
+          "src/engineering/platform/vhal_stream.py:38",
+          "src/engineering/platform/virtual_mobility.py:8",
+          "src/engineering/services/maintenance_turnaround.py:34",
+          "src/engineering/simulation/transport_budget.py:23",
+          "src/engineering/tooling/governance/change_history_migration.py:10",
+          "src/engineering/tooling/governance/project_work_plan.py:213",
+          "src/engineering/tooling/governance/supplier_responsibility_gate.py:9",
+          "src/engineering/tooling/pipeline/merge_assessment_batches.py:47",
+          "src/engineering/tooling/publication/check_terminology.py:783",
+          "src/engineering/tooling/studio/exchange_recipient_verifier.py:28"
+        ],
+        "measured": "14 of 14 deferred sites are still present at their recorded path and line at 7ab94793, each still containing json.dumps within the recorded line window. The ledger has not drifted. Re-checked site by site at this binding rather than carried."
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC",
+        "paths": [
+          "src/engineering/local_exchange/serialization.py::canonical_bytes and ::sha256_object"
+        ]
+      },
+      "revision_pins": [
+        {
+          "artifact": "docs/governance/digest-helper-deferral-ledger-2026-12-17.md",
+          "identity_form": "both",
+          "git_blob_sha1": "789b54abe0c0a4dfae34939a80d7640ad229ab2d",
+          "sha256": "ef53e2bc5f6042df7900b805b0abfb3f3b913039fc56638399879a6a44fb3296",
+          "bytes": 6166,
+          "pinned_revisions": {
+            "migration_commit": "f40c76d4",
+            "merge_commit": "68ba9f15"
+          }
+        },
+        {
+          "artifact": "src/engineering/local_exchange/serialization.py",
+          "identity_form": "both",
+          "git_blob_sha1": "c1c7a6e6ba47f480e1475d3a7b250bded9091513",
+          "sha256": "53752a921c496fdac239a2cbaa9f29ed289e673bb9471ca11389f4157a7465e2",
+          "bytes": 3871
+        }
+      ],
+      "consumers": [
+        {
+          "path": "docs/design/engineering-services/implementation-assessments.json",
+          "git_blob_sha1": "156ab76f9b1060c673366e73ca0bd09f99712b1a",
+          "role": "Digest-pinned controlled register whose pins any re-encoding wave must recompute."
+        },
+        {
+          "path": "docs/design/engineering-services/implementation-assessment-pin-drift.json",
+          "git_blob_sha1": "2857ccbea0f5b02dd70d10e662caf9ac5033501f",
+          "role": "Pin-drift ledger regenerated by the gate; drift_manifest_sha256 09fc39bb0db8c05812976994b91f9cc9545e61a0203654a27aab534b8bf0b2f0 at 7ab94793 (blob 860f2a9d347e09e6d4c373cc0f223f9f13f1ba3d, 8502 bytes). The previous binding recorded 05ba153331650e9ebd5fa4052171711d9daa73e27e68d101bc8958239da1c62a at blob 2857ccbe; the ledger was regenerated by commits fe1c57b3 and c77913f0 in between."
+        },
+        {
+          "path": "tests/local_exchange/test_engineering_studio.py",
+          "role": "Runs exchange_recipient_verifier.py as a standalone stdlib-only script outside the checkout, which is why deferred site 14 cannot take a package-relative import."
+        }
+      ],
+      "dependencies": [
+        "Every committed digest, manifest, drift-ledger entry, assessment pin or sealed record computed with a deferred site's inline encoding must be recomputed in the same wave."
+      ],
+      "required_behavior": "Never re-pin a sealed record without the owning gate's review. Re-migration requires enumerating dependents first.",
+      "compatibility_obligations": [
+        "Deferred site 14 may migrate only together with resolving the standalone-script constraint."
+      ],
+      "evidence": [
+        "python re-check of the 14 recorded path:line sites at 7ab94793: 14 of 14 present and still calling json.dumps within the recorded line window. Re-run site by site for this binding, not carried from 121d6d8a.",
+        "git -C C:/workspace/ZARC grep -l sha256_object 7ab94793 -- src -> 102 files already use the helper (unchanged from the previous binding)"
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-11",
+      "title": "Assessment evidence pin freshness (drift ledger)",
+      "leg_kind": "revision-bound-register",
+      "action": "CONTINUE",
+      "state": "LIVE-WITH-MEASURED-DRIFT",
+      "what_moves": "Nothing moves directly. The ledger is the freshness mechanism that makes drifted structural evidence pins visible to CI, which is what #1269 depends on to keep its inventory honest as the tree moves.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "records declare their own reviewed_base",
+        "paths": [
+          "docs/design/engineering-services/implementation-assessments.json"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC",
+        "paths": [
+          "docs/design/engineering-services/implementation-assessment-pin-drift.json"
+        ]
+      },
+      "revision_pins": [
+        {
+          "artifact": "docs/design/engineering-services/implementation-assessments.json",
+          "identity_form": "both",
+          "git_blob_sha1": "156ab76f9b1060c673366e73ca0bd09f99712b1a",
+          "sha256": "061f5b42c927b26e9bfce00282e4bf69ecbd97e0bdf08b70d150ba867afd7057",
+          "bytes": 2482425,
+          "measured": "859 distinct pinned source paths recovered from the reviewed_files maps of the 428 records at 7ab94793; required per-record fields are requirement_id, reviewed_base, pin_algorithm, reviewed_files, and all 428 records carry them. The previous binding recorded 154 for the same field against a byte-identical blob (156ab76f9b1060c673366e73ca0bd09f99712b1a, 2482425 bytes); 154 could not be reproduced by any definition tried (all keys, src/ only, code extensions, tests/), so the figure was replaced with the reproducible one instead of being carried forward."
+        },
+        {
+          "artifact": "docs/design/engineering-services/implementation-assessment-pin-drift.json",
+          "identity_form": "sha256",
+          "schema": "zarc.assessment-pin-drift-ledger/1",
+          "git_blob_sha1": "860f2a9d347e09e6d4c373cc0f223f9f13f1ba3d",
+          "sha256": "450d7d39e94925fb67423aa9ff144c3140cab8658ea1267f1323ccba5af39d55",
+          "bytes": 8502,
+          "measured_at_head": {
+            "records": 428,
+            "pins": 3957,
+            "drifted_pins": 1675,
+            "drifted_records": 326,
+            "states": {
+              "CONTENT_CHANGED_AT_HEAD": 1675
+            },
+            "pin_algorithm_counts": {
+              "git-blob-sha1": 14,
+              "sha256-blob-bytes": 414
+            },
+            "drift_manifest_sha256": "09fc39bb0db8c05812976994b91f9cc9545e61a0203654a27aab534b8bf0b2f0",
+            "acceptance": "NOT RUN"
+          }
+        }
+      ],
+      "consumers": [
+        {
+          "path": ".github/workflows/verify-assessment-pins.yml",
+          "identity_form": "both",
+          "git_blob_sha1": "4d4ceb67b2750dff8a060b2894ce76013073cdc6",
+          "sha256": "35085a43162eead5db5ebc21c018ef204d54565a404a2a76594da9129c69dad9",
+          "role": "Runs python3 -m engineering pipeline verify-assessment-pins, then --refresh-ledger and git diff --exit-code on the ledger, and asserts the refresh never touches implementation-assessments.json."
+        },
+        {
+          "path": "src/engineering/tooling/pipeline/verify_assessment_pins.py",
+          "identity_form": "both",
+          "git_blob_sha1": "d1c54e0f67388f7432c6081303490a61502b5662",
+          "sha256": "ae25550ecdc03ac3efaa1681299bc605dbf2bc4b075f4c5563ea6c536224fc49",
+          "role": "LEDGER_PATH and LEDGER_SCHEMA are defined here; regeneration requires a clean tracked checkout and refuses CRLF."
+        }
+      ],
+      "dependencies": [
+        "Any change to a pinned path requires the drift ledger to be regenerated with --refresh-ledger in the same change."
+      ],
+      "required_behavior": "A green run proves only that every pin reproduces at its own declared reviewed_base under its declared pin_algorithm, and that moved content equals what the ledger enumerates. It does not prove the assessed behaviour still works.",
+      "compatibility_obligations": [
+        "Never hand-edit the ledger; it is generated.",
+        "1675 drifted pins in 326 of 428 records are separately scoped historical freshness gaps, not runtime defects; #1269 must not treat a green pin gate as migration evidence. The previous binding recorded 1626 in 324; the increase tracks the ZARC commits merged since, not a change in the pinning method."
+      ],
+      "evidence": [
+        "python json load of the checked-in ledger at 7ab94793 (blob 860f2a9d347e09e6d4c373cc0f223f9f13f1ba3d) and the counters printed above",
+        "gh api and git ls-remote confirm the ZARC tip this ledger was regenerated against is 7ab94793, which is 9 commits past the previous binding",
+        ".github/workflows/verify-assessment-pins.yml refresh step"
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269",
+          "zarc-labs/ZARC#1219"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-12",
+      "title": "Runtime domain compatibility layer retained with verified active consumers",
+      "leg_kind": "retained-compatibility-layer",
+      "action": "RETAIN",
+      "state": "REMOVAL-NOT-AVAILABLE",
+      "what_moves": "Nothing. This leg is recorded because #1269 item 3 requires active consumers to be verified before any internal compatibility layer is removed, and this layer's consumers are live.",
+      "from": {
+        "repository": "zarc-labs/ZARC",
+        "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "paths": [
+          "src/runtime/core/include/zarc/domain_compat.h",
+          "src/runtime/core/src/domain_compat.c"
+        ]
+      },
+      "to": {
+        "repository": "zarc-labs/ZARC",
+        "paths": [],
+        "note": "No retirement target exists in the tree at the bound revision."
+      },
+      "revision_pins": [
+        {
+          "artifact": "src/runtime/core/include/zarc/domain_compat.h",
+          "identity_form": "both",
+          "git_blob_sha1": "de0c2dcd7c10d4c3dd1015ce424dbad5617ba847",
+          "sha256": "3660c66fddd5727f3f0e69539de0e345fb5de7c36dcfcb84b09fd383ec37212f",
+          "bytes": 3261
+        },
+        {
+          "artifact": "src/runtime/core/src/domain_compat.c",
+          "identity_form": "both",
+          "git_blob_sha1": "1a18859d147a3c7e9ac202d6ddd5c9e791db7025",
+          "sha256": "2048aa22fc7bd3c248c386e936e9d348fd97cffccc1454c2f20286afe09fd01d",
+          "bytes": 5343
+        },
+        {
+          "artifact": "src/runtime/core/CMakeLists.txt",
+          "identity_form": "both",
+          "git_blob_sha1": "f07383232211b3b79e030da8729eb76b31889577",
+          "sha256": "59cbc0c96a92d5bf53c7094127e42c42fecf8ad413c352c8d1557815ab240a49",
+          "bytes": 10066,
+          "role": "Line 24 compiles src/domain_compat.c into the library; line 79 exports domain_compat.h."
+        }
+      ],
+      "consumers": [
+        {
+          "path": "src/runtime/core/CMakeLists.txt",
+          "locator": "lines 24 and 79",
+          "role": "Build membership and public header export"
+        },
+        {
+          "path": "src/runtime/core/tests/CMakeLists.txt",
+          "identity_form": "git-blob-sha1",
+          "git_blob_sha1": "078f2ecc5c532e8669c9bd80cde36be2d4b277bc",
+          "locator": "line 150",
+          "role": "Names domain_compat in the linked test library set"
+        },
+        {
+          "path": "src/runtime/core/tests/test_domain_compat.c",
+          "role": "Dedicated C regression"
+        },
+        {
+          "path": "tests/test_b02_native_contract_gate.py",
+          "identity_form": "both",
+          "git_blob_sha1": "643be611cf0ad09e6e913d5bcc11f852d1cea338",
+          "sha256": "44bbbfb4694ccb267be71e4526739a6c1ab43047288672b1901ced030afb5144",
+          "bytes": 16606,
+          "locator": "lines 6, 288 and 308",
+          "role": "Python gate that builds and runs the domain_compat check and expects ZARC-DOMAIN-COMPAT PASS"
+        }
+      ],
+      "dependencies": [
+        "B02 native contract gate"
+      ],
+      "required_behavior": "Removal requires a replacement surface plus rewiring of all four consumers; none is recorded.",
+      "compatibility_obligations": [
+        "This is the documented pattern for retained layers: the register says RETAIN with the consumer proof instead of leaving an unrecorded gap."
+      ],
+      "evidence": [
+        "git grep domain_compat at 7ab94793 returns the four consumer locations above and no retirement note. Re-measured at this binding: both source files and all three consumer blobs (f0738323, 078f2ecc, 643be611) are byte-identical to the previous binding, so the REMOVAL-NOT-AVAILABLE state stands on the same consumer proof."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269"
+        ]
+      }
+    },
+    {
+      "id": "ZL-LEG-13",
+      "title": "OAIF internal codename paths cut over to semantic names upstream",
+      "leg_kind": "cross-repository-source-move",
+      "action": "MONITOR-NO-ZARC-CONSUMER-PATH",
+      "state": "COMPLETED-UPSTREAM-NO-ZARC-SIDE-LEG",
+      "what_moves": "104 OAIF paths whose names carried internal track codenames (d0x/e0x) were renamed to semantic names, e.g. bindings/c/d07_model_metadata.c to bindings/c/model_metadata.c and specifications/draft-d03-numeric-semantics.md to specifications/draft-numeric-semantics.md. The 27 published contract/schema identifiers (draft.oaif.d03-numeric-semantics/1 and the oaif.d0X-*/1 families) were deliberately NOT renamed, and 19 test-vectors/*-v1.json immutable vectors were neither edited nor renamed.",
+      "from": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "a7ad0a96dfa78d8c72d07836e939cae97d4b600a",
+        "paths": [
+          "bindings/c/d07_model_metadata.c",
+          "specifications/draft-d03-numeric-semantics.md",
+          "specifications/draft-d04-observation-stream.md",
+          "test-vectors/d03-fixed-point-v1.json"
+        ],
+        "note": "The first two and the third are representative entries of the 104-path table in docs/codename-rename-map.md; the test-vectors path is one of the 19 recorded as immutable and preserved. Only the four listed paths were individually verified in both trees; the remaining 100 are covered by the decision record and by the merge-diff rename count below."
+      },
+      "to": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+        "paths": [
+          "bindings/c/model_metadata.c",
+          "specifications/draft-numeric-semantics.md",
+          "specifications/draft-observation-stream.md",
+          "test-vectors/d03-fixed-point-v1.json"
+        ]
+      },
+      "revision_pins": [
+        {
+          "artifact": "governance/codename-cutover-decision-2026-12-18.json (zarc-labs/OAIF)",
+          "identity_form": "both",
+          "git_blob_sha1": "e8a6a7b49a8e640dd9a143cc3060b306f73f7116",
+          "sha256": "491b29760012e39aa4bb0e71e49a25ce0af6295471fb982a838476fb59150578",
+          "bytes": 19274,
+          "schema": "oaif.codename-cutover-decision/1",
+          "measured": "status OWNER_AUTHORIZED_COMPATIBLE_MIGRATION, normative_admission false, 104 entries in renames; scope decisions A-E recorded.",
+          "pinned_revisions": {
+            "oaif_merge_commit": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+            "oaif_first_parent": "a7ad0a96dfa78d8c72d07836e939cae97d4b600a"
+          }
+        },
+        {
+          "artifact": "docs/codename-rename-map.md (zarc-labs/OAIF)",
+          "identity_form": "both",
+          "git_blob_sha1": "e146dc3a692094809f5d0426cddb43883dc24161",
+          "sha256": "ca3b844aede2ce6d32d0461b81a82442eaea9ffccb66a4642a030545aad4b99e",
+          "bytes": 29347
+        }
+      ],
+      "consumers": [
+        {
+          "path": "docs/oaif-review-manifest.json",
+          "identity_form": "both",
+          "git_blob_sha1": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+          "sha256": "d6ca189acdc8b28615e3dac731b5984c4adddc9fde8bc0093f8f10315a34b663",
+          "role": "ZARC's mirror of the OAIF candidate manifest. Unchanged by the cutover: the blob still resolves in the OAIF repository and the candidate tree it names still exists at f235db18."
+        },
+        {
+          "path": "src/engineering/simulation/oaif_review.py",
+          "identity_form": "both",
+          "git_blob_sha1": "f2824f93fe16e196c0368968a808874df618b88c",
+          "sha256": "e450dfeeea333f5373b8026b9d496cce650ed1a350dc49b1d7065e8d1bd8e27f",
+          "bytes": 7961,
+          "role": "Binds OAIF draft contract identifiers, not OAIF file paths, so the preserved published contract IDs (scope decision B) keep it valid across the rename."
+        }
+      ],
+      "dependencies": [
+        "OAIF #16 (normative admission) and #60 (shared release consumption) remain the gate for any authority change; the cutover explicitly did not promote DRAFT contracts.",
+        "ZARC #1269 item 5 (no archival dumping grounds) is satisfied upstream by relocating in place rather than archiving; no ZARC-side copy of an old codename path exists."
+      ],
+      "required_behavior": "If ZARC ever pins an OAIF file path rather than a contract identifier or a blob, that pin must be re-pointed through a successor-pin exception of this kind; silent re-pointing of a digest pin is the failure mode this leg records.",
+      "compatibility_obligations": [
+        "Measured: no file in ZARC (.github, docs, src, tests) at 7ab94793 references any of the 104 OAIF from-paths renamed by the cutover, searched as literal strings, so the cutover creates no ZARC breakage. CORRECTION to the previous binding: the same search over Studio contracts, docs, tools, runtime and src at ccb43586 does NOT return no hit. Studio tools/xrepo-sdk-bindings.mjs names 5 of the 104 renamed from-paths (bindings/js/d07_model_metadata.mjs, bindings/d07/generated/model_metadata.mjs, bindings/d07/generated/model_metadata.json, bindings/python/oaif_d07.py, bindings/d07/generated/model_metadata.py); git cat-file -e against OAIF f235db18 shows all 5 from-paths absent and all 5 successor paths present. That is a Studio-side stale reference, not a ZARC leg, and no ZARC gate consumes it; it is recorded here because it falsifies the previous blanket claim.",
+        "Renamed OAIF paths are historical-identity changes inside a DRAFT upstream; ZARC records the merge commit and the decision-record blob so the change is attributable. The ZARC-side pin state is unchanged: ZARC pins no OAIF file path."
+      ],
+      "evidence": [
+        "git -C C:/workspace/OAIF log --format='%H %s' -1 f235db18 -> 'Merge pull request #173 from zarc-labs/owner-codename-cutover'",
+        "git -C C:/workspace/OAIF diff --name-status -M f235db18^1 f235db18 -> 104 rename entries (R051..R100), 37 modified, 1 added versus the first parent, 142 lines total; f235db18 has parents a7ad0a96 and e47e1b8f, so the first parent is the one cited in from.revision. This CORRECTS the previous binding, which recorded 92 renames and explained the gap against the decision record's 104. Re-measured now, the merge-diff rename count equals the decision record's 104 renames exactly (104 distinct from-paths, 104 distinct to-paths), so that explanation no longer applies and was removed rather than restated.",
+        "git -C C:/workspace/OAIF cat-file blob f235db18:governance/codename-cutover-decision-2026-12-18.json -> renames array length 104, status OWNER_AUTHORIZED_COMPATIBLE_MIGRATION, normative_admission false, preserved_immutable_vectors length 19, scope_decisions A-E (blob e8a6a7b4, 19274 bytes, unchanged)",
+        "python literal search of all 104 renamed from-paths over ZARC .github docs src tests at 7ab94793 -> 0 files",
+        "python: docs/codename-rename-map.md (blob e146dc3a692094809f5d0426cddb43883dc24161, 29347 bytes) and the four representative paths of this leg re-verified: all three from-paths resolve at a7ad0a96, all three successor to-paths resolve at f235db18, and test-vectors/d03-fixed-point-v1.json carries the identical blob eaaa8ddbef00 and 7955 bytes at both, which is the immutability claim in this leg's title text."
+      ],
+      "blocking_scope": null,
+      "tracking": {
+        "issues": [
+          "zarc-labs/ZARC#1269",
+          "zarc-labs/OAIF#173"
+        ]
+      }
+    }
+  ],
+  "absent_legs": [
+    {
+      "id": "ZL-ABS-01",
+      "question": "Does any OAIF path move into ZARC as part of the zero-legacy programme?",
+      "answer": "NO SUCH LEG. The recorded harmonization verdict of 2026-12-17 is consolidate-existing-standards, pin-and-gate, with explicitly no OAIF authority migration, and the structural-migration snapshot asserts no authority transfer. Only OAIF candidate artefacts are mirrored into ZARC (ZL-LEG-04); no OAIF source tree is scheduled to move.",
+      "evidence": "docs/governance/structural-migration-status-2026-12-17.md OAIF section; docs/governance/prog-e/e01-contract-authority.md ownership rule"
+    },
+    {
+      "id": "ZL-ABS-02",
+      "question": "Is there a migration leg for the target-layout directories config, examples, tools, scripts, deploy and reports?",
+      "answer": "NO SUCH LEG. None of these root directories exists in the tree. git ls-files returns 0 tracked files for each. The naming conventions list them as 'as required', so absence is conformance, not debt. Recording a move here would fabricate a target.",
+      "evidence": "git ls-files config examples tools scripts deploy reports -> all 0"
+    },
+    {
+      "id": "ZL-ABS-03",
+      "question": "Is a single revision-bound migration inventory already present as one artifact?",
+      "answer": "PARTIALLY, AND NOT IN MACHINE-READABLE FORM. docs/governance/zero-legacy-migration-inventory-2026-12-18.md (merged into pre-main via PR #1441) is a prose register that enumerates 13 legacy-structural ELEMENTS with owner dispositions across the three repositories, bound to ZARC 2eb68bfb, Studio 9944724d and OAIF 0ca442da. It carries no from/to path pairs per leg, no blob identities and no consumer locators, so the checklist item's machine-readable leg register still did not exist when this register was authored. Both artifacts are kept: the prose register is the element/owner disposition view, this JSON is the leg/path/identity view, and every revision this JSON cites is recomputed rather than inherited. Those three prose-register binding revisions are all stale at this binding (measured ZARC 7ab94793, Studio ccb43586, OAIF f235db18), but the prose file's bytes are unchanged, so it remains a valid record of the owner dispositions it carries; it is left in place, unedited, and this JSON does not supersede it.",
+      "evidence": "git rev-parse 7ab94793:docs/governance/zero-legacy-migration-inventory-2026-12-18.md -> 3d487f47cef4ac608aeebf07b57238e4978b6243 (11575 bytes, sha256 3b065a011d022e7fec6a73ec0e33c7132230ad9be228a0cc6d83d5b83756aa00, recomputed with git cat-file blob | sha256sum); the blob is identical to the previous binding, so the prose register was not touched by the 9 intervening ZARC commits. Its own first line claims it is 'the single revision-bound migration inventory required by #1269 checklist item 1'; this register disputes only that the claim covers a machine-readable leg/path/identity view, not the owner decisions it records. Measured current tips at re-measurement: ZARC main and pre-main 7ab94793ed9c9c8b043895d5a0d1e939f025a640, Studio main and pre-main ccb43586ebf98da40e9c10fd898de2d7106e6186, OAIF main and pre-main f235db18928c68dc77ad7c9b0363644cc68cb1d1."
+    },
+    {
+      "id": "ZL-ABS-04",
+      "question": "Do the staged_migration modules represent a structural migration leg for this programme?",
+      "answer": "NO. src/engineering/simulation/staged_migration*.py, .github/workflows/verify-staged-migration-peer.yml and docs/design/engineering-services/staged-migration-independent-reader.md describe a ZARC product feature: a staged native CAN/LIN migration campaign with an independent DBC interpretation check, tracked under issue #896. The name collides with the structural programme; it is not a repository migration.",
+      "evidence": "docs/design/engineering-services/staged-migration-independent-reader.md: 'Issue #896 - independent DBC interpretation ... The existing staged native migration campaign already builds and executes the generated C receiver with the original synthetic CAN/LIN fixtures.'"
+    },
+    {
+      "id": "ZL-ABS-05",
+      "question": "Are the dated audit-snapshot registers migration inputs?",
+      "answer": "NO. docs/governance/structural-migration-status-2026-12-17.md itself has zero programmatic readers: searching .github, src, tests and docs for its filename returns only its own text and prose mentions. The dated *-exact-main-review-register.json files are cited as evidence sources by docs/governance/master-task-register.csv rows, not loaded by any gate. They are retained historical evidence under #1269 item 5, not migration inputs, and this inventory does not treat their absence of readers as a licence to delete them.",
+      "evidence": "grep for structural-migration-status across .github src tests docs -> self-references and prose only"
+    },
+    {
+      "id": "ZL-ABS-06",
+      "question": "Is there a ZARC-side pin binding a ZARC-Studio source tree for structural consumption?",
+      "answer": "NO, ONLY COMMIT ANCHORS. ZARC pins Studio revisions (ZL-LEG-05, ZL-LEG-06) and byte-compares a fixed file set, but no ZARC workflow copies Studio source into the ZARC tree. The read-only sibling checkout used by Programme E is a developer-workstation path recorded in docs/governance/prog-e/e01-ownership.json and e02-ownership.json, not a repository structure.",
+      "evidence": "docs/governance/prog-e/e01-ownership.json read_only_inputs lists 'C:/workspace/ZARC-Studio (sibling checkout, main e09625b)' marked READ-ONLY reference; no workflow materialises Studio source into ZARC"
+    }
+  ],
+  "counters": {
+    "legs": 13,
+    "absent_legs": 6,
+    "legs_by_state": {
+      "BLOCKED-ON-OWNER-ADMISSION": 1,
+      "MIGRATED-IN-SYNC": 1,
+      "IN-SYNC-NO-REMOVAL-LEG": 1,
+      "IN-SYNC-BUT-PINNED-REVISION-STALE": 1,
+      "CURRENT-WITHIN-TOLERANCE": 1,
+      "MIGRATED-THEN-RETIRED": 1,
+      "NO-MIGRATION-DECISION-RECORDED": 1,
+      "OPEN-BLOCKED-ON-PER-FILE-PROVENANCE": 1,
+      "IN-PROGRESS-FIRST-INCREMENT": 1,
+      "PARTIALLY-MIGRATED-DEFERRALS-DOCUMENTED": 1,
+      "LIVE-WITH-MEASURED-DRIFT": 1,
+      "REMOVAL-NOT-AVAILABLE": 1,
+      "COMPLETED-UPSTREAM-NO-ZARC-SIDE-LEG": 1
+    },
+    "legs_requiring_owner_admission": [
+      "ZL-LEG-01",
+      "ZL-LEG-07",
+      "ZL-LEG-08"
+    ],
+    "note": "Recounted from legs[] after the re-binding, not inherited: 13 legs, 6 absent legs, 13 distinct states, and no leg changed state as a result of the re-binding. Two legs changed their recorded identity values (ZL-LEG-05 pin retarget, ZL-LEG-11 drift ledger) and one leg's justification prose was corrected (ZL-LEG-13), but each still satisfies the condition its state name asserts."
+  },
+  "non_claims": [
+    "No product acceptance, independent review, formal approval, release qualification or hardware qualification is claimed or implied by any entry. Independent review: NOT RUN.",
+    "Nothing in this register was verified by executing the full test campaign; the exact-revision campaign record is a separate artifact under issue #1214.",
+    "No reviewer, review date or approval disposition is recorded.",
+    "The states describe structural facts at the bound revisions only.",
+    "This file does not supersede the prose element register docs/governance/zero-legacy-migration-inventory-2026-12-18.md (merged as PR #1441) and does not restate, reverse or approve any owner decision recorded there. The two artifacts are kept deliberately separate: that one is the element/owner disposition view, this one is the leg/path/identity view."
+  ],
+  "related_registers": {
+    "note": "Registers that already occupy part of the #1269 item 1 space, recorded so the relationship is explicit instead of implicit. None of them is superseded by this file; each carries different columns.",
+    "entries": [
+      {
+        "path": "docs/governance/zero-legacy-migration-inventory-2026-12-18.md",
+        "role": "Element-level legacy-structural inventory (13 elements, owner status, prose tables) merged via PR #1441, blob 3d487f47cef4ac608aeebf07b57238e4978b6243 at 7ab94793. It is a separate record with separate columns; this register neither supersedes it nor edits it, and its bound revisions remain stale in a way that does not invalidate the owner dispositions it carries."
+      },
+      {
+        "path": "docs/governance/component-ownership-registry.json",
+        "role": "Authoritative-owner registry for components, added via PR #1442 for #1208 WP02. This inventory's legs name paths and pins, not component owners."
+      },
+      {
+        "path": "docs/governance/prog-e/duplication-cross-repo-baseline.json",
+        "role": "The 46 accounted cross-repository exact-duplication groups that ZL-LEG-03 and ZL-LEG-04 depend on."
+      },
+      {
+        "path": "docs/governance/structural-migration-status-2026-12-17.md",
+        "role": "The coordination snapshot that first recorded the absence of this artifact; its remaining-scope item 1 now points here."
+      }
+    ]
+  },
+  "landing_addendum": {
+    "recorded_at": "2026-12-18, at the moment this register was landed rather than measured",
+    "why_this_exists": "Every revision-bound identity in this file was measured at the recorded timestamps. The published tips then moved again while the register was being landed. The binding is left untouched because it is what was measured; this addendum records what is true at landing, so a reader can tell the two apart without re-running the measurement.",
+    "tips_at_landing": {
+      "zarc-labs/ZARC": {
+        "main": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+        "pre_main": "7501213a5c6dfdfbc1914f7dce2484e8d8b67176",
+        "note": "pre-main advanced past the binding by the docs-only merge of PR #1451, which touches no path cited by this register."
+      },
+      "zarc-labs/ZARC-Studio": {
+        "main": "be31fd215d61e1b9e03069a64998d29aae3c05a4",
+        "pre_main": "be31fd215d61e1b9e03069a64998d29aae3c05a4",
+        "note": "advanced past the binding by PRs #754 and #755; Consolidated main verification 50218262095 success at this revision."
+      },
+      "zarc-labs/OAIF": {
+        "main": "4464860b9eed26af9291d0384be33adeb7b255fc",
+        "pre_main": "4464860b9eed26af9291d0384be33adeb7b255fc",
+        "note": "advanced past the binding by PR #174; Standalone review verification 50217875630 success at this revision."
+      }
+    },
+    "reference_re_verification": {
+      "method": "Every repository/revision/path triple in legs and absent_legs was resolved with git cat-file -e <revision>:<path> against the checkout named by that entry's own repository field, after stripping an optional :<line> locator suffix. No path was resolved by set-difference across tips.",
+      "total_references": 71,
+      "resolve_at_cited_revision": 64,
+      "deliberate_prose_locators": 2,
+      "descriptive_entries_without_a_revision": 5,
+      "unresolvable_paths": 0,
+      "prose_locator_examples": [
+        "74 tracked *.py files without an inline SPDX identifier: 63 under src/, 8 under tests/, 3 under simulation/",
+        "docs/standards/naming-exceptions.json entries: 30 file exceptions and 5 directory exceptions"
+      ],
+      "reading_rule": "A paths entry may be a repository-relative path, a path plus line locator, or a deliberately prose locator naming a measured count. The last kind is not a file and is never resolved as one."
+    },
+    "non_claims": [
+      "This addendum is not a re-measurement of the legs; each leg keeps the revision it was measured against.",
+      "No approval, review disposition or acceptance is recorded here; independent review is NOT RUN."
+    ]
+  }
+}
