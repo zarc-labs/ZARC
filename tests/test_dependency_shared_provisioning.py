@@ -12,15 +12,35 @@ class DependencySharedProvisioningTests(unittest.TestCase):
                 self.assertIn("bash .github/scripts/install-native-host-tools.sh", content)
                 self.assertNotIn("sudo apt-get install -y cmake ninja-build gperf ccache", content)
 
-    def test_recorded_renode_peripheral_fixtures_use_python_only(self):
+    def test_renode_peripheral_replay_runs_after_live_scenario_execution(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = root / ".github/workflows/verify-renode-peripherals.yml"
-        content = workflow.read_text(encoding="utf-8")
-        # This restored gate replays fixtures; live Renode verification is
-        # handled by verify-renode.yml, which still checks native provisioning.
-        self.assertIn("run: python -m unittest -v tests.simulation.test_replay", content)
-        self.assertIn("run: python -m unittest -v tests.simulation.test_twin", content)
-        self.assertNotIn("install-native-host-tools.sh", content)
+        content = (root / ".github/workflows/verify-renode-peripherals.yml").read_text(encoding="utf-8")
+        # c0879aeb/409a4cec pinned this gate as replay-only — "no install-native-host-tools.sh,
+        # live Renode is verify-renode.yml's job" — because that is all the post-withdrawal file
+        # did: ef59a7b5 had replaced the command sequence with the unit tests of the replay and
+        # twin tooling. 8c74e359 restored the real execution, so the file now builds scenario
+        # firmware (which needs the shared native toolchain) and runs renode-test per scenario.
+        # Asserting the withdrawn shape would have pinned the regression, so what is asserted here
+        # is the property that survives the restoration: replay and twin validation still run on
+        # the interpreter the job activates, and they run against evidence captured by a scenario
+        # that demonstrably executed.
+        for command in ("python -m unittest -v tests.simulation.test_replay",
+                        "python -m unittest -v tests.simulation.test_twin"):
+            self.assertIn(command, content)
+            self.assertNotIn("run: " + command, content,
+                             "the fixture step is no longer a block scalar with its own pipefail")
+        self.assertIn("set -euo pipefail\n          python -m unittest -v tests.simulation.test_replay", content)
+        self.assertIn("set -euo pipefail\n          python -m unittest -v tests.simulation.test_twin", content)
+        self.assertIn("renode-test --results-dir", content,
+                      "the gate no longer executes a scenario in the emulator")
+        self.assertLess(content.index("renode-test --results-dir"),
+                        content.index("python -m unittest -v tests.simulation.test_replay"),
+                        "replay runs before any scenario could have produced evidence")
+        self.assertIn("bash .github/scripts/install-native-host-tools.sh", content)
+        # The vacuity guard: a leg whose firmware never built or whose robot file matched no
+        # keyword must fail, so the step that refuses an empty transcript is load-bearing.
+        self.assertIn("no execution transcript for", content)
+        self.assertIn("no firmware image for", content)
 
 if __name__ == "__main__":
     unittest.main()
