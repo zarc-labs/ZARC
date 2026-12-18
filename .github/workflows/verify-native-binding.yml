@@ -63,6 +63,7 @@ jobs:
         if: always()
         with:
           name: native-binding-evidence
+          retention-days: 90
           path: |
             build/binding-evidence/
             build/binding-results/

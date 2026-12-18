@@ -81,5 +81,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: wp04-native-peripheral-cases
+          retention-days: 90
           path: ${{ runner.temp }}/wp04-native-cases/
           if-no-files-found: warn

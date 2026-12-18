@@ -35,5 +35,11 @@ jobs:
         if: always()
         with:
           name: terminology-audit
+          # Debug capture, not retained evidence (1451 existing captures = 215.7 GiB,
+          # the largest single contributor to the repository's 475.2 GiB retained; the
+          # audit is rebuilt from tracked bytes on every run and the durable record is
+          # the committed docs/governance/terminology-compliance-register-2026-12-16.md).
+          # Shortened from the 90-day default, which is what lets the total grow bound.
+          retention-days: 14
           path: build/terminology-audit.json
           if-no-files-found: error

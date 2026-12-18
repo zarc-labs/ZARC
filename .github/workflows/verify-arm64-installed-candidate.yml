@@ -38,4 +38,5 @@ jobs:
         if: always()
         with:
           name: arm64-cpu-candidate-${{ github.sha }}
+          retention-days: 90
           path: build/arm64-evidence/

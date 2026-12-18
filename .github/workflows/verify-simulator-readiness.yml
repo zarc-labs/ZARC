@@ -70,6 +70,7 @@ jobs:
         if: always()
         with:
           name: qemu-logical-evidence
+          retention-days: 90
           path: build/qemu-evidence/
       - name: Execute repeated ARM and RV32 QEMU native campaign
         run: |
@@ -91,6 +92,13 @@ jobs:
         if: always()
         with:
           name: qemu-repeated-native-campaign
+          # Debug capture, not retained evidence (609 existing captures = 0.5 GiB; an
+          # if-always copy of the --repeats 2 campaign the same step asserts in run,
+          # and no committed record cites this artifact name). Its
+          # build/qemu-evidence/campaign.sha256 is written after qemu-logical-evidence
+          # is uploaded, so no artifact retains that digest at any setting. Shortened
+          # from the 90-day default, which lets the total grow without bound.
+          retention-days: 14
           path: |
             ${{ runner.temp }}/zarc-wp04-native-ecu/
             ${{ runner.temp }}/zarc-wp04-live-ecu/
@@ -132,6 +140,7 @@ jobs:
         if: always()
         with:
           name: silkit-coordinated-time-evidence
+          retention-days: 90
           path: build/time-evidence/
   vss:
     runs-on: ubuntu-24.04
@@ -173,4 +182,5 @@ jobs:
         if: always()
         with:
           name: vss-mapping-evidence
+          retention-days: 90
           path: build/vss-evidence/
