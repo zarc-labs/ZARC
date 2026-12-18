@@ -27,8 +27,8 @@
   "recorded_commit_date": "2026-12-04T17:58:32+01:00",
   "recorded_branch": "design/5.0.0-system-architecture",
   "artifact_sha256": {
-    "docs/requirements/5.0.0/README.md": "32bb9f5786cbed5e9a6a650e7e47dcf412f410d3db33c54afaba2607f41dc103",
-    "docs/requirements/5.0.0/approval.json": "fbcc1454888cd7843d5c4923b7c87fda686aabcdecdda661cbd8be6a1f9c06f3",
+    "docs/requirements/5.0.0/README.md": "05ffaa01927379a80bfc8c022c356704f7ab4887fac4057c8a69e39d5a9cc5fd",
+    "docs/requirements/5.0.0/approval.json": "265ebe4dc0cbb06671ada694fdb94e5c388b1a47bc7a2b2ab2855ba7e201935c",
     "docs/requirements/5.0.0/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
     "docs/requirements/5.0.0/manifest.json": "055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d",
     "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65",

@@ -5,6 +5,18 @@
 cryptography==50.0.0 --hash=sha256:b42a28c1844fd9de8f3f7d540e36b66f3a9c83fceac7170ebc7a6a19edd9dcae --hash=sha256:06a32a980526a6ab9a4b9bf8f7385800791e2bb960903cb6b530e4817509a3b7 --hash=sha256:105110f43a471dbd0060b9c9516cb8a6a79233631a04cc2ba16f28323ac6e025 --hash=sha256:37fdb0d0111f1e2ff07139dfb79f1b49531f8e213c46f1163dd7642979b58c47 --hash=sha256:82148ec5bddac30b51a5b3c1945075f896fa022cb93f8e4a01e9f6ee95292c5f --hash=sha256:a91296cb61e8df6f86d0c19cc4068228da256bf59bf86049fbd821084565327f
 lxml==6.1.1 --hash=sha256:ebe6af670449830d6d9b752c256a983291c766a1365ba5d5460048f9e33a7818 --hash=sha256:54a7f95e4de5fb94e2f9f4b9055c6ba33bf3d628fd77a1d647c5923caa2cdcdc
 jsonschema==4.26.0 --hash=sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce
+# PyYAML is a root, not a transitive member: nothing above pulls it. tests/test_gate_restoration.py
+# parses every admitted workflow with yaml.safe_load to assert that the verification gates withdrawn
+# in ef59a7b5 stayed restored, and this venv is the only interpreter that runs the full-discovery
+# campaign, so without this line the suite degrades to
+# "ERROR: tests.test_gate_restoration (unittest.loader._FailedTest)" and the gate it guards stops
+# being checked in CI. The version matches the exact pin already admitted for CI tooling in
+# ci-python-tools-requirements.txt; the hashes were read from https://pypi.org/pypi/PyYAML/6.0.5/json
+# and then re-computed over the downloaded wheels, which agreed with the published digests. PyYAML
+# ships one x86_64 Linux wheel per interpreter tag (its tag string carries the manylinux_2_17 and
+# _2_28 compatibility levels together), so the two entries below are the glibc and musl builds the
+# resolved CPython 3.12 host can select; unlike the C extension above, no per-architecture fan-out.
+pyyaml==6.0.5 --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426 --hash=sha256:a8f976664832f3ed08c675098dbc9cba566b1d3b3b87693fa9c35f5d9ae9c315
 attrs==26.1.0 --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
 cffi==2.1.1 --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf
 jsonschema-specifications==2025.9.1 --hash=sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe
