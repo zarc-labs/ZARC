@@ -3,7 +3,7 @@
 **Generated file.** `python -m engineering evidence master-rtm` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 
-- Input digest: `sha256:0548e6ed3a8e9a84d0af62a0a3aa8768657136ccc99a7199fb58881a94ea05db`
+- Input digest: `sha256:3f1bafdf601b9b2c6f5f32b61822015ad38111dedf55c029fbd4f854b600bc1f`
 - Matrix rows: BASELINE_CLAUSE 46, BASELINE_REQUIREMENT 382, CROSS_REPO_CANDIDATE 161
 - Every metric publishes numerator, denominator, formula and exclusions.
 - No metric is an acceptance, approval or certification claim.
@@ -66,7 +66,7 @@ Earlier revisions of the ZARC master task register mirrored only 64 of the 71 St
 
 | Criterion | Observed |
 | --- | --- |
-| Baseline approval | PENDING (https://github.com/zarc-labs/ZARC/issues/345) |
+| Baseline approval | PENDING (NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action) |
 | Requirements fully implemented | 0 |
 | Requirements fully verified | 0 |
 | Trace rows recording a verdict | 0 |

@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:0548e6ed3a8e9a84d0af62a0a3aa8768657136ccc99a7199fb58881a94ea05db",
+  "input_digest": "sha256:3f1bafdf601b9b2c6f5f32b61822015ad38111dedf55c029fbd4f854b600bc1f",
   "row_counts": {
     "BASELINE_REQUIREMENT": 382,
     "BASELINE_CLAUSE": 46,
@@ -195,7 +195,7 @@
   },
   "definition_of_done": {
     "baseline_approval_status": "PENDING",
-    "baseline_change_request": "https://github.com/zarc-labs/ZARC/issues/345",
+    "baseline_change_request": "NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action",
     "requirements_fully_implemented": 0,
     "requirements_fully_verified": 0,
     "executed_evidence_rows": 0,
