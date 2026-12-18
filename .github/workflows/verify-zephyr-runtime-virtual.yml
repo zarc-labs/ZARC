@@ -89,7 +89,14 @@ jobs:
           print(f"twister summary: configurations={len(suites)} cases={total} "
                 f"pass={passed} skipped={skipped} failed={failed}")
           fixtures = len(list(pathlib.Path("src/runtime/core/zephyr-tests").glob("*/testcase.yaml")))
-          if len(suites) < fixtures or total == 0 or passed != total or skipped or failed:
+          # Two floors, not one. len(suites) < fixtures refuses a declared fixture whose
+          # configuration never appears in the report; total < fixtures refuses the case where
+          # every configuration appears but one of them carries zero test cases, which a
+          # configurations-only floor would accept as long as what did run passed. Because
+          # `not fixtures` refuses a zero fixture count first, total < fixtures also covers
+          # total == 0, so no vacuous report can satisfy the gate that measures it.
+          if (not fixtures or len(suites) < fixtures or total < fixtures
+                  or passed != total or skipped or failed):
               raise SystemExit(
                   f"virtual Zephyr runtime fixtures incomplete: {fixtures} declared, "
                   f"{len(suites)} configurations, {passed}/{total} cases passed, "
