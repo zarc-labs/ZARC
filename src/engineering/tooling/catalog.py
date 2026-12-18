@@ -40,6 +40,7 @@ TOOLS = {
     "declaration_conformance_fixtures": Tool("verification", "engineering.tooling.verification.declaration_conformance_fixtures", True),
     "header_status_surface": Tool("verification", "engineering.tooling.verification.header_status_surface", True),
     "test_category_gate": Tool("verification", "engineering.tooling.verification.test_category_gate", True),
+    "generate_test_command_map": Tool("verification", "engineering.tooling.verification.generate_test_command_map", True),
     "verify_source_syntax": Tool("verification", "engineering.tooling.verification.verify_source_syntax", True),
     "verify_workflow_actions": Tool("verification", "engineering.tooling.verification.verify_workflow_actions", True),
     "virtual_lab_campaign_verdict": Tool("verification", "engineering.tooling.verification.virtual_lab_campaign_verdict", True),
