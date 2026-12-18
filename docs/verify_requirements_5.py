@@ -3,6 +3,7 @@
 """Verify the 5.0.0 requirements snapshot and its rendered publications."""
 
 import argparse
+import base64
 import csv
 import hashlib
 import io
@@ -50,6 +51,12 @@ COLUMNS = {
 ARTIFACTS = {"software-requirements.docx", "software-requirements.pdf"}
 FILES = {*COLUMNS, *ARTIFACTS, "README.md"}
 SCOPE = "Requirements-only terminology revision; product acceptance NOT RUN."
+# The citation this revision is required to carry. Issue #345 recorded the terminology
+# work and was closed as completed on 2026-12-08, so it is provenance, not an active
+# change request: no open CR authorizes this approval, and the approval is blocked on
+# owner action. Naming it here keeps the manifest honest and keeps a closed issue from
+# being read as live consent.
+ACTIVE_CHANGE_REQUEST = 'NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action'
 # The register amendment adopting ZARC-SEC-002 and ZARC-SAF-002 plus the
 # SELECTED:SECURITY_MONITORING condition raises these census values from
 # 380/111/131. A change here is a register amendment and must match manifest.json.
@@ -96,6 +103,24 @@ MAPPING_DISPOSITIONS = {"RETAINED_ID", "REALLOCATED", "CONSOLIDATED"}
 # The mapping schema carries no reviewer identity or date, so any state other than
 # pending would be unsubstantiated by the record itself.
 MAPPING_REVIEW_STATES = {"PENDING"}
+# The namespace `ssh-keygen -Y verify -n` must be told to accept, and the only
+# trust root admitted for it is the per-revision anchor named by BASELINE.
+APPROVAL_NAMESPACE = "zarc-requirements-approval"
+SIGNER_KEY_TYPES = {"ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256",
+                    "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp512"}
+SIGNER_PRINCIPAL = r"[A-Za-z0-9@._-]+"
+# The flags and options OpenSSH admits before the key type (ssh-keygen(1)). An
+# unrecognised token there is a malformed anchor, not a comment to be ignored:
+# silently skipping it would let a line be read as a different principal.
+SIGNER_FLAGS = {"*", "cert-time", "no-port-forwarding", "no-X11-forwarding",
+                "no-agent-forwarding", "no-pty", "interactive"}
+SIGNER_OPTIONS = {"namespaces", "from", "valid-principals", "valid-authorizers"}
+# The approval record is a two-state record, and each state has its own evidence
+# requirement. PENDING must claim nothing it cannot show; APPROVED must carry a
+# signer, a real UTC instant, the scope actually approved and a signature that
+# passes this revision's own anchor. Any other value is not a state at all.
+APPROVAL_STATES = {"PENDING", "APPROVED"}
+PENDING_EVIDENCE = ("signer", "approved_at", "selected_scope")
 
 
 def require(condition, message):
@@ -121,8 +146,151 @@ def controlled_profile(value):
 
 
 def default_signers_path():
-    """The authorization file a revision must establish for itself."""
+    """The authorization file a revision must establish for itself.
+
+    Location: `.github/allowed-signers/<BASELINE>`, i.e. one trust anchor per
+    baseline revision, named by the exact value of `BASELINE`. The name is the
+    whole point: a key admitted for an earlier revision authorizes that revision
+    and nothing else, so `.github/allowed-signers/requirements-v5.0.0` is not an
+    anchor for `requirements-v5.0.0-terminology-draft.1`. The file format and the
+    admission route are documented in `.github/allowed-signers/README.md`. A
+    missing file is not a skipped check either; see `anchor_state`.
+    """
     return ROOT / ".github/allowed-signers" / BASELINE
+
+
+def display(path):
+    """Repository-relative form for messages, falling back to the given path."""
+    path = Path(path)
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def parse_allowed_signers(path):
+    """Read a trust anchor; return ({principal: [(key type, base64 key)]}, problems).
+
+    Grammar is the OpenSSH `allowed_signers` one (ssh-keygen(1),
+    AUTHSIGNATURES): `principal [flags] [options] key-type base64-key [comment]`,
+    one admitted key per line. An entry is admitted only when the principal is
+    well-formed, the key type is one of `SIGNER_KEY_TYPES`, the key material
+    decodes from base64 to at least 32 bytes, and the entry binds
+    `namespaces="zarc-requirements-approval"`. An entry that omits or misspells
+    that namespace binds nothing for this purpose, so it is a defect rather than
+    an admitted key. Blank lines and `#` comments are documentation, never an
+    admitted key, which is what lets the anchor exist before any key is admitted.
+    """
+    admitted, problems = {}, []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line, where = line.strip(), f"{display(path)}:{number}"
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split()
+        principal = fields[0]
+        position = next((index for index, field in enumerate(fields[1:], 1)
+                         if field in SIGNER_KEY_TYPES), None)
+        if position is None or position + 1 >= len(fields):
+            problems.append(f"{where}: no recognised key type and key material")
+            continue
+        unexpected = [field for field in fields[1:position]
+                      if field not in SIGNER_FLAGS
+                      and (field.split("=", 1)[0] not in SIGNER_OPTIONS or "=" not in field)]
+        if unexpected:
+            problems.append(f"{where}: unrecognised flag or option {unexpected[0]!r} before the key")
+            continue
+        if not re.fullmatch(SIGNER_PRINCIPAL, principal):
+            problems.append(f"{where}: principal {principal!r} is outside the controlled form")
+            continue
+        key = fields[position + 1]
+        try:
+            material = base64.b64decode(key, validate=True)
+        except ValueError:
+            problems.append(f"{where}: key material for {principal} is not base64")
+            continue
+        if len(material) < 32:
+            problems.append(f"{where}: key material for {principal} is truncated")
+            continue
+        options = " ".join(fields[1:position])
+        bound = re.search(r'\bnamespaces="([^"]*)"|\bnamespaces=(\S+)', options)
+        namespaces = (bound.group(1) if bound.group(1) is not None else bound.group(2)) if bound else None
+        if namespaces != APPROVAL_NAMESPACE:
+            problems.append(f'{where}: entry for {principal} does not bind '
+                            f'namespaces="{APPROVAL_NAMESPACE}" (found {namespaces!r})')
+            continue
+        admitted.setdefault(principal, []).append((fields[position], key))
+    return admitted, problems
+
+
+def anchor_state(path):
+    """Classify the trust root a signature would be checked against.
+
+    States: `NOT RUN` when no anchor was supplied or the file is absent or
+    unreadable, `EMPTY` when the file exists but admits no key for the approval
+    namespace, `PRESENT` when at least one key is admitted. `NOT RUN` is the
+    honest report for a revision whose owner has not admitted a key yet: it
+    neither passes nor silently skips the signature check, and no APPROVED claim
+    can be established or refuted from the repository in that state.
+    """
+    if path is None:
+        return {"state": "NOT RUN", "path": None, "principals": {}, "problems": [],
+                "reason": "no allowed-signers anchor was supplied for this run"}
+    path = Path(path)
+    if not path.is_file():
+        return {"state": "NOT RUN", "path": display(path), "principals": {}, "problems": [],
+                "reason": f"no trust anchor file at {display(path)}; this revision "
+                          f"has not admitted a signing key"}
+    try:
+        principals, problems = parse_allowed_signers(path)
+    except (OSError, UnicodeError) as error:
+        return {"state": "NOT RUN", "path": display(path), "principals": {},
+                "problems": [f"{display(path)}: unreadable ({error})"],
+                "reason": f"trust anchor at {display(path)} could not be read"}
+    keys = sum(len(entries) for entries in principals.values())
+    reason = (f"{keys} admitted key(s) for {len(principals)} principal(s) in namespace "
+              f"{APPROVAL_NAMESPACE}" if keys else
+              f"anchor at {display(path)} admits no key for namespace {APPROVAL_NAMESPACE}")
+    return {"state": "PRESENT" if keys else "EMPTY", "path": display(path), "file": str(path),
+            "principals": principals, "problems": problems, "reason": reason}
+
+
+def verify_approval_signature(decision, signature, anchor):
+    """Check a detached SSH signature against this revision's own anchor.
+
+    Returns `(verdict, detail)` where verdict is `PASS`, `FAIL` or `NOT RUN`.
+    Only a `PRESENT` anchor can produce a verdict at all, and only a zero exit
+    from `ssh-keygen -Y verify` produces `PASS`; anything else refuses to
+    conclude or refutes the claim. An anchor listing other principals does not
+    vouch for the signer named by the decision.
+    """
+    if anchor["state"] != "PRESENT":
+        return "NOT RUN", anchor["reason"]
+    signer = decision["signer"]
+    if signer not in anchor["principals"]:
+        return "FAIL", (f"signer {signer!r} is not an admitted principal in {anchor['path']}"
+                        f" (admitted: {', '.join(sorted(anchor['principals'])) or 'none'})")
+    signed = canonical_decision(decision)
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "decision.sig"
+        path.write_text(signature, encoding="utf-8")
+        try:
+            check = subprocess.run(
+                ["ssh-keygen", "-Y", "verify", "-f", anchor["file"], "-I", signer,
+                 "-n", APPROVAL_NAMESPACE, "-s", str(path)],
+                input=signed, capture_output=True, timeout=60,
+            )
+        except subprocess.TimeoutExpired:
+            raise ValueError("signature verification did not complete within 60 seconds") from None
+    if check.returncode != 0:
+        detail = check.stderr.decode(errors="replace").strip()
+        return "FAIL", f"ssh-keygen -Y verify rejected the signature: {detail[:200]}"
+    return "PASS", f"signature verifies for {signer!r} against {anchor['path']}"
+
+
+def canonical_decision(decision):
+    """The exact bytes a signature must cover: the decision, canonically encoded."""
+    return json.dumps(decision, sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":")).encode()
 
 
 def sha256(data):
@@ -268,12 +436,22 @@ def validate_approval(payload, manifest, directory, allowed_signers, require_app
     require(all(decision.get(k) == v for k, v in expected.items()), "approval/hash binding")
     require(set(decision) == {*expected, "status", "signer", "approved_at", "selected_scope"},
             "approval decision fields")
-    if decision["status"] == "PENDING":
-        require(not require_approved, "signed requirements approval is pending")
+    status = decision["status"]
+    require(status in APPROVAL_STATES,
+            f"approval status {status!r} is outside the controlled states "
+            + "/".join(sorted(APPROVAL_STATES)))
+    anchor = anchor_state(allowed_signers)
+    if status == "PENDING":
+        # Evidence requirement of PENDING: the record asserts no assent. An empty
+        # anchor here is expected and is reported, not treated as a pass.
         require(approval["signature"] is None and all(decision[k] is None for k in
-                ("signer", "approved_at", "selected_scope")), "pending approval claims assent")
-        return "PENDING"
-    require(decision["status"] == "APPROVED", f"unknown approval status {decision['status']!r}")
+                PENDING_EVIDENCE), "pending approval claims assent")
+        require(not require_approved, f"signed requirements approval is pending "
+                f"(trust anchor: {anchor['state']}: {anchor['reason']})")
+        return {"status": "PENDING", "anchor": anchor, "signature": "NOT RUN",
+                "detail": "no signature to check while the approval is pending"}
+    # Reached only in the APPROVED state, so an approved baseline is verifiable:
+    # the gate is not a tautology that only ever passes while nothing is approved.
     require(allowed_signers is not None,
             "an approved record requires its own authorized allowed-signers file"
             + (f" at {expected_signers}" if expected_signers else ""))
@@ -291,20 +469,16 @@ def validate_approval(payload, manifest, directory, allowed_signers, require_app
             "invalid approval signer")
     require(isinstance(approval["signature"], str) and approval["signature"].startswith("-----BEGIN SSH SIGNATURE-----"),
             "missing SSH signature")
-    signed = json.dumps(decision, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
-    with tempfile.TemporaryDirectory() as temp:
-        signature = Path(temp) / "decision.sig"
-        signature.write_text(approval["signature"], encoding="utf-8")
-        try:
-            check = subprocess.run(
-                ["ssh-keygen", "-Y", "verify", "-f", str(allowed_signers),
-                 "-I", decision["signer"], "-n", "zarc-requirements-approval", "-s", str(signature)],
-                input=signed, capture_output=True, timeout=60,
-            )
-        except subprocess.TimeoutExpired:
-            raise ValueError("signature verification did not complete within 60 seconds") from None
-        require(check.returncode == 0, "approval signature or signer is invalid")
-    return "APPROVED"
+    # APPROVED is accepted only by a signature that passes this revision's own
+    # anchor: a sibling revision's file is not consulted, a missing anchor is
+    # NOT RUN rather than skipped, and a malformed anchor refuses to conclude.
+    require(anchor["state"] != "NOT RUN",
+            f"approval signature check is NOT RUN: {anchor['reason']}"
+            + (f"; expected at {display(expected_signers)}" if expected_signers else ""))
+    require(not anchor["problems"], "trust anchor is malformed: " + "; ".join(anchor["problems"]))
+    verdict, detail = verify_approval_signature(decision, approval["signature"], anchor)
+    require(verdict == "PASS", f"approval signature rejected: {detail}")
+    return {"status": "APPROVED", "anchor": anchor, "signature": verdict, "detail": detail}
 
 
 def validate(allowed_signers=None, require_approved=False):
@@ -324,7 +498,7 @@ def validate(allowed_signers=None, require_approved=False):
             manifest["canonical_register"] == (DIR / "requirements.csv").as_posix() and
             manifest["approval_scope"] == SCOPE and manifest["counts"] == COUNTS and
             manifest["historical_baselines"] == LEGACY_COMMITS and
-            manifest["change_request"] == "https://github.com/zarc-labs/ZARC/issues/345",
+            manifest["change_request"] == ACTIVE_CHANGE_REQUEST,
             "manifest identity, scope, provenance or counts")
     actual_blobs = {(DIR / name).as_posix(): git_blob((directory / name).read_bytes())
                     for name in sorted(FILES)}
@@ -400,10 +574,17 @@ def validate(allowed_signers=None, require_approved=False):
     references = set(re.findall(rf"\b(?:{CLAUSE_ID}|{REQ_ID})\b", full_text))
     require(not references - req_ids.keys() - clauses_by_id.keys() - {"ZARC-SRS-5"},
             f"publication references unknown or legacy IDs: {references - req_ids.keys() - clauses_by_id.keys() - {'ZARC-SRS-5'}}")
-    status = validate_approval(manifest_bytes, manifest, directory, allowed_signers, require_approved,
-                              default_signers_path())
-    print(f"PASS: {len(req)} requirements, {len(clauses)} clauses, {len(mapping)} historical dispositions; "
-          f"DOCX rendering and artifact hashes match. Approval: {status}; acceptance: NOT RUN.")
+    result = validate_approval(manifest_bytes, manifest, directory, allowed_signers,
+                              require_approved, default_signers_path())
+    anchor = result["anchor"]
+    print(f"PASS: {len(req)} requirements, {len(clauses)} clauses, {len(mapping)} historical "
+          f"dispositions; DOCX rendering and artifact hashes match. Approval: {result['status']}; "
+          f"trust anchor: {anchor['state']} ({anchor['reason']}); signature check: "
+          f"{result['signature']} ({result['detail']}); acceptance: NOT RUN.")
+    print("What this does not prove: approval state and anchor describe the requirements baseline "
+          "only. Register and trace Evidence stay NOT RUN in both states, and no document text, "
+          "including an APPROVED record, promotes them; acceptance needs recorded verification "
+          "evidence, which this snapshot does not carry.")
     print("Compared: every requirement record field, clause row, need, vocabulary row, data table and "
           "identifier reference in the DOCX body, header and footer. Not compared: explanatory prose, "
           "cover wording and figure content; supporting tables are only required to carry no normative "
@@ -413,6 +594,22 @@ def validate(allowed_signers=None, require_approved=False):
 
 
 def main():
+    """Run the snapshot check and report the approval state machine's verdict.
+
+    Which trust anchor is used, in precedence order: `--allowed-signers`, then
+    `ZARC_REQUIREMENTS_ALLOWED_SIGNERS`, then the repository anchor named by
+    `default_signers_path()`. The first two are out-of-band and are useful to CI
+    and to a signer rehearsing a decision: they prove that the signature was made
+    by a key the *operator of that run* supplied. They do not prove that the
+    repository admitted that key, so an approval that only ever verifies against
+    an out-of-band anchor is still unauthorized in the recorded sense — see
+    `.github/allowed-signers/README.md` and the SIGNERS field of
+    `src/engineering/tooling/pipeline/verify_freeze_readiness.py`.
+
+    The states are coupled to the register on purpose: PENDING means the rows are
+    DRAFT, APPROVED means the amendment that sets them BASELINED was made and is
+    the thing that was signed. Acceptance evidence is NOT RUN in both states.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-approved", action="store_true")
     parser.add_argument("--allowed-signers", type=Path)

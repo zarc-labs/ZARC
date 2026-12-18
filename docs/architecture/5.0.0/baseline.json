@@ -9,7 +9,7 @@
     "approval_scope": "Requirements-only terminology revision; product acceptance NOT RUN.",
     "approved_at": null,
     "approval_signer": null,
-    "approval_change_request": "https://github.com/zarc-labs/ZARC/issues/345",
+    "approval_change_request": "NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action",
     "acceptance_evidence": "NOT RUN",
     "counts": {
       "requirements": 382,
@@ -28,9 +28,9 @@
   "recorded_branch": "design/5.0.0-system-architecture",
   "artifact_sha256": {
     "docs/requirements/5.0.0/README.md": "32bb9f5786cbed5e9a6a650e7e47dcf412f410d3db33c54afaba2607f41dc103",
-    "docs/requirements/5.0.0/approval.json": "93843b34595fb1a40785c621da816e72094a8c83f7c151a20d5b2190a30a5983",
+    "docs/requirements/5.0.0/approval.json": "fbcc1454888cd7843d5c4923b7c87fda686aabcdecdda661cbd8be6a1f9c06f3",
     "docs/requirements/5.0.0/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
-    "docs/requirements/5.0.0/manifest.json": "97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d",
+    "docs/requirements/5.0.0/manifest.json": "055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d",
     "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65",
     "docs/requirements/5.0.0/needs.csv": "3f05b32c99e2910703ef389c79f4115a1592d64fc35fc60732e1f60d1929bc61",
     "docs/requirements/5.0.0/requirements.csv": "1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88",
@@ -60,7 +60,7 @@
     "statement_scope": "Owner direction decision as stated; it is not a formal signed baseline approval.",
     "reviewed_commit": "73ff514c03e1590d2449a8dddcc411dbf565546c",
     "reviewed_tree": "2d1248f0a887e92c1423f8bf5188070d1c9c422b",
-    "requirements_manifest_sha256": "97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d",
+    "requirements_manifest_sha256": "055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d",
     "scope": [
       "Active SRS 5.0.0 terminology revision, requirements, clauses and stakeholder needs",
       "Architecture package, decisions, diagrams and deployment profiles",
