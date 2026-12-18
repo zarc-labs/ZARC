@@ -205,3 +205,15 @@ Run via `simulation/renode/lab.py --case dac` with the usual pinned tool argumen
 or the configurable Renode ECU adapter. This is native CPU access to a scoped
 virtual digital peripheral model, not analog output voltage or timing validation.
 Host script regression does not establish native execution. Acceptance NOT RUN.
+
+## silkit.robot gating disposition (M-02, 2026-12-18)
+
+`silkit.robot` is deliberately DEFERRED, not silently unlisted: it needs a
+pre-created host vcan link plus an AF_CAN-capable (CAP_NET_RAW) renode-test
+process inside the same network namespace as a running SIL Kit registry, and
+every registry-provisioning job today drops to an unprivileged runuser without
+vcan provisioning or a peer injector; the `silkit` case is also absent from
+`simulation/renode/lab.py` PERIPHERALS and its expected
+`build/renode-matrix/silkit` image is never built by any workflow. The full
+reason is recorded in `simulation/lab-suite-gating.json` and enforced by
+`tests/simulation/test_lab_suite_gating.py`. The suite stays on disk unchanged.

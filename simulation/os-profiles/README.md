@@ -14,6 +14,12 @@ directory must not exist and must be outside upstream source.
     python run.py linux-a53 /path/buildroot /tmp/zarc-linux-a53 /usr/bin/qemu-system-aarch64
     python run.py linux-rv64 /path/buildroot /tmp/zarc-linux-rv64 /usr/bin/qemu-system-riscv64
 
+The freertos-mps2 profile (registered in profiles.json) is self-contained in
+its own directory, pinned to FreeRTOS-Kernel commit
+0adc196d4bd52a2d91102b525b0aafc1e14a2386 on the QEMU mps2-an385 machine, and
+runs from simulation/os-profiles/freertos-mps2 via its own build.sh and run.py;
+see simulation/os-profiles/freertos-mps2/README.md.
+
 FreeRTOS commit 881f542f23a85141254a73b3326a66e24dfbcd31 uses its
 CORTEX_LM3S6965_GCC_QEMU CMake demo and native UART health records.
 Buildroot release 2025.02.1 commit 3815d578c5759fa824322ea3d95ad51b55ab888e
