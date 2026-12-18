@@ -1,0 +1,44 @@
+{
+  "acceptance": "NOT RUN",
+  "entries": [
+    {
+      "acceptance": "NOT RUN",
+      "commit": "ae9c25d77d705207fb2f069a5eaf1a6e5d04b59d",
+      "declared_verdict": "FAIL",
+      "gate": "record-requirement-execution",
+      "host": {
+        "machine": "AMD64",
+        "python_version": "3.14.10",
+        "system": "Windows"
+      },
+      "obligation_evidence_states": {
+        "LINKED UNIT TESTS NOT ALL PASSED": 27,
+        "LINKED UNIT TESTS PASSED": 330,
+        "NO EXPLICIT UNIT SELECTOR": 71
+      },
+      "outcome": "FAIL",
+      "provenance": "local-agent-windows",
+      "recomputed_verdict": "FAIL",
+      "record_sha256": "01945ac9b250bc80896bd7b539bd88113b3028d25216cb5300d02899ff5343de",
+      "requirements_manifest_sha256": "97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d",
+      "schema": "zarc.execution-ledger-entry/1",
+      "selectors_not_passing": 36,
+      "selectors_with_failing_outcome": [
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_quality_hold",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_repeatable_actual_cpu",
+        "tests.simulation.test_reference_host_campaign.ReferenceHostTests.test_compiled_host_roles_match_reference",
+        "tests.simulation.test_staged_migration_native.StagedNativeMigrationTests.test_native_replacement_and_fallback",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_compiler_transitive_header",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_provider_builds_without_generic_edits"
+      ],
+      "test_count_discovered": 981,
+      "test_count_run": 981,
+      "test_summary": {
+        "ERROR": 6,
+        "PASS": 945,
+        "SKIPPED": 30
+      }
+    }
+  ],
+  "schema": "zarc.execution-ledger/1"
+}

@@ -259,6 +259,10 @@ jobs:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_verification_commit_pins.py -v
       - run: python3 -B -m engineering.tooling.verification.check_verification_commit_pins
+      # The committed execution ledger must stand on its own terms: canonical ordering, no
+      # acceptance claim anywhere, and no PASS row whose own recorded outcomes do not
+      # corroborate it. Hard-fail: no continue-on-error.
+      - run: python3 -B -m engineering.tooling.evidence.execution_ledger --validate
   verify-cross-repo-duplication:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-cross-repo-duplication'

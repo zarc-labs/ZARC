@@ -38,7 +38,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from engineering.tooling.evidence.execution_evidence import read_record, require
+from engineering.tooling.evidence.execution_evidence import (
+    FAILED_OUTCOMES,
+    read_record,
+    require,
+)
 from engineering.tooling.evidence.verdict_surface import surface
 
 LEDGER_SCHEMA = "zarc.execution-ledger/1"
@@ -107,10 +111,21 @@ def load_ledger(path):
             "ledger file is not the canonical serialisation of its entries")
     require(all(row.get("acceptance") == "NOT RUN" for row in entries),
             "ledger entry claims acceptance")
-    require(all(row.get("outcome") == "FAIL" or
-                (row.get("declared_verdict") == row.get("recomputed_verdict") == "PASS")
-                for row in entries),
-            "a PASS ledger entry does not recompute to PASS")
+    for row in entries:
+        if row.get("outcome") != "PASS":
+            continue
+        # A PASS row has to carry the arithmetic that a PASS implies; the verdict is
+        # derived from evidence, so it cannot be asserted on its own.
+        require(row.get("declared_verdict") == row.get("recomputed_verdict") == "PASS",
+                "a PASS ledger entry does not recompute to PASS: " + str(row.get("commit")))
+        require(row.get("selectors_not_passing") == 0 and
+                row.get("selectors_with_failing_outcome") == [],
+                "a PASS ledger entry still names selectors that did not pass: "
+                + str(row.get("commit")))
+        require(not FAILED_OUTCOMES.intersection(
+                [state for state, count in (row.get("test_summary") or {}).items() if count]),
+                "a PASS ledger entry carries a recorded failing outcome: "
+                + str(row.get("commit")))
     return entries
 
 
@@ -120,18 +135,37 @@ def record_sha256(path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--record", type=Path, required=True)
+    parser.add_argument("--record", type=Path, default=None,
+                        help="the execution record to derive from; not needed for --validate")
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
     parser.add_argument("--commit", default=None, help="revision the record must be bound to")
     parser.add_argument("--provenance", default="unspecified",
                         help="where the record came from, e.g. github-actions or local-agent")
     parser.add_argument("--gate", default=GATE)
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--validate", action="store_true",
+                      help="check the committed ledger's own invariants; needs no record")
     mode.add_argument("--append", action="store_true", help="add or confirm this record's entry")
     mode.add_argument("--check", action="store_true",
                       help="re-derive the entry and require the committed ledger to match it")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[4]
+    ledger_path = root / args.ledger
+    if args.validate:
+        # No record needed: the committed ledger must stand on its own terms.
+        try:
+            entries = load_ledger(ledger_path)
+        except (ValueError, OSError) as error:
+            print(f"refused: {error}", file=sys.stderr)
+            return 2
+        outcomes = Counter(row["outcome"] for row in entries)
+        print(f"validated: {len(entries)} ledger entries, "
+              + ", ".join(f"{verdict} {count}" for verdict, count in sorted(outcomes.items()))
+              + f", acceptance {entries[0]['acceptance'] if entries else 'no entries'}")
+        return 0
+    if args.record is None:
+        print("refused: --record is required for --append and --check", file=sys.stderr)
+        return 2
     record_path = root / args.record
     try:
         if not record_path.is_file():
@@ -147,7 +181,6 @@ def main(argv=None):
         print(f"refused: {error}", file=sys.stderr)
         return 2
 
-    ledger_path = root / args.ledger
     entries = load_ledger(ledger_path) if ledger_path.is_file() else []
     position = {(row["commit"], row["gate"]): index for index, row in enumerate(entries)}
     key = (derived["commit"], derived["gate"])
