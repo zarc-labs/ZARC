@@ -100,6 +100,44 @@ class _StubSite:
     maintainer_decision_class = "OWNER_DIRECTION"
     architecture_baseline = {"architecture_baseline": "5.0.0-draft.1"}
     licence_url = "https://example.invalid/LICENSE"
+    # Both footers name the previous signed baseline by immutable commit, so the
+    # surface they read includes it. Deliberately not a real revision: a synthetic
+    # value proves the footer interpolates the field rather than a live object.
+    tag_commit = "0123456789abcdef0123456789abcdef01234567"
+
+
+class FooterBaselineLinkTests(unittest.TestCase):
+    """The retired pre-1.0.0 tag namespace must not reappear in the portal chrome.
+
+    The footer is locale-independent, so this asserts against both shells rather
+    than only the translated one.
+    """
+
+    def render(self, lang):
+        return layout.page(
+            _StubSite(),
+            title="Test",
+            description="A rendered shell.",
+            path="de/index.html" if lang == "de" else "index.html",
+            body="<p>body</p>",
+            lang=lang,
+        )
+
+    def test_the_historical_baseline_is_addressed_by_commit(self):
+        for lang in ("de", "en"):
+            with self.subTest(lang=lang):
+                rendered = self.render(lang)
+                self.assertIn(
+                    f"/commit/{_StubSite.tag_commit}", rendered,
+                    "the footer no longer links the recorded baseline commit, so the "
+                    "stub stopped covering the surface _footer reads")
+
+    def test_no_footer_link_addresses_a_tag(self):
+        for lang in ("de", "en"):
+            with self.subTest(lang=lang):
+                # A reintroduced tag URL resolves to nothing: every pre-1.0.0 tag was
+                # deleted on 2026-12-18, and the portal is a published surface.
+                self.assertNotIn("releases/tag/", self.render(lang))
 
 
 class HtmlLangTests(unittest.TestCase):
