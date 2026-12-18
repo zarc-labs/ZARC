@@ -27,6 +27,7 @@ GUARDED_DOCS = (
     "docs/architecture/5.0.0/conventions.md",
     "docs/architecture/5.0.0/traceability/traceability-report.md",
     "src/engineering/tooling/architecture/verify_allocation_review.py",
+    "src/engineering/tooling/pipeline/verify_freeze_readiness.py",
 )
 
 # Assertions that a blanket allocation row was reviewed by a human. Every one of these
@@ -36,12 +37,13 @@ FORBIDDEN_CLAIMS = (
     re.compile(r"recorded human review", re.IGNORECASE),
     re.compile(r"human review for every", re.IGNORECASE),
     re.compile(r"requires? a named human", re.IGNORECASE),
+    re.compile(r"\bnamed human\b[^.]{0,40}(?:dispos|review|sign)", re.IGNORECASE),
     re.compile(r"\bhuman[- ]reviewed\b", re.IGNORECASE),
     re.compile(r"personally reviewed by", re.IGNORECASE),
     re.compile(r"(?:all|every) \d+ (?:blanket[ -]allocated )?(?:rows|requirements)[^.]{0,40}"
                r"\bhum(?:an|a)n\b[^.]{0,40}reviewed", re.IGNORECASE),
-    re.compile(r"independent human review[^.]{0,40}(?:complete|performed|recorded|done)",
-               re.IGNORECASE),
+    re.compile(r"independent human review[^.]{0,40}(?:has been|was |is now|already|performed"
+               r"|completed|done)", re.IGNORECASE),
 )
 
 DELEGATION_MARKERS = ("delegat", "agent")

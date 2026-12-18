@@ -572,7 +572,12 @@ def change_request_state(inputs: Inputs) -> dict:
 
 
 def allocation_state(inputs: Inputs) -> dict:
-    """ALLOCATION: a blanket allocation is debt until a named human disposes of it."""
+    """ALLOCATION: a blanket allocation is debt until a disposition is recorded.
+
+    The field requires a reviewer identity, a date and a non-`UNREVIEWED` disposition. The
+    recorded identities are delegated owner dispositions executed by an agent, which this
+    field accepts and which are not an independent human review; independence stays OPEN.
+    """
     sources = {ALLOCATION_CSV}
     open_items, outstanding = [], []
     for row in inputs.allocation:
