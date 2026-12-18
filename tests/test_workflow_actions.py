@@ -385,6 +385,11 @@ class DispatchOnlyWorkflowDeclarationTests(unittest.TestCase):
         # If a trigger or a caller is ever added, this list shrinks and the stale
         # declaration below fails; if a new dispatch-only file appears it must be
         # declared. Either way the inventory is not allowed to drift silently.
+        # 2026-12-18: shared-free-quality-review.yml joined the set with the adoption of the
+        # organisation-owned advisory review (PR #1493). It is dispatch-only and uncalled, so it
+        # declares itself below instead of being reached from a verdict, and it is listed in
+        # aggregate_verification.MANUAL_ONLY_WORKFLOWS, which is what keeps the consolidated
+        # reusable-workflow graph from demanding a call site for it.
         self.assertEqual([p.name for p in self.isolated()],
                          ["publish-engineering-portal.yml", "shared-free-quality-review.yml",
                           "verify-free-quota-gate.yml",
@@ -397,6 +402,32 @@ class DispatchOnlyWorkflowDeclarationTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             for marker in self.MARKERS:
                 self.assertIn(marker, text, f"{path.name} does not declare {marker}")
+
+    def test_the_advisory_delegation_stays_inert_and_pinned(self):
+        # 2026-12-18: of the isolated files, shared-free-quality-review.yml is the one whose job is
+        # a delegation to the organisation-owned review, so the exemption granted to it is asserted
+        # rather than assumed: it stays uncalled by the consolidated verdict, carries no capability
+        # beyond reading this repository, and reaches exactly one reusable workflow pinned to a
+        # full revision. ZARC-Studio enforces the same traded guarantees in
+        # tests/ci-main-consolidation.test.mjs; the owner allowlist it needs is recorded in
+        # tests/test_action_pin_consistency.py and in
+        # docs/governance/ci-workflow-duplication-audit-2026-12-18.md.
+        name = "shared-free-quality-review.yml"
+        text = (WORKFLOW_DIR / name).read_text(encoding="utf-8")
+        self.assertNotIn("workflow_call", text, name + " must not be callable by the verdict")
+        self.assertIn("workflow_dispatch", text, name + " must stay operator-runnable")
+        self.assertRegex(text, r"(?m)^permissions:\n  contents: read$",
+                         name + " must stay read-only and grant nothing else")
+        self.assertEqual(len(re.findall(r"(?m)^\s+permissions:", text)), 1,
+                         name + " must declare permissions once, at workflow scope only")
+        self.assertEqual(len(re.findall(r"^\s+uses:", text, re.M)), 1,
+                         name + " must delegate exactly once")
+        self.assertRegex(text, r"(?m)^    uses: zarc-labs/\.github/\.github/workflows/"
+                         r"[A-Za-z0-9_.-]+\.yml@[0-9a-f]{40}$",
+                         name + " must delegate to one pinned reusable workflow")
+        for forbidden in ("secrets.", "id-token:", "contents: write", "pull-requests: write",
+                          "deploy", "release"):
+            self.assertNotIn(forbidden, text, name + " must grant nothing and publish nothing")
 
     def test_the_detector_notices_an_undeclared_wrapper(self):
         sample = "name: x\non:\n  workflow_dispatch:\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
