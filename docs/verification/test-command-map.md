@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 550 |
-| of those, under `tests/` | 504 |
+| `test_*.py` files in the tree | 551 |
+| of those, under `tests/` | 505 |
 | discovery rules declared in CI sources | 51 |
-| suites reached by exactly one command | 208 |
-| suites whose only command is the aggregate Python campaign | 188 |
+| suites reached by exactly one command | 209 |
+| suites whose only command is the aggregate Python campaign | 189 |
 | suites with no CI command | 1 |
-| CI source files parsed | 123 |
+| CI source files parsed | 124 |
 
 ## How discovery is rooted
 
@@ -182,6 +182,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_stakeholder_evidence_register.py` | 1 | 0 | 1 |
 | `tests/test_structural_coverage_gate.py` | 1 | 0 | 1 |
 | `tests/test_studio_install.py` | 1 | 0 | 1 |
+| `tests/test_studio_pin_shared_gate.py` | 1 | 0 | 1 |
 | `tests/test_studio_portable.py` | 1 | 0 | 1 |
 | `tests/test_studio_portal_link.py` | 1 | 1 | 0 |
 | `tests/test_substitution_comparison.py` | 1 | 0 | 1 |

@@ -775,6 +775,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_studio_pin_shared_gate.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_studio_portable.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3201,7 +3206,6 @@
     ],
     "tests/test_package_layering.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/smoke-test.yml (module)",
       ".github/workflows/verify-package-layering.yml (module)"
     ],
     "tests/test_physical_sourcing_inventory.py": [
@@ -3299,6 +3303,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_studio_install.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_studio_pin_shared_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_studio_portable.py": [
@@ -3400,13 +3407,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 123,
+    "ci_source_files": 124,
     "discovery_rules": 51,
-    "suites": 550,
-    "suites_only_in_aggregate_campaign": 188,
-    "suites_under_tests": 504,
+    "suites": 551,
+    "suites_only_in_aggregate_campaign": 189,
+    "suites_under_tests": 505,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 208
+    "suites_with_one_executor": 209
   },
   "uncovered_unexempt": []
 }
