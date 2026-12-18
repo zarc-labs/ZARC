@@ -24,7 +24,14 @@ programme exists to remove.
 
 | Repository | Authority site | Derives | Validated by |
 | --- | --- | --- | --- |
-| ZARC | `version` in the `[project]` table of `pyproject.toml` | `src/engineering/local_exchange/__init__.py` resolves package metadata, falling back to the same `pyproject.toml` line when the distribution is not installed | `tests/test_release_version_consistency.py` |
+| ZARC | `version` in the `[project]` table of `pyproject.toml` | `src/engineering/local_exchange/__init__.py` reads the `[project]` version of **this checkout** first and consults installed distribution metadata only when no readable authority exists, i.e. when running from an installed wheel; the table also rejects a `version` key outside `[project]` or under another project name | `tests/test_release_version_consistency.py` |
+
+The precedence order is load-bearing. Installed-metadata-first was tried and rejected: a
+stale `zarc_engineering-0.1.0.dist-info` on a workstation then shadows the declared
+authority, which defeats the purpose of having one. zarc-labs/ZARC#1476 fixed the order
+and pinned the negative cases: a test patches the metadata reader to return `0.1.0` and
+requires the resolver to ignore it, and a decoy `pyproject.toml` carrying a
+`[build-system]` version or a foreign project `name` must raise rather than be read.
 | ZARC Studio | `"version"` in `package.json` | `sdk/sdk-manifest.json` via `tools/de-sdk-package.mjs`, `docs/software-bill-of-materials.json` via `tools/w3-delivery-sbom.mjs` | `tests/product-version-authority.test.mjs` |
 | OAIF | `project(OAIFReview VERSION …)` in `CMakeLists.txt` | `cmake/OAIFReviewConfig.cmake.in` through `@OAIFReview_VERSION@` substitution at configure time | `test_single_product_version_authority` in `tests/test_semantic_release_scope.py` |
 
@@ -165,3 +172,61 @@ that do not exist in the repositories they surveyed, so every change in this pro
 is grounded in a command run against the repository being changed, and every "no other
 occurrences" statement is the result of a grep that was shown to be capable of matching
 at all.
+
+## 8. Outcomes and corrections recorded the same day
+
+### 8.1 What the retirement broke in CI, and how it was repaired
+
+Deleting the tag namespace did not fail any version gate; it failed two surfaces that
+resolved a tag name as a side effect of building or rendering. Both were found from a
+failing job log rather than from a prediction, and both were repaired by removing the
+tag dependency rather than by restoring a tag.
+
+| Symptom | Root cause | Repair |
+| --- | --- | --- |
+| ZARC `native-review / Full Python discovery on provisioned host` failed with `AttributeError: _StubSite object has no attribute 'tag_commit'` | Section 3 changed the portal footer from a `releases/tag/…` link to a `/commit/…` link, and the footer now reads `site.tag_commit`; the minimal stub in `tests/test_website_i18n.py` enumerated the fields the footer used *before* that change. The generator modules call this shell with a real site object, which does carry the field, so only the hand-written stub went stale — and that stub is the test suite's only caller of the page shell, which is why no other job caught it. | zarc-labs/ZARC#1477 added the field to the stub and added a positive and a negative assertion so the coupling is now guarded: the rendered footer must contain the recorded commit, and must contain no `releases/tag/` substring. Both cases were run against the change (drop the field → four errors; reintroduce a tag URL → two failures). |
+| Studio `zarc-browser-cutover.yml` could not build the publication it verifies | The workflow pinned ZARC revisions older than the commit that stopped resolving tag names, so `git rev-parse` on a retired baseline exited non-zero on the runner. | zarc-labs/ZARC-Studio#775 retargeted `ZARC_COMMIT` to `77aa0ca2f41243135ca4e7127ebae7b8a11fcf60` and `ZARC_BASE` to `d17fce3d5d81123957d68b63d05fc99b0854ee1d`. The pair was selected by measurement, not by age: the requirements tree and the runtime tree are byte-identical between them, so the check verifies the same content it verified before, and the pin is now at a revision whose baseline resolution is commit-anchored. |
+| The deployed Studio site linked a GitHub Release that returns 404 | `public-site/index.html` cited the `v0.3.0-candidate` release; deletion of a tag deletes its Release, so the link died with it. | zarc-labs/ZARC-Studio#777 cites `77bfac4ee7658e85426a9f62a9c225fc1ad2ef37` as an immutable commit and states the retirement in the surrounding sentence. The published page still needs the re-run in 8.4 to reflect it. |
+
+### 8.2 A finding in this document that was wrong when written
+
+Section 1 first described the ZARC derivation as "resolves package metadata, falling back
+to the same `pyproject.toml` line". That was accurate for the code as it stood minutes
+after the version sweep and inaccurate afterwards: installed metadata was the primary
+source, which lets stale local distribution metadata outrank the declared authority.
+zarc-labs/ZARC#1476 reversed the precedence and pinned the negative cases described there.
+The document was corrected against the merged code rather than the reverse.
+
+### 8.3 A measurement asserted from a register rather than from a command
+
+The Studio cross-repository pin was reported during this programme as lagging `main` by
+122 commits against a tolerance of 50, and that number was repeated in a commit message
+and a pull-request body as the reason the pin had to move. It was wrong. Measured on 2026-12-18 with
+`git rev-list --count <pin>..origin/main` in a Studio clone: the previous pin
+`05cb1132` lagged by 14 and the replacement pin `1686bafd21b07e3edcddbb14a9b3d95a9b068353`
+lags by 4, both inside `max_commits_behind_main: 50`, and every Studio leg of the
+consolidated run was passing. The actual red was 8.1's `AttributeError`. The pin was still
+advanced — to a revision whose consolidated run completed with success, which is what the
+pin rule requires — but the justification for advancing it changed from "the lag is
+intolerable" to "the current pin is not the certified tip". A count copied from an earlier
+ledger is a claim; the tolerance is only evidence once the subtraction has been run.
+
+### 8.4 State at the time of writing, and what is still open
+
+Measured on 2026-12-18 after the merges above:
+
+- Each repository's `main` and `pre-main` name the same commit, and the only remote
+  branches in all three code repositories are `main` and `pre-main`.
+- `git ls-remote --tags origin` returns nothing in ZARC, ZARC Studio and OAIF, and the
+  Releases endpoint returns an empty list for each; there is therefore no tag and no
+  published artifact for any version, including `1.0.0`.
+- The product version resolves to `1.0.0` from each authority in section 1 at the
+  corresponding remote tip.
+- The org profile page carries the same non-claim framing (zarc-labs/.github#10).
+- Verdicts: the ZARC consolidated run for the tree containing 8.1 and the Studio pilot for
+  the tree containing 8.1's site fix were **still running** when this section was written,
+  so neither is recorded here as green. Earlier Studio revisions `1686bafd` and
+  `a0899915` completed with success, and that success is the basis for the pin in 8.3.
+- Outstanding, in order: the two publication re-runs for the portal and the Studio site
+  (dead tag links survive in the deployed pages until they run), the owner authorisation to
+  cut `1.0.0` and to open a GitHub Release, and the decisions listed in section 6.
