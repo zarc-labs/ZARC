@@ -93,6 +93,8 @@ TOOLS = {
     "substitution_comparison": Tool("governance", "engineering.tooling.governance.substitution_comparison", False),
     "supplier_responsibility_gate": Tool("governance", "engineering.tooling.governance.supplier_responsibility_gate", False),
     "outreach_gate": Tool("governance", "engineering.tooling.governance.outreach_gate", False),
+    "review_register": Tool("governance", "engineering.tooling.governance.review_register", True),
+    "ownership_registry": Tool("governance", "engineering.tooling.governance.ownership_registry", False),
     "assess_implementation": Tool("pipeline", "engineering.tooling.pipeline.assess_implementation", True),
     "verify_assessment_pins": Tool("pipeline", "engineering.tooling.pipeline.verify_assessment_pins", True),
     "verify_freeze_readiness": Tool("pipeline", "engineering.tooling.pipeline.verify_freeze_readiness", True),
