@@ -95,10 +95,16 @@ def run(path):
         assert decode(extra, len(extra), c.byref(out)) == 1
         assert bytes(out) == original
         assert decode(good, len(good), c.byref(out)) == 0
-    # A record that omits the origin field is legal upstream (proto2 optional)
-    # and refused natively: silence is never read as a measurement claim.
-    omitted = peer(**{k: v for k, v in fixture.items() if k != "origin"}).SerializeToString(deterministic=True)
-    assert peer().ParseFromString(omitted) == len(omitted)
+    # A record that omits the origin field parses upstream and is refused
+    # natively: silence is never read as a measurement claim. Origin is declared
+    # required in this profile, so the omit case is carved out of the same
+    # deterministic serialisation instead of an unset peer (which upstream
+    # would refuse before it ever reached the native decoder).
+    assert good.endswith(b"\x40\x01")  # tag 8/varint, origin = 1, last field
+    omitted = good[:-2]
+    parsed = peer()
+    assert parsed.ParseFromString(omitted) == len(omitted)
+    assert not parsed.IsInitialized()
     assert decode(omitted, len(omitted), c.byref(out)) == 1
     assert bytes(out) == original
     source_commit = os.environ.get("ZARC_PEER_SOURCE_COMMIT")
