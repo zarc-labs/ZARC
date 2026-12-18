@@ -109,6 +109,12 @@ SIGNER_PRINCIPAL = r"[A-Za-z0-9@._-]+"
 SIGNER_FLAGS = {"*", "cert-time", "no-port-forwarding", "no-X11-forwarding",
                 "no-agent-forwarding", "no-pty", "interactive"}
 SIGNER_OPTIONS = {"namespaces", "from", "valid-principals", "valid-authorizers"}
+# The approval record is a two-state record, and each state has its own evidence
+# requirement. PENDING must claim nothing it cannot show; APPROVED must carry a
+# signer, a real UTC instant, the scope actually approved and a signature that
+# passes this revision's own anchor. Any other value is not a state at all.
+APPROVAL_STATES = {"PENDING", "APPROVED"}
+PENDING_EVIDENCE = ("signer", "approved_at", "selected_scope")
 
 
 def require(condition, message):
@@ -424,12 +430,22 @@ def validate_approval(payload, manifest, directory, allowed_signers, require_app
     require(all(decision.get(k) == v for k, v in expected.items()), "approval/hash binding")
     require(set(decision) == {*expected, "status", "signer", "approved_at", "selected_scope"},
             "approval decision fields")
-    if decision["status"] == "PENDING":
-        require(not require_approved, "signed requirements approval is pending")
+    status = decision["status"]
+    require(status in APPROVAL_STATES,
+            f"approval status {status!r} is outside the controlled states "
+            + "/".join(sorted(APPROVAL_STATES)))
+    anchor = anchor_state(allowed_signers)
+    if status == "PENDING":
+        # Evidence requirement of PENDING: the record asserts no assent. An empty
+        # anchor here is expected and is reported, not treated as a pass.
         require(approval["signature"] is None and all(decision[k] is None for k in
-                ("signer", "approved_at", "selected_scope")), "pending approval claims assent")
-        return "PENDING"
-    require(decision["status"] == "APPROVED", f"unknown approval status {decision['status']!r}")
+                PENDING_EVIDENCE), "pending approval claims assent")
+        require(not require_approved, f"signed requirements approval is pending "
+                f"(trust anchor: {anchor['state']} — {anchor['reason']})")
+        return {"status": "PENDING", "anchor": anchor, "signature": "NOT RUN",
+                "detail": "no signature to check while the approval is pending"}
+    # Reached only in the APPROVED state, so an approved baseline is verifiable:
+    # the gate is not a tautology that only ever passes while nothing is approved.
     require(allowed_signers is not None,
             "an approved record requires its own authorized allowed-signers file"
             + (f" at {expected_signers}" if expected_signers else ""))
@@ -447,16 +463,16 @@ def validate_approval(payload, manifest, directory, allowed_signers, require_app
             "invalid approval signer")
     require(isinstance(approval["signature"], str) and approval["signature"].startswith("-----BEGIN SSH SIGNATURE-----"),
             "missing SSH signature")
-    # The anchor is this revision's own file, never a sibling revision's; a
-    # missing anchor is NOT RUN, which is a refusal to conclude, not a pass.
-    anchor = anchor_state(allowed_signers)
+    # APPROVED is accepted only by a signature that passes this revision's own
+    # anchor: a sibling revision's file is not consulted, a missing anchor is
+    # NOT RUN rather than skipped, and a malformed anchor refuses to conclude.
     require(anchor["state"] != "NOT RUN",
             f"approval signature check is NOT RUN: {anchor['reason']}"
             + (f"; expected at {display(expected_signers)}" if expected_signers else ""))
     require(not anchor["problems"], "trust anchor is malformed: " + "; ".join(anchor["problems"]))
     verdict, detail = verify_approval_signature(decision, approval["signature"], anchor)
     require(verdict == "PASS", f"approval signature rejected: {detail}")
-    return "APPROVED"
+    return {"status": "APPROVED", "anchor": anchor, "signature": verdict, "detail": detail}
 
 
 def validate(allowed_signers=None, require_approved=False):
@@ -552,10 +568,17 @@ def validate(allowed_signers=None, require_approved=False):
     references = set(re.findall(rf"\b(?:{CLAUSE_ID}|{REQ_ID})\b", full_text))
     require(not references - req_ids.keys() - clauses_by_id.keys() - {"ZARC-SRS-5"},
             f"publication references unknown or legacy IDs: {references - req_ids.keys() - clauses_by_id.keys() - {'ZARC-SRS-5'}}")
-    status = validate_approval(manifest_bytes, manifest, directory, allowed_signers, require_approved,
-                              default_signers_path())
-    print(f"PASS: {len(req)} requirements, {len(clauses)} clauses, {len(mapping)} historical dispositions; "
-          f"DOCX rendering and artifact hashes match. Approval: {status}; acceptance: NOT RUN.")
+    result = validate_approval(manifest_bytes, manifest, directory, allowed_signers,
+                              require_approved, default_signers_path())
+    anchor = result["anchor"]
+    print(f"PASS: {len(req)} requirements, {len(clauses)} clauses, {len(mapping)} historical "
+          f"dispositions; DOCX rendering and artifact hashes match. Approval: {result['status']}; "
+          f"trust anchor: {anchor['state']} ({anchor['reason']}); signature check: "
+          f"{result['signature']} ({result['detail']}); acceptance: NOT RUN.")
+    print("What this does not prove: approval state and anchor describe the requirements baseline "
+          "only. Register and trace Evidence stay NOT RUN in both states, and no document text — "
+          "including an APPROVED record — promotes them; acceptance needs recorded verification "
+          "evidence, which this snapshot does not carry.")
     print("Compared: every requirement record field, clause row, need, vocabulary row, data table and "
           "identifier reference in the DOCX body, header and footer. Not compared: explanatory prose, "
           "cover wording and figure content; supporting tables are only required to carry no normative "
@@ -565,6 +588,22 @@ def validate(allowed_signers=None, require_approved=False):
 
 
 def main():
+    """Run the snapshot check and report the approval state machine's verdict.
+
+    Which trust anchor is used, in precedence order: `--allowed-signers`, then
+    `ZARC_REQUIREMENTS_ALLOWED_SIGNERS`, then the repository anchor named by
+    `default_signers_path()`. The first two are out-of-band and are useful to CI
+    and to a signer rehearsing a decision: they prove that the signature was made
+    by a key the *operator of that run* supplied. They do not prove that the
+    repository admitted that key, so an approval that only ever verifies against
+    an out-of-band anchor is still unauthorized in the recorded sense — see
+    `.github/allowed-signers/README.md` and the SIGNERS field of
+    `src/engineering/tooling/pipeline/verify_freeze_readiness.py`.
+
+    The states are coupled to the register on purpose: PENDING means the rows are
+    DRAFT, APPROVED means the amendment that sets them BASELINED was made and is
+    the thing that was signed. Acceptance evidence is NOT RUN in both states.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-approved", action="store_true")
     parser.add_argument("--allowed-signers", type=Path)

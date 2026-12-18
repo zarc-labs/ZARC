@@ -71,12 +71,13 @@ def sign(decision, key_path):
         return (Path(temp) / "decision.json.sig").read_text(encoding="utf-8")
 
 
-def decision(signer="delegate", approved_at="2026-12-18T00:00:00Z", scope="the recorded terminology revision"):
+def decision(signer="delegate", approved_at="2026-12-18T00:00:00Z", scope="the recorded terminology revision",
+             status="APPROVED"):
     return {"acceptance_evidence": "NOT RUN", "approval_scope": check.SCOPE,
             "approved_at": approved_at, "artifact_sha256": {"software-requirements.docx": "d" * 64},
             "baseline": check.BASELINE, "change_request": "NONE",
             "manifest_sha256": "7" * 64, "selected_scope": scope, "signer": signer,
-            "status": "APPROVED"}
+            "status": status}
 
 
 class AnchorFormatTests(unittest.TestCase):
@@ -242,6 +243,79 @@ class ApprovalStateTests(unittest.TestCase):
                 {"decision": stale, "signature": signature}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "approval/hash binding"):
                 check.validate_approval(payload, manifest, directory, anchor, True, anchor)
+
+
+class ApprovalStateMachineTests(unittest.TestCase):
+    """B-01: both states are verifiable, each against its own evidence demand."""
+
+    def setUp(self):
+        if shutil.which("ssh-keygen") is None:
+            raise unittest.SkipTest("ssh-keygen is not available")
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name) / "snapshot"
+        self.directory.mkdir()
+        self.payload = b'{"schema": 2}\n'
+
+    def write(self, record, signature):
+        record = dict(record, manifest_sha256=check.sha256(self.payload))
+        manifest = {"change_request": record["change_request"],
+                    "artifact_sha256": record["artifact_sha256"]}
+        (self.directory / "approval.json").write_text(
+            json.dumps({"decision": record, "signature": signature}), encoding="utf-8")
+        return manifest, record
+
+    def pending(self, **overrides):
+        return dict(decision(status="PENDING", approved_at=None, scope=None,
+                             signer=None), **overrides)
+
+    def test_pending_is_a_valid_state_and_reports_the_anchor(self):
+        manifest, record = self.write(self.pending(), None)
+        result = check.validate_approval(self.payload, manifest, self.directory, None, False,
+                                        check.default_signers_path())
+        self.assertEqual(result["status"], "PENDING")
+        # A missing anchor is reported on the pending path, never silently skipped.
+        self.assertEqual(result["anchor"]["state"], "NOT RUN")
+        self.assertEqual(result["signature"], "NOT RUN")
+
+    def test_pending_that_claims_assent_is_rejected(self):
+        for field, value in (("signer", "delegate"), ("approved_at", "2026-12-18T00:00:00Z"),
+                             ("selected_scope", "everything")):
+            with self.subTest(field=field):
+                manifest, _ = self.write(self.pending(**{field: value}), None)
+                with self.assertRaisesRegex(ValueError, "claims assent"):
+                    check.validate_approval(self.payload, manifest, self.directory, None, False)
+
+    def test_a_gate_that_demands_approval_refuses_a_pending_record(self):
+        manifest, _ = self.write(self.pending(), None)
+        with self.assertRaisesRegex(ValueError, "pending"):
+            check.validate_approval(self.payload, manifest, self.directory, None, True)
+
+    def test_any_other_state_is_rejected(self):
+        for status in ("APPROVING", "BASELINED", "", None):
+            with self.subTest(status=status):
+                manifest, _ = self.write(self.pending(status=status), None)
+                with self.assertRaisesRegex(ValueError, "outside the controlled states"):
+                    check.validate_approval(self.payload, manifest, self.directory, None, False)
+
+    def test_an_approved_record_with_an_admitted_key_verifies(self):
+        """The APPROVED branch is reachable: the gate is not a tautology."""
+        key = signing_key("state-machine")
+        record = dict(decision(), manifest_sha256=check.sha256(self.payload))
+        anchor = anchor_file(self.directory, [f'delegate namespaces="{check.APPROVAL_NAMESPACE}" '
+                                              f"{key[1]} {key[2]}"])
+        manifest, record = self.write(record, sign(record, key[0]))
+        result = check.validate_approval(self.payload, manifest, self.directory, anchor, True, anchor)
+        self.assertEqual(result["status"], "APPROVED")
+        self.assertEqual((result["anchor"]["state"], result["signature"]), ("PRESENT", "PASS"))
+
+    def test_approved_without_the_anchor_fails_and_is_not_reported_as_pending(self):
+        key = signing_key("no-anchor-approved")
+        record = dict(decision(), manifest_sha256=check.sha256(self.payload))
+        manifest, record = self.write(record, sign(record, key[0]))
+        with self.assertRaisesRegex(ValueError, "NOT RUN"):
+            check.validate_approval(self.payload, manifest, self.directory,
+                                   self.directory / "absent-anchor", True)
 
 
 if __name__ == "__main__":
