@@ -65,22 +65,35 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, pathlib, sys
+          import json, pathlib
           report = pathlib.Path("build/virtual-runtime-results/twister.json")
           if not report.is_file():
               raise SystemExit(f"twister produced no machine-readable result at {report}")
-          summary = json.loads(report.read_text()).get("summary", {})
-          total = int(summary.get("tests_total", 0))
-          passed = int(summary.get("tests_pass", 0))
-          skipped = int(summary.get("tests_skipped", 0)) or int(summary.get("tests_skip", 0))
-          failed = (int(summary.get("tests_fail", 0)) + int(summary.get("tests_error", 0))
-                    + int(summary.get("tests_missing", 0)))
-          print(f"twister summary: total={total} pass={passed} skipped={skipped} failed={failed}")
+          data = json.loads(report.read_text())
+          # Zephyr v4.2.0 writes {"environment": …, "testsuites": […, "testcases": […]]}
+          # and no top-level "summary" at all (upstream v4.2.0
+          # scripts/pylib/twister/twisterlib/reports.py sets report["testsuites"]),
+          # so every total is counted from the executed instances. Status strings are
+          # the lowercase TwisterStatus values in twisterlib/statuses.py.
+          suites = data.get("testsuites")
+          if not isinstance(suites, list) or not suites:
+              raise SystemExit("twister.json carries no executed testsuites; "
+                               "refusing a vacuous verdict")
+          cases = [case for suite in suites for case in suite.get("testcases", [])]
+          statuses = [str(case.get("status")) for case in cases]
+          total = len(cases)
+          passed = statuses.count("passed")
+          skipped = (statuses.count("skipped") + statuses.count("filtered")
+                     + statuses.count("blocked") + statuses.count("not run"))
+          failed = total - passed - skipped
+          print(f"twister summary: configurations={len(suites)} cases={total} "
+                f"pass={passed} skipped={skipped} failed={failed}")
           fixtures = len(list(pathlib.Path("src/runtime/core/zephyr-tests").glob("*/testcase.yaml")))
-          if total < fixtures or passed != total or skipped or failed:
+          if len(suites) < fixtures or total == 0 or passed != total or skipped or failed:
               raise SystemExit(
                   f"virtual Zephyr runtime fixtures incomplete: {fixtures} declared, "
-                  f"{passed}/{total} passed, {skipped} skipped, {failed} failed")
+                  f"{len(suites)} configurations, {passed}/{total} cases passed, "
+                  f"{skipped} skipped, {failed} failed")
           PY
       - name: Bind generated runnable declarations to actual ELF and Kconfig
         run: |
