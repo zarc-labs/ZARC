@@ -1005,7 +1005,7 @@
       "required_behavior": "Existing requirement identifiers, architecture IDs and schema keys require a complete migration map and updated references if renamed. Do not create empty placeholders or duplicate implementations.",
       "compatibility_obligations": [
         "Stable API/schema identifiers and published tags must be preserved.",
-        "Measured target-layout divergence at 7ab94793: root directories config, examples, tools, scripts, deploy and reports hold 0 tracked files and do not exist as trees; website holds 10, simulation 509, interfaces 16, docs 597, src 868, tests 538. docs rose from 594 at the previous binding because three governance artifacts were merged since."
+        "Measured target-layout divergence at 7ab94793: root directories config, examples, tools, scripts, deploy and reports hold 0 tracked files and do not exist as trees; website holds 10, simulation 509, interfaces 16, docs 597, src 868, tests 538. docs rose from 594 at the previous binding because three files were added under docs/governance/ between 134ae105 and 7ab94793: component-ownership-registry.json, duplication-semantic-dispositions-2026-12-18.md and zero-legacy-migration-inventory-2026-12-18.md."
       ],
       "evidence": [
         "python json load of docs/standards/naming-exceptions.json at 7ab94793: keys schema, files, directories; len(files) 30, len(directories) 5 (unchanged from the previous binding)",
