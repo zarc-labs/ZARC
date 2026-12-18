@@ -45,6 +45,45 @@ static void test_quota_and_reserved_capacity(void)
     CHECK(broker.denials == 3u);
 }
 
+/* Issue #1212: the per-client quota is the ZARC-HOST-003 ceiling, so the guard
+ * that enforces it must not be evaluated in a type that can wrap around it. */
+static void test_quota_acquire_overflow(void)
+{
+    struct zarc_quota_broker broker;
+    memset(&broker, 0, sizeof(broker));
+
+    CHECK(zarc_quota_configure(&broker, 1000u, 100u) == ZARC_OK);
+    CHECK(zarc_quota_register(&broker, 7u, 50u) == ZARC_OK);
+    CHECK(zarc_quota_acquire(&broker, 7u, 50u) == ZARC_OK);
+    CHECK(broker.clients[0].in_use == 50u);
+
+    /* The full account asks for exactly 2^32 - in_use. Pre-fix the guard summed
+     * 50 + 0xFFFFFFCE == 2^32, wrapped the sum to 0, saw 0 <= 50, admitted the
+     * block and reset in_use to 0 - a second 50-unit block against a 50-unit
+     * quota. The bound is taken on the headroom instead, so it is refused. */
+    CHECK(zarc_quota_acquire(&broker, 7u, 0xFFFFFFCEu) == ZARC_DENIED);
+    CHECK(broker.clients[0].in_use == 50u);
+    /* The largest possible request wraps to in_use - 1, i.e. inside the quota. */
+    CHECK(zarc_quota_acquire(&broker, 7u, UINT32_MAX) == ZARC_DENIED);
+    CHECK(broker.clients[0].in_use == 50u);
+    CHECK(broker.denials == 2u);
+
+    /* A partially-filled account is no launch pad: the wrapped request is the
+     * largest one the account can address, not an exemption. */
+    CHECK(zarc_quota_release(&broker, 7u, 25u) == ZARC_OK);
+    CHECK(broker.clients[0].in_use == 25u);
+    CHECK(zarc_quota_acquire(&broker, 7u, 0xFFFFFFE7u) == ZARC_DENIED);
+    CHECK(broker.clients[0].in_use == 25u);
+
+    /* The ordinary boundary is unchanged by the bound: the exact remaining
+     * headroom is granted, one unit more is not. */
+    CHECK(zarc_quota_acquire(&broker, 7u, 25u) == ZARC_OK);
+    CHECK(broker.clients[0].in_use == 50u);
+    CHECK(zarc_quota_acquire(&broker, 7u, 26u) == ZARC_DENIED);
+    CHECK(zarc_quota_acquire(&broker, 7u, 1u) == ZARC_DENIED);
+    CHECK(broker.denials == 5u);
+}
+
 static void test_delegation(void)
 {
     struct zarc_delegation_table table;
@@ -314,6 +353,7 @@ static void test_rollout_without_pause_on_failure(void)
 int main(void)
 {
     test_quota_and_reserved_capacity();
+    test_quota_acquire_overflow();
     test_delegation();
     test_delegation_regrant_is_terminal();
     test_telemetry_export();

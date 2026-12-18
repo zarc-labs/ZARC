@@ -68,7 +68,19 @@ enum zarc_result zarc_quota_acquire(struct zarc_quota_broker *broker,
     if (units == 0u) return ZARC_INVALID;
     slot = find_client(broker, client);
     if (slot == NULL) return ZARC_UNAVAILABLE;
-    if (slot->in_use + units > slot->quota) {
+    /* Issue #1212: units is chosen by the requesting client, and the guard used
+     * to evaluate `in_use + units` before comparing it against the quota. That
+     * sum overflows: a client whose account is full asks for exactly
+     * 2^32 - in_use units, the sum wraps to zero, the comparison passes, and the
+     * admission both grants the block and resets in_use to zero - so the
+     * ZARC-HOST-003 per-client ceiling is defeated by its own arithmetic. The
+     * request is therefore tested against the remaining headroom, which cannot
+     * overflow: in_use never exceeds quota (it starts at zero, only an admitted
+     * request advances it and release only lowers it), so the subtraction never
+     * underflows, and an account already at or past its ceiling has no headroom
+     * left to be smuggled through. An oversized request is refused, never
+     * clamped. */
+    if (slot->in_use > slot->quota || units > slot->quota - slot->in_use) {
         broker->denials++;
         return ZARC_DENIED;
     }
