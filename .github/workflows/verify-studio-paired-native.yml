@@ -67,5 +67,6 @@ jobs:
         if: always()
         with:
           name: zarc-studio-paired-native-evidence
+          retention-days: 90
           path: ${{ runner.temp }}/studio-paired-evidence/
           if-no-files-found: warn

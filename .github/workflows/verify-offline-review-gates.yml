@@ -290,5 +290,6 @@ jobs:
         if: always()
         with:
           name: zarc-cross-repo-duplication-evidence
+          retention-days: 90
           path: duplication-report.json
           if-no-files-found: warn

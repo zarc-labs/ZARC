@@ -1,0 +1,553 @@
+Analyze (python)	2026-12-18T07:19:44Z	2026-12-18T07:21:31Z
+Analyze (actions)	2026-12-18T07:19:45Z	2026-12-18T07:20:21Z
+Analyze (c-cpp)	2026-12-18T07:19:41Z	2026-12-18T07:21:53Z
+Analyze (javascript-typescript)	2026-12-18T07:19:41Z	2026-12-18T07:20:42Z
+Analyze (c-cpp)	2026-12-18T07:19:40Z	2026-12-18T07:21:11Z
+Analyze (python)	2026-12-18T07:19:34Z	2026-12-18T07:20:31Z
+Analyze (javascript-typescript)	2026-12-18T07:19:40Z	2026-12-18T07:20:40Z
+Analyze (actions)	2026-12-18T07:19:47Z	2026-12-18T07:20:30Z
+Analyze (javascript-typescript)	2026-12-18T06:59:30Z	2026-12-18T07:00:43Z
+Analyze (actions)	2026-12-18T06:59:41Z	2026-12-18T07:00:24Z
+Analyze (c-cpp)	2026-12-18T06:59:29Z	2026-12-18T07:01:19Z
+Analyze (python)	2026-12-18T06:59:30Z	2026-12-18T07:02:02Z
+Analyze (python)	2026-12-18T06:57:06Z	2026-12-18T06:58:16Z
+Analyze (javascript-typescript)	2026-12-18T06:57:12Z	2026-12-18T06:57:56Z
+Analyze (actions)	2026-12-18T06:57:06Z	2026-12-18T06:57:46Z
+Analyze (c-cpp)	2026-12-18T06:57:07Z	2026-12-18T06:58:32Z
+Analyze (javascript-typescript)	2026-12-18T06:34:04Z	2026-12-18T06:35:00Z
+Analyze (c-cpp)	2026-12-18T06:34:12Z	2026-12-18T06:35:27Z
+Analyze (actions)	2026-12-18T06:34:04Z	2026-12-18T06:34:54Z
+Analyze (python)	2026-12-18T06:34:05Z	2026-12-18T06:35:10Z
+Analyze (c-cpp)	2026-12-18T05:29:55Z	2026-12-18T05:31:50Z
+Analyze (actions)	2026-12-18T05:29:55Z	2026-12-18T05:30:36Z
+Analyze (javascript-typescript)	2026-12-18T05:29:54Z	2026-12-18T05:31:00Z
+Analyze (python)	2026-12-18T05:29:55Z	2026-12-18T05:32:10Z
+terminology	2026-12-18T05:25:29Z	2026-12-18T05:28:05Z
+prepare-independent-review / gate	2026-12-18T04:54:27Z	2026-12-18T04:54:38Z
+prepare-implementation-register / gate	2026-12-18T04:54:25Z	2026-12-18T04:54:46Z
+terminology-check / terminology	2026-12-18T04:54:22Z	2026-12-18T04:56:15Z
+record-requirement-execution / record	2026-12-18T04:54:37Z	2026-12-18T04:56:03Z
+native-review / Selected host runtime contract fixtures	2026-12-18T04:54:27Z	2026-12-18T04:54:33Z
+verify-arm64-installed-candidate / arm64	2026-12-18T04:54:24Z	2026-12-18T04:54:38Z
+native-review / Zephyr native simulator runtime fixtures	2026-12-18T04:54:42Z	2026-12-18T05:01:26Z
+native-review / Full Python discovery on provisioned host	2026-12-18T04:54:22Z	2026-12-18T04:57:33Z
+native-review / Exact candidate unit selectors	2026-12-18T04:54:38Z	2026-12-18T04:56:06Z
+native-review / Host native tests (clang)	2026-12-18T04:54:27Z	2026-12-18T04:54:52Z
+native-review / Host native tests (gcc)	2026-12-18T04:54:22Z	2026-12-18T04:54:40Z
+verify-native-core / host	2026-12-18T04:55:11Z	2026-12-18T04:55:36Z
+verify-repository-inventory / inventory	2026-12-18T04:54:33Z	2026-12-18T04:55:12Z
+verify-distribution-packaging / boundary	2026-12-18T04:54:57Z	2026-12-18T04:55:11Z
+verify-studio-journeys / legacy-browser	2026-12-18T04:56:17Z	2026-12-18T04:56:31Z
+verify-studio-journeys / desktop-browser	2026-12-18T04:55:25Z	2026-12-18T04:55:47Z
+verify-package-layering / Generated import census against the documented model	2026-12-18T04:55:31Z	2026-12-18T04:55:44Z
+verify-renode-peripherals / gate	2026-12-18T04:54:27Z	2026-12-18T04:54:35Z
+verify-host-guest-compatibility / host-guest (ubuntu-24.04, 24.04)	2026-12-18T04:55:26Z	2026-12-18T04:55:45Z
+verify-engineering-services / gate	2026-12-18T04:54:46Z	2026-12-18T04:55:00Z
+verify-j1939-virtual / gate	2026-12-18T04:54:22Z	2026-12-18T04:54:30Z
+verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)	2026-12-18T04:55:23Z	2026-12-18T04:56:36Z
+verify-canxl-virtual / gate	2026-12-18T04:54:22Z	2026-12-18T04:54:31Z
+verify-clause-review / Clause review inventory	2026-12-18T04:55:13Z	2026-12-18T04:55:23Z
+verify-assessment-pins / assessment-pins	2026-12-18T04:54:25Z	2026-12-18T04:54:36Z
+verify-distribution-packaging / Relocated portable SDK release candidate (ubuntu-24.04)	2026-12-18T04:55:04Z	2026-12-18T04:55:31Z
+verify-staged-migration-peer / peer	2026-12-18T04:55:11Z	2026-12-18T04:55:22Z
+verify-native-binding / binding	2026-12-18T04:54:55Z	2026-12-18T05:00:21Z
+verify-native-core / native	2026-12-18T04:55:24Z	2026-12-18T05:02:39Z
+verify-signed-records / gate	2026-12-18T04:55:13Z	2026-12-18T04:55:21Z
+verify-renode-host / gate	2026-12-18T04:56:38Z	2026-12-18T04:56:57Z
+verify-host-guest-compatibility / host-guest (ubuntu-latest, 26.04)	2026-12-18T04:56:12Z	2026-12-18T04:56:29Z
+verify-rk3588-host-reference / reference	2026-12-18T04:55:00Z	2026-12-18T04:55:11Z
+verify-tsn-taprio / taprio-virtual	2026-12-18T04:54:34Z	2026-12-18T04:54:42Z
+verify-offline-review-gates / admit-selection	2026-12-18T04:55:04Z	2026-12-18T04:55:09Z
+verify-architecture / Requirements, traceability and architecture package	2026-12-18T04:56:07Z	2026-12-18T04:56:22Z
+verify-environmental-candidate / synthetic	2026-12-18T04:55:15Z	2026-12-18T04:55:28Z
+verify-isobus-virtual / gate	2026-12-18T04:55:51Z	2026-12-18T04:55:59Z
+verify-h1-candidate-rehearsal / rehearsal	2026-12-18T04:55:34Z	2026-12-18T04:55:40Z
+verify-isotp-virtual / gate	2026-12-18T04:55:42Z	2026-12-18T04:55:49Z
+verify-local-engineering / gate	2026-12-18T04:54:36Z	2026-12-18T04:54:51Z
+verify-canopen-virtual / gate	2026-12-18T04:55:39Z	2026-12-18T04:55:47Z
+verify-simulator-readiness / qemu	2026-12-18T04:55:49Z	2026-12-18T05:02:58Z
+verify-priority-batch / gate	2026-12-18T04:54:45Z	2026-12-18T04:54:56Z
+verify-mdf-source-boundary / verify	2026-12-18T04:55:52Z	2026-12-18T04:56:23Z
+verify-requirement-review / requirement-review	2026-12-18T04:56:36Z	2026-12-18T04:56:48Z
+verify-simulator-readiness / coordinated-time	2026-12-18T04:54:41Z	2026-12-18T04:55:01Z
+verify-simulator-readiness / vss	2026-12-18T04:54:40Z	2026-12-18T04:54:57Z
+verify-flexray-silkit / flexray-silkit	2026-12-18T04:54:39Z	2026-12-18T04:55:02Z
+verify-diagnostic-independent-decode / decode	2026-12-18T04:54:45Z	2026-12-18T04:54:55Z
+verify-flexray-silkit / flexray-virtual	2026-12-18T04:56:47Z	2026-12-18T04:56:54Z
+verify-studio-paired-native / studio-native	2026-12-18T04:56:01Z	2026-12-18T04:56:40Z
+verify-studio-integration / regression	2026-12-18T04:56:47Z	2026-12-18T04:57:25Z
+verify / requirements	2026-12-18T04:55:54Z	2026-12-18T04:56:36Z
+verify-studio-recordings / mdf-peer	2026-12-18T04:56:39Z	2026-12-18T04:57:09Z
+verify-studio-recordings / synthetic-soak	2026-12-18T04:54:40Z	2026-12-18T05:30:03Z
+verify-zephyr-runtime-virtual / gate	2026-12-18T04:56:10Z	2026-12-18T04:56:18Z
+verify-studio-recordings / desktop	2026-12-18T04:56:51Z	2026-12-18T04:57:08Z
+smoke-test / declared_python_floor	2026-12-18T04:56:36Z	2026-12-18T04:56:59Z
+verify-wp04-native-ecu / native-cases	2026-12-18T04:54:52Z	2026-12-18T05:01:54Z
+verify-studio-journeys / synchronized / clock	2026-12-18T04:54:54Z	2026-12-18T05:03:34Z
+smoke-test / smoke	2026-12-18T04:56:42Z	2026-12-18T04:57:34Z
+verify-package-layering / approval-vocabulary / Baseline approval state against the controlled approval record	2026-12-18T04:56:38Z	2026-12-18T04:56:45Z
+verify-renode / p01-host	2026-12-18T04:56:41Z	2026-12-18T04:56:56Z
+verify-vhl-target-boot / host	2026-12-18T04:55:11Z	2026-12-18T04:55:21Z
+verify-studio-journeys / native / host	2026-12-18T04:55:03Z	2026-12-18T04:55:47Z
+verify-studio-journeys / native / native (baseline)	2026-12-18T04:55:49Z	2026-12-18T05:01:27Z
+verify-studio-journeys / native / native (revised)	2026-12-18T04:55:49Z	2026-12-18T05:02:49Z
+verify-offline-review-gates / verify-master-rtm	2026-12-18T04:56:24Z	2026-12-18T04:56:36Z
+verify-offline-review-gates / verify-physical-readiness-inventory	2026-12-18T04:56:59Z	2026-12-18T04:57:08Z
+verify-offline-review-gates / verify-need-review	2026-12-18T04:57:09Z	2026-12-18T04:57:14Z
+verify-offline-review-gates / verify-hosting-capacity	2026-12-18T04:56:57Z	2026-12-18T04:57:07Z
+verify-offline-review-gates / verify-source-quality-screening	2026-12-18T04:57:02Z	2026-12-18T04:57:09Z
+verify-offline-review-gates / verify-can-virtual	2026-12-18T04:56:54Z	2026-12-18T04:57:00Z
+verify-offline-review-gates / verify-free-quota-gate	2026-12-18T04:57:10Z	2026-12-18T04:57:17Z
+verify-offline-review-gates / verify-freeze-readiness	2026-12-18T04:57:10Z	2026-12-18T04:57:17Z
+verify-offline-review-gates / verify-cross-repo-duplication	2026-12-18T04:57:12Z	2026-12-18T04:57:30Z
+verify-offline-review-gates / verify-profiling-capture-integration	2026-12-18T04:57:11Z	2026-12-18T04:57:16Z
+verify-offline-review-gates / verify-outreach-review	2026-12-18T04:57:17Z	2026-12-18T04:57:21Z
+verify-vhl-target-boot / native	2026-12-18T04:57:03Z	2026-12-18T05:00:17Z
+verify-renode / sil	2026-12-18T04:57:03Z	2026-12-18T05:06:11Z
+verify-studio-journeys / native / exchange	2026-12-18T05:02:52Z	2026-12-18T05:03:05Z
+verify-renode / p01-hpc	2026-12-18T05:06:20Z	2026-12-18T05:34:48Z
+Required consolidated verification verdict	2026-12-18T05:34:51Z	2026-12-18T05:34:56Z
+Analyze (python)	2026-12-18T04:54:27Z	2026-12-18T04:56:52Z
+Analyze (actions)	2026-12-18T04:54:27Z	2026-12-18T04:55:09Z
+Analyze (javascript-typescript)	2026-12-18T04:54:26Z	2026-12-18T04:55:32Z
+Analyze (c-cpp)	2026-12-18T04:54:27Z	2026-12-18T04:56:38Z
+record-requirement-execution / record	2026-12-18T03:04:22Z	2026-12-18T03:05:50Z
+terminology-check / terminology	2026-12-18T03:04:07Z	2026-12-18T03:06:23Z
+verify-arm64-installed-candidate / arm64	2026-12-18T03:04:08Z	2026-12-18T03:04:23Z
+prepare-implementation-register / gate	2026-12-18T03:04:22Z	2026-12-18T03:04:42Z
+prepare-independent-review / gate	2026-12-18T03:04:11Z	2026-12-18T03:04:22Z
+native-review / Host native tests (gcc)	2026-12-18T03:04:27Z	2026-12-18T03:05:07Z
+native-review / Host native tests (clang)	2026-12-18T03:04:10Z	2026-12-18T03:04:34Z
+verify-architecture / Requirements, traceability and architecture package	2026-12-18T03:04:11Z	2026-12-18T03:04:24Z
+native-review / Full Python discovery on provisioned host	2026-12-18T03:04:06Z	2026-12-18T03:06:38Z
+native-review / Selected host runtime contract fixtures	2026-12-18T03:04:22Z	2026-12-18T03:04:30Z
+native-review / Zephyr native simulator runtime fixtures	2026-12-18T03:05:20Z	2026-12-18T03:13:34Z
+verify-diagnostic-independent-decode / decode	2026-12-18T03:04:06Z	2026-12-18T03:04:15Z
+native-review / Exact candidate unit selectors	2026-12-18T03:05:30Z	2026-12-18T03:06:46Z
+verify-flexray-silkit / flexray-virtual	2026-12-18T03:05:03Z	2026-12-18T03:05:12Z
+verify-mdf-source-boundary / verify	2026-12-18T03:04:07Z	2026-12-18T03:04:42Z
+verify-flexray-silkit / flexray-silkit	2026-12-18T03:04:45Z	2026-12-18T03:05:09Z
+verify-local-engineering / gate	2026-12-18T03:04:43Z	2026-12-18T03:04:59Z
+verify-renode-host / gate	2026-12-18T03:05:07Z	2026-12-18T03:05:29Z
+verify-environmental-candidate / synthetic	2026-12-18T03:04:07Z	2026-12-18T03:04:13Z
+verify-package-layering / Generated import census against the documented model	2026-12-18T03:04:07Z	2026-12-18T03:04:23Z
+verify-j1939-virtual / gate	2026-12-18T03:04:41Z	2026-12-18T03:04:50Z
+verify-clause-review / Clause review inventory	2026-12-18T03:05:18Z	2026-12-18T03:05:26Z
+verify-native-binding / binding	2026-12-18T03:04:33Z	2026-12-18T03:10:07Z
+verify-repository-inventory / inventory	2026-12-18T03:04:07Z	2026-12-18T03:04:53Z
+verify-isotp-virtual / gate	2026-12-18T03:04:31Z	2026-12-18T03:04:40Z
+verify-isobus-virtual / gate	2026-12-18T03:05:16Z	2026-12-18T03:05:22Z
+verify-distribution-packaging / boundary	2026-12-18T03:04:22Z	2026-12-18T03:04:34Z
+verify-distribution-packaging / Relocated portable SDK release candidate (ubuntu-24.04)	2026-12-18T03:04:44Z	2026-12-18T03:05:13Z
+verify-priority-batch / gate	2026-12-18T03:04:42Z	2026-12-18T03:04:54Z
+verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)	2026-12-18T03:04:44Z	2026-12-18T03:05:56Z
+verify-assessment-pins / assessment-pins	2026-12-18T03:04:42Z	2026-12-18T03:04:51Z
+verify-canxl-virtual / gate	2026-12-18T03:05:24Z	2026-12-18T03:05:33Z
+verify-host-guest-compatibility / host-guest (ubuntu-latest, 26.04)	2026-12-18T03:05:04Z	2026-12-18T03:05:22Z
+verify-engineering-services / gate	2026-12-18T03:04:29Z	2026-12-18T03:04:46Z
+verify-canopen-virtual / gate	2026-12-18T03:05:44Z	2026-12-18T03:05:53Z
+verify-host-guest-compatibility / host-guest (ubuntu-24.04, 24.04)	2026-12-18T03:05:29Z	2026-12-18T03:05:59Z
+verify-offline-review-gates / admit-selection	2026-12-18T03:04:49Z	2026-12-18T03:04:52Z
+verify-native-core / host	2026-12-18T03:04:07Z	2026-12-18T03:04:44Z
+verify-h1-candidate-rehearsal / rehearsal	2026-12-18T03:04:54Z	2026-12-18T03:05:02Z
+verify-studio-recordings / desktop	2026-12-18T03:05:51Z	2026-12-18T03:06:17Z
+verify-native-core / native	2026-12-18T03:04:07Z	2026-12-18T03:11:20Z
+verify-simulator-readiness / vss	2026-12-18T03:05:50Z	2026-12-18T03:06:11Z
+verify-renode-peripherals / gate	2026-12-18T03:05:57Z	2026-12-18T03:06:04Z
+verify-simulator-readiness / qemu	2026-12-18T03:04:56Z	2026-12-18T03:12:21Z
+verify / requirements	2026-12-18T03:06:02Z	2026-12-18T03:06:24Z
+verify-studio-recordings / synthetic-soak	2026-12-18T03:06:07Z	2026-12-18T04:06:44Z
+verify-studio-journeys / desktop-browser	2026-12-18T03:04:56Z	2026-12-18T03:05:13Z
+verify-studio-recordings / mdf-peer	2026-12-18T03:06:22Z	2026-12-18T03:06:52Z
+verify-requirement-review / requirement-review	2026-12-18T03:04:32Z	2026-12-18T03:04:37Z
+verify-wp04-native-ecu / native-cases	2026-12-18T03:05:47Z	2026-12-18T03:13:41Z
+verify-staged-migration-peer / peer	2026-12-18T03:04:16Z	2026-12-18T03:04:34Z
+verify-studio-journeys / legacy-browser	2026-12-18T03:05:32Z	2026-12-18T03:06:08Z
+verify-studio-integration / regression	2026-12-18T03:04:53Z	2026-12-18T03:05:47Z
+verify-simulator-readiness / coordinated-time	2026-12-18T03:05:58Z	2026-12-18T03:06:18Z
+verify-studio-paired-native / studio-native	2026-12-18T03:04:07Z	2026-12-18T03:04:42Z
+verify-zephyr-runtime-virtual / gate	2026-12-18T03:05:24Z	2026-12-18T03:05:33Z
+verify-signed-records / gate	2026-12-18T03:04:38Z	2026-12-18T03:04:45Z
+smoke-test / smoke	2026-12-18T03:06:18Z	2026-12-18T03:07:11Z
+smoke-test / declared_python_floor	2026-12-18T03:06:19Z	2026-12-18T03:06:46Z
+verify-tsn-taprio / taprio-virtual	2026-12-18T03:05:16Z	2026-12-18T03:05:20Z
+verify-package-layering / approval-vocabulary / Baseline approval state against the controlled approval record	2026-12-18T03:05:01Z	2026-12-18T03:05:09Z
+verify-rk3588-host-reference / reference	2026-12-18T03:04:26Z	2026-12-18T03:04:32Z
+verify-studio-journeys / synchronized / clock	2026-12-18T03:04:36Z	2026-12-18T03:13:41Z
+verify-renode / p01-host	2026-12-18T03:05:41Z	2026-12-18T03:05:59Z
+verify-vhl-target-boot / host	2026-12-18T03:05:10Z	2026-12-18T03:05:18Z
+verify-studio-journeys / native / host	2026-12-18T03:06:21Z	2026-12-18T03:07:03Z
+verify-studio-journeys / native / native (baseline)	2026-12-18T03:04:55Z	2026-12-18T03:10:37Z
+verify-studio-journeys / native / native (revised)	2026-12-18T03:06:11Z	2026-12-18T03:12:49Z
+verify-offline-review-gates / verify-master-rtm	2026-12-18T03:06:36Z	2026-12-18T03:06:50Z
+verify-offline-review-gates / verify-need-review	2026-12-18T03:06:16Z	2026-12-18T03:06:25Z
+verify-offline-review-gates / verify-can-virtual	2026-12-18T03:06:26Z	2026-12-18T03:06:38Z
+verify-offline-review-gates / verify-hosting-capacity	2026-12-18T03:06:08Z	2026-12-18T03:06:13Z
+verify-offline-review-gates / verify-free-quota-gate	2026-12-18T03:05:56Z	2026-12-18T03:06:00Z
+verify-offline-review-gates / verify-outreach-review	2026-12-18T03:06:26Z	2026-12-18T03:06:32Z
+verify-offline-review-gates / verify-freeze-readiness	2026-12-18T03:06:01Z	2026-12-18T03:06:06Z
+verify-offline-review-gates / verify-source-quality-screening	2026-12-18T03:06:34Z	2026-12-18T03:06:41Z
+verify-offline-review-gates / verify-profiling-capture-integration	2026-12-18T03:06:41Z	2026-12-18T03:06:45Z
+verify-offline-review-gates / verify-cross-repo-duplication	2026-12-18T03:06:40Z	2026-12-18T03:06:53Z
+verify-offline-review-gates / verify-physical-readiness-inventory	2026-12-18T03:06:28Z	2026-12-18T03:06:34Z
+verify-vhl-target-boot / native	2026-12-18T03:05:27Z	2026-12-18T03:09:16Z
+verify-renode / sil	2026-12-18T03:06:40Z	2026-12-18T03:16:39Z
+verify-studio-journeys / native / exchange	2026-12-18T03:12:52Z	2026-12-18T03:13:02Z
+verify-renode / p01-hpc	2026-12-18T03:16:46Z	2026-12-18T04:53:22Z
+Required consolidated verification verdict	2026-12-18T04:53:26Z	2026-12-18T04:53:29Z
+Analyze (javascript-typescript)	2026-12-18T03:03:13Z	2026-12-18T03:04:20Z
+Analyze (python)	2026-12-18T03:03:18Z	2026-12-18T03:05:45Z
+Analyze (actions)	2026-12-18T03:03:17Z	2026-12-18T03:03:58Z
+Analyze (c-cpp)	2026-12-18T03:03:18Z	2026-12-18T03:05:40Z
+prepare-independent-review / gate	2026-12-18T03:00:40Z	2026-12-18T03:00:52Z
+verify-architecture / Requirements, traceability and architecture package	2026-12-18T03:00:41Z	2026-12-18T03:00:51Z
+native-review / Exact candidate unit selectors	2026-12-18T03:00:40Z	2026-12-18T03:01:51Z
+native-review / Zephyr native simulator runtime fixtures	2026-12-18T03:00:40Z	2026-12-18T03:03:28Z
+native-review / Full Python discovery on provisioned host	2026-12-18T03:01:14Z	2026-12-18T03:03:28Z
+terminology-check / terminology	2026-12-18T03:01:14Z	2026-12-18T03:03:57Z
+native-review / Host native tests (gcc)	2026-12-18T03:00:41Z	2026-12-18T03:01:11Z
+prepare-implementation-register / gate	2026-12-18T03:00:35Z	2026-12-18T03:01:01Z
+native-review / Host native tests (clang)	2026-12-18T03:00:40Z	2026-12-18T03:01:11Z
+record-requirement-execution / record	2026-12-18T03:00:35Z	2026-12-18T03:01:29Z
+native-review / Selected host runtime contract fixtures	2026-12-18T03:00:35Z	2026-12-18T03:00:39Z
+verify-native-binding / binding	2026-12-18T03:01:47Z	2026-12-18T03:03:27Z
+verify-mdf-source-boundary / verify	2026-12-18T03:02:08Z	2026-12-18T03:02:37Z
+verify-offline-review-gates / admit-selection	2026-12-18T03:01:46Z	2026-12-18T03:01:49Z
+verify-isobus-virtual / gate	2026-12-18T03:01:18Z	2026-12-18T03:01:30Z
+verify-distribution-packaging / boundary	2026-12-18T03:02:26Z	2026-12-18T03:02:35Z
+verify-rk3588-host-reference / reference	2026-12-18T03:01:18Z	2026-12-18T03:01:31Z
+verify-j1939-virtual / gate	2026-12-18T03:02:25Z	2026-12-18T03:02:33Z
+verify-environmental-candidate / synthetic	2026-12-18T03:01:38Z	2026-12-18T03:01:44Z
+verify-renode-host / gate	2026-12-18T03:00:40Z	2026-12-18T03:00:55Z
+verify-local-engineering / gate	2026-12-18T03:00:35Z	2026-12-18T03:00:46Z
+verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)	2026-12-18T03:00:53Z	2026-12-18T03:02:06Z
+verify-distribution-packaging / Relocated portable SDK release candidate (ubuntu-24.04)	2026-12-18T03:01:32Z	2026-12-18T03:01:54Z
+verify-flexray-silkit / flexray-virtual	2026-12-18T03:00:55Z	2026-12-18T03:01:06Z
+verify-arm64-installed-candidate / arm64	2026-12-18T03:00:56Z	2026-12-18T03:01:08Z
+verify-diagnostic-independent-decode / decode	2026-12-18T03:01:04Z	2026-12-18T03:01:14Z
+verify-flexray-silkit / flexray-silkit	2026-12-18T03:01:06Z	2026-12-18T03:01:18Z
+verify-h1-candidate-rehearsal / rehearsal	2026-12-18T03:00:42Z	2026-12-18T03:00:48Z
+verify-native-core / host	2026-12-18T03:01:00Z	2026-12-18T03:01:39Z
+verify-engineering-services / gate	2026-12-18T03:00:40Z	2026-12-18T03:00:56Z
+verify-priority-batch / gate	2026-12-18T03:00:40Z	2026-12-18T03:00:50Z
+verify-package-layering / Generated import census against the documented model	2026-12-18T03:01:34Z	2026-12-18T03:01:55Z
+verify-host-guest-compatibility / host-guest (ubuntu-24.04, 24.04)	2026-12-18T03:01:05Z	2026-12-18T03:01:20Z
+verify-host-guest-compatibility / host-guest (ubuntu-latest, 26.04)	2026-12-18T03:01:25Z	2026-12-18T03:01:44Z
+verify-renode-peripherals / gate	2026-12-18T03:01:09Z	2026-12-18T03:01:17Z
+verify-repository-inventory / inventory	2026-12-18T03:01:41Z	2026-12-18T03:02:23Z
+verify-canxl-virtual / gate	2026-12-18T03:00:55Z	2026-12-18T03:01:03Z
+verify-studio-recordings / mdf-peer	2026-12-18T03:01:29Z	2026-12-18T03:02:01Z
+verify-isotp-virtual / gate	2026-12-18T03:01:55Z	2026-12-18T03:02:03Z
+verify-canopen-virtual / gate	2026-12-18T03:00:40Z	2026-12-18T03:00:50Z
+verify-assessment-pins / assessment-pins	2026-12-18T03:02:22Z	2026-12-18T03:02:32Z
+verify-simulator-readiness / qemu	2026-12-18T03:02:15Z	2026-12-18T03:03:26Z
+verify-requirement-review / requirement-review	2026-12-18T03:02:04Z	2026-12-18T03:02:13Z
+verify-simulator-readiness / vss	2026-12-18T03:01:54Z	2026-12-18T03:02:11Z
+verify-simulator-readiness / coordinated-time	2026-12-18T03:01:33Z	2026-12-18T03:01:46Z
+verify-signed-records / gate	2026-12-18T03:00:40Z	2026-12-18T03:00:47Z
+verify-wp04-native-ecu / native-cases	2026-12-18T03:02:08Z	2026-12-18T03:03:26Z
+verify-tsn-taprio / taprio-virtual	2026-12-18T03:01:05Z	2026-12-18T03:01:14Z
+verify-native-core / native	2026-12-18T03:01:49Z	2026-12-18T03:03:26Z
+verify-clause-review / Clause review inventory	2026-12-18T03:02:05Z	2026-12-18T03:02:12Z
+verify-studio-recordings / synthetic-soak	2026-12-18T03:00:57Z	2026-12-18T03:03:27Z
+verify / requirements	2026-12-18T03:02:00Z	2026-12-18T03:02:36Z
+smoke-test / declared_python_floor	2026-12-18T03:02:58Z	2026-12-18T03:03:20Z
+verify-zephyr-runtime-virtual / gate	2026-12-18T03:01:24Z	2026-12-18T03:01:30Z
+verify-studio-journeys / desktop-browser	2026-12-18T03:01:16Z	2026-12-18T03:01:37Z
+verify-studio-recordings / desktop	2026-12-18T03:01:02Z	2026-12-18T03:01:14Z
+verify-studio-integration / regression	2026-12-18T03:01:16Z	2026-12-18T03:02:05Z
+verify-staged-migration-peer / peer	2026-12-18T03:01:40Z	2026-12-18T03:01:54Z
+verify-studio-journeys / legacy-browser	2026-12-18T03:01:34Z	2026-12-18T03:01:53Z
+smoke-test / smoke	2026-12-18T03:02:18Z	2026-12-18T03:03:14Z
+verify-studio-journeys / synchronized / clock	2026-12-18T03:01:55Z	2026-12-18T03:03:26Z
+verify-package-layering / approval-vocabulary / Baseline approval state against the controlled approval record	2026-12-18T03:00:56Z	2026-12-18T03:01:04Z
+verify-studio-paired-native / studio-native	2026-12-18T03:02:35Z	2026-12-18T03:02:58Z
+verify-vhl-target-boot / host	2026-12-18T03:01:27Z	2026-12-18T03:01:40Z
+verify-renode / p01-host	2026-12-18T03:02:02Z	2026-12-18T03:02:24Z
+verify-studio-journeys / native / host	2026-12-18T03:01:24Z	2026-12-18T03:02:11Z
+verify-studio-journeys / native / native (revised)	2026-12-18T03:01:58Z	2026-12-18T03:03:27Z
+verify-studio-journeys / native / native (baseline)	2026-12-18T03:02:13Z	2026-12-18T03:03:25Z
+verify-vhl-target-boot / native	2026-12-18T03:02:12Z	2026-12-18T03:03:22Z
+verify-offline-review-gates / verify-need-review	2026-12-18T03:02:37Z	2026-12-18T03:02:42Z
+verify-offline-review-gates / verify-freeze-readiness	2026-12-18T03:02:48Z	2026-12-18T03:02:55Z
+verify-offline-review-gates / verify-free-quota-gate	2026-12-18T03:02:55Z	2026-12-18T03:03:03Z
+verify-offline-review-gates / verify-source-quality-screening	2026-12-18T03:02:15Z	2026-12-18T03:02:20Z
+verify-offline-review-gates / verify-physical-readiness-inventory	2026-12-18T03:02:39Z	2026-12-18T03:02:43Z
+verify-offline-review-gates / verify-hosting-capacity	2026-12-18T03:02:40Z	2026-12-18T03:02:46Z
+verify-offline-review-gates / verify-master-rtm	2026-12-18T03:02:40Z	2026-12-18T03:02:57Z
+verify-offline-review-gates / verify-cross-repo-duplication	2026-12-18T03:02:46Z	2026-12-18T03:03:02Z
+verify-offline-review-gates / verify-can-virtual	2026-12-18T03:02:45Z	2026-12-18T03:02:52Z
+verify-offline-review-gates / verify-outreach-review	2026-12-18T03:02:58Z	2026-12-18T03:03:03Z
+verify-offline-review-gates / verify-profiling-capture-integration	2026-12-18T03:03:00Z	2026-12-18T03:03:12Z
+verify-renode / sil	2026-12-18T03:02:34Z	2026-12-18T03:03:27Z
+verify-studio-journeys / native / exchange	2026-12-18T03:03:27Z	2026-12-18T03:03:27Z
+verify-renode / p01-hpc	2026-12-18T03:03:28Z	2026-12-18T03:03:27Z
+Required consolidated verification verdict	2026-12-18T03:04:00Z	2026-12-18T03:04:03Z
+Analyze (javascript-typescript)	2026-12-18T03:00:32Z	2026-12-18T03:01:36Z
+Analyze (actions)	2026-12-18T03:00:12Z	2026-12-18T03:00:57Z
+Analyze (python)	2026-12-18T03:00:29Z	2026-12-18T03:02:35Z
+Analyze (c-cpp)	2026-12-18T03:00:17Z	2026-12-18T03:02:38Z
+terminology-check / terminology	2026-12-18T02:47:16Z	2026-12-18T02:49:41Z
+native-review / Zephyr native simulator runtime fixtures	2026-12-18T02:47:21Z	2026-12-18T02:55:24Z
+prepare-implementation-register / gate	2026-12-18T02:47:21Z	2026-12-18T02:47:46Z
+native-review / Host native tests (gcc)	2026-12-18T02:47:15Z	2026-12-18T02:47:44Z
+prepare-independent-review / gate	2026-12-18T02:47:16Z	2026-12-18T02:47:26Z
+verify-assessment-pins / assessment-pins	2026-12-18T02:47:21Z	2026-12-18T02:47:31Z
+native-review / Full Python discovery on provisioned host	2026-12-18T02:47:15Z	2026-12-18T02:50:24Z
+native-review / Selected host runtime contract fixtures	2026-12-18T02:47:19Z	2026-12-18T02:47:25Z
+verify-architecture / Requirements, traceability and architecture package	2026-12-18T02:47:16Z	2026-12-18T02:47:29Z
+native-review / Exact candidate unit selectors	2026-12-18T02:47:15Z	2026-12-18T02:48:11Z
+native-review / Host native tests (clang)	2026-12-18T02:47:19Z	2026-12-18T02:47:56Z
+record-requirement-execution / record	2026-12-18T02:47:16Z	2026-12-18T02:48:31Z
+verify-native-binding / binding	2026-12-18T02:48:34Z	2026-12-18T02:54:54Z
+verify-distribution-packaging / Relocated portable SDK release candidate (ubuntu-24.04)	2026-12-18T02:47:35Z	2026-12-18T02:48:22Z
+verify-canxl-virtual / gate	2026-12-18T02:47:53Z	2026-12-18T02:47:59Z
+verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)	2026-12-18T02:47:31Z	2026-12-18T02:48:18Z
+verify-engineering-services / gate	2026-12-18T02:47:16Z	2026-12-18T02:47:34Z
+verify-host-guest-compatibility / host-guest (ubuntu-latest, 26.04)	2026-12-18T02:47:21Z	2026-12-18T02:47:46Z
+verify-canopen-virtual / gate	2026-12-18T02:47:21Z	2026-12-18T02:47:31Z
+verify-package-layering / Generated import census against the documented model	2026-12-18T02:47:47Z	2026-12-18T02:47:59Z
+verify-flexray-silkit / flexray-silkit	2026-12-18T02:48:20Z	2026-12-18T02:48:45Z
+verify-h1-candidate-rehearsal / rehearsal	2026-12-18T02:47:28Z	2026-12-18T02:47:33Z
+verify-flexray-silkit / flexray-virtual	2026-12-18T02:47:16Z	2026-12-18T02:47:22Z
+verify-clause-review / Clause review inventory	2026-12-18T02:47:42Z	2026-12-18T02:47:55Z
+verify-distribution-packaging / boundary	2026-12-18T02:48:12Z	2026-12-18T02:48:24Z
+verify-environmental-candidate / synthetic	2026-12-18T02:48:41Z	2026-12-18T02:48:47Z
+verify-host-guest-compatibility / host-guest (ubuntu-24.04, 24.04)	2026-12-18T02:47:52Z	2026-12-18T02:48:18Z
+verify-renode-host / gate	2026-12-18T02:48:21Z	2026-12-18T02:48:42Z
+verify-priority-batch / gate	2026-12-18T02:48:18Z	2026-12-18T02:48:32Z
+verify-isotp-virtual / gate	2026-12-18T02:48:02Z	2026-12-18T02:48:09Z
+verify-renode-peripherals / gate	2026-12-18T02:48:33Z	2026-12-18T02:48:39Z
+verify-offline-review-gates / admit-selection	2026-12-18T02:48:00Z	2026-12-18T02:48:03Z
+verify-requirement-review / requirement-review	2026-12-18T02:47:39Z	2026-12-18T02:47:46Z
+verify-j1939-virtual / gate	2026-12-18T02:47:37Z	2026-12-18T02:47:49Z
+verify-signed-records / gate	2026-12-18T02:47:45Z	2026-12-18T02:47:58Z
+verify-mdf-source-boundary / verify	2026-12-18T02:47:55Z	2026-12-18T02:48:23Z
+verify-local-engineering / gate	2026-12-18T02:48:47Z	2026-12-18T02:49:04Z
+verify-repository-inventory / inventory	2026-12-18T02:47:55Z	2026-12-18T02:48:38Z
+verify-rk3588-host-reference / reference	2026-12-18T02:48:25Z	2026-12-18T02:48:31Z
+verify-isobus-virtual / gate	2026-12-18T02:48:07Z	2026-12-18T02:48:16Z
+verify-native-core / host	2026-12-18T02:48:35Z	2026-12-18T02:49:02Z
+verify-diagnostic-independent-decode / decode	2026-12-18T02:47:34Z	2026-12-18T02:47:52Z
+verify-native-core / native	2026-12-18T02:47:57Z	2026-12-18T02:55:31Z
+verify-arm64-installed-candidate / arm64	2026-12-18T02:47:31Z	2026-12-18T02:47:52Z
+verify-tsn-taprio / taprio-virtual	2026-12-18T02:48:49Z	2026-12-18T02:48:54Z
+verify-studio-integration / regression	2026-12-18T02:48:46Z	2026-12-18T02:49:32Z
+verify-studio-recordings / desktop	2026-12-18T02:48:14Z	2026-12-18T02:48:32Z
+verify-staged-migration-peer / peer	2026-12-18T02:48:20Z	2026-12-18T02:48:32Z
+verify-wp04-native-ecu / native-cases	2026-12-18T02:48:34Z	2026-12-18T02:57:16Z
+verify-studio-journeys / desktop-browser	2026-12-18T02:48:41Z	2026-12-18T02:48:57Z
+verify-studio-recordings / synthetic-soak	2026-12-18T02:48:39Z	2026-12-18T03:00:27Z
+verify-simulator-readiness / qemu	2026-12-18T02:48:35Z	2026-12-18T02:55:59Z
+verify-studio-journeys / legacy-browser	2026-12-18T02:48:48Z	2026-12-18T02:49:00Z
+verify-studio-recordings / mdf-peer	2026-12-18T02:48:19Z	2026-12-18T02:48:48Z
+verify-zephyr-runtime-virtual / gate	2026-12-18T02:48:29Z	2026-12-18T02:48:36Z
+verify-simulator-readiness / vss	2026-12-18T02:48:41Z	2026-12-18T02:49:03Z
+verify / requirements	2026-12-18T02:47:53Z	2026-12-18T02:48:18Z
+smoke-test / smoke	2026-12-18T02:48:33Z	2026-12-18T02:49:18Z
+verify-studio-paired-native / studio-native	2026-12-18T02:48:27Z	2026-12-18T02:48:38Z
+smoke-test / declared_python_floor	2026-12-18T02:48:03Z	2026-12-18T02:48:31Z
+verify-package-layering / approval-vocabulary / Baseline approval state against the controlled approval record	2026-12-18T02:48:38Z	2026-12-18T02:48:43Z
+verify-studio-journeys / synchronized / clock	2026-12-18T02:48:20Z	2026-12-18T02:57:51Z
+verify-simulator-readiness / coordinated-time	2026-12-18T02:49:00Z	2026-12-18T02:49:28Z
+verify-renode / p01-host	2026-12-18T02:47:53Z	2026-12-18T02:48:12Z
+verify-vhl-target-boot / host	2026-12-18T02:48:33Z	2026-12-18T02:48:40Z
+verify-studio-journeys / native / native (baseline)	2026-12-18T02:48:54Z	2026-12-18T02:54:49Z
+verify-studio-journeys / native / host	2026-12-18T02:49:03Z	2026-12-18T02:49:44Z
+verify-studio-journeys / native / native (revised)	2026-12-18T02:48:57Z	2026-12-18T02:56:18Z
+verify-offline-review-gates / verify-can-virtual	2026-12-18T02:49:06Z	2026-12-18T02:49:13Z
+verify-offline-review-gates / verify-master-rtm	2026-12-18T02:49:07Z	2026-12-18T02:49:20Z
+verify-offline-review-gates / verify-freeze-readiness	2026-12-18T02:48:19Z	2026-12-18T02:48:26Z
+verify-offline-review-gates / verify-free-quota-gate	2026-12-18T02:49:15Z	2026-12-18T02:49:20Z
+verify-offline-review-gates / verify-hosting-capacity	2026-12-18T02:49:05Z	2026-12-18T02:49:13Z
+verify-offline-review-gates / verify-physical-readiness-inventory	2026-12-18T02:49:15Z	2026-12-18T02:49:21Z
+verify-offline-review-gates / verify-need-review	2026-12-18T02:49:24Z	2026-12-18T02:49:32Z
+verify-offline-review-gates / verify-outreach-review	2026-12-18T02:49:28Z	2026-12-18T02:49:32Z
+verify-offline-review-gates / verify-source-quality-screening	2026-12-18T02:49:23Z	2026-12-18T02:49:32Z
+verify-offline-review-gates / verify-cross-repo-duplication	2026-12-18T02:49:23Z	2026-12-18T02:49:37Z
+verify-offline-review-gates / verify-profiling-capture-integration	2026-12-18T02:49:21Z	2026-12-18T02:49:26Z
+verify-renode / sil	2026-12-18T02:48:49Z	2026-12-18T02:59:26Z
+verify-vhl-target-boot / native	2026-12-18T02:48:51Z	2026-12-18T02:52:24Z
+verify-studio-journeys / native / exchange	2026-12-18T02:56:20Z	2026-12-18T02:56:28Z
+verify-renode / p01-hpc	2026-12-18T02:59:32Z	2026-12-18T03:00:27Z
+Required consolidated verification verdict	2026-12-18T03:00:29Z	2026-12-18T03:00:32Z
+Analyze (python)	2026-12-18T02:46:47Z	2026-12-18T02:48:51Z
+Analyze (javascript-typescript)	2026-12-18T02:46:48Z	2026-12-18T02:48:04Z
+Analyze (actions)	2026-12-18T02:46:48Z	2026-12-18T02:47:27Z
+Analyze (c-cpp)	2026-12-18T02:46:43Z	2026-12-18T02:48:32Z
+prepare-independent-review / gate	2026-12-18T02:42:20Z	2026-12-18T02:42:28Z
+prepare-implementation-register / gate	2026-12-18T02:42:17Z	2026-12-18T02:42:38Z
+native-review / Full Python discovery on provisioned host	2026-12-18T02:42:17Z	2026-12-18T02:45:11Z
+native-review / Exact candidate unit selectors	2026-12-18T02:42:17Z	2026-12-18T02:43:07Z
+terminology-check / terminology	2026-12-18T02:42:17Z	2026-12-18T02:45:30Z
+record-requirement-execution / record	2026-12-18T02:42:36Z	2026-12-18T02:44:06Z
+native-review / Host native tests (clang)	2026-12-18T02:42:17Z	2026-12-18T02:42:35Z
+native-review / Host native tests (gcc)	2026-12-18T02:42:16Z	2026-12-18T02:42:40Z
+native-review / Selected host runtime contract fixtures	2026-12-18T02:42:17Z	2026-12-18T02:42:23Z
+verify-host-guest-compatibility / host-guest (ubuntu-24.04, 24.04)	2026-12-18T02:43:16Z	2026-12-18T02:43:41Z
+verify-isobus-virtual / gate	2026-12-18T02:42:53Z	2026-12-18T02:43:02Z
+native-review / Zephyr native simulator runtime fixtures	2026-12-18T02:42:17Z	2026-12-18T02:46:59Z
+verify-native-binding / binding	2026-12-18T02:43:04Z	2026-12-18T02:46:58Z
+verify-host-guest-compatibility / host-guest (ubuntu-latest, 26.04)	2026-12-18T02:42:33Z	2026-12-18T02:42:54Z
+verify-h1-candidate-rehearsal / rehearsal	2026-12-18T02:42:38Z	2026-12-18T02:42:50Z
+verify-distribution-packaging / Relocated portable SDK release candidate (ubuntu-24.04)	2026-12-18T02:42:36Z	2026-12-18T02:42:57Z
+verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)	2026-12-18T02:42:18Z	2026-12-18T02:43:20Z
+verify-j1939-virtual / gate	2026-12-18T02:42:59Z	2026-12-18T02:43:06Z
+verify-distribution-packaging / boundary	2026-12-18T02:42:43Z	2026-12-18T02:42:59Z
+verify-isotp-virtual / gate	2026-12-18T02:42:40Z	2026-12-18T02:42:45Z
+verify-package-layering / Generated import census against the documented model	2026-12-18T02:43:21Z	2026-12-18T02:43:40Z
+verify-architecture / Requirements, traceability and architecture package	2026-12-18T02:42:46Z	2026-12-18T02:42:57Z
+verify-native-core / native	2026-12-18T02:42:17Z	2026-12-18T02:46:57Z
+verify-offline-review-gates / admit-selection	2026-12-18T02:42:17Z	2026-12-18T02:42:20Z
+verify-mdf-source-boundary / verify	2026-12-18T02:42:18Z	2026-12-18T02:42:50Z
+verify-engineering-services / gate	2026-12-18T02:42:58Z	2026-12-18T02:43:13Z
+verify-native-core / host	2026-12-18T02:42:17Z	2026-12-18T02:43:03Z
+verify-renode-host / gate	2026-12-18T02:43:21Z	2026-12-18T02:43:38Z
+verify-flexray-silkit / flexray-silkit	2026-12-18T02:42:18Z	2026-12-18T02:42:34Z
+verify-local-engineering / gate	2026-12-18T02:42:32Z	2026-12-18T02:42:49Z
+verify-flexray-silkit / flexray-virtual	2026-12-18T02:43:30Z	2026-12-18T02:43:38Z
+verify-arm64-installed-candidate / arm64	2026-12-18T02:43:18Z	2026-12-18T02:43:30Z
+verify-environmental-candidate / synthetic	2026-12-18T02:42:18Z	2026-12-18T02:42:29Z
+verify-canopen-virtual / gate	2026-12-18T02:43:02Z	2026-12-18T02:43:12Z
+verify-canxl-virtual / gate	2026-12-18T02:42:55Z	2026-12-18T02:43:07Z
+verify-assessment-pins / assessment-pins	2026-12-18T02:42:59Z	2026-12-18T02:43:09Z
+smoke-test / smoke	2026-12-18T02:44:00Z	2026-12-18T02:44:54Z
+verify-diagnostic-independent-decode / decode	2026-12-18T02:43:10Z	2026-12-18T02:43:18Z
+verify-studio-recordings / synthetic-soak	2026-12-18T02:43:17Z	2026-12-18T02:46:56Z
+verify-priority-batch / gate	2026-12-18T02:42:41Z	2026-12-18T02:42:50Z
+smoke-test / declared_python_floor	2026-12-18T02:43:40Z	2026-12-18T02:44:07Z
+verify-clause-review / Clause review inventory	2026-12-18T02:43:35Z	2026-12-18T02:43:43Z
+verify-renode-peripherals / gate	2026-12-18T02:42:52Z	2026-12-18T02:43:00Z
+verify-studio-recordings / mdf-peer	2026-12-18T02:43:50Z	2026-12-18T02:44:09Z
+verify-studio-journeys / legacy-browser	2026-12-18T02:43:06Z	2026-12-18T02:43:23Z
+verify-simulator-readiness / coordinated-time	2026-12-18T02:42:18Z	2026-12-18T02:42:40Z
+verify-studio-recordings / desktop	2026-12-18T02:44:15Z	2026-12-18T02:44:47Z
+verify-signed-records / gate	2026-12-18T02:43:04Z	2026-12-18T02:43:13Z
+verify-rk3588-host-reference / reference	2026-12-18T02:43:26Z	2026-12-18T02:43:32Z
+verify-requirement-review / requirement-review	2026-12-18T02:43:44Z	2026-12-18T02:43:50Z
+verify-tsn-taprio / taprio-virtual	2026-12-18T02:42:51Z	2026-12-18T02:42:56Z
+verify-wp04-native-ecu / native-cases	2026-12-18T02:42:56Z	2026-12-18T02:47:07Z
+verify-studio-journeys / desktop-browser	2026-12-18T02:43:09Z	2026-12-18T02:43:53Z
+verify-zephyr-runtime-virtual / gate	2026-12-18T02:43:32Z	2026-12-18T02:43:38Z
+verify-simulator-readiness / qemu	2026-12-18T02:43:23Z	2026-12-18T02:46:59Z
+verify-studio-paired-native / studio-native	2026-12-18T02:43:15Z	2026-12-18T02:43:28Z
+verify-studio-integration / regression	2026-12-18T02:42:22Z	2026-12-18T02:43:17Z
+verify / requirements	2026-12-18T02:43:24Z	2026-12-18T02:43:53Z
+verify-package-layering / approval-vocabulary / Baseline approval state against the controlled approval record	2026-12-18T02:43:46Z	2026-12-18T02:43:53Z
+verify-simulator-readiness / vss	2026-12-18T02:42:18Z	2026-12-18T02:42:37Z
+verify-repository-inventory / inventory	2026-12-18T02:43:01Z	2026-12-18T02:43:44Z
+verify-staged-migration-peer / peer	2026-12-18T02:43:09Z	2026-12-18T02:43:19Z
+verify-studio-journeys / synchronized / clock	2026-12-18T02:43:41Z	2026-12-18T02:47:03Z
+verify-vhl-target-boot / host	2026-12-18T02:43:51Z	2026-12-18T02:43:58Z
+verify-renode / p01-host	2026-12-18T02:43:26Z	2026-12-18T02:43:44Z
+verify-studio-journeys / native / host	2026-12-18T02:43:56Z	2026-12-18T02:44:43Z
+verify-studio-journeys / native / native (revised)	2026-12-18T02:43:55Z	2026-12-18T02:47:02Z
+verify-studio-journeys / native / native (baseline)	2026-12-18T02:43:56Z	2026-12-18T02:47:04Z
+verify-offline-review-gates / verify-can-virtual	2026-12-18T02:43:44Z	2026-12-18T02:43:52Z
+verify-offline-review-gates / verify-source-quality-screening	2026-12-18T02:43:46Z	2026-12-18T02:43:53Z
+verify-offline-review-gates / verify-need-review	2026-12-18T02:44:00Z	2026-12-18T02:44:06Z
+verify-offline-review-gates / verify-freeze-readiness	2026-12-18T02:44:11Z	2026-12-18T02:44:21Z
+verify-offline-review-gates / verify-free-quota-gate	2026-12-18T02:43:53Z	2026-12-18T02:43:58Z
+verify-offline-review-gates / verify-master-rtm	2026-12-18T02:44:11Z	2026-12-18T02:44:27Z
+verify-offline-review-gates / verify-profiling-capture-integration	2026-12-18T02:44:09Z	2026-12-18T02:44:19Z
+verify-offline-review-gates / verify-cross-repo-duplication	2026-12-18T02:44:01Z	2026-12-18T02:44:09Z
+verify-offline-review-gates / verify-outreach-review	2026-12-18T02:44:09Z	2026-12-18T02:44:14Z
+verify-offline-review-gates / verify-hosting-capacity	2026-12-18T02:44:09Z	2026-12-18T02:44:20Z
+verify-offline-review-gates / verify-physical-readiness-inventory	2026-12-18T02:44:17Z	2026-12-18T02:44:23Z
+verify-renode / sil	2026-12-18T02:43:55Z	2026-12-18T02:47:07Z
+verify-vhl-target-boot / native	2026-12-18T02:44:25Z	2026-12-18T02:47:06Z
+verify-studio-journeys / native / exchange	2026-12-18T02:47:05Z	2026-12-18T02:47:04Z
+verify-renode / p01-hpc	2026-12-18T02:47:07Z	2026-12-18T02:47:07Z
+Required consolidated verification verdict	2026-12-18T02:47:10Z	2026-12-18T02:47:12Z
+Analyze (python)	2026-12-18T02:37:14Z	2026-12-18T02:39:18Z
+Analyze (javascript-typescript)	2026-12-18T02:37:13Z	2026-12-18T02:38:13Z
+Analyze (c-cpp)	2026-12-18T02:37:10Z	2026-12-18T02:39:20Z
+Analyze (actions)	2026-12-18T02:37:14Z	2026-12-18T02:37:56Z
+prepare-implementation-register / gate	2026-12-18T02:08:39Z	2026-12-18T02:09:08Z
+native-review / Full Python discovery on provisioned host	2026-12-18T02:08:35Z	2026-12-18T02:12:00Z
+native-review / Selected host runtime contract fixtures	2026-12-18T02:08:35Z	2026-12-18T02:08:44Z
+native-review / Exact candidate unit selectors	2026-12-18T02:08:55Z	2026-12-18T02:10:42Z
+native-review / Host native tests (gcc)	2026-12-18T02:08:40Z	2026-12-18T02:09:12Z
+native-review / Zephyr native simulator runtime fixtures	2026-12-18T02:08:40Z	2026-12-18T02:16:50Z
+prepare-independent-review / gate	2026-12-18T02:08:35Z	2026-12-18T02:08:44Z
+terminology-check / terminology	2026-12-18T02:08:35Z	2026-12-18T02:12:13Z
+native-review / Host native tests (clang)	2026-12-18T02:08:47Z	2026-12-18T02:09:29Z
+record-requirement-execution / record	2026-12-18T02:08:40Z	2026-12-18T02:09:56Z
+verify-distribution-packaging / boundary	2026-12-18T02:09:40Z	2026-12-18T02:09:50Z
+verify-clause-review / Clause review inventory	2026-12-18T02:10:07Z	2026-12-18T02:10:20Z
+verify-mdf-source-boundary / verify	2026-12-18T02:08:35Z	2026-12-18T02:09:01Z
+verify-host-guest-compatibility / host-guest (ubuntu-latest, 26.04)	2026-12-18T02:09:38Z	2026-12-18T02:10:04Z
+verify-host-guest-compatibility / host-guest (ubuntu-24.04, 24.04)	2026-12-18T02:08:36Z	2026-12-18T02:09:03Z
+verify-flexray-silkit / flexray-silkit	2026-12-18T02:08:47Z	2026-12-18T02:09:01Z
+verify-priority-batch / gate	2026-12-18T02:10:28Z	2026-12-18T02:10:38Z
+verify-j1939-virtual / gate	2026-12-18T02:10:05Z	2026-12-18T02:10:12Z
+verify-distribution-packaging / Relocated portable SDK release candidate (ubuntu-24.04)	2026-12-18T02:10:05Z	2026-12-18T02:10:28Z
+verify-local-engineering / gate	2026-12-18T02:10:10Z	2026-12-18T02:10:25Z
+verify-arm64-installed-candidate / arm64	2026-12-18T02:08:49Z	2026-12-18T02:09:00Z
+verify-flexray-silkit / flexray-virtual	2026-12-18T02:09:30Z	2026-12-18T02:09:43Z
+verify-renode-host / gate	2026-12-18T02:10:34Z	2026-12-18T02:10:51Z
+verify-repository-inventory / inventory	2026-12-18T02:09:15Z	2026-12-18T02:10:00Z
+verify-native-binding / binding	2026-12-18T02:09:17Z	2026-12-18T02:14:33Z
+verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)	2026-12-18T02:08:49Z	2026-12-18T02:09:51Z
+verify-native-core / host	2026-12-18T02:10:06Z	2026-12-18T02:10:32Z
+verify-isobus-virtual / gate	2026-12-18T02:09:08Z	2026-12-18T02:09:14Z
+verify-engineering-services / gate	2026-12-18T02:09:35Z	2026-12-18T02:09:50Z
+verify-offline-review-gates / admit-selection	2026-12-18T02:09:04Z	2026-12-18T02:09:08Z
+verify-assessment-pins / assessment-pins	2026-12-18T02:10:14Z	2026-12-18T02:10:26Z
+verify-renode-peripherals / gate	2026-12-18T02:09:16Z	2026-12-18T02:09:24Z
+verify-native-core / native	2026-12-18T02:10:23Z	2026-12-18T02:17:41Z
+verify-architecture / Requirements, traceability and architecture package	2026-12-18T02:10:20Z	2026-12-18T02:10:34Z
+verify-package-layering / Generated import census against the documented model	2026-12-18T02:08:35Z	2026-12-18T02:08:47Z
+verify-canxl-virtual / gate	2026-12-18T02:09:53Z	2026-12-18T02:10:01Z
+verify-environmental-candidate / synthetic	2026-12-18T02:10:45Z	2026-12-18T02:10:51Z
+verify-canopen-virtual / gate	2026-12-18T02:10:34Z	2026-12-18T02:10:42Z
+verify-diagnostic-independent-decode / decode	2026-12-18T02:08:35Z	2026-12-18T02:08:45Z
+verify-isotp-virtual / gate	2026-12-18T02:10:22Z	2026-12-18T02:10:29Z
+verify-h1-candidate-rehearsal / rehearsal	2026-12-18T02:10:27Z	2026-12-18T02:10:34Z
+verify-studio-integration / regression	2026-12-18T02:09:17Z	2026-12-18T02:10:08Z
+verify-rk3588-host-reference / reference	2026-12-18T02:09:57Z	2026-12-18T02:10:03Z
+verify-staged-migration-peer / peer	2026-12-18T02:09:04Z	2026-12-18T02:09:21Z
+verify-simulator-readiness / qemu	2026-12-18T02:08:48Z	2026-12-18T02:14:47Z
+verify-simulator-readiness / coordinated-time	2026-12-18T02:09:35Z	2026-12-18T02:09:58Z
+verify-studio-paired-native / studio-native	2026-12-18T02:09:23Z	2026-12-18T02:09:54Z
+verify-studio-recordings / synthetic-soak	2026-12-18T02:10:50Z	2026-12-18T02:37:22Z
+verify-simulator-readiness / vss	2026-12-18T02:10:43Z	2026-12-18T02:11:06Z
+verify-studio-recordings / desktop	2026-12-18T02:10:49Z	2026-12-18T02:11:02Z
+verify-wp04-native-ecu / native-cases	2026-12-18T02:10:36Z	2026-12-18T02:17:28Z
+verify-signed-records / gate	2026-12-18T02:10:34Z	2026-12-18T02:10:40Z
+verify-requirement-review / requirement-review	2026-12-18T02:10:43Z	2026-12-18T02:10:49Z
+verify / requirements	2026-12-18T02:09:57Z	2026-12-18T02:10:20Z
+verify-studio-recordings / mdf-peer	2026-12-18T02:10:37Z	2026-12-18T02:11:08Z
+verify-tsn-taprio / taprio-virtual	2026-12-18T02:10:14Z	2026-12-18T02:10:20Z
+verify-zephyr-runtime-virtual / gate	2026-12-18T02:10:57Z	2026-12-18T02:11:03Z
+verify-studio-journeys / desktop-browser	2026-12-18T02:09:11Z	2026-12-18T02:09:32Z
+verify-studio-journeys / legacy-browser	2026-12-18T02:08:48Z	2026-12-18T02:09:15Z
+verify-package-layering / approval-vocabulary / Baseline approval state against the controlled approval record	2026-12-18T02:10:54Z	2026-12-18T02:11:04Z
+verify-studio-journeys / synchronized / clock	2026-12-18T02:09:29Z	2026-12-18T02:17:40Z
+smoke-test / declared_python_floor	2026-12-18T02:09:58Z	2026-12-18T02:10:22Z
+verify-renode / p01-host	2026-12-18T02:10:36Z	2026-12-18T02:10:46Z
+smoke-test / smoke	2026-12-18T02:10:02Z	2026-12-18T02:10:50Z
+verify-vhl-target-boot / host	2026-12-18T02:11:08Z	2026-12-18T02:11:15Z
+verify-studio-journeys / native / host	2026-12-18T02:11:06Z	2026-12-18T02:11:45Z
+verify-studio-journeys / native / native (revised)	2026-12-18T02:10:51Z	2026-12-18T02:17:40Z
+verify-studio-journeys / native / native (baseline)	2026-12-18T02:10:41Z	2026-12-18T02:16:58Z
+verify-offline-review-gates / verify-free-quota-gate	2026-12-18T02:11:17Z	2026-12-18T02:11:27Z
+verify-offline-review-gates / verify-profiling-capture-integration	2026-12-18T02:11:08Z	2026-12-18T02:11:14Z
+verify-offline-review-gates / verify-master-rtm	2026-12-18T02:11:14Z	2026-12-18T02:11:24Z
+verify-offline-review-gates / verify-physical-readiness-inventory	2026-12-18T02:09:45Z	2026-12-18T02:09:51Z
+verify-offline-review-gates / verify-hosting-capacity	2026-12-18T02:11:11Z	2026-12-18T02:11:18Z
+verify-offline-review-gates / verify-need-review	2026-12-18T02:11:27Z	2026-12-18T02:11:33Z
+verify-offline-review-gates / verify-can-virtual	2026-12-18T02:10:32Z	2026-12-18T02:10:41Z
+verify-offline-review-gates / verify-freeze-readiness	2026-12-18T02:11:17Z	2026-12-18T02:11:25Z
+verify-offline-review-gates / verify-source-quality-screening	2026-12-18T02:11:21Z	2026-12-18T02:11:25Z
+verify-offline-review-gates / verify-cross-repo-duplication	2026-12-18T02:11:06Z	2026-12-18T02:11:18Z
+verify-offline-review-gates / verify-outreach-review	2026-12-18T02:11:28Z	2026-12-18T02:11:38Z
+verify-renode / sil	2026-12-18T02:11:10Z	2026-12-18T02:21:05Z
+verify-vhl-target-boot / native	2026-12-18T02:11:24Z	2026-12-18T02:18:01Z
+verify-studio-journeys / native / exchange	2026-12-18T02:17:42Z	2026-12-18T02:17:53Z
+verify-renode / p01-hpc	2026-12-18T02:21:25Z	2026-12-18T02:42:07Z
+Required consolidated verification verdict	2026-12-18T02:42:10Z	2026-12-18T02:42:13Z
+Analyze (actions)	2026-12-18T02:08:40Z	2026-12-18T02:09:26Z
+Analyze (javascript-typescript)	2026-12-18T02:08:35Z	2026-12-18T02:09:37Z
+Analyze (c-cpp)	2026-12-18T02:08:40Z	2026-12-18T02:10:43Z
+Analyze (python)	2026-12-18T02:08:40Z	2026-12-18T02:11:12Z

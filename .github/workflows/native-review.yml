@@ -202,6 +202,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: candidate-unit-execution
+          retention-days: 90
           path: |
             build/candidate-units.json
             build/protobuf-install.json
@@ -255,6 +256,11 @@ jobs:
         if: always()
         with:
           name: zephyr-native-sim-evidence
+          # Debug capture, not retained evidence (203 MiB per run, an if-always capture
+          # of fixtures the same leg already asserts in run). Shortened from the 90-day
+          # repository default, which is what lets the retained total grow without
+          # bound.
+          retention-days: 14
           path: |
             build/virtual-runtime-evidence/
             build/virtual-runtime-results/
@@ -303,6 +309,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: full-python-campaign
+          # Debug capture, not retained evidence (if-always discovery capture,
+          # reproducible from this revision in tree). Shortened from the 90-day
+          # repository default, which is what lets the retained total grow without
+          # bound.
+          retention-days: 14
           path: |
             build/full-python-prerequisites/
             !build/full-python-prerequisites/wheelhouse/**

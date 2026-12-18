@@ -80,6 +80,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: vhl-trace
+          retention-days: 90
           path: |
             build/vhl-trace.json
           if-no-files-found: error
@@ -186,6 +187,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: p01-runtime-evidence
+          retention-days: 90
           path: |
             build/p01-evidence/
             build/p01-results/
@@ -227,6 +229,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: p01-network-evidence
+          retention-days: 90
           path: |
             build/p01-network-evidence/
             build/p01-network-results/
@@ -255,6 +258,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: virtual-hardware-lab-smoke
+          retention-days: 90
           path: |
             ${{ runner.temp }}/virtual-hardware-lab/summary.json
             ${{ runner.temp }}/virtual-hardware-lab/smoke/result.json
@@ -268,6 +272,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: renode-sil-${{ github.run_id }}
+          retention-days: 90
           path: |
             ${{ runner.temp }}/zarc-wp04-renode-smoke/
             build/renode-evidence/
@@ -464,6 +469,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: p01-studio-native-runs
+          retention-days: 90
           path: |
             ${{ runner.temp }}/zarc-p01-demo-first/
             ${{ runner.temp }}/zarc-p01-demo-second/
@@ -501,6 +507,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: p01-hpc-evidence
+          retention-days: 90
           path: |
             build/p01-hpc-evidence/
             build/p01-hpc-results/

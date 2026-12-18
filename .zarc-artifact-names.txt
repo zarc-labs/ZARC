@@ -1,0 +1,48 @@
+candidate-unit-execution
+zephyr-native-sim-evidence
+full-python-campaign
+licensing-review-inventory
+assessment-identity-candidate
+requirement-unit-execution
+terminology-audit
+arm64-cpu-candidate-${{ github.sha }}
+assessment-pin-verification
+diagnostic-peer-${{ github.sha }}
+portable-sdk-release-${{ matrix.os }}
+staged-reference-migration
+h1-synthetic-rehearsal-${{ github.sha }}
+mdf-source-boundary-${{ github.sha }}
+native-binding-evidence
+core-host-evidence
+core-native-evidence
+zarc-cross-repo-duplication-evidence
+simulation-evidence-claims
+vhl-trace
+p01-runtime-evidence
+p01-network-evidence
+virtual-hardware-lab-smoke
+renode-sil-${{ github.run_id }}
+p01-studio-native-runs
+p01-hpc-evidence
+exact-revision-structural-inventories
+rk3588-host-reference-${{ github.sha }}
+qemu-logical-evidence
+qemu-repeated-native-campaign
+silkit-coordinated-time-evidence
+vss-mapping-evidence
+staged-migration-peer-${{ github.sha }}
+studio-regression-evidence
+zarc-studio-paired-native-evidence
+studio-mdf-peer-${{ github.sha }}
+studio-gui-${{ github.sha }}
+studio-synthetic-soak-${{ github.sha }}
+renode-silkit-repeated-native-campaign
+reference-qemu-native-vector-campaign
+selected-runtime-native-campaign
+renode-silkit-clock-evidence
+vehicle-${{ matrix.variant }}
+vehicle-debug-${{ matrix.variant }}
+vehicle-engineering-exchange
+vhl-native-role-and-vehicle-evidence
+wp04-native-peripheral-cases
+requirements-portal

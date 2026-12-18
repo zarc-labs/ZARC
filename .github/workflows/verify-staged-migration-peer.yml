@@ -30,4 +30,5 @@ jobs:
         if: always()
         with:
           name: staged-migration-peer-${{ github.sha }}
+          retention-days: 90
           path: build/staged-migration-peer/

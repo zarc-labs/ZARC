@@ -81,6 +81,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: vehicle-${{ matrix.variant }}
+          # Debug capture, not retained evidence (consumed by the exchange job in the
+          # same run, then regenerable from the revision). Shortened from the 90-day
+          # repository default, which is what lets the retained total grow without
+          # bound.
+          retention-days: 14
           path: build/vehicle-evidence/
           if-no-files-found: error
       - name: Retain diagnostic output
@@ -88,6 +93,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: vehicle-debug-${{ matrix.variant }}
+          retention-days: 90
           path: |
             build/vehicle-results/
             robot_output.xml
@@ -114,6 +120,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: vehicle-engineering-exchange
+          retention-days: 90
           path: |
             build/vehicle-exchange/
             build/vehicle-exchange.sha256

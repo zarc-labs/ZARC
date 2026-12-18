@@ -70,5 +70,6 @@ jobs:
         if: always()
         with:
           name: exact-revision-structural-inventories
+          retention-days: 90
           path: ${{ runner.temp }}/repository-inventory/
           if-no-files-found: error

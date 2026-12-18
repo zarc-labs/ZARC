@@ -35,5 +35,10 @@ jobs:
         if: always()
         with:
           name: terminology-audit
+          # Debug capture, not retained evidence (152 MiB per run, rebuilt from tracked
+          # bytes on every run; the durable record is the committed terminology-
+          # compliance register). Shortened from the 90-day repository default, which is
+          # what lets the retained total grow without bound.
+          retention-days: 14
           path: build/terminology-audit.json
           if-no-files-found: error

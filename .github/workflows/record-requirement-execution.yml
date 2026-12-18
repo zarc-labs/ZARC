@@ -68,6 +68,7 @@ jobs:
         if: always()
         with:
           name: requirement-unit-execution
+          retention-days: 90
           path: |
             build/execution/
             build/execution-host-tools.tsv

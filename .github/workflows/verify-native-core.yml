@@ -73,6 +73,7 @@ jobs:
         if: always()
         with:
           name: core-host-evidence
+          retention-days: 90
           path: build/core-evidence/
   native:
     runs-on: ubuntu-24.04
@@ -143,6 +144,10 @@ jobs:
         if: always()
         with:
           name: core-native-evidence
+          # Debug capture, not retained evidence (if-always capture; the gate verdict
+          # lives in the commit, not this tree). Shortened from the 90-day repository
+          # default, which is what lets the retained total grow without bound.
+          retention-days: 14
           path: |
             build/core-evidence/
             build/core-results/

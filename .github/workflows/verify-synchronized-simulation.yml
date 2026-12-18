@@ -133,6 +133,10 @@ jobs:
         if: always()
         with:
           name: renode-silkit-repeated-native-campaign
+          # Debug capture, not retained evidence (repeated-campaign soak capture; the
+          # counted result is recorded in run). Shortened from the 90-day repository
+          # default, which is what lets the retained total grow without bound.
+          retention-days: 14
           path: ${{ runner.temp }}/zarc-lockstep-native-campaign/
           if-no-files-found: warn
       - name: Execute exact native runtime campaign inside isolated loopback namespace
@@ -182,12 +186,20 @@ jobs:
         if: always()
         with:
           name: reference-qemu-native-vector-campaign
+          # Debug capture, not retained evidence (campaign capture; the vectors it
+          # exercises are pinned in tree). Shortened from the 90-day repository default,
+          # which is what lets the retained total grow without bound.
+          retention-days: 14
           path: build/reference-qemu-evidence/
           if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: selected-runtime-native-campaign
+          # Debug capture, not retained evidence (33 MiB per run of campaign captures
+          # consumed by the job that uploads them). Shortened from the 90-day repository
+          # default, which is what lets the retained total grow without bound.
+          retention-days: 14
           path: |
             build/runtime-native-evidence/
             build/runtime-lockstep-evidence/
@@ -202,6 +214,7 @@ jobs:
         if: always()
         with:
           name: renode-silkit-clock-evidence
+          retention-days: 90
           path: |
             build/lockstep-evidence/
             build/lockstep-results/
