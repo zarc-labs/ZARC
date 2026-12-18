@@ -1,8 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 @PACKAGE_INIT@
 include(CMakeFindDependencyMacro)
-# Zarc::execution carries Threads::Threads in its interface.
-find_dependency(Threads)
+# Zarc::execution carries Threads::Threads in its interface, so the target must
+# exist before ZarcNativeTargets.cmake is included. Resolve it only when the
+# consumer has not already provided it: a consumer-defined Threads::Threads
+# (overlay, vendored toolchain wrapper) is authoritative, and re-running the
+# FindThreads module for such a consumer either duplicates discovery work or
+# depends on FindThreads' internal not-target guard (MD-D1-F3).
+if(NOT TARGET Threads::Threads)
+  find_dependency(Threads)
+endif()
 if(@ZARC_NATIVE_OPENSSL_TRUST@)
   find_dependency(OpenSSL 3.0 COMPONENTS Crypto)
 endif()

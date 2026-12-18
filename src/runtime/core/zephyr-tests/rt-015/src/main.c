@@ -21,7 +21,7 @@ ZTEST(rt015,test_native_liveness)
 {
     start(&liveness);
     k_sleep(K_MSEC(280));
-    zassert_equal(faults(&liveness),ZARC_HEALTH_LIVENESS);
+    zassert_equal(faults(&liveness),ZARC_FAULT_LIVENESS);
     zassert_equal(zarc_zephyr_periodic_stop(&liveness),ZARC_OK);
 }
 ZTEST(rt015,test_native_deadline)
@@ -29,7 +29,7 @@ ZTEST(rt015,test_native_deadline)
     start(&deadline);
     zassert_equal(zarc_zephyr_periodic_begin(&deadline,K_MSEC(500)),ZARC_OK);
     k_sleep(K_MSEC(180));
-    zassert_equal(faults(&deadline),ZARC_HEALTH_DEADLINE);
+    zassert_equal(faults(&deadline),ZARC_FAULT_DEADLINE);
     zassert_equal(zarc_zephyr_periodic_stop(&deadline),ZARC_OK);
 }
 ZTEST(rt015,test_native_logical_failure)
@@ -37,7 +37,7 @@ ZTEST(rt015,test_native_logical_failure)
     start(&logical);
     zassert_equal(zarc_zephyr_periodic_begin(&logical,K_MSEC(500)),ZARC_OK);
     zassert_equal(zarc_zephyr_periodic_complete(&logical,false),ZARC_UNAVAILABLE);
-    zassert_equal(faults(&logical),ZARC_HEALTH_LOGICAL);
+    zassert_equal(faults(&logical),ZARC_FAULT_LOGICAL);
     zassert_equal(zarc_zephyr_periodic_stop(&logical),ZARC_OK);
 }
 ZTEST(rt015,test_aggregate_and_unavailable)
@@ -48,7 +48,7 @@ ZTEST(rt015,test_aggregate_and_unavailable)
     zassert_equal(zarc_zephyr_health_report(contexts,2,&report),ZARC_OK);
     zassert_true(report.degraded);
     zassert_equal(report.entries[0].faults,0);
-    zassert_equal(report.entries[1].faults,ZARC_HEALTH_UNAVAILABLE);
+    zassert_equal(report.entries[1].faults,ZARC_FAULT_UNAVAILABLE);
     const struct zarc_health_context duplicate[]={{1,&healthy},{1,&unconfigured}};
     zassert_equal(zarc_zephyr_health_report(duplicate,2,&report),ZARC_CONFLICT);
     zassert_equal(zarc_zephyr_periodic_stop(&healthy),ZARC_OK);
@@ -63,7 +63,7 @@ static bool benign_reaction(void *context,uint32_t id,uint32_t faults)
 {
     ARG_UNUSED(context);
     ++reaction_count;
-    return id==1 && (faults&ZARC_HEALTH_LIVENESS)!=0;
+    return id==1 && (faults&ZARC_FAULT_LIVENESS)!=0;
 }
 static void independent_worker(void *a,void *b,void *c)
 {
@@ -95,7 +95,7 @@ ZTEST(rt015,test_independent_response_when_worker_never_runs)
     zassert_equal(stopped,ZARC_OK);
     zassert_equal(bind_result,ZARC_OK);
     zassert_equal(poll_result,ZARC_UNAVAILABLE);
-    zassert_true(independent.faults&ZARC_HEALTH_LIVENESS);
+    zassert_true(independent.faults&ZARC_FAULT_LIVENESS);
     zassert_true(independent.response_met);
     zassert_false(independent.supervisor_late);
     zassert_equal(reaction_count,1);

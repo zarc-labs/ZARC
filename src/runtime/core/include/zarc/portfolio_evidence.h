@@ -127,9 +127,18 @@ static inline enum zarc_portfolio_verdict zarc_ownership_justified(
 
 /* OUT-004: per-function/mode observation reconciliation. Caller supplies
  * approved per-mode bounds and actual independently measured raw quantities.
- * A virtual observation cannot satisfy a physical measurement obligation. */
-enum zarc_mode_case { ZARC_MODE_NORMAL, ZARC_MODE_HOST_LOSS, ZARC_MODE_RESTART,
-    ZARC_MODE_OVERLOAD, ZARC_MODE_POWER, ZARC_MODE_CASE_COUNT };
+ * A virtual observation cannot satisfy a physical measurement obligation.
+ * Enumerator names carry the ZARC_MODE_CASE_ prefix so this enum can share a
+ * translation unit with zarc/vehicle_mode.h, whose zarc_vehicle_mode reserves
+ * ZARC_MODE_NORMAL with a different value (MD-D1-F2). Values 0..5 are
+ * unchanged; only the source identifiers were qualified. */
+enum zarc_mode_case { ZARC_MODE_CASE_NORMAL, ZARC_MODE_CASE_HOST_LOSS,
+    ZARC_MODE_CASE_RESTART, ZARC_MODE_CASE_OVERLOAD, ZARC_MODE_CASE_POWER,
+    ZARC_MODE_CASE_COUNT };
+_Static_assert(ZARC_MODE_CASE_NORMAL == 0 && ZARC_MODE_CASE_HOST_LOSS == 1 &&
+    ZARC_MODE_CASE_RESTART == 2 && ZARC_MODE_CASE_OVERLOAD == 3 &&
+    ZARC_MODE_CASE_POWER == 4 && ZARC_MODE_CASE_COUNT == 5,
+    "zarc_mode_case wire values are frozen; rename only, never renumber");
 #define ZARC_MODE_CASE_MASK ((1u<<ZARC_MODE_CASE_COUNT)-1u)
 struct zarc_mode_budget {
     uint64_t max_latency_us,max_ram_bytes,max_energy_uj;

@@ -124,20 +124,20 @@ static void test_topology_availability(void)
     CHECK(zarc_host_node_add(&topology, "guest", 1u) == ZARC_INVALID);
     CHECK(zarc_host_node_add(&topology, "guest", 2u) == ZARC_OK);
 
-    CHECK(zarc_host_node_available(&topology, "missing", ZARC_PHASE_STARTUP, true)
+    CHECK(zarc_host_node_available(&topology, "missing", ZARC_HOST_PHASE_STARTUP, true)
         == ZARC_UNAVAILABLE);
     CHECK(zarc_host_node_available(&topology, "ctrl", (enum zarc_host_phase)9, true)
         == ZARC_INVALID);
 
-    CHECK(!zarc_host_phase_available(&topology, ZARC_PHASE_STARTUP));
-    CHECK(zarc_host_node_available(&topology, "ctrl", ZARC_PHASE_STARTUP, true) == ZARC_OK);
+    CHECK(!zarc_host_phase_available(&topology, ZARC_HOST_PHASE_STARTUP));
+    CHECK(zarc_host_node_available(&topology, "ctrl", ZARC_HOST_PHASE_STARTUP, true) == ZARC_OK);
     /* Availability is independent: the guest did not become available. */
-    CHECK(!zarc_host_phase_available(&topology, ZARC_PHASE_STARTUP));
-    CHECK(zarc_host_node_available(&topology, "ctrl", ZARC_PHASE_STARTUP, false) == ZARC_OK);
-    CHECK(zarc_host_node_available(&topology, "guest", ZARC_PHASE_COMMUNICATION, true) == ZARC_OK);
+    CHECK(!zarc_host_phase_available(&topology, ZARC_HOST_PHASE_STARTUP));
+    CHECK(zarc_host_node_available(&topology, "ctrl", ZARC_HOST_PHASE_STARTUP, false) == ZARC_OK);
+    CHECK(zarc_host_node_available(&topology, "guest", ZARC_HOST_PHASE_COMMUNICATION, true) == ZARC_OK);
     /* A phase nobody reported is not available. */
-    CHECK(!zarc_host_phase_available(&topology, ZARC_PHASE_STARTUP));
-    CHECK(!zarc_host_phase_available(&topology, ZARC_PHASE_MAINTENANCE));
+    CHECK(!zarc_host_phase_available(&topology, ZARC_HOST_PHASE_STARTUP));
+    CHECK(!zarc_host_phase_available(&topology, ZARC_HOST_PHASE_MAINTENANCE));
 
     CHECK(zarc_host_recovery_order(&topology, names, 1u, &count) == ZARC_FULL);
     CHECK(zarc_host_recovery_order(&topology, names, ZARC_HOST_NODES, &count) == ZARC_OK);

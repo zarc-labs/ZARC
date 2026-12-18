@@ -13,6 +13,13 @@ foreach(target test_execution benchmark_execution test_link_session)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
   elseif(MSVC)
+    # MD-D1-F13: this branch is conditional-reachable only, never executed. The
+    # package's proven host matrix is GNU + Clang on Linux (native-review.yml
+    # "host" job, gcc/clang matrix) and no workflow in this repository selects a
+    # Windows runner or an MSVC compiler, so /W4 /WX has never run and cannot be
+    # evidenced here. It is kept rather than deleted because removing it would
+    # silently drop strictness for anyone who does configure with cl.exe; if that
+    # matrix is ever added, this line needs a real executed job behind it.
     target_compile_options(${target} PRIVATE /W4 /WX /UNDEBUG)
   endif()
 endforeach()
@@ -136,6 +143,17 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME vehicle_mode COMMAND test_vehicle_mode)
 set_tests_properties(vehicle_mode PROPERTIES TIMEOUT 15)
+
+# MD-D1-F2: the installed contract headers that previously collided on
+# enumerator identifiers compile as one TU with value-pinned assertions.
+add_executable(test_header_coexistence test_header_coexistence.c)
+target_include_directories(test_header_coexistence PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_header_coexistence PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_header_coexistence PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME header_coexistence COMMAND test_header_coexistence)
+set_tests_properties(header_coexistence PROPERTIES TIMEOUT 15)
 
 # Integrated portable candidate module regression tests.
 foreach(module doip someip_service power_sequence broker_lease sensor_sample

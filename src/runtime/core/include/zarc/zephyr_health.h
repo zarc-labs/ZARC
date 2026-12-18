@@ -13,12 +13,21 @@
 
 /* Runtime health reports separate failure classes. A per-context snapshot
  * is coherent; the aggregate is a bounded sequential observation, not an
- * atomic simultaneous sample of all execution contexts. */
+ * atomic simultaneous sample of all execution contexts.
+ * Enumerator names carry the ZARC_FAULT_ prefix so these bitmask flags can
+ * share a translation unit with zarc/service_descriptor.h, whose
+ * zarc_service_health reserves ZARC_FAULT_UNAVAILABLE as an ordinal state
+ * with a different value (MD-D1-F2). Bit values 1u<<0..1u<<5 are unchanged;
+ * only the source identifiers were qualified. */
 enum zarc_health_fault {
-    ZARC_HEALTH_LIVENESS=1u<<0, ZARC_HEALTH_DEADLINE=1u<<1,
-    ZARC_HEALTH_LOGICAL=1u<<2, ZARC_HEALTH_CLOCK=1u<<3,
-    ZARC_HEALTH_COUNTER=1u<<4, ZARC_HEALTH_UNAVAILABLE=1u<<5
+    ZARC_FAULT_LIVENESS=1u<<0, ZARC_FAULT_DEADLINE=1u<<1,
+    ZARC_FAULT_LOGICAL=1u<<2, ZARC_FAULT_CLOCK=1u<<3,
+    ZARC_FAULT_COUNTER=1u<<4, ZARC_FAULT_UNAVAILABLE=1u<<5
 };
+_Static_assert(ZARC_FAULT_LIVENESS==1u<<0 && ZARC_FAULT_DEADLINE==1u<<1 &&
+    ZARC_FAULT_LOGICAL==1u<<2 && ZARC_FAULT_CLOCK==1u<<3 &&
+    ZARC_FAULT_COUNTER==1u<<4 && ZARC_FAULT_UNAVAILABLE==1u<<5,
+    "zarc_health_fault bit values are frozen; rename only, never renumber");
 struct zarc_health_context {
     uint32_t id;
     struct zarc_zephyr_periodic *periodic;
@@ -55,13 +64,13 @@ static inline enum zarc_result zarc_zephyr_health_report(
         entry->sampled_tick=m.last_tick; entry->completed=m.completed;
         entry->observed_tick=observed_tick;
         entry->elapsed=m.elapsed; entry->due=m.due; entry->active=m.active;
-        if (m.liveness_fault) entry->faults|=ZARC_HEALTH_LIVENESS;
-        if (m.deadline_fault) entry->faults|=ZARC_HEALTH_DEADLINE;
-        if (m.logical_fault) entry->faults|=ZARC_HEALTH_LOGICAL;
-        if (m.clock_fault) entry->faults|=ZARC_HEALTH_CLOCK;
-        if (m.counter_fault) entry->faults|=ZARC_HEALTH_COUNTER;
+        if (m.liveness_fault) entry->faults|=ZARC_FAULT_LIVENESS;
+        if (m.deadline_fault) entry->faults|=ZARC_FAULT_DEADLINE;
+        if (m.logical_fault) entry->faults|=ZARC_FAULT_LOGICAL;
+        if (m.clock_fault) entry->faults|=ZARC_FAULT_CLOCK;
+        if (m.counter_fault) entry->faults|=ZARC_FAULT_COUNTER;
         if (!m.configured || (state!=ZARC_OK && !entry->faults))
-            entry->faults|=ZARC_HEALTH_UNAVAILABLE;
+            entry->faults|=ZARC_FAULT_UNAVAILABLE;
         next.degraded|=entry->faults!=0;
     }
     *out=next;
@@ -104,11 +113,11 @@ static inline enum zarc_result zarc_health_supervisor_poll(struct zarc_health_su
     struct zarc_health_report report;
     const uint64_t begin=(uint64_t)k_uptime_ticks();
     if (begin<s->last_poll || begin-s->last_poll>s->max_poll_gap) {
-        s->supervisor_late=true; s->faults|=ZARC_HEALTH_UNAVAILABLE;
+        s->supervisor_late=true; s->faults|=ZARC_FAULT_UNAVAILABLE;
     }
     s->last_poll=begin;
     if (zarc_zephyr_health_report(&s->monitored,1,&report)!=ZARC_OK ||
-        report.entries[0].epoch!=s->epoch) s->faults|=ZARC_HEALTH_UNAVAILABLE;
+        report.entries[0].epoch!=s->epoch) s->faults|=ZARC_FAULT_UNAVAILABLE;
     else s->faults|=report.entries[0].faults;
     if (!s->faults) return ZARC_OK;
     if (!s->reacted) {

@@ -1,7 +1,15 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #ifndef ZARC_DIAGNOSTIC_FILE_H
 #define ZARC_DIAGNOSTIC_FILE_H
-/* POSIX host provider. Compile with POSIX.1-2008 declarations enabled.
+/* Host provider for glibc/BSD systems. Compile with _GNU_SOURCE or
+ * _DEFAULT_SOURCE enabled: the advisory lock below is flock() from
+ * <sys/file.h>, a BSD/glibc extension that is NOT declared under strict
+ * POSIX.1-2008 (that standard specifies fcntl() struct flock locks, which
+ * POSIX.1-2008 does declare). fcntl() locks are deliberately not used:
+ * they attach to the (process, inode) pair instead of the open file
+ * description, so applications/p01-hpc/test_diagnostic_file.c would stop
+ * observing its own second open as a conflict on the same descriptor
+ * table. Consumers define the feature macro before including this header.
  * One exclusive owner; caller closes after use. This is not MCU flash
  * qualification and assumes a local filesystem honoring fdatasync.
  */

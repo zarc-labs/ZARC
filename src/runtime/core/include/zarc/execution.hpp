@@ -9,7 +9,10 @@
 #include <tuple>
 
 namespace zarc {
-// Host-native candidate. Providers are trusted in-process adapters, not a sandbox.
+// Host-native candidate: delivered public API of the ZarcNative package
+// (package-scope.md); "candidate" scopes the non-sandboxed host guarantee
+// below, not the shipping status (MD-D1-F12). Providers are trusted
+// in-process adapters, not a sandbox.
 // Mutating operations are excluded during callbacks; the state mutex is released.
 // Callbacks must be bounded and noexcept. No forced interruption is provided.
 enum class Result { ok, invalid, conflict, denied, full, unavailable, fault };

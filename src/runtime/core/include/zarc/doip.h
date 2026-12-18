@@ -93,8 +93,10 @@ struct zarc_doip {
 
 enum zarc_result zarc_doip_init(struct zarc_doip *node,
     const struct zarc_doip_config *config);
-/* Wire helpers: validate the protocol version, inverse version and the bounded
- * payload length. The payload view points into the frame. */
+/* Wire helpers: validate the protocol version, inverse version, the bounded
+ * payload length and the declared payload-type set. A type value outside
+ * enum zarc_doip_type is rejected as invalid; *type is written only on
+ * success. The payload view points into the frame. */
 enum zarc_result zarc_doip_frame_write(enum zarc_doip_type type,
     const uint8_t *payload, size_t length, uint8_t *frame, size_t capacity,
     size_t *frame_length);

@@ -45,7 +45,7 @@ static inline struct zarc_indicator_value zarc_probe_task_faults(void *context)
     struct zarc_health_report report;
     struct zarc_health_context source={1,context};
     if (!context || zarc_zephyr_health_report(&source,1,&report)!=ZARC_OK ||
-        (report.entries[0].faults&ZARC_HEALTH_UNAVAILABLE))
+        (report.entries[0].faults&ZARC_FAULT_UNAVAILABLE))
         return zarc_indicator_unavailable();
     return (struct zarc_indicator_value){report.entries[0].faults,
         report.entries[0].observed_tick,ZARC_METRIC_VALID};
