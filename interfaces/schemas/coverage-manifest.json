@@ -208,7 +208,7 @@
       "platform_validator": "supported",
       "status": "authoritative-schema-consumed",
       "studio_handles_record": true,
-      "basis": "ZARC writes one delivery per recipient. The Studio CLI delivery preview uses the byte-pinned schema through the contract loader. The recorded paired native workflow exercised actual producer output for all three recipients at the listed revisions. This establishes only read-only synthetic structural preview, not source authentication, canonical digest verification, semantic verification, recipient acceptance or conformance. The definition was strengthened on 2026-12-18 for IFC-DEF-005 (git blob e6876a652e92ff645422fe2dd63818316463c881, 11498 bytes); the ZARC-Studio copy vendored at contracts/zarc-interfaces/engineering-exchange/delivery.json and pinned in contracts/integrity.json at source_commit 65268916e223012287b5a90c1415287ffe0bb6be still holds the previous 6547-byte revision d7fc54c0f0013a63def86912b30d84865991aadb, so a re-vendor with a refreshed pin is outstanding and the strengthened rules are not yet applied by the Studio consumer.",
+      "basis": "ZARC writes one delivery per recipient. The Studio CLI delivery preview uses the byte-pinned schema through the contract loader. The recorded paired native workflow exercised actual producer output for all three recipients at the listed revisions. This establishes only read-only synthetic structural preview, not source authentication, canonical digest verification, semantic verification, recipient acceptance or conformance. The definition was strengthened on 2026-12-18 for IFC-DEF-005 (git blob e6876a652e92ff645422fe2dd63818316463c881, sha256 90aa73d5ae06be718745ca746b3a97a5f8d4b1c7eeb4eb450090cea9494a7ccc, 11498 bytes); the ZARC-Studio copy vendored at contracts/zarc-interfaces/engineering-exchange/delivery.json and pinned in contracts/integrity.json at source_commit 65268916e223012287b5a90c1415287ffe0bb6be still holds the previous 6547-byte revision d7fc54c0f0013a63def86912b30d84865991aadb, so a re-vendor with a refreshed pin is outstanding and the strengthened rules are not yet applied by the Studio consumer.",
       "studio_execution_scope": "product",
       "studio_consumers": [
         "contracts/contract-package.mjs",
@@ -392,7 +392,7 @@
         "defect": "IFC-DEF-003",
         "zarc_files": [
           "src/engineering/simulation/p01_retained.py",
-          "virtual-lab/models/vehicle-plant/p01_thermal.py"
+          "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"
         ],
         "studio_files": [
           "lab/project.mjs",
@@ -407,7 +407,7 @@
         "defect": "IFC-DEF-003",
         "zarc_files": [
           "src/engineering/simulation/p01_demo.py",
-          "renode/p01_plant.py"
+          "simulation/renode/p01_plant.py"
         ],
         "studio_files": [
           "runtime/bridge.mjs"
@@ -462,7 +462,7 @@
           "src/engineering/simulation/p01_demo.py",
           "src/engineering/simulation/p01_project.py",
           "src/engineering/simulation/studio_native_soak.py",
-          "virtual-lab/models/vehicle-plant/p01_thermal.py"
+          "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"
         ],
         "studio_files": [
           "lab/project.mjs",
@@ -674,7 +674,7 @@
       "id": "IFC-DEF-003",
       "severity": "P1",
       "record_type": "shared record types listed under shared_record_types.entries",
-      "description": "Record types that both repositories emit and admit carry no published definition, so each side restates the shape independently. ZARC-Studio hand-written assertions in core/contracts.mjs, runtime/bridge.mjs, studio/runtime-observation.mjs, lab/project.mjs, lab/measurement.mjs, desktop/ipc.mjs and desktop/development.mjs have no schema to consume. Publishing those definitions is a separate decision and is not taken here."
+      "description": "Record types that both repositories emit and admit carry no published definition, so each side restates the shape independently. ZARC-Studio hand-written assertions in core/contracts.mjs, runtime/bridge.mjs, studio/runtime-observation.mjs, lab/project.mjs, lab/measurement.mjs, desktop/ipc.mjs and desktop/development.mjs have no schema to consume. The list is now re-derived rather than asserted: tests/test_interfaces_coverage_integrity.py refuses an entry whose named ZARC producer file is absent from the working tree or does not name its record type, which is how three references to simulation/virtual-lab/models/vehicle-plant/p01_thermal.py and simulation/renode/p01_plant.py were found missing their simulation/ prefix on 2026-12-18; every Studio path named was re-checked to exist at ZARC-Studio main 80f7603705200dae1499c56911008b54a870ee57 on the same date. Reducing the 22 is blocked on the consumer side and was not forced from here: ZARC-Studio contracts/contract-package.mjs admits only the statuses authoritative-schema-consumed, ad-hoc-pending and not-shared and refuses a shared entry whose status is not ad-hoc-pending or whose published_definition is not null, and tests/test_interfaces_schema_package.py asserts the same, so a definition recorded against an entry today would fail the Studio package gate at its pinned revision and would overclaim consumption that has not been measured. The honest sequence is a ZARC-Studio change that widens the status vocabulary with an adoption-pending state, then a re-vendor, then publishing the definitions here with the counts moved in the same revision. That decision is not taken in this repository."
     },
     {
       "id": "IFC-DEF-005",
