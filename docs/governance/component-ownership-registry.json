@@ -56,13 +56,12 @@
     {
       "id": "CMP-X05",
       "capability": "Requirements-quality analysis",
-      "authoritative_owner": {"repository": "AMBIGUOUS", "paths": ["zarc-labs/ZARC src/engineering/tooling/verification/requirements_quality.py", "zarc-labs/ZARC-Studio tools/requirements_quality.py"]},
-      "consumers": ["each repository's own quality tooling; no cross-repository import exists"],
-      "approved_exceptions": [],
-      "disposition": "OWNER-DECISION-REQUIRED",
-      "question": "ODR-1: The #1208 audit baseline says preserve the two analyzers' differing input/output contracts and licensing obligations; the #1208 addendum language strategy says consolidate Python engineering libraries under the ZARC engineering engine. Which controls: sanctioned parallel implementations, or ZARC consolidation with a Studio adapter?",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/tooling/verification/requirements_quality.py", "zarc-labs/ZARC-Studio tools/requirements_quality.py"]},
+      "consumers": ["ZARC requirements-quality gate; zarc-labs/ZARC-Studio tools/requirements_quality.py as a revision-pinned consumer/adapter of the ZARC authority, not a second authority"],
+      "approved_exceptions": ["Studio's differing input/output contract and licensing obligations are preserved in place per issue #1208; no file is deleted on either side"],
+      "disposition": "DEFINED",
       "responsible_issues": ["ZARC #1208 WP03"],
-      "evidence": "both files verified present at the bound revisions"
+      "evidence": "DECIDED 2026-12-18 (ODR-1), delegated owner direction recorded in docs/governance/delegated-decisions-2026-12-18.md: ZARC is authoritative for the requirements-quality capability and the Studio analyzer becomes a pinned consumer/adapter. This resolves the #1208 tension as consolidation of AUTHORITY while preserving both implementations' differing contracts and licensing obligations. Both files verified present at the bound revisions. The Studio-side conversion to a revision-pinned adapter is an implementation follow-up, not an ownership question."
     },
     {
       "id": "CMP-X06",
@@ -227,13 +226,12 @@
     {
       "id": "CMP-X22",
       "capability": "Identical cross-repository governance record copies",
-      "authoritative_owner": {"repository": "AMBIGUOUS", "paths": ["46 exact-blob groups hosted in both zarc-labs/ZARC and zarc-labs/ZARC-Studio, listed in docs/governance/prog-e/duplication-cross-repo-baseline.json"]},
-      "consumers": ["governance readers in each repository"],
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["docs/governance/prog-e/duplication-cross-repo-baseline.json"]},
+      "consumers": ["governance readers in each repository; each identical-blob group's non-hosting side consumes a blob-pinned copy enumerated in the cited baseline"],
       "approved_exceptions": ["baseline accounts all 46 groups; gate stays green"],
-      "disposition": "OWNER-DECISION-REQUIRED",
-      "question": "ODR-R1: which repository is the canonical host for each identical governance-record group, with the other side consuming a revision-pinned copy? Today both repositories host editable copies and only the baseline gate detects drift.",
+      "disposition": "DEFINED",
       "responsible_issues": ["ZARC #1208 WP02", "ZARC #1269 item ZL-X1"],
-      "evidence": "baseline recorded at ZARC 3d2b7269 x Studio 41e47283; gate re-run green at 2eb68bfb x 41e47283 on 2026-12-18"
+      "evidence": "DECIDED 2026-12-18 (ODR-R1), delegated owner direction recorded in docs/governance/delegated-decisions-2026-12-18.md: the canonical host for each identical-blob group is the repository that owns the record's subject matter, so ZARC hosts its governance records and the other side consumes a revision-pinned copy. The 46-group enumeration and per-group host live in the cited baseline file, not in duplicated prose. Measured: baseline recorded at ZARC 3d2b7269 x Studio 41e47283, gate re-run green at 2eb68bfb x 41e47283 on 2026-12-18. Converting the Studio-side copies from independently editable to revision-pinned is an open implementation follow-up; this record states the rule, not a completed migration."
     },
     {
       "id": "CMP-X23",
@@ -265,8 +263,8 @@
   },
   "counts": {
     "components": 24,
-    "defined": 22,
-    "owner_decision_required": 2
+    "defined": 24,
+    "owner_decision_required": 0
   },
-  "review": "NOT RUN — no reviewer, approver or review_date recorded; blocking scope is the two OWNER-DECISION-REQUIRED questions above"
+  "review": "NOT RUN — no reviewer, approver or review_date recorded. Both former OWNER-DECISION-REQUIRED questions were answered by delegated owner direction on 2026-12-18 (ODR-1, ODR-R1); the remaining blocking scope is implementation, not ownership: converting the Studio-side CMP-X22 group copies to revision-pinned consumption, the CMP-X08 and CMP-X19 entries accepted as deviations by engineering.tooling.governance.ownership_registry, and the absence of any machine reader of the per-group canonical host inside ZARC-Studio."
 }

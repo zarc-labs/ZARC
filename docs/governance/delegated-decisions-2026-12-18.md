@@ -477,3 +477,81 @@ Approval remains PENDING, signatures absent, independent review NOT RECORDED,
 product acceptance NOT RUN, conformance C0, freeze unrecorded. Machine checks
 prove structure, not judgement (ADR-0016); this document is delegated owner
 governance, not independent review.
+
+## 11. M-09 ownership registry — ODR-1 and ODR-R1 executed
+
+This section is appended after §10 and therefore **extends** the two attestations
+above it: the writes made for these decisions are
+`docs/governance/component-ownership-registry.json` and
+`tests/test_component_ownership_registry_gate.py`, so §8's "changes this record
+deliberately did not make" no longer includes the registry, and §9's "no `tests/`
+file was added or changed by this record" is true only of §1–§10, not of this
+section. No §30 baseline state and no controlled requirements artifact changed.
+
+`docs/governance/component-ownership-registry.json` shipped (finding M-09) with two
+`OWNER-DECISION-REQUIRED` records. Both are owner decisions inside the delegated
+scope — repository ownership of engineering components — and neither is a signature,
+an assessor statement, or a §30 baseline act, so both were taken here.
+
+### 11.1 ODR-1 — CMP-X05, requirements-quality analysis: **ZARC is authoritative**
+
+The question was which #1208 statement controls: "preserve the two analyzers'
+differing input/output contracts and licensing obligations" (baseline) versus
+"consolidate Python engineering libraries under the ZARC engineering engine"
+(addendum language strategy).
+
+**Decision.** Authority consolidates in `zarc-labs/ZARC` at
+`src/engineering/tooling/verification/requirements_quality.py`;
+`zarc-labs/ZARC-Studio tools/requirements_quality.py` is recorded as a
+revision-pinned consumer/adapter, not a second authority. **Neither file is
+deleted.** The tension dissolves rather than one clause beating the other: #1208
+objectives 1 and 5 are "one authoritative source of truth" and cross-repository
+consumption as *revision-pinned artifacts*, which is an ownership claim, while the
+"preserve" clause is about not flattening two contracts into one — it never says the
+two contracts are co-equal authorities.
+
+**Measured at this revision.** Exactly one tracked file matches the CMP-X05 detection
+pattern `src/engineering/**/*requirements_quality*.py`, so reclassifying the record
+from `OWNER-DECISION-REQUIRED` to `DEFINED` introduces no `IMPLEMENTATION_DRIFT`.
+The ZARC path exists at the working revision and at bound revision
+`2eb68bfb2e12ce7890c8d2c401d35dc739f3e151`; the Studio path is reported as a
+`FOREIGN_PATH` finding with status `NOT VERIFIED` and is never gated, because a
+sibling repository moving is not a ZARC CI failure.
+
+**What is NOT done.** The Studio-side conversion to a revision-pinned adapter — a
+Studio reader of the ZARC contract plus its own `sdk-manifest`-style pin — has not
+been implemented, and no Studio file was written. This record states the rule; the
+implementation is a separate change in the other repository.
+
+### 11.2 ODR-R1 — CMP-X22, identical cross-repository governance copies: **per-group canonical host**
+
+**Decision.** For each exact-blob group the canonical host is the repository that owns
+the record's subject matter; for ZARC-owned governance records that is
+`zarc-labs/ZARC`, and the other side consumes a blob-pinned copy. The registry entry
+now points at the machine-readable enumeration
+(`docs/governance/prog-e/duplication-cross-repo-baseline.json`) instead of a prose
+sentence that claimed "46 groups", so the count is read from the baseline rather than
+restated. Absence of the cited file at a bound revision fails the gate; the prose form
+could not.
+
+**Measured.** The baseline path exists at the working revision and at `2eb68bfb`;
+the gate reports `PASS — 0 violation(s), 22 reported finding(s)` and in strict mode
+reproduces exactly the two `ACCEPTED_DEVIATIONS` entries (`PATH_GRAMMAR_INVALID`
+CMP-X19, `IMPLEMENTATION_DRIFT` CMP-X08), which is what
+`test_accepted_deviation_ledger_is_exact` asserts.
+
+**What is NOT done.** Converting the Studio-side copies from independently editable
+files to revision-pinned consumption is open work in `zarc-labs/ZARC-Studio`; nothing
+in that repository was touched. Consequently the `review` field still reads `NOT RUN`:
+the remaining blocking scope is implementation, not ownership.
+
+### 11.3 Deliberate limits of these decisions
+
+Both records remain *ownership* statements. Neither asserts that the duplication
+baseline's 46-group census is semantically justified (that disposition lives in
+`docs/governance/duplication-semantic-dispositions-2026-12-18.md`), nor that the
+CMP-X08 and CMP-X19 registry grammar defects are repaired, nor that any human
+reviewer agreed with either decision. No reviewer, approver or review date is
+recorded in the registry or in this section, per the standing rule that a
+disposition may not be manufactured: the gate that reads the registry never asks for
+one, and the `review` key continues to say `NOT RUN` and names the blocking scope.

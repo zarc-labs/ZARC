@@ -22,8 +22,12 @@ that tree):
 * The registry is now loaded by ``src/engineering/tooling/governance/ownership_registry.py``
   and by this suite; that closes the "declares a schema, nothing reads it" half of M-09.
 * Measured at 38927068: all 24 ZARC-side/foreign paths resolve where the record says
-  they should; ``counts`` {24, 22, 2} equals the recomputed values; the 4 bound
+  they should; counts {24, 22, 2} equalled the recomputed values; the 4 bound
   revisions are confirmed on the remote of the repository each one cites.
+* Both OWNER-DECISION-REQUIRED items were answered by delegated owner direction on
+  2026-12-18 (ODR-1 for CMP-X05, ODR-R1 for CMP-X22), so the committed counts are now
+  {24, 24, 0}; the decisions and what remains implementation-only are recorded in
+  ``docs/governance/delegated-decisions-2026-12-18.md`` and in each record's evidence.
 * Open items accepted rather than fixed: CMP-X19 accounts its OAIF modules with a prose
   ``paths`` entry instead of a path/glob, and CMP-X08 does not account for
   ``src/engineering/simulation/p01_project_build.py``.
@@ -57,6 +61,27 @@ def codes(report):
     return {(v["code"], v.get("component")) for v in report["violations"]}
 
 
+def make_owner_decision_entry(registry, cid, *, repository=gate.AMBIGUOUS,
+                             question="synthetic open question",
+                             issues=("ZARC #1208 WP03",)):
+    """Reshape a committed DEFINED record into the OWNER-DECISION-REQUIRED shape.
+
+    The registry as committed has no open owner decisions (ODR-1 and ODR-R1 were
+    answered on 2026-12-18), so the four rules that protect that state can only be
+    proven by constructing the violating record here. Without this helper those tests
+    would silently assert against a record shape the committed file no longer has.
+    """
+    entry = component(registry, cid)
+    owner = entry["authoritative_owner"]
+    owner["repository"] = repository
+    entry["disposition"] = "OWNER-DECISION-REQUIRED"
+    if question is not None:
+        entry["question"] = question
+    if issues is not None:
+        entry["responsible_issues"] = list(issues)
+    return entry
+
+
 class OwnershipRegistryGateTests(unittest.TestCase):
     # ------------------------------------------------------------------ pass path
     def test_real_registry_is_reachable_and_parses(self):
@@ -75,17 +100,24 @@ class OwnershipRegistryGateTests(unittest.TestCase):
         report = gate.validate(committed_registry(), ROOT)
         self.assertEqual(report["counts"]["declared"], report["counts"]["recomputed"])
         self.assertEqual(report["counts"]["declared"],
-                         {"components": 24, "defined": 22, "owner_decision_required": 2})
+                         {"components": 24, "defined": 24, "owner_decision_required": 0})
 
-    def test_ambiguous_entries_are_the_owner_decision_items(self):
+    def test_no_component_is_left_owner_decision_required(self):
         registry = committed_registry()
         ambiguous = sorted(c["id"] for c in registry["components"]
                            if c["authoritative_owner"]["repository"] == gate.AMBIGUOUS)
         required = sorted(c["id"] for c in registry["components"]
                           if c["disposition"] == "OWNER-DECISION-REQUIRED")
-        self.assertEqual(ambiguous, ["CMP-X05", "CMP-X22"])
+        self.assertEqual(ambiguous, [])
         self.assertEqual(required, ambiguous,
                          "AMBIGUOUS and OWNER-DECISION-REQUIRED must be the same set")
+        # Both questions were answered by delegated owner direction on 2026-12-18;
+        # a re-ambiguous record must not silently re-open them without a question.
+        for cid in ("CMP-X05", "CMP-X22"):
+            entry = component(registry, cid)
+            self.assertEqual(entry["disposition"], "DEFINED", cid)
+            self.assertNotIn("question", entry, cid)
+            self.assertIn("DECIDED 2026-12-18", entry["evidence"], cid)
 
     # ------------------------------------------------------------------ FAIL paths
     def test_fail_mutated_counts(self):
@@ -105,19 +137,19 @@ class OwnershipRegistryGateTests(unittest.TestCase):
 
     def test_fail_owner_decision_entry_with_empty_question(self):
         registry = committed_registry()
-        component(registry, "CMP-X05")["question"] = "   "
+        make_owner_decision_entry(registry, "CMP-X05", question="   ")
         report = gate.validate(registry, ROOT)
         self.assertIn(("OWNER_DECISION_QUESTION_MISSING", "CMP-X05"), codes(report))
 
     def test_fail_owner_decision_entry_without_responsible_issues(self):
         registry = committed_registry()
-        component(registry, "CMP-X22")["responsible_issues"] = []
+        make_owner_decision_entry(registry, "CMP-X22", issues=())
         report = gate.validate(registry, ROOT)
         self.assertIn(("OWNER_DECISION_RESPONSIBLE_ISSUES_MISSING", "CMP-X22"), codes(report))
 
     def test_fail_owner_decision_entry_not_marked_ambiguous(self):
         registry = committed_registry()
-        component(registry, "CMP-X05")["authoritative_owner"]["repository"] = "zarc-labs/ZARC"
+        make_owner_decision_entry(registry, "CMP-X05", repository="zarc-labs/ZARC")
         report = gate.validate(registry, ROOT)
         self.assertIn(("OWNER_DECISION_REPOSITORY_NOT_AMBIGUOUS", "CMP-X05"), codes(report))
 
@@ -139,7 +171,7 @@ class OwnershipRegistryGateTests(unittest.TestCase):
     def test_fail_ambiguous_component_marked_defined(self):
         registry = committed_registry()
         entry = component(registry, "CMP-X22")
-        entry["disposition"] = "DEFINED"
+        entry["authoritative_owner"]["repository"] = gate.AMBIGUOUS
         report = gate.validate(registry, ROOT)
         self.assertIn(("AMBIGUOUS_WITHOUT_OWNER_DECISION", "CMP-X22"), codes(report))
 
