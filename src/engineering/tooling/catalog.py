@@ -12,6 +12,20 @@ class Tool:
 
 
 # Every registered operation has exactly one canonical implementation.
+#
+# ``executable`` states one thing only: the registered module has a real
+# ``if __name__ == "__main__":`` guard and is therefore safe to hand to the
+# unified dispatcher. ``False`` means the module is a library or a report
+# helper with no command behaviour of its own, so the dispatcher must refuse
+# it rather than spawn a process that does nothing.
+#
+# The flag is authored rather than computed at import time: importing this
+# catalog must not touch the filesystem, because the installed wheel surface
+# uses it. Its truth is therefore enforced by a gate instead of by trust --
+# tests/test_tooling_catalog_reachability.py reconciles every entry against
+# the guard actually present in the module, in both directions, and
+# python -m engineering quality check-tooling-surface additionally fails on a
+# guarded module that the catalog omits.
 TOOLS = {
     "assess_stakeholder_needs": Tool("requirements", "engineering.tooling.requirements.assess_stakeholder_needs", True),
     "check_need_review": Tool("requirements", "engineering.tooling.requirements.check_need_review", True),
@@ -57,7 +71,7 @@ TOOLS = {
     "verify_requirement_review": Tool("verification", "engineering.tooling.verification.verify_requirement_review", True),
     "free_quota_gate": Tool("verification", "engineering.tooling.verification.free_quota_gate", False),
     "hosting_capacity": Tool("verification", "engineering.tooling.verification.hosting_capacity", False),
-    "check_campaign_pins": Tool("dependencies", "engineering.tooling.dependencies.check_campaign_pins", False),
+    "check_campaign_pins": Tool("dependencies", "engineering.tooling.dependencies.check_campaign_pins", True),
     "check_python_advisories": Tool("dependencies", "engineering.tooling.dependencies.check_python_advisories", True),
     "dependency_review": Tool("dependencies", "engineering.tooling.dependencies.dependency_review", True),
     "export_native_workspace_sbom": Tool("dependencies", "engineering.tooling.dependencies.export_native_workspace_sbom", True),
@@ -127,6 +141,12 @@ TOOLS = {
     "reconcile_completion": Tool("pipeline", "engineering.pipeline.reconcile_completion", True),
     "record_unit_execution": Tool("pipeline", "engineering.pipeline.record_unit_execution", True),
     "workflow_test_refs": Tool("pipeline", "engineering.pipeline.workflow_test_refs", False),
+    # The ``quality`` domain holds the gates that police this catalog and the
+    # measurement the repository claims about itself. ``check_tooling_surface``
+    # is stdlib-only; ``measure_coverage`` needs coverage.py and exits non-zero
+    # when it is absent rather than reporting a vacuous pass.
+    "check_tooling_surface": Tool("quality", "engineering.tooling.quality.check_tooling_surface", True),
+    "measure_coverage": Tool("quality", "engineering.tooling.quality.measure_coverage", True),
 }
 
 # Explicit aliases for the common developer operations; no arbitrary module execution.
@@ -138,6 +158,7 @@ ALIASES = {
     ("dependencies", "audit"): "dependency_review",
     ("publication", "build"): "build_requirements_site",
     ("publication", "verify"): "verify_site",
+    ("quality", "verify"): "check_tooling_surface",
     ("evidence", "collect"): "collect_vhl_evidence",
     ("simulation", "run"): "vhl_orchestrator",
     ("studio", "install"): "install_studio",

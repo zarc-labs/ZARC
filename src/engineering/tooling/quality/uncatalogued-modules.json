@@ -1,0 +1,595 @@
+{
+  "entries": [
+    {
+      "exercised_by": [
+        "NONE"
+      ],
+      "invoked_by": [],
+      "module": "engineering.__main__",
+      "reason": "`python -m engineering` launcher; it delegates to the package's own cli module, which the unified dispatcher reaches directly, so the guard is an interpreter entry point rather than a catalogued operation."
+    },
+    {
+      "exercised_by": [
+        "tests/test_e06_lifecycle_campaign.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-offline-review-gates.yml"
+      ],
+      "module": "engineering.integration.e06_lifecycle_campaign",
+      "reason": "Internal engineering.integration script, not a supported developer command: invoked by raw module path in .github/workflows/verify-offline-review-gates.yml; exercised by tests/test_e06_lifecycle_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/test_e07_reference_host.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.integration.e07_reference_host",
+      "reason": "Internal engineering.integration script, not a supported developer command: exercised by tests/test_e07_reference_host.py."
+    },
+    {
+      "exercised_by": [
+        "NONE"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.__main__",
+      "reason": "`python -m engineering.local_exchange` launcher; it delegates to the package's own cli module, which the unified dispatcher reaches directly, so the guard is an interpreter entry point rather than a catalogued operation."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_cli.py",
+        "tests/local_exchange/test_package.py",
+        "tests/test_b09_pipeline_trace_impact.py",
+        "tests/test_b09_two_environment_workflow.py",
+        "tests/test_interfaces_schema_package.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.cli",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_cli.py, tests/local_exchange/test_package.py, tests/test_b09_pipeline_trace_impact.py, tests/test_b09_two_environment_workflow.py, tests/test_interfaces_schema_package.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_engineering_studio.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.engineering_studio",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_engineering_studio.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_native_recipient_review.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.native_recipient_review",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_native_recipient_review.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_engineering_studio.py",
+        "tests/local_exchange/test_evidence_validity.py",
+        "tests/local_exchange/test_h1_candidate_rehearsal.py",
+        "tests/local_exchange/test_one_to_many.py",
+        "tests/local_exchange/test_one_to_many_campaign.py",
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.one_to_many",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_engineering_studio.py, tests/local_exchange/test_evidence_validity.py, tests/local_exchange/test_h1_candidate_rehearsal.py, tests/local_exchange/test_one_to_many.py, tests/local_exchange/test_one_to_many_campaign.py, tests/local_exchange/test_recipient_review.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_one_to_many_campaign.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.one_to_many_campaign",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_one_to_many_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_h1_candidate_rehearsal.py",
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.recipient_review",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_h1_candidate_rehearsal.py, tests/local_exchange/test_recipient_review.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_studio_desktop.py",
+        "tests/local_exchange/test_studio_recording_gui.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.studio_desktop",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_studio_desktop.py, tests/local_exchange/test_studio_recording_gui.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_studio_native_recording.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.studio_mdf_peer",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_studio_native_recording.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_studio_desktop.py",
+        "tests/local_exchange/test_studio_project.py",
+        "tests/local_exchange/test_studio_recording_gui.py",
+        "tests/local_exchange/test_studio_review.py",
+        "tests/test_e04_project_identity.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.local_exchange.studio_project",
+      "reason": "Internal engineering.local_exchange script, not a supported developer command: exercised by tests/local_exchange/test_studio_desktop.py, tests/local_exchange/test_studio_project.py, tests/local_exchange/test_studio_recording_gui.py, tests/local_exchange/test_studio_review.py, tests/test_e04_project_identity.py."
+    },
+    {
+      "exercised_by": [
+        "tests/platform/test_configuration_identity.py",
+        "tests/test_e04_project_identity.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.configuration_identity",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/platform/test_configuration_identity.py, tests/test_e04_project_identity.py."
+    },
+    {
+      "exercised_by": [
+        "tests/platform/test_runnable_allocation_generator.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/native-review.yml"
+      ],
+      "module": "engineering.platform.generate_runnable_allocations",
+      "reason": "Internal engineering.platform script, not a supported developer command: invoked by raw module path in .github/workflows/native-review.yml; exercised by tests/platform/test_runnable_allocation_generator.py."
+    },
+    {
+      "exercised_by": [
+        "tests/engineering_services/test_hardware_lifecycle.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.hardware_lifecycle",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/engineering_services/test_hardware_lifecycle.py."
+    },
+    {
+      "exercised_by": [
+        "tests/platform/test_local_build_identity.py",
+        "tests/test_e04_project_identity.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.local_build_identity",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/platform/test_local_build_identity.py, tests/test_e04_project_identity.py."
+    },
+    {
+      "exercised_by": [
+        "tests/platform/test_native_inventory_evidence.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.native_inventory_evidence",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/platform/test_native_inventory_evidence.py."
+    },
+    {
+      "exercised_by": [
+        "tests/platform/test_admission_regression.py",
+        "tests/platform/test_platform_dashboard.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.platform_dashboard",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/platform/test_admission_regression.py, tests/platform/test_platform_dashboard.py."
+    },
+    {
+      "exercised_by": [
+        "tests/platform/test_admission_regression.py",
+        "tests/platform/test_platform_formats.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.platform_report",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/platform/test_admission_regression.py, tests/platform/test_platform_formats.py."
+    },
+    {
+      "exercised_by": [
+        "tests/engineering_services/test_hardware_lifecycle.py",
+        "tests/engineering_services/test_profile_budget.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.profile_budget",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/engineering_services/test_hardware_lifecycle.py, tests/engineering_services/test_profile_budget.py."
+    },
+    {
+      "exercised_by": [
+        "tests/platform/test_runtime_contexts.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.platform.runtime_contexts",
+      "reason": "Internal engineering.platform script, not a supported developer command: exercised by tests/platform/test_runtime_contexts.py."
+    },
+    {
+      "exercised_by": [
+        "tests/engineering_services/test_native_configuration.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.services.native_configuration",
+      "reason": "Internal engineering.services script, not a supported developer command: exercised by tests/engineering_services/test_native_configuration.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_communication_capture.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.communication_capture",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_communication_capture.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_communication_boundaries.py",
+        "tests/simulation/test_communication_console.py",
+        "tests/simulation/test_communication_ipc.py",
+        "tests/simulation/test_communication_mqtt.py",
+        "tests/simulation/test_studio_integrated_communication_campaign.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.communication_console",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_communication_boundaries.py, tests/simulation/test_communication_console.py, tests/simulation/test_communication_ipc.py, tests/simulation/test_communication_mqtt.py, tests/simulation/test_studio_integrated_communication_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_cross_provider.py",
+        "tests/simulation/test_qemu_native_campaign.py",
+        "tests/simulation/test_qemu_native_evidence.py",
+        "tests/simulation/test_qemu_provider.py",
+        "tests/simulation/test_resource_report_boundaries.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.cross_provider",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_cross_provider.py, tests/simulation/test_qemu_native_campaign.py, tests/simulation/test_qemu_native_evidence.py, tests/simulation/test_qemu_provider.py, tests/simulation/test_resource_report_boundaries.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_diagnostic_campaign.py",
+        "tests/simulation/test_diagnostic_cli.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.diagnostic_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_diagnostic_campaign.py, tests/simulation/test_diagnostic_cli.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_diagnostic_cli.py",
+        "tests/simulation/test_diagnostic_console.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.diagnostic_console",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_diagnostic_cli.py, tests/simulation/test_diagnostic_console.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_diagnostic_cli.py",
+        "tests/simulation/test_diagnostic_dashboard.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.diagnostic_dashboard",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_diagnostic_cli.py, tests/simulation/test_diagnostic_dashboard.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_distributed_topology_build.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-native-core.yml"
+      ],
+      "module": "engineering.simulation.distributed_topology_build",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-native-core.yml; exercised by tests/simulation/test_distributed_topology_build.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_ecu_coverage.py",
+        "tests/simulation/test_resource_report_boundaries.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.ecu_coverage",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_ecu_coverage.py, tests/simulation/test_resource_report_boundaries.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_studio_native_soak.py",
+        "tests/platform/test_memory_image_evidence.py",
+        "tests/simulation/test_ecu_resources.py",
+        "tests/simulation/test_resource_report_boundaries.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.ecu_resources",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/local_exchange/test_studio_native_soak.py, tests/platform/test_memory_image_evidence.py, tests/simulation/test_ecu_resources.py, tests/simulation/test_resource_report_boundaries.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_clock_sdk_preflight.py",
+        "tests/simulation/test_lockstep_native_campaign.py",
+        "tests/simulation/test_p01_project.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-synchronized-simulation.yml"
+      ],
+      "module": "engineering.simulation.lockstep_native_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-synchronized-simulation.yml; exercised by tests/simulation/test_clock_sdk_preflight.py, tests/simulation/test_lockstep_native_campaign.py, tests/simulation/test_p01_project.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_capture_provenance.py",
+        "tests/simulation/test_interface_observations.py",
+        "tests/simulation/test_multi_telemetry.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.multi_telemetry",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_capture_provenance.py, tests/simulation/test_interface_observations.py, tests/simulation/test_multi_telemetry.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_observation_schema_export.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.observation_schema_export",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_observation_schema_export.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_p01_demo.py",
+        "tests/test_model_scope_gate.py",
+        "tests/test_vhl_orchestrator.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-renode.yml"
+      ],
+      "module": "engineering.simulation.p01_demo",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-renode.yml; exercised by tests/simulation/test_p01_demo.py, tests/test_model_scope_gate.py, tests/test_vhl_orchestrator.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_studio_native_soak.py",
+        "tests/simulation/test_p01_project.py",
+        "tests/simulation/test_p01_project_build.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-renode.yml"
+      ],
+      "module": "engineering.simulation.p01_project",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-renode.yml; exercised by tests/local_exchange/test_studio_native_soak.py, tests/simulation/test_p01_project.py, tests/simulation/test_p01_project_build.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_p01_project_build.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.p01_project_build",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_p01_project_build.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_p01_retained.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.p01_retained",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_p01_retained.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_portable_topology_build.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.portable_topology_build",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_portable_topology_build.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_qemu_native_campaign.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-simulator-readiness.yml"
+      ],
+      "module": "engineering.simulation.qemu_native_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-simulator-readiness.yml; exercised by tests/simulation/test_qemu_native_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_qemu_native_campaign.py",
+        "tests/simulation/test_qemu_native_evidence.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.qemu_native_evidence",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_qemu_native_campaign.py, tests/simulation/test_qemu_native_evidence.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_reference_host_campaign.py",
+        "tests/simulation/test_reference_live_scene.py",
+        "tests/simulation/test_reference_twin.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.reference_host_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_reference_host_campaign.py, tests/simulation/test_reference_live_scene.py, tests/simulation/test_reference_twin.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_reference_qemu_campaign.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-synchronized-simulation.yml"
+      ],
+      "module": "engineering.simulation.reference_qemu_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-synchronized-simulation.yml; exercised by tests/simulation/test_reference_qemu_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_reference_integrated_studio.py",
+        "tests/simulation/test_reference_socket_campaign.py",
+        "tests/simulation/test_studio_transport_recording.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-synchronized-simulation.yml"
+      ],
+      "module": "engineering.simulation.reference_socket_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-synchronized-simulation.yml; exercised by tests/simulation/test_reference_integrated_studio.py, tests/simulation/test_reference_socket_campaign.py, tests/simulation/test_studio_transport_recording.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_p01_vehicle_view.py",
+        "tests/simulation/test_reference_integrated_studio.py",
+        "tests/simulation/test_reference_live_scene.py",
+        "tests/simulation/test_reference_studio.py",
+        "tests/simulation/test_studio_communication.py",
+        "tests/simulation/test_studio_headless.py",
+        "tests/simulation/test_studio_integrated_communication_campaign.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.reference_studio",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_p01_vehicle_view.py, tests/simulation/test_reference_integrated_studio.py, tests/simulation/test_reference_live_scene.py, tests/simulation/test_reference_studio.py, tests/simulation/test_studio_communication.py, tests/simulation/test_studio_headless.py, tests/simulation/test_studio_integrated_communication_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_reference_qemu_campaign.py",
+        "tests/simulation/test_reference_target_campaign.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.reference_target_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_reference_qemu_campaign.py, tests/simulation/test_reference_target_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_reference_live_scene.py",
+        "tests/simulation/test_reference_twin.py",
+        "tests/simulation/test_studio_transport_recording.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-synchronized-simulation.yml"
+      ],
+      "module": "engineering.simulation.reference_twin",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-synchronized-simulation.yml; exercised by tests/simulation/test_reference_live_scene.py, tests/simulation/test_reference_twin.py, tests/simulation/test_studio_transport_recording.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_reference_live_scene.py",
+        "tests/simulation/test_reference_socket_campaign.py",
+        "tests/simulation/test_reference_studio.py",
+        "tests/simulation/test_reference_vehicle_demo.py",
+        "tests/simulation/test_studio_communication.py",
+        "tests/simulation/test_studio_provider_inputs.py",
+        "tests/simulation/test_studio_transport_recording.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.reference_vehicle_demo",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_reference_live_scene.py, tests/simulation/test_reference_socket_campaign.py, tests/simulation/test_reference_studio.py, tests/simulation/test_reference_vehicle_demo.py, tests/simulation/test_studio_communication.py, tests/simulation/test_studio_provider_inputs.py, tests/simulation/test_studio_transport_recording.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/staged_migration_peer_candidate.py",
+        "tests/simulation/test_staged_migration.py",
+        "tests/simulation/test_staged_migration_native.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-engineering-services.yml"
+      ],
+      "module": "engineering.simulation.staged_migration",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-engineering-services.yml; exercised by tests/simulation/staged_migration_peer_candidate.py, tests/simulation/test_staged_migration.py, tests/simulation/test_staged_migration_native.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/staged_migration_peer_candidate.py",
+        "tests/simulation/test_staged_migration_native.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-engineering-services.yml"
+      ],
+      "module": "engineering.simulation.staged_migration_native",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-engineering-services.yml; exercised by tests/simulation/staged_migration_peer_candidate.py, tests/simulation/test_staged_migration_native.py."
+    },
+    {
+      "exercised_by": [
+        "tests/local_exchange/test_studio_native_soak.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-renode.yml"
+      ],
+      "module": "engineering.simulation.studio_native_soak",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-renode.yml; exercised by tests/local_exchange/test_studio_native_soak.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_studio_topology_window.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.studio_topology_window",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_studio_topology_window.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_clock_sdk_preflight.py",
+        "tests/simulation/test_synchronized_campaign.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.synchronized_campaign",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_clock_sdk_preflight.py, tests/simulation/test_synchronized_campaign.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_synchronized_campaign.py",
+        "tests/simulation/test_synchronized_data.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-synchronized-simulation.yml"
+      ],
+      "module": "engineering.simulation.synchronized_data",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-synchronized-simulation.yml; exercised by tests/simulation/test_synchronized_campaign.py, tests/simulation/test_synchronized_data.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_capture_provenance.py",
+        "tests/simulation/test_diagnostic_campaign.py",
+        "tests/simulation/test_telemetry.py",
+        "tests/simulation/test_verification_package.py"
+      ],
+      "invoked_by": [
+        ".github/workflows/verify-vehicle-demonstrator.yml"
+      ],
+      "module": "engineering.simulation.telemetry",
+      "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-vehicle-demonstrator.yml; exercised by tests/simulation/test_capture_provenance.py, tests/simulation/test_diagnostic_campaign.py, tests/simulation/test_telemetry.py, tests/simulation/test_verification_package.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_simulation_refusals.py",
+        "tests/simulation/test_twin_assets.py",
+        "tests/simulation/test_twin_workbench.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.twin_workbench",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_simulation_refusals.py, tests/simulation/test_twin_assets.py, tests/simulation/test_twin_workbench.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_verification_package.py",
+        "tests/test_studio_install.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.vehicle_presentation",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_verification_package.py, tests/test_studio_install.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_diagnostic_dashboard.py",
+        "tests/simulation/test_vehicle_scene.py",
+        "tests/simulation/test_verification_package.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.vehicle_scene",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_diagnostic_dashboard.py, tests/simulation/test_vehicle_scene.py, tests/simulation/test_verification_package.py."
+    },
+    {
+      "exercised_by": [
+        "tests/simulation/test_diagnostic_campaign.py",
+        "tests/simulation/test_resource_report_boundaries.py",
+        "tests/simulation/test_verification_package.py",
+        "tests/test_studio_install.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.verification_package",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_diagnostic_campaign.py, tests/simulation/test_resource_report_boundaries.py, tests/simulation/test_verification_package.py, tests/test_studio_install.py."
+    }
+  ],
+  "policy": "Every module under src/engineering with a top-level `if __name__ == \"__main__\":` guard is either registered in engineering/tooling/catalog.py or listed here. An entry states why the module is not a supported developer command and the test files that reference it, found by scanning tests/ for the module name at the time the entry was written; [\"NONE\"] means the scan found nothing, which is recorded rather than guessed. Regenerate with `python -m engineering.tooling.quality.check_tooling_surface --scaffold` and review the diff; the live census is printed by running that gate without --scaffold, never copied into this file.",
+  "schema": "zarc.uncatalogued-modules/1"
+}
