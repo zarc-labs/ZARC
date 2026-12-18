@@ -23,4 +23,5 @@ jobs:
         if: always()
         with:
           name: h1-synthetic-rehearsal-${{ github.sha }}
+          retention-days: 90
           path: build/h1-rehearsal/

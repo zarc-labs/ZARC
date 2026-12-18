@@ -104,6 +104,7 @@ jobs:
         if: always()
         with:
           name: vhl-native-role-and-vehicle-evidence
+          retention-days: 90
           include-hidden-files: true
           path: |
             ${{ runner.temp }}/vhl-boot/summary.json

@@ -133,6 +133,12 @@ jobs:
         if: always()
         with:
           name: renode-silkit-repeated-native-campaign
+          # Debug capture, not retained evidence (1185 existing captures = 0.9 GiB). The
+          # durable record of this --repeats 2 campaign, its campaign.json and
+          # evidence/manifest.json digests, is written into build/lockstep-evidence/
+          # which renode-silkit-clock-evidence retains for 90 days, so the run payload
+          # itself needs no 90-day window.
+          retention-days: 14
           path: ${{ runner.temp }}/zarc-lockstep-native-campaign/
           if-no-files-found: warn
       - name: Execute exact native runtime campaign inside isolated loopback namespace
@@ -182,12 +188,22 @@ jobs:
         if: always()
         with:
           name: reference-qemu-native-vector-campaign
+          # Debug capture, not retained evidence (919 existing captures = 0.1 GiB; an
+          # if-always copy of the fixed reference-vector campaign whose vectors are
+          # pinned in tree and whose digests the same step computes and checks).
+          # Shortened from the 90-day default, which lets the total grow without bound.
+          retention-days: 14
           path: build/reference-qemu-evidence/
           if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: selected-runtime-native-campaign
+          # Debug capture, not retained evidence (1187 existing captures = 38.4 GiB;
+          # no job in any workflow downloads them, and the campaign verdicts are
+          # asserted by the steps above). Shortened from the 90-day default, which is
+          # what lets the retained total grow without bound.
+          retention-days: 14
           path: |
             build/runtime-native-evidence/
             build/runtime-lockstep-evidence/
@@ -202,6 +218,7 @@ jobs:
         if: always()
         with:
           name: renode-silkit-clock-evidence
+          retention-days: 90
           path: |
             build/lockstep-evidence/
             build/lockstep-results/

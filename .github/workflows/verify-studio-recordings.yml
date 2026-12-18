@@ -32,6 +32,7 @@ jobs:
         if: always()
         with:
           name: studio-mdf-peer-${{ github.sha }}
+          retention-days: 90
           path: build/studio-mdf/
           if-no-files-found: warn
   desktop:
@@ -56,6 +57,7 @@ jobs:
         if: always()
         with:
           name: studio-gui-${{ github.sha }}
+          retention-days: 90
           path: build/studio-gui/
           if-no-files-found: warn
   synthetic-soak:
@@ -77,5 +79,6 @@ jobs:
         if: always()
         with:
           name: studio-synthetic-soak-${{ github.sha }}
+          retention-days: 90
           path: build/studio-soak/
           if-no-files-found: warn

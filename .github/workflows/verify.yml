@@ -36,5 +36,6 @@ jobs:
         if: always()
         with:
           name: requirements-portal
+          retention-days: 90
           path: build/requirements-site/
           if-no-files-found: warn

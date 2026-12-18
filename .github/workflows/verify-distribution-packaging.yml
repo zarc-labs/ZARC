@@ -79,5 +79,6 @@ jobs:
         if: always()
         with:
           name: portable-sdk-release-${{ matrix.os }}
+          retention-days: 90
           path: build/release-sdk-evidence/
           if-no-files-found: warn

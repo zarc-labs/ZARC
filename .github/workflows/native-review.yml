@@ -202,6 +202,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: candidate-unit-execution
+          retention-days: 90
           path: |
             build/candidate-units.json
             build/protobuf-install.json
@@ -255,6 +256,11 @@ jobs:
         if: always()
         with:
           name: zephyr-native-sim-evidence
+          # Debug capture, not retained evidence (850 existing captures = 164.9 GiB of
+          # the repository's 475.2 GiB retained, an if-always copy of fixtures the same
+          # leg asserts in run). Shortened from the 90-day default, which is what lets
+          # the retained total grow without bound.
+          retention-days: 14
           path: |
             build/virtual-runtime-evidence/
             build/virtual-runtime-results/
@@ -303,6 +309,13 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: full-python-campaign
+          # Retained deliberately, unlike the debug captures shortened elsewhere in this
+          # sweep: README's "Full Python verification campaign" section documents that
+          # this workflow "provisions and runs the same script and retains its dependency
+          # installation reports", alongside the source revision, runner details and
+          # complete test log. 81 existing captures = 16 MiB, so the 90-day window costs
+          # nothing measurable; declared rather than relying on the repository setting.
+          retention-days: 90
           path: |
             build/full-python-prerequisites/
             !build/full-python-prerequisites/wheelhouse/**
