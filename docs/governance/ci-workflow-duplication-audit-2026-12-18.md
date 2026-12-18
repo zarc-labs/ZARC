@@ -99,7 +99,7 @@ copies of itself.
 | cache `Provision pinned Zephyr and Renode` | **deferred** | C: 2,114 s across 8 executions, and 4 of the 7 files involved carry `reviewed_files` digest pins, so the change is pin-expensive. Cheapest large compute lever, not the cheapest change. |
 | gate or trim `synthetic-soak` | **deferred, owner decision** | C: ~2,957 min/week of the estate total; M: it is 60 of 208 job-min in a single run, and trimming it saves compute, not wall clock, while weakening the soak evidence class. |
 | scope the static `studio-public-pages` / `zarc-public-pages` / `oaif-public-pages` concurrency groups | **no change** | M: all three are publish workflows with `cancel-in-progress: false`; a static group serializes deploys, which is the intent. Scoping them per-run would allow concurrent Pages deployments. |
-| add `npm` caching to Studio's 19 `actions/setup-node` uses | **deferred until measured** | M: Studio has **0** `cache:` lines today. The pilot is not the wall-clock bottleneck in the same way ZARC's is, and a cache key that misses silently is worse than none; needs a before/after timing pull, not a guess. |
+| add `npm` caching to Studio's 19 `actions/setup-node` uses | **rejected after measurement** (see §8) | Written as "deferred until measured": Studio had **0** `cache:` lines, and a cache key that misses silently is worse than none. The timing pull was done the same day and it removed the item rather than confirming it. |
 
 ## 6. Cross-repository asymmetries recorded, not changed (M)
 
@@ -129,14 +129,30 @@ recorded there.
 |---|---|---|
 | `npm` cache timing study before any `cache:` is added | Studio | needs measurement |
 | `playwright` 1.58.2 (5 node workflows) vs `playwright==1.58.0` (`standalone-python-regressions.yml` l.91) | Studio | small fix, unblock on go |
-| `tools/run-tests.mjs` l.7 says the python gate is "called directly by `main-verification-pilot.yml` and by `verify.yml`" - the pilot does **not** call it directly (only Studio `verify.yml` l.14 does) | Studio | one-line truth fix |
+| `tools/run-tests.mjs` l.7 says the python gate is "called directly by `main-verification-pilot.yml` and by `verify.yml`" - the pilot does **not** call it directly (only Studio `verify.yml` l.14 does) | Studio | **fixed** in Studio [ZARC-Studio#779](https://github.com/zarc-labs/ZARC-Studio/pull/779) |
 | `runtime-bridge.yml` upload missing `retention-days` | Studio | small fix; the `verify.yml` half is byte-lock blocked |
 | hoist 3 repeats of `oaif-0.1.0-candidate.1-review.zip` (`standalone-review.yml` l.70, 84, 90) into one env var | OAIF | small fix |
 | `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` on the two event-scoped groups | OAIF | small fix; must stay false for `main`/`pre-main` so a push never destroys a verdict |
 | `release-staging.yml` has never produced a run | OAIF | **owner decision** (delete, schedule, or document as manual) |
 | promote this campaign to `main` as one batch | ZARC | blocked on the pending `main` verdict at `37a06e21` |
 
-## 8. Non-claims
+## 8. Studio and OAIF dispositions (same day, after §1-§7 were written)
+
+The audit's Studio/OAIF queue was executed against measurement rather than kept as a
+plan. Recorded here so §5 and §7 above read as they were written at the time:
+
+| item | outcome | evidence |
+|---|---|---|
+| Studio duplicated upstream-checkout recipe | **fixed** - [zarc-labs/ZARC-Studio#778](https://github.com/zarc-labs/ZARC-Studio/pull/778) | M: the "clone the pinned ZARC revision into `$RUNNER_TEMP/<dir>`" recipe existed at **12 sites** in 9 workflows and had already diverged - 9 of 12 asserted `rev-parse HEAD` equality, 5 of 12 validated the 40-hex shape, and the variable name differed at one site. Now one `tools/ci-checkout-zarc-revision.sh` + `tests/ci-zarc-checkout-shared.test.mjs`; two clone-without-checkout sites (`upstream-candidate-plan.yml`, `upstream-obligations.yml`) are an explicit allowlist. This was the largest genuine duplication found in the estate, bigger than any ZARC item in §3. |
+| Studio §5 row "npm caching, deferred until measured" | **retracted as a lever** | M: pilot run `50290725416` (`0a2a0cdb`, success) = 27 jobs, **41 Σ job-min**, 7.8 min wall; aggregating step durations by name, no `npm ci`/`npm install` step appears in the top costs at all - the largest are `Execute actual diagnostic render matrix` 677 s ×2, firmware-cache *restore* 179 s ×3 (a cache already exists), `Provision exact upstream Zephyr, SDK and Renode` 168 s ×3, `npx playwright install` 122 s ×4, and 26 × `actions/checkout` = 72 s total. Seven workflows do run `npm ci`, outside the measured top costs. Caching node modules therefore cannot move either the compute or the latency budget here. |
+| Studio `runtime-bridge.yml` upload without `retention-days`, and the stale CI-path claim | **fixed** - [zarc-labs/ZARC-Studio#779](https://github.com/zarc-labs/ZARC-Studio/pull/779) | M: 24 upload steps, 21 bounded; the third `runtime-bridge.yml` step now matches its two siblings. The other two are in `verify.yml` and stay **blocked** by the §2 byte-lock until a pin-admission change exists. |
+| Studio `playwright` 1.58.2 (node) vs 1.58.0 (python) | **rejected - not fixable as stated** | M: PyPI offers only `1.58.0` in the 1.58 line (`latest: 1.66.0`); npm has `1.58.2`. The patch does not exist for the python package, so "one version" would be a capability bump, not de-duplication. |
+| OAIF `oaif-0.1.0-candidate.1-review.zip` stated four times | **fixed** - [zarc-labs/OAIF#181](https://github.com/zarc-labs/OAIF/pull/181) | The literal is the *rendered* form of `governance/build_review_bundle.py` `ARCHIVE = f"oaif-{VERSION}-review.zip"`; the workflow now resolves it once into `REVIEW_ARCHIVE`. Verified the resolved string is byte-identical to the literals it replaced. |
+| OAIF `cancel-in-progress` for `pull_request` | **rejected by census** | M: last 100 runs → 46 `pull_request` runs of `standalone-review.yml`, 42 min of combined lifetime, and **46 distinct head SHAs** - no same-commit pile-up exists to cancel. §5's earlier framing ("190 of 191 PR runs superseded", C) was not reproduced at this window and is superseded by this count. |
+| OAIF `VERSION = "0.1.0-candidate.1"` vs the 1.0.0 release target | **owner decision, flagged** | Bumping it renames the published review artifact and the fields derived from it (`versionInfo`, `packageFileName`). Out of CI scope. |
+| OAIF `release-staging.yml` never produced a run | **owner decision, flagged** | Delete, schedule, or document as manual. |
+
+## 9. Non-claims
 
 - Nothing here was verified by a build; per the standing directive, GitHub Actions is the
   builder. Local verification was the named suites plus two mutation experiments that
