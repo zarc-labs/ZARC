@@ -17,6 +17,7 @@ Run:  python -m engineering evidence gap-analysis [--check]
 # SPDX-License-Identifier: MIT
 import argparse
 from collections import Counter
+import re
 from engineering.local_exchange.serialization import sha256_input_set
 import json
 from pathlib import Path
@@ -26,6 +27,15 @@ REGISTER = Path("docs/requirements/5.0.0")
 LINKS = Path("docs/design/engineering-services/candidate-implementation-links.json")
 ASSESSMENTS = Path("docs/design/engineering-services/implementation-assessments.json")
 REPORT = Path("docs/verification/requirements-gap-analysis.md")
+
+# docs/verification/*.md is also governed by the revision-pin convention
+# (engineering.tooling.verification.check_verification_commit_pins), which needs a
+# `Commit pin: <40 hex>` marker and exempts generator-owned files only by exact path.
+# Rather than take the exemption, this generator carries the marker across: a report
+# that loses its pin whenever it is regenerated cannot be read later, and a hand
+# written pin that the generator deletes makes `--check` permanently stale.
+PIN_MARKER = "Commit pin: "
+PIN_PATTERN = re.compile(r"^" + PIN_MARKER + r"([0-9a-f]{40})$", re.MULTILINE)
 
 
 def read_csv(path):
@@ -154,11 +164,12 @@ def table(counter, label):
     return rows
 
 
-def render(metrics, digest):
+def render(metrics, digest, pin=None):
     layers, total = metrics["layers"], metrics["layers"]["total"]
     lines = [
         "# ZARC 5.0.0 - Requirements Realization Gap Analysis",
         "",
+        *((PIN_MARKER + pin, "") if pin else ()),
         "**Generated file.** `python -m engineering evidence gap-analysis` rewrites it;",
         "`--check` fails when the committed copy no longer matches the registers.",
         "",
@@ -236,9 +247,22 @@ def render(metrics, digest):
     return "\n".join(lines)
 
 
+def committed_pin(root):
+    """The revision pin already carried by the report, or None.
+
+    Only a well-formed 40-hex marker counts, so a malformed pin is not laundered
+    into the regenerated file.
+    """
+    target = root / REPORT
+    if not target.exists():
+        return None
+    match = PIN_PATTERN.search(target.read_text(encoding="utf-8", errors="replace"))
+    return match.group(1) if match else None
+
+
 def expected_report(root):
     data = collect(root)
-    return render(measure(data), data["digest"])
+    return render(measure(data), data["digest"], committed_pin(root))
 
 
 def compare(target, text):
@@ -267,7 +291,10 @@ def main(argv=None):
             return 1
         print(f"CURRENT: {REPORT} matches the registers")
         return 0
-    target.write_text(text, encoding="utf-8")
+    # The explicit newline is load-bearing: .gitattributes normalises checkouts to
+    # LF, but a tool-written file bypasses that, and the CRLF Python would use on
+    # Windows breaks the `Commit pin: <40 hex>$` marker in the revision-pin check.
+    target.write_text(text, encoding="utf-8", newline="\n")
     print(f"WROTE: {REPORT}")
     return 0
 
