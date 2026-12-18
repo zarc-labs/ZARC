@@ -27,6 +27,17 @@ if [[ "$severity" != error && "$severity" != warn ]]; then
   exit 1
 fi
 git -C "$dir" fetch --no-tags "$remote" main
+# A grafted checkout makes rev-list count the shallow window instead of the drift, because the
+# pinned commit's own ancestry is truncated at the graft. Measured 2026-12-18: against an
+# actions/checkout default (fetch-depth 1) Studio tree this script reported the pin "2968 commits
+# behind main" when git rev-list --count in a complete clone of the same two revisions gives 12.
+# Deepen before measuring so the number in the message means what it says; the reachability rule
+# below is a merge-base test and is unaffected either way.
+if [ "$(git -C "$dir" rev-parse --is-shallow-repository)" = "true" ]; then
+  if ! git -C "$dir" fetch --unshallow --no-tags "$remote" main; then
+    printf '::warning::The Studio tree at %s is shallow and could not be unshallowed; the lag reported below is a lower bound, not a measurement\n' "$dir"
+  fi
+fi
 head_sha="$(git -C "$dir" rev-parse FETCH_HEAD)"
 # A pin that no longer reaches main certifies a revision nobody can build on, which
 # is a defect whatever the drift tolerance says.
