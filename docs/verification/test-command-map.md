@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 549 |
-| of those, under `tests/` | 503 |
+| `test_*.py` files in the tree | 550 |
+| of those, under `tests/` | 504 |
 | discovery rules declared in CI sources | 51 |
-| suites reached by exactly one command | 207 |
-| suites whose only command is the aggregate Python campaign | 187 |
+| suites reached by exactly one command | 208 |
+| suites whose only command is the aggregate Python campaign | 188 |
 | suites with no CI command | 1 |
 | CI source files parsed | 123 |
 
@@ -163,6 +163,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_python_api_compatibility.py` | 1 | 0 | 1 |
 | `tests/test_quality_gate_cli.py` | 1 | 0 | 1 |
 | `tests/test_quality_measurements.py` | 1 | 0 | 1 |
+| `tests/test_release_version_consistency.py` | 1 | 0 | 1 |
 | `tests/test_repository_inventory.py` | 1 | 1 | 0 |
 | `tests/test_repository_naming.py` | 1 | 1 | 0 |
 | `tests/test_requirement_review_basis.py` | 1 | 1 | 0 |

@@ -14,7 +14,7 @@ Status: Draft.
 
 The H0 checkout commands use the standard library. The earlier broader CI verification job pinned CPython 3.12.8 and the Linux x86-64 coverage wheel in `.github/dependencies/verification-requirements.txt`. Its retired Poppler installer fetched three packages from the 2026-12-05 Ubuntu archive snapshot and verified each against `.github/dependencies/verification-poppler-lock.txt` before installation. The [historical installer](https://github.com/zarc-labs/ZARC/blob/69bcacce7b4f9faa0a9d655793781e1e10d76ee9/tools/install-verification-poppler.sh) is not part of active CI. The hosted image supplies system library dependencies. A missing dependency or mismatched package fails the check. The coverage artifact records the runner image, resolved tool versions, executable digest and lock-file digests. Qualification of the complete hosted environment remains open.
 
-Run the H0 candidate from the repository root using the source path below. Schemas, demonstration fixtures and requirements data are loaded from the checkout. The package metadata and H0 CLI use candidate software version 0.1.0. Requirements version 5.0.0 identifies the controlled document set.
+Run the H0 candidate from the repository root using the source path below. Schemas, demonstration fixtures and requirements data are loaded from the checkout. The package metadata and H0 CLI use the declared product version `zarc-engineering 1.0.0`, taken from the single authoritative `version` line in `pyproject.toml`; the CLI derives it rather than restating it. Requirements version 5.0.0 identifies the controlled document set and is a separate namespace.
 
 ## 2. Repository layout used by H0
 
@@ -68,7 +68,7 @@ python -m engineering.local_exchange package --out build/h0/package
 python -m engineering.local_exchange verify-package --package build/h0/package
 ```
 
-`python -m engineering.local_exchange --version` prints `0.1.0`.
+`python -m engineering.local_exchange --version` prints the derived product version, currently `1.0.0`.
 
 ## 4. Continuous integration
 

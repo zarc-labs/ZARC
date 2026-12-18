@@ -4,7 +4,7 @@
 
 *Concept artwork illustrating the project vision; not a product screenshot or acceptance claim.*
 
-[![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![Main verification](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml/badge.svg)](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml) [![Software 0.1.0](https://img.shields.io/badge/version-0.1.0-blue.svg)](pyproject.toml) [![Requirements 5.0.0](https://img.shields.io/badge/requirements-5.0.0-blue.svg)](docs/requirements/5.0.0/README.md)
+[![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![Main verification](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml/badge.svg)](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml) [![Software 1.0.0](https://img.shields.io/badge/version-1.0.0-blue.svg)](pyproject.toml) [![Requirements 5.0.0](https://img.shields.io/badge/requirements-5.0.0-blue.svg)](docs/requirements/5.0.0/README.md)
 
 ## Quickstart
 
@@ -24,7 +24,7 @@ The full workspace-verification, publication-build and local-portal commands are
 
 This section is the single record of the project's claim boundaries; the sections below link here.
 
-- **No software release.** The Python software version (0.1.0) is independent of the requirements revision (5.0.0). No new release or tag is implied by the development history; see the [changelog](CHANGELOG.md).
+- **Software version.** The packaging metadata declares the first product release of the frozen engineering baseline: `zarc-engineering 1.0.0` in `pyproject.toml`, the single authoritative product-version declaration that every other display derives from or is validated against. Publishing that release — the `v1.0.0` tag, the GitHub Release and any built artifact — is a separate authorised step that has not been executed, so no installer or wheel is offered here and the checkout remains the only supported way to run these tools. The software version (`zarc-engineering 1.0.0`) is independent of the requirements revision (`5.0.0`); see the [changelog](CHANGELOG.md).
 - **Approval state.** The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08 ([maintainer decision](docs/architecture/5.0.0/baseline.json), [review record](docs/architecture/5.0.0/review-record.md)). Formal requirements signing, independent review and formal freeze remain outstanding.
 - **Product acceptance.** Product acceptance remains `NOT RUN` and conformance C0. This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. See the [integration status](docs/verification/integration-status.md).
 - **OAIF.** The [experimental OAIF review candidate](https://github.com/zarc-labs/OAIF/tree/main/candidates/0.1.0-candidate.1) is not a normative specification or an approved production release. No industry recognition, interoperability qualification or product acceptance is asserted.
@@ -70,7 +70,7 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
-Use a full Git checkout of the tagged history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The Python software version (0.1.0) is independent of the requirements revision (5.0.0). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
+Use a full Git checkout of the tagged history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 1.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`5.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
 python -m engineering requirements verify

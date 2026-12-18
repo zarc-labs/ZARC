@@ -10,7 +10,49 @@ authoritative history is the repository commit and release history.
 
 ## [Unreleased]
 
-No further changes are recorded beyond the 0.1.0 development baseline below.
+No changes are recorded beyond the 1.0.0 release below.
+
+## [1.0.0] - 2026-12-18
+
+First product release of `zarc-engineering`. The version number is declared once,
+in the `[project]` table of `pyproject.toml`; every other appearance of the
+product version in this repository derives from that line or is validated
+against it by `tests/test_release_version_consistency.py`. The historical
+`0.1.0` development baseline below is retained verbatim as the record it is.
+
+### What 1.0.0 is
+
+- The frozen engineering baseline captured at this revision: the controlled
+  5.0.0 requirements revision, the draft architecture package, the H0 synthetic
+  host prototype and engineering services, the portable native runtime, and the
+  candidate Renode, QEMU and SIL Kit verification fixtures.
+- A versioned packaging identity for the engineering tooling in
+  `src/engineering/`, installable metadata and a `zarc` console entry point,
+  with the public surface boundary gated by `tests/test_distribution_packaging.py`.
+- The revision that repository-consistency gates run green against on the
+  default branch, with results published by the CI workflows in
+  `.github/workflows/`.
+
+### What 1.0.0 does not claim
+
+- **Product acceptance is NOT RUN** and conformance remains **C0**. Reaching a
+  version number is not an acceptance decision.
+- **No independent review.** The recorded maintainer decisions are internal;
+  no external or independent assessment of this release is asserted, and
+  semantic review remains `NOT REVIEWED` where the registers say so.
+- **No conformity or certification claim.** Nothing here asserts ASPICE, ISO 26262,
+  ISO/SAE 21434, SOTIF or any other conformity, certification, or industry
+  recognition.
+- **Hardware is not qualified.** Target ECU, board, host and production
+  hardware qualification remains open; the runtime evidence in this tree is
+  synthetic, fixture, simulated or host-reference only, and a skipped test is
+  not a passed test.
+- **No published release artifact yet.** This entry declares the version; it does
+  not create the `v1.0.0` tag or a GitHub Release, and it publishes no wheel,
+  installer or deployment package. Standalone wheel installation stays
+  unsupported because the tools read controlled schemas and fixtures from a
+  full checkout. Those publication steps are separate and require their own
+  authorisation.
 
 ## [0.1.0] - 2026-12-17
 
@@ -60,4 +102,10 @@ assessment remain outstanding.
 
 The active 5.0.0 terminology revision contains 382 requirements and 46 clauses. The owner recorded an engineering-deliverable review decision on 2026-12-08; formal requirements signing, independent review and freeze remain outstanding. See the [requirements register](docs/requirements/5.0.0/README.md) and [maintainer decision](docs/architecture/5.0.0/baseline.json). The previous signed [requirements-v5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) is historical. Product acceptance remains NOT RUN and conformance C0.
 
-The software package version in `pyproject.toml` is independent of the requirements revision. No new release or tag is implied by this changelog.
+The software package version in `pyproject.toml` is the single authority for the
+product version and is independent of the requirements revision: 1.0.0 identifies
+the `zarc-engineering` release, not a requirements baseline, and it does not
+rename or re-version the 5.0.0 requirements revision or the historical
+`requirements-v1.0.0` tag. The 1.0.0 entry above declares the version only; the
+`v1.0.0` tag and any GitHub Release remain a separate authorised step, and no
+release artifact is published by this changelog.
