@@ -81,6 +81,10 @@ class ToolingLayoutTests(unittest.TestCase):
             self.assertEqual(cli.main(["verification", "check-oaif-consumer-review", "--help"]), 0)
             execute.assert_called_once_with(
                 ["-m", "engineering.tooling.verification.check_oaif_consumer_review"], ["--help"])
+        with patch.object(cli, "_execute", return_value=0) as execute:
+            self.assertEqual(cli.main(["verification", "migration-references", "--help"]), 0)
+            execute.assert_called_once_with(
+                ["-m", "engineering.tooling.verification.migration_references"], ["--help"])
         with patch.object(cli, "_execute") as execute:
             self.assertEqual(cli.main(["verification", "oaif-governed-history"]), 2)
             self.assertEqual(cli.main(["verification", "oaif-provider-graph-native"]), 2)

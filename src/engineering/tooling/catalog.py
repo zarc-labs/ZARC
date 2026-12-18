@@ -49,6 +49,7 @@ TOOLS = {
     "requirements_quality": Tool("verification", "engineering.tooling.verification.requirements_quality", True),
     "licensing_inventory": Tool("verification", "engineering.tooling.verification.licensing_inventory", True),
     "repository_inventory": Tool("verification", "engineering.tooling.verification.repository_inventory", True),
+    "migration_references": Tool("verification", "engineering.tooling.verification.migration_references", True),
     "acceptance_verdict": Tool("verification", "engineering.tooling.verification.acceptance_verdict", False),
     "ai_assessment_review": Tool("verification", "engineering.tooling.verification.ai_assessment_review", False),
     "branch_coverage_gate": Tool("verification", "engineering.tooling.verification.branch_coverage_gate", False),

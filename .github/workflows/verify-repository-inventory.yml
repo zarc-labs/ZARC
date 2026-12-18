@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Resolve ZARC-Studio pin from .github/zarc-studio-pin.json
         # Single source for all cross-repo Studio pins; see the "//" note in that file.
         run: |
@@ -56,6 +57,15 @@ jobs:
             cmp "$path" "$RUNNER_TEMP/audit-studio/$path"
             sha256sum "$path"
           done
+      - name: Resolve migration references at their recorded repository revisions
+        run: |
+          set -euo pipefail
+          python3 -m unittest tests.test_migration_references -v
+          git clone --no-checkout https://github.com/zarc-labs/OAIF.git "$RUNNER_TEMP/migration-oaif"
+          python3 -m engineering verification migration-references \
+            --studio-root "$RUNNER_TEMP/audit-studio" \
+            --oaif-root "$RUNNER_TEMP/migration-oaif" \
+            --out "$RUNNER_TEMP/repository-inventory/migration-references.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
