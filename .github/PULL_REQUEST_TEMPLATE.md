@@ -14,7 +14,7 @@ Related issue(s), affected requirements and clauses, configuration, changed desi
 
 - [ ] Deleted or consolidated paths, rationale, replacements and affected callers are recorded.
 - [ ] Imports, build configuration, tests, workflows, publication links and evidence pins checked; unique coverage retained.
-- [ ] Controlled requirements, published tags, history and required evidence preserved.
+- [ ] Controlled requirements, history and required evidence preserved.
 - [ ] Source quality inventory checked for tracked local outputs; identical files assessed without assuming they are redundant.
 
 ## Closure

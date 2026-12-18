@@ -16,7 +16,7 @@ Verification is consolidated rather than per-pull-request. Of the 57 workflows, 
 
 | Record | Identifier and control |
 | --- | --- |
-| Historical requirements release | The protected `requirements-v5.0.0` tag identifies the signed requirements-only release. The active revision has its own manifest and approval decision. |
+| Historical requirements baseline | `docs/architecture/5.0.0/baseline.json` records the commit of each historical requirements baseline. The pre-1.0.0 tag namespace was retired on 2026-12-18, so a historical baseline is cited by commit and tree, never by tag name. The active revision has its own manifest and approval decision. |
 | Draft architecture | Use the draft version and exact reviewed Git commit. The architecture baseline record describes its own snapshot. `main` can advance independently of that snapshot. An approved baseline identifier requires the decisions in [#318](https://github.com/zarc-labs/ZARC/issues/318). |
 | Pull-request evidence | Record the PR, commit under test, workflow run and attempt, result, tool versions, configuration and limitations. |
 | Merged development evidence | Use the exact main commit and the aggregate artifact. Keep run and attempt identifiers and artifact hashes with any evidence cited beyond GitHub artifact retention. |

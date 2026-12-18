@@ -242,7 +242,7 @@ python src/engineering/tooling/architecture/gen_architecture_traceability.py --c
 python src/engineering/tooling/architecture/verify_architecture.py
 python src/engineering/tooling/publication/build_requirements_site.py --output build/requirements-site
 python src/engineering/tooling/publication/verify_site.py build/requirements-site</code></pre>
-<p class="tiny muted">Use a full checkout with the published tags, Python 3.10+ and OpenSSH.</p>""",
+<p class="tiny muted">Use a full checkout of the history, Python 3.10+ and OpenSSH.</p>""",
         anchor="checks",
         kicker="Before a pull request",
     )
@@ -517,16 +517,16 @@ def releases(site: Site) -> str:
         ["manifest.json", f'sha256 {decision["manifest_sha256"][:16]}…', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/manifest.json'],
     ]
     history = [
-        ["requirements-v1.0.0", f'<span class="mono">{e(site.manifest["historical_baselines"]["requirements-v1.0.0"][:12])}</span>', "Historical requirements baseline", f'{REPO}/releases/tag/requirements-v1.0.0'],
-        ["requirements-v1.1.0", f'<span class="mono">{e(site.manifest["historical_baselines"]["requirements-v1.1.0"][:12])}</span>', "Historical maintenance baseline", f'{REPO}/releases/tag/requirements-v1.1.0'],
-        [TAG, f'<span class="mono">{e(site.tag_commit[:12])}</span>', "Previous signed requirements-only baseline", f'{REPO}/releases/tag/{TAG}'],
+        ["requirements-v1.0.0", f'<span class="mono">{e(site.manifest["historical_baselines"]["requirements-v1.0.0"][:12])}</span>', "Historical requirements baseline", f'{REPO}/commit/{site.manifest["historical_baselines"]["requirements-v1.0.0"]}'],
+        ["requirements-v1.1.0", f'<span class="mono">{e(site.manifest["historical_baselines"]["requirements-v1.1.0"][:12])}</span>', "Historical maintenance baseline", f'{REPO}/commit/{site.manifest["historical_baselines"]["requirements-v1.1.0"]}'],
+        [TAG, f'<span class="mono">{e(site.tag_commit[:12])}</span>', "Previous signed requirements-only baseline", f'{REPO}/commit/{site.tag_commit}'],
     ]
     body = hero(
         eyebrow="Release",
         title="The active requirements revision and its records.",
         lead=f"The active requirements revision is {site.requirements_status}. Its decision record binds the register and publications. The previous signed release is historical. Candidate implementation and development tests remain separate from product acceptance.",
         tags=status_tags(site),
-        actions=f'<a class="btn primary" href="{REPO}/releases/tag/{TAG}" rel="external noopener">Open the previous signed release</a><a class="btn ghost" href="#approval">Approval record</a>',
+        actions=f'<a class="btn primary" href="{REPO}/commit/{site.tag_commit}" rel="external noopener">Open the previous signed baseline</a><a class="btn ghost" href="#approval">Approval record</a>',
         visual="",
     )
     body += section(
@@ -544,7 +544,7 @@ def releases(site: Site) -> str:
         kicker="Approval decision",
     )
     body += section("Artifacts", table(["Artifact", "Identity", "Source"], [[e(a), f'<span class="mono">{e(b)}</span>', f'<a href="{c}" rel="external noopener">Open</a>'] for a, b, c in artifacts], caption="Controlled publications and records"), anchor="artifacts", kicker="Bindings")
-    body += section("Version history", table(["Tag", "Commit", "Meaning", "Release"], [[f'<span class="mono">{e(a)}</span>', b, e(c), f'<a href="{d}" rel="external noopener">Open</a>'] for a, b, c, d in history], caption="Requirements tags; historical tags are never moved or rewritten"), anchor="history", kicker="Tags")
+    body += section("Version history", table(["Baseline", "Commit", "Meaning", "Source"], [[f'<span class="mono">{e(a)}</span>', b, e(c), f'<a href="{d}" rel="external noopener">Open</a>'] for a, b, c, d in history], caption="Requirements baselines are addressed by immutable commit; each commit is a permanent identifier even where its former tag name is displayed"), anchor="history", kicker="Baselines")
     body += section(
         "No product release exists",
         callout("warning", "Requirements approval is not a product", "<p>There is no application release, deployment package, hardware qualification or accepted profile. The architecture package is a draft. Review the <a href=\"transparency.html\">project status</a> before describing the project externally.</p>"),
@@ -554,7 +554,7 @@ def releases(site: Site) -> str:
     return page(
         site,
         title="Release",
-        description=f"The active ZARC requirements revision is {site.requirements_status}. See the bound publications and historical tags.",
+        description=f"The active ZARC requirements revision is {site.requirements_status}. See the bound publications and the historical baselines.",
         path="releases.html",
         body=body,
         nav="library",

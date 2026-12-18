@@ -23,6 +23,13 @@ LEGACY_COMMITS = {
     "requirements-v1.0.0": "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd",
     "requirements-v1.1.0": "c0bd2c392af986df052a8f0bfbf2a965702c7801",
 }
+# Each historical baseline is addressed by commit and tree instead of by a tag
+# name: the pre-1.0.0 tag namespace was retired, and a pinned tree states a
+# stronger immutability claim than a ref that a later push could repoint.
+LEGACY_TREES = {
+    "requirements-v1.0.0": "d36acbef7b9219ef9f9b7716fc5a05934fe95db3",
+    "requirements-v1.1.0": "a85569b30bdbfdc58c72bdb6585173772911cd68",
+}
 OLD_REGISTER = "docs/architecture/12-Requirements-Verification.csv"
 REQ_ID = r"ZARC-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]+"
 CLAUSE_ID = rf"{REQ_ID}\.[1-9][0-9]*"
@@ -304,9 +311,11 @@ def validate(allowed_signers=None, require_approved=False):
     directory = ROOT / DIR
     require({p.name for p in directory.iterdir()} == FILES | {"manifest.json", "approval.json"},
             "snapshot files differ from controlled inventory")
-    for tag, commit in LEGACY_COMMITS.items():
-        require(git("rev-parse", f"{tag}^{{commit}}").decode().strip() == commit,
-                f"{tag}: immutable tag target changed")
+    for baseline, commit in LEGACY_COMMITS.items():
+        require(git("rev-parse", f"{commit}^{{commit}}").decode().strip() == commit,
+                f"{baseline}: historical baseline commit does not resolve")
+        require(git("rev-parse", f"{commit}^{{tree}}").decode().strip() == LEGACY_TREES[baseline],
+                f"{baseline}: historical baseline tree changed")
     old = list(csv.DictReader(io.StringIO(git("show", f"{LEGACY_COMMITS['requirements-v1.0.0']}:{OLD_REGISTER}").decode())))
     old_ids = record_index(old, "ID", "v1.0.0")
     manifest_bytes = (directory / "manifest.json").read_bytes()

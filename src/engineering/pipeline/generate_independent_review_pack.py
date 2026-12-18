@@ -134,12 +134,14 @@ def pack(root):
             raise ValueError(f"unexpected {key} register coverage: {len(ids)}")
         registers[key]=[{"id":i,"source":(ARC/file).as_posix(),"state":"NOT REVIEWED","disposition":""} for i in ids]
     manifest = sources[REQ / "manifest.json"]
-    architecture = json.loads(sources[ARC / "baseline.json"])["architecture_baseline"]
+    baseline_doc = json.loads(sources[ARC / "baseline.json"])
+    architecture = baseline_doc["architecture_baseline"]
+    requirements_baseline = baseline_doc["requirements_baseline"]
     return {"schema":"zarc.independent-review-input/1",
             "source_commit":revision,
             "requirements_revision":json.loads(manifest)["baseline"],
             "requirements_manifest_sha256":hashlib.sha256(manifest).hexdigest(),
-            "previous_requirements_tag":subprocess.check_output(["git","rev-parse","requirements-v5.0.0^{commit}"],cwd=root,text=True).strip(),
+            "previous_requirements_commit":requirements_baseline["previous_tag_commit"],
             "architecture":architecture,"acceptance":"NOT RUN","approval":"NOT RECORDED",
             "reviewer":{"name":"","organization":"","competence":"","independence_declaration":"",
                         "conflicts":"","date":"","decision":"NOT RECORDED"},

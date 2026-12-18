@@ -15,7 +15,7 @@ The build refuses to run unless:
 
 ## Build
 
-Use a full checkout with the published tags and Python 3.10+.
+Use a full checkout of the history and Python 3.10+.
 
 ```sh
 python -m engineering.tooling.publication.build_requirements_site --output build/requirements-site
@@ -54,7 +54,7 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 ## Publishing
 
-The smoke test builds and verifies the portal but does not deploy it. A separate maintainer-triggered workflow, `publish-engineering-portal.yml`, builds the exact main revision with published tags, runs the existing site verifier and uploads only the generated static site. The deployment job is gated on successful build and verification, the main branch and the `github-pages` environment. It does not publish on pull requests or automatically after a merge.
+The smoke test builds and verifies the portal but does not deploy it. A separate maintainer-triggered workflow, `publish-engineering-portal.yml`, builds the exact main revision, runs the existing site verifier and uploads only the generated static site. The deployment job is gated on successful build and verification, the main branch and the `github-pages` environment. It does not publish on pull requests or automatically after a merge.
 
 Configure Settings → Pages → Source to GitHub Actions before dispatching the workflow. Review the exact revision and publication rights before dispatch, and verify the resulting public URL and sitemap after deployment. Manual build and verified artifact upload remain alternatives. A successful build or deployment does not establish product acceptance.
 
