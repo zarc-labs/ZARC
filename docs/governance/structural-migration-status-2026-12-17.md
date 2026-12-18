@@ -64,8 +64,11 @@ architecture records instead of creating redundant ones.
 
 1. **Coordinated revision-bound migration inventory (checklist item 1)** — one inventory
    spanning all three repos with old/new paths and symbols, owners, consumers and
-   compatibility obligations. No such single artifact exists yet at the inspected
-   revisions; this snapshot is the coordination point, not the inventory itself.
+   compatibility obligations. No such single artifact existed at the revisions inspected
+   here; this snapshot was the coordination point, not the inventory itself. **Closed on
+   2026-12-18** by [`zero-legacy-migration-inventory-2026-12-18.md`](zero-legacy-migration-inventory-2026-12-18.md)
+   (merged as PR #1441), which carries its own bound revisions; the revisions in the table
+   above are 2026-12-17 tips and have since moved.
 2. **OAIF-side structural closure** — OAIF #24 (zero-legacy closure) and #23 (branch
    protection) must land before the "final structural disposition for OAIF" criterion.
 3. **Cutover sequencing** — OAIF #60 (shared release consumption and cross-repository
