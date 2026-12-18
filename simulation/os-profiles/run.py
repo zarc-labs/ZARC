@@ -16,6 +16,21 @@ PINS = {"freertos-m3": "881f542f23a85141254a73b3326a66e24dfbcd31",
         "linux-a53": "3815d578c5759fa824322ea3d95ad51b55ab888e",
         "linux-rv64": "3815d578c5759fa824322ea3d95ad51b55ab888e"}
 
+
+def build_jobs():
+    """Jobs for a Buildroot build: the runner's cores, bounded by RAM.
+
+    Buildroot propagates -j into every package sub-make, so a fixed cap leaves
+    the extra hosted-runner cores idle, while a cap taken only from the core
+    count can exhaust RAM inside the internal toolchain build. Roughly 3 GiB per
+    job is the observed peak for Buildroot's own gcc and glibc packages.
+    """
+    cores = os.cpu_count() or 1
+    available = re.search(r"MemAvailable:\s+(\d+) kB",
+                          Path("/proc/meminfo").read_text()).group(1)
+    return max(1, min(cores, int(available) // (3 * 1048576)))
+
+
 class Oracle:
     def __init__(self, profile):
         if profile not in PINS:
@@ -151,7 +166,7 @@ def execute(profile, source, out, qemu):
         target = "qemu_aarch64_virt_defconfig" if arm else "qemu_riscv64_virt_defconfig"
         make = ["make", "-C", str(source), "O=" + str(build)]
         checked(make + [target], log)
-        checked(make + ["BR2_ROOTFS_OVERLAY=" + str(overlay), "-j2"], log)
+        checked(make + ["BR2_ROOTFS_OVERLAY=" + str(overlay), f"-j{build_jobs()}"], log)
         images = build / "images"
         kernel = images / "Image"
         disk = images / ("rootfs.ext4" if arm else "rootfs.ext2")
