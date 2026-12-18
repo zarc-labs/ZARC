@@ -29,8 +29,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest tests.test_repository_inventory -v
-          git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/audit-studio"
-          git -C "$RUNNER_TEMP/audit-studio" fetch --no-tags origin main
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=5 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/audit-studio"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=5 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" -C "$RUNNER_TEMP/audit-studio" fetch --no-tags origin main
           git -C "$RUNNER_TEMP/audit-studio" checkout --detach "$STUDIO_COMMIT"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin.sh" "$RUNNER_TEMP/audit-studio" https://github.com/zarc-labs/ZARC-Studio.git error
           mkdir -p "$RUNNER_TEMP/repository-inventory"
@@ -53,7 +55,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest tests.test_migration_references -v
-          git clone --no-checkout https://github.com/zarc-labs/OAIF.git "$RUNNER_TEMP/migration-oaif"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=5 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --no-checkout https://github.com/zarc-labs/OAIF.git "$RUNNER_TEMP/migration-oaif"
           python3 -m engineering verification migration-references \
             --studio-root "$RUNNER_TEMP/audit-studio" \
             --oaif-root "$RUNNER_TEMP/migration-oaif" \
