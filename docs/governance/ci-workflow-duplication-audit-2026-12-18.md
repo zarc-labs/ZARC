@@ -1,0 +1,159 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Consolidated CI duplication and optimization audit (2026-12-18)
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-18`.
+
+Directive: check every GitHub Actions workflow in the estate for duplication and
+optimization, then fix what the measurement supports. Four pull requests landed on
+`pre-main` ([#1483], [#1484], [#1485], [#1486]); this record states what was measured,
+what was changed, and - equally important - which plausible optimizations were
+**rejected by evidence** so they are not proposed again without new data.
+
+Every figure below is marked with how it was obtained:
+
+- **M** - re-measured in this session against the revision named in the row.
+- **C** - carried forward from an earlier audited run of this campaign and not
+  re-measured here; treat as a claim until re-derived.
+
+## 1. Inventory (M)
+
+| repository | revision measured | `.github/workflows/*.yml` | distinct workflows called | called-graph headroom (cap 50) |
+|---|---|---|---|---|
+| `zarc-labs/ZARC` | `1097c8d8` (`pre-main`) | 57 | 50 | **0** |
+| `zarc-labs/ZARC-Studio` | `0a2a0cdb` (`main` = `pre-main`) | 23 | 22 | 28 |
+| `zarc-labs/OAIF` | `dd02e12b` (`main`) | 3 | 0 (no reusable graph) | 50 |
+| `zarc-labs/.github` | - | 0 (no `workflows/` directory) | - | - |
+| **total** | | **83** | | |
+
+ZARC's aggregate call graph is `main-verification.yml` → 47 direct `uses:` plus 3 further
+workflows reached through 7 intermediate callers, giving 50 unique files - exactly the
+platform limit. The mechanism is documented in-workflow at
+[`.github/workflows/verify-offline-review-gates.yml`](../.github/workflows/verify-offline-review-gates.yml)
+l.45 and enforced by `consolidated_gate_inventory` plus
+[`tests/test_aggregate_verification.py`](../tests/test_aggregate_verification.py).
+
+## 2. Constraints that decide what may change (M)
+
+| constraint | measured |
+|---|---|
+| ZARC reusable-workflow graph | 50/50 - a new `workflow_call` file is illegal; a composite action or shell script is cap-neutral |
+| digest-locked workflow files | 10 of 57: `verify.yml`, `verify-native-core.yml`, `native-review.yml`, `verify-local-engineering.yml`, `verify-engineering-services.yml`, `verify-synchronized-simulation.yml`, `verify-zephyr-runtime-virtual.yml`, `verify-vehicle-demonstrator.yml`, `verify-native-binding.yml`, `verify-simulator-readiness.yml` (from the 859 `reviewed_files` paths in `docs/design/engineering-services/implementation-assessments.json`) |
+| ZARC workflow files free to edit | 47 of 57 |
+| Studio byte-locked workflow | `verify.yml` only - `tests/source-trace.test.mjs` l.42-71 admits **action-revision-line** edits on top of blob `abc58ee622099980b013664978b5b44f6c89657c`, which is the live blob at `0a2a0cdb` |
+| new test file | requires `docs/verification/test-command-map.{md,json}` regeneration in the same PR (`tests/test_generate_test_command_map.py`) |
+| ZARC consolidated verdict trigger | `push: [main]` + `workflow_dispatch` only - pushes to `pre-main` cost zero compute |
+| Studio pilot verdict trigger | `push: [main]` + `workflow_dispatch` only - `pre-main` costs zero compute |
+| OAIF verdict trigger | `main`, `pre-main` and `pull_request` |
+
+The `origin/main..origin/pre-main` delta after all four PRs was intersected with the 859
+digest-pinned paths: 14 changed files, **0 pinned hits**. Nothing in this campaign can
+trip the assessment-record gate at promotion.
+
+## 3. Duplicates found and removed
+
+| PR | duplication | before (M) | after |
+|---|---|---|---|
+| [#1483] | the cross-repo Studio pin rule (ancestor check + lag vs tolerance) re-implemented inline | 4 copies: `verify-offline-review-gates.yml`, `verify-repository-inventory.yml`, `verify-studio-journeys.yml`, `verify-studio-paired-native.yml` | one script `.github/scripts/verify-studio-pin.sh`, 4 callers, plus `tests/test_studio_pin_shared_gate.py` holding the fan-out |
+| [#1484] | verification commands repeated across jobs | `docs/verify_requirements_5.py` in 3 executors, `architecture verify` in 3, `architecture gen-architecture-traceability --check` in 2, and the `package-layering --check`/`--verify-reproducible` pair duplicated from `verify-package-layering.yml` into `smoke-test.yml` (where `tests.test_package_layering` was additionally named twice in one job) | each command runs once, in the job whose name declares it |
+| [#1485] | one action pinned at two releases | `actions/upload-artifact`: 47 uses @ `cf430e03` (v7.0.2, 2026-10-07) + 1 @ `ea165f8d` (v4.6.2, 2025-03-19) | 48 uses @ v7.0.2; `tests/test_action_pin_consistency.py` pins one SHA per action, no unpinned `uses:`, owner allowlist `actions/` |
+| [#1486] | the offline-gate selection names held in three copies + five wrappers | 12 names × 3 copies, unchecked | `tests/test_offline_gate_selection_parity.py` asserts the three sets are identical, every named selection guards a real job, and each wrapper selects its own name |
+
+Two stale claims were corrected in the same pass: `docs/reviews/phased/`**`verification-review-phase-o.md`**
+§4.2 recorded the pin set as `upload-artifact` v4.6.2 and `download-artifact` v4.2.1
+"Current" when the tree had v7.0.2 (47:1) and v8.0.2; and [#1483] had landed
+`tests/test_studio_pin_shared_gate.py` without regenerating the test-command map, which
+[#1484] repaired.
+
+## 4. Measured cost baseline (M)
+
+Run `50269921039` (`Consolidated main verification`, revision `0e288210`, conclusion
+success, 09:49:39Z → 10:56:28Z):
+
+| metric | value |
+|---|---|
+| wall clock | 66.8 min |
+| jobs | 84 |
+| Σ job-minutes (sum of step durations) | 208 |
+| longest job | `verify-studio-recordings / synthetic-soak` 60 min |
+| second longest | `verify-renode / p01-hpc` 56 min |
+| third | `verify-renode / sil` 8 min, `verify-studio-journeys / synchronized / clock` 8 min |
+
+Σ job-minutes is not the delivery latency. The two 50+-minute jobs are off the critical
+path of the verdict that gates a release only in the sense that they still must finish;
+shortening a job on the fan-in path is the only wall-clock lever, and the fan-in here is
+`verify-renode` → `p01-hpc` (56 min) alongside `synthetic-soak` (60 min), so the two
+longest jobs are near-balanced. Removing ~9 s of duplicated step work out of 208
+job-minutes (#1484, C from that PR's measurement) buys nothing measurable; it was done
+for attribution - a red job should name one cause - and to stop a rule drifting between
+copies of itself.
+
+## 5. Reviewed and deliberately kept
+
+| proposal | verdict | evidence |
+|---|---|---|
+| collapse the 5 dispatch wrappers into direct `gh workflow run` calls | **keep the wrappers** | M: each wrapper is `on: workflow_dispatch` only, nobody `uses:` them, and each calls `verify-offline-review-gates.yml` which is *already* in the called-graph → deleting them frees **0** of the 50 slots and removes 5 named signals from the manual surface. They are also the only place the selection names are exercised as *callers*, which [#1486] now fences. |
+| run `selection: all` once instead of 11 guarded jobs | **rejected** | M: `main-verification.yml` l.75-77 already calls it with `selection: all`; the 11 `if:` guards exist so a wrapper can run **one** job. Removing the guards would make every dispatch run all 11. |
+| unify ZARC runner labels to cut image variety | **rejected** | C: `verify-host-guest-compatibility.yml` l.12-30 asserts OS diversity between jobs on purpose; unification breaks that assertion, it does not simplify the graph. |
+| add new `workflow_call` wrappers to split monolithic gates | **illegal** | M: 50/50 consumed. Composite actions or `.github/scripts/*.sh` are cap-neutral, which is why #1483 used a shell script. |
+| hoist shared steps into an org-level composite action | **deferred, owner decision** | C: needs a canary workflow and cross-repo trust decision; no measured duplication remained that only this would fix. |
+| cache `Provision pinned Zephyr and Renode` | **deferred** | C: 2,114 s across 8 executions, and 4 of the 7 files involved carry `reviewed_files` digest pins, so the change is pin-expensive. Cheapest large compute lever, not the cheapest change. |
+| gate or trim `synthetic-soak` | **deferred, owner decision** | C: ~2,957 min/week of the estate total; M: it is 60 of 208 job-min in a single run, and trimming it saves compute, not wall clock, while weakening the soak evidence class. |
+| scope the static `studio-public-pages` / `zarc-public-pages` / `oaif-public-pages` concurrency groups | **no change** | M: all three are publish workflows with `cancel-in-progress: false`; a static group serializes deploys, which is the intent. Scoping them per-run would allow concurrent Pages deployments. |
+| add `npm` caching to Studio's 19 `actions/setup-node` uses | **deferred until measured** | M: Studio has **0** `cache:` lines today. The pilot is not the wall-clock bottleneck in the same way ZARC's is, and a cache key that misses silently is worse than none; needs a before/after timing pull, not a guess. |
+
+## 6. Cross-repository asymmetries recorded, not changed (M)
+
+| surface | ZARC | Studio | OAIF |
+|---|---|---|---|
+| `actions/checkout` | `11bd7190` v4.2.2 ×82 | `3d3c42e5` v7.0.1 | - |
+| `actions/setup-python` | `a26af69b` v5.6.0 ×48 | `6d4fd22b` v7.1.0 | - |
+| `actions/upload-artifact` | `cf430e03` v7.0.2 ×48 | `cf430e03` v7.0.2 ×24 | - |
+| `actions/deploy-pages` | `d6db9016` v4.0.5 ×1 | `368f8252` **v5.0.1** ×1 | - |
+| `actions/upload-artifact` retention declared | 48/48 steps | 21/24 steps | - |
+| third-party action owners | `actions/` only, all SHA-pinned | `actions/` only, all SHA-pinned | - |
+| per-PR CI | none (main-only) | none (main-only) | yes (`pull_request`) |
+
+Two of these are deliberate and two are open. `checkout`/`setup-python` sit three and two
+majors behind upstream in ZARC across 130 call sites: bumping them changes runner and
+action runtime requirements estate-wide and belongs to a single supply-chain change
+verified by a consolidated verdict, not to CI de-duplication - the reasoning is recorded
+in §4.2 of `docs/reviews/phased/verification-review-phase-o.md`. Studio's 3 upload steps
+without `retention-days` are `runtime-bridge.yml` (`studio-native-firmware-evidence`) and
+two in `verify.yml` (`studio-reference-performance`, `studio-offline-install-evidence`);
+the `verify.yml` pair is blocked by the byte-lock admission chain until a successor pin is
+recorded there.
+
+## 7. Remaining queue and block classes
+
+| item | repository | class |
+|---|---|---|
+| `npm` cache timing study before any `cache:` is added | Studio | needs measurement |
+| `playwright` 1.58.2 (5 node workflows) vs `playwright==1.58.0` (`standalone-python-regressions.yml` l.91) | Studio | small fix, unblock on go |
+| `tools/run-tests.mjs` l.7 says the python gate is "called directly by `main-verification-pilot.yml` and by `verify.yml`" - the pilot does **not** call it directly (only Studio `verify.yml` l.14 does) | Studio | one-line truth fix |
+| `runtime-bridge.yml` upload missing `retention-days` | Studio | small fix; the `verify.yml` half is byte-lock blocked |
+| hoist 3 repeats of `oaif-0.1.0-candidate.1-review.zip` (`standalone-review.yml` l.70, 84, 90) into one env var | OAIF | small fix |
+| `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` on the two event-scoped groups | OAIF | small fix; must stay false for `main`/`pre-main` so a push never destroys a verdict |
+| `release-staging.yml` has never produced a run | OAIF | **owner decision** (delete, schedule, or document as manual) |
+| promote this campaign to `main` as one batch | ZARC | blocked on the pending `main` verdict at `37a06e21` |
+
+## 8. Non-claims
+
+- Nothing here was verified by a build; per the standing directive, GitHub Actions is the
+  builder. Local verification was the named suites plus two mutation experiments that
+  prove the new gates fail before they pass.
+- No conclusion in this record depends on a workflow run that had not completed at
+  13:00Z 2026-12-18. The `main` verdict for `37a06e21` was still queued when this was
+  written, and `50289937444` (`1a3f3bed`) was still running.
+- No reviewer, review-date, acceptance or release disposition is recorded here or by any
+  of the four PRs. Promotion and the `1.0.0` tag remain owner actions.
+- The claim "no duplicates remain" is scoped to the classes enumerated in §1-§3 of the
+  directive surface (repeated commands across jobs, repeated shell rules across
+  workflows, split pins of one action, untracked copies of one name list). It is not a
+  claim about semantic duplication of *source*, which is gated elsewhere and recorded in
+  [`docs/governance/duplication-semantic-dispositions-2026-12-18.md`](duplication-semantic-dispositions-2026-12-18.md).
+
+<!-- pull-request-references -->
+[#1483]: https://github.com/zarc-labs/ZARC/pull/1483
+[#1484]: https://github.com/zarc-labs/ZARC/pull/1484
+[#1485]: https://github.com/zarc-labs/ZARC/pull/1485
+[#1486]: https://github.com/zarc-labs/ZARC/pull/1486
