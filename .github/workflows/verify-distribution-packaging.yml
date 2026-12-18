@@ -497,7 +497,12 @@ jobs:
             cd "${ZEPHYR_WORKSPACE:?}"
             bash /lab/repo/simulation/renode/record-workspace.sh /lab/out/workspace-evidence
             ls -l /lab/out/workspace-evidence
-            dpkg-query -W -f "${binary:Package}\t${Version}\t${Architecture}\t${db:Status-Status}\n" \
+            # The dollar signs are escaped because this heredoc string reaches a container bash
+            # started with -u, and dpkg's query format is not a shell expansion: unescaped, the
+            # shell aborts on the first one. The repo's own recorder uses single quotes for the
+            # same reason (.github/scripts/install-native-host-tools.sh), which is not available
+            # here because the whole command is already inside one single-quoted argument.
+            dpkg-query -W -f "\${binary:Package}\t\${Version}\t\${Architecture}\t\${db:Status-Status}\n" \
               > /lab/out/workspace-evidence/host-packages.tsv
             wc -l < /lab/out/workspace-evidence/west-checkouts.tsv
           ' 2>&1 | tee build/workspace-evidence.log
