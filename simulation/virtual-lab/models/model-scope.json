@@ -41,6 +41,7 @@
       "documentation_references": [
         "docs/governance/zero-legacy-migration-inventory-2026-12-18.md",
         "docs/reviews/phased/vehicle-physics-review-phase-f.md",
+        "docs/verification/test-command-map.md",
         "docs/verification/vhl-physical-replacement-review.md",
         "simulation/virtual-lab/README.md",
         "simulation/virtual-lab/target-boot/README.md"
