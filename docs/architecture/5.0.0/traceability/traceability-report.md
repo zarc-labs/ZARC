@@ -28,7 +28,8 @@ row is **not** evidence that the allocation matches the requirement's semantics.
 - Keyword-free rules in `allocation-rules.csv`: **74 of 273**
 - Blanket-allocated requirements with `Disposition=COMPONENT`: **131**
 - Of the blanket rows, **129** come from a family default (the rule's `Family` covers several requirements) and **43** come from an identity default (`Family` names that one requirement). Neither reads the requirement text.
-- Blanket-allocated requirements needing review sign-off: **172** (reviewed: 172, UNREVIEWED: 0)
+- Blanket-allocated requirements needing a recorded review disposition: **172** (dispositions recorded: 172, of which delegated owner / agent-executed: 172, UNREVIEWED: 0)
+- A recorded disposition is not an independent human review: **0** of 172 record a non-delegated reviewer identity. Independent review of the blanket allocations remains **OPEN**; see `../review/independence-declaration.md` (unsigned template).
 
 Review records live in `../review/allocation-review.csv` and are enforced by
 `python -m engineering architecture verify-allocation-review`.

@@ -308,6 +308,9 @@ def build() -> tuple[list[dict], list[dict], dict]:
         "review_dispositions": Counter(
             r["Review_Disposition"] for r in read_csv(ALLOCATION_REVIEWS, REVIEW_HEADER)
         ) if ALLOCATION_REVIEWS.is_file() else Counter(),
+        "review_delegated": sum(
+            1 for r in (read_csv(ALLOCATION_REVIEWS, REVIEW_HEADER)
+                        if ALLOCATION_REVIEWS.is_file() else []) if reviewer_is_delegated(r)),
         "used_rules": len(used_rules),
         "by_disposition": Counter(r["Disposition"] for r in rows),
         "by_capability": Counter(r["Capability_ID"] for r in rows),
@@ -348,11 +351,23 @@ def tracked_checkout_is_clean() -> bool:
     return not result.stdout.strip()
 
 
+def reviewer_is_delegated(row: dict) -> bool:
+    """True when the recorded reviewer identity discloses delegation to an agent.
+
+    The marker is read from the row itself, never assumed: a disposition that does not
+    disclose delegation is reported as non-delegated, and neither class is an
+    independent human review.
+    """
+    text = " ".join((row.get("Reviewer") or "", row.get("Review_Note") or "")).lower()
+    return "delegat" in text or "agent" in text
+
+
 def render_report(stats: dict) -> str:
     semantic_rows = stats["rows"] - stats["blanket_rows"]
     semantic_clauses = stats["clause_rows"] - stats["blanket_clause_rows"]
     reviewed = sum(v for k, v in stats["review_dispositions"].items() if k != UNREVIEWED)
     unreviewed = stats["review_dispositions"].get(UNREVIEWED, 0)
+    delegated = stats["review_delegated"]
     lines = [
         "# Traceability analysis report",
         "",
@@ -384,7 +399,12 @@ def render_report(stats: dict) -> str:
         f"- Keyword-free rules in `allocation-rules.csv`: **{stats['blanket_rules']} of {stats['rules']}**",
         f"- Blanket-allocated requirements with `Disposition=COMPONENT`: **{stats['blanket_component_rows']}**",
         f"- Of the blanket rows, **{stats['blanket_family']}** come from a family default (the rule's `Family` covers several requirements) and **{stats['blanket_singleton']}** come from an identity default (`Family` names that one requirement). Neither reads the requirement text.",
-        f"- Blanket-allocated requirements needing review sign-off: **{stats['blanket_rows']}** (reviewed: {reviewed}, UNREVIEWED: {unreviewed})",
+        f"- Blanket-allocated requirements needing a recorded review disposition: **{stats['blanket_rows']}** "
+        f"(dispositions recorded: {reviewed}, of which delegated owner / agent-executed: {delegated}, "
+        f"UNREVIEWED: {unreviewed})",
+        f"- A recorded disposition is not an independent human review: **{reviewed - delegated}** of "
+        f"{reviewed} record a non-delegated reviewer identity. Independent review of the blanket "
+        f"allocations remains **OPEN**; see `../review/independence-declaration.md` (unsigned template).",
         "",
         "Review records live in `../review/allocation-review.csv` and are enforced by",
         "`python -m engineering architecture verify-allocation-review`.",
