@@ -57,6 +57,15 @@ against it by `tests/test_release_version_consistency.py`. The historical
   window; `tests/test_studio_pin_shared_gate.py` asserts the four callers, the absence of
   inline re-implementations, the explicit per-caller severity, and that the deepening happens
   before both measurements.
+- The lab-image evidence step hands its container recipe on stdin through a quoted heredoc. It
+  previously passed it as a single-quoted `bash -c` argument, and an apostrophe in a comment
+  inside that argument closed it early: the container received the first lines and the
+  `dpkg-query` redirect ran on the runner host, where `/lab/out` does not exist, which failed
+  `verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint` in run
+  50394356475 and again in run 50394881456. The step now also refuses the build when
+  `host-packages.tsv` is absent or thin, so the inventory it exists to produce cannot silently go
+  missing. `tests/test_distribution_packaging.ContainerEvidenceStepTests` asserts the heredoc
+  form, that no workflow hands a container an inline quoted script, and the new assertion.
 
 ### What 1.0.0 does not claim
 
