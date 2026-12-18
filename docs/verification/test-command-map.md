@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 555 |
-| of those, under `tests/` | 509 |
-| discovery rules declared in CI sources | 51 |
-| suites reached by exactly one command | 212 |
-| suites whose only command is the aggregate Python campaign | 192 |
+| `test_*.py` files in the tree | 571 |
+| of those, under `tests/` | 525 |
+| discovery rules declared in CI sources | 52 |
+| suites reached by exactly one command | 226 |
+| suites whose only command is the aggregate Python campaign | 206 |
 | suites with no CI command | 1 |
-| CI source files parsed | 124 |
+| CI source files parsed | 125 |
 
 ## How discovery is rooted
 
@@ -38,7 +38,8 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/engineering_services` | 35 | 35 | 0 |
 | `tests/local_exchange` | 46 | 46 | 0 |
 | `tests/platform` | 75 | 7 | 68 |
-| `tests/simulation` | 178 | 178 | 0 |
+| `tests/simulation` | 179 | 179 | 0 |
+| `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 0 | 1 |
 | `tests/test_aggregate_verification.py` | 1 | 1 | 0 |
@@ -94,7 +95,9 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_compare_release_artifacts.py` | 1 | 1 | 0 |
 | `tests/test_completion_inventory.py` | 1 | 0 | 1 |
 | `tests/test_component_delegation_gate.py` | 1 | 1 | 0 |
+| `tests/test_component_ownership_registry_gate.py` | 1 | 0 | 1 |
 | `tests/test_configuration_snapshot.py` | 1 | 0 | 1 |
+| `tests/test_coverage_measurement_gate.py` | 1 | 0 | 1 |
 | `tests/test_declaration_conformance_fixtures.py` | 1 | 0 | 1 |
 | `tests/test_deep_obligation_trace.py` | 1 | 1 | 0 |
 | `tests/test_dependency_advisories.py` | 1 | 0 | 1 |
@@ -130,6 +133,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_free_quota_gate.py` | 1 | 1 | 0 |
 | `tests/test_freeze_readiness_gate.py` | 1 | 1 | 0 |
 | `tests/test_gap_analysis_report.py` | 1 | 0 | 1 |
+| `tests/test_gate_restoration.py` | 1 | 0 | 1 |
 | `tests/test_generate_test_command_map.py` | 1 | 0 | 1 |
 | `tests/test_governance_review.py` | 1 | 0 | 1 |
 | `tests/test_h0_reconciliation.py` | 1 | 0 | 1 |
@@ -137,7 +141,11 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_hosting_capacity.py` | 1 | 1 | 0 |
 | `tests/test_implementation_assessment.py` | 1 | 1 | 0 |
 | `tests/test_implementation_register.py` | 1 | 0 | 1 |
+| `tests/test_independence_declaration_pin.py` | 1 | 0 | 1 |
 | `tests/test_independent_review_pack.py` | 1 | 0 | 1 |
+| `tests/test_interface_package_inventory.py` | 1 | 0 | 1 |
+| `tests/test_interfaces_coverage_integrity.py` | 1 | 0 | 1 |
+| `tests/test_interfaces_delivery_contract.py` | 1 | 0 | 1 |
 | `tests/test_interfaces_schema_package.py` | 1 | 1 | 0 |
 | `tests/test_licensing_inventory.py` | 1 | 1 | 0 |
 | `tests/test_master_rtm.py` | 1 | 1 | 0 |
@@ -171,6 +179,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_repository_naming.py` | 1 | 1 | 0 |
 | `tests/test_requirement_review_basis.py` | 1 | 1 | 0 |
 | `tests/test_requirement_volatility.py` | 1 | 0 | 1 |
+| `tests/test_requirements_approval_anchor.py` | 1 | 0 | 1 |
 | `tests/test_requirements_quality.py` | 1 | 1 | 0 |
 | `tests/test_requirements_verifier.py` | 1 | 0 | 1 |
 | `tests/test_retention.py` | 1 | 0 | 1 |
@@ -178,6 +187,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_reuse_coverage.py` | 1 | 1 | 0 |
 | `tests/test_review_context_findings.py` | 1 | 1 | 0 |
 | `tests/test_review_inventory.py` | 1 | 1 | 0 |
+| `tests/test_review_provenance_truth.py` | 1 | 0 | 1 |
 | `tests/test_review_register_currency.py` | 1 | 0 | 1 |
 | `tests/test_site_verification.py` | 1 | 0 | 1 |
 | `tests/test_source_discovery_inventory.py` | 1 | 0 | 1 |
@@ -194,10 +204,14 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_technology_change_review.py` | 1 | 0 | 1 |
 | `tests/test_terminology_inventory.py` | 1 | 1 | 0 |
 | `tests/test_test_category_gate.py` | 1 | 0 | 1 |
+| `tests/test_tooling_catalog_reachability.py` | 1 | 0 | 1 |
 | `tests/test_tooling_layout.py` | 1 | 1 | 0 |
 | `tests/test_unit_execution_record.py` | 1 | 1 | 0 |
 | `tests/test_validation_plan.py` | 1 | 0 | 1 |
+| `tests/test_verdict_surface.py` | 1 | 0 | 1 |
+| `tests/test_verification_commit_pins.py` | 1 | 1 | 0 |
 | `tests/test_verify_source_syntax.py` | 1 | 0 | 1 |
+| `tests/test_version_authority_reconciliation.py` | 1 | 0 | 1 |
 | `tests/test_vhl_completion_dashboard.py` | 1 | 0 | 1 |
 | `tests/test_vhl_host_models.py` | 1 | 0 | 1 |
 | `tests/test_vhl_infrastructure.py` | 1 | 1 | 0 |
@@ -213,6 +227,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_workflow_test_refs.py` | 1 | 0 | 1 |
 | `tests/test_workflow_triggers.py` | 1 | 1 | 0 |
 | `tests/test_wp_completion_register.py` | 1 | 0 | 1 |
+| `tests/test_zero_legacy_inventory_consistency.py` | 1 | 0 | 1 |
 | `tests/traceability` | 1 | 0 | 1 |
 
 ## Discovery rules in CI
@@ -245,6 +260,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests` | `` | `test_outreach_gate.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests` | `` | `test_physical_sourcing_inventory.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests` | `` | `test_source_quality_screening.py` | `.github/workflows/verify-offline-review-gates.yml` |
+| `tests` | `` | `test_verification_commit_pins.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests/simulation` | `` | `test_can_*.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests/simulation` | `` | `test_communication_socketcan.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests/simulation` | `` | `test_socketcan_frame_dimensions.py` | `.github/workflows/verify-offline-review-gates.yml` |

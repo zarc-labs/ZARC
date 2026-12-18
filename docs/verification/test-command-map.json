@@ -57,8 +57,13 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 178,
-      "suites": 178
+      "specialized": 179,
+      "suites": 179
+    },
+    "tests/test_acceptance_no_claim_ratchet.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
     },
     "tests/test_acceptance_verdict.py": {
       "aggregate_only": 1,
@@ -335,7 +340,17 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_component_ownership_registry_gate.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_configuration_snapshot.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_coverage_measurement_gate.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -515,6 +530,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_gate_restoration.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_generate_test_command_map.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -550,7 +570,27 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_independence_declaration_pin.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_independent_review_pack.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_interface_package_inventory.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_interfaces_coverage_integrity.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_interfaces_delivery_contract.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -720,6 +760,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_requirements_approval_anchor.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_requirements_quality.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -753,6 +798,11 @@
     "tests/test_review_inventory.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_review_provenance_truth.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_review_register_currency.py": {
@@ -835,6 +885,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_tooling_catalog_reachability.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_tooling_layout.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -850,7 +905,22 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_verdict_surface.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_verification_commit_pins.py": {
+      "aggregate_only": 0,
+      "specialized": 1,
+      "suites": 1
+    },
     "tests/test_verify_source_syntax.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_version_authority_reconciliation.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -930,6 +1000,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_zero_legacy_inventory_consistency.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/traceability": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -946,7 +1021,7 @@
       "top": "simulation/virtual-lab/tests"
     },
     {
-      "command": "- run: python -m unittest discover -s tests/simulation -t . -p test_communication_canopen.py -v",
+      "command": "python -m unittest discover -s tests/simulation -t . -p test_communication_canopen.py -v",
       "kind": "unittest-discover",
       "pattern": "test_communication_canopen.py",
       "source": ".github/workflows/verify-canopen-virtual.yml",
@@ -954,7 +1029,7 @@
       "top": ""
     },
     {
-      "command": "- run: python -m unittest discover -s tests/simulation -t . -p test_canopen_dimensions.py -v",
+      "command": "python -m unittest discover -s tests/simulation -t . -p test_canopen_dimensions.py -v",
       "kind": "unittest-discover",
       "pattern": "test_canopen_dimensions.py",
       "source": ".github/workflows/verify-canopen-virtual.yml",
@@ -962,7 +1037,7 @@
       "top": ""
     },
     {
-      "command": "- run: python -m unittest discover -s tests/simulation -t . -p test_communication_canxl.py -v",
+      "command": "python -m unittest discover -s tests/simulation -t . -p test_communication_canxl.py -v",
       "kind": "unittest-discover",
       "pattern": "test_communication_canxl.py",
       "source": ".github/workflows/verify-canxl-virtual.yml",
@@ -994,7 +1069,7 @@
       "top": ""
     },
     {
-      "command": "- run: python -m unittest discover -s tests/simulation -t . -p test_isobus_gateway.py -v",
+      "command": "python -m unittest discover -s tests/simulation -t . -p test_isobus_gateway.py -v",
       "kind": "unittest-discover",
       "pattern": "test_isobus_gateway.py",
       "source": ".github/workflows/verify-isobus-virtual.yml",
@@ -1002,7 +1077,7 @@
       "top": ""
     },
     {
-      "command": "- run: python -m unittest discover -s tests/simulation -t . -p test_isobus_dimensions.py -v",
+      "command": "python -m unittest discover -s tests/simulation -t . -p test_isobus_dimensions.py -v",
       "kind": "unittest-discover",
       "pattern": "test_isobus_dimensions.py",
       "source": ".github/workflows/verify-isobus-virtual.yml",
@@ -1034,7 +1109,7 @@
       "top": ""
     },
     {
-      "command": "- run: python -m unittest discover -s tests/simulation -t . -p test_communication_j1939.py -v",
+      "command": "python -m unittest discover -s tests/simulation -t . -p test_communication_j1939.py -v",
       "kind": "unittest-discover",
       "pattern": "test_communication_j1939.py",
       "source": ".github/workflows/verify-j1939-virtual.yml",
@@ -1042,7 +1117,7 @@
       "top": ""
     },
     {
-      "command": "- run: python -m unittest discover -s tests/simulation -t . -p test_j1939_dimensions.py -v",
+      "command": "python -m unittest discover -s tests/simulation -t . -p test_j1939_dimensions.py -v",
       "kind": "unittest-discover",
       "pattern": "test_j1939_dimensions.py",
       "source": ".github/workflows/verify-j1939-virtual.yml",
@@ -1050,7 +1125,7 @@
       "top": ""
     },
     {
-      "command": "- run: python -m unittest discover -s tests/local_exchange -t . -v",
+      "command": "run: python -m unittest discover -s tests/local_exchange -t . -v",
       "kind": "unittest-discover",
       "pattern": "test_*.py",
       "source": ".github/workflows/verify-local-engineering.yml",
@@ -1157,6 +1232,14 @@
       "command": "- run: python3 -B -m unittest discover -s tests -t . -p test_source_quality_screening.py -v",
       "kind": "unittest-discover",
       "pattern": "test_source_quality_screening.py",
+      "source": ".github/workflows/verify-offline-review-gates.yml",
+      "start": "tests",
+      "top": ""
+    },
+    {
+      "command": "- run: python3 -B -m unittest discover -s tests -t . -p test_verification_commit_pins.py -v",
+      "kind": "unittest-discover",
+      "pattern": "test_verification_commit_pins.py",
       "source": ".github/workflows/verify-offline-review-gates.yml",
       "start": "tests",
       "top": ""
@@ -1654,7 +1737,8 @@
     ],
     "tests/engineering_services/test_update_qualification.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)",
+      ".github/workflows/verify-signed-records.yml (module)"
     ],
     "tests/engineering_services/test_update_versions.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
@@ -2381,6 +2465,10 @@
       ".github/workflows/verify-j1939-virtual.yml (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_lab_suite_gating.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_ldf.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (module)",
@@ -2856,6 +2944,9 @@
       ".github/workflows/verify-simulator-readiness.yml (module)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/test_acceptance_no_claim_ratchet.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_acceptance_verdict.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3031,7 +3122,13 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-architecture.yml (module)"
     ],
+    "tests/test_component_ownership_registry_gate.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_configuration_snapshot.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_coverage_measurement_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_declaration_conformance_fixtures.py": [
@@ -3145,6 +3242,9 @@
     "tests/test_gap_analysis_report.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_gate_restoration.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_generate_test_command_map.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3169,7 +3269,19 @@
     "tests/test_implementation_register.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_independence_declaration_pin.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_independent_review_pack.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_interface_package_inventory.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_interfaces_coverage_integrity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_interfaces_delivery_contract.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_interfaces_schema_package.py": [
@@ -3288,6 +3400,9 @@
     "tests/test_requirement_volatility.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_requirements_approval_anchor.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_requirements_quality.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-requirement-review.yml (module)"
@@ -3312,6 +3427,9 @@
     "tests/test_review_inventory.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/terminology-check.yml (module)"
+    ],
+    "tests/test_review_provenance_truth.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_review_register_currency.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3364,6 +3482,9 @@
     "tests/test_test_category_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_tooling_catalog_reachability.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_tooling_layout.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-distribution-packaging.yml (module)"
@@ -3375,7 +3496,17 @@
     "tests/test_validation_plan.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_verdict_surface.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_verification_commit_pins.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
+    ],
     "tests/test_verify_source_syntax.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_version_authority_reconciliation.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_vhl_completion_dashboard.py": [
@@ -3435,18 +3566,21 @@
     "tests/test_wp_completion_register.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_zero_legacy_inventory_consistency.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/traceability/test_publication_governance.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ]
   },
   "totals": {
-    "ci_source_files": 124,
-    "discovery_rules": 51,
-    "suites": 555,
-    "suites_only_in_aggregate_campaign": 192,
-    "suites_under_tests": 509,
+    "ci_source_files": 125,
+    "discovery_rules": 52,
+    "suites": 571,
+    "suites_only_in_aggregate_campaign": 206,
+    "suites_under_tests": 525,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 212
+    "suites_with_one_executor": 226
   },
   "uncovered_unexempt": []
 }
