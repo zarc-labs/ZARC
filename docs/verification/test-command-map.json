@@ -71,8 +71,8 @@
       "suites": 1
     },
     "tests/test_action_pin_consistency.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_aggregate_verification.py": {
@@ -2951,7 +2951,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_action_pin_consistency.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-distribution-packaging.yml (module)"
     ],
     "tests/test_aggregate_verification.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
@@ -3577,10 +3578,10 @@
     "ci_source_files": 125,
     "discovery_rules": 52,
     "suites": 571,
-    "suites_only_in_aggregate_campaign": 206,
+    "suites_only_in_aggregate_campaign": 205,
     "suites_under_tests": 525,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 226
+    "suites_with_one_executor": 225
   },
   "uncovered_unexempt": []
 }
