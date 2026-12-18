@@ -223,10 +223,18 @@ Measured on 2026-12-18 after the merges above:
 - The product version resolves to `1.0.0` from each authority in section 1 at the
   corresponding remote tip.
 - The org profile page carries the same non-claim framing (zarc-labs/.github#10).
-- Verdicts: the ZARC consolidated run for the tree containing 8.1 and the Studio pilot for
-  the tree containing 8.1's site fix were **still running** when this section was written,
-  so neither is recorded here as green. Earlier Studio revisions `1686bafd` and
-  `a0899915` completed with success, and that success is the basis for the pin in 8.3.
-- Outstanding, in order: the two publication re-runs for the portal and the Studio site
-  (dead tag links survive in the deployed pages until they run), the owner authorisation to
+- Verdicts, re-measured later the same day rather than left at the snapshot above: the
+  Studio pilot for the tree carrying 8.1's site fix completed **with success** (run
+  `50290725416` at `0a2a0cdb`), and that same run publishes the Studio information site —
+  the live page now cites the retired candidate by commit, so the deployed Studio surface
+  is no longer stale. Earlier Studio revisions `1686bafd` and `a0899915` also completed
+  with success, and that success is the basis for the pin in 8.3. The ZARC consolidated run
+  for the tree containing 8.1's repair had not concluded at the time of writing.
+- OAIF was separately re-verified green at `dd02e12b`, and its status site — published only
+  by manual dispatch, so it had been serving a 2026-12-14 build — was republished (run
+  `50292505349`); its `status.json` now reports `target_version: 1.0.0` while the page body
+  continues to name `0.1.0-candidate.1`, which is a dependency identity, not the product.
+- Outstanding, in order: the ZARC portal re-run (dead tag links survive in the deployed
+  pages until it runs — three distinct `releases/tag/requirements-v…` targets were measured
+  on the live site, each returning 404), the owner authorisation to
   cut `1.0.0` and to open a GitHub Release, and the decisions listed in section 6.
