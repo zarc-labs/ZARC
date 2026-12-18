@@ -87,7 +87,7 @@ jobs:
           test "$(west config manifest.path)" = zephyr
           git -C zephyr diff --quiet HEAD --
           west config manifest.group-filter "+optional,+babblesim"
-          west update
+          bash "$GITHUB_WORKSPACE/.github/scripts/west-update.sh"
           west forall -c 'git diff --quiet HEAD --'
           west manifest --freeze > "$RUNNER_TEMP/vhl-frozen-manifest.yml"
           # Authority: this requirements file ships inside the Zephyr checkout whose

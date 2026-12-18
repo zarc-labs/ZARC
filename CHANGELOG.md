@@ -67,6 +67,17 @@ against it by `tests/test_release_version_consistency.py`. The historical
   missing. `tests/test_distribution_packaging.ContainerEvidenceStepTests` asserts the heredoc
   form, that no workflow hands a container an inline quoted script, and the new assertion.
 
+- One `west update` recipe, `.github/scripts/west-update.sh`, used by all twelve workflow call
+  sites and both lab-image build steps that previously ran a bare `west update`. The wrapper adds
+  a capped retry (three passes, resumable per project) and always prints the last failure, because
+  a ninety-job fan-out was measured failing four jobs in run 50394881456 and two more in run
+  50390581454 on differing upstream projects (`cmsis_6`, `percepio`, `edtt`, `cmsis-dsp`, `acpica`,
+  `hal_ethos_u`) whose repositories answer `git ls-remote` from the maintainer machine within a
+  second. Nothing downstream was loosened: every caller keeps its `verify-dependency-source.sh`,
+  `git diff --quiet HEAD --`, `west forall -c 'git diff --quiet HEAD --'` and
+  `west manifest --freeze` assertions. `tests/test_dependency_shared_provisioning.py` and
+  `tests/test_gate_restoration.py` fail if a bare `west update` returns to CI.
+
 ### What 1.0.0 does not claim
 
 - **Product acceptance is NOT RUN** and conformance remains **C0**. Reaching a

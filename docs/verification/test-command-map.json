@@ -3575,7 +3575,7 @@
     ]
   },
   "totals": {
-    "ci_source_files": 126,
+    "ci_source_files": 127,
     "discovery_rules": 52,
     "suites": 571,
     "suites_only_in_aggregate_campaign": 205,
