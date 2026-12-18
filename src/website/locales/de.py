@@ -65,7 +65,7 @@ FOOTER = {
     "project-title": "Projekt",
     "source": "Quellcode",
     "historical-release": "Historische signierte Version",
-    "mit-licence": "MIT-Lizenz",
+    "licence": "Lizenz (Apache-2.0 · MIT)",
     "language-title": "Sprache",
     "base-claim": "Keine Zertifizierungs-, Konformitäts- oder Produktaussage.",
     "base-summary": "Diese Seite ist eine Zusammenfassung; verbindlich sind die englischen Dokumente.",
