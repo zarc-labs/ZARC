@@ -454,42 +454,17 @@ class AggregateVerificationTests(unittest.TestCase):
             self.assertTrue(any("needs provisioning" in finding for finding in findings),
                             findings)
             self.assertTrue(any("pre-merge calls" in finding for finding in findings), findings)
-
-    def test_heavy_gate_detection_actually_rejects_a_toolchain_gate(self):
-        # "Minutes, not hours" has to be a number someone checks, or the subset quietly grows
-        # into the consolidated run and the estate pays for it twice on every pull request.
-        budget = premerge_budget(ROOT)
-        self.assertTrue(budget["per_gate"], "the pre-merge budget measured nothing")
-        self.assertLessEqual(budget["total_minutes"], PREMERGE_MAX_TOTAL_TIMEOUT)
-        self.assertLessEqual(budget["longest_chain_minutes"], PREMERGE_MAX_GATE_TIMEOUT)
-        self.assertEqual(sorted(budget["per_gate"]),
-                         sorted(set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())))
-        # A nested gate's cost is counted with its parent, not lost.
-        self.assertIn("verify-approval-vocabulary.yml",
-                      json.dumps(budget["per_gate"]["verify-package-layering.yml"]))
-        # Refusing an over-budget substitution is what keeps the bound honest.
-        with tempfile.TemporaryDirectory() as directory:
-            copy = Path(directory) / ".github" / "workflows"
-            shutil.copytree(WORKFLOWS, copy)
-            premerge = copy / PREMERGE_FILE
-            source = premerge.read_text(encoding="utf-8")
-            heavy_gate = next(name for name in EXPECTED
-                              if name not in PREMERGE_GATES
-                              and GATE_WORKFLOWS[name] in set(consolidated_call_jobs(ROOT).values())
-                              and gate_timeout(directory.parent.parent, GATE_WORKFLOWS[name])[0]
-                              >= PREMERGE_MAX_GATE_TIMEOUT) if False else "ZARC Smoke Test"
-            shutil.copyfile(WORKFLOWS / PREMERGE_FILE, premerge)
-            swapped = source.replace("  verify-clause-review:\n    uses: "
-                                     "./.github/workflows/verify-clause-review.yml\n",
-                                     "  smoke-test:\n    uses: ./.github/workflows/smoke-test.yml\n")
-            self.assertNotEqual(swapped, source)
-            with patch.object(module, "PREMERGE_GATES",
-                              tuple(x for x in PREMERGE_GATES if x != "Verify architecture clause review inventory")
-                              + ("ZARC Smoke Test",)):
+            # Make the substitution legal on every count except cost: the selection declares the
+            # heavy gate too, so the only refusal left is the budget. A limit nothing can breach
+            # is a comment, not a bound.
+            selection = (tuple(name for name in PREMERGE_GATES
+                               if name != "Verify architecture clause review inventory")
+                         + ("ZARC Smoke Test",))
+            with patch.object(module, "PREMERGE_GATES", selection):
                 findings = premerge_selection_findings(directory)
-            self.assertTrue(any("declared minutes" in finding for finding in findings), findings)
-            self.assertTrue(any("pre-merge calls" in finding for finding in findings), findings)
-            del heavy_gate
+            self.assertTrue(any("declared minutes" in finding
+                                and "above the %d minute budget" % PREMERGE_MAX_TOTAL_TIMEOUT
+                                in finding for finding in findings), findings)
 
     def test_heavy_gate_detection_actually_rejects_a_toolchain_gate(self):
         # Without a positive case, `heavy_gate_findings` could be an empty predicate that
