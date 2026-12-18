@@ -8,7 +8,12 @@ permissions:
   contents: read
 concurrency:
   group: zarc-main-verification-${{ github.ref }}
-  cancel-in-progress: true
+  # Never discard a verdict for the commit that produced it. Measured on 2026-12-18:
+  # 22 of the last 25 Consolidated main verification runs ended "cancelled" because a
+  # later push to main superseded the run still in flight, so a revision could reach
+  # main with no completed verification. Runs still serialise per ref; they just finish.
+  # The other five workflows that declare concurrency already use false.
+  cancel-in-progress: false
 # All original checks remain callable; lightweight offline gates share one
 # reusable workflow to respect the limit of 50 unique called workflows
 # (including nested), so adding a gate there does not change this call graph.
