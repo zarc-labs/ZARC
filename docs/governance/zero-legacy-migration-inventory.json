@@ -134,6 +134,71 @@
     "The ZL-LEG-09 claim that 20 naming tests pass was observed by the previous author at 121d6d8a and was NOT re-executed here. tests/test_repository_naming.py itself is byte-identical at 7ab94793 (blob a043d6f6), which does not by itself make the pass claim current.",
     "ZL-LEG-13's previous claim that a Studio-wide search for a renamed OAIF path returned no hit is FALSE at ccb43586 and has been replaced with the measured hit. See that leg's compatibility_obligations."
   ],
+  "reference_exceptions": [
+    {
+      "leg": "ZL-LEG-08",
+      "endpoint": "from",
+      "index": 0,
+      "path": "74 tracked *.py files without an inline SPDX identifier: 63 under src/, 8 under tests/, 3 under simulation/",
+      "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+      "kind": "prose",
+      "reason": "A measured population description, not an individual file locator."
+    },
+    {
+      "leg": "ZL-LEG-09",
+      "endpoint": "from",
+      "index": 0,
+      "path": "docs/standards/naming-exceptions.json entries: 30 file exceptions and 5 directory exceptions",
+      "revision": "7ab94793ed9c9c8b043895d5a0d1e939f025a640",
+      "kind": "prose",
+      "reason": "A measured register-entry count, not an individual file locator."
+    },
+    {
+      "leg": "ZL-LEG-08",
+      "endpoint": "to",
+      "index": 0,
+      "path": "the same files, with an inline SPDX-License-Identifier line",
+      "revision": null,
+      "kind": "unbound",
+      "reason": "Describes a proposed result without declaring a target revision."
+    },
+    {
+      "leg": "ZL-LEG-09",
+      "endpoint": "to",
+      "index": 0,
+      "path": "target layout: docs, src, interfaces, simulation, tests, and config, examples, tools, scripts, deploy, reports, website as required",
+      "revision": null,
+      "kind": "unbound",
+      "reason": "Describes an intended layout without declaring a target revision."
+    },
+    {
+      "leg": "ZL-LEG-10",
+      "endpoint": "to",
+      "index": 0,
+      "path": "src/engineering/local_exchange/serialization.py::canonical_bytes and ::sha256_object",
+      "revision": null,
+      "kind": "unbound",
+      "reason": "Names a proposed consolidation target without binding its revision or symbols."
+    },
+    {
+      "leg": "ZL-LEG-11",
+      "endpoint": "from",
+      "index": 0,
+      "path": "docs/design/engineering-services/implementation-assessments.json",
+      "revision": "records declare their own reviewed_base",
+      "kind": "unbound",
+      "reason": "Each assessment record has its own base; the endpoint does not declare one exact commit."
+    },
+    {
+      "leg": "ZL-LEG-11",
+      "endpoint": "to",
+      "index": 0,
+      "path": "docs/design/engineering-services/implementation-assessment-pin-drift.json",
+      "revision": null,
+      "kind": "unbound",
+      "reason": "The ledger target is named without an endpoint revision."
+    }
+  ],
   "legs": [
     {
       "id": "ZL-LEG-01",
