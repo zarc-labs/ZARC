@@ -100,12 +100,12 @@ assessment remain outstanding.
 
 ## Requirements and software versioning
 
-The active 5.0.0 terminology revision contains 382 requirements and 46 clauses. The owner recorded an engineering-deliverable review decision on 2026-12-08; formal requirements signing, independent review and freeze remain outstanding. See the [requirements register](docs/requirements/5.0.0/README.md) and [maintainer decision](docs/architecture/5.0.0/baseline.json). The previous signed [requirements-v5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) is historical. Product acceptance remains NOT RUN and conformance C0.
+The active 5.0.0 terminology revision contains 382 requirements and 46 clauses. The owner recorded an engineering-deliverable review decision on 2026-12-08; formal requirements signing, independent review and freeze remain outstanding. See the [requirements register](docs/requirements/5.0.0/README.md) and [maintainer decision](docs/architecture/5.0.0/baseline.json). The previous signed requirements baseline (recorded as `requirements-v5.0.0`, approved at [commit `ceec6f61`](https://github.com/zarc-labs/ZARC/commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592)) is historical; the pre-1.0.0 tag namespace was retired on 2026-12-18, so that baseline is cited by commit and tree, never by tag name. Product acceptance remains NOT RUN and conformance C0.
 
 The software package version in `pyproject.toml` is the single authority for the
 product version and is independent of the requirements revision: 1.0.0 identifies
 the `zarc-engineering` release, not a requirements baseline, and it does not
 rename or re-version the 5.0.0 requirements revision or the historical
-`requirements-v1.0.0` tag. The 1.0.0 entry above declares the version only; the
+`requirements-v1.0.0` baseline. The 1.0.0 entry above declares the version only; the
 `v1.0.0` tag and any GitHub Release remain a separate authorised step, and no
 release artifact is published by this changelog.

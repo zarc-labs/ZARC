@@ -69,6 +69,28 @@ revision, so `v0.1.0` (`zarc-labs/ZARC`) and `v0.3.0-rc.1`
 (`zarc-labs/ZARC-Studio`) were not created by this pass. This section asserts no
 release, hardware, runtime or licensing acceptance.
 
+### Pre-1.0.0 tag namespace retirement — 2026-12-18 (later pass)
+
+The paragraph above is retained verbatim as the record of that pass. Its premise no
+longer holds: on 2026-12-18 the owner directed that every tag in all three code
+repositories be deleted so that `1.0.0` could be cut as the first release from a
+clean namespace. The pre-1.0.0 tags (`v0.1.0`, `v0.3.0-rc.1`, `requirements-v1.0.0`,
+`requirements-v1.1.0`, `requirements-v5.0.0` and the terminology candidates) are
+therefore absent, not pending, and no `releases/tag/...` link resolves for them.
+Each historical baseline is now addressed by the immutable commit recorded in
+`docs/architecture/5.0.0/baseline.json` and asserted in
+`docs/verify_requirements_5.py`, which is a stronger immutability claim than a
+movable ref. No content was lost by the deletion: every baseline tag named a commit
+that is an ancestor of the current `main` of its repository (checked 2026-12-18 for
+`v0.1.0`, `requirements-v1.0.0`, `requirements-v1.1.0`, `requirements-v5.0.0` and the
+Studio `v0.3.0-rc.1`), so the commits survive in the branch history even though the
+names do not. The separate `archive/2026-12-18/*` rescue tags did name commits that
+were already unreachable from any branch; those commits are held by `refs/rescue/*`
+pins in the maintainer's local clones and by the three
+`estate-recovery-2026-12-18/*-rescue-refs-2026-12-18.bundle` archives, and they are
+not recoverable from the remotes. Cutting `1.0.0` tags or GitHub Releases remains a
+separate authorised step.
+
 ## Consolidated-run remedy and the Studio repair refs — 2026-12-18 (later pass)
 
 The consolidated run at `18d919ea` failed three jobs, and both causes were committed

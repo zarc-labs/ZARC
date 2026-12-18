@@ -9,7 +9,7 @@ The active requirements revision under `docs/requirements/5.0.0/` governs every 
 The build refuses to run unless:
 
 - `docs/verify_requirements_5.py` passes;
-- an approved revision matches its published tag; a pending revision is displayed as pending;
+- each historical requirements baseline resolves to the commit and tree recorded in `docs/verify_requirements_5.py`; a pending revision is displayed as pending;
 - the register contains the expected 382 requirements and 46 clauses;
 - architecture allocation covers the register exactly, and the expected views, ADRs and risks are present.
 

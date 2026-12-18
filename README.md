@@ -8,7 +8,7 @@
 
 ## Quickstart
 
-A full Git checkout of the tagged history, Python 3.10+, OpenSSH and Poppler. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout.
+A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout.
 
 ```sh
 export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$PWD"
@@ -70,7 +70,7 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
-Use a full Git checkout of the tagged history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 1.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`5.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
+Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 1.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`5.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
 python -m engineering requirements verify

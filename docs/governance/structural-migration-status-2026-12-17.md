@@ -48,6 +48,18 @@ architecture records instead of creating redundant ones.
 - Structural audit remediation is tracked under Studio issues #463–#469 (quality audit
   wave) — open at the time of writing.
 
+#### 2026-12-18 update to this section
+
+The two bullets above are retained as written on 2026-12-17 and are now out of date.
+The Studio `v0.3.0-candidate` / `v0.3.0-rc.1` tag no longer exists: the pre-1.0.0 tag
+namespace was retired estate-wide on 2026-12-18, and Studio declares its product
+version `1.0.0` from the single `package.json` `"version"` authority instead. The
+cross-repo pin of record moved with it — `.github/zarc-studio-pin.json`
+`studio_commit` is `05cb1132e6e84a5706a94caaa6a28e74267385af` and
+`max_commits_behind_main` stays `50`; see
+[branch consolidation](branch-consolidation-2026-12-16.md) for the tag-retirement
+record. Studio issues #463–#469 statuses are not re-asserted here.
+
 ### OAIF
 
 - Open structural/authority issues at `d5e841f` (verified `gh issue list` 2026-12-17):
