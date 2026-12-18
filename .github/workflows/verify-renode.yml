@@ -106,17 +106,23 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
           source "$RUNNER_TEMP/renode-venv/bin/activate"
-          pip install cmake==3.27.7
+          pip install --no-deps --report "$RUNNER_TEMP/ci-python-tools-install.json" \
+            -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
           which cmake
           cmake --version
       - name: Provision pinned Zephyr and Renode
         run: |
           set -euxo pipefail
-          pip install west==1.4.0
+          pip install --no-deps --report "$RUNNER_TEMP/ci-python-tools-install.json" \
+            -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
+          # Authority: this requirements file ships inside the Zephyr checkout whose
+          # revision this step pins and SHA-verifies via verify-dependency-source.sh,
+          # so the installed versions come from that reviewed revision and are not a
+          # live resolver decision; the entries themselves are not hash-verified here.
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
           bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
@@ -126,6 +132,10 @@ jobs:
           echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
           mkdir renode
           tar xf renode.tar.gz -C renode --strip-components=1
+          # Authority: this requirements file ships inside the Renode release this job
+          # installs, which is pinned by upstream revision or by the sha256 of the
+          # release tarball above; its entries are upstream content, not hashes
+          # reviewed in this repository (recorded residual for M-22).
           pip install -r renode/tests/requirements.txt
           echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
       - name: Build exact physical-board firmware

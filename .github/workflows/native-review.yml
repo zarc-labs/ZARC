@@ -231,11 +231,16 @@ jobs:
           bash .github/scripts/install-native-host-tools.sh virtual-runtime
           python3 -m venv "$RUNNER_TEMP/zephyr-venv"
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"
-          pip install west==1.4.0
+          pip install --no-deps --report "$RUNNER_TEMP/ci-python-tools-install.json" \
+            -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
+          # Authority: this requirements file ships inside the Zephyr checkout whose
+          # revision this step pins and SHA-verifies via verify-dependency-source.sh,
+          # so the installed versions come from that reviewed revision and are not a
+          # live resolver decision; the entries themselves are not hash-verified here.
           pip install -r zephyr/scripts/requirements.txt
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/virtual-runtime-evidence"
           git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$GITHUB_WORKSPACE/build/virtual-runtime-evidence/source-commit.txt"

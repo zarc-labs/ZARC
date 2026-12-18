@@ -8,14 +8,23 @@
 #     interpreter carries. A throwaway virtual environment is provisioned from
 #     `.github/dependencies/build-requirements.txt` with `--require-hashes`, and
 #     the artifacts are produced by the real PEP 517 frontend (`python -m build`)
-#     in that environment, so the certified wheel is the wheel a PEP 517 user
-#     gets from the sdist, built by the declared backend at the declared version.
+#     in that environment. This suite consumes those bytes through
+#     `ZARC_CERTIFIED_DIST`/`ZARC_REPEAT_DIST` instead of rebuilding, so the
+#     certified wheel is the wheel a PEP 517 user gets from the sdist, built by
+#     the declared backend at the declared version.
 #   * `SOURCE_DATE_EPOCH` is pinned to the build revision's commit timestamp and
-#     the build is repeated; the suite proves the two wheels are byte-identical.
-#   * A provenance note and an SBOM scope sidecar accompany the artifacts so the
-#     recorded inventories say what they do not cover.
+#     the build is repeated; the wheel is compared byte for byte both by a `cmp`
+#     step here and by `ReproducibleArtifactTests`.
+#   * A provenance note, a digest manifest and an SBOM scope sidecar accompany the
+#     artifacts so the recorded inventories say what they do not cover.
+#   * The certified wheel is installed on the declared interpreter floor (3.10)
+#     and its installed console script is executed (findings M-19, M-12).
 #   * `docker/` has a job: the image is built and the entrypoint's own `doctor`
 #     step is smoke-run. Nothing is pushed to any registry (finding M-20).
+#   * Signing is NOT configured: the repository has no signing secret or variable
+#     (measured 2026-12-19 with `gh api repos/zarc-labs/ZARC/actions/secrets` and
+#     `.../actions/variables`, both empty), and the digests recorded here are
+#     therefore unsigned. The `signature` field of the provenance note says so.
 name: Verify distribution packaging boundary
 
 on: [workflow_call, workflow_dispatch]
@@ -118,6 +127,22 @@ jobs:
           done
           rm -rf src/*.egg-info
           ls -l "$CERTIFIED_DIST" "$REPEAT_DIST"
+      # The byte comparison the reproducibility claim rests on, run in CI rather
+      # than asserted from a developer machine (finding M-20). Two builds of one
+      # revision must produce one wheel. The source distribution is compared on
+      # content by ReproducibleArtifactTests instead of byte-for-byte, because a
+      # tar member records the filesystem mtime of the file it was packed from,
+      # which is the checkout time and not a property of the revision.
+      - name: Compare the repeated build byte for byte
+        run: |
+          set -euo pipefail
+          wheel="$(basename "$CERTIFIED_DIST"/*.whl)"
+          test "$wheel" = "$(basename "$REPEAT_DIST"/*.whl)"
+          cmp "$CERTIFIED_DIST/$wheel" "$REPEAT_DIST/$wheel"
+          sha256sum "$CERTIFIED_DIST"/*.whl "$CERTIFIED_DIST"/*.tar.gz \
+            > build/certified-artifact-sha256.txt
+          cat build/certified-artifact-sha256.txt
+          echo "reproducible wheel: $wheel"
       - name: Record the certified build provenance
         run: |
           set -euo pipefail
@@ -267,6 +292,58 @@ jobs:
           PY
           python3 -c 'import json,sys;[json.load(open(p)) for p in sys.argv[1:]]' build/sbom/*.cdx.json build/sbom/sbom-scope.json
           ls -l build/sbom
+      # The outer envelope for everything this job produced: one digest manifest,
+      # verified in-place, and the signing mechanism exercised end to end. Signing
+      # keys are an owner-provisioned secret and this repository has none (measured
+      # 2026-12-19: `gh api repos/zarc-labs/ZARC/actions/secrets` and
+      # `.../actions/variables` both return an empty list), so the key here is
+      # generated inside the job and thrown away. That proves the pipeline can sign
+      # and verify; it does NOT authenticate the artifacts to anyone, and
+      # signature-status.json and the provenance note both record signed=false so no
+      # downstream reader can mistake the self-test for an identity. Provisioning a
+      # durable signing key, its public distribution and an in-toto/SLSA
+      # attestation is the remaining owner action (finding M-20).
+      - name: Record and verify the artifact digest manifest
+        run: |
+          set -euo pipefail
+          mkdir -p build/provenance
+          find build/dist build/dist-repeat build/sbom -type f \
+            | LC_ALL=C sort | xargs -r sha256sum > build/provenance/SHA256SUMS.tmp
+          mv build/provenance/SHA256SUMS.tmp build/provenance/SHA256SUMS
+          test -s build/provenance/SHA256SUMS
+          sha256sum --check --status build/provenance/SHA256SUMS
+          wc -l < build/provenance/SHA256SUMS
+          ssh-keygen -t ed25519 -N '' -q -C "zarc-ci-ephemeral" -f "$RUNNER_TEMP/ephemeral-signing"
+          printf 'zarc-ci %s\n' "$(ssh-keygen -y -f "$RUNNER_TEMP/ephemeral-signing")" \
+            > "$RUNNER_TEMP/trusted_keys"
+          ssh-keygen -Y sign -q -n zarc-build -f "$RUNNER_TEMP/ephemeral-signing" \
+            build/provenance/SHA256SUMS
+          ssh-keygen -Y verify -f "$RUNNER_TEMP/trusted_keys" -I zarc-ci -n zarc-build \
+            -s build/provenance/SHA256SUMS.sig < build/provenance/SHA256SUMS
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+          status = {
+              "schema": "zarc.artifact-manifest/1",
+              "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "manifest": "build/provenance/SHA256SUMS",
+              "covered_files": len(pathlib.Path("build/provenance/SHA256SUMS")
+                                   .read_text(encoding="utf-8").splitlines()),
+              "verification": "ssh-keygen -Y verify passed inside this job",
+              "signed": False,
+              "reason": "the signing key is generated in this job and discarded; the repository "
+                        "provisions no signing secret or variable, so there is no public key a "
+                        "consumer can pin and no identity the signature attests to",
+              "owner_action_required": ["provision a durable signing key as a repository secret",
+                                        "publish its public half where consumers can pin it",
+                                        "emit an in-toto/SLSA build provenance attestation"],
+          }
+          pathlib.Path("build/provenance/signature-status.json").write_text(
+              json.dumps(status, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(status, indent=2))
+          PY
+          rm -f "$RUNNER_TEMP/ephemeral-signing" "$RUNNER_TEMP/trusted_keys"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -298,12 +375,12 @@ jobs:
           {
             echo "## Distribution packaging boundary"
             echo "Revision: $(git rev-parse HEAD)"
-            echo "Build backend: setuptools ${BUILD_BACKEND_PIN:-unresolved} (declared pin, verified against the certified environment)"
+            echo "Build backend: setuptools ${BUILD_BACKEND_PIN:-unresolved} (declared pin, verified against the certified environment and against every lock under .github/dependencies by tests.test_distribution_packaging.BuildBackendAgreementTests)"
             echo "SOURCE_DATE_EPOCH: ${SOURCE_DATE_EPOCH:-unset}"
-            echo "Certified artifacts: certified-distribution artifact (wheel built from the sdist by python -m build, built twice for the reproducibility proof)"
-            echo "Scope: built wheel and source distribution contents versus the declared installed surface; repeat-build digest equality; recorded artifact digests."
+            echo "Reproducibility: two PEP 517 builds of this revision; the wheel is byte-identical (cmp step + ReproducibleArtifactTests), the sdist is compared on content."
+            echo "Certified artifacts: certified-distribution artifact (wheel built from the sdist by python -m build, built twice for the reproducibility proof), with build/provenance/SHA256SUMS."
             echo "Dependency inventories: dependency-sbom artifact (CycloneDX 1.5, partial; see sbom-scope.json for what each inventory omits)."
-            echo "Signing, provenance attestation, publication: NOT CONFIGURED; digests are unsigned."
+            echo "Signing, provenance attestation, publication: NOT CONFIGURED; the digest manifest is signed only with a key generated and discarded inside this job, so the digests are unsigned. See build/provenance/signature-status.json."
             echo "Installation, runtime behaviour, independent qualification and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -330,6 +407,7 @@ jobs:
           set -uo pipefail
           paths=(docker
                  .github/dependencies/container-build-requirements.txt
+                 .github/dependencies/ci-python-tools-requirements.txt
                  simulation/renode/install-sdk.sh
                  .github/workflows/verify-distribution-packaging.yml)
           for ref in "${{ github.event.before }}" "${{ github.event.pull_request.base.sha }}"; do
@@ -476,3 +554,144 @@ jobs:
             echo "Full campaign steps (quick, all, target-boot, studio): NOT RUN in this job; they belong to the lab console."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Finding M-19, and the B4 half of finding M-12. smoke-test.yml
+  # `declared_python_floor` proves the floor interpreter runs the repository's own
+  # self-check modules and byte-compiles every tracked file; nothing proved the
+  # other half of what `requires-python` claims to a user, which is that the
+  # published wheel installs and imports there. This job installs the certified
+  # artifact from the boundary job (not a locally rebuilt stand-in) into a clean
+  # 3.10 environment, imports the installed packages and executes the installed
+  # console script, which no gate had ever run.
+  python-floor:
+    name: Install the certified wheel on the declared Python floor
+    needs: boundary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.10'
+      - uses: actions/download-artifact@9000827ccba6bd643e8b6fd33ac0654aef8333
+        with:
+          name: certified-distribution
+          path: build/certified
+      - name: Assert the interpreter equals the declared floor
+        run: |
+          set -euo pipefail
+          floor="$(python3 -c 'import pathlib,re; print(re.search(r"requires-python = .>=([0-9.]+)", pathlib.Path("pyproject.toml").read_text(encoding="utf-8")).group(1))')"
+          got="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+          if [[ "$got" != "$floor" ]]; then
+            echo "the floor job runs $got but pyproject.toml declares >=$floor" >&2
+            exit 1
+          fi
+          echo "FLOOR=$floor (runner interpreter and declaration agree)"
+      - name: Install the certified wheel into a clean environment
+        run: |
+          set -euo pipefail
+          wheel="$(ls build/certified/dist/*.whl)"
+          python3 -m venv build/floor-venv
+          # The project declares no runtime dependencies, so --no-deps installs
+          # exactly what a plain install of this wheel would; it also keeps this
+          # job off the network for anything but the wheel under test.
+          build/floor-venv/bin/python -m pip install --disable-pip-version-check \
+            --no-index --no-deps "$wheel"
+          build/floor-venv/bin/python -c 'import engineering, website; print("installed imports OK")'
+      - name: Execute the installed console script
+        run: |
+          set -euo pipefail
+          test -x build/floor-venv/bin/zarc \
+            || { echo "the wheel installed no zarc entry point" >&2; exit 1; }
+          build/floor-venv/bin/zarc --help > build/zarc-help.txt
+          build/floor-venv/bin/zarc list >> build/zarc-help.txt
+          test -s build/zarc-help.txt
+          head -n 5 build/zarc-help.txt
+      - name: Verify the installed distribution against the declaration
+        env:
+          ZARC_FLOOR_INSTALL: ${{ github.workspace }}/build/floor-venv
+        run: |
+          set -euo pipefail
+          "$ZARC_FLOOR_INSTALL/bin/python" - <<'PY'
+          import pathlib
+          import re
+          import sys
+          from importlib import metadata
+
+          declared = re.search(r'requires-python\s*=\s*"([^"]+)"',
+                               pathlib.Path("pyproject.toml").read_text(encoding="utf-8")).group(1)
+          dist = metadata.version("zarc-engineering")
+          record = pathlib.Path(next(
+              path for path in pathlib.Path(sys.prefix, "lib")
+              .glob(f"python{sys.version_info.major}.{sys.version_info.minor}"
+                    "/site-packages/zarc_engineering-*.dist-info/METADATA"))))
+          installed = re.search(r"^Requires-Python: (.+)$",
+                               record.read_text(encoding="utf-8"), re.M).group(1).strip()
+          if installed != declared:
+              raise SystemExit(f"the installed wheel declares {installed!r} but pyproject.toml "
+                               f"declares {declared!r}")
+          version = re.search(r'^version\s*=\s*"([^"]+)"',
+                              pathlib.Path("pyproject.toml").read_text(encoding="utf-8"),
+                              re.M).group(1)
+          if dist != version:
+              raise SystemExit(f"the installed distribution reports {dist}, pyproject.toml "
+                               f"declares {version}")
+          print(f"OK zarc-engineering {dist} on {sys.version.split()[0]} requires-python "
+                f"{installed!r}")
+          PY
+      - name: Record the floor result
+        if: always()
+        run: |
+          {
+            echo "## Declared Python floor against the certified artifact"
+            echo "Revision: $(git rev-parse HEAD)"
+            echo "Interpreter: $(python3 --version 2>&1) (must equal pyproject.toml requires-python)"
+            echo "Installed wheel: $(ls build/certified/dist/*.whl 2>/dev/null | xargs -r -n1 basename)"
+            echo "Console script executed from the installed wheel: zarc --help, zarc list."
+            echo "Scope: install and import of the certified artifact on the floor. The dependency locks under .github/dependencies are CPython 3.12 Linux closures and are not exercised here; interpreters above the highest CI version are NOT VERIFIED, not declared unsupported."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Retained from the revision this branch started on. This is the only job in the
+  # estate that tests the relocated portable C/C++ SDK release candidate on both
+  # supported operating systems, and it was removed by the rescued work-in-progress
+  # commit; restoring it keeps the gate set monotonic (packages may add gates, not
+  # silently drop them).
+  portable-sdk-release:
+    name: Relocated portable SDK release candidate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Record actual runner and test relocated release SDK
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "$env:GITHUB_WORKSPACE/src$([IO.Path]::PathSeparator)$env:GITHUB_WORKSPACE"
+          New-Item -ItemType Directory -Path build/release-sdk-evidence | Out-Null
+          git rev-parse HEAD > build/release-sdk-evidence/revision.txt
+          python --version > build/release-sdk-evidence/python.txt
+          cmake --version > build/release-sdk-evidence/cmake.txt
+          "Runner: $env:RUNNER_OS $env:RUNNER_ARCH" > build/release-sdk-evidence/runner.txt
+          python -B -m unittest tests.test_compare_release_artifacts -v 2>&1 | Tee-Object -FilePath build/release-sdk-evidence/comparison-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B src/runtime/core/sdk/verify_install.py 2>&1 | Tee-Object -FilePath build/release-sdk-evidence/sdk-consumer.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "Portable C/C++ SDK candidate; no desktop installer, signing or physical acceptance." > build/release-sdk-evidence/scope.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: portable-sdk-release-${{ matrix.os }}
+          retention-days: 90
+          path: build/release-sdk-evidence/
+          if-no-files-found: warn

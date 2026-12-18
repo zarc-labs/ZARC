@@ -49,7 +49,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Restore dependency downloads and pinned source checkouts
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        # Audit finding H-10 hardening. This is the only cache step in the estate. It is
+        # split into an explicit restore here and an explicit save at the end of the job
+        # (see the final step) so that the write condition is visible and reviewable:
+        # `actions/cache` performs its implicit save from the post step whatever the job
+        # outcome was, which lets a failed or half-provisioned run publish a cache entry
+        # that later runs restore and execute from.
+        id: vhl-deps
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ${{ runner.temp }}/zephyr-workspace
@@ -66,10 +73,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/vhl-venv"
           source "$RUNNER_TEMP/vhl-venv/bin/activate"
           echo "$RUNNER_TEMP/vhl-venv/bin" >> "$GITHUB_PATH"
-          pip install cmake==3.27.7
+          pip install --no-deps --report "$RUNNER_TEMP/ci-python-tools-install.json" \
+            -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
           which cmake
           cmake --version
-          pip install west==1.4.0
+          pip install --no-deps --report "$RUNNER_TEMP/ci-python-tools-install.json" \
+            -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
           if [[ ! -d "$RUNNER_TEMP/zephyr-workspace/.west" ]]; then
             west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           fi
@@ -81,6 +90,10 @@ jobs:
           west update
           west forall -c 'git diff --quiet HEAD --'
           west manifest --freeze > "$RUNNER_TEMP/vhl-frozen-manifest.yml"
+          # Authority: this requirements file ships inside the Zephyr checkout whose
+          # revision this step pins and SHA-verifies via verify-dependency-source.sh,
+          # so the installed versions come from that reviewed revision and are not a
+          # live resolver decision; the entries themselves are not hash-verified here.
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
           bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
@@ -121,3 +134,15 @@ jobs:
             ${{ runner.temp }}/vhl-session/
             ${{ runner.temp }}/vhl-vehicle/
           if-no-files-found: warn
+      - name: Save the dependency cache only when the whole job succeeded
+        # H-10 hardening, paired with the explicit restore above: a cache entry may only
+        # be written by a run whose provisioning and build steps all succeeded, so no run
+        # can seed a cache from a tree that its own gate rejected.
+        if: success()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/zephyr-workspace
+            ${{ runner.temp }}/vhl-sdk-downloads
+            ~/.cache/pip
+          key: ${{ steps.vhl-deps.outputs.cache-primary-key }}

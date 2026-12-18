@@ -10,6 +10,8 @@ fails on a breach. See ``docs/guides/python-packaging-boundary.md``.
 import ast
 import atexit
 from contextlib import contextmanager
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -31,6 +33,17 @@ from setuptools import find_packages
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
+
+# The certified build products, when the packaging gate supplies them. Set by
+# .github/workflows/verify-distribution-packaging.yml; empty on a local run.
+CERTIFIED_DIST = os.environ.get("ZARC_CERTIFIED_DIST", "")
+REPEAT_DIST = os.environ.get("ZARC_REPEAT_DIST", "")
+BUILD_PROVENANCE = os.environ.get("ZARC_BUILD_PROVENANCE", "")
+
+WORKFLOWS = ROOT / ".github" / "workflows"
+DEPENDENCIES = ROOT / ".github" / "dependencies"
+PACKAGING_WORKFLOW = WORKFLOWS / "verify-distribution-packaging.yml"
+BUILD_LOCK = DEPENDENCIES / "build-requirements.txt"
 
 # The declared installed surface, named positively by pyproject.toml. Changing
 # it is a public-surface change and needs the guide updated in the same review.
@@ -230,14 +243,42 @@ def build_distributions(project_root, out_dir, kinds=("wheel",)):
 
 
 def ensure_distribution():
-    """Build the real distribution once per run; a build failure fails the gate."""
+    """Use the certified artifacts when the gate supplies them, else build here.
+
+    ``verify-distribution-packaging.yml`` provisions the declared build backend
+    into a throwaway virtual environment, builds the wheel and source
+    distribution there with a PEP 517 frontend, and passes the two output
+    directories through ``ZARC_CERTIFIED_DIST`` / ``ZARC_REPEAT_DIST``. When
+    those variables are set this suite must examine exactly those bytes: a
+    second in-process build here would certify an artifact no one shipped.
+    Without them (a local run of this module) the suite builds once itself.
+    """
     if "wheel" in ARTIFACTS:
+        return ARTIFACTS
+    if CERTIFIED_DIST and REPEAT_DIST:
+        ARTIFACTS["wheel"] = only_artifact(CERTIFIED_DIST, "*.whl")
+        ARTIFACTS["sdist"] = only_artifact(CERTIFIED_DIST, "*.tar.gz")
+        ARTIFACTS["repeat"] = {"wheel": only_artifact(REPEAT_DIST, "*.whl"),
+                              "sdist": only_artifact(REPEAT_DIST, "*.tar.gz")}
         return ARTIFACTS
     ARTIFACTS["scratch"] = snapshot_scratch()
     atexit.register(remove_build_side_effects)
     ARTIFACTS["out"] = tempfile.mkdtemp(prefix="zarc-packaging-gate-")
     ARTIFACTS.update(build_distributions(ROOT, ARTIFACTS["out"], ("wheel", "sdist")))
     return ARTIFACTS
+
+
+def only_artifact(directory, pattern):
+    """The single artifact of a kind a build directory holds, or a hard failure."""
+    matches = sorted(path for path in Path(directory).glob(pattern) if path.is_file())
+    if len(matches) != 1:
+        raise AssertionError(f"{directory} holds {len(matches)} files matching {pattern}: "
+                             + ", ".join(path.name for path in matches))
+    return matches[0]
+
+
+def file_sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def remove_build_side_effects():
@@ -410,6 +451,264 @@ class SdistContentTests(unittest.TestCase):
                                 or name.startswith("tests/")
                                 or ".egg-info/" in name))
         self.assertEqual(extras, [], "unexpected content in the source distribution")
+
+
+def declared_build_requires(pyproject_text=None):
+    """The ``[build-system].requires`` entries as an exact name->version mapping.
+
+    Parsed with a regular expression rather than ``tomllib`` because this module
+    is executed by the certified build environment, which installs only the
+    declared backend and the PEP 517 frontend, and by CPython 3.10, which ships
+    no TOML reader. The same text scan the packaging gate runs in CI.
+    """
+    text = (pyproject_text if pyproject_text is not None
+            else (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    match = re.search(r"^\[build-system\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    if match is None:
+        raise AssertionError("pyproject.toml declares no [build-system] table")
+    block = re.search(r"requires\s*=\s*\[(.*?)\]", match.group(1), re.S)
+    if block is None:
+        raise AssertionError("the [build-system] table declares no requires")
+    declared = dict(re.findall(r"['\"]([A-Za-z0-9._-]+)\s*==\s*([0-9][0-9A-Za-z.]*?)['\"]",
+                               block.group(1)))
+    loose = re.findall(r"['\"][A-Za-z0-9._-]+\s*(?:>=|<=|~=|>|<|!=)", block.group(1))
+    if loose:
+        raise AssertionError(f"build-system requires are not exact pins: {loose}")
+    if "setuptools" not in declared:
+        raise AssertionError("the declared build system pins no setuptools version")
+    return declared
+
+
+def lock_requirements(path):
+    """name -> (version, hashes) for a hash-locked requirements file."""
+    entries = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.match(r"^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?==([^\s]+)\s+(--hash=\S+.*)$", line)
+        if match is None:
+            raise AssertionError(f"{Path(path).name} has an unpinned line: {line}")
+        entries[match.group(1).lower().replace("-", "_")] = (
+            match.group(2), re.findall(r"--hash=([a-z0-9]+:[0-9a-f]+)", match.group(3)))
+    return entries
+
+
+def backend_divergences(declared):
+    """Every place the estate names a build backend other than `declared`."""
+    problems = []
+    lock = lock_requirements(BUILD_LOCK)
+    backend = lock.get("setuptools")
+    if backend is None:
+        problems.append(f"{BUILD_LOCK.name} names no setuptools")
+    elif backend[0] != declared["setuptools"]:
+        problems.append(f"{BUILD_LOCK.name} pins setuptools=={backend[0]} but pyproject.toml "
+                        f"declares {declared['setuptools']}")
+    for name, (version, hashes) in sorted(lock.items()):
+        if not hashes:
+            problems.append(f"{BUILD_LOCK.name} entry {name}=={version} carries no hash")
+    for path in sorted(DEPENDENCIES.glob("*.txt")):
+        if path == BUILD_LOCK or "--hash=" not in path.read_text(encoding="utf-8"):
+            # verification-poppler-lock.txt is a .deb digest manifest, not a
+            # pip requirements file; anything without a wheel hash is out of scope.
+            continue
+        for name, (version, _) in sorted(lock_requirements(path).items()):
+            if name == "setuptools" and version != declared["setuptools"]:
+                problems.append(f"{path.name} pins setuptools=={version}, which is not the "
+                                f"declared build backend {declared['setuptools']}")
+    workflow = PACKAGING_WORKFLOW.read_text(encoding="utf-8")
+    for match in re.finditer(r"setuptools==([0-9][0-9A-Za-z.]*)", workflow):
+        if match.group(1) != declared["setuptools"]:
+            problems.append(f"{PACKAGING_WORKFLOW.name} names setuptools=="
+                            f"{match.group(1)} directly; the version belongs in the lock only")
+    if re.search(r"pip3?(?:3|\.py)?\s+[^|\n]*install[^|\n]*\bsetuptools\b", workflow):
+        problems.append(f"{PACKAGING_WORKFLOW.name} installs setuptools outside the hash lock")
+    return problems
+
+
+class BuildBackendAgreementTests(unittest.TestCase):
+    """One authoritative build path: declaration, hash lock and gate agree.
+
+    Audit finding H-07. The dependabot bump ``bad15845`` edited
+    ``[build-system].requires`` only, so ``pyproject.toml`` declared setuptools
+    84.2.1 while ``.github/dependencies/build-requirements.txt`` pinned 84.1.0 and
+    the packaging gate installed 84.1.0 by hand: the certified wheel was built by
+    a backend the declaration did not name, and a PEP 517 user building from the
+    sdist got a different one. These tests make that state unrepresentable rather
+    than merely documented.
+    """
+
+    def test_the_declaration_is_a_set_of_exact_pins(self):
+        text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        declared = declared_build_requires(text)
+        self.assertEqual(text.count("setuptools=="), 1,
+                         "pyproject.toml names a setuptools version more than once")
+        self.assertEqual(re.search(r'build-backend\s*=\s*"([^"]+)"', text).group(1),
+                         "setuptools.build_meta")
+
+    def test_the_certified_lock_equals_the_declaration(self):
+        problems = backend_divergences(declared_build_requires())
+        self.assertEqual(problems, [], "build backend divergence: " + "; ".join(problems))
+
+    def test_no_other_workflow_builds_a_distribution(self):
+        """The packaging gate is the estate's only distribution build path."""
+        offenders = []
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            if path == PACKAGING_WORKFLOW:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for pattern in (r"python3?\s+(-B\s+)?setup\.py", r"bdist_wheel",
+                            r"pip3?\s[^\n]*\bwheel\b", r"python3?\s+-m\s+build\b",
+                            r"--no-build-isolation", r"pip3?\s[^\n]*install\s+(-e\s+)?\.\s"):
+                if re.search(pattern, text):
+                    offenders.append(f"{path.name}:{pattern}")
+        self.assertEqual(offenders, [],
+                         "a second distribution build path exists: " + ", ".join(offenders))
+
+    def test_the_gate_installs_the_backend_from_the_lock_only(self):
+        workflow = PACKAGING_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("build-requirements.txt", workflow,
+                      "the packaging gate no longer provisions from the hash lock")
+        self.assertIn("--require-hashes", workflow)
+        self.assertIn("-m build", workflow,
+                      "the packaging gate no longer builds through a PEP 517 frontend")
+
+    def test_the_agreement_check_detects_a_divergent_lock(self):
+        """Negative control: a stale lock must be reported, not tolerated."""
+        problems = backend_divergences({"setuptools": "0.0.0"})
+        self.assertTrue(problems, "a bogus declared backend produced no divergence")
+        self.assertIn("build-requirements.txt", " ".join(problems))
+
+
+class PythonFloorContractTests(unittest.TestCase):
+    """``requires-python`` names the interpreter CI actually executes (finding M-19).
+
+    The floor is proven by two jobs, both wired into the consolidated run:
+    ``smoke-test.yml`` ``declared_python_floor`` runs the named repository
+    self-checks and byte-compiles every tracked module on it, and this gate's
+    ``python-floor`` job installs the certified wheel on it and imports the
+    installed console entry target. These tests fail if either job stops using the
+    declared floor, which is how a floor could go unverified again.
+    """
+
+    @staticmethod
+    def declared_python_spec():
+        text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        match = re.search(r'requires-python\s*=\s*"([^"]+)"', text)
+        assert match is not None, "pyproject.toml declares no requires-python"
+        return match.group(1)
+
+    def test_the_floor_is_executed_by_the_smoke_gate(self):
+        spec = self.declared_python_spec()
+        floor = re.match(r">=\s*(\d+\.\d+)", spec)
+        self.assertIsNotNone(floor, f"requires-python {spec!r} has no >= lower bound")
+        smoke = (WORKFLOWS / "smoke-test.yml").read_text(encoding="utf-8")
+        job = re.search(r"^  declared_python_floor:\n(.*?)(?=^  [a-z]|\Z)", smoke, re.M | re.S)
+        self.assertIsNotNone(job, "smoke-test.yml has no declared_python_floor job")
+        self.assertIn(f"python-version: '{floor.group(1)}'", job.group(1),
+                      f"the floor job no longer selects the declared interpreter "
+                      f"{floor.group(1)!r}")
+        self.assertIn("tests.test_python_api_compatibility", job.group(1),
+                      "the floor job no longer runs the interpreter-contract self-check")
+        self.assertIn("py_compile", job.group(1),
+                      "the floor job no longer byte-compiles the tracked modules")
+        main = (WORKFLOWS / "main-verification.yml").read_text(encoding="utf-8")
+        self.assertRegex(main, r"(?s)smoke-test:\n\s+uses: \./\.github/workflows/smoke-test\.yml",
+                         "smoke-test.yml is not admitted by the consolidated run, so the floor "
+                         "job above executes nowhere")
+
+    def test_the_packaging_gate_installs_the_wheel_on_the_floor(self):
+        workflow = PACKAGING_WORKFLOW.read_text(encoding="utf-8")
+        floor = re.match(r">=\s*(\d+\.\d+)", self.declared_python_spec()).group(1)
+        self.assertRegex(workflow, r"(?m)^  python-floor:\n",
+                         "the packaging gate has no python-floor job; the certified wheel is "
+                         "never installed on the declared floor interpreter")
+        job = re.search(r"(?sm)^  python-floor:\n(.*?)(?=^  [a-z]|\Z)", workflow)
+        self.assertIsNotNone(job)
+        self.assertIn(f"python-version: '{floor}'", job.group(1),
+                      f"the packaging floor job does not select the declared floor {floor!r}")
+        self.assertIn("ZARC_FLOOR_INSTALL", workflow,
+                      "the floor job no longer hands the installed prefix to the gate")
+
+    def test_the_wheel_metadata_carries_the_declared_interpreter(self):
+        metadata = wheel_text(artifact("wheel"), ".dist-info/METADATA")
+        match = re.search(r"^Requires-Python: (.+)$", metadata, re.M)
+        self.assertIsNotNone(match, "the built wheel declares no Requires-Python")
+        self.assertEqual(match.group(1).strip(), self.declared_python_spec(),
+                         "the published wheel metadata contradicts pyproject.toml")
+
+
+class ReproducibleArtifactTests(unittest.TestCase):
+    """One revision builds one artifact, and the gate proves it (finding M-20).
+
+    In CI the packaging gate builds the distribution twice from the same revision
+    with ``SOURCE_DATE_EPOCH`` pinned to that revision's commit timestamp, and this
+    test compares the two products: the wheel must be byte-identical, and the
+    source distribution must carry identical member names and payloads. The wheel
+    is the published artifact, so it is compared byte-for-byte; a tar member
+    records the filesystem mtime of the file it was built from, so the source
+    archive is compared on content, which is the claim that actually holds.
+    """
+
+    @staticmethod
+    def _pair():
+        if CERTIFIED_DIST and REPEAT_DIST:
+            return ARTIFACTS["wheel"], ARTIFACTS["repeat"]["wheel"], \
+                ARTIFACTS["sdist"], ARTIFACTS["repeat"]["sdist"], "certified"
+        out = tempfile.mkdtemp(prefix="zarc-packaging-repeat-")
+        os.environ.setdefault("SOURCE_DATE_EPOCH", "1700000000")
+        built = build_distributions(ROOT, out, ("wheel", "sdist"))
+        return (ARTIFACTS["wheel"], built["wheel"], ARTIFACTS["sdist"], built["sdist"],
+                "in-process")
+
+    def test_the_wheel_is_byte_identical_across_two_builds(self):
+        ensure_distribution()
+        first, second, _, _, how = self._pair()
+        self.addCleanup(shutil.rmtree, str(Path(second).parent), ignore_errors=True)
+        left, right = file_sha256(first), file_sha256(second)
+        if left != right:
+            a = zipfile.ZipFile(first).infolist()
+            b = zipfile.ZipFile(second).infolist()
+            detail = [f"{x.filename}: ({x.date_time},{x.CRC},{x.compress_size}) != "
+                      f"({y.date_time},{y.CRC},{y.compress_size})"
+                      for x, y in zip(a, b)
+                      if (x.filename, x.date_time, x.CRC) != (y.filename, y.date_time, y.CRC)]
+            raise self.failureException(
+                f"the {how} wheel is not reproducible: " + "; ".join(detail[:10]))
+        self.assertEqual(left, right)
+        self.assertEqual(Path(first).name, Path(second).name,
+                         "two builds of one revision produced different artifact names")
+
+    def test_the_source_distribution_content_is_stable(self):
+        ensure_distribution()
+        _, _, first, second, _ = self._pair()
+        with tarfile.open(first) as left, tarfile.open(second) as right:
+            self.assertEqual(sorted(left.getnames()), sorted(right.getnames()),
+                             "the two source distributions ship different member sets")
+            for name in sorted(left.getnames()):
+                if not left.getmember(name).isfile():
+                    continue
+                self.assertEqual(
+                    hashlib.sha256(left.extractfile(name).read()).hexdigest(),
+                    hashlib.sha256(right.extractfile(name).read()).hexdigest(),
+                    f"{name} differs between the two source distributions")
+
+    def test_the_provenance_record_describes_the_artifacts_on_disk(self):
+        if not BUILD_PROVENANCE:
+            self.skipTest("ZARC_BUILD_PROVENANCE is set by the packaging gate; a local run "
+                          "has no provenance record to reconcile")
+        record = json.loads(Path(BUILD_PROVENANCE).read_text(encoding="utf-8"))
+        self.assertEqual(record["schema"], "zarc.build-provenance/1")
+        self.assertGreater(int(record["source_date_epoch"]), 0,
+                           "SOURCE_DATE_EPOCH was not derived from the revision")
+        for kind, path in (("certified", artifact("wheel")), ("repeat", ARTIFACTS["repeat"]["wheel"])):
+            entry = record["artifacts"][kind][Path(path).name]
+            self.assertEqual(entry["sha256"], file_sha256(path),
+                             f"the provenance record's {kind} digest is not the shipped wheel")
+        self.assertFalse(record["signature"]["signed"],
+                         "the record claims a signature the gate does not produce")
+        self.assertFalse(record["publication"]["published"],
+                         "the record claims publication the gate never performs")
 
 
 class GateDetectsBreachesTests(unittest.TestCase):

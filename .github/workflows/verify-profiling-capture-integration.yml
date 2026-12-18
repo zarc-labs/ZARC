@@ -1,5 +1,18 @@
 # SPDX-License-Identifier: MIT
 name: Verify profiling capture comparison integration
+
+# ZARC-DISPATCH-ONLY: operator convenience wrapper (audit finding L-13). No trigger
+# in this file fires automatically and no tracked workflow names this file in a
+# `uses:`, so this file itself never runs on a push or a pull request. It is
+# declared here rather than deleted because it is the single-selection entry point
+# for the gate named in its `selection:` input, which an operator uses to re-run one
+# offline gate against a chosen revision without the consolidated verdict.
+# ZARC-DISPATCH-EXECUTES: the evidence this wrapper can produce already executes
+# automatically. .github/workflows/main-verification.yml calls
+# .github/workflows/verify-offline-review-gates.yml with `selection: all`, and that
+# workflow admits the same values directly through its own `workflow_dispatch`
+# choice input. Deleting this wrapper would remove no verification; leaving it
+# undeclared is what L-13 objected to.
 on: workflow_dispatch
 permissions:
   contents: read

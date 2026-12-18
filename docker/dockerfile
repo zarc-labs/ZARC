@@ -61,24 +61,30 @@ RUN apt-get update \
 #    Provisioning is split by what can actually be proved (audit finding M-22).
 #    `cmake` comes from .github/dependencies/container-build-requirements.txt with
 #    --require-hashes, so the bytes of the build tool are the reviewed bytes.
-#    `west` stays an exact-version pin resolved from PyPI because its runtime
-#    closure (colorama, PyYAML>=5.1, pykwalify -> docopt + ruamel.yaml, packaging)
-#    carries no upper bounds: which versions get selected is a resolver decision
-#    that has never been recorded from a real resolution here, and inventing hashes
-#    for unresolved versions would either break the build or certify a wrong lock.
-#    The lock file names the command that closes the gap. Residual risk is bounded
-#    by freezing what was actually installed into /opt/lab-python-lock.txt below,
-#    which the packaging gate's container job exports as a dependency inventory.
+#    `west` and its whole runtime closure come from
+#    .github/dependencies/ci-python-tools-requirements.txt as exact pins installed
+#    with --no-deps, so no version is left to a live resolver. That lock deliberately
+#    carries no hashes: west needs pykwalify, pykwalify needs docopt, and the last
+#    docopt release (0.6.2, 2014) publishes no wheel at all, so a `--require-hashes
+#    --only-binary=:all:` closure for west cannot be constructed without an sdist
+#    build whose setuptools would itself be unhashed. The exact residual and the CI
+#    step that closes it are recorded in the header of
+#    .github/workflows/verify-distribution-packaging.yml. What was actually installed
+#    is frozen into /opt/lab-python-lock.txt below, which the packaging gate's
+#    container job exports as a dependency inventory, so the built image carries its
+#    own inventory instead of an implied one.
 #
 #    `pip install --upgrade pip` was removed deliberately: the base image is pinned
 #    by digest, so its pip is exactly as reproducible as the base, whereas
 #    upgrading pip from the network on every build reintroduced an unreviewed
 #    floating dependency of unknown version into the toolchain.
 COPY --chmod=0644 .github/dependencies/container-build-requirements.txt /opt/provision/container-build-requirements.txt
+COPY --chmod=0644 .github/dependencies/ci-python-tools-requirements.txt /opt/provision/ci-python-tools-requirements.txt
 RUN python3 -m venv "${LAB_VENV}" \
     && "${LAB_VENV}/bin/pip" install --no-cache-dir --require-hashes --only-binary=:all: \
         -r /opt/provision/container-build-requirements.txt \
-    && "${LAB_VENV}/bin/pip" install --no-cache-dir "west==1.4.0"
+    && "${LAB_VENV}/bin/pip" install --no-cache-dir --no-deps \
+        -r /opt/provision/ci-python-tools-requirements.txt
 ENV PATH="${LAB_VENV}/bin:${RENODE_HOME}:${PATH}"
 
 # 3. Renode, digest-pinned to the release the repository gates download.
@@ -163,6 +169,7 @@ RUN "${LAB_VENV}/bin/pip" freeze > /opt/lab-python-lock.txt \
     && grep -q '^west==1.4.0$' /opt/lab-python-lock.txt \
     && grep -q '^cmake==3.27.7$' /opt/lab-python-lock.txt
 
+# 6. The repository at the build revision. Nothing after this layer is large,
 #    so editing a file does not invalidate the toolchain layers above.
 COPY . "${LAB_REPO}"
 RUN git -C "${LAB_REPO}" config core.fileMode false \

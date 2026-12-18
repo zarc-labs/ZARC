@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import re
 import unittest
 
 from engineering.tooling.verification.verify_workflow_actions import inspect, mutable_references
@@ -45,6 +46,307 @@ class WorkflowActionTests(unittest.TestCase):
             workflows, findings = inspect(root)
             self.assertEqual([path.name for path in workflows], ["pinned.yml"])
             self.assertEqual(findings, [])
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW_DIR = REPO_ROOT / ".github" / "workflows"
+DEPENDENCY_DIR = REPO_ROOT / ".github" / "dependencies"
+DOCKERFILE = REPO_ROOT / "docker" / "dockerfile"
+SHARED_TOOL_LOCK = DEPENDENCY_DIR / "ci-python-tools-requirements.txt"
+PIP_INSTALL = re.compile(r"\bpip3?(?:\s+-\S+)*\s+install\b|python3?\s+-m\s+pip\s+install\b")
+
+
+def joined_commands(text):
+    """Yield physical `run:` command lines with shell continuations merged.
+
+    A `pip install` split over two physical lines by a backslash continuation is one
+    command, and classifying it line by line would misread the flag set.
+    """
+    pending = ""
+    for line in text.splitlines():
+        stripped = line.strip()
+        if pending:
+            line = pending + " " + stripped
+        if line.rstrip().endswith("\\"):
+            pending = line.rstrip()[:-1].strip()
+            continue
+        pending = ""
+        yield line
+
+
+def split_jobs(text):
+    """Split a workflow into (job id, body) blocks on two-space job keys."""
+    jobs, current, body = {}, None, []
+    in_jobs = False
+    for line in text.splitlines():
+        if re.match(r"^jobs\s*:\s*$", line):
+            in_jobs = True
+            continue
+        if not in_jobs:
+            continue
+        key = re.match(r"^  ([A-Za-z0-9_-]+)\s*:\s*(?:#.*)?$", line)
+        if key:
+            if current:
+                jobs[current] = "\n".join(body)
+            current, body = key.group(1), []
+            continue
+        if re.match(r"^\S", line) and line.strip():
+            break
+        if current:
+            body.append(line)
+    if current:
+        jobs[current] = "\n".join(body)
+    return jobs
+
+
+def exact_pin_lines(path):
+    """Requirement lines of a lock file: unpinned or ranged entries are returned."""
+    loose = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        entry = line.split("#", 1)[0].split(";", 1)[0].strip()
+        if not entry or entry.startswith("-"):
+            continue
+        if not re.match(r"^[A-Za-z0-9._-]+(\[[A-Za-z0-9._,-]+\])?==[0-9][0-9A-Za-z.]*", entry):
+            loose.append(entry)
+    return loose
+
+
+def lock_is_hashed(path):
+    """True when a lock file carries hashes on a requirement line.
+
+    Prose in the header may quote `--hash=` while explaining why a lock has none, so
+    only requirement lines decide; a comment-based reading would misclassify
+    ci-python-tools-requirements.txt, whose header explains the docopt sdist problem.
+    """
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("#") or "--hash=" not in line:
+            continue
+        if line.split("#", 1)[0].strip():
+            return True
+    return False
+
+
+def env_map(text):
+    """Name -> literal value for plain `NAME: value` env entries in a workflow.
+
+    Only values without `${{ ... }}` expressions are kept, because those are the ones
+    a path can be resolved from statically; an expression-valued variable stays opaque
+    and is reported by the classifier rather than guessed at.
+    """
+    out = {}
+    for match in re.finditer(r"(?m)^\s+(?P<k>[A-Z][A-Z0-9_]*)\s*:\s*(?P<v>\S.*)$", text):
+        value = match.group("v").strip().strip("'\"")
+        # The workspace expression is the one `${{ ... }}` value whose expansion is
+        # known without a runner, and lock paths are written relative to it.
+        value = value.replace("${{ github.workspace }}", "$GITHUB_WORKSPACE")
+        if "${{" in value or value.startswith("*") or value.startswith("&"):
+            continue
+        out[match.group("k")] = value
+    return out
+
+
+def resolve_path(target, env):
+    for _ in range(4):
+        replaced = re.sub(r"\$\{?([A-Z][A-Z0-9_]*)\}?",
+                          lambda m: env.get(m.group(1), m.group(0)), target)
+        if replaced == target:
+            return target
+        target = replaced
+    return target
+
+
+class SharedToolLockTests(unittest.TestCase):
+    """Audit finding M-22: CI build tooling must have one named version authority."""
+
+    def test_shared_lock_exists_and_carries_only_exact_pins(self):
+        self.assertTrue(SHARED_TOOL_LOCK.is_file(), f"{SHARED_TOOL_LOCK} is missing")
+        self.assertEqual(exact_pin_lines(SHARED_TOOL_LOCK), [])
+
+    def test_shared_lock_names_the_tools_the_workflows_install(self):
+        body = SHARED_TOOL_LOCK.read_text(encoding="utf-8").lower()
+        for tool in ("cmake", "west", "pytest"):
+            self.assertIn(f"\n{tool}==", body, f"{tool} is not pinned by the shared lock")
+
+    def test_shared_lock_declares_its_authority_type(self):
+        body = SHARED_TOOL_LOCK.read_text(encoding="utf-8")
+        self.assertIn("EXACT VERSION PINS WITH A DOCUMENTED AUTHORITY", body)
+        # A hash in this file would switch pip into hash-checking mode for docopt,
+        # which publishes no wheel, so the absence is load-bearing and is asserted.
+        self.assertFalse(lock_is_hashed(SHARED_TOOL_LOCK))
+
+    def test_shared_lock_is_consumed_by_ci_and_the_image(self):
+        consumers = [p.name for p in WORKFLOW_DIR.glob("*.yml")
+                     if SHARED_TOOL_LOCK.name in p.read_text(encoding="utf-8")]
+        self.assertTrue(consumers, "no workflow installs the shared tool lock")
+        self.assertIn(SHARED_TOOL_LOCK.name, DOCKERFILE.read_text(encoding="utf-8"))
+
+    def test_no_workflow_installs_these_tools_by_name(self):
+        offenders = []
+        for path in sorted(WORKFLOW_DIR.glob("*.yml")):
+            for line in joined_commands(path.read_text(encoding="utf-8")):
+                if PIP_INSTALL.search(line) and re.search(
+                        r"\b(cmake|west|pytest)==[0-9]", line):
+                    offenders.append(f"{path.name}: {line.strip()}")
+        self.assertEqual(offenders, [])
+
+
+class PipInstallAuthorityTests(unittest.TestCase):
+    """Every pip install in a tracked workflow states a version authority (M-22)."""
+
+    def classify(self, command, path, job, env=None):
+        env = env or {}
+        command = resolve_path(command, env)
+        if "-r " not in command:
+            names = re.findall(r"[\"']?([A-Za-z0-9._-]+)==([^\"'\s]+)", command)
+            if not names:
+                return "no requirement and no lock file"
+            if "--no-deps" not in command and "--report" not in command:
+                return "exact pin whose closure is neither excluded nor recorded"
+            return None
+        target = re.search(r"-r\s+\"?([^\s\"]+)", command).group(1)
+        if "--no-index" in command:
+            return None  # installs a local artifact; no network version source at all
+        if "/.github/dependencies/" in target or target.startswith(".github/dependencies/"):
+            lock = REPO_ROOT / target.split("$GITHUB_WORKSPACE/")[-1].lstrip("/")
+            if not lock.is_file():
+                return f"lock {target} does not exist"
+            loose = exact_pin_lines(lock)
+            if loose:
+                return f"lock {lock.name} is not fully pinned: {loose}"
+            hashed = lock_is_hashed(lock)
+            if hashed and "--require-hashes" not in command:
+                return f"hashed lock {lock.name} installed without --require-hashes"
+            if not hashed and "--no-deps" not in command:
+                return f"hash-free lock {lock.name} installed without --no-deps"
+            return None
+        if "verify-dependency-source.sh" not in job and "sha256sum -c" not in job:
+            return f"upstream requirements {target} with no pinned-source check in the job"
+        return None
+
+    def test_every_workflow_pip_install_states_an_authority(self):
+        problems = []
+        for path in sorted(WORKFLOW_DIR.glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            jobs = split_jobs(text)
+            for job_id, job in jobs.items():
+                for command in joined_commands(job):
+                    if not PIP_INSTALL.search(command) or command.strip().startswith("#"):
+                        continue
+                    reason = self.classify(command, path, job, env_map(text))
+                    if reason:
+                        problems.append(f"{path.name} job {job_id}: {reason} :: {command.strip()}")
+        self.assertEqual(problems, [])
+
+    def test_the_classifier_rejects_an_unpinned_install(self):
+        self.assertIsNotNone(self.classify("pip install requests", Path("x.yml"), ""))
+        self.assertIsNone(self.classify(
+            "python3 -m pip install --no-index --no-deps \"$wheel\"", Path("x.yml"), "",
+            {"wheel": "build/certified/zarc-0.0.0-py3-none-any.whl"}))
+        self.assertIsNotNone(self.classify("pip install requests==2.32.3", Path("x.yml"), ""))
+        self.assertIsNotNone(self.classify(
+            "pip install -r vendor/requirements.txt", Path("x.yml"), "run: pip install -r x"))
+
+    def test_the_classifier_accepts_a_pinned_source_install(self):
+        job = ('- run: bash .github/scripts/verify-dependency-source.sh zephyr ' + 'a' * 40 + '\n'
+              '- run: pip install -r zephyr/scripts/requirements.txt\n')
+        self.assertIsNone(self.classify("pip install -r zephyr/scripts/requirements.txt",
+                                       Path("x.yml"), job))
+
+    def test_every_dependency_lock_is_fully_pinned(self):
+        for lock in sorted(DEPENDENCY_DIR.glob("*.txt")):
+            text = lock.read_text(encoding="utf-8")
+            if "--hash=" not in text and "-r " not in text and "==" not in text:
+                continue  # inventory or digest manifest, not a pip lock
+            self.assertEqual(exact_pin_lines(lock), [], lock.name)
+
+    def test_the_host_tools_step_records_its_apt_authority(self):
+        script = (REPO_ROOT / ".github" / "scripts" / "install-native-host-tools.sh").read_text(
+            encoding="utf-8")
+        self.assertIn("apt-cache policy", script)
+        self.assertIn("ImageVersion", script)
+        self.assertIn("dpkg-query", script)
+        self.assertIn("GITHUB_STEP_SUMMARY", script)
+
+
+class DispatchOnlyWorkflowDeclarationTests(unittest.TestCase):
+    """Audit finding L-13: a workflow that can only be dispatched must say so."""
+
+    MARKERS = ("ZARC-DISPATCH-ONLY:", "ZARC-DISPATCH-EXECUTES:")
+
+    def triggers(self, text):
+        found = set()
+        lines = text.splitlines()
+        for index, line in enumerate(lines):
+            if not re.match(r"^on\s*:", line):
+                continue
+            inline = line.split(":", 1)[1].strip()
+            if inline.startswith("["):
+                found.update(part.strip().strip("'\"")
+                             for part in inline.strip("[]").split(",") if part.strip())
+            elif inline:
+                found.add(inline.strip("'\""))
+            else:
+                for follow in lines[index + 1:]:
+                    if not follow.strip() or re.match(r"^\S", follow):
+                        break
+                    entry = follow.strip()
+                    if entry.startswith("- "):
+                        found.add(entry[2:].strip().strip("'\""))
+                    else:
+                        found.add(entry.split(":", 1)[0].strip())
+            break
+        return found
+
+    def called_workflows(self):
+        called = set()
+        for path in WORKFLOW_DIR.glob("*.yml"):
+            for match in re.finditer(r"uses:\s*(?:'\")?\.github/workflows/([^\s'\"]+\.yml)",
+                                     path.read_text(encoding="utf-8")):
+                called.add(match.group(1))
+        return called
+
+    def isolated(self):
+        called = self.called_workflows()
+        out = []
+        for path in sorted(WORKFLOW_DIR.glob("*.yml")):
+            triggers = self.triggers(path.read_text(encoding="utf-8"))
+            if not triggers or path.name in called:
+                continue
+            if triggers <= {"workflow_dispatch"}:
+                out.append(path)
+        return out
+
+    def test_the_isolated_set_is_what_l_13_measured(self):
+        # If a trigger or a caller is ever added, this list shrinks and the stale
+        # declaration below fails; if a new dispatch-only file appears it must be
+        # declared. Either way the inventory is not allowed to drift silently.
+        self.assertEqual([p.name for p in self.isolated()],
+                         ["publish-engineering-portal.yml", "verify-free-quota-gate.yml",
+                          "verify-hosting-capacity.yml", "verify-outreach-review.yml",
+                          "verify-physical-readiness-inventory.yml",
+                          "verify-profiling-capture-integration.yml"])
+
+    def test_every_isolated_workflow_declares_itself(self):
+        for path in self.isolated():
+            text = path.read_text(encoding="utf-8")
+            for marker in self.MARKERS:
+                self.assertIn(marker, text, f"{path.name} does not declare {marker}")
+
+    def test_the_detector_notices_an_undeclared_wrapper(self):
+        sample = "name: x\non:\n  workflow_dispatch:\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "undeclared.yml").write_text(sample, encoding="utf-8")
+            path = root / "undeclared.yml"
+            triggers = self.triggers(path.read_text(encoding="utf-8"))
+            self.assertEqual(triggers, {"workflow_dispatch"})
+            self.assertFalse(any(marker in sample for marker in self.MARKERS))
+
+    def test_the_detector_notices_a_workflow_that_now_runs(self):
+        sample = "name: x\non:\n  pull_request:\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+        self.assertEqual(self.triggers(sample), {"pull_request"})
+        sample_list = "name: x\non: [workflow_call, workflow_dispatch]\njobs:\n  a:\n"
+        self.assertEqual(self.triggers(sample_list), {"workflow_call", "workflow_dispatch"})
 
 
 if __name__ == "__main__":

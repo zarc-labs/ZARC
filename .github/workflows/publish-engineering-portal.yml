@@ -1,5 +1,17 @@
 # SPDX-License-Identifier: MIT
 name: Publish verified engineering portal
+
+# ZARC-DISPATCH-ONLY: deliberate manual publication (audit finding L-13). Nothing in
+# the repository calls this file and no automatic trigger fires it, because publishing
+# the site is a release action rather than a merge-time check: the `build` job refuses
+# to run off `refs/heads/main`, builds the portal, verifies the built site with
+# `engineering publication verify`, and only then uploads it.
+# ZARC-DISPATCH-EXECUTES: the verification this workflow performs is not unique to it.
+# The portal content checks run as part of the gate set (see the `engineering
+# publication` entries in docs/verification/test-command-map.md); this file is the
+# publication step, declared so that its manual nature is machine-readable
+# (tests.test_workflow_actions.DispatchOnlyWorkflowDeclarationTests) instead of
+# looking like a gate that was forgotten.
 on:
   workflow_dispatch:
 permissions:
