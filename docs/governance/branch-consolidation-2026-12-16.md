@@ -68,3 +68,41 @@ Tags remain gated on a green consolidated verification run for each `main`
 revision, so `v0.1.0` (`zarc-labs/ZARC`) and `v0.3.0-rc.1`
 (`zarc-labs/ZARC-Studio`) were not created by this pass. This section asserts no
 release, hardware, runtime or licensing acceptance.
+
+## Consolidated-run remedy and the Studio repair refs — 2026-12-18 (later pass)
+
+The consolidated run at `18d919ea` failed three jobs, and both causes were committed
+metadata that no longer described the tree, not code defects:
+
+| Job | Cause | Remedy |
+|---|---|---|
+| `verify-studio-paired-native / studio-native`, `verify-offline-review-gates / verify-cross-repo-duplication` | `.github/zarc-studio-pin.json` still pinned Studio `9944724d` after Studio advanced through #745, #746 and #747 | [ZARC#1449](https://github.com/zarc-labs/ZARC/pull/1449) pinned `7b14793c`, the Studio `main` whose own `Consolidated main verification` reports success |
+| `verify-assessment-pins / assessment-pins` | the derived pin-drift ledger recorded `drifted_pins 1626` / `drifted_records 324` against a tree that measures `1675` / `326` | same pull request refreshed the ledger with the repo's writer, leaving `pins 3957`, `records 428` and `implementation-assessments.json` untouched, then proved `"ledger_changed": false` on a re-run |
+
+The pin file's own recorded refresh command was wrong: it said
+`gh api repos/zarc-labs/ZARC-Studio/branches/main --jq .sha`, and that filter returns an
+empty string because the branch object nests the revision under `commit.sha`. Following
+the instruction verbatim writes an empty pin, which satisfies no rule and fails every
+consumer, so the recorded procedure was corrected in the same change. The pin is not
+re-advanced towards a moving `main` beyond that: the gate rule is ancestor plus a lag of
+at most `max_commits_behind_main`, and at the time of writing the pin lags Studio `main`
+by 12 commits, so refreshing it again would buy nothing and would pin an unverified tip.
+
+Two ZARC-Studio refs from the same red-clearing episode had no in-repo disposition. Both
+are retained, not merged, and neither was deleted here; their heads are archived as
+patches under `branch-archive-2026-12-18/`.
+
+| Repository | Ref | Exact head | Measured disposition |
+|---|---|---|---|
+| `zarc-labs/ZARC-Studio` | `fix/743-ladder-digest-repair` | `edaaf6020586b9a7e8be0df9b9fd933fe9da1fe6` | Content no-op. Its `docs/maturity-ladder.json` blob `8a28440dafaf8d3dec44549c7aefa3e7237f4b00` is byte-identical to the `main` blob, and `git merge-tree --write-tree` against `main` wrote `c7f5052c7bd73b1a52df8af9a9a8395bd4999a75`, which equals `main`'s tree exactly with an empty diff. The branch is not an ancestor of `main` only because its own blobs are strictly older revisions of files `main` has since repaired, so merging it changes nothing. |
+| `zarc-labs/ZARC-Studio` | `fix/reds-75bd6feb-ladder-and-interop` | `0a668e644cb8e342a799cfc25810fe52a4145087` | Weaker than what shipped, and conflicting. It is the head of [ZARC-Studio#749](https://github.com/zarc-labs/ZARC-Studio/pull/749), closed unmerged at 02:55:26Z on 2026-12-18 with `mergedAt` null; `git merge-tree` against `main` exits `1`. Its `tests/zarc-peer-interop-report.test.mjs` blob `181954bf` deletes the derivation helper that `main` carries at `2e0a2ec1` and asserts a literal `PARTIAL` for the MDF peer, which pins one host outcome instead of asserting that the peer equals the halves that executed. The root-cause analysis it contributes was already recorded on `main` by #747. |
+
+`zarc-labs/ZARC` `fix/estate-tail-2026-12-18` independently produced the identical remedy
+for the same two ZARC jobs; its ledger blob matched this pass byte for byte, and its
+unique `#1269` inventory-pointer edit landed when it merged as
+[ZARC#1450](https://github.com/zarc-labs/ZARC/pull/1450). The register row for
+`feat/1269-migration-inventory` above names head `aa7e0beb`; that branch has since moved
+and its owning session still holds uncommitted edits to the same two files, so it was left
+untouched rather than adjudicated twice.
+
+This section asserts no release, hardware, runtime or licensing acceptance.
