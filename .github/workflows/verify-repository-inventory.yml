@@ -21,7 +21,7 @@ jobs:
             echo "STUDIO_COMMIT=$(python3 -c 'import json; print(json.load(open(".github/zarc-studio-pin.json"))["studio_commit"])')"
             echo "STUDIO_MAX_BEHIND=$(python3 -c 'import json; print(json.load(open(".github/zarc-studio-pin.json"))["max_commits_behind_main"])')"
           } >> "$GITHUB_ENV"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '22'
       - name: Test inventory and inspect both pinned trees
