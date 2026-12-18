@@ -60,6 +60,14 @@ cross-repo pin of record moved with it — `.github/zarc-studio-pin.json`
 [branch consolidation](branch-consolidation-2026-12-16.md) for the tag-retirement
 record. Studio issues #463–#469 statuses are not re-asserted here.
 
+**Pin advanced again on 2026-12-18.** `studio_commit` is now
+`1686bafd21b07e3edcddbb14a9b3d95a9b068353`, the Studio `main` whose `Consolidated main
+verification` run `50287323029` completed with success — that run is the first green
+consolidated verdict for a Studio tree declaring product version `1.0.0`, and it is also
+the run that proves the retargeted ZARC cutover pin. The `05cb1132` value above is kept
+as written because it records what the pin was at the time of that entry; a pin file is
+advanced by its own refresh procedure, not by rewriting the history that describes it.
+
 ### OAIF
 
 - Open structural/authority issues at `d5e841f` (verified `gh issue list` 2026-12-17):
