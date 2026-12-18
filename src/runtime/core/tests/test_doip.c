@@ -125,6 +125,80 @@ static int test_admit_reevaluation(void)
     return 0;
 }
 
+/* MD-D1-F1: the payload type field arrives from the wire. frame_read must
+ * reject every value that is not a declared zarc_doip_type instead of casting
+ * it into the enum, and zarc_doip_receive must count such a frame as
+ * malformed, not as a refused but well-formed message. */
+static int test_declared_type_bounds(void)
+{
+    static const uint16_t undeclared[] = {0x0000u, 0x0003u, 0x0009u, 0x7FFFu,
+        0x8000u, 0x8003u, 0xFFFEu, 0xFFFFu};
+    uint8_t frame[ZARC_DOIP_HEADER];
+    uint8_t response[ZARC_DOIP_HEADER + 8];
+    enum zarc_doip_type sentinel = ZARC_DOIP_VEHICLE_ID_REQUEST;
+    const uint8_t *payload = NULL;
+    size_t payload_length = 0;
+    size_t response_length = 0;
+    struct zarc_doip node = {0};
+    struct zarc_doip_config config = {0};
+    config.entity_address = 0x0E00u;
+    config.vehicle_address = 0x0E80u;
+    config.max_connections = 2;
+    config.require_activation = true;
+    config.allow_default_activation = true;
+    config.activation_timeout_ms = 1000;
+    config.inactivity_timeout_ms = 5000;
+    config.admit = admit_tester;
+    memcpy(config.vin, "ZARC0000000000001", ZARC_DOIP_VIN_LENGTH);
+    CHECK(zarc_doip_init(&node, &config) == ZARC_OK);
+    for (size_t index = 0; index < sizeof undeclared / sizeof undeclared[0];
+         ++index) {
+        frame[0] = ZARC_DOIP_VERSION;
+        frame[1] = (uint8_t)~ZARC_DOIP_VERSION;
+        frame[2] = (uint8_t)(undeclared[index] >> 8);
+        frame[3] = (uint8_t)undeclared[index];
+        frame[4] = 0;
+        frame[5] = 0;
+        frame[6] = 0;
+        frame[7] = 0;
+        sentinel = ZARC_DOIP_VEHICLE_ID_REQUEST;
+        payload = NULL;
+        payload_length = 0;
+        CHECK(zarc_doip_frame_read(frame, sizeof frame, &sentinel, &payload,
+            &payload_length) == ZARC_INVALID);
+        /* Outputs stay untouched on refusal. */
+        CHECK(sentinel == ZARC_DOIP_VEHICLE_ID_REQUEST);
+        CHECK(payload == NULL);
+        CHECK(payload_length == 0);
+        /* The node sees the same frame as malformed, never as accepted. */
+        response_length = 0;
+        CHECK(zarc_doip_receive(&node, 1, frame, sizeof frame, 100, response,
+            sizeof response, &response_length) == ZARC_INVALID);
+        CHECK(response_length == 0);
+    }
+    CHECK(node.malformed == (uint32_t)(sizeof undeclared / sizeof undeclared[0]));
+    CHECK(node.accepted == 0);
+    CHECK(node.refused == 0);
+    /* Every declared value still reads back successfully. */
+    static const enum zarc_doip_type declared[] = {
+        ZARC_DOIP_VEHICLE_ID_REQUEST, ZARC_DOIP_VEHICLE_ID_RESPONSE,
+        ZARC_DOIP_ROUTING_ACTIVATION_REQUEST, ZARC_DOIP_ROUTING_ACTIVATION_RESPONSE,
+        ZARC_DOIP_ALIVE_CHECK_REQUEST, ZARC_DOIP_ALIVE_CHECK_RESPONSE,
+        ZARC_DOIP_DIAGNOSTIC_MESSAGE, ZARC_DOIP_DIAGNOSTIC_ACK};
+    for (size_t index = 0; index < sizeof declared / sizeof declared[0];
+         ++index) {
+        uint8_t roundtrip[16];
+        size_t length = 0;
+        sentinel = ZARC_DOIP_VEHICLE_ID_REQUEST;
+        CHECK(zarc_doip_frame_write(declared[index], NULL, 0, roundtrip,
+            sizeof roundtrip, &length) == ZARC_OK);
+        CHECK(zarc_doip_frame_read(roundtrip, length, &sentinel, &payload,
+            &payload_length) == ZARC_OK);
+        CHECK(sentinel == declared[index]);
+    }
+    return 0;
+}
+
 int main(void)
 {
     struct zarc_doip_config config = {0};
@@ -341,6 +415,7 @@ int main(void)
     CHECK(zarc_doip_routing(&optional, 1) == ZARC_DOIP_ROUTING_FREE);
     CHECK(zarc_doip_send_diagnostic(&node, 1, body, ZARC_DOIP_PAYLOAD_MAX - 3u,
         9000, out, sizeof out, &length) == ZARC_INVALID);
+    if (test_declared_type_bounds()) return 1;
     if (test_admit_reevaluation()) return 1;
     printf("ZARC-DOIP PASS\n");
     return 0;

@@ -34,6 +34,26 @@ static bool elapsed(uint32_t now_ms, uint32_t since_ms, uint32_t limit_ms)
     return (int32_t)(now_ms - since_ms) >= (int32_t)limit_ms;
 }
 
+/* The wire type field is caller-supplied bytes: only the declared
+ * zarc_doip_type values are protocol payload here. Everything else is a
+ * malformed frame, never an enum value produced by a cast (MD-D1-F1). */
+static bool doip_type_declared(uint16_t value)
+{
+    switch (value) {
+    case ZARC_DOIP_VEHICLE_ID_REQUEST:
+    case ZARC_DOIP_VEHICLE_ID_RESPONSE:
+    case ZARC_DOIP_ROUTING_ACTIVATION_REQUEST:
+    case ZARC_DOIP_ROUTING_ACTIVATION_RESPONSE:
+    case ZARC_DOIP_ALIVE_CHECK_REQUEST:
+    case ZARC_DOIP_ALIVE_CHECK_RESPONSE:
+    case ZARC_DOIP_DIAGNOSTIC_MESSAGE:
+    case ZARC_DOIP_DIAGNOSTIC_ACK:
+        return true;
+    default:
+        return false;
+    }
+}
+
 enum zarc_result zarc_doip_frame_write(enum zarc_doip_type type,
     const uint8_t *payload, size_t length, uint8_t *frame, size_t capacity,
     size_t *frame_length)
@@ -65,7 +85,9 @@ enum zarc_result zarc_doip_frame_read(const uint8_t *frame, size_t length,
     if (declared > ZARC_DOIP_PAYLOAD_MAX ||
         (size_t)declared != length - ZARC_DOIP_HEADER)
         return ZARC_INVALID;
-    *type = (enum zarc_doip_type)be16(frame + 2);
+    const uint16_t wire_type = be16(frame + 2);
+    if (!doip_type_declared(wire_type)) return ZARC_INVALID;
+    *type = (enum zarc_doip_type)wire_type;
     *payload = frame + ZARC_DOIP_HEADER;
     *payload_length = declared;
     return ZARC_OK;
