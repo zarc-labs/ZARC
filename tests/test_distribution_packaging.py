@@ -494,6 +494,38 @@ def lock_requirements(path):
     return entries
 
 
+def lock_is_hashed(path):
+    """True when a lock file carries a hash on a requirement line.
+
+    Prose in a header may quote `--hash=` while explaining why the lock has none, so
+    only requirement lines decide. A whole-file substring search classified
+    ci-python-tools-requirements.txt as a hash lock from its header, which documents
+    that hashing one member would force pip to demand hashes for the unhashed docopt
+    sdist; parsing its plain pins under a hash-lock reader then raised.
+    """
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        entry = line.split("#", 1)[0]
+        if "--hash=" in entry and re.search(r"[A-Za-z0-9._-]+\s*==", entry):
+            return True
+    return False
+
+
+def plain_pins(path):
+    """name -> version for the exact-pin members of a hash-free lock.
+
+    Unlike `lock_requirements` this tolerates environment markers and non-requirement
+    manifest lines, because it is used only to look up one name, never to assert that
+    a file is a complete hash-verified closure.
+    """
+    pins = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        entry = line.split("#", 1)[0].split(";", 1)[0].strip()
+        match = re.match(r"^([A-Za-z0-9._-]+)==([^\s]+)$", entry)
+        if match:
+            pins[match.group(1).lower().replace("-", "_")] = match.group(2)
+    return pins
+
+
 def backend_divergences(declared):
     """Every place the estate names a build backend other than `declared`."""
     problems = []
@@ -508,14 +540,22 @@ def backend_divergences(declared):
         if not hashes:
             problems.append(f"{BUILD_LOCK.name} entry {name}=={version} carries no hash")
     for path in sorted(DEPENDENCIES.glob("*.txt")):
-        if path == BUILD_LOCK or "--hash=" not in path.read_text(encoding="utf-8"):
-            # verification-poppler-lock.txt is a .deb digest manifest, not a
-            # pip requirements file; anything without a wheel hash is out of scope.
+        if path == BUILD_LOCK:
             continue
-        for name, (version, _) in sorted(lock_requirements(path).items()):
-            if name == "setuptools" and version != declared["setuptools"]:
-                problems.append(f"{path.name} pins setuptools=={version}, which is not the "
-                                f"declared build backend {declared['setuptools']}")
+        if lock_is_hashed(path):
+            for name, (version, _) in sorted(lock_requirements(path).items()):
+                if name == "setuptools" and version != declared["setuptools"]:
+                    problems.append(f"{path.name} pins setuptools=={version}, which is not the "
+                                    f"declared build backend {declared['setuptools']}")
+            continue
+        # A hash-free file is in scope only for the backend cross-check: a strict
+        # hash-lock reader would reject legitimate members here, and
+        # verification-poppler-lock.txt is a .deb digest manifest, not a pip file, so
+        # it simply yields no pins and stays out.
+        version = plain_pins(path).get("setuptools")
+        if version is not None and version != declared["setuptools"]:
+            problems.append(f"{path.name} pins setuptools=={version}, which is not the "
+                            f"declared build backend {declared['setuptools']}")
     workflow = PACKAGING_WORKFLOW.read_text(encoding="utf-8")
     for match in re.finditer(r"setuptools==([0-9][0-9A-Za-z.]*)", workflow):
         if match.group(1) != declared["setuptools"]:
@@ -648,6 +688,11 @@ class ReproducibleArtifactTests(unittest.TestCase):
     is the published artifact, so it is compared byte-for-byte; a tar member
     records the filesystem mtime of the file it was built from, so the source
     archive is compared on content, which is the claim that actually holds.
+
+    The wheel half runs only where the gate supplies the two build trees. With
+    ``ZARC_CERTIFIED_DIST``/``ZARC_REPEAT_DIST`` unset — a local run — it skips
+    rather than rebuilding twice here, because an in-process pair would certify an
+    artifact nobody shipped and the package directive forbids a local build.
     """
 
     @staticmethod
@@ -661,6 +706,13 @@ class ReproducibleArtifactTests(unittest.TestCase):
         return (ARTIFACTS["wheel"], built["wheel"], ARTIFACTS["sdist"], built["sdist"],
                 "in-process")
 
+    @unittest.skipUnless(CERTIFIED_DIST and REPEAT_DIST,
+                         "a byte-identical wheel needs two builds of one revision, and the "
+                         "campaign directive for this package forbids building locally; the "
+                         "comparison is executed by verify-distribution-packaging.yml job "
+                         "boundary, which exports ZARC_CERTIFIED_DIST and ZARC_REPEAT_DIST and "
+                         "also runs `cmp` in the step 'Compare the repeated build byte for "
+                         "byte'. Locally this assertion is NOT MEASURED, not passed.")
     def test_the_wheel_is_byte_identical_across_two_builds(self):
         ensure_distribution()
         first, second, _, _, how = self._pair()

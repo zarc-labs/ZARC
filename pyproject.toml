@@ -15,9 +15,9 @@ build-backend = "setuptools.build_meta"
 name = "zarc-engineering"
 version = "1.0.0"
 # The floor is the interpreter CI actually proves. smoke-test.yml
-# `declared_python_floor` runs fifteen named repository self-check modules and
+# `declared_python_floor` runs the named repository self-check modules and
 # compiles every tracked module on CPython 3.10, and it is admitted by
-# main-verification.yml; the packaging gate `python-310-floor` job installs the
+# main-verification.yml; the packaging gate `python-floor` job installs the
 # certified wheel on 3.10 and imports the installed console entry target.
 # tests.test_distribution_packaging.PythonFloorContractTests fails if this floor
 # stops equaling the interpreter those two jobs select, so the claim cannot drift

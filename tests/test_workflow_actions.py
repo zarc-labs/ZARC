@@ -190,15 +190,67 @@ class SharedToolLockTests(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+def install_operands(command):
+    """The install targets of a pip command, with flags and quotes removed."""
+    tokens = command.split()
+    if "install" not in tokens:
+        return []
+    return [t.strip("\"'") for t in tokens[tokens.index("install") + 1:]
+            if not t.startswith("-")]
+
+
+def installs_only_local_artifacts(command):
+    """True when every target is a distribution file on disk, never a name.
+
+    A bare requirement name is rejected even here: `--no-index` removes the index
+    but pip still searches a directory for a name, which is a version source the
+    classifier cannot see.
+    """
+    operands = install_operands(command)
+    if not operands:
+        return False
+    for operand in operands:
+        if re.fullmatch(r"[A-Za-z0-9._-]+(==\S+)?", operand):
+            return False
+        if not (re.search(r"\.(whl|tar\.gz|zip)$", operand)
+                or re.fullmatch(r"\$\{?[A-Za-z_][A-Za-z0-9_]*\}?", operand)
+                or "/" in operand):
+            return False
+    return True
+
+
 class PipInstallAuthorityTests(unittest.TestCase):
     """Every pip install in a tracked workflow states a version authority (M-22)."""
 
     def classify(self, command, path, job, env=None):
+        """Why `command` has no stated version authority, or None if it has one.
+
+        Four classes count as authority-stated, and nothing else does:
+          1. an upstream requirements file whose checkout the same job pins by SHA
+             (`verify-dependency-source.sh` or `sha256sum -c` in the job body);
+          2. a lock under `.github/dependencies/` that is fully exact-pinned, installed
+             with `--require-hashes` if it carries hashes and with `--no-deps` if not,
+             so the installed closure is the file's closure;
+          3. explicit `name==version` operands, only when `--no-deps` (or a recorded
+             `--report`) makes the closure equal to that line;
+          4. an install of a repository-built distribution artifact: `--no-index` plus
+             `--no-deps` plus targets that are all local files (a literal path under a
+             build directory, or a shell variable such as `$wheel` that names one).
+             This is the one class with no version pin, and it is deliberately the
+             narrowest: `--no-index` means pip has no network version source at all,
+             so the authority is the build step in the same job that produced the
+             bytes, which the revision of the run determines. It covers exactly the
+             artifact-under-test installs (`python-floor` in verify-distribution-
+             packaging.yml); a bare name installed with `--no-index` is still reported.
+        """
         env = env or {}
         command = resolve_path(command, env)
         if "-r " not in command:
             names = re.findall(r"[\"']?([A-Za-z0-9._-]+)==([^\"'\s]+)", command)
             if not names:
+                if ("--no-index" in command and "--no-deps" in command
+                        and installs_only_local_artifacts(command)):
+                    return None  # class 4: the repository built these bytes in this job
                 return "no requirement and no lock file"
             if "--no-deps" not in command and "--report" not in command:
                 return "exact pin whose closure is neither excluded nor recorded"
@@ -245,6 +297,19 @@ class PipInstallAuthorityTests(unittest.TestCase):
         self.assertIsNotNone(self.classify("pip install requests==2.32.3", Path("x.yml"), ""))
         self.assertIsNotNone(self.classify(
             "pip install -r vendor/requirements.txt", Path("x.yml"), "run: pip install -r x"))
+        # The artifact class must not become a way to install from the network: a name
+        # is rejected even behind --no-index, and an artifact install without either
+        # --no-index or --no-deps leaves a resolution source the classifier cannot see.
+        self.assertIsNotNone(self.classify(
+            "pip install --no-index --no-deps requests", Path("x.yml"), ""))
+        self.assertIsNotNone(self.classify(
+            "pip install --no-deps \"$wheel\"", Path("x.yml"),
+            {"wheel": "build/certified/zarc-0.0.0-py3-none-any.whl"}))
+        self.assertIsNotNone(self.classify(
+            "pip install --no-index \"$wheel\"", Path("x.yml"),
+            {"wheel": "build/certified/zarc-0.0.0-py3-none-any.whl"}))
+        self.assertIsNotNone(self.classify(
+            "python3 -m pip install --no-index --no-deps .", Path("x.yml"), ""))
 
     def test_the_classifier_accepts_a_pinned_source_install(self):
         job = ('- run: bash .github/scripts/verify-dependency-source.sh zephyr ' + 'a' * 40 + '\n'

@@ -3,7 +3,7 @@
 # workflow so the declared installed surface is checked on every build
 # configuration change; see docs/guides/python-packaging-boundary.md.
 #
-# Hardening pass for findings H-07, M-19, M-20 and L-09 (2026-12-19):
+# Hardening pass for findings H-07, M-19, M-20 and L-09 (2026-12-18):
 #   * The build no longer happens in-process on whatever setuptools the runner
 #     interpreter carries. A throwaway virtual environment is provisioned from
 #     `.github/dependencies/build-requirements.txt` with `--require-hashes`, and
@@ -22,7 +22,7 @@
 #   * `docker/` has a job: the image is built and the entrypoint's own `doctor`
 #     step is smoke-run. Nothing is pushed to any registry (finding M-20).
 #   * Signing is NOT configured: the repository has no signing secret or variable
-#     (measured 2026-12-19 with `gh api repos/zarc-labs/ZARC/actions/secrets` and
+#     (measured 2026-12-18 with `gh api repos/zarc-labs/ZARC/actions/secrets` and
 #     `.../actions/variables`, both empty), and the digests recorded here are
 #     therefore unsigned. The `signature` field of the provenance note says so.
 name: Verify distribution packaging boundary
@@ -295,7 +295,7 @@ jobs:
       # The outer envelope for everything this job produced: one digest manifest,
       # verified in-place, and the signing mechanism exercised end to end. Signing
       # keys are an owner-provisioned secret and this repository has none (measured
-      # 2026-12-19: `gh api repos/zarc-labs/ZARC/actions/secrets` and
+      # 2026-12-18: `gh api repos/zarc-labs/ZARC/actions/secrets` and
       # `.../actions/variables` both return an empty list), so the key here is
       # generated inside the job and thrown away. That proves the pipeline can sign
       # and verify; it does NOT authenticate the artifacts to anyone, and
@@ -377,7 +377,7 @@ jobs:
             echo "Revision: $(git rev-parse HEAD)"
             echo "Build backend: setuptools ${BUILD_BACKEND_PIN:-unresolved} (declared pin, verified against the certified environment and against every lock under .github/dependencies by tests.test_distribution_packaging.BuildBackendAgreementTests)"
             echo "SOURCE_DATE_EPOCH: ${SOURCE_DATE_EPOCH:-unset}"
-            echo "Reproducibility: two PEP 517 builds of this revision; the wheel is byte-identical (cmp step + ReproducibleArtifactTests), the sdist is compared on content."
+            echo "Reproducibility: two PEP 517 builds of this revision; their comparison is the 'Compare the repeated build byte for byte' step (cmp) plus ReproducibleArtifactTests, which runs with ZARC_CERTIFIED_DIST/ZARC_REPEAT_DIST pointing at those two build trees. A failing comparison fails this job; the status line below is the authority for the outcome."
             echo "Certified artifacts: certified-distribution artifact (wheel built from the sdist by python -m build, built twice for the reproducibility proof), with build/provenance/SHA256SUMS."
             echo "Dependency inventories: dependency-sbom artifact (CycloneDX 1.5, partial; see sbom-scope.json for what each inventory omits)."
             echo "Signing, provenance attestation, publication: NOT CONFIGURED; the digest manifest is signed only with a key generated and discarded inside this job, so the digests are unsigned. See build/provenance/signature-status.json."

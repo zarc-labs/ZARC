@@ -2,7 +2,7 @@
 # Exact-version Python tooling lock for CI build/provisioning steps.
 #
 # Authority type (audit finding M-22): EXACT VERSION PINS WITH A DOCUMENTED AUTHORITY,
-# not a hash-verified lock. Every pin below was read from published PyPI release metadata on 2026-12-19 (https://pypi.org/pypi/<name>/<version>/json);
+# not a hash-verified lock. The exact versions were read from published PyPI release metadata (https://pypi.org/pypi/<name>/<version>/json) when this lock was written, committed 2026-12-18 in 759b6a12; the takeover that wired these consumers into tests did not re-fetch those endpoints, so the reads are attributed, not re-verified here.
 # no package version here was invented, and none was chosen by a resolver at run
 # time. The closure is complete and explicit: every non-extra runtime dependency of
 # every member is named on its own line, so `pip install --no-deps -r` this file
@@ -18,9 +18,16 @@
 # refuses any file that is not hashed, so a hashed lock here could only be built by
 # also allowing the sdist build, which in turn needs unhashed setuptools/wheel from
 # the index under build isolation. Hashes for a partially hashed file are therefore
-# worse than no hashes: they make a correct install impossible. Recorded residual
-# and the exact CI step that closes it in the header of
-# .github/workflows/verify-distribution-packaging.yml (`container-scope` job).
+# worse than no hashes: they make a correct install impossible.
+#
+# Open residual, stated instead of pointing at a closing step: this header used to
+# cite the `container-scope` job of verify-distribution-packaging.yml, and that job
+# only decides whether the lab image needs rebuilding. Because this file carries no
+# hash, installing it verifies nothing about a downloaded artifact beyond the TLS
+# transport; the `--no-deps` the consumers use bounds the installed closure to the
+# lines below, it does not authenticate them. Closing the residual needs a fully
+# hashed lock, which needs a hash-verified sdist path for docopt or a replacement
+# for pykwalify.
 #
 # Consumers: the `Provision pinned Zephyr and Renode` / build-tool steps of
 # native-review.yml, verify-native-binding.yml, verify-native-core.yml,

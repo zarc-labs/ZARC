@@ -2,7 +2,7 @@
 # closure, resolved for CPython 3.12 on Linux x86_64 (the ubuntu-latest CI hosts)
 # from https://download.pytorch.org/whl/cpu with --only-binary=:all:, so every
 # install of this lock must pass --require-hashes against that index.
-# Exception (2026-12-17 security remediation, re-pinned 2026-12-19): setuptools is
+# Exception (2026-12-17 security remediation, re-pinned 2026-12-18): setuptools is
 # not published on the PyTorch CPU index above 78.1.0, so the consuming workflows
 # add --extra-index-url https://pypi.org/simple and the setuptools wheel resolves
 # from PyPI. Hash enforcement is unchanged: --require-hashes still refuses any
