@@ -67,13 +67,15 @@ jobs:
         # skip. Without one, the gate still refuses to be vacuous: every non-native
         # case must PASS and the native case must report exactly the documented
         # prerequisite skip, so a renamed or deleted selector fails the gate instead
-        # of silently reducing coverage. One execution of
-        # tests/simulation/test_communication_canxl.py carries both outcomes.
+        # of silently reducing coverage. The discover command keeps the pre-withdrawal
+        # invocation recorded in the derived test-command map; the audit that follows
+        # is what turns "a case was skipped" into an asserted outcome.
         run: |
           set -euo pipefail
           if [[ "$(cat build/canxl-evidence/native-bus-available.txt)" == 1 ]]; then
             export ZARC_REQUIRE_CANXL=1
           fi
+          python -m unittest discover -s tests/simulation -t . -p test_communication_canxl.py -v
           python - <<'PY'
           import unittest
           from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids
