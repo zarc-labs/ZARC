@@ -15,6 +15,8 @@ setuptools can build.
 # SPDX-License-Identifier: Apache-2.0
 import re
 from pathlib import Path
+import tempfile
+from unittest import mock
 import unittest
 
 import engineering.local_exchange as local_exchange
@@ -92,10 +94,43 @@ class ReleaseVersionConsistencyTests(unittest.TestCase):
             derived, self.declared,
             "engineering.local_exchange.__version__ does not derive from the "
             f"authority: derived {derived!r} but pyproject.toml declares "
-            f"{self.declared!r}. An installed distribution built from an "
-            "earlier revision shadows the checkout; reinstall it or run from "
-            "the source path as CI does.")
+            f"{self.declared!r}. The checkout authority is read first, so a "
+            "derivation bug rather than an ambient install is the likely cause.")
         self.assertIsNotNone(PLAIN_VERSION.fullmatch(derived))
+
+    def test_checkout_authority_outranks_stale_installed_metadata(self):
+        # The single-source-of-truth contract: one authority may not be shadowed by
+        # distribution metadata built from an earlier revision, which is what an
+        # ambient `pip install` of a pre-1.0.0 tree leaves behind on a workstation.
+        with mock.patch.object(
+                local_exchange, "_from_installed_metadata",
+                return_value="0.1.0") as installed:
+            self.assertEqual(local_exchange._resolve_version(), self.declared)
+            self.assertFalse(installed.called,
+                             "installed metadata was consulted even though the "
+                             "checkout authority is readable")
+
+    def test_installed_metadata_is_the_fallback_for_a_wheel(self):
+        # Installed without a checkout there is no readable [project] table, so the
+        # build-time metadata copy of the authority is the only available value.
+        with mock.patch.object(local_exchange, "_AUTHORITY",
+                               Path(__file__).resolve().parent / "no-such-pyproject.toml"), \
+             mock.patch.object(local_exchange, "_from_installed_metadata",
+                               return_value=self.declared):
+            self.assertEqual(local_exchange._resolve_version(), self.declared)
+
+    def test_authority_table_identity_is_checked(self):
+        # A version key in some other pyproject table, or in an unrelated project's
+        # file, must never be read as this product's authority.
+        with tempfile.TemporaryDirectory() as tmp:
+            decoy = Path(tmp) / "pyproject.toml"
+            decoy.write_text('[build-system]\nversion = "9.9.9"\n', encoding="utf-8")
+            with mock.patch.object(local_exchange, "_AUTHORITY", decoy):
+                self.assertRaises(RuntimeError, local_exchange._from_authority)
+            decoy.write_text('[project]\nname = "other-tool"\nversion = "9.9.9"\n',
+                             encoding="utf-8")
+            with mock.patch.object(local_exchange, "_AUTHORITY", decoy):
+                self.assertRaises(RuntimeError, local_exchange._from_authority)
 
     def test_module_version_remains_overridable(self):
         # The recipient-review and H1 rehearsal suites tamper with the recorded
