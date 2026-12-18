@@ -680,6 +680,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_release_version_consistency.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_repository_inventory.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -3231,6 +3236,9 @@
     "tests/test_quality_measurements.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_release_version_consistency.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_repository_inventory.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-repository-inventory.yml (module)"
@@ -3394,11 +3402,11 @@
   "totals": {
     "ci_source_files": 123,
     "discovery_rules": 51,
-    "suites": 549,
-    "suites_only_in_aggregate_campaign": 187,
-    "suites_under_tests": 503,
+    "suites": 550,
+    "suites_only_in_aggregate_campaign": 188,
+    "suites_under_tests": 504,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 207
+    "suites_with_one_executor": 208
   },
   "uncovered_unexempt": []
 }
