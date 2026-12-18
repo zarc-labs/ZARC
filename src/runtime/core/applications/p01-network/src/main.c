@@ -262,9 +262,13 @@ static int drain_records(void)
 static int publish(int value)
 {
     if (generation==UINT32_MAX) return -1;
+    /* Relayed from a received CAN FD frame (p01_can_decode). The frame carries
+     * no origin field, so this node must not present the value as its own
+     * measurement: UNKNOWN travels onward on the wire. */
     struct zarc_native_observation o={.version=1,.epoch=runtime.epoch,
         .generation=++generation,.tick=clock_ms(NULL),.value=value,
-        .quality=ZARC_OBSERVATION_GOOD,.producer="input"};
+        .quality=ZARC_OBSERVATION_GOOD,.producer="input",
+        .origin=ZARC_OBSERVATION_ORIGIN_UNKNOWN};
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX];
     size_t n=0;
     if (zarc_native_observation_encode(&o,wire,sizeof wire,&n)!=ZARC_OK ||
@@ -321,8 +325,12 @@ static int peer_setup(void)
 static int peer_publish(uint8_t value)
 {
     if (peer_generation==UINT32_MAX) return -1;
+    /* Relayed from a received UDP telemetry packet (p01_decode), which carries
+     * no provenance; see publish() above for the same CAN FD case. */
     struct zarc_native_observation o={.version=1,.epoch=peer_runtime.epoch,
-        .generation=++peer_generation,.tick=clock_ms(NULL),.value=value,.quality=ZARC_OBSERVATION_GOOD,.producer="remote"};
+        .generation=++peer_generation,.tick=clock_ms(NULL),.value=value,
+        .quality=ZARC_OBSERVATION_GOOD,.producer="remote",
+        .origin=ZARC_OBSERVATION_ORIGIN_UNKNOWN};
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX]; size_t n=0;
     return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK&&
         zarc_native_enqueue(&peer_queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK&&

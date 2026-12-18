@@ -48,6 +48,11 @@ struct zarc_freshness_sample {
     uint32_t sequence;
     uint32_t produced_ms;
     uint32_t quality;
+    /* Declared origin of the transported value (M-07): an enum
+     * zarc_observation_origin carried alongside the quality so a freshness
+     * assessment cannot turn a simulated or relayed value into a measurement
+     * claim. A zero-initialised sample is UNKNOWN, never HARDWARE. */
+    uint32_t origin;
 };
 
 struct zarc_freshness_tracker {

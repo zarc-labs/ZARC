@@ -95,7 +95,13 @@ static int publish(uint32_t generation, int value)
 {
     struct zarc_native_observation o = {
         .version = 1, .epoch = runtime.epoch, .generation = generation,
-        .tick = clock_ms(NULL), .value = value, .quality = ZARC_OBSERVATION_GOOD, .producer = "switch"
+        .tick = clock_ms(NULL), .value = value, .quality = ZARC_OBSERVATION_GOOD,
+        .producer = "switch",
+        /* The value comes from gpio_pin_get_dt() on the button above, so the
+         * producer path is a target device driver read. The field states what
+         * this path did, not what the platform underneath is: the same image on
+         * an emulator reports the driver read it performs. */
+        .origin = ZARC_OBSERVATION_ORIGIN_HARDWARE
     };
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX];
     size_t size = 0;
