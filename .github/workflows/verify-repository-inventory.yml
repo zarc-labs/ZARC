@@ -32,15 +32,7 @@ jobs:
           git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/audit-studio"
           git -C "$RUNNER_TEMP/audit-studio" fetch --no-tags origin main
           git -C "$RUNNER_TEMP/audit-studio" checkout --detach "$STUDIO_COMMIT"
-          # A pin that no longer reaches main audits a revision nobody can build
-          # on, so the pairing is reported against the revision it was made from.
-          git -C "$RUNNER_TEMP/audit-studio" merge-base --is-ancestor "$STUDIO_COMMIT" FETCH_HEAD
-          lag="$(git -C "$RUNNER_TEMP/audit-studio" rev-list --count "$STUDIO_COMMIT"..FETCH_HEAD)"
-          echo "pinned paired revision $STUDIO_COMMIT is merged into main, which is $lag commits ahead"
-          if [ "$lag" -gt "$STUDIO_MAX_BEHIND" ]; then
-            echo "::error::Studio pin $STUDIO_COMMIT is $lag commits behind main $(git -C "$RUNNER_TEMP/audit-studio" rev-parse FETCH_HEAD); refresh studio_commit in .github/zarc-studio-pin.json in this repository"
-            exit 1
-          fi
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin.sh" "$RUNNER_TEMP/audit-studio" https://github.com/zarc-labs/ZARC-Studio.git error
           mkdir -p "$RUNNER_TEMP/repository-inventory"
           python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"
           python3 -m engineering.tooling.verification.repository_inventory --root "$RUNNER_TEMP/audit-studio" --commit "$STUDIO_COMMIT" --output "$RUNNER_TEMP/repository-inventory/studio.json"

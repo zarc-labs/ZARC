@@ -271,16 +271,7 @@ jobs:
           path: studio
           persist-credentials: false
       - name: Confirm the pinned Studio revision is still merged into its main branch
-        run: |
-          set -euo pipefail
-          git -C studio fetch --no-tags https://github.com/zarc-labs/ZARC-Studio.git main
-          git -C studio merge-base --is-ancestor "$STUDIO_COMMIT" FETCH_HEAD
-          lag="$(git -C studio rev-list --count "$STUDIO_COMMIT"..FETCH_HEAD)"
-          echo "pinned Studio revision $STUDIO_COMMIT is merged into main, which is $lag commits ahead"
-          if [ "$lag" -gt "$STUDIO_MAX_BEHIND" ]; then
-            echo "::error::Studio pin $STUDIO_COMMIT is $lag commits behind main $(git -C studio rev-parse FETCH_HEAD); refresh studio_commit in .github/zarc-studio-pin.json in this repository"
-            exit 1
-          fi
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin.sh" studio https://github.com/zarc-labs/ZARC-Studio.git error
       - name: Scan cross-repository duplication
         run: python3 -B -m engineering.tooling.verification.duplication_review --platform . --studio studio > duplication-report.json
       - name: Gate the duplication surface against the reviewed baseline

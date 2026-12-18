@@ -58,20 +58,9 @@ jobs:
         with:
           node-version: '22'
       - name: Confirm the pinned Studio revision is still merged into its main branch
-        run: |
-          set -euo pipefail
-          git -C studio fetch --no-tags https://github.com/zarc-labs/ZARC-Studio.git main
-          # Pinning an unmerged or abandoned branch would let this journey certify a
-          # revision that no longer exists on any protected line of development.
-          git -C studio merge-base --is-ancestor "$STUDIO_COMMIT" FETCH_HEAD
-          lag="$(git -C studio rev-list --count "$STUDIO_COMMIT"..FETCH_HEAD)"
-          echo "pinned Studio revision $STUDIO_COMMIT is merged into main, which is $lag commits ahead"
-          # Deliberate warn-only drift check: this pin is a frozen historical baseline
-          # (the legacy portal was retired from Studio main in 122205d0), so growing
-          # lag is expected and must not fail the journey.
-          if [ "$lag" -gt "$STUDIO_MAX_BEHIND" ]; then
-            echo "::warning::frozen Studio baseline $STUDIO_COMMIT is $lag commits behind main $(git -C studio rev-parse FETCH_HEAD); this is intentional for the retired legacy portal - see frozen_baselines in .github/zarc-studio-pin.json"
-          fi
+        # Warn-only severity: this pin is a frozen historical baseline (the legacy
+        # portal was retired from Studio main in 122205d0), so growing lag is expected.
+        run: bash "$GITHUB_WORKSPACE/zarc/.github/scripts/verify-studio-pin.sh" studio https://github.com/zarc-labs/ZARC-Studio.git warn
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
