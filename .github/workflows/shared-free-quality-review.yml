@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Shared free quality review
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@7508ed4e7d05b3b15dc69007f27ed70a0efcf7e9
