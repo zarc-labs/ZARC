@@ -626,7 +626,7 @@ jobs:
           record = pathlib.Path(next(
               path for path in pathlib.Path(sys.prefix, "lib")
               .glob(f"python{sys.version_info.major}.{sys.version_info.minor}"
-                    "/site-packages/zarc_engineering-*.dist-info/METADATA"))))
+                    "/site-packages/zarc_engineering-*.dist-info/METADATA")))
           installed = re.search(r"^Requires-Python: (.+)$",
                                record.read_text(encoding="utf-8"), re.M).group(1).strip()
           if installed != declared:
