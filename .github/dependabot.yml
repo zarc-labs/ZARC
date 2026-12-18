@@ -1,15 +1,56 @@
 # SPDX-License-Identifier: Apache-2.0
-# Dependabot configuration. Three notes for reviewers of its pull requests:
+# Dependabot configuration. Notes for reviewers of its pull requests:
 # - CI actions in .github/workflows/ are SHA-pinned and estate dependency
 #   locks in .github/dependencies/ are hash-pinned; a Dependabot PR here must
 #   not be merged by rewriting those pins without the recorded verification
 #   this repository applies to every dependency change.
-# - The root pip ecosystem covers the pyproject.toml dependency declaration.
+# - Dependabot reads this file only from the repository default branch. On this
+#   repository the default branch is main while pre-main is the integration
+#   branch, so nothing below takes effect until it is on main. This is a
+#   correctness repair to the configuration, not an immediate protection gain.
 # - Proposals target pre-main, not the default branch: main advances only by a
 #   fast-forward promotion of pre-main, so a PR merged straight into main would
 #   break that rule and skip the consolidated verification run.
 version: 2
 updates:
+  # The Python surface this repository actually installs is the hash-pinned lock
+  # files under .github/dependencies/, enumerated by `git ls-files
+  # .github/dependencies` (7 tracked files). Six are pip-style
+  # `name==version --hash=sha256:...` locks: build-requirements.txt,
+  # inference-verification-requirements.txt, native-verification-requirements.txt,
+  # platform-verification-requirements.txt,
+  # studio-mdf-verification-requirements.txt and verification-requirements.txt.
+  # These carry the third-party code that verification runs on, so they are the
+  # dependency surface worth watching. Whether Dependabot's pip updater accepts
+  # these filenames (none is literally requirements.txt) and rewrites `--hash`
+  # pins is not verifiable from a branch; confirm on the network's
+  # dependabot/logs page once this file is on the default branch.
+  - package-ecosystem: "pip"
+    directory: "/.github/dependencies"
+    target-branch: pre-main
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+
+  # The tracked non-pip file in the same directory,
+  # .github/dependencies/verification-poppler-lock.txt, is an apt manifest:
+  # sha256 digests of Ubuntu poppler .deb packages. No Dependabot ecosystem
+  # reviews a bare digest list like this, so it is outside any entry here and
+  # stays under the repository's own pin-verification process.
+  #
+  # Root pip entry: pyproject.toml declares no [project] dependencies and no
+  # optional-dependency extras. An earlier comment here claimed this entry
+  # "covers the pyproject.toml dependency declaration", which described a
+  # declaration that does not exist. The only Python version pin in the file is
+  # [build-system] requires = ["setuptools==84.2.1"], which differs from the
+  # setuptools==84.1.0 pinned in .github/dependencies/build-requirements.txt, so
+  # this entry is kept for that pin and is not proof that Dependabot proposes
+  # build-system requires changes.
   - package-ecosystem: "pip"
     directory: "/"
     target-branch: pre-main

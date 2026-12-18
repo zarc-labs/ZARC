@@ -1,0 +1,257 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Prove the catalog's executable flags match reality and the dispatcher reaches them.
+
+Two defects this file exists to keep closed:
+
+* `check_campaign_pins` was registered `executable=False` while its module
+  carries a real `if __name__ == "__main__":` guard, so `zarc
+  dependencies check-campaign-pins` answered "Unknown ZARC command" while CI ran
+  the same gate by raw module path. `tests/test_tooling_layout.py` compared the
+  catalog's shape but never compared the flag against the guard.
+* the dispatcher refused every command when it was not standing in a source
+  checkout, which is exactly the state an installed `zarc` console script is in.
+
+Nothing here runs a campaign. Dispatch is proven by patching the subprocess call
+and asserting the target the dispatcher asked for, so the gate is fast, offline
+and side-effect free.
+"""
+from __future__ import annotations
+
+import ast
+from contextlib import contextmanager
+import io
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from engineering import cli
+from engineering.tooling.catalog import ALIASES, TOOLS
+from engineering.tooling.quality import check_tooling_surface as gate
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@contextmanager
+def capturing_call(return_value: int = 0):
+    """Intercept the process spawn so dispatch can be proven without running it."""
+    calls = []
+
+    def fake(command, **kwargs):
+        calls.append((command, kwargs))
+        return return_value
+
+    with patch.object(cli.subprocess, "call", side_effect=fake):
+        yield calls
+
+
+class CatalogFlagReconciliationTests(unittest.TestCase):
+    """`executable` must mean "this module has a guard", in both directions."""
+
+    def test_flag_matches_the_guard_for_every_registered_entry(self):
+        for name, tool in sorted(TOOLS.items()):
+            path = ROOT / "src" / (tool.module.replace(".", "/") + ".py")
+            with self.subTest(entry=name):
+                self.assertTrue(path.is_file(), path)
+                self.assertEqual(
+                    tool.executable, gate.has_main_guard(path),
+                    f"{name} declares executable={tool.executable} but "
+                    f"{tool.module} has a __main__ guard of "
+                    f"{gate.has_main_guard(path)}")
+
+    def test_guard_detection_reads_the_guard_not_the_filename(self):
+        # Positive control on the scanner itself: a guard at module scope is
+        # found, a nested `if` and a bare mention are not.
+        with TemporaryDirectory() as tmp:
+            real = Path(tmp) / "real.py"
+            real.write_text('import sys\nif __name__ == "__main__":\n    raise SystemExit(0)\n',
+                            encoding="utf-8")
+            nested = Path(tmp) / "nested.py"
+            nested.write_text("def main():\n    if __name__ == '__main__':\n        return 1\n",
+                              encoding="utf-8")
+            mentioned = Path(tmp) / "mentioned.py"
+            mentioned.write_text('"""Discussion of __name__ == __main__ only."""\n',
+                                 encoding="utf-8")
+            self.assertTrue(gate.has_main_guard(real))
+            self.assertFalse(gate.has_main_guard(nested),
+                             "a guard that cannot run the module must not count")
+            self.assertFalse(gate.has_main_guard(mentioned),
+                             "prose must not count as an entry point")
+
+    def test_executable_count_tracks_the_guard_census(self):
+        census = gate.summary(ROOT)
+        self.assertEqual(census["catalog_executable"], census["guarded_and_catalogued"],
+                         "a catalogued command without a guard, or a guard without a "
+                         "command, slipped past the flag reconciliation")
+        self.assertGreater(census["catalog_entries"], 0)
+        self.assertGreater(census["guarded_modules"], census["catalog_executable"])
+
+
+class DispatcherReachabilityTests(unittest.TestCase):
+    """Every genuinely executable entry is reachable through the dispatcher."""
+
+    @staticmethod
+    def command_for(name: str) -> str:
+        return name.replace("_", "-")
+
+    def test_every_executable_entry_dispatches_to_its_module(self):
+        executable = {name: tool for name, tool in TOOLS.items() if tool.executable}
+        self.assertTrue(executable)
+        for name, tool in sorted(executable.items()):
+            with self.subTest(entry=name):
+                with capturing_call(0) as calls:
+                    code = cli.main([tool.domain, self.command_for(name), "--dispatch-probe"])
+                self.assertEqual(code, 0, f"dispatcher refused {tool.domain} {name}")
+                self.assertEqual(len(calls), 1, f"{name} spawned {len(calls)} processes")
+                command, kwargs = calls[0]
+                self.assertEqual(command[:3], [sys.executable, "-m", tool.module])
+                self.assertEqual(command[3:], ["--dispatch-probe"])
+                self.assertIn("cwd", kwargs, "the dispatcher dropped the working directory")
+
+    def test_library_entries_stay_unreachable(self):
+        for name, tool in sorted(TOOLS.items()):
+            if tool.executable:
+                continue
+            with self.subTest(entry=name):
+                with capturing_call(0) as calls:
+                    code = cli.main([tool.domain, self.command_for(name), "--dispatch-probe"])
+                self.assertEqual(code, 2, f"{tool.module} has no guard and must not dispatch")
+                self.assertEqual(calls, [])
+
+    def test_aliases_dispatch_to_their_registered_target(self):
+        for (domain, command), name in sorted(ALIASES.items()):
+            with self.subTest(alias=f"{domain} {command}"):
+                self.assertTrue(TOOLS[name].executable,
+                                f"alias {domain} {command} points at a non-executable entry")
+                with capturing_call(0) as calls:
+                    code = cli.main([domain, command, "--dispatch-probe"])
+                self.assertEqual(code, 0)
+                self.assertEqual(calls[0][0][:3],
+                                 [sys.executable, "-m", TOOLS[name].module])
+
+    def test_the_campaign_pin_gate_is_reachable_by_the_command_line(self):
+        # The reported defect, named directly: CI runs this module by path, so
+        # `zarc dependencies check-campaign-pins` must reach the same thing.
+        with capturing_call(0) as calls:
+            code = cli.main(["dependencies", "check-campaign-pins", "--dispatch-probe"])
+        self.assertEqual(code, 0, "the dispatcher still refuses check_campaign_pins")
+        self.assertEqual(
+            calls[0][0][:3],
+            [sys.executable, "-m",
+             "engineering.tooling.dependencies.check_campaign_pins"])
+
+    def test_unregistered_command_is_still_refused(self):
+        with capturing_call(0) as calls:
+            self.assertEqual(cli.main(["dependencies", "not-a-real-tool", "--x"]), 2)
+            self.assertEqual(cli.main(["nonsense-domain", "anything", "--x"]), 2)
+        self.assertEqual(calls, [])
+
+
+class InstalledSurfaceTests(unittest.TestCase):
+    """The `zarc` console script must do something coherent outside a checkout."""
+
+    @staticmethod
+    def _fake_installed_root(tmp: str) -> Path:
+        # Mirrors <prefix>/lib/python3.x/site-packages/engineering/cli.py: the
+        # layout-derived parent exists but is not a repository.
+        site = Path(tmp) / "lib" / "python3" / "site-packages" / "engineering"
+        site.mkdir(parents=True)
+        return site
+
+    def test_checkout_detection_requires_both_markers(self):
+        self.assertEqual(cli._resolve_root(), ("checkout", cli.ROOT))
+        with TemporaryDirectory() as tmp:
+            bare = Path(tmp)
+            self.assertFalse(cli._is_checkout(bare), "an empty directory is not a checkout")
+            (bare / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+            self.assertFalse(cli._is_checkout(bare),
+                             "pyproject.toml alone must not read as the ZARC checkout")
+
+    def test_module_commands_still_dispatch_when_installed(self):
+        with TemporaryDirectory() as tmp:
+            site = self._fake_installed_root(tmp)
+            workspace = Path(tmp) / "workspace"
+            workspace.mkdir()
+            previous = os.getcwd()
+            try:
+                os.chdir(workspace)
+                with patch.object(cli, "ROOT", site):
+                    self.assertEqual(cli._resolve_root(), ("installed", workspace.resolve()))
+                    with capturing_call(0) as calls:
+                        code = cli.main(["dependencies", "audit", "--help"])
+            finally:
+                os.chdir(previous)
+        self.assertEqual(code, 0, "the installed dispatcher refused a module command")
+        command, kwargs = calls[0]
+        self.assertEqual(command[:3], [sys.executable, "-m",
+                                       "engineering.tooling.dependencies.dependency_review"])
+        self.assertEqual(kwargs["cwd"], workspace)
+        self.assertEqual(kwargs["env"], dict(os.environ),
+                         "the installed surface must pass the ambient environment "
+                         "through, not a checkout PYTHONPATH it invented")
+
+    def test_repository_file_command_fails_with_an_actionable_message(self):
+        # `requirements verify` runs a repository script no wheel ships. Outside a
+        # checkout it must say what is missing and what to do, and must not spawn.
+        with TemporaryDirectory() as tmp:
+            site = self._fake_installed_root(tmp)
+            workspace = Path(tmp) / "workspace"
+            workspace.mkdir()
+            previous = os.getcwd()
+            try:
+                os.chdir(workspace)
+                with patch.object(cli, "ROOT", site):
+                    with capturing_call(0) as calls:
+                        with patch.object(sys, "stderr", new_callable=io.StringIO) as err:
+                            code = cli.main(["requirements", "verify"])
+            finally:
+                os.chdir(previous)
+        message = err.getvalue()
+        self.assertEqual(code, 2)
+        self.assertEqual(calls, [], "a missing repository file must not be spawned anyway")
+        self.assertIn("needs a source checkout", message)
+        self.assertIn("verify_requirements_5.py", message)
+        self.assertIn("python -m engineering", message)
+
+    def test_installed_surface_reaches_the_campaign_pin_gate_too(self):
+        with TemporaryDirectory() as tmp:
+            site = self._fake_installed_root(tmp)
+            workspace = Path(tmp) / "workspace"
+            workspace.mkdir()
+            previous = os.getcwd()
+            try:
+                os.chdir(workspace)
+                with patch.object(cli, "ROOT", site):
+                    with capturing_call(0) as calls:
+                        code = cli.main(["dependencies", "check-campaign-pins", "--dispatch-probe"])
+            finally:
+                os.chdir(previous)
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[0][0][:3],
+                         [sys.executable, "-m",
+                          "engineering.tooling.dependencies.check_campaign_pins"])
+
+
+class GateModuleIsSelfConsistentTests(unittest.TestCase):
+    """The gates added with this change are themselves catalogued and attributed."""
+
+    def test_quality_package_modules_are_registered_and_attributed(self):
+        for name in ("check_tooling_surface", "measure_coverage"):
+            with self.subTest(entry=name):
+                self.assertIn(name, TOOLS)
+                self.assertTrue(TOOLS[name].executable)
+                path = ROOT / "src" / (TOOLS[name].module.replace(".", "/") + ".py")
+                self.assertTrue(path.is_file())
+                lines = path.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(lines[0], "# SPDX-License-Identifier: Apache-2.0")
+                tree = ast.parse("\n".join(lines))
+                self.assertIsInstance(tree.body[0], ast.Expr,
+                                      "a gate module must open with a docstring")
+                self.assertTrue(ast.get_docstring(tree).strip())
+                self.assertTrue(gate.has_main_guard(path))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,14 @@
+{
+  "history": [],
+  "line_floor": null,
+  "measurement": {
+    "native_gcov_percent": "NOT MEASURED",
+    "python_line_percent": "NOT MEASURED",
+    "python_line_percent_note": "A local run of this gate on the review host refused: one selected module (tests.test_generate_test_command_map) is red because docs/verification/test-command-map.md is stale for the test modules added by this change, and a refusal writes no number. An exploratory coverage.py 7.18.0 run over sixteen of the selected modules measured 2.45 percent, which is reported as a size signal only and must not be used as a floor: it is not a run of the whole selection and the host coverage version is not the pinned one.",
+    "reason": "No number is recorded because no accepted measurement exists. The gate refuses rather than inventing a floor, and the programme rule forbids local installs and builds, so the baseline must be established in the verification environment that pins coverage==7.6.12. Run `python -m engineering.tooling.quality.measure_coverage --bootstrap` there and commit the file it writes. A floor invented without a measurement is decoration, so the gate refuses while this file says NOT MEASURED."
+  },
+  "policy": "The checked-in Python line-coverage floor for the bounded test set in engineering/tooling/quality/measure_coverage.py SELECTED_TESTS. The floor may rise and may never fall; the gate enforces that, and --bootstrap only fills an unrecorded slot. History is the ratchet record, capped to the last twenty writes.",
+  "schema": "zarc.coverage-floor/1",
+  "selected_test_modules": "engineering.tooling.quality.measure_coverage.SELECTED_TESTS",
+  "status": "NOT MEASURED"
+}
