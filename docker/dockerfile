@@ -113,10 +113,11 @@ RUN RUNNER_TEMP=/opt bash /opt/provision/install-sdk.sh \
 # 5. Zephyr workspace at the independently approved revision. The verifier is
 #    the same script every gate runs, so the checkout identity is not assumed.
 COPY --chmod=0755 .github/scripts/verify-dependency-source.sh /opt/provision/verify-dependency-source.sh
+COPY --chmod=0755 .github/scripts/west-update.sh /opt/provision/west-update.sh
 RUN west init -m https://github.com/zephyrproject-rtos/zephyr --mr "${ZEPHYR_VERSION}" "${ZEPHYR_WORKSPACE}" \
     && bash /opt/provision/verify-dependency-source.sh "${ZEPHYR_WORKSPACE}/zephyr" "${ZEPHYR_COMMIT}" \
     && cd "${ZEPHYR_WORKSPACE}" \
-    && west update \
+    && bash /opt/provision/west-update.sh \
     && "${LAB_VENV}/bin/pip" install --no-cache-dir -r "${ZEPHYR_WORKSPACE}/zephyr/scripts/requirements.txt" \
     && bash /opt/provision/verify-dependency-source.sh "${ZEPHYR_WORKSPACE}/zephyr" "${ZEPHYR_COMMIT}"
 # Residual risk, stated rather than hidden (audit finding M-22): the file above is
@@ -145,7 +146,7 @@ RUN west init -m https://github.com/zephyrproject-rtos/zephyr --mr "${ZEPHYR_VER
 #     changes no check and no verdict.
 RUN cd "${ZEPHYR_WORKSPACE}" \
     && west config manifest.group-filter "+optional,+babblesim" \
-    && west update \
+    && bash /opt/provision/west-update.sh \
     && west manifest --freeze > /opt/west-manifest-frozen.yml \
     && grep -c 'revision:' /opt/west-manifest-frozen.yml
 

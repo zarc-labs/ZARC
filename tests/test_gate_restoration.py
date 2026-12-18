@@ -399,7 +399,8 @@ class HeavyGateCapabilityTests(unittest.TestCase):
     def test_zephyr_runtime_actually_runs_twister_and_reconciles(self):
         executed = commands(load("verify-zephyr-runtime-virtual.yml"))
         for prefix in ("west twister ", "bash .github/scripts/install-native-host-tools.sh"
-                       " virtual-runtime", "west init ", "west update",
+                       " virtual-runtime", "west init ",
+                       "bash \"$GITHUB_WORKSPACE/.github/scripts/west-update.sh\"",
                        "python -m engineering.platform.generate_runnable_allocations"):
             with self.subTest(fragment=prefix):
                 self.assertTrue(any(prefix in line for line in executed),

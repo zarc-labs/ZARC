@@ -41,7 +41,7 @@ jobs:
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
-          west update
+          bash "$GITHUB_WORKSPACE/.github/scripts/west-update.sh"
           # Authority: this requirements file ships inside the Zephyr checkout whose
           # revision this step pins and SHA-verifies via verify-dependency-source.sh,
           # so the installed versions come from that reviewed revision and are not a

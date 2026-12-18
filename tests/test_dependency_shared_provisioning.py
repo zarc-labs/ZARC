@@ -42,5 +42,39 @@ class DependencySharedProvisioningTests(unittest.TestCase):
         self.assertIn("no execution transcript for", content)
         self.assertIn("no firmware image for", content)
 
+    def test_west_update_runs_once_through_the_shared_retry_wrapper(self):
+        # 2026-12-18: consolidated run 50394881456 lost four jobs and run 50390581454 two
+        # more to `ERROR: update failed for project <name>` on four and two different
+        # upstream projects inside four minutes, while every one of those upstreams answered
+        # `git ls-remote` from the maintainer machine. Thirteen call sites each re-implemented
+        # the same unguarded fetch, so one throttled minute reddened a fan-out. The recipe
+        # now lives once in .github/scripts/west-update.sh; a bounded retry there is not a
+        # weakened check, because the callers keep their own identity assertions.
+        root = Path(__file__).resolve().parents[1]
+        wrapper = root / ".github" / "scripts" / "west-update.sh"
+        self.assertTrue(wrapper.exists(), "the shared west update wrapper vanished")
+        text = wrapper.read_text(encoding="utf-8")
+        self.assertIn("set -euo pipefail", text)
+        self.assertIn('west update "$@"', text)
+        self.assertIn("WEST_UPDATE_ATTEMPTS", text, "the retry must stay capped, not infinite")
+        self.assertIn("failed after", text, "the last failure must be reported, not swallowed")
+
+        bare = []
+        for workflow in sorted((root / ".github" / "workflows").glob("*.yml")):
+            content = workflow.read_text(encoding="utf-8")
+            for line in content.splitlines():
+                if line.strip() == "west update":
+                    bare.append(f"{workflow.name}: {line.strip()}")
+        self.assertEqual(bare, [], "these steps run west update without the retry wrapper")
+
+        dockerfile = (root / "docker" / "dockerfile").read_text(encoding="utf-8")
+        self.assertNotIn("&& west update", dockerfile,
+                         "the image build runs west update without the retry wrapper")
+        self.assertIn("COPY --chmod=0755 .github/scripts/west-update.sh", dockerfile)
+        self.assertLess(dockerfile.index("COPY --chmod=0755 .github/scripts/west-update.sh"),
+                        dockerfile.index("bash /opt/provision/west-update.sh"),
+                        "the wrapper must be copied before the build calls it")
+
+
 if __name__ == "__main__":
     unittest.main()
