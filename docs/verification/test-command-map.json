@@ -65,6 +65,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_action_pin_consistency.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_aggregate_verification.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -2839,6 +2844,9 @@
     "tests/test_acceptance_verdict.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_action_pin_consistency.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_aggregate_verification.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-architecture.yml (module)"
@@ -3409,11 +3417,11 @@
   "totals": {
     "ci_source_files": 124,
     "discovery_rules": 51,
-    "suites": 551,
-    "suites_only_in_aggregate_campaign": 189,
-    "suites_under_tests": 505,
+    "suites": 552,
+    "suites_only_in_aggregate_campaign": 190,
+    "suites_under_tests": 506,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 209
+    "suites_with_one_executor": 210
   },
   "uncovered_unexempt": []
 }
