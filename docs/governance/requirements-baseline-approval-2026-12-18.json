@@ -1,0 +1,96 @@
+{
+  "schema": "zarc.governance.successor-approval-record/1",
+  "record": "requirements-baseline-approval-2026-12-18",
+  "provenance": "DELEGATED_AGENT_OWNER_2026-12-18",
+  "provenance_note": "Recorded by a delegated agent under the owner's 2026-12-18 delegation. No human identity is asserted as decider, reviewer, approver or sign-off authority anywhere in this record.",
+  "recorded_at": "2026-12-18T14:27:43Z",
+  "decision_class": "OWNER_DIRECTION",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "status_vocabulary_source": "docs/governance/formal-approval-mechanism-2026-12-12.json",
+  "authority": "Project owner delegation of 2026-12-18, executed by a delegated agent",
+  "decision_date": "2026-12-18",
+  "subject": {
+    "repository": "zarc-labs/ZARC",
+    "requirements_baseline": "requirements-v5.0.0-terminology-draft.1",
+    "release_version_affected": "1.0.0"
+  },
+  "decision": "The requirements baseline requirements-v5.0.0-terminology-draft.1 is confirmed as the normative requirements authority for the 1.0.0 release.",
+  "approval_scope": "Requirements-only terminology revision; product acceptance NOT RUN.",
+  "approval_scope_source": "Byte-identical to the existing approval_scope string in docs/requirements/5.0.0/approval.json and to the SCOPE literal in docs/verify_requirements_5.py; not widened by this record.",
+  "acceptance_evidence": "NOT RUN",
+  "what_this_record_is": [
+    "The owner's normative-authority direction for 1.0.0, recorded in the governance authority repository.",
+    "An OWNER_DIRECTION act, the same decision class and status token the gate already defines for the 2026-12-08 direction in docs/architecture/5.0.0/baseline.json maintainer_approval."
+  ],
+  "what_this_record_is_not": [
+    "Not a formal signed baseline approval. docs/requirements/5.0.0/approval.json remains status PENDING, signer null, approved_at null, selected_scope null, signature null, unchanged and byte-identical to its base-revision blob.",
+    "Not product acceptance. acceptance_evidence remains NOT RUN in the controlled record and here.",
+    "Not an independent human review, which remains NOT RECORDED.",
+    "Not a requirements freeze; no tag was created and requirements_baseline.tag remains null.",
+    "Not a change to any register row: all 382 requirements.csv rows remain Status DRAFT and Evidence NOT RUN."
+  ],
+  "why_the_controlled_record_was_not_mutated": {
+    "summary": "Every edit the delegation asked for inside docs/requirements/5.0.0/approval.json is a verification failure or requires an artifact outside the authorised write set, so a successor record is the only honest form.",
+    "constraints": [
+      {
+        "file": "docs/verify_requirements_5.py",
+        "line": 258,
+        "assertion": "set(approval) == {\"decision\", \"signature\"}",
+        "consequence": "No top-level provenance key can be added."
+      },
+      {
+        "file": "docs/verify_requirements_5.py",
+        "line": 269,
+        "assertion": "set(decision) == {baseline, change_request, approval_scope, manifest_sha256, artifact_sha256, acceptance_evidence, status, signer, approved_at, selected_scope}",
+        "consequence": "The decision object admits exactly ten keys, so no field exists to carry delegation provenance. The delegation's instruction to add or extend a provenance field is not satisfiable in this schema."
+      },
+      {
+        "file": "docs/verify_requirements_5.py",
+        "lines": "271-274",
+        "assertion": "if status == PENDING: signature is None and signer, approved_at and selected_scope are all None (message: pending approval claims assent)",
+        "consequence": "Populating signer and approved_at while status stays PENDING fails the verifier outright."
+      },
+      {
+        "file": "docs/verify_requirements_5.py",
+        "lines": "276-306",
+        "assertion": "status APPROVED requires an allowed-signers file for this baseline, a UTC timestamp, a non-empty selected_scope, and a signature string that verifies with ssh-keygen -Y verify",
+        "consequence": "Measured 2026-12-18: .github/allowed-signers/requirements-v5.0.0-terminology-draft.1 is absent; the directory holds only requirements-v5.0.0, which is not the path the verifier derives from BASELINE. .github/ is outside this delegation's write set."
+      },
+      {
+        "file": "docs/verify_requirements_5.py",
+        "line": 363,
+        "assertion": "row Status must be DRAFT while approval is PENDING and BASELINED once it is APPROVED",
+        "consequence": "Measured 2026-12-18: all 382 rows read DRAFT. Flipping approval.json to APPROVED therefore requires editing docs/requirements/5.0.0/requirements.csv, a controlled hash-bound register outside this write set."
+      },
+      {
+        "file": "src/engineering/tooling/governance/approval_vocabulary.py",
+        "line": 139,
+        "assertion": "requirements_baseline.approval_decision must equal the controlled approval.json status",
+        "consequence": "Flipping approval.json alone makes the paired gate report a contradiction, because docs/architecture/5.0.0/baseline.json also sits outside this write set."
+      },
+      {
+        "file": "docs/governance/delegated-decisions-2026-12-17.md",
+        "section": "8",
+        "assertion": "no agent-generated or agent-held signing key may be used for real approvals",
+        "consequence": "A delegated agent cannot manufacture the SSH signature the APPROVED branch requires, and a signature that does not verify is a red gate, not an approval."
+      }
+    ]
+  },
+  "route_to_the_formal_act": [
+    "1. An owner-enrolled signing key and the principal it names (WP-09.09, still DEFERRED; docs/governance/owner-signing-key-enrollment.md remains pending owner action).",
+    "2. .github/allowed-signers/requirements-v5.0.0-terminology-draft.1 carrying that principal, at the path the verifier derives from BASELINE.",
+    "3. Status DRAFT -> BASELINED across the 382 register rows, which invalidates the DOCX and PDF artifact digests bound in the decision object; both artifacts must be republished and re-hashed.",
+    "4. docs/architecture/5.0.0/baseline.json maintainer_approval act states and requirements_baseline.approval_decision brought to agree, per the paired gate.",
+    "5. python -m engineering governance baseline-approval sign --key ... --signer ... --scope ... then freeze --tag ...; the tool refuses rather than writes an approval the verifier would reject."
+  ],
+  "verification": {
+    "basis": "Completed local measurements at base revision, not a dispatched CI run.",
+    "base_revision": "963d1cf80fe28f87cd00ff32fe1966e0c8151839",
+    "commands": [
+      "python docs/verify_requirements_5.py -> PASS; Approval: PENDING; acceptance: NOT RUN (exit 0)",
+      "python -c requirements.csv Status/Evidence census -> 382 rows, 382 DRAFT, 382 NOT RUN",
+      "python -c .github/allowed-signers listing -> requirements-v5.0.0 only; expected requirements-v5.0.0-terminology-draft.1 absent",
+      "git hash-object docs/requirements/5.0.0/approval.json -> 20a49c68ca83fe283dad9046fb1c45024064bc6e"
+    ]
+  }
+}
