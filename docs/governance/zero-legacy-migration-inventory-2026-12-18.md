@@ -3,9 +3,17 @@
 
 Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-18`.
 
-This is the single revision-bound migration inventory required by
+This is the authoritative revision-bound **element/owner-disposition** inventory for
 [#1269](https://github.com/zarc-labs/ZARC/issues/1269) checklist item 1, spanning
-zarc-labs/OAIF, zarc-labs/ZARC and zarc-labs/ZARC-Studio. It extends
+zarc-labs/OAIF, zarc-labs/ZARC and zarc-labs/ZARC-Studio: the 13 legacy-structural
+elements and their owner dispositions recorded below are the view of record. When this
+document was authored the sentence read "the single revision-bound migration inventory";
+that unscoped claim is superseded — the leg/path/identity view of item 1 is the
+machine-readable register
+[`zero-legacy-migration-inventory.json`](zero-legacy-migration-inventory.json), whose
+index [`zero-legacy-migration-inventory.md`](zero-legacy-migration-inventory.md) carries
+the single authoritative reconciliation of the two views ("Authority and
+reconciliation"). Neither view supersedes the other. It extends
 [`docs/governance/structural-migration-status-2026-12-17.md`](structural-migration-status-2026-12-17.md),
 which records (item "What remains for #1269 acceptance", point 1) that no such single
 artifact existed at the revisions inspected there. A full-tree search for
@@ -13,8 +21,9 @@ artifact existed at the revisions inspected there. A full-tree search for
 repositories at the revisions bound below found no competing inventory: the only hits
 were this repository's master task register rows, the 2026-12-17 status snapshot named
 above, issue titles, and a Studio audit snapshot that merely records issue #1269's title.
-This document therefore creates the inventory rather than duplicating one, and the status
-snapshot remains the coordination point it claims to be.
+That search result is retained as the record of its moment; the machine-readable leg
+register postdates it. The status snapshot remains the coordination point it claims to
+be.
 
 **Scope boundary:** #1269 item 3 (the actual OAIF authority/consumer cutover) is hard-gated
 on OAIF #16 (normative admission, OPEN) and OAIF #60 (shared release consumption and
