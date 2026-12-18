@@ -20,6 +20,19 @@
 # the index under build isolation. Hashes for a partially hashed file are therefore
 # worse than no hashes: they make a correct install impossible.
 #
+# Why pykwalify is 1.8.0 and not 1.7.0: `west/manifest.py` imports `pykwalify.core`
+# at module scope, and 1.7.0's core.py starts with `import imp`. The standard library
+# removed `imp` in 3.12, so every runner here (CI provisions 3.12, and the same failure
+# reproduces on 3.14) dies on `west init` with `ModuleNotFoundError: No module named
+# 'imp'`. 1.8.0 -- the current PyPI release -- replaced that import with
+# `importlib.machinery.SourceFileLoader`, and in doing so switched its YAML backend
+# from PyYAML to ruamel.yaml, which is why ruamel.yaml is a member below while pyyaml
+# stays for west itself. Before this lock the resolvers picked 1.8.0 on their own;
+# naming 1.7.0 was the regression, not the release. ruamel.yaml 0.19.1 is
+# `py3-none-any` and puts its compiled accelerator (`ruamel.yaml.clib`) behind the
+# `oldlibyaml`/`libyaml` extras, so naming it alone keeps the `--no-deps` closure
+# complete.
+#
 # Open residual, stated instead of pointing at a closing step: this header used to
 # cite the `container-scope` job of verify-distribution-packaging.yml, and that job
 # only decides whether the lab image needs rebuilding. Because this file carries no
@@ -44,10 +57,11 @@ west==1.4.0
 packaging==26.4
 colorama==0.4.6
 pyyaml==6.0.5
-pykwalify==1.7.0
+pykwalify==1.8.0
 python-dateutil==2.9.0.post0
 six==1.17.0
 docopt==0.6.2
+ruamel.yaml==0.19.1
 pytest==9.2.0
 iniconfig==2.3.1
 pluggy==1.7.0
