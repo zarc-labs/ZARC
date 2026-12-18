@@ -1,5 +1,7 @@
 # Configuration and evidence control
 
+
+Commit pin: 5e538bcd89f843032e769d6393970c5ccd86c764
 NewtonRedRing is the sole maintainer and repository approver. Code review by the maintainer is a repository decision. A separate qualified reviewer or recipient must provide any independent evidence or acceptance required by the controlled scope.
 
 ## Protected main

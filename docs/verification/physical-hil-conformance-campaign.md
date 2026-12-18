@@ -1,5 +1,7 @@
 # Physical / HIL / conformance acceptance campaign (ZARC 5.0.0)
 
+
+Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
 Status: **PREPARED — execution NOT RUN.** This is the turnkey instrument that closes the
 L6 (physical/HIL) and L7 (profile acceptance / conformance) layers when real hardware,
 CI native-build evidence, and an authorized decision exist. Nothing here asserts a physical

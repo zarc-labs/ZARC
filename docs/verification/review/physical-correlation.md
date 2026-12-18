@@ -1,5 +1,7 @@
 # Candidate virtual-to-physical correlation plan — NOT APPROVED
 
+
+Commit pin: e2039977a777337ab89313eabe991fc6edcfc6aa
 Scope: DD-009 candidate STM32H743ZI Nucleo-144 low-voltage bench. No real
 vehicle, safety-critical actuator, traction or high-voltage system. Before
 physical execution, satisfy every DD-009 entry condition, identify the board

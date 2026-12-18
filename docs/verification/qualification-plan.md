@@ -1,5 +1,7 @@
 # Candidate verification, qualification and validation plan
 
+
+Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
 Status: review input, not approved execution authorization. Requirements approval PENDING; product acceptance NOT RUN.
 
 Generate the [validation and verification worklists](review/README.md) from the active needs, requirements, clauses and architecture allocation. All 54 needs are traced to requirement IDs; all 382 requirements and 46 clauses retain their own acceptance criteria and applicable scope. Clause rows show the parent gate and profile as inherited planning context in `planning_basis`. They keep their own criterion, scope, method and architecture allocation. Linkage is structural only; confirm adequacy with actual stakeholders. Existing H0 and candidate implementation links are not qualification verdicts.

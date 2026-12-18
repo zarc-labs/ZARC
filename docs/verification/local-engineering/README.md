@@ -1,5 +1,7 @@
 # H0 verification record
 
+
+Commit pin: d34ab17b195993e79f27b2f5023728ada35da9a2
 Status: integrated development procedure; historical execution evidence is on PR #316 at `97b58f50fc0a8017dc0d5674f4fa29441b4fdab1`; **system requirement acceptance NOT RUN**.
 
 This directory holds the verification procedure and status for the H0 engineering

@@ -1,5 +1,7 @@
 # Issue #836 — bounded voluntary independent review brief
 
+
+Commit pin: eb177ea9c68762d7698574c35e4423bc76861b47
 Public-safe candidate invitation scope for owner review, not an outreach message, reviewer appointment or signed engagement. Pin ZARC 04ec85ad769e0db5b091e3397ef7d46f772483c7, tree 77f21bda5aa50491e4cb033b0bd198411e904488, requirements.csv blob ca1cb795f040ca570d81c2a241ca0770ec75cb7a, clauses.csv blob 6a3c80f21acb57b63022d2da17c5518ecadc6719. Requirements remain DRAFT / NOT RUN. Selected clauses ZARC-ENG-006.1 (inspectable offline handoff, identity, scope, separate verdicts) and ZARC-VER-022.1 (independent evidence actors and approval gate). Parent ENG-009 and EVD-002 govern separation/invalidation. This bounded review does not satisfy complete architecture review #822 or physical acceptance #831.
 
 Proposed timebox: one review of the public synthetic local-file package and one correction/review round, maximum four voluntary hours initially; participant may decline or stop without obligation. Owner and reviewer agree exact scope and deliverables before work. No paid work, purchase or personal expense, no promotional requirement, no obligation to approve, no access to private repositories, confidential supplier evidence, credentials, production vehicles or personal data. Use existing public source and independently supplied expected hashes in approved fixture. Reviewer may request clarifications and record unsupported or unavailable input.

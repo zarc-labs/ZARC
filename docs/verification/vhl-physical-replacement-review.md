@@ -1,5 +1,7 @@
 # ZARC Virtual Hardware Lab — physical-hardware replacement review
 
+
+Commit pin: 20b5066efbbb26d78b63c06a6bb1343b247276dd
 | Field | Value |
 | --- | --- |
 | Review date | 2026-12-09 |

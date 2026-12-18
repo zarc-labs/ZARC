@@ -1,5 +1,7 @@
 # Historical branch reconciliation
 
+
+Commit pin: 6b3b249463ef4a00b271cce7094c3247745fe06d
 <!-- SPDX-License-Identifier: MIT -->
 
 Snapshot: 2026-12-10, main `d7f7b0c97166840a39f93b341608543868e45d3f`. Development history reconciliation only; not technical acceptance.

@@ -1,5 +1,7 @@
 # Dependency advisory and support closure
 
+
+Commit pin: 29ec433b892f657f3f865c4dc6bb74001ece45bf
 Status: HOLD; this record is a review procedure, not an advisory scan or a finding of no vulnerabilities. Tracks #372 and ARC-025.
 
 For every resolved component (including transitive Python wheels, native libraries, firmware, SDK bundles, container/OS packages, GitHub Actions and website assets), retain: exact package identity (purl where available), version/digest, configuration, upstream advisory source, distribution advisory source, checked date, applicable advisory identifiers, applicability rationale, upstream support/end date, compensating action, owner and evidence digest. Unknown or unsupported components remain held unless authorized under the release process.

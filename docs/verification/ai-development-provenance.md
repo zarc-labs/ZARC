@@ -1,5 +1,7 @@
 # AI-assisted development provenance and assurance
 
+
+Commit pin: df7c263b2b9034be57f1f8bad57f4ca33c3ba74a
 Status: candidate project disclosure for maintainer review. Evidence cut-off:
 [7bc2b86fce3fa789711f2bf3f7fc6022f53f81fa](https://github.com/zarc-labs/ZARC/commit/7bc2b86fce3fa789711f2bf3f7fc6022f53f81fa),
 2026-12-10. This is not a complete authorship audit or an acceptance decision.

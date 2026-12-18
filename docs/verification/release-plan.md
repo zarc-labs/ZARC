@@ -1,5 +1,7 @@
 # Candidate release plan and criteria
 
+
+Commit pin: 4374ad87738c24f8216bd244f3d8a3011808c131
 Status: proposed; no product release authorized. Historical signed requirements release and active pending requirements revision are distinct.
 
 Release owner names scope, product configuration, supported profiles, artifact identities, source and toolchain revisions, support/end-of-life policy, selected requirements/clauses, dependencies, and applicable approval authorities. Quality owner checks all criteria before publishing:

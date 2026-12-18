@@ -1,5 +1,7 @@
 # ZARC 5.0.0 - Requirements Realization Gap Analysis
 
+
+Commit pin: 1de2d8e32e1561df57f5d56f472145a7584d0505
 **Generated file.** `python -m engineering evidence gap-analysis` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 

@@ -1,5 +1,7 @@
 # Dependency distribution closure
 
+
+Commit pin: ef61368c647b05075d59f55e043d1385710bee16
 Status: HOLD for affected distribution; no legal or supplier approval asserted. Tracks #372, ARC-025, ZARC-VER-003 and ZARC-VER-021.
 
 | Item | Owner role | Required evidence | Disposition |

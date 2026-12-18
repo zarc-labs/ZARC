@@ -1,5 +1,7 @@
 # Exact-main dependency evidence closure
 
+
+Commit pin: 99cb41ff366c28eea904e7363a5bca462bcebe28
 Status: HOLD until the exact selected commit completes verification.
 
 `src/engineering/tooling/verification/aggregate_verification.py` is the authority for exact-main workflow verdicts. Its former workflow `aggregate-verification.yml` was withdrawn from the tree, so no tracked automation produces that verdict today; assemble it from the Actions runs and the tool, and record the commands used. Do not equate a queued job, earlier green commit, PR run or manual run with a successful push verification for the selected main SHA.

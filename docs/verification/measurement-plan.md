@@ -1,5 +1,7 @@
 # Development measurement plan
 
+
+Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
 Status: candidate; quality and verification owners must approve thresholds for selected scopes. Record exact commit, configuration, tool version, environment, measurement procedure, raw result and limitations. Never mix physical and simulated samples.
 
 | Metric | Definition and source | Proposed owner | Cadence |

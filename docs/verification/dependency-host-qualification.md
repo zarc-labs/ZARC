@@ -1,5 +1,7 @@
 # Host dependency qualification
 
+
+Commit pin: 4901739122056f927c277952557492c076785df6
 Status: Linux CI feasibility only; Windows and macOS NOT RUN. Applies to candidate host engineering profiles; native Linux-specific network and simulation fixtures are not implied to be portable.
 
 | Host | Candidate scope | Evidence required |
