@@ -118,6 +118,29 @@ jobs:
                      "simulation/virtual-lab/verification/test_p01_images.py"):
             self.assertTrue((ROOT / path).is_file(), path)
 
+    def test_no_workflow_discards_an_in_flight_verdict(self):
+        """A cancelled consolidated run leaves the promoted commit with no verdict at all.
+
+        Measured on 2026-12-18: 22 of the last 25 `Consolidated main verification`
+        runs ended `cancelled`, because each push to `main` superseded the run still
+        in flight. `publish-engineering-portal.yml`, `smoke-test.yml`,
+        `verify-renode.yml`, `verify-vehicle-demonstrator.yml` and
+        `verify-vhl-target-boot.yml` already use `cancel-in-progress: false`, so this
+        holds the one remaining workflow to the repository's own convention.
+        """
+        offenders = sorted(path.name for path in WORKFLOWS.glob("*.yml")
+                           if re.search(r"^\s*cancel-in-progress:\s*true\s*$",
+                                        path.read_text(encoding="utf-8"), re.M))
+        self.assertEqual([], offenders,
+                         "a workflow cancels in-flight runs, so a commit can reach main "
+                         "with no completed verification and no recorded reason")
+        entry = (WORKFLOWS / "main-verification.yml").read_text(encoding="utf-8")
+        self.assertIn("  cancel-in-progress: false", entry)
+        group = re.search(r"^concurrency:\n(  .*\n.*)", entry, re.M)
+        self.assertIsNotNone(group, "the consolidated workflow lost its concurrency block")
+        self.assertIn("github.ref", group.group(1),
+                      "runs must still serialise per ref; only the cancellation is removed")
+
 
 if __name__ == "__main__":
     unittest.main()
