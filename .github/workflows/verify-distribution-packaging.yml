@@ -34,8 +34,9 @@ jobs:
       - name: Build the wheel and source distribution against the declared surface
         run: python3 -B -m unittest tests.test_distribution_packaging -v
       # A release needs a machine-readable dependency inventory produced by the
-      # pipeline, not by whoever remembers to run the exporter. Both exporters are
-      # already in the tree; nothing in CI invoked them until now.
+      # pipeline, not by whoever remembers to run the exporter. The exporters ran
+      # only as a side effect of simulation/renode/record-workspace.sh, buried in
+      # generic native-evidence artifacts and named by no workflow until now.
       - name: Export the dependency inventories for this build environment
         run: |
           set -euxo pipefail

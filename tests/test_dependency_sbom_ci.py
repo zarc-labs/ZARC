@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Regression gate for CI-produced dependency inventories (SBOMs).
 
-The exporters in `engineering.tooling.dependencies` existed with unit tests but no
-workflow ever ran them, so a release could be cut without the pipeline producing a
-machine-readable dependency inventory. That is the silent direction this pins: the
-generators are only evidence if a build actually runs them and retains the result.
+The exporters in `engineering.tooling.dependencies` had unit tests and were reached
+indirectly by `simulation/renode/record-workspace.sh`, whose output landed inside
+generic native-evidence artifacts. No workflow named an SBOM, invoked an exporter
+directly, or retained one under its own name, so nothing failed if the coupling
+disappeared and a release could be cut without an identifiable dependency inventory.
+That is the silent direction this pins: the generators are only evidence if a build
+runs them and keeps the result where it can be found.
 
 The gate is deliberately about the workflow text rather than the exporter code, which
 has its own suites. It requires that some job invokes both exporters, that the files
