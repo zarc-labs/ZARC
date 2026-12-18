@@ -118,7 +118,7 @@ So the honest reading is:
 - for `src/runtime/` the include direction is stated and not gated at all.
 
 A sentence such as "seven-layer structure with enforced dependency direction" must not be used
-for the C runtime while no such gate exists; `docs/architecture-baseline-review-phase-d.md` has
+for the C runtime while no such gate exists; `docs/reviews/phased/architecture-baseline-review-phase-d.md` has
 been worded to match this boundary. Adding a runtime include-direction census is the way to
 close the gap; that is a gate to be built, and recording the absence here does not weaken or
 replace any existing check.
