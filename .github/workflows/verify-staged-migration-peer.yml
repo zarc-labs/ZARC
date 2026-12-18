@@ -26,7 +26,7 @@ jobs:
           python -B tests/simulation/staged_migration_peer_candidate.py > build/staged-migration-peer/first.json
           python -B tests/simulation/staged_migration_peer_candidate.py > build/staged-migration-peer/second.json
           cmp build/staged-migration-peer/first.json build/staged-migration-peer/second.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: staged-migration-peer-${{ github.sha }}

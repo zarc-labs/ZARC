@@ -28,7 +28,7 @@ jobs:
           set -o pipefail
           python -m unittest -v tests.local_exchange.test_studio_capture_view tests.local_exchange.test_studio_capture_projection tests.local_exchange.test_studio_recording tests.local_exchange.test_studio_native_recording 2>&1 | tee build/studio-mdf/tests.log
           ! grep -F 'skipped' build/studio-mdf/tests.log
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: studio-mdf-peer-${{ github.sha }}
@@ -52,7 +52,7 @@ jobs:
           mkdir -p build/studio-gui
           set -o pipefail
           xvfb-run -a /usr/bin/python3 -m unittest -v tests.local_exchange.test_studio_recording_gui 2>&1 | tee build/studio-gui/tests.log
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: studio-gui-${{ github.sha }}
@@ -73,7 +73,7 @@ jobs:
           mkdir -p build/studio-soak
           set -o pipefail
           python -m tests.local_exchange.studio_recording_soak build/studio-soak/recording.jsonl --revision "$GITHUB_SHA" --seconds 3600 --rate 25 --sources 2 | tee build/studio-soak/report.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: studio-synthetic-soak-${{ github.sha }}
