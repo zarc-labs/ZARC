@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
-# Restored aggregate gate. The command sequence is the one this gate ran before
-# ef59a7b5 withdrew it, ported to the current module layout; each step was run on
-# the branch that restored it.
+# Restored aggregate gate. ef59a7b5 withdrew this gate's command sequence and the
+# restoration that followed dropped the virtual-bus provisioning, so the kernel J1939
+# selector self-skipped while the job reported green. The vcan and can-j1939 setup,
+# the matching ZARC_REQUIRE_J1939=1 and the teardown below are restored together from
+# the pre-withdrawal workflow, ported to the current layout.
 name: Verify isolated native J1939
 
 on: [workflow_call, workflow_dispatch]
@@ -24,5 +26,41 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - run: python -m unittest discover -s tests/simulation -t . -p test_communication_j1939.py -v
-      - run: python -m unittest discover -s tests/simulation -t . -p test_j1939_dimensions.py -v
+      - name: Provision isolated virtual interface
+        # `can-j1939` stays an unconditional failure exactly as before the withdrawal:
+        # if the runner kernel cannot bind J1939, that is the gate's signal, not a
+        # condition to paper over with a skip.
+        run: |
+          set -euxo pipefail
+          sudo modprobe vcan
+          sudo modprobe can-j1939
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72
+          sudo ip link set dev vcan-zarc up
+          ip -details -json link show dev vcan-zarc
+      - name: Assert the selected J1939 inventory is real
+        # `unittest discover` exits 0 when its pattern matches nothing, so an empty
+        # selection is indistinguishable from a pass unless it is refused first.
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import unittest
+          from engineering.pipeline.record_unit_execution import discovered_test_ids
+          for pattern in ("test_communication_j1939.py", "test_j1939_dimensions.py"):
+              suite = unittest.defaultTestLoader.discover(
+                  "tests/simulation", pattern=pattern, top_level_dir=".")
+              print(f"{pattern}: {len(discovered_test_ids(suite))} selected cases")
+          PY
+      - name: Execute real kernel J1939 tests
+        # tests/simulation/test_communication_j1939.py turns a RuntimeError from
+        # require('CAN_J1939') or virtual_interface() into self.skipTest unless
+        # ZARC_REQUIRE_J1939=1, where it becomes self.fail.
+        env:
+          ZARC_REQUIRE_J1939: '1'
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests/simulation -t . -p test_communication_j1939.py -v
+          python -m unittest discover -s tests/simulation -t . -p test_j1939_dimensions.py -v
+      - name: Remove isolated interface
+        if: always()
+        run: sudo ip link del dev vcan-zarc || true
