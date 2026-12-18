@@ -8,8 +8,11 @@ import subprocess
 import sys
 
 # Frozen docs/requirements/5.0.0 tree: the adopted 382-row register (PR #1405
-# squash 17c9dde3); a register amendment re-pins this sentinel.
-BASELINE_TREE = "28377d144ee8b6de870078616f582d4309b20288"
+# squash 17c9dde3); a register amendment re-pins this sentinel. Re-pinned to the
+# tree produced by e32400eb, which stopped citing closed issue #345 as live
+# consent in the approval record (status stays PENDING, no change request
+# invented). Measured with: git rev-parse HEAD:docs/requirements/5.0.0
+BASELINE_TREE = "c22373926f9c6e9afa54228bb331b5ab6a64287e"
 SUITES = (
     ("local-exchange", ("discover","-s","tests/local_exchange","-t",".")),
     ("simulation", ("discover","-s","tests/simulation","-t",".")),
