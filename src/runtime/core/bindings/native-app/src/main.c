@@ -385,8 +385,11 @@ int main(void) {
         atomic_get(&enqueue_failed) && k_msgq_num_used_get(&events)==4);
     const uint32_t saturated_cycles=(uint32_t)atomic_get(&release_ingress_cycles);
     k_msgq_purge(&events);
+    /* Harness-supplied constant, not a sensor reading: declared INJECTED so no
+     * consumer of this record can read it as a measurement. */
     struct zarc_native_observation observation={.version=1,.epoch=runtime.epoch,.generation=1,
-        .tick=k_uptime_get_32(),.value=42,.quality=ZARC_OBSERVATION_GOOD,.producer="source"};
+        .tick=k_uptime_get_32(),.value=42,.quality=ZARC_OBSERVATION_GOOD,.producer="source",
+        .origin=ZARC_OBSERVATION_ORIGIN_INJECTED};
     release_event.source=1; release_event.destination=2; release_event.resource=0;
     CHECK(zarc_native_observation_encode(&observation,release_event.wire,sizeof release_event.wire,&release_event.length)==ZARC_OK);
     k_timer_start(&release_timer,K_MSEC(10),K_NO_WAIT);

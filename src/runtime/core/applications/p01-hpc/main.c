@@ -160,8 +160,12 @@ static int setup(struct zone *z,uint8_t role)
 static int publish(struct zone *z,uint8_t value)
 {
     if (z->generation==UINT32_MAX) return -1;
+    /* The value is decoded from a received UDP packet (p01_decode), and that
+     * transport carries no provenance, so this node cannot claim a measurement:
+     * the record is stamped UNKNOWN and stays UNKNOWN on the wire. */
     struct zarc_native_observation o={.version=1,.epoch=z->runtime.epoch,.generation=++z->generation,
-        .tick=clock_ms(NULL),.value=value,.quality=ZARC_OBSERVATION_GOOD,.producer="zone"};
+        .tick=clock_ms(NULL),.value=value,.quality=ZARC_OBSERVATION_GOOD,.producer="zone",
+        .origin=ZARC_OBSERVATION_ORIGIN_UNKNOWN};
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX]; size_t n=0;
     return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK&&
         zarc_native_enqueue(&z->queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK&&

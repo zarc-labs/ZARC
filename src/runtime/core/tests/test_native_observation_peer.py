@@ -16,14 +16,15 @@ class Observation(c.Structure):
     _fields_ = [("version", c.c_uint32), ("epoch", c.c_uint32),
                 ("generation", c.c_uint32), ("tick", c.c_uint32),
                 ("value", c.c_int32), ("quality", c.c_uint32),
-                ("producer", c.c_char * 33)]
+                ("producer", c.c_char * 33), ("origin", c.c_uint32)]
 
 
 def run(path):
     file = descriptor_pb2.FileDescriptorProto(name="zarc_fixture_observation.proto", package="zarc.fixture", syntax="proto2")
     msg = file.message_type.add(name="Observation")
     for i, (name, kind) in enumerate((("version", 13), ("producer", 9), ("epoch", 13),
-                                       ("generation", 13), ("tick", 13), ("value", 17), ("quality", 13)), 1):
+                                       ("generation", 13), ("tick", 13), ("value", 17),
+                                       ("quality", 13), ("origin", 13)), 1):
         msg.field.add(name=name, number=i, label=2, type=kind)
     pool = descriptor_pool.DescriptorPool()
     pool.Add(file)
@@ -45,9 +46,12 @@ def run(path):
         generation, tick = rng.getrandbits(32), rng.getrandbits(32)
         value = [-2**31, 2**31-1, 0, -1, 1][i] if i < 5 else rng.randrange(-2**31, 2**31)
         quality = i % 3
-        o = Observation(1, epoch, generation, tick, value, quality, name.encode())
+        # Every declared origin is exercised; the peer must agree byte for byte.
+        origin = i % 4
+        o = Observation(1, epoch, generation, tick, value, quality, name.encode(), origin)
         expected = peer(version=1, producer=name, epoch=epoch, generation=generation,
-                        tick=tick, value=value, quality=quality).SerializeToString(deterministic=True)
+                        tick=tick, value=value, quality=quality,
+                        origin=origin).SerializeToString(deterministic=True)
         buf, written = c.create_string_buffer(512), c.c_size_t(0)
         assert encode(c.byref(o), buf, len(buf), c.byref(written)) == 0
         native_wire = buf.raw[:written.value]
@@ -56,15 +60,18 @@ def run(path):
         assert parsed.ParseFromString(native_wire) == len(native_wire)
         assert parsed.IsInitialized()
         assert (parsed.version, parsed.producer, parsed.epoch, parsed.generation,
-                parsed.tick, parsed.value, parsed.quality) == (
-                    1, name, epoch, generation, tick, value, quality)
+                parsed.tick, parsed.value, parsed.quality, parsed.origin) == (
+                    1, name, epoch, generation, tick, value, quality, origin)
         out = Observation()
         assert decode(expected, len(expected), c.byref(out)) == 0
-        assert (out.version, out.epoch, out.generation, out.tick, out.value, out.quality, out.producer) == (1, epoch, generation, tick, value, quality, name.encode())
+        assert (out.version, out.epoch, out.generation, out.tick, out.value, out.quality,
+                out.producer, out.origin) == (1, epoch, generation, tick, value, quality,
+                                              name.encode(), origin)
         assert decode(expected + b"\x00", len(expected)+1, c.byref(out)) != 0
     # Generate unsupported versions with the actual peer, not the native
     # encoder (which would refuse them before they reach the decoder).
-    fixture = dict(producer="ecu", epoch=1, generation=1, tick=0, value=42, quality=1)
+    fixture = dict(producer="ecu", epoch=1, generation=1, tick=0, value=42, quality=1,
+                   origin=1)
     good = peer(version=1, **fixture).SerializeToString(deterministic=True)
     out = Observation()
     assert decode(good, len(good), c.byref(out)) == 0
@@ -80,19 +87,27 @@ def run(path):
     assert bytes(out) == original
     # Upstream accepts standard Protobuf features excluded from the selected
     # native profile. Exercise the difference rather than claiming support.
-    for extra in (good + b"\x40\x01", good[2:] + good[:2]):
+    # Field 8 (origin) is part of the profile now, so the unknown-field case
+    # uses field 9.
+    for extra in (good + b"\x48\x01", good[2:] + good[:2]):
         parsed = peer()
         assert parsed.ParseFromString(extra) == len(extra) and parsed.IsInitialized()
         assert decode(extra, len(extra), c.byref(out)) == 1
         assert bytes(out) == original
         assert decode(good, len(good), c.byref(out)) == 0
+    # A record that omits the origin field is legal upstream (proto2 optional)
+    # and refused natively: silence is never read as a measurement claim.
+    omitted = peer(**{k: v for k, v in fixture.items() if k != "origin"}).SerializeToString(deterministic=True)
+    assert peer().ParseFromString(omitted) == len(omitted)
+    assert decode(omitted, len(omitted), c.byref(out)) == 1
+    assert bytes(out) == original
     source_commit = os.environ.get("ZARC_PEER_SOURCE_COMMIT")
     if source_commit is not None and re.fullmatch(r"[0-9a-f]{40}", source_commit) is None:
         raise ValueError("Invalid source revision")
     report = {
         "schema": "zarc.native-peer-comparison/1",
         "requirements": ["ZARC-INT-001", "ZARC-ENG-034"],
-        "binding": "Agent03 observation, exact proto2 scalar fields 1 through 7",
+        "binding": "Agent03 observation, exact proto2 scalar fields 1 through 8",
         "binding_version": 1,
         "source_commit": source_commit,
         "native_library_sha256": sha256(Path(path).read_bytes()).hexdigest(),
@@ -112,10 +127,13 @@ def run(path):
             "generation_and_tick": "uint32",
             "value": "signed int32",
             "quality": "0 through 2",
+            "origin": "0 through 3 declared provenance; an omitted field is refused",
             "encoded_max_bytes": 512,
+            "wire_capacity_bytes": 72,
         },
         "profile_difference": [
             {"case": "unknown field", "upstream": "ACCEPTED", "native": "REFUSED"},
+            {"case": "omitted origin field", "upstream": "ACCEPTED", "native": "REFUSED"},
             {"case": "reordered fields", "upstream": "ACCEPTED", "native": "REFUSED"},
             {"case": "unsupported version", "native": "REFUSED", "cases": 3},
             {"case": "oversized input", "native": "REFUSED"},

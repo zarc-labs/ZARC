@@ -456,7 +456,7 @@ static int freshness_test(void)
     struct zarc_freshness_tracker tracker = {0};
     struct zarc_freshness_contract contract = {11, 22, 33, -5, 3, 40};
     struct zarc_freshness_sample sample = {11, 33, 7, 2, 1, 1005,
-        ZARC_OBSERVATION_GOOD};
+        ZARC_OBSERVATION_GOOD, ZARC_OBSERVATION_ORIGIN_SIMULATED};
     struct zarc_native_observation observation;
     uint32_t transit = 1;
     uint32_t age = 1;
@@ -531,6 +531,14 @@ static int freshness_test(void)
         observation.generation == 1 && observation.tick == 1075 &&
         observation.value == 42 && observation.quality == ZARC_OBSERVATION_GOOD);
     CHECK(strcmp(observation.producer, "ecu-a") == 0);
+    /* The declared origin travels into the stamped record (M-07). */
+    CHECK(observation.origin == ZARC_OBSERVATION_ORIGIN_SIMULATED);
+    sample.origin = ZARC_OBSERVATION_ORIGIN_MAX + 1u;
+    CHECK(zarc_freshness_stamp(&sample, 42, "ecu-a", &observation) == ZARC_INVALID);
+    sample.origin = ZARC_OBSERVATION_ORIGIN_UNKNOWN;
+    CHECK(zarc_freshness_stamp(&sample, 42, "ecu-a", &observation) == ZARC_OK &&
+        observation.origin == ZARC_OBSERVATION_ORIGIN_UNKNOWN);
+    sample.origin = ZARC_OBSERVATION_ORIGIN_SIMULATED;
     CHECK(zarc_freshness_stamp(&sample, 42,
         "0123456789012345678901234567890123", &observation) == ZARC_INVALID);
 

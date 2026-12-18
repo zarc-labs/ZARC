@@ -159,7 +159,8 @@ enum zarc_result zarc_freshness_stamp(const struct zarc_freshness_sample *sample
 {
     if (!sample || !producer || !out) return ZARC_INVALID;
     if (!sample->boot_epoch || !sample->generation ||
-        !known_quality(sample->quality))
+        !known_quality(sample->quality) ||
+        sample->origin > ZARC_OBSERVATION_ORIGIN_MAX)
         return ZARC_INVALID;
     const size_t length = strlen(producer);
     if (!length || length > ZARC_FRESHNESS_PRODUCER_MAX) return ZARC_INVALID;
@@ -170,6 +171,9 @@ enum zarc_result zarc_freshness_stamp(const struct zarc_freshness_sample *sample
     out->tick = sample->produced_ms;
     out->value = value;
     out->quality = sample->quality;
+    /* The declared origin travels with the stamped record; stamping never
+     * upgrades a simulated or relayed value into a measurement. */
+    out->origin = sample->origin;
     memcpy(out->producer, producer, length);
     return ZARC_OK;
 }
