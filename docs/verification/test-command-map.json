@@ -755,6 +755,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_review_register_currency.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_site_verification.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3308,6 +3313,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/terminology-check.yml (module)"
     ],
+    "tests/test_review_register_currency.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_site_verification.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3434,11 +3442,11 @@
   "totals": {
     "ci_source_files": 124,
     "discovery_rules": 51,
-    "suites": 554,
-    "suites_only_in_aggregate_campaign": 191,
-    "suites_under_tests": 508,
+    "suites": 555,
+    "suites_only_in_aggregate_campaign": 192,
+    "suites_under_tests": 509,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 211
+    "suites_with_one_executor": 212
   },
   "uncovered_unexempt": []
 }
