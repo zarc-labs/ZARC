@@ -1,7 +1,13 @@
 # SPDX-License-Identifier: MIT
-# Restored aggregate gate. The command sequence is the one this gate ran before
-# ef59a7b5 withdrew it, ported to the current module layout; each step was run on
-# the branch that restored it.
+# Restored aggregate gate. ef59a7b5 withdrew this gate's command sequence and the
+# restoration that followed dropped the virtual-bus provisioning, so the kernel J1939
+# selector self-skipped while the job reported green. The vcan and can-j1939 setup,
+# the matching ZARC_REQUIRE_J1939=1 and the teardown below are restored together from
+# the pre-withdrawal workflow, ported to the current layout.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify isolated native J1939
 
 on: [workflow_call, workflow_dispatch]
@@ -24,5 +30,67 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - run: python -m unittest discover -s tests/simulation -t . -p test_communication_j1939.py -v
-      - run: python -m unittest discover -s tests/simulation -t . -p test_j1939_dimensions.py -v
+      - name: Provision isolated virtual interface
+        # `can-j1939` stays an unconditional failure exactly as before the withdrawal:
+        # if the runner kernel cannot bind J1939, that is the gate's signal, not a
+        # condition to paper over with a skip.
+        run: |
+          set -euxo pipefail
+          sudo modprobe vcan
+          sudo modprobe can-j1939
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72
+          sudo ip link set dev vcan-zarc up
+          ip -details -json link show dev vcan-zarc
+          # Both prerequisites are asserted through the same seams the selector uses: the
+          # CAN_J1939 capability that test_communication_j1939.py checks before choosing
+          # fail over skip, and communication_socketcan.virtual_interface(), which requires
+          # the vcan link named 'vcan-zarc' (communication_socketcan.py:11) to be UP and at
+          # mtu == FD.size == 72, FD = Struct('=IB3x8s') (communication_socketcan.py:18,61-64).
+          python - <<'PY'
+          from engineering.simulation.can_platform import require
+          from engineering.simulation.communication_socketcan import FD, INTERFACE, virtual_interface
+          require('CAN_J1939', 'J1939 socket API unavailable')
+          print(f"CAN_J1939 resolvable; {INTERFACE} accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {FD.size}")
+          PY
+      - name: Assert the selected J1939 inventory is real
+        # A selection whose pattern matches no file still exits 0, so an empty inventory is
+        # indistinguishable from a pass unless the step refuses it. `discovered_test_ids` is
+        # the repository's own inventory guard; the explicit refusals below keep this step
+        # honest even if that helper is ever loosened, and pin the native selector this gate
+        # exists to execute.
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import unittest
+          from engineering.pipeline.record_unit_execution import discovered_test_ids
+
+          PATTERNS = ("test_communication_j1939.py", "test_j1939_dimensions.py")
+          NATIVE = "J1939Tests.test_native_virtual_datagrams"
+          selected = []
+          for pattern in PATTERNS:
+              suite = unittest.defaultTestLoader.discover(
+                  "tests/simulation", pattern=pattern, top_level_dir=".")
+              cases = discovered_test_ids(suite)
+              if len(cases) == 0:
+                  raise SystemExit(f"REFUSING: {pattern} selected zero cases")
+              print(f"{pattern}: {len(cases)} selected cases")
+              selected.extend(cases)
+          if not any(case.endswith(NATIVE) for case in selected):
+              raise SystemExit(f"REFUSING: required native selector {NATIVE} is absent")
+          print(f"{len(selected)} selected cases include the required native selector")
+          PY
+      - name: Execute real kernel J1939 tests
+        # tests/simulation/test_communication_j1939.py turns a RuntimeError from
+        # require('CAN_J1939') or virtual_interface() into self.skipTest unless
+        # ZARC_REQUIRE_J1939=1, where it becomes self.fail.
+        env:
+          ZARC_REQUIRE_J1939: '1'
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests/simulation -t . -p test_communication_j1939.py -v
+          python -m unittest discover -s tests/simulation -t . -p test_j1939_dimensions.py -v
+      - name: Remove isolated interface
+        if: always()
+        run: sudo ip link del dev vcan-zarc || true

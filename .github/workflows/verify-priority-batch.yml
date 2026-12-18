@@ -1,7 +1,15 @@
 # SPDX-License-Identifier: MIT
-# Restored aggregate gate. The command sequence is the one this gate ran before
-# ef59a7b5 withdrew it, ported to the current module layout; each step was run on
-# the branch that restored it.
+# Restored aggregate gate. ef59a7b5 withdrew this gate's command sequence; the
+# restoration that followed kept only the three review-input generators, which write
+# artifacts and assert nothing. The host job's pinned peer provisioning, private vcan
+# interface, zero-skip priority groups and native Protobuf-peer CTest are restored
+# below. `tools/run_priority_verification.py` itself was retired deliberately in
+# c26f6fa3, so its selected inventory and its all-PASS verdict are reproduced here on
+# the current `engineering.pipeline.record_unit_execution` primitives.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify priority host and virtual regressions
 
 on: [workflow_call, workflow_dispatch]
@@ -13,9 +21,9 @@ env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 
 jobs:
-  gate:
+  host:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -24,6 +32,248 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - run: python -m engineering pipeline source-discovery-inventory --out build/review-inputs/source-discovery-inventory.json
-      - run: python -m engineering pipeline generate-independent-review-pack --out build/review-inputs/independent-review
-      - run: python -m engineering requirements generate-validation-plan --out build/review-inputs/validation-plan
+      - name: Provision selected pinned peer
+        run: |
+          set -euxo pipefail
+          python3 -m venv build/priority-venv
+          build/priority-venv/bin/python -m pip install --disable-pip-version-check \
+            --only-binary=:all: --require-hashes --no-deps \
+            -r .github/dependencies/native-verification-requirements.txt
+          mkdir -p build/priority-evidence
+          git rev-parse HEAD > build/priority-evidence/commit.txt
+          { cc --version; c++ --version; cmake --version;
+            build/priority-venv/bin/python -m pip freeze; } > build/priority-evidence/tool-versions.txt
+      - name: Provision private virtual CAN interface
+        # Both modules stay unconditional exactly as before the withdrawal. The gate sets
+        # ZARC_REQUIRE_ISOTP=1 below, so a runner without can-isotp must turn red rather
+        # than lose its ISO-TP coverage; `|| true` here would only relocate the failure.
+        # vcan-zarc at mtu 72 is the link communication_socketcan.virtual_interface()
+        # demands (communication_socketcan.py:11,18,61-64), and the seam re-check proves it.
+        run: |
+          set -euxo pipefail
+          sudo modprobe vcan
+          sudo modprobe can-isotp
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72
+          sudo ip link set dev vcan-zarc up
+          ip -details -json link show dev vcan-zarc
+          python - <<'PY'
+          from engineering.simulation.communication_socketcan import FD, INTERFACE, virtual_interface
+          print(f"{INTERFACE} accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {FD.size}")
+          PY
+      - name: Execute host and virtual priority groups
+        # The retired batch runner refused any non-PASS outcome, so a stated skip meant
+        # a failed verdict rather than a green job. The same rule is applied here: the
+        # dedicated vcan above and the hash-pinned Protobuf wheel make the kernel and
+        # wire-binding selectors executable, so both require flags are set.
+        env:
+          ZARC_REQUIRE_PROTOBUF: '1'
+          ZARC_REQUIRE_ISOTP: '1'
+        run: |
+          set -euo pipefail
+          build/priority-venv/bin/python - <<'PY'
+          import json, platform, subprocess, sys, unittest
+          from pathlib import Path
+          from engineering.pipeline.record_unit_execution import (
+              RecordedResult, checkout_identity, discovered_test_ids)
+
+          GROUPS = {
+              "typed_observations": (
+                  "tests.simulation.test_observation_native",
+                  "tests.simulation.test_observation_receiver"),
+              "communication_contracts": (
+                  "tests.simulation.test_transport_contracts",
+                  "tests.simulation.test_communication_session"),
+              "uart": ("tests.simulation.test_communication_uart",),
+              "can": ("tests.simulation.test_can_observation",
+                      "tests.simulation.test_communication_socketcan",
+                      "tests.simulation.test_can_bus_lifecycle",
+                      "tests.simulation.test_communication_isotp"),
+              "ethernet": ("tests.simulation.test_ethernet_link",
+                           "tests.simulation.test_ethernet_linux",
+                           "tests.simulation.test_gptp_quality",
+                           "tests.simulation.test_tsn_gate",
+                           "tests.simulation.test_t1s_plca"),
+              "diagnostics": ("tests.simulation.test_diagnostic_workflow",
+                              "tests.simulation.test_diagnostic_uds",
+                              "tests.simulation.test_diagnostic_doip",
+                              "tests.simulation.test_diagnostic_isotp"),
+              "service_interfaces": (
+                  "tests.simulation.test_service_ipc.ServiceIPC",
+                  "tests.simulation.test_service_native.NativeService.test_provider_identity_admission",
+                  "tests.simulation.test_service_native.NativeService.test_common_payload_refusal",
+                  "tests.simulation.test_someip_discovery",
+                  "tests.simulation.test_commonapi_contract",
+                  "tests.engineering_services.test_service_registry",
+                  "tests.engineering_services.test_transition_contract"),
+              "review_controls": (
+                  "tests.test_implementation_assessment",
+                  "tests.test_unit_execution_record",
+                  "tests.test_structural_coverage_gate",
+                  "tests.test_aggregate_verification",
+                  "tests.test_ai_assessment_review",
+                  "tests.test_acceptance_verdict",
+                  "tests.engineering_services.test_component_outcomes",
+                  "tests.engineering_services.test_configuration_applicability"),
+              "incident_regression": (
+                  "tests.local_exchange.test_incident_reproduction",
+                  "tests.local_exchange.test_observation_replay"),
+          }
+          revision = checkout_identity(Path.cwd())
+          groups, passed = {}, True
+          for name, selectors in GROUPS.items():
+              suite = unittest.defaultTestLoader.loadTestsFromNames(selectors)
+              discovered = discovered_test_ids(suite)
+              result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
+              outcomes = dict(result.outcomes)
+              for identity in discovered:
+                  outcomes.setdefault(identity, "INCOMPLETE")
+              loose = sorted(f"{i}={s}" for i, s in outcomes.items() if s != "PASS")
+              verdict = "PASS" if result.wasSuccessful() and not loose else "NOT ALL PASSED"
+              groups[name] = dict(selectors=list(selectors), discovered=len(discovered),
+                                  outcomes=outcomes, verdict=verdict, non_pass=loose)
+              passed = passed and verdict == "PASS"
+          if checkout_identity(Path.cwd()) != revision:
+              raise SystemExit("checkout changed during verification")
+          manifest = subprocess.check_output(
+              ["git", "rev-parse", "HEAD:docs/requirements/5.0.0/manifest.json"], text=True).strip()
+          report = dict(schema="zarc.priority-execution/1", source_commit=revision,
+                        requirements_manifest_blob=manifest, python=sys.version,
+                        platform=platform.platform(), groups=groups,
+                        development_verdict="PASS" if passed else "NOT ALL PASSED",
+                        acceptance="NOT RUN", scope="SELECTED_HOST_AND_VIRTUAL_KERNEL")
+          out = Path("build/priority-evidence/host-results.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+          for name, group in groups.items():
+              print(f"{name}: {group['verdict']} ({group['discovered']} cases) {group['non_pass']}")
+          raise SystemExit(0 if passed else 1)
+          PY
+      - name: Execute native request, observation and CAN FD cases
+        # ZARC_NATIVE_PROTOBUF_PEER=ON registers the independent upstream-Protobuf peer
+        # case that no other admitted gate configures, and the scope check turns "the
+        # option silently produced no test" into a hard failure.
+        run: |
+          set -euxo pipefail
+          mkdir -p build/priority-evidence
+          cmake -S src/runtime/core/tests -B build/priority-native \
+            -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=ON \
+            -DPython3_EXECUTABLE="$PWD/build/priority-venv/bin/python" \
+            | tee build/priority-evidence/configure.log
+          cmake --build build/priority-native --parallel 2 | tee build/priority-evidence/build.log
+          export ZARC_NATIVE_PEER_REPORT="$PWD/build/priority-evidence/protobuf-peer.json"
+          export ZARC_PEER_SOURCE_COMMIT="$(git rev-parse HEAD)"
+          ctest --test-dir build/priority-native --show-only=json-v1 > build/priority-evidence/ctest-tests.json
+          ctest --test-dir build/priority-native --output-on-failure --no-tests=error \
+            --timeout 120 --output-junit "$PWD/build/priority-evidence/ctest.xml" \
+            | tee build/priority-evidence/ctest.log
+          python -m engineering.tooling.verification.check_ctest_scope \
+            --inventory build/priority-evidence/ctest-tests.json \
+            --junit build/priority-evidence/ctest.xml \
+            --require native_protobuf_peer
+      - name: Remove private virtual interface
+        if: always()
+        run: sudo ip link del dev vcan-zarc || true
+      - name: Preserve priority execution evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: priority-execution-evidence-${{ github.run_id }}
+          retention-days: 90
+          path: |
+            build/priority-evidence/
+            build/priority-native/CTestTestfile.cmake
+          if-no-files-found: error
+  review-inputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Generate exact-revision discovery and unsigned review inputs
+        run: |
+          set -euxo pipefail
+          python -m engineering pipeline source-discovery-inventory --out build/review-inputs/source-discovery-inventory.json
+          python -m engineering pipeline generate-independent-review-pack --out build/review-inputs/independent-review
+          python -m engineering requirements generate-validation-plan --out build/review-inputs/validation-plan
+      - name: Refuse empty or truncated review inputs
+        # Generators that exit 0 prove only that they ran. This gate's name claims host and
+        # virtual regression coverage, and the job publishes these three artifacts as its
+        # output, so the published shape is asserted here: every obligation appears exactly
+        # once, the CSV agrees with the JSON, and no row is blank.
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, json, pathlib, subprocess
+          from engineering.pipeline.generate_independent_review_pack import CLAUSE_ROWS, REGISTER_ROWS
+
+          expected = REGISTER_ROWS + CLAUSE_ROWS
+          root = pathlib.Path("build/review-inputs")
+          revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+
+          def document(path):
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"REFUSING: missing or empty artifact {path}")
+              return json.loads(path.read_text(encoding="utf-8"))
+
+          def table(path):
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"REFUSING: missing or empty artifact {path}")
+              with path.open(encoding="utf-8-sig", newline="") as handle:
+                  return list(csv.DictReader(handle))
+
+          inventory = document(root / "source-discovery-inventory.json")
+          pack = document(root / "independent-review" / "review-input.json")
+          summary = document(root / "validation-plan" / "summary.json")
+          pack_rows = table(root / "independent-review" / "review-input.csv")
+          needs = table(root / "validation-plan" / "need-validation.csv")
+          qualifications = table(root / "validation-plan" / "qualification-plan.csv")
+
+          faults = []
+          if inventory["schema"] != "zarc.source-discovery-inventory/1":
+              faults.append(f"unexpected inventory schema {inventory['schema']!r}")
+          if inventory["source_commit"] != revision:
+              faults.append("inventory revision differs from the checkout")
+          if inventory["obligations"] != expected or len(inventory["files"]) != inventory["tracked_files"]:
+              faults.append(f"inventory covers {inventory['obligations']} of {expected} obligations")
+          if pack["source_commit"] != revision:
+              faults.append("review pack revision differs from the checkout")
+          if len(pack["requirements_and_clauses"]) != expected:
+              faults.append(f"review pack has {len(pack['requirements_and_clauses'])} of {expected} obligations")
+          if len(pack_rows) != len(pack["requirements_and_clauses"]):
+              faults.append("review-input.csv does not match review-input.json")
+          kinds = {row["kind"] for row in pack_rows}
+          if kinds != {"requirement", "clause"}:
+              faults.append(f"review-input.csv kinds {sorted(kinds)} are not requirement+clause")
+          if len({row["id"] for row in pack_rows}) != len(pack_rows):
+              faults.append("review-input.csv repeats an obligation id")
+          if any(not row.get("id", "").strip() or not row.get("kind", "").strip()
+                 or not row["review_state"].strip() for row in pack_rows):
+              faults.append("review-input.csv carries a blank id, kind or review state")
+          if len(needs) != summary["needs"] or len(qualifications) != summary["qualification_records"]:
+              faults.append("validation-plan CSVs disagree with summary.json")
+          if not needs or not qualifications:
+              faults.append("validation plan produced an empty queue")
+          if summary["commit"] != revision:
+              faults.append("validation plan revision differs from the checkout")
+          if summary["independently_accepted"] != 0:
+              faults.append("generated inputs must not claim independent acceptance")
+          if faults:
+              raise SystemExit("REFUSING: " + "; ".join(faults))
+          print(f"review inputs verified: {expected} obligations, {inventory['tracked_files']} "
+                f"tracked artifacts, {len(needs)} needs, {len(qualifications)} qualification records")
+          PY
+      - name: Retain generated review inputs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-review-and-discovery-inputs-${{ github.run_id }}
+          retention-days: 90
+          path: build/review-inputs/
+          if-no-files-found: error

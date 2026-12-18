@@ -1,7 +1,13 @@
 # SPDX-License-Identifier: MIT
-# Restored aggregate gate. The command sequence is the one this gate ran before
-# ef59a7b5 withdrew it, ported to the current module layout; each step was run on
-# the branch that restored it.
+# Restored aggregate gate. ef59a7b5 withdrew this gate's command sequence and the
+# restoration that followed dropped the isolated XL bus provisioning, so the kernel
+# CAN XL selector self-skipped while the job reported green. The vcan-zarc-xl setup,
+# the matching ZARC_REQUIRE_CANXL=1 and the teardown below are restored from the
+# pre-withdrawal workflow, ported to the current layout.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify isolated native CAN XL
 
 on: [workflow_call, workflow_dispatch]
@@ -24,4 +30,106 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - run: python -m unittest discover -s tests/simulation -t . -p test_communication_canxl.py -v
+      - name: Provision isolated XL virtual interface
+        # The 2060-byte MTU is not a guess: communication_canxl.MTU is HEADER.size +
+        # MAX_DATA = 12 + 2048 (src/engineering/simulation/communication_canxl.py:39) and
+        # virtual_interface() raises unless the live link reports exactly that value, the
+        # vcan kind and the name vcan-zarc-xl (communication_canxl.py:59-63). SocketCAN XL
+        # transport for vcan needs Linux 6.14, so the requirement is stated with evidence
+        # instead of probed away: the last CI execution of the faithful gate (run
+        # 48177407704, job 147870994434, runner image ubuntu-26.04) set this MTU and printed
+        # "test_native_virtual_records ... ok" with ZARC_REQUIRE_CANXL already 1. The kernel
+        # is still recorded so a future runner-image regression stays attributable, and the
+        # link is read back below instead of trusting the write to have taken effect.
+        run: |
+          set -euxo pipefail
+          mkdir -p build/canxl-evidence
+          uname -r > build/canxl-evidence/runner-kernel.txt
+          sudo modprobe vcan
+          sudo ip link add dev vcan-zarc-xl type vcan
+          sudo ip link set dev vcan-zarc-xl mtu 2060
+          sudo ip link set dev vcan-zarc-xl up
+          ip -details -json link show dev vcan-zarc-xl > build/canxl-evidence/link.json
+          cat build/canxl-evidence/link.json
+          python - <<'PY'
+          import json
+          from engineering.simulation.communication_canxl import MTU, virtual_interface
+          records = json.loads(open("build/canxl-evidence/link.json").read())
+          if len(records) != 1 or records[0].get("mtu") != MTU:
+              raise SystemExit(f"provisioned link does not satisfy communication_canxl: {records}")
+          print(f"vcan-zarc-xl accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {MTU}")
+          PY
+      - name: Assert the selected CAN XL inventory is real
+        # A selection whose pattern matches no file still exits 0, so an empty inventory is
+        # indistinguishable from a pass unless the step refuses it. `discovered_test_ids` is
+        # the repository's own inventory guard; the explicit refusals below keep this step
+        # honest even if that helper is ever loosened, and pin the native selector this gate
+        # exists to execute.
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import unittest
+          from engineering.pipeline.record_unit_execution import discovered_test_ids
+
+          PATTERNS = ("test_communication_canxl.py",)
+          NATIVE = "CanXLTests.test_native_virtual_records"
+          selected = []
+          for pattern in PATTERNS:
+              suite = unittest.defaultTestLoader.discover(
+                  "tests/simulation", pattern=pattern, top_level_dir=".")
+              cases = discovered_test_ids(suite)
+              if len(cases) == 0:
+                  raise SystemExit(f"REFUSING: {pattern} selected zero cases")
+              print(f"{pattern}: {len(cases)} selected cases")
+              selected.extend(cases)
+          if not any(case.endswith(NATIVE) for case in selected):
+              raise SystemExit(f"REFUSING: required native selector {NATIVE} is absent")
+          print(f"{len(selected)} selected cases include the required native selector")
+          PY
+      - name: Run real kernel CAN XL tests
+        # ZARC_REQUIRE_CANXL=1 is declared as step environment, as it was before the
+        # withdrawal, so the prerequisite skip inside test_native_virtual_records turns into
+        # self.fail: a missing or mis-shaped bus makes the gate red instead of green. The
+        # audit that follows re-runs the same selection through RecordedResult and refuses
+        # any non-PASS state, so a skipped, never-collected or renamed selector cannot ride
+        # the exit status of the discovery command alone.
+        env:
+          ZARC_REQUIRE_CANXL: '1'
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests/simulation -t . -p test_communication_canxl.py -v
+          python - <<'PY'
+          import unittest
+          from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids
+
+          suite = unittest.defaultTestLoader.discover(
+              "tests/simulation", pattern="test_communication_canxl.py", top_level_dir=".")
+          discovered = discovered_test_ids(suite)
+          if len(discovered) == 0:
+              raise SystemExit("REFUSING: the executed selection contained no cases")
+          result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
+          outcomes = dict(result.outcomes)
+          for identity in discovered:
+              outcomes.setdefault(identity, "INCOMPLETE")
+          native = "CanXLTests.test_native_virtual_records"
+          loose = sorted(f"{name}={state}" for name, state in outcomes.items() if state != "PASS")
+          native_proved = [name for name in outcomes
+                           if name.endswith(native) and outcomes[name] == "PASS"]
+          if loose or not native_proved or not result.wasSuccessful():
+              raise SystemExit(
+                  f"native CAN XL execution not fully proven; native_passes={native_proved} "
+                  f"non_pass={loose} runner_success={result.wasSuccessful()}")
+          print(f"{len(outcomes)} CAN XL cases passed, including the native XL exchange")
+          PY
+      - name: Retain CAN XL capability evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canxl-native-bus-capability-${{ github.run_id }}
+          retention-days: 90
+          path: build/canxl-evidence/
+          if-no-files-found: error
+      - name: Remove isolated interface
+        if: always()
+        run: sudo ip link del dev vcan-zarc-xl || true

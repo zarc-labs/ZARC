@@ -1,7 +1,13 @@
 # SPDX-License-Identifier: MIT
-# Restored aggregate gate. The command sequence is the one this gate ran before
-# ef59a7b5 withdrew it, ported to the current module layout; each step was run on
-# the branch that restored it.
+# Restored aggregate gate. ef59a7b5 withdrew this gate's command sequence; the
+# restoration that followed kept only the suite discovery and the fixture validation,
+# so the H0 demonstration, the offline package verification, the externally isolated
+# read-only inspection and the reproducibility proof were all absent. The full
+# pre-withdrawal sequence is restored below and ported to the current module layout.
+# Trigger note: the pre-withdrawal file also ran on a path-filtered pull_request
+# trigger and on push to main. Those two are deliberately NOT restored, because
+# main-verification.yml calls this gate on every consolidated run and a second
+# trigger would execute the same heavy job twice per revision.
 name: Verify local engineering workflow
 
 on: [workflow_call, workflow_dispatch]
@@ -24,5 +30,66 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - run: python -m unittest discover -s tests/local_exchange -t . -v
-      - run: python -m engineering.local_exchange validate
+      - name: Run H0 test suite
+        run: python -m unittest discover -s tests/local_exchange -t . -v
+      - name: Execute H0 demonstration
+        run: python -m engineering.local_exchange demo --created 2026-01-01T00:00:00Z
+      - name: Verify exchange package offline
+        run: python -m engineering.local_exchange verify-package --package build/h0/package
+      - name: Validate fixture workspace
+        run: python -m engineering.local_exchange validate
+      - name: H0-01 externally isolated read-only inspection
+        # The application guard is not the isolation boundary. The runner creates
+        # a separate mount and network namespace, then executes as the runner user.
+        run: |
+          set -euo pipefail
+          workspace="$GITHUB_WORKSPACE/tests/fixtures/local-engineering/supplier-workspace"
+          expected="$GITHUB_WORKSPACE/tests/fixtures/local-engineering/expected/inventory.json"
+          mkdir -p build/h0
+          python_bin="$(command -v python)"
+          result="$RUNNER_TEMP/h0-isolated-inspection.json"
+          sudo unshare --mount --net --propagation private bash -euo pipefail -c '
+            mount --bind "$1" "$1"
+            mount -o remount,bind,ro "$1"
+            findmnt -n -o OPTIONS --target "$1" | grep -Eq "(^|,)ro(,|$)"
+            test -z "$(ip -o route show)"
+            test -z "$(ip -o -6 route show)"
+            test "$(ip -o link show | wc -l)" -eq 1
+            runuser -u "$2" -- env PYTHONPATH="$6/src:$6" "$3" -B -m engineering.local_exchange inspect --workspace "$1" --expected "$4" --json-out "$5"
+          ' _ "$workspace" "$(id -un)" "$python_bin" "$expected" "$result" "$GITHUB_WORKSPACE"
+          # The inventory contains synthetic restricted fields; upload only the
+          # qualification summary, never the unfiltered inspection output.
+          python - "$result" <<'PY'
+          import json, pathlib, sys
+          result = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          assert result["verdict"] == "PASS"
+          assert result["oracle_match"] is True
+          assert result["source_unchanged"] is True
+          assert result["network_attempts"] == 0
+          summary = {
+              "case_id": "H0-01",
+              "evidence_class": "SYNTHETIC_HOST",
+              "external_read_only_mount": True,
+              "external_network_namespace": True,
+              "oracle_match": True,
+              "source_unchanged": True,
+              "application_network_attempts": 0,
+              "acceptance_state": "NOT RUN",
+          }
+          pathlib.Path("build/h0/isolated-inspection-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          PY
+      - name: Reproduce fixed-timestamp exchange package
+        run: |
+          set -euo pipefail
+          python -m engineering.local_exchange demo --out build/h0-repeat --created 2026-01-01T00:00:00Z
+          diff -qr build/h0/package build/h0-repeat/package
+      - name: Retain H0 reproducibility evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: h0-local-engineering-${{ github.run_id }}
+          retention-days: 90
+          path: |
+            build/h0/isolated-inspection-summary.json
+            build/h0/package/manifest.json
+          if-no-files-found: warn
