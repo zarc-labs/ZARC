@@ -580,6 +580,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_migration_references.py": {
+      "aggregate_only": 0,
+      "specialized": 1,
+      "suites": 1
+    },
     "tests/test_model_scope_gate.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3154,6 +3159,10 @@
     "tests/test_merge_assessment_batches.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_migration_references.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-repository-inventory.yml (module)"
+    ],
     "tests/test_model_scope_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3385,9 +3394,9 @@
   "totals": {
     "ci_source_files": 123,
     "discovery_rules": 51,
-    "suites": 548,
+    "suites": 549,
     "suites_only_in_aggregate_campaign": 187,
-    "suites_under_tests": 502,
+    "suites_under_tests": 503,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 207
   },
