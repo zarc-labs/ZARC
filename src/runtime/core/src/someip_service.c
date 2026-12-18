@@ -46,6 +46,16 @@ static bool ttl_valid(const struct zarc_someip *node, uint32_t ttl_ms)
     return ttl_ms && ttl_ms <= node->config.max_ttl_ms;
 }
 
+/* Issue #1212: elapsed() compares in the signed 32-bit half-space, so an
+ * expiry instant at or beyond 0x80000000 would compare as already expired
+ * (or, worse, wrap a fresh deadline into the past). The expiry instant is
+ * therefore required to stay inside that half-space; an offer or subscription
+ * whose deadline would leave it is refused, never wrapped. */
+static bool expiry_representable(uint32_t now_ms, uint32_t ttl_ms)
+{
+    return now_ms <= 0x7FFFFFFFu && ttl_ms <= 0x7FFFFFFFu - now_ms;
+}
+
 static bool service_available(const struct zarc_someip_service *entry,
     uint32_t now_ms)
 {
@@ -73,6 +83,7 @@ enum zarc_result zarc_someip_offer(struct zarc_someip *node, uint16_t service,
     if (!node || !node->configured) return ZARC_INVALID;
     if (!service || !instance || !major) return ZARC_INVALID;
     if (!ttl_valid(node, ttl_ms)) return ZARC_INVALID;
+    if (!expiry_representable(now_ms, ttl_ms)) return ZARC_INVALID;
     struct zarc_someip_service *entry = find_service(node, service, instance);
     if (entry) {
         if (entry->offered && elapsed(now_ms, entry->expiry_ms)) {
@@ -130,6 +141,7 @@ enum zarc_result zarc_someip_subscribe(struct zarc_someip *node,
     if (!node || !node->configured) return ZARC_INVALID;
     if (!consumer || !service || !instance || !major) return ZARC_INVALID;
     if (!ttl_valid(node, ttl_ms)) return ZARC_INVALID;
+    if (!expiry_representable(now_ms, ttl_ms)) return ZARC_INVALID;
     const struct zarc_someip_service *entry = find_service(node, service,
         instance);
     if (!entry || !service_available(entry, now_ms)) return ZARC_UNAVAILABLE;
