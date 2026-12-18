@@ -14,7 +14,7 @@ PYTHONPATH=src:. python -m engineering.simulation.qemu_native_campaign \
   --source-root "$ZARC" --source-commit "$COMMIT" --zephyr-workspace "$WEST_WS" \
   --sdk "$ZEPHYR_SDK" --arm-qemu "$ARM_QEMU" --riscv-qemu "$RV32_QEMU" \
   --output "$NEW_OUTPUT" --repeats 2
-PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p test_qemu_native_campaign.py -v
+PYTHONPATH=src:. python -m unittest discover -s tests/simulation -t . -p test_qemu_native_campaign.py -v
 ```
 
 Provision both QEMU binaries, west, pinned Zephyr and SDK beforehand using the

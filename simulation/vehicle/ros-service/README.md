@@ -17,7 +17,7 @@ NOT RUN: no Jazzy or micro-ROS SDK/Agent in the current environment.
 
     colcon build --base-paths simulation/vehicle/ros-service/zarc_service_fixture_interfaces
     . install/setup.sh
-    ZARC_REQUIRE_NATIVE=1 PYTHONPATH=src python -m unittest discover -s tests/simulation -p test_service_ros.py -v
+    ZARC_REQUIRE_NATIVE=1 PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p test_service_ros.py -v
 
 For the micro-ROS test, set ZARC_MICRO_ROS_AGENT and ZARC_MICRO_ROS_PEER to
 the exact approved executables, built in their corresponding workspaces.

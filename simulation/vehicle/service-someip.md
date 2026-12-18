@@ -13,7 +13,7 @@ Maximum eight subscriptions and 256-byte datagrams; excess subscription gets
 zero-TTL acknowledgment. Zero-TTL subscription removes the peer. Unknown or
 malformed frames are refused. No raw device or vehicle connections.
 
-Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_service_someip.py' -v`.
+Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_service_someip.py' -v`.
 The independently packed Python peer and provider run across real UDP sockets,
 with the provider in a separately spawned process. This tests a selected wire
 subset, not third-party interoperability. No multicast, cyclic offers, initial

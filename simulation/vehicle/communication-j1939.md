@@ -6,6 +6,6 @@ Candidate scope: Passive single-frame J1939 PDU1/PDU2 identifier, PGN, source an
 
 Public technical reference: https://www.kernel.org/doc/html/v6.10/networking/j1939.html
 
-Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_communication_j1939.py'`.
+Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_communication_j1939.py'`.
 
 Run with ZARC_REQUIRE_J1939=1 in a dedicated Linux fixture with the CAN_J1939 kernel module and CAN FD-capable vcan-zarc provisioned. Missing prerequisites are not interoperability evidence.

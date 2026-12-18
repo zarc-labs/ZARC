@@ -6,4 +6,4 @@ Candidate scope: Single synthetic ReadDataByIdentifier service, immutable catalo
 
 Public technical reference: https://uds.readthedocs.io/en/latest/pages/knowledge_base/service.html
 
-Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_diagnostic_uds.py'`.
+Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_diagnostic_uds.py'`.

@@ -13,7 +13,7 @@ SHA-256. Retain the expected manifest digest independently.
 ```
 PYTHONPATH=src:. python -m engineering.simulation.synchronized_campaign ROOT \
   --expected-commit COMMIT --expected-manifest-digest DIGEST
-PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p test_synchronized_campaign.py -v
+PYTHONPATH=src:. python -m unittest discover -s tests/simulation -t . -p test_synchronized_campaign.py -v
 ```
 
 The report compares logical grant and payload observations using the existing

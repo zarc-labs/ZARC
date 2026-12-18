@@ -31,4 +31,4 @@ review the actual licence texts, notices, component inventory and obligations,
 including DEP-003, DEP-008, DEP-022, DEP-026 and DEP-027. Updates require change
 impact review under ZARC-VER-021; release evidence remains under ZARC-VER-003.
 No online check, legal approval, release authorization or independent assessment
-is asserted by this tool. Test with `python -m unittest discover -s tests -p test_dependency_review.py`.
+is asserted by this tool. Test with `python -m unittest discover -s tests -t . -p test_dependency_review.py`.

@@ -214,11 +214,11 @@ step_p01_host() {
     python3 simulation/virtual-lab/verification/test_p01_replay.py &&
     python3 simulation/virtual-lab/verification/test_p01_physical.py &&
     python3 simulation/virtual-lab/verification/test_p01_observations.py &&
-    python3 -m unittest discover -s tests -p 'test_vhl_infrastructure.py' -v &&
-    python3 -m unittest discover -s tests -p 'test_vhl_trace.py' -v &&
-    python3 -m unittest discover -s tests -p 'test_vhl_observation.py' -v &&
-    python3 -m unittest discover -s tests -p 'test_vhl_orchestrator.py' -v &&
-    python3 -m unittest discover -s tests -p 'test_vhl_integrity.py' -v &&
+    python3 -m unittest discover -s tests -t . -p 'test_vhl_infrastructure.py' -v &&
+    python3 -m unittest discover -s tests -t . -p 'test_vhl_trace.py' -v &&
+    python3 -m unittest discover -s tests -t . -p 'test_vhl_observation.py' -v &&
+    python3 -m unittest discover -s tests -t . -p 'test_vhl_orchestrator.py' -v &&
+    python3 -m unittest discover -s tests -t . -p 'test_vhl_integrity.py' -v &&
     python3 -m unittest discover -s simulation/virtual-lab/target-boot -p 'test_*.py' -v
 }
 

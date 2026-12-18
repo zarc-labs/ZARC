@@ -8,4 +8,4 @@ Available implementation selections: private Unix stream, gRPC, MQTT 3.1.1, DDS,
 
 Logical JSON budget excludes binding-specific framing/overhead. The test exercises a real private Unix-socket peer and verifies operation, payload, epoch and generation boundaries. No new dependency or frozen requirement change.
 
-Run: PYTHONPATH=src python -m unittest discover -s tests/simulation -p test_protocol_runtime.py -v
+Run: PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p test_protocol_runtime.py -v

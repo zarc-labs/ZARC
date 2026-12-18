@@ -6,4 +6,4 @@ Use `python -m engineering.tooling.verification.check_release_evidence --root <e
 
 Exit zero means all listed required roles have matching bytes, not that any role is authentic, complete or approved. A missing or mismatched role returns nonzero. The report always retains `release: HOLD`; no authorization, signature verification, reproducibility assessment, independent acceptance, safety/security qualification, deployment or tag creation is performed. The outstanding judgement is named rather than implied: `semantic_release_evidence_review` reports state `NOT PERFORMED` with its required questions, every artifact carries `role_suitability: NOT ASSESSED`, and `hold_reasons` retains `EVIDENCE_ROLE_SUITABILITY_NOT_ASSESSED`. Retain the report with the actual candidate and review each role against the release plan. Existing pending requirements and draft architecture remain external gates. This is not a new normative requirement or a release decision.
 
-Scoped tests: `python -m unittest discover -s tests -p test_check_release_evidence.py`.
+Scoped tests: `python -m unittest discover -s tests -t . -p test_check_release_evidence.py`.

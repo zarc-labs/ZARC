@@ -12,7 +12,7 @@ offline hold, explicit resume and successful activation. Each event
 checks the entire virtual revision map, not only the active node.
 Report includes scoped evidence, event history and a deterministic digest.
 
-Run: PYTHONPATH=src python -m unittest discover -s tests/platform -p test_signed_campaign.py
+Run: PYTHONPATH=src python -m unittest discover -s tests/platform -t . -p test_signed_campaign.py
 
 Local Python 3.13.5, cryptography 46.0.4: five tests passed in isolation
 using byte-identical baseline imports (coordinated_update, signed_update_review,

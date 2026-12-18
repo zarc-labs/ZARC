@@ -9,7 +9,7 @@ The three independence levels in this proposal are SELF, SEPARATE_REVIEWER and E
 Run from repository root:
 
 ```sh
-python -m unittest discover -s tests -p test_acceptance_verdict.py -v
+python -m unittest discover -s tests -t . -p test_acceptance_verdict.py -v
 ```
 
 The synthetic regression exercises matching and missing verdicts, mismatched evidence and scope, self and same-organization reviews, declared conflicts, competence, review date and invalid inputs. No physical device is required. Independent recipient review and authorized gate acceptance remain NOT RUN.

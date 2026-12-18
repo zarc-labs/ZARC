@@ -72,7 +72,7 @@ mutation remain with the caller. No external listeners or physical endpoints.
 | ZARC-CON-016 | test_capacity_and_configuration | production admission budgets, queue/cache eviction |
 | ZARC-CON-018/023 | test_real_stream_frames_all_bindings, test_fragmented_stream_and_closed_socket, test_application_refusal_does_not_break_framing | selected production transport, backpressure/overhead and native resource measurement |
 
-Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_observation_receiver.py' -v`.
+Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_observation_receiver.py' -v`.
 The real local socketpair tests run all available encoders; Protobuf remains
 optional and absence is separately reported by the typed-observation suite.
 No external or independent acceptance, safety, physical or product claim.

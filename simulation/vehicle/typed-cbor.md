@@ -42,7 +42,7 @@ The input is one immutable bytes value; decoding returns fresh containers.
 | ZARC-CON-004 | exact mandatory fields, type and version | test_schema_version_and_types, test_schema_configuration | approved enum/range/unit/role schema and runtime admission |
 | ZARC-PL-011 | deterministic endian/width golden bytes, no raw struct | test_golden_vectors, test_nested_and_map_order, test_independent_peer | native C/C++/Rust binding, cross-target ABI and independent admitted peer |
 
-Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p test_typed_cbor.py -v`.
+Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p test_typed_cbor.py -v`.
 The optional cbor2 peer uses only the overlapping text-key subset; when missing,
 that test is skipped, never counted as a pass. Pin and approve its exact version
 and license before an independent conformance claim. Protobuf and existing JSON
