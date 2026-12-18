@@ -582,8 +582,8 @@ def validate(allowed_signers=None, require_approved=False):
           f"trust anchor: {anchor['state']} ({anchor['reason']}); signature check: "
           f"{result['signature']} ({result['detail']}); acceptance: NOT RUN.")
     print("What this does not prove: approval state and anchor describe the requirements baseline "
-          "only. Register and trace Evidence stay NOT RUN in both states, and no document text — "
-          "including an APPROVED record — promotes them; acceptance needs recorded verification "
+          "only. Register and trace Evidence stay NOT RUN in both states, and no document text, "
+          "including an APPROVED record, promotes them; acceptance needs recorded verification "
           "evidence, which this snapshot does not carry.")
     print("Compared: every requirement record field, clause row, need, vocabulary row, data table and "
           "identifier reference in the DOCX body, header and footer. Not compared: explanatory prose, "
