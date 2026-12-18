@@ -24,7 +24,33 @@ The gate is deliberately narrow and deliberately refuses instead of passing:
   named selection.
 
 Reports land in `build/coverage/`: `coverage.json` is coverage.py's own JSON
-report, `coverage-gate.json` is this gate's machine-readable verdict.
+report, `coverage-gate.json` is this gate's machine-readable verdict and
+`coverage-document.json` is the per-file line inventory in the shape the existing
+coverage evaluators consume.
+
+Relationship to the other two coverage modules -- there is exactly one of each job
+here, not three implementations of one job:
+
+* `engineering.tooling.verification.structural_coverage_gate.evaluate` and
+  `branch_coverage_gate.evaluate_branches` are *evaluators*. They are pure
+  functions over already-pinned campaign artefacts: a
+  `zarc.statement-coverage-plan/1` whose `source_commit`, build, configuration,
+  execution and coverage records are each bound by a sha256, per-file
+  `minimum_basis_points` policies and individually reviewed exclusions. Neither
+  module runs a test, imports coverage.py, or has a `__main__` guard; both are
+  catalogued `executable=False` for that reason, and they consume a coverage
+  document rather than produce one.
+* this module is that *producer*: it runs a named selection under coverage.py and
+  reports the line-coverage total. It deliberately does not decide the scoped
+  verdict -- it hands its output to the existing evaluators' vocabulary instead.
+
+So the wiring runs one way: the per-file inventory this gate writes is validated
+through `structural_coverage_gate.lines` and hashed through its `digest`, so both
+mechanisms agree on what a coverage document means and no rival threshold
+arithmetic exists here. This gate does not call `evaluate` itself: doing so would
+mean inventing the plan, build and execution pins that give that verdict its
+provenance, and a fabricated pin is worse than no verdict. Establishing the scoped
+plan is the campaign track's job, not this one's.
 """
 from __future__ import annotations
 
@@ -35,6 +61,13 @@ import json
 from pathlib import Path
 import sys
 import unittest
+
+# Reuse the existing coverage evaluators' vocabulary rather than inventing a second
+# one: `line_inventory` is the validator that says what an executed/missing/excluded
+# line list means, and `canonical_digest` is the hash the plans are pinned with. Both
+# come from the module that already owns the coverage document shape.
+from engineering.tooling.verification.structural_coverage_gate import (
+    digest as canonical_digest, lines as line_inventory)
 
 FLOOR_SCHEMA = "zarc.coverage-floor/1"
 REPORT_SCHEMA = "zarc.coverage-gate/1"
@@ -48,30 +81,46 @@ GATE_JSON_NAME = "coverage-gate.json"
 DATA_NAME = "python-coverage.dat"
 
 # The bounded set: fast, offline, pure-Python unittest modules that exercise the
-# engineering.tooling surface. Each was timed individually in the review
-# worktree at base 38927068 on a Windows dev host and every one of them passed;
-# the slowest is under eight seconds and the tuple sums to roughly half a
-# minute. CI is the authority for elapsed time on a runner, not this comment.
+# engineering.tooling surface. The first draft of this list asserted that "every
+# one of them passed" and that "the tuple sums to roughly half a minute", measured
+# at the base revision. Both statements are wrong at this revision and are
+# corrected here rather than repeated:
+#
+# * the four base timings could not all be re-measured on this host, so the
+#   per-entry seconds below are carried forward as base-revision measurements
+#   except where marked; the four modules this change added were timed here.
+# * one selected module is red at this revision:
+#   `tests.test_generate_test_command_map`, because the four test modules added by
+#   this change are not yet in `docs/verification/test-command-map.md`. That file
+#   belongs to another track; regenerating it is an integration step, not
+#   something this branch may do. While it is red the whole gate refuses instead
+#   of averaging a partially executed suite.
+# * the slowest member is 35.8s, not under eight seconds, and the selection takes
+#   a couple of minutes rather than half one. CI on a runner is the authority.
 # Adding a member is a review decision: it widens what the floor means.
 SELECTED_TESTS: tuple[str, ...] = (
-    "tests.test_architecture_views",            # 1.15s
-    "tests.test_branch_coverage_gate",          # 0.46s
-    "tests.test_clause_review_verifier",        # 3.76s
-    "tests.test_dependency_campaign_pins",      # 1.03s
-    "tests.test_duplication_baseline_gate",     # 0.49s
-    "tests.test_free_quota_gate",               # 0.28s
-    "tests.test_generate_test_command_map",     # 6.18s
-    "tests.test_hosting_capacity",              # 0.33s
-    "tests.test_interface_package_inventory",   # timing NOT MEASURED (new in this change)
-    "tests.test_licensing_inventory",           # 7.42s
-    "tests.test_migration_references",          # 4.12s
-    "tests.test_repository_inventory",          # 1.75s
-    "tests.test_requirement_volatility",        # 0.65s
-    "tests.test_structural_coverage_gate",      # 0.40s
-    "tests.test_test_category_gate",            # 0.47s
-    "tests.test_tooling_catalog_reachability",  # timing NOT MEASURED (new in this change)
-    "tests.test_version_authority_reconciliation",  # timing NOT MEASURED (new in this change)
+    "tests.test_architecture_views",            # base 1.15s; not re-measured here
+    "tests.test_branch_coverage_gate",          # base 0.46s; not re-measured here
+    "tests.test_clause_review_verifier",        # base 3.76s; not re-measured here
+    "tests.test_dependency_campaign_pins",      # base 1.03s; not re-measured here
+    "tests.test_duplication_baseline_gate",     # base 0.49s; not re-measured here
+    "tests.test_free_quota_gate",               # base 0.28s; not re-measured here
+    "tests.test_generate_test_command_map",     # 5.49s here; RED (stale command map)
+    "tests.test_hosting_capacity",              # base 0.33s; not re-measured here
+    "tests.test_interface_package_inventory",   # 35.79s here (new; slowest member)
+    "tests.test_licensing_inventory",           # base 7.42s; not re-measured here
+    "tests.test_migration_references",          # base 4.12s; not re-measured here
+    "tests.test_repository_inventory",          # base 1.75s; not re-measured here
+    "tests.test_requirement_volatility",        # base 0.65s; not re-measured here
+    "tests.test_structural_coverage_gate",      # base 0.40s; not re-measured here
+    "tests.test_test_category_gate",            # base 0.47s; not re-measured here
+    "tests.test_tooling_catalog_reachability",  # 3.57s here (new in this change)
+    "tests.test_version_authority_reconciliation",  # 0.01s here (new in this change)
 )
+
+PYPROJECT_REL = Path("pyproject.toml")
+COVERAGE_DOCUMENT_NAME = "coverage-document.json"
+COVERAGE_DOCUMENT_SCHEMA = "zarc.python-coverage/1"
 
 PYPROJECT_REL = Path("pyproject.toml")
 
@@ -182,12 +231,55 @@ def measure(root: Path, names: tuple[str, ...], report_dir: Path) -> Measurement
         raise Refused(f"the selected test modules are not green: "
                       f"{len(result.errors)} errors, {len(result.failures)} failures")
     json_path = report_dir / COVERAGE_JSON_NAME
-    cov.json_report(output=str(json_path))
+    # coverage.py spells this argument `outfile`; a keyword called `output` is not in
+    # its signature and raises TypeError, which is why the fake backend in
+    # tests/test_coverage_measurement_gate.py mirrors the real signature.
+    cov.json_report(outfile=str(json_path))
     document = json.loads(json_path.read_text(encoding="utf-8"))
     percent, covered, total = _extract_totals(document)
     version = str(getattr(coverage, "__version__", "unknown"))
+    emit_coverage_document(report_dir, document, version)
     return Measurement(percent=percent, covered_lines=covered, num_statements=total,
                        tests_run=result.testsRun, coverage_version=version)
+
+
+def emit_coverage_document(report_dir: Path, report: dict, coverage_version: str) -> Path | None:
+    """Rewrite coverage.py's per-file report into the evaluators' document shape.
+
+    `structural_coverage_gate.evaluate` and `branch_coverage_gate.evaluate_branches`
+    consume `{"files": {path: {executed_lines, missing_lines, excluded_lines}}}` plus a
+    `meta.branch_coverage` flag, and they validate every inventory through `lines()` and
+    pin the whole document through `digest()`. Emitting exactly that -- and refusing on
+    anything that fails those same validators -- is what keeps one coverage document
+    format in this repository instead of two. A report without a per-file `files` map is
+    not a measurement of anything scoping, so no document is written.
+    """
+    per_file = report.get("files")
+    if not isinstance(per_file, dict) or not per_file:
+        return None
+    files: dict[str, dict[str, list[int]]] = {}
+    for path, entry in sorted(per_file.items()):
+        if not isinstance(entry, dict):
+            raise Refused(f"coverage report entry for {path} is not an object")
+        row = {}
+        for key in ("executed_lines", "missing_lines", "excluded_lines"):
+            value = entry.get(key, [])
+            if not isinstance(value, list):
+                raise Refused(f"coverage report {path}.{key} is not a line inventory")
+            # The shared validator, so an inventory this gate accepts is one that the
+            # existing evaluator accepts too: positive ints, no duplicates.
+            row[key] = sorted(line_inventory(value))
+        files[str(path)] = row
+    meta = report.get("meta") if isinstance(report.get("meta"), dict) else {}
+    document = {"schema": COVERAGE_DOCUMENT_SCHEMA,
+                "meta": {"branch_coverage": bool(meta.get("branch_coverage", False)),
+                         "coverage_version": coverage_version},
+                "totals": report.get("totals"), "files": files}
+    document["sha256"] = canonical_digest(document)
+    target = report_dir / COVERAGE_DOCUMENT_NAME
+    target.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n",
+                      encoding="utf-8", newline="\n")
+    return target
 
 
 class _QuietStream:

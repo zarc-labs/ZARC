@@ -60,9 +60,25 @@ its guard, has since been catalogued, or claims a test that no longer names the
 module. Regenerate candidate entries with
 `--scaffold` and review the diff. Never paste scaffold reasons you have not read.
 
-Measured in the worktree for this change, on base commit `38927068`: the catalog
-holds 115 entries of which 95 are executable; `src/engineering/` holds 155
-guarded modules, leaving 60 excluded by the register. Those 60 sit in
+The gate also closes the other half of the boundary, over the tooling tree itself, which
+is what makes completeness machine-checked instead of conventional. A module directly
+under `src/engineering/tooling/<domain>/` must carry a catalog entry -- the same boundary
+`tests/test_tooling_layout.py::test_inventory` asserts, so the gate is never the looser of
+the two -- and a module deeper in a nested package under a domain must at least sit inside
+the transitive import closure of a registered command. That catches a newly added
+`tooling/<domain>/*.py` file even when it carries no `__main__` guard and would therefore
+be invisible to the guard census. The rule needs no exemption list: measured here, all 111
+modules under the tree qualify, and no entry of the exclusion register names a module under
+`engineering.tooling.`. The census keys are `tooling_modules` and
+`tooling_modules_unregistered`.
+
+Measured in this branch at `d22d54fa`: the catalog holds 115 entries of which 95
+are executable; `src/engineering/` holds 155 modules with a real `__main__` guard,
+leaving 60 excluded by the register. At base `38927068` the catalog held 112 entries;
+the three added here are `review_register`, `check_tooling_surface` and
+`measure_coverage`, and `src/engineering/` held 467 Python files against 470 now. The
+guarded census at base was not re-measured, so no before/after is claimed for it.
+Those 60 sit in
 `src/engineering/simulation/` (37), `src/engineering/platform/` (9),
 `src/engineering/local_exchange/` (10), `src/engineering/integration/` (2),
 `src/engineering/services/` (1), plus the one `src/engineering/__main__.py`
@@ -155,6 +171,24 @@ arrived with this gate. A refusal writes no number, so
 `"status": "NOT MEASURED"` and `line_floor: null`, and the gate keeps refusing
 until CI establishes the baseline.
 
+One defect found while re-checking that refusal, and corrected in this branch: the
+measurement path called `coverage.Coverage.json_report(output=...)`. The parameter has
+never been called `output` -- coverage.py 7.18.0 takes `outfile` and raises `TypeError`
+on `output` -- so the refusal above was reached only because the gate bails out before
+reporting; on a green selection it would have crashed instead of producing a number. The
+fake backend in `tests/test_coverage_measurement_gate.py` had the same wrong signature,
+which is why 18 green unit tests never noticed. The fake now mirrors the real signature
+and asserts it rejects an unknown keyword.
+
+The gate is also the producer, not a third verdict: it writes
+`build/coverage/coverage-document.json` in the shape
+`engineering.tooling.verification.structural_coverage_gate.evaluate` consumes, validated
+by that module's own `lines()` and hashed by its `digest()`, so the existing evaluators
+can score this measurement without a second coverage format existing. Those evaluators
+are not invoked here because they require a reviewed plan whose build, execution and
+coverage records are each sha256-pinned to a source commit; fabricating those pins to
+call them would produce a verdict with no provenance.
+
 Two measured facts belong with that. The host has coverage.py **7.18.0**, while
 `.github/dependencies/verification-requirements.txt` pins `coverage==7.6.12` with
 a hash — and no workflow installs that file today, so neither version is what an
@@ -187,7 +221,7 @@ tree (parameters excluding `self`/`cls`):
 | `src/engineering/tooling/` | 123 | 884 | 17% | 1,469 | 15% |
 | `src/engineering/simulation/` | 162 | 1,189 | 3% | 2,040 | 4% |
 | `src/engineering/pipeline/` | 7 | 40 | 0% | 63 | 0% |
-| `tests/` | 526 | 4,849 | 1% | 14,272 | 3% |
+| `tests/` | 527 | 4,878 | 1% | 1,437 | 3% |
 | `src/engineering/tooling/quality/` (new in this change) | 3 | 24 | 100% | 41 | 100% |
 
 What *is* enforced is a whitespace and encoding census:

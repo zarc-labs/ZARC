@@ -34,11 +34,18 @@ PROBE_TESTS = ("tests.test_version_authority_reconciliation",)
 
 
 class FakeCoverage:
-    """The subset of the coverage.py API the gate uses, with a fixed answer."""
+    """The subset of the coverage.py API the gate uses, with a fixed answer.
+
+    The signatures here must mirror the real tool: an earlier version of this fake
+    accepted `json_report(output=...)`, which coverage.py has never had (the parameter
+    is `outfile`), so the fake passed while every real run died with a TypeError. A
+    fake that is more permissive than the tool is how an ungated gate looks green.
+    """
 
     percent = 42.5
     nested = False
     broken = False
+    with_files = False
 
     def __init__(self, config_file=None, data_file=None):
         self.config_file = config_file
@@ -59,9 +66,13 @@ class FakeCoverage:
         Path(self.data_file).write_bytes(b"fake-coverage-data")
         self.saved = True
 
-    def json_report(self, output=None):
+    def json_report(self, morfs=None, outfile=None, **kwargs):
+        # Mirror the real rejection of an unknown keyword instead of tolerating it.
+        if kwargs:
+            raise TypeError(f"json_report() got an unexpected keyword "
+                            f"argument {sorted(kwargs)[0]!r}")
         if self.broken:
-            Path(output).write_text(json.dumps({"totals": {"nope": 1}}), encoding="utf-8")
+            Path(outfile).write_text(json.dumps({"totals": {"nope": 1}}), encoding="utf-8")
             return
         if self.nested:
             totals = {"totals": {"lines": {"percent_covered": self.percent,
@@ -69,7 +80,18 @@ class FakeCoverage:
         else:
             totals = {"totals": {"percent_covered": self.percent,
                                  "covered_lines": 85, "num_statements": 200}}
-        Path(output).write_text(json.dumps(totals), encoding="utf-8")
+        document = dict(totals)
+        if self.with_files:
+            document["meta"] = {"branch_coverage": False}
+            document["files"] = {
+                "src/engineering/tooling/quality/measure_coverage.py": {
+                    "executed_lines": [1, 2, 3, 5], "missing_lines": [4],
+                    "excluded_lines": []},
+                "src/engineering/tooling/quality/check_tooling_surface.py": {
+                    "executed_lines": [1], "missing_lines": [2, 3],
+                    "excluded_lines": [4]},
+            }
+        Path(outfile).write_text(json.dumps(document), encoding="utf-8")
 
 
 @contextmanager
@@ -169,6 +191,47 @@ class MeasurementTests(unittest.TestCase):
             with self.assertRaises(gate.Refused) as caught:
                 gate.measure(ROOT, PROBE_TESTS, Path(tmp))
         self.assertIn("percent_covered", str(caught.exception))
+
+    def test_emitted_document_is_consumable_by_the_existing_evaluators(self):
+        # The anti-duplication rule: this gate produces the coverage document that
+        # engineering.tooling.verification.structural_coverage_gate evaluates, in that
+        # module's own shape and validated by its own validators. A second, rival
+        # coverage format is the defect M-13 names.
+        from engineering.tooling.verification import structural_coverage_gate as scg
+
+        class WithFiles(FakeCoverage):
+            with_files = True
+
+        with fake_backend(WithFiles), tempfile.TemporaryDirectory() as tmp:
+            reports = Path(tmp)
+            gate.measure(ROOT, PROBE_TESTS, reports)
+            document = json.loads((reports / gate.COVERAGE_DOCUMENT_NAME).read_text("utf-8"))
+        self.assertEqual(document["schema"], gate.COVERAGE_DOCUMENT_SCHEMA)
+        self.assertIs(document["meta"]["branch_coverage"], False)
+        self.assertEqual(len(document["files"]), 2)
+        # Each inventory survives the evaluator's own validator, and the recorded
+        # hash is the shared canonical digest, so a plan can pin this document.
+        carried = document.pop("sha256")
+        self.assertEqual(scg.digest(document), carried)
+        for row in document["files"].values():
+            for key in ("executed_lines", "missing_lines", "excluded_lines"):
+                self.assertEqual(sorted(scg.lines(row[key])), row[key])
+
+    def test_a_report_without_a_file_inventory_writes_no_document(self):
+        # A totals-only report cannot support a scoped verdict; the gate must not
+        # invent an empty one that reads as full coverage.
+        with fake_backend(), tempfile.TemporaryDirectory() as tmp:
+            reports = Path(tmp)
+            gate.measure(ROOT, PROBE_TESTS, reports)
+            self.assertFalse((reports / gate.COVERAGE_DOCUMENT_NAME).exists())
+
+    def test_the_fake_backend_is_not_more_permissive_than_coverage_py(self):
+        # Positive control on the control itself: calling the fake the way the real
+        # tool is not callable must fail, or this file re-hides the output=/outfile bug.
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = FakeCoverage()
+            with self.assertRaises(TypeError):
+                fake.json_report(output=str(Path(tmp) / "nope.json"))
 
     def test_unloadable_selected_module_is_refused(self):
         with self.assertRaises(gate.Refused) as caught:

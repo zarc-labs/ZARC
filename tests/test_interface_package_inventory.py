@@ -196,6 +196,62 @@ class GateFailClosedTests(unittest.TestCase):
                 kinds = {finding["kind"] for finding in gate.build_findings(root, register)}
             self.assertIn("register-entry-unreasoned", kinds)
 
+    def test_reports_a_tooling_module_nothing_registered_can_reach(self):
+        # Issue M-10's completeness rule, and the one the shipped gate lacked: a module
+        # added under src/engineering/tooling with no `__main__` guard is not a script
+        # anyone can run, so the guard census cannot see it at all. It must still be
+        # either a registered command or reachable from one. `plain.py` in the fixture
+        # is exactly that case: unguarded, uncatalogued, imported by nobody.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._fixture(root)
+            register = root / gate.REGISTER_REL
+            register.write_text(json.dumps({"schema": gate.SCHEMA, "entries": []}),
+                                encoding="utf-8")
+            with patch.object(gate, "TOOLS", {}):
+                kinds = {finding["kind"] for finding in gate.build_findings(root, register)}
+            self.assertIn("unregistered-tooling-module", kinds)
+            # A module directly under a domain stays a finding even when something
+            # registered imports it: that is the boundary
+            # tests/test_tooling_layout.py::test_inventory already holds, and the gate
+            # must not be the looser of the two.
+            command = root / "src" / "engineering" / "tooling" / "demo" / "command.py"
+            command.write_text("from engineering.tooling.demo import plain\n", encoding="utf-8")
+            tool = Tool("quality", "engineering.tooling.demo.command", False)
+            with patch.object(gate, "TOOLS", {"command": tool}):
+                gaps = {name for name, _ in gate.tooling_gaps(root, {"engineering.tooling.demo.command"})}
+            self.assertIn("engineering.tooling.demo.plain", gaps,
+                          "an imported domain-level module still needs its own entry")
+            # One level deeper, reachability is enough: a helper inside a nested package
+            # under a domain is implementation, not a command waiting to be registered.
+            nested = root / "src" / "engineering" / "tooling" / "demo" / "sub"
+            nested.mkdir()
+            (nested / "helper.py").write_text("VALUE = 1\n", encoding="utf-8")
+            command.write_text("from engineering.tooling.demo.sub import helper\n",
+                               encoding="utf-8")
+            with patch.object(gate, "TOOLS", {"command": tool}):
+                gaps = {name for name, _ in gate.tooling_gaps(
+                    root, {"engineering.tooling.demo.command"})}
+            self.assertNotIn("engineering.tooling.demo.sub.helper", gaps)
+            # Drop the import and the same nested module is an orphan again: the rule
+            # follows reachability, not the presence of a file somewhere under the tree.
+            command.write_text("VALUE = 0\n", encoding="utf-8")
+            with patch.object(gate, "TOOLS", {"command": tool}):
+                gaps = {name for name, _ in gate.tooling_gaps(
+                    root, {"engineering.tooling.demo.command"})}
+            self.assertIn("engineering.tooling.demo.sub.helper", gaps,
+                          "a nested module nothing registered reaches must be reported")
+
+    def test_tooling_surface_needs_no_exemption_at_this_revision(self):
+        # The rule is not paid for with an allowlist: every module under
+        # src/engineering/tooling is registered or reachable, and no exclusion entry
+        # covers the tooling tree. If either stops being true, this fails.
+        census = gate.summary(ROOT)
+        self.assertEqual(census["tooling_modules_unregistered"], 0)
+        self.assertGreater(census["tooling_modules"], 100)
+        self.assertEqual([name for name in gate.load_register(REGISTER_PATH)
+                          if name.startswith("engineering.tooling.")], [])
+
     def test_rejects_an_unknown_register_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             register = Path(tmp) / "uncatalogued-modules.json"

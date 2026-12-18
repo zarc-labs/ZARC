@@ -13,6 +13,10 @@ assumed:
 * a module under `src/engineering` grows a guard without appearing in the
   catalog or in the reviewed exclusion register, so a script becomes runnable
   with no documented boundary.
+* a module grows under `src/engineering/tooling/` -- the tree the guide tells
+  developers to add commands to -- that is neither a registered command nor
+  reachable through the import closure of one. Measured at this revision the
+  rule needs no exemption: every module under the tree already accounts.
 
 The exclusion register is deliberately a checked-in file with one entry per
 module and a reason plus the test evidence that justifies it, so the register
@@ -38,6 +42,7 @@ SCHEMA = "zarc.uncatalogued-modules/1"
 # parents: quality -> tooling -> engineering -> src -> repository root
 REPO_ROOT = Path(__file__).resolve().parents[4]
 ENGINEERING_SRC = "src/engineering"
+TOOLING_SRC = "src/engineering/tooling"
 TESTS_DIR = "tests"
 CI_DIR = ".github"
 CI_SUFFIXES = {".yml", ".yaml", ".sh", ".py"}
@@ -170,6 +175,86 @@ def load_register(path: Path) -> dict[str, dict[str, object]]:
     return entries
 
 
+def import_closure(root: Path, seeds: set[str]) -> set[str]:
+    """Every ``engineering.*`` module reachable by importing from ``seeds``, transitively.
+
+    A module inside the closure of a registered command is a supported implementation
+    detail: it is reachable, it is covered by that command's contract, and requiring a
+    catalog entry for it would push the catalog towards being a file listing. A module
+    outside it is code nothing registered can reach.
+    """
+    pending = list(seeds)
+    seen: set[str] = set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        path = root / "src" / Path(*name.split(".")).with_suffix(".py")
+        if not path.is_file():
+            path = root / "src" / Path(*name.split(".")) / "__init__.py"
+        if not path.is_file():
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+        except (OSError, SyntaxError):
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                pending.append(node.module)
+                # `from engineering.tooling.demo import plain` names the package, not
+                # the submodule; the imported name has to be tried as a module too or
+                # every helper pulled in that way looks unreachable.
+                for alias in node.names:
+                    if alias.name != "*":
+                        pending.append(f"{node.module}.{alias.name}")
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith("engineering."):
+                        pending.append(alias.name)
+    return seen
+
+
+def scan_tooling_modules(root: Path) -> list[str]:
+    """Every module under `src/engineering/tooling`, package init files excluded."""
+    base = root / TOOLING_SRC
+    if not base.is_dir():
+        return []
+    return [module_dotted(path, root) for path in sorted(base.rglob("*.py"))
+            if path.name != "__init__.py"]
+
+
+def tooling_gaps(root: Path, catalogued: set[str]) -> list[tuple[str, str]]:
+    """Tooling modules with no documented entry point, as `(module, why)`.
+
+    Two depths, deliberately different. A module sitting directly in
+    `tooling/<domain>/` is a command candidate and must carry a catalog entry: that is
+    the boundary `tests/test_tooling_layout.py::test_inventory` already asserts, and the
+    gate must not be the looser of the two. A module deeper than that is a package
+    implementation detail and is accounted for when a registered command reaches it
+    transitively -- requiring an entry per helper file would turn the catalog into a
+    file listing. Neither branch takes an exemption list.
+    """
+    gaps: list[tuple[str, str]] = []
+    reachable: set[str] | None = None
+    for name in scan_tooling_modules(root):
+        if name in catalogued:
+            continue
+        # `engineering.tooling.<domain>.<module>` is the command-shaped depth: four
+        # dotted parts. Anything shallower (`engineering.tooling.catalog`) or deeper (a
+        # nested package under a domain) is implementation, not a candidate command.
+        if len(name.split(".")) - 3 == 1:
+            gaps.append((name, "a module directly under src/engineering/tooling/<domain>/ "
+                               "is a command candidate and has no catalog entry"))
+            continue
+        if reachable is None:
+            reachable = import_closure(root, catalogued)
+        if name not in reachable:
+            gaps.append((name, "no catalog entry registers it and no catalogued module "
+                               "imports it, even transitively"))
+    return gaps
+
+
 def build_findings(root: Path, register_path: Path | None = None,
                    test_index: dict[str, set[str]] | None = None) -> list[dict[str, str]]:
     """Every way the catalog, the guards and the exclusion register disagree."""
@@ -231,6 +316,13 @@ def build_findings(root: Path, register_path: Path | None = None,
                     findings.append({"kind": "register-evidence-stale", "subject": name,
                                      "detail": f"claimed test no longer names the module: {test}"})
 
+    # Completeness over the tooling surface itself -- the tree a developer is told to
+    # add commands to. This is what issue M-10 asks for and it carries no exemption
+    # list: measured at this revision, every module under the tree is accounted for.
+    for name, detail in tooling_gaps(root, catalogued):
+        findings.append({"kind": "unregistered-tooling-module", "subject": name,
+                         "detail": detail})
+
     for name, entry in sorted(register.items()):
         if name in catalogued:
             findings.append({"kind": "exclusion-now-catalogued", "subject": name,
@@ -258,6 +350,8 @@ def summary(root: Path, register_path: Path | None = None) -> dict[str, object]:
         register = {}
     guarded = scan_guarded(root)
     catalogued = {tool.module for tool in TOOLS.values()}
+    tooling = scan_tooling_modules(root)
+    unregistered = len(tooling_gaps(root, catalogued))
     return {
         "schema": SCHEMA,
         "catalog_entries": len(TOOLS),
@@ -265,6 +359,8 @@ def summary(root: Path, register_path: Path | None = None) -> dict[str, object]:
         "guarded_modules": len(guarded),
         "guarded_and_catalogued": len([n for n in guarded if n in catalogued]),
         "exclusion_register_entries": len(register),
+        "tooling_modules": len(tooling),
+        "tooling_modules_unregistered": unregistered,
         "scan_root": str(root),
     }
 
