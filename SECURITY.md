@@ -10,7 +10,7 @@ Dependabot security updates and secret scanning with push protection are enabled
 | --- | --- | --- |
 | Software package (`pyproject.toml`) | 1.0.0 | First declared release of `zarc-engineering` at the frozen engineering baseline. The release tag and any published wheel or deployment package are a separate authorised step and are not present yet, so the current default branch is what carries support; product acceptance remains NOT RUN. |
 | Requirements revision | 5.0.0 terminology revision (382 requirements, 46 clauses) | Maintainer decision recorded 2026-12-08; formal requirements signing, independent review, and freeze remain outstanding. |
-| Historical signed release | `requirements-v5.0.0` | Historical record. Tags are never moved or rewritten; reports against it are accepted for completeness but it is not an active baseline. |
+| Historical signed requirements baseline | `requirements-v5.0.0` at commit [`ceec6f61`](https://github.com/zarc-labs/ZARC/commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592) | Historical record, addressed by commit and tree. The pre-1.0.0 tag namespace was retired on 2026-12-18, so this name is an identifier and not a resolvable ref; reports against it are accepted for completeness but it is not an active baseline. |
 
 Security reports are accepted against the current default branch and against any controlled requirements artifact listed above. Because product acceptance remains NOT RUN and no deployment of `zarc-engineering` 1.0.0 is in operation, there is no backport or patch-release lane; a confirmed finding is dispositioned on the current default branch.
 
