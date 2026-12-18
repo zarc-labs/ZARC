@@ -33,7 +33,9 @@ jobs:
       # class cannot be re-masked. pytest is a gate-only dependency, pinned.
       - name: Root pytest collection gate for simulation/
         run: |
-          python -m pip install --disable-pip-version-check pytest==9.2.0
+          python -m pip install --disable-pip-version-check --no-deps \
+            --report "$RUNNER_TEMP/ci-python-tools-install.json" \
+            -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
           PYTHONPATH=src python -B -m pytest simulation --collect-only -q
       - run: python -m unittest discover -s simulation/renode -p 'test_*.py' -v
       # Execution gate for the simulation suites the step above only imports.

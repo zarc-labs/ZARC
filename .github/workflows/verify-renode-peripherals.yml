@@ -74,13 +74,16 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
           source "$RUNNER_TEMP/renode-venv/bin/activate"
-          pip install cmake==3.27.7
+          python -m pip install --disable-pip-version-check --no-deps \
+            --report "$RUNNER_TEMP/ci-python-tools-install.json" \
+            -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
           which cmake
           cmake --version
       - name: Provision pinned Zephyr and Renode
         run: |
           set -euxo pipefail
-          pip install west==1.4.0
+          # west comes from the shared lock installed in the previous step, which is
+          # on PATH for this step through $GITHUB_PATH.
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e

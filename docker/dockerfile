@@ -33,6 +33,14 @@ ARG ZEPHYR_VERSION=v4.2.0
 ARG ZEPHYR_COMMIT=413b789deb391d3a37d06b463288a5fe765ee57e
 ARG RENODE_VERSION=1.17.1
 ARG RENODE_SHA256=ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c
+# Reproducible builds (audit finding M-20). BuildKit clamps the modification
+# times of COPY/ADD content to this value, and the packaging gate passes the
+# commit timestamp of the revision it built so one revision maps to one image
+# content. The default is 0, i.e. the Unix epoch, so an unparameterised build is
+# still deterministic; it is not a wall clock. It is deliberately not exported
+# as ENV: tools inside the running lab (git, report writers) must keep using the
+# real time, and only the build itself is normalised.
+ARG SOURCE_DATE_EPOCH=0
 
 # 1. Host packages required by Zephyr, Renode, QEMU and the repository tools.
 RUN apt-get update \
@@ -49,9 +57,34 @@ RUN apt-get update \
 # 2. Python toolchain: west, the pinned CMake, and Renode's Robot dependencies
 #    all live in one virtual environment that owns `python3` on PATH, because
 #    renode-test launches `python3` by name.
+#
+#    Provisioning is split by what can actually be proved (audit finding M-22).
+#    `cmake` comes from .github/dependencies/container-build-requirements.txt with
+#    --require-hashes, so the bytes of the build tool are the reviewed bytes.
+#    `west` and its whole runtime closure come from
+#    .github/dependencies/ci-python-tools-requirements.txt as exact pins installed
+#    with --no-deps, so no version is left to a live resolver. That lock deliberately
+#    carries no hashes: west needs pykwalify, pykwalify needs docopt, and the last
+#    docopt release (0.6.2, 2014) publishes no wheel at all, so a `--require-hashes
+#    --only-binary=:all:` closure for west cannot be constructed without an sdist
+#    build whose setuptools would itself be unhashed. The exact residual and the CI
+#    step that closes it are recorded in the header of
+#    .github/workflows/verify-distribution-packaging.yml. What was actually installed
+#    is frozen into /opt/lab-python-lock.txt below, which the packaging gate's
+#    container job exports as a dependency inventory, so the built image carries its
+#    own inventory instead of an implied one.
+#
+#    `pip install --upgrade pip` was removed deliberately: the base image is pinned
+#    by digest, so its pip is exactly as reproducible as the base, whereas
+#    upgrading pip from the network on every build reintroduced an unreviewed
+#    floating dependency of unknown version into the toolchain.
+COPY --chmod=0644 .github/dependencies/container-build-requirements.txt /opt/provision/container-build-requirements.txt
+COPY --chmod=0644 .github/dependencies/ci-python-tools-requirements.txt /opt/provision/ci-python-tools-requirements.txt
 RUN python3 -m venv "${LAB_VENV}" \
-    && "${LAB_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
-    && "${LAB_VENV}/bin/pip" install --no-cache-dir west==1.4.0 cmake==3.27.7
+    && "${LAB_VENV}/bin/pip" install --no-cache-dir --require-hashes --only-binary=:all: \
+        -r /opt/provision/container-build-requirements.txt \
+    && "${LAB_VENV}/bin/pip" install --no-cache-dir --no-deps \
+        -r /opt/provision/ci-python-tools-requirements.txt
 ENV PATH="${LAB_VENV}/bin:${RENODE_HOME}:${PATH}"
 
 # 3. Renode, digest-pinned to the release the repository gates download.
@@ -65,6 +98,11 @@ RUN curl --fail --location --retry 3 \
     && "${LAB_VENV}/bin/pip" install --no-cache-dir -r "${RENODE_HOME}/tests/requirements.txt" \
     && test -x "${RENODE_HOME}/renode-test" \
     && renode --version
+# Residual risk, stated rather than hidden (audit finding M-22): the requirements
+# file above ships inside the downloaded Renode release, not inside this
+# repository. It is an upstream artifact of a digest-pinned release, so its content
+# is reproducible for a given Renode version, but its own entries are not
+# hash-pinned here and are not reviewed by this repository.
 
 # 4. Zephyr SDK 0.17.2 through the repository's own digest-pinned installer.
 COPY --chmod=0755 simulation/renode/install-sdk.sh /opt/provision/install-sdk.sh
@@ -81,6 +119,23 @@ RUN west init -m https://github.com/zephyrproject-rtos/zephyr --mr "${ZEPHYR_VER
     && west update \
     && "${LAB_VENV}/bin/pip" install --no-cache-dir -r "${ZEPHYR_WORKSPACE}/zephyr/scripts/requirements.txt" \
     && bash /opt/provision/verify-dependency-source.sh "${ZEPHYR_WORKSPACE}/zephyr" "${ZEPHYR_COMMIT}"
+# Residual risk, stated rather than hidden (audit finding M-22): the file above is
+# Zephyr's own aggregator, and at the pinned commit 413b789de it pulls five further
+# requirement files holding 55 entries, of which exactly two are version-pinned
+# (`spsdk == 2.6.0`, `ruff == 0.11.11`), twenty are floor-only ranges with no
+# ceiling (`pyelftools>=0.29`, `PyYAML>=6.0`, `west>=0.14.0`, `psutil>=5.6.6`, ...)
+# and thirty-three name no version at all (`pykwalify`, `canopen`, `packaging`,
+# `pytest`, `mypy`, `coverage`, `reuse`, `pyserial`, `anytree`, `intelhex`, ...).
+# Nothing carries a hash. So the Python toolchain inside the image floats with what
+# PyPI serves on the build day, for a selection made upstream rather than here.
+# It is deliberately NOT re-pinned in this change: no resolution has been recorded
+# from this Zephyr revision on this interpreter, and a wrong pin is worse than a
+# documented gap. What does bound it is the checkout identity (the verifier runs
+# both before and after the install) plus the freeze in step 5c, which records the
+# resolved set inside the image so a drift is comparable instead of invisible.
+# Closing this properly is an owner action: resolve once on an approved host, emit a
+# .github/dependencies/zephyr-requirements lock through
+# engineering.tooling.dependencies.lock_python_report, and install from that.
 
 # 5b. Zephyr's own manifest filters out its optional and babblesim project
 #     groups, so a plain `west update` leaves projects such as canopennode and
@@ -93,6 +148,26 @@ RUN cd "${ZEPHYR_WORKSPACE}" \
     && west update \
     && west manifest --freeze > /opt/west-manifest-frozen.yml \
     && grep -c 'revision:' /opt/west-manifest-frozen.yml
+
+# 5c. The image carries its own resolved inventory (audit findings M-20, M-22).
+#     /opt/lab-python-lock.txt is what the lab virtual environment actually holds
+#     after every install above, and /opt/lab-host-packages.tsv is the host package
+#     set in the exact input format engineering.tooling.dependencies.
+#     export_native_workspace_sbom consumes, so an inventory can be produced from
+#     inside a container with no network access and no guesswork. `pip check` output
+#     is recorded, not enforced: an 18 GB multi-tool chain inherited two unversioned
+#     upstream requirement sets, and a conflict here is information the image should
+#     carry rather than a build error invented after the fact.
+RUN "${LAB_VENV}/bin/pip" freeze > /opt/lab-python-lock.txt \
+    && "${LAB_VENV}/bin/pip" check > /opt/lab-python-check.txt 2>&1 || true \
+    && dpkg-query -W -f '${binary:Package}\t${Version}\t${Architecture}\t${db:Status-Status}\n' \
+        > /opt/lab-host-packages.tsv \
+    && printf 'zephyr_version=%s\nzephyr_commit=%s\nrenode_version=%s\nrenode_sha256=%s\nsource_date_epoch=%s\n' \
+        "${ZEPHYR_VERSION}" "${ZEPHYR_COMMIT}" "${RENODE_VERSION}" "${RENODE_SHA256}" \
+        "${SOURCE_DATE_EPOCH}" > /opt/lab-build-args.txt \
+    && test -s /opt/lab-python-lock.txt \
+    && grep -q '^west==1.4.0$' /opt/lab-python-lock.txt \
+    && grep -q '^cmake==3.27.7$' /opt/lab-python-lock.txt
 
 # 6. The repository at the build revision. Nothing after this layer is large,
 #    so editing a file does not invalidate the toolchain layers above.

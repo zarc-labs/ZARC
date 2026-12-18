@@ -1,10 +1,35 @@
 [build-system]
+# The single authoritative build-backend identity. It is reconciled with
+# .github/dependencies/build-requirements.txt and the provisioning step of
+# .github/workflows/verify-distribution-packaging.yml by
+# tests.test_distribution_packaging.BuildBackendAgreementTests, which fail on any
+# divergence between the three. 84.2.1 entered through the dependabot bump
+# bad15845 ("deps: bump setuptools from 84.1.0 to 84.2.1"), which updated this
+# file and nothing else; the hash lock and the workflow install line were left
+# behind at 84.1.0 by that bump, so the certified wheel was built by a backend the
+# declaration did not name.
 requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "zarc-engineering"
 version = "1.0.0"
+# The floor is the interpreter CI actually proves. smoke-test.yml
+# `declared_python_floor` runs the named repository self-check modules and
+# compiles every tracked module on CPython 3.10, and it is admitted by
+# main-verification.yml; the packaging gate `python-floor` job installs the
+# certified wheel on 3.10 and imports the installed console entry target.
+# tests.test_distribution_packaging.PythonFloorContractTests fails if this floor
+# stops equaling the interpreter those two jobs select, so the claim cannot drift
+# from the evidence again (audit finding M-19).
+# No upper bound is declared here, deliberately. A `<3.13` ceiling was considered
+# and rejected: it is a public-installation behaviour change (pip refuses the
+# distribution on newer interpreters), it contradicts the supported-version
+# statement in docs/governance/prog-e/e07-reference-host-qualification.md, and the
+# register's remedy for M-19 is to prove the floor, not to narrow the contract.
+# Interpreters above 3.12 stay recorded as NOT VERIFIED rather than declared
+# unsupported; raising the floor instead requires a CI interpreter matrix, which is
+# an owner decision.
 requires-python = ">=3.10"
 description = "Automotive software engineering reference implementation"
 

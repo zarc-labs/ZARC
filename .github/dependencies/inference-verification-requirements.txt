@@ -2,15 +2,20 @@
 # closure, resolved for CPython 3.12 on Linux x86_64 (the ubuntu-latest CI hosts)
 # from https://download.pytorch.org/whl/cpu with --only-binary=:all:, so every
 # install of this lock must pass --require-hashes against that index.
-# Exception (2026-12-17 security remediation): setuptools 84.1.0 is not published
-# on the PyTorch CPU index (the index hosts setuptools only up to 78.1.0), so the
-# consuming workflows add --extra-index-url https://pypi.org/simple and the
-# setuptools==84.1.0 wheel resolves from PyPI. Hash enforcement is unchanged:
-# --require-hashes still refuses any wheel whose sha256 is not pinned here.
-# The 84.1.0 pin remediates dependabot alerts CVE-2025-47273 (high, patched in
-# 78.1.1), CVE-2026-59890 (medium, patched in 83.0.0) and the Windows path-escape
-# advisory (low, patched in 84.1.0); the hash was recomputed from the real
-# PyPI wheel and matches the pin already used by build-requirements.txt.
+# Exception (2026-12-17 security remediation, re-pinned 2026-12-18): setuptools is
+# not published on the PyTorch CPU index above 78.1.0, so the consuming workflows
+# add --extra-index-url https://pypi.org/simple and the setuptools wheel resolves
+# from PyPI. Hash enforcement is unchanged: --require-hashes still refuses any
+# wheel whose sha256 is not pinned here.
+# The pin is 84.2.1, the version pyproject.toml [build-system].requires declares
+# (dependabot bump bad15845), and it supersedes the 84.1.0 remediation release, so
+# CVE-2025-47273 (high, patched in 78.1.1), CVE-2026-59890 (medium, patched in
+# 83.0.0) and the Windows namespace_packages.txt path escape (low, patched in
+# 84.1.0) stay fixed. torch requires setuptools>=77.0.3, so the resolver still
+# accepts this pin. Holding a second setuptools version in this estate was the H-07
+# divergence class; tests.test_distribution_packaging.BuildBackendAgreementTests
+# now fails if any lock under .github/dependencies/ names a setuptools version
+# other than the declared build backend.
 # The pip install report is still retained alongside for review.
 torch==2.13.0+cpu --hash=sha256:4ca4a9394b0c771238a4f73590fdbbc4debad85ed0fa63d026ae1b085da7d6e2
 filelock==4.6.1 --hash=sha256:0f1ee9110f1af1516e3261b747b6b0e37329f441130399837c305e1d1344a091
@@ -19,6 +24,6 @@ jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908da
 markupsafe==3.0.3 --hash=sha256:d6dd0be5b5b189d31db7cda48b91d7e0a9795f31430b7f271219ab30f1d3ac9d
 mpmath==1.3.0 --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c
 networkx==3.7 --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0
-setuptools==84.1.0 --hash=sha256:5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9
+setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2
 sympy==1.14.0 --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5
 typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

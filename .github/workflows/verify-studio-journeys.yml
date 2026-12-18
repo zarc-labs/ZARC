@@ -54,6 +54,19 @@ jobs:
           ref: ${{ steps.studio-pin.outputs.commit }}
           path: studio
           persist-credentials: false
+      - name: Assert the checked-out Studio tree is the reviewed pin before any tooling runs
+        # Audit finding H-10 control. The pin is read from .github/zarc-studio-pin.json
+        # in the step above; this step makes sure nothing downstream can execute against
+        # a Studio tree that is not exactly that revision, and it fails before any
+        # Studio-derived script or test file is touched. It deliberately does not remove
+        # the dynamic `ref:` input, because .github/zarc-studio-pin.json is the single
+        # pin authority for the estate (tests/test_studio_pin_shared_gate.py) and
+        # hard-coding a SHA here would create a second one.
+        run: |
+          set -euo pipefail
+          test "$(git -C studio rev-parse HEAD)" = "$STUDIO_COMMIT"
+          test -z "$(git -C studio status --porcelain)"
+          echo "Studio tree confirmed at $STUDIO_COMMIT" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '22'

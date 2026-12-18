@@ -52,7 +52,11 @@ class ActionPinConsistencyTests(unittest.TestCase):
     def test_only_actions_org_is_referenced(self):
         # Adding a new third-party owner is a supply-chain decision, not a routine edit;
         # it needs a deliberate record, so the allowlist is asserted rather than assumed.
-        owners = sorted({ref.split("@")[0].rsplit("/", 1)[0] for _, ref in self.refs})
+        # The owner is the FIRST path segment, not the whole prefix: actions/cache is one
+        # repository published as two nested action paths (restore and save), and treating
+        # the nesting as a separate owner would let a real new org hide behind the same
+        # name shape. A non-actions org still fails here.
+        owners = sorted({ref.split("@")[0].split("/")[0] for _, ref in self.refs})
         self.assertEqual(owners, ["actions"])
 
 
