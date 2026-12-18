@@ -249,3 +249,39 @@ Measured on 2026-12-18 after the merges above:
   pages until it runs — three distinct `releases/tag/requirements-v…` targets were measured
   on the live site, each returning 404), the owner authorisation to
   cut `1.0.0` and to open a GitHub Release, and the decisions listed in section 6.
+
+### 8.5 The frozen requirement tree was amended on 2026-12-18, and the sentinel follows
+
+`tests/studio_integration_gate.py` pins `BASELINE_TREE` to the tree of
+`docs/requirements/5.0.0`. Measured with `git rev-parse <rev>:docs/requirements/5.0.0`:
+
+| Revision | Requirement tree |
+| --- | --- |
+| `17c9dde3` (PR #1405, the adopted 382-row register) | `28377d144ee8b6de870078616f582d4309b20288` |
+| `e32400eb^` | `28377d144ee8b6de870078616f582d4309b20288` |
+| `e32400eb` | `c22373926f9c6e9afa54228bb331b5ab6a64287e` |
+| `origin/main` `38927068` | `28377d144ee8b6de870078616f582d4309b20288` |
+| `origin/pre-main` `3057002d` | `c22373926f9c6e9afa54228bb331b5ab6a64287e` |
+
+So the sentinel was still correct for `main` and stale only for `pre-main`, which is
+exactly the state the gate surfaced as `verify-studio-integration / regression`
+failing in run `50363716935` with `ValueError: Frozen requirement tree differs` at
+`tests/studio_integration_gate.py:28`. Nothing else in the repository references that
+SHA (`grep -rn 28377d144ee8b6de870078616f582d4309b20288` returns this document,
+`CHANGELOG.md`'s historical line for PR #1405, and the sentinel itself).
+
+The amendment itself is `e32400eb`, and it is a truthfulness repair rather than a scope
+change: `docs/requirements/5.0.0/approval.json` cited issue #345 as the active change
+request authorising the 5.0.0 approval, while `gh api repos/zarc-labs/ZARC/issues/345`
+reports `closed / completed / 2026-12-08T18:41:38Z`. The record now says plainly that
+no active change request authorises it. `manifest.json`, `README.md`, the verifier's
+expected value and the two digest ledgers that pin those bytes follow in the same
+commit. The approval `status` stays `PENDING`, `selected_scope` and `signer` stay null,
+the trust anchor still admits no key, and no change request was invented.
+
+The sentinel therefore moves to the tree `e32400eb` actually produced, per the file's
+own rule that "a register amendment re-pins this sentinel". This does not approve,
+accept, freeze or sign anything: the gate exists to detect unrecorded drift in the
+frozen baseline, and the drift here is recorded above with its measured before and
+after identities. If a later commit touches `docs/requirements/5.0.0` without a dated
+entry here, the gate must go red again.
