@@ -698,14 +698,23 @@ class ReproducibleArtifactTests(unittest.TestCase):
 
     @staticmethod
     def _pair():
+        """The two wheels and two source distributions to compare, plus any scratch tree.
+
+        The sixth element is the directory this helper created and the caller must
+        remove, or ``None`` when the gate supplied the artifacts. It is never
+        ``ZARC_REPEAT_DIST``: the repeat build is a build tree of the gate, and an
+        unconditional ``rmtree(Path(second).parent)`` deleted it on the boundary job,
+        so the later ``find build/dist build/dist-repeat build/sbom`` step failed with
+        "No such file or directory" while every test in this suite reported ok.
+        """
         if CERTIFIED_DIST and REPEAT_DIST:
             return ARTIFACTS["wheel"], ARTIFACTS["repeat"]["wheel"], \
-                ARTIFACTS["sdist"], ARTIFACTS["repeat"]["sdist"], "certified"
+                ARTIFACTS["sdist"], ARTIFACTS["repeat"]["sdist"], "certified", None
         out = tempfile.mkdtemp(prefix="zarc-packaging-repeat-")
         os.environ.setdefault("SOURCE_DATE_EPOCH", "1700000000")
         built = build_distributions(ROOT, out, ("wheel", "sdist"))
         return (ARTIFACTS["wheel"], built["wheel"], ARTIFACTS["sdist"], built["sdist"],
-                "in-process")
+                "in-process", out)
 
     @unittest.skipUnless(CERTIFIED_DIST and REPEAT_DIST,
                          "a byte-identical wheel needs two builds of one revision, and the "
@@ -716,8 +725,9 @@ class ReproducibleArtifactTests(unittest.TestCase):
                          "byte'. Locally this assertion is NOT MEASURED, not passed.")
     def test_the_wheel_is_byte_identical_across_two_builds(self):
         ensure_distribution()
-        first, second, _, _, how = self._pair()
-        self.addCleanup(shutil.rmtree, str(Path(second).parent), ignore_errors=True)
+        first, second, _, _, how, scratch = self._pair()
+        if scratch is not None:
+            self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
         left, right = file_sha256(first), file_sha256(second)
         if left != right:
             a = zipfile.ZipFile(first).infolist()
@@ -734,7 +744,9 @@ class ReproducibleArtifactTests(unittest.TestCase):
 
     def test_the_source_distribution_content_is_stable(self):
         ensure_distribution()
-        _, _, first, second, _ = self._pair()
+        _, _, first, second, _, scratch = self._pair()
+        if scratch is not None:
+            self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
         with tarfile.open(first) as left, tarfile.open(second) as right:
             self.assertEqual(sorted(left.getnames()), sorted(right.getnames()),
                              "the two source distributions ship different member sets")
