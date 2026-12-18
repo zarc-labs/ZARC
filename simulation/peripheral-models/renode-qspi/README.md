@@ -23,3 +23,14 @@ actual firmware ELF, map, tool versions, Robot output and UART logs.
 Native build and execution NOT RUN at authoring. No OSPI, XIP, DMA,
 endurance, physical signal integrity or production qualification claim.
 Never run on a physical board without explicit erase authorization.
+
+## qspi.robot gating disposition (M-02, 2026-12-18)
+
+`qspi.robot` has no workflow executor and is recorded DEFERRED in
+`simulation/lab-suite-gating.json` (enforced by
+`tests/simulation/test_lab_suite_gating.py`): it requires the separate Zephyr
+pin fd3e8135dc0a70df86397f514b91455da911a3c2 and the
+stm32h7_renode_reference_platform board rather than the controlled v4.2.0 /
+nucleo_h743zi fixture, which this README itself excludes from the controlled
+workspace ("No change to the older controlled workspace"). Admission needs a
+controlled-workspace decision first; the suite stays on disk unchanged.
