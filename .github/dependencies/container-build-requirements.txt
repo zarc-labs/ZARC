@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Hash-pinned Python tooling for the containerised local virtual hardware lab
+# (docker/dockerfile). Consumed by the `container-image` job of
+# .github/workflows/verify-distribution-packaging.yml and by the image build.
+#
+# Scope is deliberately partial, and the partiality is the point: only a
+# requirement whose *complete* closure is named here may be installed with
+# --require-hashes, because hash-checking mode refuses every downloaded file that
+# is not hashed. `cmake==3.27.7` publishes no runtime dependencies at all (its
+# requires_dist entries are all `extra == "test"`), so the single wheel below is a
+# complete closure and can be proven. Multiple --hash entries per requirement are
+# the convention already used by platform-verification-requirements.txt: pip checks
+# the file it actually selects against the set, which lets one pin serve every
+# supported manylinux architecture.
+#
+# `west==1.4.0` is intentionally NOT in this file. Its runtime closure is
+# colorama, PyYAML>=5.1, pykwalify (which itself pulls docopt and ruamel.yaml) and
+# packaging; none of those carry an upper bound, so the selected versions are a
+# resolver decision. Stating hashes for versions that were never resolved would be
+# a fabricated pin, and a wrong hash breaks the build. TODO(security, owner):
+# resolve west's closure once on an approved host with
+#   python3 -m pip install --dry-run --ignore-installed --only-binary=:all: \
+#     --report build/west-report.json west==1.4.0
+#   python3 -m engineering.tooling.dependencies.lock_python_report \
+#     --report build/west-report.json --out .github/dependencies/container-build-requirements.txt
+# then move the west entry from docker/dockerfile into this file. Until that is
+# done, docker/dockerfile keeps west as an exact-version pin resolved from PyPI and
+# records what it actually installed inside the image (/opt/lab-python-lock.txt),
+# so the built image carries its own inventory instead of an implied one.
+#
+# Wheel digests are read from https://pypi.org/pypi/cmake/3.27.7/json
+# (`urls[].digests.sha256`); nothing here was produced by an install.
+cmake==3.27.7 --hash=sha256:499b38c77d52fb1964dbb38d0228fed246263a181939a8e753fde8ca227c8e1e --hash=sha256:68983b09de633fc1ce6ab6bce9a25bfa181e41598e7c6bc0a6c0108773ee01cb --hash=sha256:8bd1e1fa4fc8de7605c663d9408dceb649112f855aab05cca31fdb72e4d78364

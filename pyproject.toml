@@ -1,11 +1,31 @@
 [build-system]
+# The single authoritative build-backend identity. It is reconciled with
+# .github/dependencies/build-requirements.txt and the provisioning step of
+# .github/workflows/verify-distribution-packaging.yml by
+# tests.test_distribution_packaging.BuildBackendAgreementTests, which fail on any
+# divergence between the three. 84.2.1 entered through the dependabot bump
+# bad15845 ("deps: bump setuptools from 84.1.0 to 84.2.1"), which updated this
+# file and nothing else; the hash lock and the workflow install line were left
+# behind at 84.1.0 by that bump, so the certified wheel was built by a backend the
+# declaration did not name.
 requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "zarc-engineering"
 version = "1.0.0"
-requires-python = ">=3.10"
+# The floor is the interpreter CI actually proves: smoke-test.yml
+# `declared_python_floor` runs the repository self-checks and compiles every
+# tracked module on 3.10, and tests.test_python_api_compatibility requires the
+# lowest CI interpreter to equal this floor. The ceiling is not decoration. Every
+# dependency lock under .github/dependencies/ is declared as a CPython 3.12 on
+# Linux x86-64 wheel closure, and no workflow anywhere in the estate advertises an
+# interpreter above 3.12, so 3.13 and later had never been resolved or executed
+# here. An unbounded floor therefore promised support for interpreters nothing in
+# this repository can install on. tests.test_distribution_packaging
+# .PythonSupportContractTests pins the ceiling to the highest CI interpreter so the
+# two ends of the contract cannot drift from the evidence again.
+requires-python = ">=3.10,<3.13"
 description = "Automotive software engineering reference implementation"
 
 [project.scripts]
