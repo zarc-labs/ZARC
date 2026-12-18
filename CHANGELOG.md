@@ -32,6 +32,24 @@ against it by `tests/test_release_version_consistency.py`. The historical
 - The revision that repository-consistency gates run green against on the
   default branch, with results published by the CI workflows in
   `.github/workflows/`.
+- One operator-dispatched advisory quality caller,
+  `.github/workflows/shared-free-quality-review.yml`, delegating to
+  `zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19`.
+  It declares no automatic trigger, is named in no `uses:` anywhere in this repository, asks for
+  `permissions: contents: read`, and the job it delegates to counts findings without failing them,
+  so it can neither pass nor fail the consolidated verdict. That inertness is asserted rather than
+  narrated: `tests/test_workflow_actions.py` pins the file into the isolated set, requires both
+  `ZARC-DISPATCH-ONLY:` and `ZARC-DISPATCH-EXECUTES:` declaration markers, and runs
+  `test_the_advisory_delegation_stays_inert_and_pinned`; `tests/test_action_pin_consistency.py`
+  classifies a reusable-workflow call apart from an action and constrains it to one full
+  revision of one organisation repository; `MANUAL_ONLY_WORKFLOWS` in
+  `src/engineering/tooling/verification/aggregate_verification.py` exempts it from verdict
+  reachability and `tests/test_aggregate_verification.py` asserts the exemption carries no
+  offline gate. Adoption, the five inventories it initially broke, and the measured basis are
+  recorded in §10 of
+  [docs/governance/ci-workflow-duplication-audit-2026-12-18.md](docs/governance/ci-workflow-duplication-audit-2026-12-18.md).
+  The delegation is first-party trust, not independent assessment: the organisation profile
+  repository is maintained under the same identity as this one.
 
 ### What 1.0.0 does not claim
 
