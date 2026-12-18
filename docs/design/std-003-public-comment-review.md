@@ -6,4 +6,4 @@ Candidate software implementation of the controlled public comment requirement. 
 
 The fixture policy prohibits self-disposition and requires a distinct appeal reviewer; these are proposed process rules, not an approved charter. One appeal per comment is supported. A remand requires a successor review cycle or separately governed re-disposition; this tool does not overwrite prior decisions. Review records must contain only material authorized for public release. The tool does not independently establish completeness of submitted comments, identities, evidence authenticity, publication or ballot authorization. Real review operation and public release remain outstanding; acceptance NOT RUN.
 
-Run from the root: `python -m unittest discover -s tests -p test_public_comment_review.py -v`. Seven scoped local tests passed before publication. No device needed.
+Run from the root: `python -m unittest discover -s tests -t . -p test_public_comment_review.py -v`. Seven scoped local tests passed before publication. No device needed.

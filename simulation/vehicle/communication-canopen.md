@@ -6,4 +6,4 @@ Candidate scope: Passive CANopen CC heartbeat/boot-up observations, admitted nod
 
 Public technical reference: https://www.can-cia.org/can-knowledge/error-control-protocols
 
-Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_communication_canopen.py'`.
+Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_communication_canopen.py'`.

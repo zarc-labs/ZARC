@@ -1,5 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Keep workflow test discovery resolving module names from the repository root.
+"""Keep test discovery resolving module names from the repository root.
+
+Every entry point that can execute a discovery is scanned: the workflow YAML under
+`.github/workflows`, and the shell entry points under `.github`, `docker` and `simulation`
+that run the same commands. Enforcing the rule over the workflows alone left it unenforced
+where the commands are actually executed.
 
 Supported command syntax is a single shell line, optionally continued with a backslash, in which
 `unittest discover` is followed by flags or by a positional start directory. Quoted values are
@@ -8,6 +13,7 @@ not resolved: such a value cannot be compared with the repository layout here, s
 an unusable declaration rather than silently accepted or ignored.
 """
 import argparse
+import itertools
 import posixpath
 import re
 import shlex
@@ -17,6 +23,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
+# Executable entry points outside the workflow YAML that declare the same discovery
+# commands: the campaign scripts CI invokes and the container entrypoint that runs them
+# locally. Scanning only the workflows leaves the rule unenforced everywhere else.
+SCRIPT_DIRS = (ROOT / ".github", ROOT / "docker", ROOT / "simulation")
 
 DISCOVERY = re.compile(r"unittest\s+discover\b([^\n]*?)(?=unittest\s+discover\b|$)")
 UNRESOLVED = re.compile(r"\$\{{.*?\}\}|\$\([^)]*\)")
@@ -89,11 +99,29 @@ def workflow_discoveries(path=None):
     """Yield (workflow, lineno, start_dir, top_level_dir) for every discovery command."""
     files = [path] if path and Path(path).is_file() else sorted(
         (*WORKFLOWS.glob("*.yml"), *WORKFLOWS.glob("*.yaml")))
-    for workflow in files:
-        for number, command in logical_lines(workflow.read_text(encoding="utf-8")):
+    return _discoveries_in(files)
+
+
+def script_discoveries(path=None):
+    """Yield the same record for every shell entry point that can declare a discovery."""
+    files = [path] if path and Path(path).is_file() else sorted(
+        script for directory in SCRIPT_DIRS for script in directory.glob("**/*.sh"))
+    return _discoveries_in(files)
+
+
+def entry_point_discoveries(path=None):
+    """Every discovery command a runner or a container can actually execute."""
+    if path and Path(path).is_file():
+        return workflow_discoveries(path)
+    return itertools.chain(workflow_discoveries(), script_discoveries())
+
+
+def _discoveries_in(files):
+    for entry in files:
+        for number, command in logical_lines(entry.read_text(encoding="utf-8")):
             for match in DISCOVERY.finditer(command):
                 start, top = discovery_options(match.group(1))
-                yield (workflow.name, number, start, top)
+                yield (entry.name, number, start, top)
 
 
 def root_package_discoveries(discoveries):
@@ -243,7 +271,7 @@ class WorkflowFileParsingTests(unittest.TestCase):
 
 class WorkflowDiscoveryTests(unittest.TestCase):
     def test_tests_package_discoveries_run_from_the_repository_root(self):
-        offenders = root_package_discoveries(list(workflow_discoveries()))
+        offenders = root_package_discoveries(list(entry_point_discoveries()))
         self.assertEqual(
             offenders, [],
             "discovering inside the tests package without -t . puts that directory on sys.path[0], "
@@ -251,8 +279,19 @@ class WorkflowDiscoveryTests(unittest.TestCase):
 
     def test_discoveries_are_actually_observed(self):
         # Guards the assertion above against passing because the scanner matched nothing.
-        found = list(workflow_discoveries())
-        self.assertGreater(len(found), 15, "no discovery commands were parsed from the workflows")
+        found = list(entry_point_discoveries())
+        self.assertGreater(len(found), 15, "no discovery commands were parsed from the entry points")
+
+    def test_shell_entry_points_are_scanned_not_only_workflow_yaml(self):
+        # The campaign script and the container entrypoint run the same commands as the
+        # workflows. A rule enforced only over .github/workflows is unenforced where they
+        # are actually executed.
+        scripts = list(script_discoveries())
+        self.assertTrue(scripts, "no shell entry point declared a discovery command")
+        self.assertTrue(any(name.endswith(".sh") for name, *_ in scripts),
+                        "the shell scanner matched no script")
+        self.assertIn("full-python-campaign.sh", {name for name, *_ in scripts})
+        self.assertIn("entrypoint.sh", {name for name, *_ in scripts})
 
     def test_a_reintroduced_rootless_discovery_is_found_end_to_end(self):
         # Without this, the repository assertion above could pass because the wider parsing
@@ -265,6 +304,19 @@ class WorkflowDiscoveryTests(unittest.TestCase):
                         encoding="utf-8")
         self.assertEqual(root_package_discoveries(list(workflow_discoveries(path))),
                          [("regression.yaml", 4, "tests", None)])
+
+    def test_a_rootless_shell_discovery_is_found_end_to_end(self):
+        # Same guard for the executable side: an `&&`-chained step is one discovery each.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "regression.sh"
+        path.write_text("#!/usr/bin/env bash\nset -euo pipefail\n"
+                        "python3 -m unittest discover -s tests -p 'test_a.py' -v &&\n"
+                        "python3 -m unittest discover -s tests -t . -p 'test_b.py' -v\n",
+                        encoding="utf-8")
+        found = list(script_discoveries(path))
+        self.assertEqual([start for _, _, start, _ in found], ["tests", "tests"])
+        self.assertEqual(root_package_discoveries(found), [("regression.sh", 3, "tests", None)])
 
     def test_tests_is_a_package_so_root_relative_module_names_are_valid(self):
         self.assertTrue((ROOT / "tests" / "__init__.py").is_file())

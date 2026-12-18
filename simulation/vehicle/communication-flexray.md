@@ -6,4 +6,4 @@ Candidate scope: Selected static-slot schedule declaration, cycle multiplexing, 
 
 Public technical reference: https://www.mdpi.com/2073-8994/17/5/696
 
-Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_communication_flexray.py'`.
+Evidence classification: software candidate; acceptance NOT RUN. No independent peer, physical conformance, approved standard edition or safety claim. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_communication_flexray.py'`.

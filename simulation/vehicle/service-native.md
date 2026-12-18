@@ -20,7 +20,7 @@ Provision exact packages and their approved transitive dependencies in an isolat
 host environment with Python 3.13, Linux loopback and OpenSSL. Review versions,
 licenses and dependency provenance before use. Execute:
 
-    ZARC_REQUIRE_NATIVE=1 PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_service_native.py' -v
+    ZARC_REQUIRE_NATIVE=1 PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_service_native.py' -v
 
 Without ZARC_REQUIRE_NATIVE=1, missing/wrong package versions are explicit skips;
 with it, dependency failures fail the test. Actual separate-process test endpoints

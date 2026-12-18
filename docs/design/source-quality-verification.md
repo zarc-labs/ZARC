@@ -4,7 +4,7 @@ Candidate development controls; frozen requirements and acceptance states are un
 
 Run from a clean Git checkout on Linux:
 
-- `python3 -m unittest discover -s tests -p test_source_quality.py -v`
+- `python3 -m unittest discover -s tests -t . -p test_source_quality.py -v`
 - `python3 -m engineering.tooling.verification.source_quality --out build/source-quality --analyze`
 
 The existing requirements workflow installs the analysis tools, records versions and runs these checks. Preserve the report and logs even on failure. Package resolution is recorded, not fully locked or qualified; use a controlled toolchain for formal evidence. The report binds every tracked regular file to its Git blob and records text line counts (binary artifacts use null). No generated inventory is a manual review.

@@ -25,7 +25,7 @@ requirement, clause, assessment or interface record is modified.
 Execute the scoped tests from the checkout root:
 
 ```sh
-PYTHONPATH=src python -m unittest discover -s tests/simulation -p test_can_observation.py -v
+PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p test_can_observation.py -v
 ```
 
 Native runtime integration, actual virtual kernel exchange, independent peer,

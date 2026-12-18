@@ -96,6 +96,32 @@ int main(void)
     CHECK(zarc_someip_poll(&full, 1000) == ZARC_OK);
     CHECK(zarc_someip_offer(&full, 0x3000u, 1, 1, 0, 1000, 1001) == ZARC_OK);
     CHECK(zarc_someip_subscribe(&full, 0x5000u, 0x3000u, 1, 1, 1000, 1001) == ZARC_OK);
+
+    /* Issue #1212: the expiry instant is a monotonic-clock addition. When
+     * now_ms + ttl_ms would pass the signed 32-bit half-space that elapsed()
+     * compares in, the offer is refused instead of wrapping the deadline into
+     * the past (which would publish an already-expired window as live). */
+    struct zarc_someip wrap = {0};
+    struct zarc_someip_config wrap_config = {0};
+    wrap_config.max_ttl_ms = 0x7FFFFFFFu;
+    CHECK(zarc_someip_init(&wrap, &wrap_config) == ZARC_OK);
+    /* now + ttl would reach 0x80000000 and wrap the deadline into the past. */
+    CHECK(zarc_someip_offer(&wrap, 0x6000u, 1, 1, 0, 0x7FFFFFFFu,
+        0x7FFFFFFEu) == ZARC_INVALID);
+    CHECK(zarc_someip_offer(&wrap, 0x6000u, 1, 1, 0, 2, 0x7FFFFFFEu) == ZARC_INVALID);
+    CHECK(zarc_someip_offer(&wrap, 0x6000u, 1, 1, 0, 1, 0x7FFFFFFFu) == ZARC_INVALID);
+    /* The largest representable deadline (0x7FFFFFFF) is still accepted. */
+    CHECK(zarc_someip_offer(&wrap, 0x6000u, 1, 1, 0, 1, 0x7FFFFFFEu) == ZARC_OK);
+    CHECK(zarc_someip_status(&wrap, 0x6000u, 1, 1, 0x7FFFFFFEu, &available) == ZARC_OK);
+    CHECK(available);
+    /* One millisecond later the deadline is reached and the instance is
+     * reported unavailable, not wrapped into availability. */
+    CHECK(zarc_someip_status(&wrap, 0x6000u, 1, 1, 0x7FFFFFFFu + 1u, &available) == ZARC_OK);
+    CHECK(!available);
+    /* The same boundary applies to subscriptions. */
+    CHECK(zarc_someip_subscribe(&wrap, 0x7000u, 0x6000u, 1, 1, 0x7FFFFFFFu,
+        0x7FFFFFFEu) == ZARC_INVALID);
+    CHECK(zarc_someip_subscribe(&wrap, 0x7000u, 0x6000u, 1, 1, 1, 0x7FFFFFFEu) == ZARC_OK);
     printf("ZARC-SOMEIP PASS\n");
     return 0;
 }

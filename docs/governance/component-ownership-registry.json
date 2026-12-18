@@ -1,0 +1,272 @@
+{
+  "schema": "zarc.component-ownership-registry/1",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-18",
+  "issue": "https://github.com/zarc-labs/ZARC/issues/1208 (WP02)",
+  "recorded": "2026-12-18",
+  "note": "Machine-readable component ownership and exception registry. The existing E01 map (docs/governance/prog-e/e01-ownership.json and e01-contract-authority.md) covers the shared contract package only; this registry extends single-source ownership assignment to all cross-repository engineering components identified in issue #1208 and the audited cross-repo duplication surface. It does not replace the E01 record or the duplication baseline.",
+  "bound_revisions": {
+    "zarc": "2eb68bfb2e12ce7890c8d2c401d35dc739f3e151",
+    "zarc_studio_main": "9944724da405417140c670660f76036323dab529",
+    "zarc_studio_duplication_scan_pin": "41e472837b1c8a1ef99c171ccc27e155fd959c28",
+    "oaif": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+    "verification": "each SHA verified on its remote via gh api repos/zarc-labs/<repo>/commits/<sha> on 2026-12-18; origin/main == origin/pre-main in all three clones at binding time"
+  },
+  "ownership_direction": "Per issue #1208: ZARC owns runtime, SDK, native simulation, platform and shared engineering contracts; ZARC-Studio owns workspace, visualization, digital twin presentation, editing and orchestration; shared items are versioned schemas and revision-pinned artifacts consumed offline. Private/product-specific contracts stay with their repository owners.",
+  "components": [
+    {
+      "id": "CMP-X01",
+      "capability": "Local-engineering contract schemas",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["interfaces/schemas/local-engineering/"]},
+      "consumers": ["zarc-labs/ZARC-Studio contracts/zarc-interfaces/local-engineering (integrity-pinned vendored copy)"],
+      "approved_exceptions": ["Studio vendored copy pinned by contracts/integrity.json is sanctioned drift-controlled vendoring, not duplication"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208", "ZARC #1231"],
+      "evidence": "docs/governance/prog-e/e01-contract-authority.md; contracts/integrity.json at Studio pin 41e47283"
+    },
+    {
+      "id": "CMP-X02",
+      "capability": "Studio bridge provider protocol contract",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["interfaces/schemas/studio-bridge/provider-protocol.json"]},
+      "consumers": ["ZARC-Studio runtime/bridge.py, runtime/bridge.mjs"],
+      "approved_exceptions": [],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 CON-07"],
+      "evidence": "interfaces/schemas/studio-bridge/provider-protocol.json tracked at ZARC 2eb68bfb"
+    },
+    {
+      "id": "CMP-X03",
+      "capability": "Engineering-exchange delivery schema",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["interfaces/schemas/engineering-exchange/delivery.json"]},
+      "consumers": ["cross-repository exchange tooling on both sides"],
+      "approved_exceptions": [],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208"],
+      "evidence": "tracked at ZARC 2eb68bfb; listed in the duplication baseline contract package"
+    },
+    {
+      "id": "CMP-X04",
+      "capability": "Schema coverage manifest and registry",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["interfaces/schemas/coverage-manifest.json", "interfaces/schemas/local-engineering/registry.json"]},
+      "consumers": ["contract parity test (tests/test_e01_contract_parity.py)", "Studio contract-package.mjs"],
+      "approved_exceptions": [],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208"],
+      "evidence": "tests/test_e01_contract_parity.py at ZARC 2eb68bfb"
+    },
+    {
+      "id": "CMP-X05",
+      "capability": "Requirements-quality analysis",
+      "authoritative_owner": {"repository": "AMBIGUOUS", "paths": ["zarc-labs/ZARC src/engineering/tooling/verification/requirements_quality.py", "zarc-labs/ZARC-Studio tools/requirements_quality.py"]},
+      "consumers": ["each repository's own quality tooling; no cross-repository import exists"],
+      "approved_exceptions": [],
+      "disposition": "OWNER-DECISION-REQUIRED",
+      "question": "ODR-1: The #1208 audit baseline says preserve the two analyzers' differing input/output contracts and licensing obligations; the #1208 addendum language strategy says consolidate Python engineering libraries under the ZARC engineering engine. Which controls: sanctioned parallel implementations, or ZARC consolidation with a Studio adapter?",
+      "responsible_issues": ["ZARC #1208 WP03"],
+      "evidence": "both files verified present at the bound revisions"
+    },
+    {
+      "id": "CMP-X06",
+      "capability": "Cross-repository duplication review tooling and baseline gate",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/tooling/verification/duplication_review.py", "src/engineering/tooling/verification/source_quality.py", ".github/scripts/check_duplication_baseline.py", "docs/governance/prog-e/duplication-cross-repo-baseline.json"]},
+      "consumers": [".github/workflows/verify-offline-review-gates.yml job verify-cross-repo-duplication (introduced by b4d2d6b5)"],
+      "approved_exceptions": ["baseline accounts the 46 reviewed cross-repo exact groups; the gate never fails on resolving entries"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 WP01/WP08", "ZARC #1220 (MERGED)"],
+      "evidence": "gate run locally at ZARC 2eb68bfb x Studio 41e47283 on 2026-12-18: exit 0, 'within reviewed baseline'"
+    },
+    {
+      "id": "CMP-X07",
+      "capability": "P01 vehicle profile data",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["simulation/virtual-lab/models/vehicle-plant/p01-profile.json"]},
+      "consumers": ["ZARC simulation and target-boot campaign", "Studio lab/project.mjs client-side data (pinned)"],
+      "approved_exceptions": [],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC PR #1218 (MERGED)"],
+      "evidence": "duplicate simulation/virtual-lab/target-boot/vehicle-profile.json removed at e79abc02; single profile verified at 2eb68bfb"
+    },
+    {
+      "id": "CMP-X08",
+      "capability": "P01 project topology admission (Python) versus client-side construction (JavaScript)",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/simulation/p01_project.py"]},
+      "consumers": ["ZARC-Studio lab/project.mjs (client-side input validation over pinned data)"],
+      "approved_exceptions": ["Studio client-side validation is retained as independent boundary checking, not duplication, pending CON-03 canonicalization"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 CON-03"],
+      "evidence": "both files verified present at the bound revisions"
+    },
+    {
+      "id": "CMP-X09",
+      "capability": "Engineering requirements baseline (controlled)",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["docs/requirements/"]},
+      "consumers": ["traceability tooling", "formal approval mechanism"],
+      "approved_exceptions": ["formal approval remains PENDING; baseline state unchanged by this registry"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #345 (CLOSED, historical citation)"],
+      "evidence": "docs/requirements/5.0.0 records at 2eb68bfb"
+    },
+    {
+      "id": "CMP-X10",
+      "capability": "Studio product requirements register",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC-Studio", "paths": ["requirements/register.json", "requirements/studio-directive.md", "ZARC_STUDIO_MASTER_TODO.md"]},
+      "consumers": ["Studio task tooling (tools/tasks.py, tools/register.py)"],
+      "approved_exceptions": ["ZARC_STUDIO_MASTER_TODO.md is a generated controlled register, never hand-edited"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["Studio task-register campaign (complete)"],
+      "evidence": "files verified at Studio pin 41e47283 and main 9944724d"
+    },
+    {
+      "id": "CMP-X11",
+      "capability": "Runtime bridge and desktop IPC",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC-Studio", "paths": ["runtime/bridge.py", "runtime/bridge.mjs", "desktop/ipc.mjs", "core/contracts.mjs"]},
+      "consumers": ["Studio desktop and browser hosts"],
+      "approved_exceptions": ["Python validates provider advertisement; JavaScript negotiates consumer compatibility — distinct responsibilities retained per #1208 finding 2"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 CON-07"],
+      "evidence": "all four files verified present at Studio pin 41e47283"
+    },
+    {
+      "id": "CMP-X12",
+      "capability": "Digital twin presentation and workspace UI",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC-Studio", "paths": ["ui/", "lab/"]},
+      "consumers": ["Studio users", "desktop shell"],
+      "approved_exceptions": ["independent renderer/client behavior retained per #1208 target ownership"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 WP06"],
+      "evidence": "directories verified at Studio pin 41e47283"
+    },
+    {
+      "id": "CMP-X13",
+      "capability": "Native simulation and vehicle models",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["simulation/", "src/engineering/simulation/"]},
+      "consumers": ["Studio presentation layer", "verification suites"],
+      "approved_exceptions": ["distinct provider semantics retained; no consolidation of unproven equivalence"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 WP04"],
+      "evidence": "directories verified at ZARC 2eb68bfb"
+    },
+    {
+      "id": "CMP-X14",
+      "capability": "Hardware compatibility candidate inventory (CTL-011)",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC-Studio", "paths": ["tools/hardware_compatibility.py"]},
+      "consumers": ["Studio governance reporting against the native-hardware-portability direction"],
+      "approved_exceptions": ["read-only candidate inventory, not qualification"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 semantic disposition group 8e36c71a (justified parallel implementation)"],
+      "evidence": "file verified at Studio pin 41e47283"
+    },
+    {
+      "id": "CMP-X15",
+      "capability": "Tool-confidence declarations (SAF-024)",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC-Studio", "paths": ["tools/tool_confidence.py"]},
+      "consumers": ["Studio safety governance reporting"],
+      "approved_exceptions": ["bounded, offline declarations, not qualification"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 semantic disposition group 8e36c71a (justified parallel implementation)"],
+      "evidence": "file verified at Studio pin 41e47283"
+    },
+    {
+      "id": "CMP-X16",
+      "capability": "Safety applicability register (CTL-023)",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC-Studio", "paths": ["tools/safety_applicability.py", "requirements/standards-applicability.json"]},
+      "consumers": ["Studio safety governance reporting"],
+      "approved_exceptions": ["read-only register from existing controlled inputs"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 semantic disposition group d235852f (justified parallel implementation)"],
+      "evidence": "files verified at Studio pin 41e47283"
+    },
+    {
+      "id": "CMP-X17",
+      "capability": "Terminology and naming gate",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/tooling/publication/check_terminology.py", "docs/standards/terminology.json", "docs/standards/naming-conventions.md", "docs/standards/naming-exceptions.json"]},
+      "consumers": ["ZARC publication and repository-naming checks"],
+      "approved_exceptions": ["30 file and 5 directory naming exceptions recorded per entry with owner and reason"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 semantic disposition group d235852f (justified parallel implementation, gate-script side)"],
+      "evidence": "files verified at ZARC 2eb68bfb"
+    },
+    {
+      "id": "CMP-X18",
+      "capability": "Evidence quality measurement",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/tooling/evidence/quality_measurements.py"]},
+      "consumers": ["ZARC evidence pipeline"],
+      "approved_exceptions": [],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 semantic disposition group d235852f (justified parallel implementation)"],
+      "evidence": "file verified at ZARC 2eb68bfb"
+    },
+    {
+      "id": "CMP-X19",
+      "capability": "OAIF consumer integration (DRAFT-based)",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/simulation/oaif_review.py", "src/engineering/simulation/oaif_host_review.py", "src/engineering/simulation/oaif_collection_review.py", "src/engineering/tooling/verification/ (12 *oaif* modules)", "docs/oaif-review-manifest.json", "docs/oaif-review-pin.json"]},
+      "consumers": ["ZARC offline review gate selection"],
+      "approved_exceptions": ["normative_admission stays false until OAIF #16 and #60 land; no cutover performed"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1231", "OAIF #16", "OAIF #60", "ZARC #1269 item ZL-Z1"],
+      "evidence": "module inventory verified by git ls-files at ZARC 2eb68bfb"
+    },
+    {
+      "id": "CMP-X20",
+      "capability": "OAIF normative specifications",
+      "authoritative_owner": {"repository": "zarc-labs/OAIF", "paths": ["specifications/"]},
+      "consumers": ["ZARC consumer integration (DRAFT-based)", "conformance work"],
+      "approved_exceptions": ["all 20 specification documents remain DRAFT pending OAIF #16 admission"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["OAIF #16", "OAIF #60"],
+      "evidence": "specifications/ listing verified at OAIF 0ca442da: 21 tracked entries, 20 draft-*.md plus README.md"
+    },
+    {
+      "id": "CMP-X21",
+      "capability": "OAIF conformance framework and test vectors",
+      "authoritative_owner": {"repository": "zarc-labs/OAIF", "paths": ["conformance/", "test-vectors/"]},
+      "consumers": ["consumer-side conformance checks"],
+      "approved_exceptions": ["framework build-out tracked under OAIF #58/#59 (open)"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["OAIF #58", "OAIF #59"],
+      "evidence": "directories verified at OAIF 0ca442da"
+    },
+    {
+      "id": "CMP-X22",
+      "capability": "Identical cross-repository governance record copies",
+      "authoritative_owner": {"repository": "AMBIGUOUS", "paths": ["46 exact-blob groups hosted in both zarc-labs/ZARC and zarc-labs/ZARC-Studio, listed in docs/governance/prog-e/duplication-cross-repo-baseline.json"]},
+      "consumers": ["governance readers in each repository"],
+      "approved_exceptions": ["baseline accounts all 46 groups; gate stays green"],
+      "disposition": "OWNER-DECISION-REQUIRED",
+      "question": "ODR-R1: which repository is the canonical host for each identical governance-record group, with the other side consuming a revision-pinned copy? Today both repositories host editable copies and only the baseline gate detects drift.",
+      "responsible_issues": ["ZARC #1208 WP02", "ZARC #1269 item ZL-X1"],
+      "evidence": "baseline recorded at ZARC 3d2b7269 x Studio 41e47283; gate re-run green at 2eb68bfb x 41e47283 on 2026-12-18"
+    },
+    {
+      "id": "CMP-X23",
+      "capability": "Studio SDK mirror",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC-Studio", "paths": ["sdk/"]},
+      "consumers": ["downstream SDK consumers"],
+      "approved_exceptions": ["generated and shipped mirror; never hand-edited; sdk-manifest.json revision is a designed drift marker"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["Studio regeneration chain"],
+      "evidence": "sdk/sdk-manifest.json verified at Studio pin 41e47283"
+    },
+    {
+      "id": "CMP-X24",
+      "capability": "Reusable CI workflow graph",
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": [".github/workflows/", ".github/scripts/", ".github/zarc-studio-pin.json"]},
+      "consumers": ["all three repositories' CI consumption of ZARC-owned reusable workflows"],
+      "approved_exceptions": ["workflow graph capped at 50 unique files (consolidated_gate_inventory); new gates fold into existing reusable workflows"],
+      "disposition": "DEFINED",
+      "responsible_issues": ["ZARC #1208 WP08"],
+      "evidence": "cap documented in .github/workflows/verify-offline-review-gates.yml comments at 2eb68bfb"
+    }
+  ],
+  "semantic_dispositions": {
+    "record": "docs/governance/duplication-semantic-dispositions-2026-12-18.md",
+    "scan": "engineering.tooling.verification.duplication_review --platform . --studio <Studio pin 41e47283 checkout> at ZARC 2eb68bfb, 2026-12-18",
+    "cross_repository_function_candidate_groups": 2,
+    "total_function_groups": 38,
+    "summary": "Both cross-repository groups are the same minimal strict-JSON duplicate-key hook idiom embedded in self-contained bounded readers; both dispositioned as justified parallel implementations (no elimination at this revision)."
+  },
+  "counts": {
+    "components": 24,
+    "defined": 22,
+    "owner_decision_required": 2
+  },
+  "review": "NOT RUN — no reviewer, approver or review_date recorded; blocking scope is the two OWNER-DECISION-REQUIRED questions above"
+}

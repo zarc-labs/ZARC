@@ -10,7 +10,7 @@ QEMU executable bytes against the recorded digest. No external dependencies.
 ```
 PYTHONPATH=src:. python -m engineering.simulation.qemu_native_evidence OUTPUT \
   --expected-commit COMMIT --expected-record-digest DIGEST --binary QEMU
-PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p test_qemu_native_evidence.py -v
+PYTHONPATH=src:. python -m unittest discover -s tests/simulation -t . -p test_qemu_native_evidence.py -v
 ```
 
 A successful result means artifact consistency only. The ELF header is not a

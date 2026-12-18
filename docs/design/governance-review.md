@@ -12,4 +12,4 @@ Each review record must have string fields `id`, `revision`, `register_sha256`, 
 
 Risk owners assess triggers and mitigation, record evidence, and escalate materialized risks as findings under ARC-027 and scope changes under ARC-024. CR owners record impact, authority, rationale and date, and follow the existing controlled rebaseline process (ZARC-R3-GV-07) for any approved normative change. Only authorized people may accept residual risk, decide a CR, or approve publication; this tool does none of these. In particular RISK-009 remains subject to real independent reviewer availability (#318/#319). The C integration coordinator should review candidate links and integrate the report without silently updating register statuses.
 
-Run scoped tests with `python -m unittest discover -s tests -p test_governance_review.py`.
+Run scoped tests with `python -m unittest discover -s tests -t . -p test_governance_review.py`.

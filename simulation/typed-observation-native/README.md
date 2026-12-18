@@ -67,7 +67,7 @@ belongs to the wire decoders, not JSON Schema alone.
 | ZARC-CON-009 | test_native_process_receiver_integration | actual allocated producer, independent clocks and native restart |
 | ZARC-PL-011 | test_json_cross_language, test_cbor_cross_language, test_protobuf_cross_language, test_cpp_caller_ownership | generated native bindings, supported target execution/ABI and independent admitted peer |
 
-`PYTHONPATH=src python -m unittest discover -s tests/simulation -p test_observation_native.py -v`
+`PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p test_observation_native.py -v`
 compiles the actual C peer with strict C11 warnings and, when available, a
 C++17 consumer. 67 deterministic records per binding (including signed and
 unsigned extremes), malformed payload refusal, unchanged caller-owned outputs,

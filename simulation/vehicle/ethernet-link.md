@@ -6,4 +6,4 @@ Candidate scope: Selected full-duplex PHY rate admission and explicit recovery g
 
 Technical reference: https://docs.kernel.org/6.17/networking/ethtool-netlink.html
 
-Evidence: candidate software only; acceptance NOT RUN. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_ethernet_link.py'`. No approved edition, independent hardware or safety claim.
+Evidence: candidate software only; acceptance NOT RUN. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_ethernet_link.py'`. No approved edition, independent hardware or safety claim.

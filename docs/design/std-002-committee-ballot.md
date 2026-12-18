@@ -9,7 +9,7 @@ Candidate quorum requires at least three eligible independent groups, with parti
 Run from repository root:
 
 ```sh
-python -m unittest discover -s tests -p test_committee_ballot.py -v
+python -m unittest discover -s tests -t . -p test_committee_ballot.py -v
 ```
 
 The tests cover sponsor seat multiplication, shared affiliations, recusal, conflicting votes, quorum, abstention and malformed records. The output records counted and excluded groups and refusal reasons. No physical device is needed.

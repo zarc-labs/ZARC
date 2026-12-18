@@ -10,7 +10,7 @@ ending in -REF or -TREF and exact DEST-to-target-tag matching. Unresolved
 paths, unsupported targets, malformed references and mismatched or
 unsupported DEST values hold the scoped result. No references yields NOT RUN.
 
-Run: PYTHONPATH=src python -m unittest discover -s tests/platform -p test_arxml_references.py
+Run: PYTHONPATH=src python -m unittest discover -s tests/platform -t . -p test_arxml_references.py
 
 Five isolated fixture tests passed (Python 3.13.5) using the exact main
 arxml_inventory.py blob 9f7ad98b39d439ac7cd3b20b964683e3beda385e.
