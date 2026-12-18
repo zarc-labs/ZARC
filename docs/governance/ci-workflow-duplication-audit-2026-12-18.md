@@ -4,8 +4,9 @@
 Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-18`.
 
 Directive: check every GitHub Actions workflow in the estate for duplication and
-optimization, then fix what the measurement supports. Four pull requests landed on
-`pre-main` ([#1483], [#1484], [#1485], [#1486]); this record states what was measured,
+optimization, then fix what the measurement supports. Six pull requests landed on
+`pre-main` ([#1483], [#1484], [#1485], [#1486], [#1487], [#1488]) plus two in Studio and
+one in OAIF (§8); this record states what was measured,
 what was changed, and - equally important - which plausible optimizations were
 **rejected by evidence** so they are not proposed again without new data.
 
@@ -151,6 +152,8 @@ plan. Recorded here so §5 and §7 above read as they were written at the time:
 | OAIF `cancel-in-progress` for `pull_request` | **rejected by census** | M: last 100 runs → 46 `pull_request` runs of `standalone-review.yml`, 42 min of combined lifetime, and **46 distinct head SHAs** - no same-commit pile-up exists to cancel. §5's earlier framing ("190 of 191 PR runs superseded", C) was not reproduced at this window and is superseded by this count. |
 | OAIF `VERSION = "0.1.0-candidate.1"` vs the 1.0.0 release target | **owner decision, flagged** | Bumping it renames the published review artifact and the fields derived from it (`versionInfo`, `packageFileName`). Out of CI scope. |
 | OAIF `release-staging.yml` never produced a run | **owner decision, flagged** | Delete, schedule, or document as manual. |
+| how the Studio increment got verified at all | **dispatch is the only route, and it earned its keep** | M: Studio `pre-main d4825145` has no trigger (§2), so the pilot was dispatched against it. The first dispatch `50303660834` (`30d4b5c0`) was **red** on exactly one assertion - `tests/architecture.test.mjs` l.36: `docs/architecture-boundaries.md is stale: run python tools/architecture.py --generate`, because [#778](https://github.com/zarc-labs/ZARC-Studio/pull/778) regenerated `evidence/test-manifest.json` for its new test file but not the boundaries publication (test layer `456` → `457` plus one `imports: none` row). `verify / verify` failed only as a *derived* verdict, so this was one cause, not two. Repaired by [ZARC-Studio#780](https://github.com/zarc-labs/ZARC-Studio/pull/780) (`d4825145`), with the fix proven locally before promotion - `node --test tests/architecture.test.mjs` 15/15 pass at that tip, and `python tools/architecture.py --generate` is the only writer of the 2-line delta. Re-verification dispatched as `50305840546`. Lesson for the Studio regen chain, which has more than one link: **a PR adding a `tests/**` file must regenerate both published views of the tree** - `node tools/de-test-manifest.mjs` *and* `python tools/architecture.py --generate`. |
+| which verdicts actually ran for this campaign | **three of four arms are green-backed, one is dispatch-only** | M: OAIF [#181](https://github.com/zarc-labs/OAIF/pull/181) carries a real PR verdict (`50302624212` success) and its merge moved `pre-main 4155359` with `50303167735` **success**, because OAIF is the one repository that runs CI on `pull_request` and `pre-main`. Studio's arms (#778, #779, #780) have **no** automatic verdict at any stage before `main`. ZARC's [#1483]-[#1488] ran no CI on `pre-main` either; the gates were re-executed locally against the merged tip (`test_action_pin_consistency`, `test_offline_gate_selection_parity`, `test_studio_pin_shared_gate`, `test_generate_test_command_map` - 16 tests) and the consolidated verdict is what promotion to `main` produces. |
 
 ## 9. Non-claims
 
@@ -159,9 +162,12 @@ plan. Recorded here so §5 and §7 above read as they were written at the time:
   prove the new gates fail before they pass.
 - No conclusion in this record depends on a workflow run that had not completed at
   13:00Z 2026-12-18. The `main` verdict for `37a06e21` was still queued when this was
-  written, and `50289937444` (`1a3f3bed`) was still running.
+  written, and `50289937444` (`1a3f3bed`) was still running. The Studio re-verification
+  dispatch `50305840546` is named in §8 as the run that will re-check `d4825145`; it was
+  queued when §8 was written and no finding here rests on its outcome - the repair is
+  backed by the local `node --test tests/architecture.test.mjs` result instead.
 - No reviewer, review-date, acceptance or release disposition is recorded here or by any
-  of the four PRs. Promotion and the `1.0.0` tag remain owner actions.
+  PR in this campaign. Promotion and the `1.0.0` tag remain owner actions.
 - The claim "no duplicates remain" is scoped to the classes enumerated in §1-§3 of the
   directive surface (repeated commands across jobs, repeated shell rules across
   workflows, split pins of one action, untracked copies of one name list). It is not a
@@ -173,3 +179,5 @@ plan. Recorded here so §5 and §7 above read as they were written at the time:
 [#1484]: https://github.com/zarc-labs/ZARC/pull/1484
 [#1485]: https://github.com/zarc-labs/ZARC/pull/1485
 [#1486]: https://github.com/zarc-labs/ZARC/pull/1486
+[#1487]: https://github.com/zarc-labs/ZARC/pull/1487
+[#1488]: https://github.com/zarc-labs/ZARC/pull/1488
