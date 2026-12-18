@@ -28,14 +28,17 @@ re-measures at the exact candidate commit before signing.
 
 | Reference | Measured value |
 | --- | --- |
-| Revision the values were measured at | `3892706850379f6778a637a692e417006647ab05` |
-| `docs/requirements/5.0.0/manifest.json` SHA-256 | `97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d` |
-| `docs/requirements/5.0.0/manifest.json` git blob | `bcda01805217ff51e46c9185afaef335469b11d5` |
-| Superseded value previously printed in §1 | `72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4` |
+| Revision the values were measured at | `0818501a8aa2f6d12a183753824b22545d8ae3c3` |
+| `docs/requirements/5.0.0/manifest.json` SHA-256 | `055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d` |
+| `docs/requirements/5.0.0/manifest.json` git blob | `f206de086accc9ef525de9694523087b2d7571aa` |
+| Superseded value previously printed in §1 | `97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d` |
 
 `72ea4672…` was the manifest digest at the recording revision
-`1ae01da926cf06b2e57e05837ef557edaaed5379`; the register has moved since, so printing it
-as the *expected* digest at any later revision asserted a stale pin. `tests/test_independence_declaration_pin.py`
+`1ae01da926cf06b2e57e05837ef557edaaed5379` and `97728ea3…` was it at
+`3892706850379f6778a637a692e417006647ab05`; `e32400eb` amended the register — it stopped
+citing a closed issue as the active change request — so both values moved again, and
+printing either as the *expected* digest at a later revision asserts a stale pin.
+`tests/test_independence_declaration_pin.py`
 recomputes the manifest digest and the git blob at the checkout under test and fails if
 the values in §1.1 drift from it. The form itself stays a template awaiting an
 independent assessor: no reviewer identity, date or signature is recorded here, and this
