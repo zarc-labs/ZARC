@@ -74,8 +74,9 @@ EXCLUDED = {
 # EXCLUDED. A Zephyr-side header that becomes host-reachable or installed
 # fails the stale-disposition pass and must move to EXCLUDED or the install
 # set with a real decision.
-_ZEPHYR_REASON = ("Zephyr target-only surface (zephyr/kernel or driver header;"
-                  " tested by zephyr-tests via twister, never by a host TU)")
+_ZEPHYR_REASON = ("Zephyr target-only surface (direct or transitively includes a"
+                  " zephyr/kernel or driver header; tested by zephyr-tests via"
+                  " twister, never by a host translation unit)")
 ZEPHYR_TARGET_ONLY = {name: _ZEPHYR_REASON for name in (
     "zephyr_bounded_ingress.h", "zephyr_bounded_isr.h",
     "zephyr_context_inventory.h", "zephyr_device_ownership.h",

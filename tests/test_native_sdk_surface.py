@@ -2,6 +2,7 @@
 """Keep the installed native SDK complete for what it actually ships."""
 import re
 import importlib.util
+import shutil
 import tempfile
 from contextlib import redirect_stdout
 from io import StringIO
@@ -61,6 +62,57 @@ class NativeSdkSurfaceTests(unittest.TestCase):
                 else:
                     queue.add(dependency)
         self.assertEqual(sorted(missing), [])
+
+    def test_tree_dispositions_are_bidirectional(self):
+        # MD-D1-F4: the gate must fail in BOTH directions. "declared header is
+        # installed" (the historical direction, covered by the prefix assertions
+        # above) and "every header in the source tree carries one explicit
+        # disposition" (the added direction). Proven by mutation on a throwaway
+        # copy of the package: each mutation must fail the gate, and restoring it
+        # must pass, so neither direction can be silently dropped again.
+        spec = importlib.util.spec_from_file_location(
+            "verify_install_surface", CORE / "sdk/verify_install_surface.py")
+        gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        with tempfile.TemporaryDirectory() as folder:
+            core = Path(folder) / "core"
+            shutil.copytree(CORE, core, ignore=shutil.ignore_patterns("__pycache__"))
+            self.assertEqual(gate.check(core), 0, "mutation-free copy must pass")
+            cmake = core / "CMakeLists.txt"
+            listed = cmake.read_text(encoding="utf-8")
+            # (a) A delivered header is dropped from the install rules. It is not
+            # reached by any host translation unit, so the historical direction
+            # alone stays silent: only the tree-disposition pass catches it.
+            cmake.write_text(listed.replace(
+                "campaign_capture.h redundant_observation.h",
+                "redundant_observation.h"), encoding="utf-8")
+            self.assertEqual(gate.check(core), 1,
+                             "uninstalling a declared header must fail the gate")
+            cmake.write_text(listed, encoding="utf-8")
+            self.assertEqual(gate.check(core), 0)
+            # (b) A new header joins include/zarc with no recorded decision.
+            (core / "include" / "zarc" / "brand_new.h").write_text(
+                "#pragma once\n", encoding="utf-8")
+            self.assertEqual(gate.check(core), 1,
+                             "an undispositioned tree header must fail the gate")
+            (core / "include" / "zarc" / "brand_new.h").unlink()
+            self.assertEqual(gate.check(core), 0)
+            # (c) A C++ header outside the pinned delivered surface.
+            (core / "include" / "zarc" / "rogue.hpp").write_text(
+                "#pragma once\n", encoding="utf-8")
+            cmake.write_text(listed + "\ninstall(FILES include/zarc/rogue.hpp "
+                             "DESTINATION include/zarc)\n", encoding="utf-8")
+            self.assertEqual(gate.check(core), 1,
+                             "an unpinned delivered C++ header must fail the gate")
+            # (d) A target-only header becomes host-reachable: the disposition is
+            # stale even though nothing is missing from the install rules.
+            cmake.write_text(listed, encoding="utf-8")
+            (core / "include" / "zarc" / "rogue.hpp").unlink()
+            unit = core / "tests" / "test_doip.c"
+            unit.write_text('#include "zarc/zephyr_periodic.h"\n'
+                            + unit.read_text(encoding="utf-8"), encoding="utf-8")
+            self.assertEqual(gate.check(core), 1,
+                             "a target-only header reached by a host TU must fail")
 
     def test_actual_prefix_requires_all_declared_regular_headers(self):
         spec = importlib.util.spec_from_file_location(

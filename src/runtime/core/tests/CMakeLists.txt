@@ -13,6 +13,13 @@ foreach(target test_execution benchmark_execution test_link_session)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
   elseif(MSVC)
+    # MD-D1-F13: this branch is conditional-reachable only, never executed. The
+    # package's proven host matrix is GNU + Clang on Linux (native-review.yml
+    # "host" job, gcc/clang matrix) and no workflow in this repository selects a
+    # Windows runner or an MSVC compiler, so /W4 /WX has never run and cannot be
+    # evidenced here. It is kept rather than deleted because removing it would
+    # silently drop strictness for anyone who does configure with cl.exe; if that
+    # matrix is ever added, this line needs a real executed job behind it.
     target_compile_options(${target} PRIVATE /W4 /WX /UNDEBUG)
   endif()
 endforeach()
