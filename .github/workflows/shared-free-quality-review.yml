@@ -9,4 +9,4 @@ permissions:
 
 jobs:
   quality:
-    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@7508ed4e7d05b3b15dc69007f27ed70a0efcf7e9
+    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19
