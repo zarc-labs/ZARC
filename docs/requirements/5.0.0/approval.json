@@ -8,8 +8,8 @@
       "software-requirements.pdf": "8f03ae3227726a29c9638cacbabac04b54e4d0861f3679feba26c093fec5dd74"
     },
     "baseline": "requirements-v5.0.0-terminology-draft.1",
-    "change_request": "https://github.com/zarc-labs/ZARC/issues/345",
-    "manifest_sha256": "97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d",
+    "change_request": "NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action",
+    "manifest_sha256": "055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d",
     "selected_scope": null,
     "signer": null,
     "status": "PENDING"

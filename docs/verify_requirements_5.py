@@ -51,6 +51,12 @@ COLUMNS = {
 ARTIFACTS = {"software-requirements.docx", "software-requirements.pdf"}
 FILES = {*COLUMNS, *ARTIFACTS, "README.md"}
 SCOPE = "Requirements-only terminology revision; product acceptance NOT RUN."
+# The citation this revision is required to carry. Issue #345 recorded the terminology
+# work and was closed as completed on 2026-12-08, so it is provenance, not an active
+# change request: no open CR authorizes this approval, and the approval is blocked on
+# owner action. Naming it here keeps the manifest honest and keeps a closed issue from
+# being read as live consent.
+ACTIVE_CHANGE_REQUEST = 'NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action'
 # The register amendment adopting ZARC-SEC-002 and ZARC-SAF-002 plus the
 # SELECTED:SECURITY_MONITORING condition raises these census values from
 # 380/111/131. A change here is a register amendment and must match manifest.json.
@@ -492,7 +498,7 @@ def validate(allowed_signers=None, require_approved=False):
             manifest["canonical_register"] == (DIR / "requirements.csv").as_posix() and
             manifest["approval_scope"] == SCOPE and manifest["counts"] == COUNTS and
             manifest["historical_baselines"] == LEGACY_COMMITS and
-            manifest["change_request"] == "https://github.com/zarc-labs/ZARC/issues/345",
+            manifest["change_request"] == ACTIVE_CHANGE_REQUEST,
             "manifest identity, scope, provenance or counts")
     actual_blobs = {(DIR / name).as_posix(): git_blob((directory / name).read_bytes())
                     for name in sorted(FILES)}

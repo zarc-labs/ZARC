@@ -6,9 +6,9 @@
   },
   "baseline": "requirements-v5.0.0-terminology-draft.1",
   "canonical_register": "docs/requirements/5.0.0/requirements.csv",
-  "change_request": "https://github.com/zarc-labs/ZARC/issues/345",
+  "change_request": "NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action",
   "controlled_file_git_blobs": {
-    "docs/requirements/5.0.0/README.md": "2f633bb46e5228bd8ceed03b6e11d1f61f384081",
+    "docs/requirements/5.0.0/README.md": "95b2c416833269d9b7a8440323db327ce7336c7c",
     "docs/requirements/5.0.0/clauses.csv": "8b4b2b61bd50c9bdc331bdd39b8363cae85c12e4",
     "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "ee825a9c06d02ce580e89f2198ed5e48ba3198e2",
     "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
