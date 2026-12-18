@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout candidate ZARC revision
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: zarc
           fetch-depth: 0
@@ -30,7 +30,7 @@ jobs:
             echo "STUDIO_MAX_BEHIND=$max_behind"
           } >> "$GITHUB_ENV"
       - name: Checkout reviewed Studio verification implementation
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: zarc-labs/ZARC-Studio
           ref: ${{ steps.studio-pin.outputs.commit }}

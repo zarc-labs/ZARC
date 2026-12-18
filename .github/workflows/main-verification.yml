@@ -176,7 +176,7 @@ jobs:
       # completeness test below, which silently desynced the moment a gate was added or
       # removed anywhere else in this file (audit H-04).
       - name: Read the admitted inventory from this revision
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 1
