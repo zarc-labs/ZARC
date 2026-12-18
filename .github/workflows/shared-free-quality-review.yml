@@ -1,6 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Shared free quality review
 
+# ZARC-DISPATCH-ONLY: operator entry point for the organisation-owned advisory review
+# (audit finding L-13). No trigger in this file fires automatically and no tracked
+# workflow names this file in a `uses:`, so this file itself never runs on a push or a
+# pull request. It is declared here rather than deleted because it is the only in-repo
+# route to the shared reusable workflow pinned below, which an operator dispatches to
+# get a syntax/format reading of a chosen revision without touching the verdict.
+# ZARC-DISPATCH-EXECUTES: the evidence this caller can produce is not evidence this
+# repository depends on. The delegated job runs with `permissions: contents: read`,
+# checks out with `persist-credentials: false`, writes a step summary, and counts
+# findings without failing on them, so it cannot pass or fail anything. Deleting this
+# file would remove no verification and adding it grants no approval; leaving it
+# undeclared is what L-13 objected to.
 on:
   workflow_dispatch:
 

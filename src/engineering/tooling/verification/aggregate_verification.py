@@ -239,9 +239,21 @@ CONSOLIDATED_FILE = "main-verification.yml"
 VERDICT_JOB_NAME = "Required consolidated verification verdict"
 VERDICT_JOB_ID = "required-verdict"
 MANUAL_ONLY_WORKFLOWS = {
-    "publish-engineering-portal.yml", "verify-free-quota-gate.yml",
+    "publish-engineering-portal.yml", "shared-free-quality-review.yml",
+    "verify-free-quota-gate.yml",
     "verify-hosting-capacity.yml", "verify-outreach-review.yml",
     "verify-physical-readiness-inventory.yml", "verify-profiling-capture-integration.yml",
+}
+
+# Five of the manual-only files above are single-selection wrappers of
+# `verify-offline-review-gates.yml`, so their shape is constrained below. Two are not
+# wrappers and are excluded by name: `publish-engineering-portal.yml` publishes, and
+# `shared-free-quality-review.yml` delegates to an organisation-owned reusable workflow
+# that reports advisory findings and can gate nothing. Neither may be called from the
+# consolidated graph; admitting either would let an external page publish or an upstream
+# edit decide this repository's verdict.
+OFFLINE_GATE_WRAPPERS = MANUAL_ONLY_WORKFLOWS - {
+    "publish-engineering-portal.yml", "shared-free-quality-review.yml",
 }
 
 # Pre-merge verification subset (audit H-03).
@@ -617,7 +629,7 @@ def consolidated_gate_inventory(root):
     if "      selection: all" not in jobs.get("verify-offline-review-gates", []):
         raise ValueError("offline gate group must select all checks")
     grouped_jobs = _job_blocks(sources["verify-offline-review-gates.yml"])
-    for filename in MANUAL_ONLY_WORKFLOWS - {"publish-engineering-portal.yml"}:
+    for filename in OFFLINE_GATE_WRAPPERS:
         selected = filename.removesuffix(".yml")
         wrapper_jobs = _job_blocks(sources[filename])
         if list(_calls(wrapper_jobs).values()) != ["verify-offline-review-gates.yml"]:

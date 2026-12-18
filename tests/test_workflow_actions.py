@@ -386,7 +386,8 @@ class DispatchOnlyWorkflowDeclarationTests(unittest.TestCase):
         # declaration below fails; if a new dispatch-only file appears it must be
         # declared. Either way the inventory is not allowed to drift silently.
         self.assertEqual([p.name for p in self.isolated()],
-                         ["publish-engineering-portal.yml", "verify-free-quota-gate.yml",
+                         ["publish-engineering-portal.yml", "shared-free-quality-review.yml",
+                          "verify-free-quota-gate.yml",
                           "verify-hosting-capacity.yml", "verify-outreach-review.yml",
                           "verify-physical-readiness-inventory.yml",
                           "verify-profiling-capture-integration.yml"])

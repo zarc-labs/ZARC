@@ -29,6 +29,18 @@ def action_refs():
                     yield workflow.name, ref
 
 
+def is_reusable_workflow(ref):
+    """True for a `uses:` of another repository's *workflow file*, not of an action.
+
+    A reusable-workflow call and an action call are different supply-chain objects: the
+    first runs a pipeline someone else owns, the second runs a versioned step. Treating
+    them alike would either let a new third-party org hide behind the word "workflow" or
+    force an organisation-owned review to be recorded as an action, so the two are
+    classified here and constrained separately below.
+    """
+    return ref.split("@", 1)[0].lower().endswith((".yml", ".yaml"))
+
+
 class ActionPinConsistencyTests(unittest.TestCase):
     def setUp(self):
         self.refs = list(action_refs())
@@ -56,8 +68,37 @@ class ActionPinConsistencyTests(unittest.TestCase):
         # repository published as two nested action paths (restore and save), and treating
         # the nesting as a separate owner would let a real new org hide behind the same
         # name shape. A non-actions org still fails here.
-        owners = sorted({ref.split("@")[0].split("/")[0] for _, ref in self.refs})
+        #
+        # Scoped to actions, not to every `uses:`: a reusable-workflow call is a different
+        # object and gets its own allowlist in test_reusable_workflow_calls..., so widening
+        # this set to accommodate one would stop this assertion from describing actions.
+        owners = sorted({ref.split("@")[0].split("/")[0]
+                         for _, ref in self.refs if not is_reusable_workflow(ref)})
         self.assertEqual(owners, ["actions"])
+
+    def test_reusable_workflow_calls_are_pinned_org_owned_and_narrow(self):
+        # Deliberately allowlisted: `.github/workflows/shared-free-quality-review.yml`
+        # delegates to the organisation-owned advisory review in zarc-labs/.github. The
+        # allowance is narrow on purpose - the same full-SHA pin the actions get, one
+        # revision per referenced repository, a repository inside the zarc-labs org, and a
+        # path inside that repository's own `.github/workflows/` directory - so this cannot
+        # be used to run arbitrary external YAML or to float to a moving branch.
+        reusable = [(name, ref) for name, ref in self.refs if is_reusable_workflow(ref)]
+        unpinned = sorted({ref for _, ref in reusable if not SHA_PIN.match(ref)})
+        self.assertEqual(unpinned, [], f"unpinned reusable workflow calls: {unpinned}")
+        orgs = sorted({ref.split("@")[0].split("/")[0] for _, ref in reusable})
+        self.assertEqual(orgs, ["zarc-labs"], f"unexpected reusable workflow owners: {orgs}")
+        repositories = {}
+        for _, ref in reusable:
+            path, _, revision = ref.partition("@")
+            segments = path.split("/")
+            repositories.setdefault("/".join(segments[:2]), set()).add(revision)
+        floating = {repo: sorted(revs) for repo, revs in repositories.items() if len(revs) > 1}
+        self.assertEqual(floating, {}, f"workflow reused at more than one revision: {floating}")
+        misplaced = sorted(ref for _, ref in reusable
+                           if "/.github/workflows/" not in ref.split("@", 1)[0])
+        self.assertEqual(misplaced, [],
+                         f"reusable workflow call outside .github/workflows/: {misplaced}")
 
 
 if __name__ == "__main__":
