@@ -809,7 +809,7 @@
       "id": "BLOCK-01",
       "title": "ZARC clock-quality and lock-state semantics have no compliant 2.0.0 expression",
       "disposition": "BLOCKED_PENDING_APPROVAL",
-      "statement": "ZARC's clock-quality projection is a 0.1.x-band contract family: draft.oaif.clock-quality/1 and its observation envelope carry quality SYNCHRONIZED, HOLDOVER and LOST with timestamp_ms and uncertainty_us. The frozen 2.0.0 candidate cannot express this as an obligation. Marking it a required extension is refused, and an informational extension may not carry obligation by definition, so no admitted 2.0.0 form of the semantic exists.",
+      "statement": "ZARC's clock-quality projection is a 0.1.x-band contract family: draft.oaif.clock-quality/1 and its observation envelope carry quality SYNCHRONIZED, HOLDOVER and LOST with timestamp_ms and uncertainty_us. The candidate exposes a clock only as the {id, kind} pair inside the timing facet, with kind limited to monotonic, utc, simulation or external and additionalProperties false, so quality, lock state and uncertainty have no field to occupy. Marking the semantic a required extension is refused by the candidate checker, and an informational extension may not carry obligation by definition, so no admitted 2.0.0 expression of the semantic exists.",
       "evidence": [
         "src/engineering/integration/oaif_consumer/contracts.py:39-42 STATEFUL_CONTRACTS includes draft.oaif.clock-quality/1",
         "src/engineering/integration/oaif_consumer/observation.py:126-142 project_clock maps LOST to a bare quality object and accepts only SYNCHRONIZED and HOLDOVER",
@@ -817,7 +817,13 @@
         "docs/upstream/oaif-2.0.0/specification/core.md:17 extensions are 'informational unless the same key is declared in required_extensions'",
         "docs/upstream/oaif-2.0.0/specification/core.md:18 required_extensions entries with 'unknown or unadmitted IDs block validation'",
         "docs/upstream/oaif-2.0.0/specification/core.md:89 'Any tool that does not recognize and admit the exact pinned specification MUST refuse validation or admission for that contract. The candidate checker admits no external mandatory extension; inspect can report the declaration and its digest, but returns an unsupported status and nonzero exit.'",
-        "docs/upstream/oaif-2.0.0/schemas/interface.schema.json:1464 required_extensions definition"
+        "docs/upstream/oaif-2.0.0/schemas/interface.schema.json:1464 required_extensions definition",
+        "docs/upstream/oaif-2.0.0/schemas/interface.schema.json timing facet properties are class and clock, and clock is required [id, kind] with additionalProperties false and kind enum monotonic, utc, simulation, external",
+        "docs/upstream/oaif-2.0.0/examples/embedded_speed.yaml:25-27 shows the only expressible clock form: id local_mono, kind monotonic",
+        "grep -rio 'holdover|synchronized' docs/upstream/oaif-2.0.0/ -> 0 files contain either token",
+        "the 3 occurrences of 'quality' in the vendored subset are unrelated: bindings/catalog.json:1162 AI inference quality, specification/assurance.md:33 output quality, specification/engineering-guide.md:54 quality evaluation standards",
+        "the only uncertainty property in the schemas sits under the ai facet as a free-text string of up to 4096 characters (interface.schema.json:1126), not a numeric clock uncertainty",
+        "specification/assurance.md:41 nevertheless instructs consumers to measure 'clock uncertainty', so the assurance text asks for an obligation the facet model cannot carry"
       ],
       "fail_closed_behavior": "Reporting a clock-quality contract as migrated would require either an unadmitted required extension, which the candidate checker refuses, or an informational extension presented as if it carried obligation, which the specification forbids. ZARC therefore records the semantic as having no 2.0.0 expression instead of mapping it.",
       "resolution": "Upstream must publish and admit a clock-quality/lock-state semantic slice with its own schema, validation rules, negative tests and independent approval path, after which the candidate checker will accept the matching required_extensions entry. Consumer-side work cannot substitute for it."
@@ -853,12 +859,15 @@
       "id": "BLOCK-04",
       "title": "Resource facet has no CPU-time or bandwidth axis",
       "disposition": "BLOCKED_PENDING_APPROVAL",
-      "statement": "The candidate resource facet expresses max_payload_bytes, max_memory_bytes, max_concurrency and allocation. It has no CPU-time and no bandwidth axis. ZARC's service descriptor carries cpu_budget_us and bandwidth_budget_bps, so two of its real timing and capacity obligations have no 2.0.0 field to occupy.",
+      "statement": "The candidate resource facet expresses max_payload_bytes, max_memory_bytes, max_concurrency and allocation. It has no CPU-time and no bandwidth axis, and no other facet supplies one. ZARC's service descriptor carries cpu_budget_us and bandwidth_budget_bps, so two of its real capacity obligations have no 2.0.0 field to occupy even though the specification's own assurance text demands measuring CPU load and throughput.",
       "evidence": [
         "docs/upstream/oaif-2.0.0/schemas/interface.schema.json:659 resource facet, properties at :662 max_payload_bytes and :672 max_concurrency",
         "grep -rin 'cpu_time|cpu_budget|bandwidth' docs/upstream/oaif-2.0.0/schemas/ docs/upstream/oaif-2.0.0/specification/ -> no matches",
         "src/runtime/core/include/zarc/service_descriptor.h:54 cpu_budget_us, :56 bandwidth_budget_bps",
-        "src/runtime/core/include/zarc/placement.h:30 cpu_budget_us and src/runtime/core/src/service_descriptor.c:143 rejects cpu_budget_us == 0"
+        "src/runtime/core/include/zarc/placement.h:30 cpu_budget_us and src/runtime/core/src/service_descriptor.c:143 rejects cpu_budget_us == 0",
+        "all 14 facets measured on the vendored interface schema: resource, timing, delivery, state, trust, safety, distribution, adaptation, ai, agent, compute, robotics, simulation, diagnostics; none has a CPU-time or bandwidth property",
+        "the timing facet carries deadline_ns, freshness_ns, jitter_ns and period_ns but no CPU-time or bandwidth axis, and the compute facet carries devices, transfer, synchronization, lifetime, max_inflight and fallback",
+        "specification/assurance.md:41 requires measuring 'CPU and accelerator load' and 'throughput', an obligation the facet model has no field for"
       ],
       "fail_closed_behavior": "Dropping the two budgets would understate a real ZARC obligation; inventing an extension to hold them is BLOCK-01. The honest record is that the facet cannot carry the obligation.",
       "resolution": "Upstream must add a CPU-time and bandwidth axis to the resource facet, or admit a mandatory timing/resource extension carrying them. Only then can ZARC express its budgets in a 2.0.0 contract."
