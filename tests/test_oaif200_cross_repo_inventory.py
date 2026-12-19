@@ -326,19 +326,21 @@ class CrossRepoInventoryCurrency(unittest.TestCase):
 
     def test_one_write_leaves_a_tree_that_check_calls_current(self) -> None:
         """The record cites its own tokens, so --write must reach the fixed point itself."""
-        committed = INVENTORY.read_text(encoding="utf-8")
+        committed = INVENTORY.read_bytes()
         result = subprocess.run([sys.executable, "-m", MODULE, "--write"], cwd=str(REPO),
                                 stdin=subprocess.DEVNULL, capture_output=True, env=RUN_ENV)
         try:
             self.assertEqual(result.returncode, 0, result.stderr.decode()[:400])
             self.assertIn(b"fixed point", result.stdout)
-            self.assertEqual(INVENTORY.read_text(encoding="utf-8"), committed,
+            self.assertEqual(INVENTORY.read_text(encoding="utf-8"), committed.decode("utf-8"),
                              "--write changed an already-current record")
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 code = inv.check(REPO)
             self.assertEqual(code, 0, out.getvalue()[:400])
         finally:
-            INVENTORY.write_text(committed, encoding="utf-8")
+            # Bytes, not text: a text restore would rewrite the file with the host's line ending and
+            # leave a working-tree diff whose only content is CRLF, dirtier than the record it saved.
+            INVENTORY.write_bytes(committed)
 
     # --- what the record is not --------------------------------------------------------
 
