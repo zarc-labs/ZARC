@@ -235,8 +235,9 @@
       "role": "cross-repo authority holder"
     },
     "zarc_studio": {
-      "pin_path": "docs/oaif-review-pin.json",
-      "role": "referenced consumer"
+      "pin_path": "docs/oaif-2-0-0-consumer-pin.json",
+      "role": "referenced consumer",
+      "superseded_record": "docs/oaif-review-pin.json"
     }
   }
 }
