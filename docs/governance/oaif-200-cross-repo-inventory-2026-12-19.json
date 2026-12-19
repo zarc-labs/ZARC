@@ -1,0 +1,4226 @@
+{
+  "authority": "zarc-labs/ZARC",
+  "authority_digests": [
+    {
+      "algorithm": "sha256",
+      "bytes": 53807,
+      "digest": "sha256:c76e49a50104f3f38bd6f3cd74cd0f3a03240f1e16b677db395652b8df7c774e",
+      "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 15506,
+      "digest": "sha256:bd3c989f805915d5b238cc17fd863c3ba0a585f4c9efff83cf00079a7e2a1852",
+      "path": "src/engineering/integration/oaif_candidate/checkout.py"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 2098,
+      "digest": "sha256:a0310d20a0e998feb31fcaa7eeb60d0ad0ed292126acd8870ef8afaf10599105",
+      "path": "docs/oaif-review-pin.json"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 7769,
+      "digest": "sha256:4127713d47215f03060bd1d5f855d87eceec0411880e47468220fb916fdb6fe6",
+      "path": "docs/oaif-2.0.0-candidate-pin.json"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 10034,
+      "digest": "sha256:08d38979d20b17fe599e50ab4a4ac381791da129bfaa845d07c9d12705d60f82",
+      "path": "docs/governance/oaif-2-0-0-candidate-pin.json"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 66957,
+      "digest": "sha256:6a7a48e99053d1f0190569223fe0b90e974cea3473fff6291cb385fb91d6c544",
+      "path": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json"
+    },
+    {
+      "algorithm": "sha256",
+      "bytes": 167370,
+      "digest": "sha256:c0bd39c79a2d66a2e388784a150788639eaa45af1a1f84f694ac68355980ea21",
+      "path": "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json"
+    }
+  ],
+  "check_command": "python -m engineering verification oaif200-cross-repo-inventory --check",
+  "counts": {
+    "BLOCKED_PENDING_APPROVAL": 0,
+    "CANDIDATE_REPOINT": 14,
+    "HISTORICAL_IMMUTABLE": 32,
+    "MIGRATED_CANDIDATE": 26,
+    "PRESERVE_AUTHORIZED_PATH": 3,
+    "RETIRE_AFTER_AUTHORIZATION": 2,
+    "UNCLASSIFIED": 0
+  },
+  "coverage_remeasurement": {
+    "declared_prefixes": [
+      "0741c52b",
+      "0ba23e3c",
+      "0ca442da",
+      "1312fb79",
+      "3ccaa7a4",
+      "49a4276d",
+      "9040bd3f",
+      "932cdee7",
+      "b4def253",
+      "d5e841f8",
+      "f235db18"
+    ],
+    "files_naming_a_declared_prefix": 69,
+    "method": "the register's own: git ls-files, each declared 8-hex prefix searched as a byte substring of the file, and the register's own rule for 'named' (the full path, or its parent directory and basename inside one row)",
+    "of_those_named_by_a_row": 32,
+    "of_those_named_by_no_row": 37,
+    "question": "RC-1 measured 58 tracked files naming one of the eleven declared prefixes at tip f59ae727 with 26 named by no row; the register's sweep_scope.coverage_claim_after_repair asserts that every tracked file naming an OAIF revision is named by a row",
+    "unnamed_paths": [
+      "NOTICE",
+      "REUSE.toml",
+      "docs/governance/oaif-2-0-0-candidate-pin.json",
+      "docs/governance/oaif-2-0-0-migration-decision-2026-12-19.md",
+      "docs/governance/oaif-200-authority-graph-2026-12-19.md",
+      "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json",
+      "docs/governance/oaif-200-candidate-migration-register-2026-12-19.md",
+      "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json",
+      "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md",
+      "docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json",
+      "docs/governance/oaif-200-cutover-rollback-plan-2026-12-19.md",
+      "docs/governance/oaif-200-format-token-coverage-2026-12-19.json",
+      "docs/governance/oaif-200-integration-status-2026-12-19.md",
+      "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json",
+      "docs/oaif-2.0.0-candidate-pin.json",
+      "docs/standards/naming-exceptions.json",
+      "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
+      "docs/upstream/oaif-2.0.0/governance/baseline-2.0.0.json",
+      "docs/upstream/oaif-2.0.0/governance/design-freeze.md",
+      "docs/upstream/oaif-2.0.0/governance/verification.md",
+      "src/engineering/integration/oaif_candidate/checkout.py",
+      "src/engineering/integration/oaif_candidate/pin.py",
+      "src/engineering/integration/oaif_candidate/vectors/oaif200-anchor-set.json",
+      "src/engineering/integration/oaif_candidate/vectors/oaif200-artifact-set.json",
+      "src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/vendor-manifest.json",
+      "src/engineering/integration/oaif_candidate/vectors/oaif200-vector-index.json",
+      "src/engineering/tooling/governance/ownership_registry.py",
+      "src/engineering/tooling/verification/oaif200_cross_repo_inventory.py",
+      "src/engineering/tooling/verification/oaif200_pin_vectors.py",
+      "tests/fixtures/oaif-200/format-tokens.json",
+      "tests/fixtures/oaif-200/vectors.json",
+      "tests/fixtures/oaif-200/yaml-refusals.json",
+      "tests/test_e02_oaif_consumer.py",
+      "tests/test_oaif200_canonical_anchors.py",
+      "tests/test_oaif200_contract_surface.py",
+      "tests/test_oaif200_yaml_refusals.py",
+      "tests/test_oaif_candidate_authority.py"
+    ]
+  },
+  "cross_reference": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json",
+  "denominator": {
+    "class_counts": {
+      "OAIF_ADJACENT_REVISION": 7,
+      "RETIRED_LAYOUT": 24,
+      "REVISION_PREFIX": 73
+    },
+    "closed_by_this_inventory": 41,
+    "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
+    "named_by_a_stale_reference_row": 36,
+    "out_of_scope_classes_measured": [
+      {
+        "class": "OAIF_WORD_ADJACENT_REVISION",
+        "paths_measured": 22,
+        "rule": "a 40-hex token sharing a line with the bare word OAIF, without the repository slug, that is in neither the declared floor nor the derived set",
+        "sample_tokens": [
+          "02936257888a27f75a6d627bcc8bb0e0a954880f",
+          "02a2731f4f6af08576b0c6ebfb9ebe1b2a46f41b",
+          "03b0a5b5c0d3b76cbf5dcb5ed1618a8e257b87a8",
+          "04e468f1549d841fb62f2ece188190ba807b967f",
+          "054c7ed128b9c2436ed48ecdaf923962b9fe25d0",
+          "05c285a1ae0ae51262fe1a731188299c72aa5adc",
+          "0621714e898a7d627c0f2227c68568ade2ffad85",
+          "06962d4ca553dfa312bae1b5761ecbb9c8fe3b7c",
+          "06a2fab6d318cf03794157706de0dc221effda62",
+          "070150d40cef008c9152320307c7aea44447a3f5",
+          "07321cc701d9dd379d3b38e158a90968e2ac00ee",
+          "0764c4b7d56ca18c21e7f4c5bdf40adee1765adf"
+        ],
+        "tokens_measured": 419,
+        "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
+      }
+    ],
+    "paths_read": 2881,
+    "row_count": 77,
+    "stale_reference_rows_citing_untracked_paths": [],
+    "tracked_paths": 2881,
+    "unreadable_paths": 0
+  },
+  "disposition_vocabulary": [
+    "MIGRATED_CANDIDATE",
+    "PRESERVE_AUTHORIZED_PATH",
+    "HISTORICAL_IMMUTABLE",
+    "RETIRE_AFTER_AUTHORIZATION",
+    "CANDIDATE_REPOINT",
+    "BLOCKED_PENDING_APPROVAL",
+    "UNCLASSIFIED"
+  ],
+  "generated_by": "src/engineering/tooling/verification/oaif200_cross_repo_inventory.py",
+  "limitations": [
+    "Adjacency is decided by the repository slug (zarc-labs/OAIF), not by the word OAIF. The count in denominator.out_of_scope_classes_measured is measured on this run, not remembered: it is the size of the class this gate does NOT police, so no reader can take the row count as an adjudication of every OAIF-adjacent hash in the estate.",
+    "resolves_in is a declaration whose evidence is a citation in this tree. Only zarc-labs/ZARC claims are re-verified on every run, from this repository's own object store; zarc-labs/OAIF and zarc-labs/ZARC-Studio claims are re-resolved by --verify-checkout against a supplied checkout and are otherwise unverified here.",
+    "The retired-root vocabulary is derived from the retirement checker's own constants. A retired root it does not name is outside this class, so the vocabulary is a declared floor rather than an enumeration of upstream history.",
+    "Cross-repository: a ZARC path naming an OAIF revision that upstream later moves still resolves; this register records identities, not their continued branch membership."
+  ],
+  "non_claims": [
+    "This register is not an approval, an admission, a qualification, a cutover, a release authorisation or an independent review, and it becomes none of those by being committed. No reviewer, approver or review date is recorded; none was supplied.",
+    "It measures ZARC's tracked tree. Studio's own scope is gated by tools/oaif200-stale-reference-scan.mjs in that repository, not by this file.",
+    "A disposition classifies why a reference is present. It does not say the reference is correct, and CANDIDATE_REPOINT names follow-up work that this register did not perform.",
+    "The frozen candidate this register measures is not qualified by it: normative_admission NOT_APPROVED and consumer_cutover NOT_AUTHORIZED stand as measured on 2026-12-19, and nothing here changes either. A record that counts references at 932cdee7 is not a statement that the candidate mirrors ZARC or that any consumer cutover is authorised, scheduled or agreed.",
+    "This register makes no universal coverage claim. What it covers is exactly what denominator.method derives: tracked, readable paths that contain a revision prefix or full id from revision_set, a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with the zarc-labs/OAIF slug. Classes it deliberately does not police are counted in denominator.out_of_scope_classes_measured rather than omitted, and it says nothing about untracked files, git object content, or an OAIF revision no token here names."
+  ],
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-19",
+  "record_class": "Derived inventory of tracked ZARC paths that name an OAIF revision or an OAIF top-level root the frozen 2.0.0 candidate deletes, with the repository each named revision resolves in. Generated; not hand-edited. It is not an approval, an admission, a qualification, a cutover or an acceptance record, and it records no reviewer, approver or review date.",
+  "regenerate": "python -m engineering verification oaif200-cross-repo-inventory --write",
+  "retired_layout": {
+    "declared_instruments": [
+      "AUTHORITY_SHAPE_FIXTURE",
+      "BOUND_REVISION_AUTHORITY_MAP",
+      "MEASUREMENT_TOOL_SOURCE_PIN",
+      "RETIRED_LAYOUT_ASSERTION",
+      "RETIRED_LAYOUT_CHECKER",
+      "SELF_DERIVED_RECORD",
+      "VENDORED_COPY_PROVENANCE"
+    ],
+    "derived_from": "src/engineering/integration/oaif_candidate/checkout.py (RETIRED_PATHS, LEGACY_MARKERS)",
+    "matched_roots": [
+      "candidates",
+      "conformance",
+      "registry",
+      "specifications",
+      "test-vectors"
+    ],
+    "note": "The retired-layout class exists because the committed register carries retired-layout rows that no revision-prefix sweep can find (RC-4), and because residual M20 measured checkout.py and the E02 contract-surface suite naming the retired layout while named by neither register. Both are named above by path with an instrument class; neither is excluded.",
+    "roots": [
+      "candidates",
+      "conformance",
+      "registry",
+      "specifications",
+      "test-vectors"
+    ],
+    "roots_not_string_matched": [
+      {
+        "reason": "ZARC's own source root; a quoted `src/` literal is an in-repo path, not an OAIF checkout path",
+        "root": "src"
+      },
+      {
+        "reason": "estate-wide documentation root; matching it is prose noise, measured at 101 of 226 rows in Studio's first pass",
+        "root": "docs"
+      },
+      {
+        "reason": "ZARC's own test root, not an OAIF checkout path",
+        "root": "tests"
+      },
+      {
+        "reason": "ZARC's own contract root, not an OAIF checkout path",
+        "root": "interfaces"
+      },
+      {
+        "reason": "ZARC's own simulation root, not an OAIF checkout path",
+        "root": "simulation"
+      },
+      {
+        "reason": "ZARC's own site root, not an OAIF checkout path",
+        "root": "website"
+      },
+      {
+        "reason": "ZARC's own container root, not an OAIF checkout path",
+        "root": "docker"
+      },
+      {
+        "reason": "shared name: ZARC keeps its own examples/ paths; the vendored OAIF copy is adjudicated by directory, not by string",
+        "root": "examples"
+      },
+      {
+        "reason": "shared name: OAIF 2.0.0 RETAINS schemas/, so it is not evidence of a retired-layout reference",
+        "root": "schemas"
+      },
+      {
+        "reason": "singular is the 2.0.0 spelling; matching it would report the candidate layout as stale",
+        "root": "specification"
+      },
+      {
+        "reason": "shared name: both repositories carry governance/",
+        "root": "governance"
+      },
+      {
+        "reason": "OAIF 2.0.0 retains bindings/, so it is not a retired-root hit",
+        "root": "bindings"
+      },
+      {
+        "reason": "ZARC's generated output directory, not an OAIF root",
+        "root": "build"
+      },
+      {
+        "reason": "ZARC's own script root, not an OAIF checkout path",
+        "root": "scripts"
+      },
+      {
+        "reason": "ZARC's own evidence root, not an OAIF checkout path",
+        "root": "evidence"
+      },
+      {
+        "reason": "ZARC's own requirements root, not an OAIF checkout path",
+        "root": "requirements"
+      },
+      {
+        "reason": "ZARC's own lab root, not an OAIF checkout path",
+        "root": "lab"
+      },
+      {
+        "reason": "ZARC's own core root, not an OAIF checkout path",
+        "root": "core"
+      },
+      {
+        "reason": "ZARC's own services root, not an OAIF checkout path",
+        "root": "services"
+      },
+      {
+        "reason": "a quoted `tools/` literal is an estate path; PR #1563 removed the root tools/ directory this would otherwise name",
+        "root": "tools"
+      },
+      {
+        "reason": "ZARC's own contract root, not an OAIF checkout path",
+        "root": "contracts"
+      },
+      {
+        "reason": "ZARC's own architecture root, not an OAIF checkout path",
+        "root": "architecture"
+      },
+      {
+        "reason": "a generated mirror root in the sibling repository, not an OAIF checkout path",
+        "root": "sdk"
+      },
+      {
+        "reason": "ZARC's own runtime root, not an OAIF checkout path",
+        "root": "runtime"
+      },
+      {
+        "reason": "prose token, not a path",
+        "root": "engineeringservices"
+      }
+    ]
+  },
+  "revision_set": {
+    "count": 47,
+    "declared_adjacent": [
+      {
+        "full": "03d5b7f976e3328ef672dcadb142975cbab56c7e",
+        "note": "an OAIF tree object cited as a structural migration identity in docs/governance/zero-legacy-migration-inventory.json; a tree, not a revision",
+        "object_kind": "tree",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "0ce8f09c4cec45225bcf5a1b6b49b0d67f09c5cc",
+        "note": "OAIF commit recorded against task ZL-OA-F-d1bdb4c7 inside the immutable 2026-12-16 task-register branch snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "1509cca0b42bbcb44c401b0cf739784654e48b88",
+        "note": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+        "note": "gh api repos/zarc-labs/OAIF/git/blobs/... digest citation in docs/governance/zero-legacy-migration-inventory.json; blob content identity",
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "20c089c4c4a4a0a66611e7da9833aeb153c35f2c",
+        "note": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "5fd488ef1a510f5e6ad80c6960e6c78e4d3a03e4",
+        "note": "OAIF commit recorded against task ZL-OA-GH-56 in the immutable audit snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+        "note": "the candidate tree object at 932cdee7..., recorded as candidate_tree in docs/oaif-2.0.0-candidate-pin.json and re-measured in the compatibility matrix",
+        "object_kind": "tree",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "706d8f5c72bcad1e53f7dc3900a9f7071e8565ba",
+        "note": "OAIF commit recorded against task ZL-OA-AUD-OA-20261216-04 in the audit snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "711aa5efeac5fb12594b1fc7866410d7ef9a03da",
+        "note": "OAIF commit named in the candidate migration register's bound revisions",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "7329f2f7836c3fcccc81b54131b2885b65862d11",
+        "note": "OAIF commit recorded against task ZL-ZR-GH-1231-C3 in the audit snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+        "note": "OAIF commit cited in master-task-register.csv and the audit snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
+        "note": "upstream's own bytes: docs/upstream/oaif-2.0.0/governance/verification.md names the exact input revision of a cited upstream CI run",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "97fffc2e0c8e5eef5d4238cbb52986912f7bc07c",
+        "note": "OAIF commit recorded against the numeric boundary regression task in the audit snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "b284f0746d1d5e528e267bfa343258e3a6a04625",
+        "note": "OAIF commit recorded against task ZL-OA-AUD-OA-20261216-04 in the audit snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "b8aed731632fd5cd01913f377340f333981b3b7f",
+        "note": "OAIF branch tip recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "bc2ca2651c17f9b68de5eb6dfb3790eace666c37",
+        "note": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "dcc9a54b5ea63f7aa67187367234aa5ee2483c3a",
+        "note": "OAIF cutover branch tip recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "e47e1b8f9bd6057b4dcff59914f5a590a2d780ef",
+        "note": "OAIF commit recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "e98b5a97e7e81e5d7fcae9c580726ab328e3ae3e",
+        "note": "OAIF salvage checkpoint recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "ef17a66aea4815f6237a904bb613822241308108",
+        "note": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "fbac72b76775f5001e6be798458d446cb5586ff7",
+        "note": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "ffae808df204c18f523dfec197e0112c4e28d9f4",
+        "note": "an OAIF blob identity cited in docs/governance/zero-legacy-migration-inventory.json",
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "708d578848f4400a84c175481a7f8ed420773a37",
+        "note": "ZARC main, named in the same sentence as an OAIF citation by the RC-5 finding itself",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC"
+      },
+      {
+        "full": "f59ae7277c2eebd45e4fe47b7fa6826c22af6a24",
+        "note": "ZARC pre-main tip at the coverage recheck, named beside an OAIF citation",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC"
+      }
+    ],
+    "declared_floor": [
+      {
+        "evidence": "docs/oaif-review-pin.json candidate_commit with candidate_repository zarc-labs/OAIF",
+        "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+        "identity": "OAIF 0.1.0-candidate.1 review candidate, the live authorized REVIEW_ONLY pin",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json revision_census",
+        "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+        "identity": "OAIF revision cited by the governed-history and provider-graph consumers",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json revision_census",
+        "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+        "identity": "OAIF revision cited by the numeric and consumer-review gates",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json revision_census",
+        "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+        "identity": "OAIF revision bound by the component-ownership registry and zero-legacy inventory",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/governance/zero-legacy-migration-inventory.json",
+        "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+        "identity": "OAIF revision reached by the owner codename cutover merge",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/governance/audit-snapshots/2026-12-16-oaif-pin-parity-review.json",
+        "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+        "identity": "OAIF revision recorded in the 2026-12-16 pin-parity audit snapshots",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/oaif-2.0.0-candidate-pin.json candidate_commit with candidate_repository zarc-labs/OAIF",
+        "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+        "identity": "frozen OAIF 2.0.0 review candidate, the revision this campaign measures",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/oaif-2.0.0-candidate-pin.json upstream_declared_source_revision",
+        "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+        "identity": "upstream OAIF baseline source_revision behind the vendored 2.0.0 manifest",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/governance/oaif-2-0-0-candidate-pin.json upstream.parents.second_pr_head",
+        "full": "49a4276d81e5dba1184b37d3e47157c99d182972",
+        "identity": "OAIF pull-request head that was merged to make the 2.0.0 freeze commit",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json revision_census",
+        "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+        "identity": "OAIF revision that ZARC's own consumption pin bound before the 2.0.0 candidate",
+        "oaif_revision": true
+      },
+      {
+        "evidence": "git cat-file -t b4def253... -> commit in zarc-labs/ZARC and absent from zarc-labs/OAIF; src/engineering/tooling/verification/check_oaif_consumer_review.py ZARC_SOURCE",
+        "full": "b4def253042963a69392ce7fc6810441f5b57d59",
+        "identity": "ZARC source snapshot named by the consumer-integration review; listed among sweep_scope.revision_prefixes_searched in the stale-reference inventory, where it is not an OAIF revision",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC"
+      }
+    ],
+    "derived_bound_revision_records": [
+      {
+        "path": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json",
+        "section": "bound_revisions"
+      },
+      {
+        "path": "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json",
+        "section": "bound_revisions"
+      }
+    ],
+    "derived_pointers": [
+      {
+        "identity": "live authorized OAIF review candidate",
+        "path": "docs/oaif-review-pin.json",
+        "pointer": "candidate_commit"
+      },
+      {
+        "identity": "frozen OAIF 2.0.0 review candidate",
+        "path": "docs/oaif-2.0.0-candidate-pin.json",
+        "pointer": "candidate_commit"
+      },
+      {
+        "identity": "upstream baseline source revision behind the vendored manifest",
+        "path": "docs/oaif-2.0.0-candidate-pin.json",
+        "pointer": "upstream_declared_source_revision"
+      },
+      {
+        "identity": "OAIF main at the dated staleness measurement",
+        "path": "docs/oaif-2.0.0-candidate-pin.json",
+        "pointer": "staleness.upstream_main_commit"
+      },
+      {
+        "identity": "OAIF pre-main at the dated staleness measurement",
+        "path": "docs/oaif-2.0.0-candidate-pin.json",
+        "pointer": "staleness.upstream_pre_main_commit"
+      },
+      {
+        "identity": "OAIF freeze merge commit declared by the governance candidate pin",
+        "path": "docs/governance/oaif-2-0-0-candidate-pin.json",
+        "pointer": "upstream.revision"
+      },
+      {
+        "identity": "OAIF revision the governance candidate pin records as superseded",
+        "path": "docs/governance/oaif-2-0-0-candidate-pin.json",
+        "pointer": "supersedes.oaif_revision"
+      }
+    ],
+    "entries": {
+      "03d5b7f9": {
+        "full": "03d5b7f976e3328ef672dcadb142975cbab56c7e",
+        "identity": "an OAIF tree object cited as a structural migration identity in docs/governance/zero-legacy-migration-inventory.json; a tree, not a revision",
+        "oaif_revision": false,
+        "object_kind": "tree",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "0741c52b": {
+        "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+        "identity": "OAIF revision cited by the numeric and consumer-review gates",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "0ba23e3c": {
+        "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+        "identity": "upstream OAIF baseline source_revision behind the vendored 2.0.0 manifest",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "0ca442da": {
+        "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+        "identity": "OAIF revision bound by the component-ownership registry and zero-legacy inventory",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "0ce8f09c": {
+        "full": "0ce8f09c4cec45225bcf5a1b6b49b0d67f09c5cc",
+        "identity": "OAIF commit recorded against task ZL-OA-F-d1bdb4c7 inside the immutable 2026-12-16 task-register branch snapshot",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "1312fb79": {
+        "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+        "identity": "OAIF revision recorded in the 2026-12-16 pin-parity audit snapshots",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "1509cca0": {
+        "full": "1509cca0b42bbcb44c401b0cf739784654e48b88",
+        "identity": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "oaif_revision": false,
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "1d8ac911": {
+        "full": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+        "identity": "gh api repos/zarc-labs/OAIF/git/blobs/... digest citation in docs/governance/zero-legacy-migration-inventory.json; blob content identity",
+        "oaif_revision": false,
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "20c089c4": {
+        "full": "20c089c4c4a4a0a66611e7da9833aeb153c35f2c",
+        "identity": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "oaif_revision": false,
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "2eeda4bf": {
+        "full": "2eeda4bf91f2c79eece6e158ffc6648bb27c0d1d",
+        "identity": "bound revision at bound_revisions.campaign_close_re_measured.zarc_studio.pr_head",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC-Studio",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.zarc_studio.pr_head"
+      },
+      "33e3f914": {
+        "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+        "identity": "bound revision at bound_revisions.campaign_close_re_measured.oaif.main",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.oaif.main"
+      },
+      "3ccaa7a4": {
+        "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+        "identity": "OAIF revision cited by the governed-history and provider-graph consumers",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "49a4276d": {
+        "full": "49a4276d81e5dba1184b37d3e47157c99d182972",
+        "identity": "OAIF pull-request head that was merged to make the 2.0.0 freeze commit",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "4acf8985": {
+        "full": "4acf89859f2972c096fc9a5a772660f6811e62e6",
+        "identity": "bound revision at bound_revisions.zarc.main",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.zarc.main"
+      },
+      "539d1196": {
+        "full": "539d1196a5d22b25d22a75361821060807714752",
+        "identity": "bound revision at bound_revisions.zarc_labs_ZARC_Studio_main",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC-Studio",
+        "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_ZARC_Studio_main"
+      },
+      "5d14ff9a": {
+        "full": "5d14ff9ad2db13a37e3e24def54a91cba5663ef8",
+        "identity": "bound revision at bound_revisions.campaign_close_re_measured.zarc.head",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.zarc.head"
+      },
+      "5fd488ef": {
+        "full": "5fd488ef1a510f5e6ad80c6960e6c78e4d3a03e4",
+        "identity": "OAIF commit recorded against task ZL-OA-GH-56 in the immutable audit snapshot",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "69285762": {
+        "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+        "identity": "bound revision at bound_revisions.zarc_labs_OAIF_candidate_tree",
+        "oaif_revision": false,
+        "object_kind": "tree",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_OAIF_candidate_tree"
+      },
+      "706d8f5c": {
+        "full": "706d8f5c72bcad1e53f7dc3900a9f7071e8565ba",
+        "identity": "OAIF commit recorded against task ZL-OA-AUD-OA-20261216-04 in the audit snapshot",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "708d5788": {
+        "full": "708d578848f4400a84c175481a7f8ed420773a37",
+        "identity": "bound revision at bound_revisions.zarc_labs_ZARC_main",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_ZARC_main"
+      },
+      "711aa5ef": {
+        "full": "711aa5efeac5fb12594b1fc7866410d7ef9a03da",
+        "identity": "bound revision at bound_revisions.oaif.pre_main",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.oaif.pre_main"
+      },
+      "7329f2f7": {
+        "full": "7329f2f7836c3fcccc81b54131b2885b65862d11",
+        "identity": "OAIF commit recorded against task ZL-ZR-GH-1231-C3 in the audit snapshot",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "73d355b2": {
+        "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+        "identity": "OAIF commit cited in master-task-register.csv and the audit snapshot",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "78ff41f2": {
+        "full": "78ff41f24b73148a6c97484b6d91f7c6b952b3dc",
+        "identity": "bound revision at bound_revisions.campaign_close_re_measured.zarc_studio.pre_main_after_merge",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC-Studio",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.zarc_studio.pre_main_after_merge"
+      },
+      "8fa0ffbf": {
+        "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
+        "identity": "upstream's own bytes: docs/upstream/oaif-2.0.0/governance/verification.md names the exact input revision of a cited upstream CI run",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "9040bd3f": {
+        "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+        "identity": "OAIF 0.1.0-candidate.1 review candidate, the live authorized REVIEW_ONLY pin",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "932cdee7": {
+        "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+        "identity": "frozen OAIF 2.0.0 review candidate, the revision this campaign measures",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "97fffc2e": {
+        "full": "97fffc2e0c8e5eef5d4238cbb52986912f7bc07c",
+        "identity": "OAIF commit recorded against the numeric boundary regression task in the audit snapshot",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "9944724d": {
+        "full": "9944724da405417140c670660f76036323dab529",
+        "identity": "bound revision at bound_revisions.other_observed_tips.zarc_studio_pin_referenced_by_registry",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC-Studio",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.other_observed_tips.zarc_studio_pin_referenced_by_registry"
+      },
+      "9978ac1a": {
+        "full": "9978ac1ada7d2382af59927d1862c59a805bac77",
+        "identity": "bound revision at bound_revisions.zarc_labs_ZARC_pre_main",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_ZARC_pre_main"
+      },
+      "9fb77145": {
+        "full": "9fb77145534f1c7cef5dc31981cd364ec71a9e07",
+        "identity": "bound revision at bound_revisions.zarc.head_at_measurement",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.zarc.head_at_measurement"
+      },
+      "a6d432e3": {
+        "full": "a6d432e3f6b2849454545d2a354f6462785af352",
+        "identity": "bound revision at bound_revisions.zarc_labs_ZARC_Studio_pre_main",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC-Studio",
+        "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_ZARC_Studio_pre_main"
+      },
+      "ad1c3413": {
+        "full": "ad1c341323eaf854df4a1cf79b1de8c37c2505f1",
+        "identity": "OAIF main at the dated staleness measurement",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "derived from docs/oaif-2.0.0-candidate-pin.json staleness.upstream_main_commit"
+      },
+      "b284f074": {
+        "full": "b284f0746d1d5e528e267bfa343258e3a6a04625",
+        "identity": "OAIF commit recorded against task ZL-OA-AUD-OA-20261216-04 in the audit snapshot",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "b4def253": {
+        "full": "b4def253042963a69392ce7fc6810441f5b57d59",
+        "identity": "ZARC source snapshot named by the consumer-integration review; listed among sweep_scope.revision_prefixes_searched in the stale-reference inventory, where it is not an OAIF revision",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "declared floor"
+      },
+      "b8aed731": {
+        "full": "b8aed731632fd5cd01913f377340f333981b3b7f",
+        "identity": "OAIF branch tip recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "bc2ca265": {
+        "full": "bc2ca2651c17f9b68de5eb6dfb3790eace666c37",
+        "identity": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "oaif_revision": false,
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "d5e841f8": {
+        "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+        "identity": "OAIF revision that ZARC's own consumption pin bound before the 2.0.0 candidate",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "dcc9a54b": {
+        "full": "dcc9a54b5ea63f7aa67187367234aa5ee2483c3a",
+        "identity": "OAIF cutover branch tip recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "e47e1b8f": {
+        "full": "e47e1b8f9bd6057b4dcff59914f5a590a2d780ef",
+        "identity": "OAIF commit recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "e62c8d30": {
+        "full": "e62c8d30d002f141681a4275049038650dce1da0",
+        "identity": "bound revision at bound_revisions.campaign_close_re_measured.zarc.pre_main_after_merge",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.zarc.pre_main_after_merge"
+      },
+      "e98b5a97": {
+        "full": "e98b5a97e7e81e5d7fcae9c580726ab328e3ae3e",
+        "identity": "OAIF salvage checkpoint recorded in docs/governance/branch-consolidation-2026-12-16.md",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "ef17a66a": {
+        "full": "ef17a66aea4815f6237a904bb613822241308108",
+        "identity": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "oaif_revision": false,
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "f235db18": {
+        "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+        "identity": "OAIF revision reached by the owner codename cutover merge",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared floor"
+      },
+      "f59ae727": {
+        "full": "f59ae7277c2eebd45e4fe47b7fa6826c22af6a24",
+        "identity": "ZARC pre-main tip at the coverage recheck, named beside an OAIF citation",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/ZARC",
+        "source": "declared adjacent token"
+      },
+      "fbac72b7": {
+        "full": "fbac72b76775f5001e6be798458d446cb5586ff7",
+        "identity": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot",
+        "oaif_revision": false,
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
+      "ffae808d": {
+        "full": "ffae808df204c18f523dfec197e0112c4e28d9f4",
+        "identity": "an OAIF blob identity cited in docs/governance/zero-legacy-migration-inventory.json",
+        "oaif_revision": false,
+        "object_kind": "blob",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      }
+    },
+    "non_oaif_revisions": [
+      "03d5b7f9",
+      "1509cca0",
+      "1d8ac911",
+      "20c089c4",
+      "2eeda4bf",
+      "4acf8985",
+      "539d1196",
+      "5d14ff9a",
+      "69285762",
+      "708d5788",
+      "78ff41f2",
+      "9944724d",
+      "9978ac1a",
+      "9fb77145",
+      "a6d432e3",
+      "b4def253",
+      "bc2ca265",
+      "e62c8d30",
+      "ef17a66a",
+      "f59ae727",
+      "fbac72b7",
+      "ffae808d"
+    ],
+    "oaif_revisions": 25,
+    "register_claims_adjudicated_not_oaif_revisions": [
+      {
+        "full": "b4def253042963a69392ce7fc6810441f5b57d59",
+        "object_kind": "commit",
+        "prefix": "b4def253",
+        "reason": "the ZARC source snapshot the consumer-integration review measured; the register sweeps it for coverage but it is not an OAIF revision, and any claim that a row naming it evidences OAIF-revision exposure is wrong",
+        "resolves_in": "zarc-labs/ZARC"
+      }
+    ],
+    "register_prose_claims_adjudicated_as_wrong": [
+      {
+        "claimed_repository": "zarc-labs/ZARC",
+        "correction": "the row's `asserts` prose must read 'bound to OAIF revision 73d355b2...' -- the token is the Source Revision of the Repository=OAIF rows in docs/governance/master-task-register.csv, it is a commit in zarc-labs/OAIF, and no such object exists in zarc-labs/ZARC. The sentence attributes the revision to the wrong repository; this register records the measurement, the stale-reference register owner applies the wording.",
+        "measured_object_kind": "commit",
+        "measured_resolves_in": "zarc-labs/OAIF",
+        "pointer": "references[31].asserts",
+        "register_row": "SR-32",
+        "residual": true,
+        "token": "73d355b2482d28bbabbd282f162abfd85e93f979"
+      }
+    ],
+    "register_revision_prose_claims": [
+      {
+        "claim": "ZARC revision 73d355b2482d28bbabbd282f162abfd85e93f979",
+        "claimed_repository": "zarc-labs/ZARC",
+        "contradiction": "the register attributes it to a ZARC revision, but this repository's object store does not contain the object",
+        "derived_object_kind": "commit",
+        "derived_resolves_in": "zarc-labs/OAIF",
+        "derived_source": "declared adjacent token",
+        "in_derived_revision_set": true,
+        "pointer": "references[31].asserts",
+        "token": "73d355b2482d28bbabbd282f162abfd85e93f979",
+        "zarc_object_measured": "absent"
+      }
+    ],
+    "searched": [
+      "0741c52b",
+      "0ba23e3c",
+      "0ca442da",
+      "0ce8f09c",
+      "1312fb79",
+      "33e3f914",
+      "3ccaa7a4",
+      "49a4276d",
+      "5fd488ef",
+      "706d8f5c",
+      "711aa5ef",
+      "7329f2f7",
+      "73d355b2",
+      "8fa0ffbf",
+      "9040bd3f",
+      "932cdee7",
+      "97fffc2e",
+      "ad1c3413",
+      "b284f074",
+      "b8aed731",
+      "d5e841f8",
+      "dcc9a54b",
+      "e47e1b8f",
+      "e98b5a97",
+      "f235db18"
+    ],
+    "stale_reference_register": [
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "0741c52b",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "0ba23e3c",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "0ca442da",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "1312fb79",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "3ccaa7a4",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "49a4276d81e5dba1184b37d3e47157c99d182972",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "49a4276d",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "9040bd3f",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "932cdee7",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": true,
+        "full": "b4def253042963a69392ce7fc6810441f5b57d59",
+        "oaif_revision": false,
+        "object_kind": "commit",
+        "prefix": "b4def253",
+        "resolves_in": "zarc-labs/ZARC"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "d5e841f8",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "adjudicated_as_outside_the_oaif_revision_set": false,
+        "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "prefix": "f235db18",
+        "resolves_in": "zarc-labs/OAIF"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": ".github/workflows/verify-repository-inventory.yml",
+      "reason": "adopted from SR-14 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-14"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "CHANGELOG.md",
+      "reason": "adopted from SR-33 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "specifications"
+      ],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "d5e841f8",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-33"
+      ]
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "VENDORED_COPY_PROVENANCE",
+      "named_by_stale_reference_row": false,
+      "path": "NOTICE",
+      "reason": "NOTICE:49 states the vendored docs/upstream/oaif-2.0.0/ subset is taken at the frozen review-candidate revision 932cdee7d47ff94adbf844ca27daca90bb932a30 and is byte-fixed by governance/baseline-2.0.0.json. That is the current revision, not a superseded one: the reference is the attribution itself, so it is kept. No register named this site.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "README.md",
+      "reason": "adopted from SR-08, SR-09 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-08",
+        "SR-09"
+      ]
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "VENDORED_COPY_PROVENANCE",
+      "named_by_stale_reference_row": false,
+      "path": "REUSE.toml",
+      "reason": "REUSE.toml:57 annotates docs/upstream/oaif-2.0.0/** with 'zarc-labs/OAIF contributors (upstream states no explicit copyright line at 932cdee7)'. The revision is the licensing measurement's input, so the line is current and load-bearing for the REUSE gate. No register named this site.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/design/engineering-services/oaif-consumer-integration-review.md",
+      "reason": "adopted from SR-29 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-29"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/design/engineering-services/oaif-lifecycle-review.md",
+      "reason": "adopted from SR-30 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-30"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/design/engineering-services/oaif-native-numeric-review.md",
+      "reason": "adopted from SR-30 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-30"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/design/engineering-services/oaif-observation-review.md",
+      "reason": "adopted from SR-30 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-30"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/design/engineering-services/oaif-provider-review.md",
+      "reason": "adopted from SR-30 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-30"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/audit-snapshots/2026-12-16-oaif-pin-parity-review.json",
+      "reason": "adopted from SR-22 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates"
+      ],
+      "revisions": [
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-22"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/audit-snapshots/2026-12-16-qualification-gate-reconciliation.md",
+      "reason": "adopted from SR-27 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-27"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "OAIF_ADJACENT_REVISION"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/audit-snapshots/2026-12-16-task-register-branch.csv",
+      "reason": "adopted from SR-40 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ce8f09c4cec45225bcf5a1b6b49b0d67f09c5cc",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ce8f09c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "1509cca0b42bbcb44c401b0cf739784654e48b88",
+          "oaif_revision": false,
+          "object_kind": "blob",
+          "prefix": "1509cca0",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "20c089c4c4a4a0a66611e7da9833aeb153c35f2c",
+          "oaif_revision": false,
+          "object_kind": "blob",
+          "prefix": "20c089c4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "5fd488ef1a510f5e6ad80c6960e6c78e4d3a03e4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "5fd488ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "706d8f5c72bcad1e53f7dc3900a9f7071e8565ba",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "706d8f5c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "7329f2f7836c3fcccc81b54131b2885b65862d11",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7329f2f7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "97fffc2e0c8e5eef5d4238cbb52986912f7bc07c",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "97fffc2e",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "b284f0746d1d5e528e267bfa343258e3a6a04625",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "b284f074",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "bc2ca2651c17f9b68de5eb6dfb3790eace666c37",
+          "oaif_revision": false,
+          "object_kind": "blob",
+          "prefix": "bc2ca265",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "ef17a66aea4815f6237a904bb613822241308108",
+          "oaif_revision": false,
+          "object_kind": "blob",
+          "prefix": "ef17a66a",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "fbac72b76775f5001e6be798458d446cb5586ff7",
+          "oaif_revision": false,
+          "object_kind": "blob",
+          "prefix": "fbac72b7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-40"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json",
+      "reason": "adopted from SR-38 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates"
+      ],
+      "revisions": [
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-38"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/branch-consolidation-2026-12-16.md",
+      "reason": "adopted from SR-28 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "conformance",
+        "registry"
+      ],
+      "revisions": [
+        {
+          "full": "b8aed731632fd5cd01913f377340f333981b3b7f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "b8aed731",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "dcc9a54b5ea63f7aa67187367234aa5ee2483c3a",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "dcc9a54b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "e47e1b8f9bd6057b4dcff59914f5a590a2d780ef",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "e47e1b8f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "e98b5a97e7e81e5d7fcae9c580726ab328e3ae3e",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "e98b5a97",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-28"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "OAIF_ADJACENT_REVISION"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/component-ownership-registry.json",
+      "reason": "adopted from SR-11, SR-12, SR-13 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+          "oaif_revision": false,
+          "object_kind": "tree",
+          "prefix": "69285762",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_OAIF_candidate_tree"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-11",
+        "SR-12",
+        "SR-13"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/delegated-decisions-2026-12-18.md",
+      "reason": "adopted from SR-34 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-34"
+      ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/master-task-register-reconciliation-2026-12-16.json",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/master-task-register-reconciliation-2026-12-16.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/master-task-register.csv",
+      "reason": "adopted from SR-32 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-32"
+      ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "PRESERVE_AUTHORIZED_PATH",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-2-0-0-candidate-pin.json",
+      "reason": "a candidate/review pin record; editing it is the cutover decision, which this register does not hold authority to make",
+      "retired_roots": [
+        "candidates"
+      ],
+      "revisions": [
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "49a4276d81e5dba1184b37d3e47157c99d182972",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "49a4276d",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-2-0-0-migration-decision-2026-12-19.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [
+        "candidates"
+      ],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md",
+      "reason": "adopted from SR-36 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "conformance",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-36"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md",
+      "reason": "adopted from SR-37 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "specifications"
+      ],
+      "revisions": [
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-37"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT",
+        "OAIF_ADJACENT_REVISION"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json",
+      "reason": "adopted from SR-39 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "conformance",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "49a4276d81e5dba1184b37d3e47157c99d182972",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "49a4276d",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "708d578848f4400a84c175481a7f8ed420773a37",
+          "oaif_revision": false,
+          "object_kind": "commit",
+          "prefix": "708d5788",
+          "resolves_in": "zarc-labs/ZARC",
+          "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_ZARC_main",
+          "zarc_object_measured": "commit"
+        },
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "d5e841f8",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "f59ae7277c2eebd45e4fe47b7fa6826c22af6a24",
+          "oaif_revision": false,
+          "object_kind": "commit",
+          "prefix": "f59ae727",
+          "resolves_in": "zarc-labs/ZARC",
+          "source": "declared adjacent token",
+          "zarc_object_measured": "commit"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-39"
+      ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-authority-graph-2026-12-19.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "OAIF_ADJACENT_REVISION"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "33e3f914",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.oaif.main"
+        },
+        {
+          "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+          "oaif_revision": false,
+          "object_kind": "tree",
+          "prefix": "69285762",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_OAIF_candidate_tree"
+        },
+        {
+          "full": "711aa5efeac5fb12594b1fc7866410d7ef9a03da",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "711aa5ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.oaif.pre_main"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT",
+        "OAIF_ADJACENT_REVISION"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-candidate-migration-register-2026-12-19.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [
+        "specifications"
+      ],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "33e3f914",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.oaif.main"
+        },
+        {
+          "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+          "oaif_revision": false,
+          "object_kind": "tree",
+          "prefix": "69285762",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_OAIF_candidate_tree"
+        },
+        {
+          "full": "711aa5efeac5fb12594b1fc7866410d7ef9a03da",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "711aa5ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.oaif.pre_main"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "OAIF_ADJACENT_REVISION"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "33e3f914",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.oaif.main"
+        },
+        {
+          "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+          "oaif_revision": false,
+          "object_kind": "tree",
+          "prefix": "69285762",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_OAIF_candidate_tree"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "33e3f914",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.oaif.main"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "SELF_DERIVED_RECORD",
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json",
+      "reason": "The derived inventory cites each revision token it adjudicates, so the sweep matches its own bytes. It is regenerated by --write and gated by --check, never hand-edited; the authority_digests block it publishes states which bytes the revision set was read from.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ce8f09c4cec45225bcf5a1b6b49b0d67f09c5cc",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ce8f09c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "33e3f914",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.oaif.main"
+        },
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "49a4276d81e5dba1184b37d3e47157c99d182972",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "49a4276d",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "5fd488ef1a510f5e6ad80c6960e6c78e4d3a03e4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "5fd488ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "706d8f5c72bcad1e53f7dc3900a9f7071e8565ba",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "706d8f5c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "711aa5efeac5fb12594b1fc7866410d7ef9a03da",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "711aa5ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.oaif.pre_main"
+        },
+        {
+          "full": "7329f2f7836c3fcccc81b54131b2885b65862d11",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7329f2f7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "8fa0ffbf",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "97fffc2e0c8e5eef5d4238cbb52986912f7bc07c",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "97fffc2e",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "ad1c341323eaf854df4a1cf79b1de8c37c2505f1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "ad1c3413",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/oaif-2.0.0-candidate-pin.json staleness.upstream_main_commit"
+        },
+        {
+          "full": "b284f0746d1d5e528e267bfa343258e3a6a04625",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "b284f074",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "b8aed731632fd5cd01913f377340f333981b3b7f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "b8aed731",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "d5e841f8",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "dcc9a54b5ea63f7aa67187367234aa5ee2483c3a",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "dcc9a54b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "e47e1b8f9bd6057b4dcff59914f5a590a2d780ef",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "e47e1b8f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "e98b5a97e7e81e5d7fcae9c580726ab328e3ae3e",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "e98b5a97",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-cutover-rollback-plan-2026-12-19.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-format-token-coverage-2026-12-19.json",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-integration-status-2026-12-19.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/prog-e/e01-contract-authority.md",
+      "reason": "adopted from SR-35 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "conformance",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-35"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/prog-e/e02-ownership.json",
+      "reason": "adopted from SR-23 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [],
+      "stale_reference_rows": [
+        "SR-23"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/prog-e/e02-zarc-oaif.md",
+      "reason": "adopted from SR-24 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates"
+      ],
+      "revisions": [],
+      "stale_reference_rows": [
+        "SR-24"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/structural-migration-status-2026-12-17.md",
+      "reason": "adopted from SR-31 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "d5e841f8",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-31"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/zero-legacy-migration-inventory-2026-12-18.md",
+      "reason": "adopted from SR-26 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "specifications"
+      ],
+      "revisions": [
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-26"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT",
+        "OAIF_ADJACENT_REVISION"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/zero-legacy-migration-inventory.json",
+      "reason": "adopted from SR-25 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "03d5b7f976e3328ef672dcadb142975cbab56c7e",
+          "oaif_revision": false,
+          "object_kind": "tree",
+          "prefix": "03d5b7f9",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+          "oaif_revision": false,
+          "object_kind": "blob",
+          "prefix": "1d8ac911",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "d5e841f8",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "e47e1b8f9bd6057b4dcff59914f5a590a2d780ef",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "e47e1b8f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "ffae808df204c18f523dfec197e0112c4e28d9f4",
+          "oaif_revision": false,
+          "object_kind": "blob",
+          "prefix": "ffae808d",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-25"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/governance/zero-legacy-migration-inventory.md",
+      "reason": "adopted from SR-41 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-41"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/guides/supplier-adoption.md",
+      "reason": "adopted from SR-10 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-10"
+      ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "PRESERVE_AUTHORIZED_PATH",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/oaif-2.0.0-candidate-pin.json",
+      "reason": "a candidate/review pin record; editing it is the cutover decision, which this register does not hold authority to make",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "33e3f914",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.oaif.main"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "ad1c341323eaf854df4a1cf79b1de8c37c2505f1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "ad1c3413",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/oaif-2.0.0-candidate-pin.json staleness.upstream_main_commit"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "PRESERVE_AUTHORIZED_PATH",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "docs/oaif-review-pin.json",
+      "reason": "adopted from SR-06 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates"
+      ],
+      "revisions": [
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-06"
+      ]
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "VENDORED_COPY_PROVENANCE",
+      "named_by_stale_reference_row": false,
+      "path": "docs/standards/naming-exceptions.json",
+      "reason": "29 naming-exception rationales (measured 2026-12-19; first at line 192) each record that the file is 'Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7...)' and that the filename is fixed by the upstream integrity record. The revision names the authority for the exception; changing it would falsify the justification. No register named this site.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
+      "reason": "vendored upstream bytes reproduced verbatim under the pinned candidate; changing them breaks the vendor digest gate",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/upstream/oaif-2.0.0/governance/baseline-2.0.0.json",
+      "reason": "vendored upstream bytes reproduced verbatim under the pinned candidate; changing them breaks the vendor digest gate",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/upstream/oaif-2.0.0/governance/design-freeze.md",
+      "reason": "vendored upstream bytes reproduced verbatim under the pinned candidate; changing them breaks the vendor digest gate",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/upstream/oaif-2.0.0/governance/verification.md",
+      "reason": "vendored upstream bytes reproduced verbatim under the pinned candidate; changing them breaks the vendor digest gate",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "8fa0ffbf",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "instrument": "RETIRED_LAYOUT_CHECKER",
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/integration/oaif_candidate/checkout.py",
+      "reason": "This module is the retirement checker: LEGACY_MARKERS, RETIRED_PATHS and LAYOUT_LEGACY are the vocabulary it tests a checkout against, consumed at classify_checkout(). The literals are load-bearing, so the site stays until Milestone B authorises retiring the legacy surface, and it is named here because no location rule may infer a disposition for it.",
+      "retired_roots": [
+        "candidates",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/integration/oaif_candidate/pin.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/integration/oaif_candidate/vectors/oaif200-anchor-set.json",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/integration/oaif_candidate/vectors/oaif200-artifact-set.json",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/vendor-manifest.json",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/integration/oaif_candidate/vectors/oaif200-vector-index.json",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/engineering/integration/oaif_consumer/contracts.py",
+      "reason": "adopted from SR-01, SR-02, SR-03, SR-04, SR-05 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "candidates",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [],
+      "stale_reference_rows": [
+        "SR-01",
+        "SR-02",
+        "SR-03",
+        "SR-04",
+        "SR-05"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/engineering/simulation/oaif_review.py",
+      "reason": "adopted from SR-21 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-21"
+      ]
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "BOUND_REVISION_AUTHORITY_MAP",
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/tooling/governance/ownership_registry.py",
+      "reason": "This is the only consumer of docs/governance/component-ownership-registry.json and it names two OAIF bands deliberately: line 78 records that `specification/` is absent at 0ca442da and present at 932cdee7 (the measurement migration-register row RI-03 was corrected against on 2026-12-19), and BOUND_REVISION_REPOSITORIES at line 81 maps both `oaif` and `oaif_2_0_0_frozen_review_candidate` to zarc-labs/OAIF so a foreign path is resolved at every band citing that repository. Its own comment states the gate never rewrites the historical anchor. Naming the candidate band is a current attribution, not a stale reference, and no row of either register adjudicates this file.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "MEASUREMENT_TOOL_SOURCE_PIN",
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/tooling/governance/reconcile_master_task_register.py",
+      "reason": "Line 743 writes source_pins.OAIF = \"73d355b2\" into the reconciliation analysis, an 8-hex abbreviation of the pre-2.0.0 OAIF revision 73d355b2482d28bbabbd282f162abfd85e93f979 -- the same stale anchor SR-32 counts 96 mentions of in master-task-register.csv, which this tool reconciles. The constant is a value the tool emits, not a fixture, so it repoints to the frozen candidate together with the register re-derivation the register owner authorises; this register does not perform that step. No register named this source file.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/engineering/tooling/verification/check_oaif_consumer_review.py",
+      "reason": "adopted from SR-18 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "conformance",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-18"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/engineering/tooling/verification/check_oaif_governed_history.py",
+      "reason": "adopted from SR-15 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "conformance",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-15"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/engineering/tooling/verification/check_oaif_numeric.py",
+      "reason": "adopted from SR-19 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-19"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/engineering/tooling/verification/check_oaif_provider_graph.mjs",
+      "reason": "adopted from SR-16 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "conformance"
+      ],
+      "revisions": [
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-16"
+      ]
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/engineering/tooling/verification/check_oaif_provider_mapping.mjs",
+      "reason": "adopted from SR-17 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [
+        "conformance"
+      ],
+      "revisions": [
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-17"
+      ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/tooling/verification/oaif200_cross_repo_inventory.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ba23e3c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ca442da3ea61d6a2673d86fd63c2f3dbef164bb",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ca442da",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "0ce8f09c4cec45225bcf5a1b6b49b0d67f09c5cc",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0ce8f09c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "1312fb79818a106117817c417e26739ad7a5cd56",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "1312fb79",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "3ccaa7a4",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "49a4276d81e5dba1184b37d3e47157c99d182972",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "49a4276d",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "5fd488ef1a510f5e6ad80c6960e6c78e4d3a03e4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "5fd488ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "706d8f5c72bcad1e53f7dc3900a9f7071e8565ba",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "706d8f5c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "711aa5efeac5fb12594b1fc7866410d7ef9a03da",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "711aa5ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.oaif.pre_main"
+        },
+        {
+          "full": "7329f2f7836c3fcccc81b54131b2885b65862d11",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7329f2f7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "8fa0ffbf",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "9040bd3f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "97fffc2e0c8e5eef5d4238cbb52986912f7bc07c",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "97fffc2e",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "b284f0746d1d5e528e267bfa343258e3a6a04625",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "b284f074",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "b8aed731632fd5cd01913f377340f333981b3b7f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "b8aed731",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "d5e841f8",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        },
+        {
+          "full": "dcc9a54b5ea63f7aa67187367234aa5ee2483c3a",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "dcc9a54b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "e47e1b8f9bd6057b4dcff59914f5a590a2d780ef",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "e47e1b8f",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "e98b5a97e7e81e5d7fcae9c580726ab328e3ae3e",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "e98b5a97",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "f235db18928c68dc77ad7c9b0363644cc68cb1d1",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "f235db18",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/tooling/verification/oaif200_pin_vectors.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "stale-reference register disposition",
+      "disposition": "CANDIDATE_REPOINT",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": true,
+      "path": "src/runtime/core/tests/test_numeric.h",
+      "reason": "adopted from SR-20 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "0741c52b",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": [
+        "SR-20"
+      ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/fixtures/oaif-200/format-tokens.json",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/fixtures/oaif-200/vectors.json",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/fixtures/oaif-200/yaml-refusals.json",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "AUTHORITY_SHAPE_FIXTURE",
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_e02_oaif_consumer.py",
+      "reason": "Line 625 defines PIN_REVISION = \"932cdee7...\" for write_pin(), which builds a synthetic authority record so the consumer resolver is tested against the 2.0.0 pin shape; the file's own docstring states the real pin lives elsewhere. The constant names the current candidate and asserts nothing about which revision is authorised, so it is kept. No register named this site.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "hit_classes": [
+        "RETIRED_LAYOUT"
+      ],
+      "instrument": "RETIRED_LAYOUT_ASSERTION",
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_e02_oaif_contract_surface.py",
+      "reason": "10 sites in this suite carry quoted retired-layout path literals as negative fixtures: they assert that a 2.0.0 checkout does NOT carry specifications/, test-vectors/, registry/, conformance/ or candidates/0.1.0-candidate.1, and that the four-state refusal taxonomy cannot claim 'retired' while specifications/ exists. The retired names are the content of the assertion, so the suite is not stale prose; it retires with the legacy surface.",
+      "retired_roots": [
+        "candidates",
+        "conformance",
+        "registry",
+        "specifications",
+        "test-vectors"
+      ],
+      "revisions": [],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_oaif200_canonical_anchors.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_oaif200_contract_surface.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_oaif200_yaml_refusals.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_oaif_candidate_authority.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    }
+  ],
+  "schema": "zarc.oaif-200-cross-repo-inventory/1",
+  "stale_reference_citations": [
+    {
+      "citation": "src/engineering/integration/oaif_consumer/contracts.py:107",
+      "row": "SR-01",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/integration/oaif_consumer/contracts.py:142; :156",
+      "row": "SR-02",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/integration/oaif_consumer/contracts.py:65",
+      "row": "SR-03",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/integration/oaif_consumer/contracts.py:48; :53; :58; :62",
+      "row": "SR-04",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/integration/oaif_consumer/contracts.py:30",
+      "row": "SR-05",
+      "tracked": true
+    },
+    {
+      "citation": "docs/oaif-review-pin.json:4; :5; :6; :7",
+      "row": "SR-06",
+      "tracked": true
+    },
+    {
+      "citation": "docs/oaif-review-manifest.json",
+      "row": "SR-07",
+      "tracked": true
+    },
+    {
+      "citation": "README.md:30",
+      "row": "SR-08",
+      "tracked": true
+    },
+    {
+      "citation": "README.md:61",
+      "row": "SR-09",
+      "tracked": true
+    },
+    {
+      "citation": "docs/guides/supplier-adoption.md:15",
+      "row": "SR-10",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/component-ownership-registry.json:206-215 (CMP-X20)",
+      "row": "SR-11",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/component-ownership-registry.json:216-225 (CMP-X21)",
+      "row": "SR-12",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/component-ownership-registry.json:11",
+      "row": "SR-13",
+      "tracked": true
+    },
+    {
+      "citation": ".github/workflows/verify-repository-inventory.yml:59",
+      "row": "SR-14",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/tooling/verification/check_oaif_governed_history.py:19",
+      "row": "SR-15",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/tooling/verification/check_oaif_provider_graph.mjs:10",
+      "row": "SR-16",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/tooling/verification/check_oaif_provider_mapping.mjs:10",
+      "row": "SR-17",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/tooling/verification/check_oaif_consumer_review.py:23; :25",
+      "row": "SR-18",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/tooling/verification/check_oaif_numeric.py:14",
+      "row": "SR-19",
+      "tracked": true
+    },
+    {
+      "citation": "src/runtime/core/tests/test_numeric.h:5",
+      "row": "SR-20",
+      "tracked": true
+    },
+    {
+      "citation": "src/engineering/simulation/oaif_review.py:13",
+      "row": "SR-21",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/audit-snapshots/2026-12-16-oaif-pin-parity-review.json:7; :10; :11; :12; :18",
+      "row": "SR-22",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/prog-e/e02-ownership.json:25-43",
+      "row": "SR-23",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/prog-e/e02-zarc-oaif.md:19",
+      "row": "SR-24",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/zero-legacy-migration-inventory.json:31-32; :106; :244; :288; :551-554; :571; :579; :620; :626-629; :1461",
+      "row": "SR-25",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/zero-legacy-migration-inventory-2026-12-18.md:44; :78; :84",
+      "row": "SR-26",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/audit-snapshots/2026-12-16-qualification-gate-reconciliation.md:14",
+      "row": "SR-27",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/branch-consolidation-2026-12-16.md:38",
+      "row": "SR-28",
+      "tracked": true
+    },
+    {
+      "citation": "docs/design/engineering-services/oaif-consumer-integration-review.md:12; :160",
+      "row": "SR-29",
+      "tracked": true
+    },
+    {
+      "citation": "docs/design/engineering-services/oaif-lifecycle-review.md:5; oaif-native-numeric-review.md:20; oaif-observation-review.md:6; oaif-provider-review.md:5",
+      "row": "SR-30",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/structural-migration-status-2026-12-17.md:16",
+      "row": "SR-31",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/master-task-register.csv:3540-3543 and 92 further mentions",
+      "row": "SR-32",
+      "tracked": true
+    },
+    {
+      "citation": "CHANGELOG.md:25, :40, :41, :42, :47, :51, :52",
+      "row": "SR-33",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/delegated-decisions-2026-12-18.md:256, :279",
+      "row": "SR-34",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/prog-e/e01-contract-authority.md:16",
+      "row": "SR-35",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md:19, :32, :101, :120, :126, :127, :136, :142, :187, :219",
+      "row": "SR-36",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md:135",
+      "row": "SR-37",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json:18, :26, :27, :34, :36, :41, :58, :60, :69, :78",
+      "row": "SR-38",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json (this file)",
+      "row": "SR-39",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/audit-snapshots/2026-12-16-task-register-branch.csv:2500, :3578, :3590, :3591, :3907, :3914, :3917",
+      "row": "SR-40",
+      "tracked": true
+    },
+    {
+      "citation": "docs/governance/zero-legacy-migration-inventory.md:61, :62, :68",
+      "row": "SR-41",
+      "tracked": true
+    }
+  ],
+  "unclassified_paths": []
+}

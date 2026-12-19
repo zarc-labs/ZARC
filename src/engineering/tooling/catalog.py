@@ -75,6 +75,12 @@ TOOLS = {
     # command, because it reports dangling relative links and floating branch citations over
     # tracked sources and publishes the JSON inventory with --json. Guarded, so True.
     "oaif200_reference_sweep": Tool("verification", "engineering.tooling.verification.oaif200_reference_sweep", True),
+    # The cross-repo revision inventory behind residual M15/M20/M21: a real command, because
+    # `--write` publishes and `--check` re-derives
+    # docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json from the tracked tree and the
+    # authority records it pins. Guarded, so True. tests/test_oaif200_cross_repo_inventory.py also
+    # imports check() and build() from it.
+    "oaif200_cross_repo_inventory": Tool("verification", "engineering.tooling.verification.oaif200_cross_repo_inventory", True),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),
