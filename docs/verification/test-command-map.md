@@ -159,6 +159,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_native_sdk_surface.py` | 1 | 1 | 0 |
 | `tests/test_native_source_anchors.py` | 1 | 1 | 0 |
 | `tests/test_need_review.py` | 1 | 1 | 0 |
+| `tests/test_oaif200_canonical_anchors.py` | 1 | 0 | 1 |
 | `tests/test_oaif_200_cross_product_e2e.py` | 1 | 0 | 1 |
 | `tests/test_oaif_200_shared_vectors.py` | 1 | 0 | 1 |
 | `tests/test_oaif_candidate_authority.py` | 1 | 0 | 1 |

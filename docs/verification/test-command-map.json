@@ -660,6 +660,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_oaif200_canonical_anchors.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_oaif_200_cross_product_e2e.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3351,6 +3356,9 @@
     "tests/test_need_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
+    ],
+    "tests/test_oaif200_canonical_anchors.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif_200_cross_product_e2e.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
