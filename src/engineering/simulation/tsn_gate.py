@@ -1,5 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Logical time-aware gate model; never configures a network interface."""
+"""Admission test over a declared TSN gate schedule; never configures a network
+interface.
+
+The model is a taprio-shaped gate list: a base time, a cycle equal to the sum of the
+entry durations, and per-entry queue mask and duration. `admit` decides whether one
+frame's serialization time fits the open window remaining for its traffic class, and
+refuses with NOT_STARTED before the base time or SYNC_UNAVAILABLE whenever clock
+synchronization is not declared. Guard bands, sendSlope, 802.1Qbu frame preemption,
+queue contention, switch behaviour and physical timing are not modelled, so this
+module produces no latency bound and makes no conformance claim.
+"""
 from dataclasses import dataclass
 
 MAX_NS = 2**63 - 1
