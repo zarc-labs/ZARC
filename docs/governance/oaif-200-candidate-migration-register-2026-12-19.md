@@ -299,6 +299,41 @@ The gate battery was then re-run at the merged ZARC tip itself, and the shared v
 
 **Landing a candidate is not admitting one.** `release-gates.json` at the frozen revision still reads `normative_admission: NOT_APPROVED`, `release_authorization: NOT_GRANTED`, `consumer_cutover: NOT_AUTHORIZED`, and the boundary holds where it can be looked at: ZARC `main` is still `708d5788`, Studio `main` is still `539d1196`, both re-read with `git ls-remote`; no `2.0.0` tag exists in any repository; OAIF's local checkout is clean and this campaign created no commit, branch, gate, signature, manifest or tag there. Two PRs stay open estate-wide and neither is this campaign's to decide: ZARC #1535 (`RI-16`) and Studio #810.
 
+## Dated correction 2026-12-19c: the YAML leg of `D-09` is now measured on the ZARC side (`RI-12` narrows)
+
+This section does not rewrite the `ebfab285`-dated correction above (`MR-38`) or the `RI-12` row of the
+residual table; it records what has changed since. Both described the tree as it stood then: `source.py`
+with one positive `parse_yaml` assertion and no refusal assertion, and Studio without a YAML reader.
+Since then `tests/test_oaif200_source_rules.py` landed (via `4e9da360`) with direct `parse_yaml` refusal
+assertions for anchors/aliases/tags, multi-document streams and directives, duplicate keys, `-0`,
+padded/decimal/non-finite plain scalars and non-string keys, and Studio landed its own subset YAML reader
+`core/oaif200-yaml.mjs` with its own refusal codes. The zero-refusal wording is now stale; the dated
+corrections stand as history and are corrected here rather than edited.
+
+What moves `D-09` off `NOT_RUN`: commit `5b191342` on `feat/oaif200-yaml-refusals-d09` lands
+`tests/test_oaif200_yaml_refusals.py` plus the shared set `tests/fixtures/oaif-200/yaml-refusals.json`
+(45 cases, edited blob sha256 `be621a2996cfae86ba8b319c93bea6baec8ec2ad0c2de4dde2ba45d2c577c01d`). The
+suite drives the clause's refusals through the ZARC candidate read path itself: every named construct
+refuses at a recorded stage (`OWN_RULE`, `THIRD_PARTY_READER`, `CHECK_TREE`, `BYTE_INTAKE`), every refusal
+is paired with a permissive PyYAML control that accepts the same bytes and a minimal-sibling control that
+drops only the offending construct, and the JSON leg of `core.md:24` is reused from the frozen vector set
+and cross-checked through both strict ZARC readers. Measured at that commit: 23 tests, 356 subtests, green;
+a missing pyyaml fails the suite rather than skipping it. No reader semantics changed.
+
+What it does not establish, and `RI-12` keeps as its residual: the set's `studio` column is a recorded
+authoring expectation that no committed Studio suite reads; Studio's `pre-main` carries neither the fixture
+nor a suite over it, and the Studio rescue ref `oa/studio-oaif200-yaml-fixture` holds the pre-edit blob
+`b137c42b31d285976836a2cd3483638e684ec0e7` (the edit removed a provenance claim that was untrue for
+Studio at landing), so the cross-repo byte identity the set was authored for is still open on the Studio
+side. Two of the 35 measured refusals are the installed third-party reader's error text, not rules ZARC
+authored. The set is clause-derived, not an upstream anchor: OAIF publishes no YAML refusal vectors. This
+is a dialect-refusal measurement on the read path, not conformance, not qualification, not product
+acceptance, and it claims no reviewer and no approver.
+
+The matrix `summary_counts` block was found stale at this revision (published 11 `AGREE_MEASURED` / 5
+`SINGLE_SIDE_MEASURED` while the rows carried 10 / 6, drift left by the earlier `D-15` flip). With the
+`D-09` flip it is re-derived from the rows: 10 + 2 + 7 + 1 + 1 + 1 = 22.
+
 ## Reproducing the measurements
 
 ```bash
