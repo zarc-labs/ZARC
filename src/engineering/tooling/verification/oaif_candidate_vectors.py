@@ -311,8 +311,8 @@ def build_document() -> dict:
         vectors.append({"id": vid, "class": "structural", "rules": ["R-CLOSED"],
                         "evidence_class": "RULE_DERIVED", "title": title, "input": doc,
                         "input_text": source_text(doc), "projection": PROJECTION,
-                    "projection_limits": PROJECTION_LIMITS,
-                    "projection_source": "schemas/interface.schema.json",
+                        "projection_limits": PROJECTION_LIMITS,
+                        "projection_source": "schemas/interface.schema.json",
                         "expect": {"violations": expected,
                                    "steward_violation_count": len(violations)}})
 
@@ -357,7 +357,6 @@ def build_document() -> dict:
         for token in pointer.strip("/").split("/"):
             current = current[int(token) if token.isdigit() else token.replace("~1", "/")]
         return current
-
 
     for rule_id, rule in RULES.items():
         if rule["source"].startswith("specification/"):
