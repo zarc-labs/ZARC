@@ -190,8 +190,10 @@ coverage records are each sha256-pinned to a source commit; fabricating those pi
 call them would produce a verdict with no provenance.
 
 Two measured facts belong with that. The host has coverage.py **7.18.0**, while
-`.github/dependencies/verification-requirements.txt` pins `coverage==7.6.12` with
-a hash — and no workflow installs that file today, so neither version is what an
+`.github/dependencies/verification-requirements.txt` pins `coverage==7.16.2` with
+a hash — that lock named 7.6.12 when these two facts were first recorded, and
+Dependabot #1517 moved it on 2026-12-19 — and no workflow installs that file
+today, so neither version is what an
 enforced number would come from. Separately, an exploratory run over sixteen of
 the seventeen named modules (the red one excluded, so **not** the selection's own
 measurement) reported `percent_covered` 2.45 over 45,575 statements in 470 files.

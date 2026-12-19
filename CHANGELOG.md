@@ -10,7 +10,51 @@ authoritative history is the repository commit and release history.
 
 ## [Unreleased]
 
-No changes are recorded beyond the 1.0.0 release below.
+Post-1.0.0 maintenance on `pre-main`: a dependency wave, the runtime guards and generated
+prose it stranded, and one drift deliberately left open.
+
+### Changed
+
+- Nine dependency bumps merged between `30db685b` (the revision `v1.0.0` names) and
+  `d3f39bec`: `tomli` 2.3.0 → 2.5.0 (#1515), `coverage` 7.6.12 → 7.16.2 (#1517),
+  `protobuf` 6.33.6 → 7.37.0 (#1519), `lxml` 6.1.1 → 6.2.1 (#1521), `cryptography`
+  50.0.0 → 51.0.1 (#1514) and `pygments` 2.19.2 → 2.20.0 (#1522) in the pinned
+  verification locks, plus `actions/deploy-pages` 4.0.5 → 5.0.1 (#1516),
+  `actions/setup-python` 5.6.0 → 7.1.0 (#1518) and `actions/checkout` 4.2.2 → 7.0.1
+  (#1520) across the workflows. No lock install was widened or relaxed: every pinned
+  install still runs `--require-hashes --only-binary=:all:`.
+- PR #1527 followed the `cryptography` bump through the code that named the old runtime.
+  Five sites compared `cryptography.__version__` against `"50.0.0"` —
+  `src/engineering/platform/signed_update_review.py` and the four suites
+  `tests/platform/test_campaign_journal.py`, `tests/platform/test_signed_campaign.py`,
+  `tests/platform/test_signed_update_review.py`,
+  `tests/test_b08_update_lifecycle_campaign.py`. With 51.0.1 installed those four suites
+  reached `skipTest` in `setUp`, so they stopped producing evidence while the job stayed
+  green, and the product guard raised the same `ValueError` that
+  `tests/platform/test_admission_regression.py` expects from malformed declarations, so
+  those assertions passed for the wrong reason. All five now name 51.0.1, and two gates
+  (`CryptographyGuardVersionTests`, `GeneratedVersionClaimTests`) fail if a pin and the
+  prose or guard that restates it drift apart.
+- The generated map's coverage sentence went the same way: `generate_test_command_map.py`
+  had `coverage==7.6.12` hard-coded into `docs/verification/test-command-map.md`, which
+  #1517 made a false claim in a generated artifact. It reads the pin out of
+  `verification-requirements.txt` at render time, and
+  `src/engineering/tooling/quality/coverage-floor.json` now points at that lock instead of
+  repeating a version.
+- `docs/guides/python-tooling.md` recorded "the lock pins `coverage==7.6.12`" as a present
+  fact; it states 7.16.2 with the date the number moved. The observation that no workflow
+  installs that lock is unchanged and still measured true.
+
+### Known drift, deliberately not closed
+
+- `src/engineering/simulation/communication_ipc.py`,
+  `src/engineering/simulation/service_ipc.py` and
+  `src/runtime/core/tests/test_native_observation_peer.py` still name protobuf 6.33.6 while
+  `native-verification-requirements.txt` pins 7.37.0. Nothing merged in this wave exercised
+  the protobuf wire binding at 7.37.0: the pre-merge subset that green-lighted #1519 (run
+  `50413488951`) has no `native-review` leg, and `tests/test_communication_boundaries.py`
+  patches `version()` with the module constant, so it passes at either literal. Moving those
+  guards would assert a verification that has not run. Tracked in #1526 with its exit criteria.
 
 ## [1.0.0] - 2026-12-18
 
