@@ -47,9 +47,19 @@
   "status": "FROZEN_REVIEW_CANDIDATE",
   "title": "OAIF 2.0.0 frozen review candidate - ZARC consumer pin (Milestone A, not authorized for production use)",
   "upstream_ci_evidence": {
-    "run_id": 50424937942,
-    "scope": "Recorded by upstream at source_revision, NOT at candidate_commit. This pin does not attest CI success at candidate_commit.",
-    "tests": 83
+    "at_candidate_commit": {
+      "conclusion": "success",
+      "job": "Required consolidated verification verdict",
+      "observed": "2026-12-19",
+      "run_id": 50425732087,
+      "scope": "Read from the upstream run log at candidate_commit 932cdee7 on 2026-12-19. This records that upstream's own suite passed at the frozen revision. It is not ZARC acceptance, not an admission decision, and not evidence about the ZARC consumer surface.",
+      "tests_ran": 87
+    },
+    "at_source_revision": {
+      "run_id": 50424937942,
+      "scope": "Recorded by upstream at source_revision, NOT at candidate_commit.",
+      "tests": 83
+    }
   },
   "upstream_counts": {
     "catalog_entries": 103,
