@@ -16,6 +16,15 @@ Modules landed so far:
 * ``representation`` - the OAIF-declared canonical representation, re-exported
   from ZARC's single canonicalization implementation.
 
+READ-DIALECT AUTHORITY, designated 2026-12-19. ``source`` is the one ZARC
+implementation of the ``specification/core.md:24`` read dialect: consumers import
+``load_source`` / ``read_json_source`` / ``read_yaml_source`` from here, and
+``engineering.tooling.verification.oaif_candidate_authority.loads`` now delegates to it
+instead of holding a second copy of the rules. That designation is about the *dialect*,
+not about the candidate's standing: it does not make this package normative, and it does
+not change anything said above about ``NOT_APPROVED`` and ``NOT_AUTHORIZED``.
+``tests/test_oaif200_read_dialect_differential.py`` gates the designation.
+
 The bytes a verification reads are ``docs/upstream/oaif-2.0.0/``, committed by
 ``verification oaif-vendor`` and policed by ``tests/test_oaif_vendor_subset.py``.
 No test in this path requires an OAIF checkout: a checkout is mutable, is often at
@@ -32,16 +41,22 @@ from engineering.integration.oaif_candidate.representation import (
     canonical_length,
 )
 from engineering.integration.oaif_candidate.source import (
+    READ_DIALECT_AUTHORITY,
+    READ_DIALECT_CLAUSE,
     SourceError,
     check_tree,
     load_source,
     parse_json,
     parse_yaml,
+    read_json_source,
+    read_yaml_source,
 )
 
 __all__ = [
     "CANONICALIZATION_PROFILE",
     "DIGEST_FORM",
+    "READ_DIALECT_AUTHORITY",
+    "READ_DIALECT_CLAUSE",
     "SourceError",
     "canonical_bytes",
     "canonical_digest",
@@ -50,4 +65,6 @@ __all__ = [
     "load_source",
     "parse_json",
     "parse_yaml",
+    "read_json_source",
+    "read_yaml_source",
 ]
