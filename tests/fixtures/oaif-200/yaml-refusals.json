@@ -60,7 +60,21 @@
   },
   "same_outcome_rows": 43,
   "divergent_rows": 2,
-  "refusals_delegated_to_the_third_party_reader": 2
+  "refusals_delegated_to_the_third_party_reader": 2,
+  "rows_with_a_refusal_code": 35,
+  "refusal_codes": {
+   "authoring-construct": 5,
+   "duplicate-member": 2,
+   "integer-range": 2,
+   "lone-surrogate": 2,
+   "malformed-source": 2,
+   "multiple-documents": 4,
+   "non-integer-number": 6,
+   "non-string-key": 2,
+   "noncanonical-integer": 2,
+   "nonstandard-constant": 5,
+   "resource-limit": 3
+  }
  },
  "generated_by": "hand-authored from the clause sentences at the pinned candidate revision; every digest is recomputed from input_text by each consuming suite, so no generator is needed to reproduce the bytes",
  "mandated_classes": [
@@ -141,7 +155,8 @@
   "carried_from": "authored for the ZARC/Studio shared refusal set. ZARC commits these bytes with this suite; the pre-edit blob is held only on unmerged refs (zarc-labs/ZARC-Studio oa/studio-oaif200-yaml-fixture, b137c42b31d285976836a2cd3483638e684ec0e7), and no Studio-side reader suite is committed anywhere yet, so every \"studio\" outcome below is a recorded value that only the ZARC half is re-measured against at this revision",
   "evidence_class": "CLAUSE_DERIVED",
   "limits": "This set names inputs and expected outcomes. It is not an upstream anchor: OAIF publishes no YAML refusal vectors, and no row here was read from an upstream file. It is not conformance, not qualification and not product acceptance.",
-  "not_generated_by": "engineering.tooling.verification.oaif_candidate_vectors, whose output is byte-frozen and whose digest both repositories pin"
+  "not_generated_by": "engineering.tooling.verification.oaif_candidate_vectors, whose output is byte-frozen and whose digest both repositories pin",
+  "revised_2026_12_19": "The needles in expect.zarc.message_contains were re-measured against the designated read-dialect authority (engineering.integration.oaif_candidate.source) after RI-15 landed on pre-main as 5bbdae18: that resolution made this module the one implementation of core.md:24 in ZARC and rewrote its refusal prose. No outcome, stage, mandate or class changed -- all 35 refusals still refuse at the same stage -- so this is a wording re-derivation, not a relaxation. Each refused row now also carries expect.zarc.refusal, the authority's own refusal code, and the suite asserts it plus the OAIF2-004 rule and core.md:24 clause the error carries, so the rows bind the dialect vocabulary instead of a sentence that a later edit may reword. Earlier needles are superseded here, not deleted silently: the set was authored at pre-edit blob be621a2996cfae86ba8b319c93bea6baec8ec2ad0c2de4dde2ba45d2c577c01d, whose Studio twin on the unmerged ref zarc-labs/ZARC-Studio oa/studio-oaif200-yaml-fixture must be re-derived against these bytes before that twin lands."
  },
  "cases": [
   {
@@ -159,6 +174,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
      "message_contains": "anchors, aliases and explicit YAML tags"
     },
     "studio": {
@@ -194,6 +210,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
      "message_contains": "anchors, aliases and explicit YAML tags"
     },
     "studio": {
@@ -229,6 +246,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
      "message_contains": "anchors, aliases and explicit YAML tags"
     },
     "studio": {
@@ -264,6 +282,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
      "message_contains": "anchors, aliases and explicit YAML tags"
     },
     "studio": {
@@ -299,6 +318,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
      "message_contains": "anchors, aliases and explicit YAML tags"
     },
     "studio": {
@@ -334,6 +354,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
      "message_contains": "multiple documents and YAML directives"
     },
     "studio": {
@@ -369,6 +390,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
      "message_contains": "multiple documents and YAML directives"
     },
     "studio": {
@@ -404,7 +426,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "duplicate key"
+     "refusal": "duplicate-member",
+     "message_contains": "duplicate member"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -439,7 +462,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "duplicate key"
+     "refusal": "duplicate-member",
+     "message_contains": "duplicate member"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -474,6 +498,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
      "message_contains": "multiple documents and YAML directives"
     },
     "studio": {
@@ -509,6 +534,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
      "message_contains": "multiple documents and YAML directives"
     },
     "studio": {
@@ -547,7 +573,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -582,7 +609,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -617,7 +645,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -652,7 +681,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -687,7 +717,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -722,7 +753,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -757,7 +789,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -792,7 +825,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -827,7 +861,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -862,7 +897,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -930,7 +966,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "integer token exceeds interoperable range"
+     "refusal": "integer-range",
+     "message_contains": "exceeds +/- (2^53-1)"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -998,7 +1035,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "integer token exceeds interoperable range"
+     "refusal": "integer-range",
+     "message_contains": "exceeds +/- (2^53-1)"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1033,7 +1071,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "noncanonical or oversized integer token"
+     "refusal": "noncanonical-integer",
+     "message_contains": "noncanonical integer token"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1068,7 +1107,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "non-integer or non-finite numeric token"
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1103,7 +1143,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "noncanonical or oversized integer token"
+     "refusal": "noncanonical-integer",
+     "message_contains": "noncanonical integer token"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1177,6 +1218,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "THIRD_PARTY_READER",
+     "refusal": "malformed-source",
      "message_contains": "malformed YAML"
     },
     "studio": {
@@ -1215,7 +1257,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "CHECK_TREE",
-     "message_contains": "invalid Unicode surrogate"
+     "refusal": "lone-surrogate",
+     "message_contains": "lone surrogate code point"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1253,7 +1296,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "CHECK_TREE",
-     "message_contains": "invalid Unicode surrogate"
+     "refusal": "lone-surrogate",
+     "message_contains": "lone surrogate code point"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1324,6 +1368,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "non-string-key",
      "message_contains": "mapping keys must be strings"
     },
     "studio": {
@@ -1359,6 +1404,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
+     "refusal": "non-string-key",
      "message_contains": "mapping keys must be strings"
     },
     "studio": {
@@ -1540,7 +1586,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "message_contains": "document nesting limit exceeded"
+     "refusal": "resource-limit",
+     "message_contains": "nesting exceeds 48 levels"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1569,8 +1616,9 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "OWN_RULE",
-     "check": "shape",
-     "message_contains": "document event limit exceeded"
+     "refusal": "resource-limit",
+     "message_contains": "50000 parsed-node ceiling",
+     "check": "shape"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1599,7 +1647,8 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "BYTE_INTAKE",
-     "message_contains": "file exceeds 1 MiB"
+     "refusal": "resource-limit",
+     "message_contains": "1048576-byte (1 MiB)"
     },
     "studio": {
      "outcome": "REFUSE",
@@ -1707,6 +1756,7 @@
     "zarc": {
      "outcome": "REFUSE",
      "stage": "THIRD_PARTY_READER",
+     "refusal": "malformed-source",
      "message_contains": "malformed YAML"
     },
     "studio": {

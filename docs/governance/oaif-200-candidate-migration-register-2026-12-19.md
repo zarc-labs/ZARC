@@ -325,12 +325,24 @@ corrections stand as history and are corrected here rather than edited.
 
 What moves `D-09` off `NOT_RUN`: commit `5b191342` on `feat/oaif200-yaml-refusals-d09` lands
 `tests/test_oaif200_yaml_refusals.py` plus the shared set `tests/fixtures/oaif-200/yaml-refusals.json`
-(45 cases, edited blob sha256 `be621a2996cfae86ba8b319c93bea6baec8ec2ad0c2de4dde2ba45d2c577c01d`). The
+(45 cases, edited blob sha256 `be621a2996cfae86ba8b319c93bea6baec8ec2ad0c2de4dde2ba45d2c577c01d` at that commit). The
 suite drives the clause's refusals through the ZARC candidate read path itself: every named construct
 refuses at a recorded stage (`OWN_RULE`, `THIRD_PARTY_READER`, `CHECK_TREE`, `BYTE_INTAKE`), every refusal
 is paired with a permissive PyYAML control that accepts the same bytes and a minimal-sibling control that
 drops only the offending construct, and the JSON leg of `core.md:24` is reused from the frozen vector set
 and cross-checked through both strict ZARC readers. Measured at that commit: 23 tests, 356 subtests, green;
+
+Re-derived on 2026-12-19 at the landing merge, not carried unchanged: RI-15 (pre-main `5bbdae18`)
+designated `engineering.integration.oaif_candidate.source` as ZARC's single implementation of
+`core.md:24`, and that resolution rewrote the refusal prose this set quotes. All 22 stale needles were
+re-measured against the authority's current wording and every refused row now also records the structured
+refusal code the error attaches -- the suite asserts that code together with the `OAIF2-004` rule and the
+`core.md:24` clause on the exception, so the rows bind the dialect vocabulary rather than a sentence a
+later edit may reword again. No outcome, stage, class or mandate moved, and the counts hold at 23 tests /
+356 subtests, which is what makes this a re-derivation rather than a relaxation. The set bytes therefore
+changed: `7055fc64d78d0d138015ebd3e6771a72139e36acf1f9abb6f26e8d8d5fa64e76` replaces the digest above as
+what ZARC commits, and the Studio twin on `oa/studio-oaif200-yaml-fixture` still holds pre-RI-15 bytes that
+must be re-derived before that twin lands.
 a missing pyyaml fails the suite rather than skipping it. No reader semantics changed.
 
 What it does not establish, and `RI-12` keeps as its residual: the set's `studio` column is a recorded

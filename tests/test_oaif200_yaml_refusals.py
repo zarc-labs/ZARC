@@ -29,6 +29,13 @@ bytes. Three things are checked per ZARC row, not one:
 * a minimal sibling that drops only the offending construct is accepted, so the refusal is
   attributed to that construct and not to the document's shape.
 
+Rows are bound twice over: to a sentence the designated authority prints, and to the refusal
+code, the ``OAIF2-004`` rule and the ``core.md:24`` clause it attaches to that error. The second
+binding is the one that survives a rewording -- after RI-15 landed (pre-main 5bbdae18) made
+``engineering.integration.oaif_candidate.source`` the single implementation of this dialect, its
+refusal prose moved and every needle here was re-measured against it, while no outcome, stage or
+class changed. That re-derivation is recorded in the set's own ``provenance``.
+
 Two limits on the claim. The permissive leg exists only where PyYAML does, so those rows are
 labelled SINGLE_SIDE_MEASURED instead of being reported as cross-repo agreement. And refusals
 whose text comes from the installed reader are labelled THIRD_PARTY_READER: they are real
@@ -85,8 +92,8 @@ SINGLE_SIDE = "SINGLE_SIDE_MEASURED"
 # The identity of the shared set. Studio's twin must carry the same literals once it
 # lands; until then these pins bind only ZARC's own copy.
 SET_SCHEMA = "zarc.oaif200-yaml-refusal-set/1"
-SET_SHA256 = "be621a2996cfae86ba8b319c93bea6baec8ec2ad0c2de4dde2ba45d2c577c01d"
-SET_BYTES = 51_406
+SET_SHA256 = "7055fc64d78d0d138015ebd3e6771a72139e36acf1f9abb6f26e8d8d5fa64e76"
+SET_BYTES = 53_909
 CASE_COUNT = 45
 VECTORS_SHA256 = "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993"
 CANDIDATE_COMMIT = "932cdee7d47ff94adbf844ca27daca90bb932a30"
@@ -140,7 +147,12 @@ def input_text(node) -> str:
 
 
 def measure_yaml(text: str, stage: str = ""):
-    """Run the consumer's own YAML path; report outcome, stage, message and value."""
+    """Run the consumer's own YAML path; report outcome, stage, message, value and refusal.
+
+    The fifth element is the ``SourceError`` itself, so a row can be judged on the structured
+    ``refusal``/``rule``/``clause`` the designated authority attaches, not only on prose that a
+    later edit is free to reword. It is ``None`` for an accepted document.
+    """
     if stage == BYTE_INTAKE:
         try:
             with tempfile.TemporaryDirectory() as holder:
@@ -150,20 +162,20 @@ def measure_yaml(text: str, stage: str = ""):
         except SourceToolUnavailable as exc:  # never credit a refusal to a missing tool
             raise AssertionError(f"{CLAUSE}: the YAML reader is not installed: {exc}") from exc
         except SourceError as exc:
-            return ("REFUSE", BYTE_INTAKE, str(exc), None)
-        return ("ACCEPT", "", "", None)
+            return ("REFUSE", BYTE_INTAKE, str(exc), None, exc)
+        return ("ACCEPT", "", "", None, None)
     try:
         value = parse_yaml(text)
     except SourceToolUnavailable as exc:
         raise AssertionError(f"{CLAUSE}: the YAML reader is not installed: {exc}") from exc
     except SourceError as exc:
         owner = OWN_RULE if exc.__cause__ is None else THIRD_PARTY_READER
-        return ("REFUSE", owner, str(exc), None)
+        return ("REFUSE", owner, str(exc), None, exc)
     try:
         check_tree(value)
     except SourceError as exc:
-        return ("REFUSE", CHECK_TREE, str(exc), value)
-    return ("ACCEPT", "", "", value)
+        return ("REFUSE", CHECK_TREE, str(exc), value, exc)
+    return ("ACCEPT", "", "", value, None)
 
 
 def measure_json(text: str):
@@ -328,7 +340,7 @@ class YamlRefusalSetTests(unittest.TestCase):
         self.assertEqual(len(refused), self.document["counts"]["by_outcome"]["REFUSE"])
         for row in refused:
             expect = row["expect"]["zarc"]
-            outcome, stage, message, _ = self.zarc[row["id"]]
+            outcome, stage, message, _, error = self.zarc[row["id"]]
             with self.subTest(case=row["id"], cls=row["class"], clause=CLAUSE):
                 self.assertEqual(outcome, "REFUSE",
                                  f"{row['id']} ({row['construct']}) was accepted: {message!r} "
@@ -338,12 +350,25 @@ class YamlRefusalSetTests(unittest.TestCase):
                 self.assertIn(expect["message_contains"], message,
                               f"{row['id']} refused for {message!r}, not for "
                               f"{expect['message_contains']!r} as {CLAUSE} requires")
+                # The prose above is the authority's sentence; this is its vocabulary. Binding
+                # both means a rewording has to be recorded in the shared set, not quietly
+                # absorbed here, and a refusal that loses its code stops being a named rule.
+                self.assertIsNotNone(error, f"{row['id']}: refused with no SourceError to inspect")
+                self.assertEqual(error.refusal, expect["refusal"],
+                                 f"{row['id']} refused as {error.refusal!r}, not "
+                                 f"{expect['refusal']!r} for {CLAUSE}")
+                self.assertEqual(error.clause, CLAUSE,
+                                 f"{row['id']}: {error.refusal!r} cites {error.clause!r}, "
+                                 f"not {CLAUSE!r}")
+                self.assertEqual(error.rule, "OAIF2-004",
+                                 f"{row['id']}: {error.refusal!r} traces to {error.rule!r}, "
+                                 f"not the requirement that owns the clause")
 
     def test_accepted_rows_carry_the_recorded_document_and_shape(self):
         admitted = [row for row in self.cases if row["expect"]["zarc"]["outcome"] == "ACCEPT"]
         self.assertEqual(len(admitted), self.document["counts"]["by_outcome"]["ACCEPT"])
         for row in admitted:
-            outcome, _, message, value = self.zarc[row["id"]]
+            outcome, _, message, value, _err = self.zarc[row["id"]]
             with self.subTest(case=row["id"], clause=CLAUSE):
                 self.assertEqual(outcome, "ACCEPT",
                                  f"{row['id']} ({row['construct']}) was refused: {message!r}, "
@@ -391,7 +416,7 @@ class YamlRefusalSetTests(unittest.TestCase):
         rows = [row for row in self.cases if row["control"]["minimal_difference"] is not None]
         self.assertGreaterEqual(len(rows), 30, f"{CLAUSE}: too few sibling controls")
         for row in rows:
-            outcome, stage, message, _ = self.sibling[row["id"]]
+            outcome, stage, message, _, _err = self.sibling[row["id"]]
             with self.subTest(case=row["id"], clause=CLAUSE):
                 self.assertEqual(outcome, "ACCEPT",
                                  f"{row['id']}: the sibling of {row['construct']!r} was refused "
@@ -410,11 +435,12 @@ class YamlRefusalSetTests(unittest.TestCase):
             ("a: -9007199254740992\n", "-9007199254740992", "REFUSE"),
         )
         for text, token, want in cases:
-            outcome, _, message, value = measure_yaml(text)
+            outcome, _, message, value, error = measure_yaml(text)
             with self.subTest(token=token, clause=CLAUSE):
                 self.assertEqual(outcome, want, f"{text!r} -> {message!r}")
                 if want == "REFUSE":
-                    self.assertIn("exceeds interoperable range", message)
+                    self.assertIn("exceeds +/- (2^53-1)", message)
+                    self.assertEqual(error.refusal, "integer-range", f"{text!r} -> {error.refusal!r}")
                 # the JSON leg of the same sentence, measured through both strict readers
                 json_text = '{"n": %s}' % token
                 self.assertEqual(measure_json(json_text)[0], want)
@@ -431,20 +457,21 @@ class YamlRefusalSetTests(unittest.TestCase):
         # Canonical integer tokens are the only implicitly interpreted numbers, so -0 -- which
         # cannot survive canonicalisation -- is refused while its quoted form is a string.
         pairs = (
-            ("a: -0\n", "REFUSE", "noncanonical or oversized integer token"),
-            ("a: 007\n", "REFUSE", "non-integer or non-finite numeric token"),
-            ("a: +1\n", "REFUSE", "non-integer or non-finite numeric token"),
-            ("a: 12345678901234567890\n", "REFUSE", "noncanonical or oversized integer token"),
-            ("a: 0\n", "ACCEPT", ""),
-            ('a: "-0"\n', "ACCEPT", ""),
-            ('a: "yes"\n', "ACCEPT", ""),
+            ("a: -0\n", "REFUSE", "noncanonical integer token", "noncanonical-integer"),
+            ("a: 007\n", "REFUSE", "non-integer structural number", "non-integer-number"),
+            ("a: +1\n", "REFUSE", "non-integer structural number", "non-integer-number"),
+            ("a: 12345678901234567890\n", "REFUSE", "noncanonical integer token", "noncanonical-integer"),
+            ("a: 0\n", "ACCEPT", "", ""),
+            ('a: "-0"\n', "ACCEPT", "", ""),
+            ('a: "yes"\n', "ACCEPT", "", ""),
         )
-        for text, want, needle in pairs:
-            outcome, _, message, value = measure_yaml(text)
+        for text, want, needle, code in pairs:
+            outcome, _, message, value, error = measure_yaml(text)
             with self.subTest(text=text.strip(), clause=CLAUSE):
                 self.assertEqual(outcome, want, f"{text!r} -> {message!r} for {CLAUSE}")
                 if want == "REFUSE":
                     self.assertIn(needle, message)
+                    self.assertEqual(error.refusal, code, f"{text!r} -> {error.refusal!r}")
                 else:
                     self.assertIsInstance(value, dict)
         self.assertEqual(self.zarc["Y-CANON-01"][0], "REFUSE")
@@ -457,7 +484,7 @@ class YamlRefusalSetTests(unittest.TestCase):
                 and row["expect"]["zarc"]["outcome"] == "REFUSE"]
         self.assertEqual(len(rows), 10, f"{CLAUSE}: the numeric classes lost coverage")
         for row in rows:
-            outcome, stage, message, _ = self.zarc[row["id"]]
+            outcome, stage, message, _, _err = self.zarc[row["id"]]
             with self.subTest(case=row["id"], clause=CLAUSE):
                 self.assertEqual(outcome, "REFUSE", f"{row['id']}: {message!r}")
                 self.assertEqual(stage, OWN_RULE)
@@ -504,7 +531,7 @@ class YamlRefusalSetTests(unittest.TestCase):
                 if row["class"] in ("YAML_ALIAS", "YAML_ANCHOR", "YAML_TAG", "YAML_DIRECTIVE")]
         self.assertEqual(len(rows), 7, f"{CLAUSE}: the authoring-construct classes lost coverage")
         for row in rows:
-            outcome, stage, message, _ = self.zarc[row["id"]]
+            outcome, stage, message, _, _err = self.zarc[row["id"]]
             with self.subTest(case=row["id"], cls=row["class"], clause=CLAUSE):
                 self.assertEqual(outcome, "REFUSE",
                                  f"{row['id']} ({row['construct']}): {message!r}")
@@ -518,7 +545,7 @@ class YamlRefusalSetTests(unittest.TestCase):
                 if row["class"] in ("YAML_DUPLICATE_KEY", "NON_STRING_KEY")]
         self.assertEqual(len(rows), 4, f"{CLAUSE}: the key rules lost coverage")
         for row in rows:
-            outcome, stage, message, _ = self.zarc[row["id"]]
+            outcome, stage, message, _, _err = self.zarc[row["id"]]
             with self.subTest(case=row["id"], cls=row["class"], clause=CLAUSE):
                 self.assertEqual(outcome, "REFUSE", f"{row['id']}: {message!r}")
                 self.assertEqual(stage, OWN_RULE)
@@ -531,7 +558,7 @@ class YamlRefusalSetTests(unittest.TestCase):
         # "UTF-8 only; invalid Unicode surrogate code points refused."
         for row_id in ("Y-SUR-01", "Y-SUR-02"):
             row = self.by_id[row_id]
-            outcome, stage, message, _ = self.zarc[row_id]
+            outcome, stage, message, _, _err = self.zarc[row_id]
             with self.subTest(case=row_id, clause=CLAUSE):
                 self.assertEqual(outcome, "REFUSE", f"{row_id}: {message!r}")
                 self.assertEqual(stage, row["expect"]["zarc"]["stage"])
@@ -540,7 +567,11 @@ class YamlRefusalSetTests(unittest.TestCase):
         # because only the second is a rule this repository owns.
         self.assertEqual(self.zarc["Y-SUR-01"][1], THIRD_PARTY_READER)
         self.assertEqual(self.zarc["Y-SUR-02"][1], CHECK_TREE)
-        self.assertIn("invalid Unicode surrogate", self.zarc["Y-SUR-02"][2])
+        self.assertIn("lone surrogate code point", self.zarc["Y-SUR-02"][2])
+        self.assertEqual(self.zarc["Y-SUR-02"][4].refusal, "lone-surrogate",
+                         f"Y-SUR-02 refused as {self.zarc['Y-SUR-02'][4].refusal!r}")
+        self.assertEqual(self.zarc["Y-SUR-01"][4].refusal, "malformed-source",
+                         f"Y-SUR-01 refused as {self.zarc['Y-SUR-01'][4].refusal!r}")
         self.assertEqual(self.permissive["Y-SUR-02"], "ACCEPTS",
                          f"{SINGLE_SIDE}: the permissive reader hands back a string carrying "
                          f"the surrogate, which is what {CLAUSE} refuses to encode")
@@ -553,7 +584,7 @@ class YamlRefusalSetTests(unittest.TestCase):
         limits = [row for row in self.cases if row["mandate"] == "REFERENCE_LIMIT"]
         self.assertEqual(len(limits), self.document["counts"]["by_mandate"]["REFERENCE_LIMIT"])
         for row in limits:
-            outcome, stage, message, _ = self.zarc[row["id"]]
+            outcome, stage, message, _, _err = self.zarc[row["id"]]
             with self.subTest(case=row["id"], clause=CLAUSE):
                 self.assertEqual(outcome, row["expect"]["zarc"]["outcome"],
                                  f"{row['id']} ({row['construct']}): {message!r}")
@@ -600,7 +631,7 @@ class YamlRefusalSetTests(unittest.TestCase):
         # the library, or out of it, this count moves and the register text has to change.
         stages = {}
         for row in self.cases:
-            outcome, stage, _, _ = self.zarc[row["id"]]
+            outcome, stage, _, _, _err = self.zarc[row["id"]]
             if outcome == "REFUSE":
                 stages[stage] = stages.get(stage, 0) + 1
         self.assertEqual(sum(stages.values()),
