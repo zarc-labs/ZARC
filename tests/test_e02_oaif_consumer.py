@@ -16,6 +16,7 @@ from unittest import mock
 
 from engineering.integration.oaif_consumer import OaifConsumer, resolve_oaif_root
 from engineering.integration.oaif_consumer import contracts, lifecycle, negotiation
+from engineering.integration.oaif_consumer import pin_resolution
 from engineering.integration.oaif_consumer.observation import (
     MAX_INTEGER, StreamSequencing, admit_envelope, admit_observation,
     classify_freshness, project_clock,
@@ -619,6 +620,261 @@ class ConsumerSkipTests(unittest.TestCase):
             self.assertTrue((path / "schemas").is_dir())
         else:
             self.assertIn("default", reason)
+
+
+PIN_REVISION = "932cdee7d47ff94adbf844ca27daca90bb932a30"
+PIN_ARTIFACT = "schemas/interface.schema.json"
+
+
+def write_pin(directory, artifacts, *, schema=pin_resolution.CANDIDATE_PIN_SCHEMA,
+              revision=PIN_REVISION, digests=None):
+    """Write a synthetic authority record and return its path.
+
+    The record is hand-built here because the real pin lives on PR #1535 and is
+    absent from this branch; these tests must not depend on it landing.
+    """
+    pin = {
+        "schema": schema,
+        "recorded": "2026-12-19",
+        "upstream": {"repository": "zarc-labs/OAIF", "revision": revision},
+        "candidate_version": "2.0.0",
+        "status": "CANDIDATE_NOT_AUTHORIZED",
+        "authorization": {"gates": {"consumer_cutover": "NOT_AUTHORIZED"}},
+        "artifacts": artifacts,
+        "contract_digests": {} if digests is None else digests,
+    }
+    path = Path(directory) / "candidate-pin.json"
+    path.write_text(json.dumps(pin), encoding="utf-8")
+    return path
+
+
+def cache_artifact(directory, relative, body):
+    """Write one cache file and return the artifact entry that describes it."""
+    target = Path(directory) / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(body)
+    return {"path": relative,
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "size": len(body)}
+
+
+class PinResolutionTests(unittest.TestCase):
+    """Migration decision D3: resolve from the pin, digests verified."""
+
+    def test_absent_pin_is_unresolved_and_never_falls_back_to_the_cache(self):
+        with tempfile.TemporaryDirectory() as work:
+            cache = Path(work) / "cache"
+            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
+            missing = Path(work) / "no-such-pin.json"
+            result = pin_resolution.resolve_pin_verified_root(root=cache,
+                                                              pin_path=missing)
+            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_PIN_ABSENT)
+            self.assertFalse(result["resolved"])
+            self.assertIs(result["pin_present"], False)
+            self.assertIsNone(result["revision"])
+            self.assertIn(str(missing), result["reason"])
+            # The cache holds the right bytes and is still not an authority.
+            self.assertEqual(entry["sha256"], hashlib.sha256(b'{"a": 1}').hexdigest())
+            self.assertEqual(result["verified_paths"], [])
+            self.assertEqual(result["verified_artifact_count"], 0)
+            self.assertEqual(result["consumer_cutover"], "NOT_AUTHORIZED")
+
+    def test_matching_cache_bytes_resolve(self):
+        with tempfile.TemporaryDirectory() as work:
+            cache = Path(work) / "cache"
+            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
+            pin_path = write_pin(work, [entry],
+                                 digests={"examples/agent_catalog.yaml": "d" * 64})
+            result = pin_resolution.resolve_pin_verified_root(root=cache,
+                                                              pin_path=pin_path)
+            self.assertEqual(result["state"], pin_resolution.RESOLVED)
+            self.assertTrue(result["resolved"])
+            self.assertEqual(result["revision"], PIN_REVISION)
+            self.assertEqual(result["candidate_version"], "2.0.0")
+            self.assertEqual(result["verified_paths"], [PIN_ARTIFACT])
+            self.assertEqual(result["verified_artifact_count"], 1)
+            self.assertEqual(result["artifact_count"], 1)
+            self.assertEqual(result["contract_digest_count"], 1)
+            # A file-digest pass is not a semantic pass; the gap is named.
+            self.assertFalse(result["contract_digests_verified"])
+            self.assertIn("NOT re-derived", result["contract_digests_note"])
+
+    def test_mismatched_cache_bytes_are_a_mismatch_not_a_served_result(self):
+        with tempfile.TemporaryDirectory() as work:
+            cache = Path(work) / "cache"
+            pinned = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
+            served = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 2}')
+            pin_path = write_pin(work, [pinned])
+            result = pin_resolution.resolve_pin_verified_root(root=cache,
+                                                              pin_path=pin_path)
+            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_DIGEST_MISMATCH)
+            self.assertFalse(result["resolved"])
+            self.assertEqual(result["verified_paths"], [])
+            self.assertEqual(len(result["mismatches"]), 1)
+            mismatch = result["mismatches"][0]
+            self.assertEqual(mismatch["path"], PIN_ARTIFACT)
+            self.assertEqual(mismatch["expected_sha256"], pinned["sha256"])
+            self.assertEqual(mismatch["actual_sha256"], served["sha256"])
+            self.assertNotEqual(mismatch["expected_sha256"], mismatch["actual_sha256"])
+
+    def test_size_disagreement_is_a_mismatch_even_when_the_digest_agrees(self):
+        with tempfile.TemporaryDirectory() as work:
+            cache = Path(work) / "cache"
+            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
+            entry["size"] = entry["size"] + 1
+            pin_path = write_pin(work, [entry])
+            result = pin_resolution.resolve_pin_verified_root(root=cache,
+                                                              pin_path=pin_path)
+            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_DIGEST_MISMATCH)
+            self.assertEqual(result["verified_paths"], [])
+            self.assertIn("reason", result["mismatches"][0])
+
+    def test_missing_artifact_is_unresolved(self):
+        with tempfile.TemporaryDirectory() as work:
+            cache = Path(work) / "cache"
+            first = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
+            second = cache_artifact(Path(work) / "scratch", "governance/baseline-2.0.0.json",
+                                    b'{"b": 1}')
+            pin_path = write_pin(work, [first, second])
+            result = pin_resolution.resolve_pin_verified_root(root=cache,
+                                                              pin_path=pin_path)
+            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_ARTIFACT_MISSING)
+            self.assertEqual(result["missing_artifacts"],
+                             ["governance/baseline-2.0.0.json"])
+            self.assertEqual(result["verified_paths"], [PIN_ARTIFACT])
+
+    def test_absent_cache_is_unresolved(self):
+        with tempfile.TemporaryDirectory() as work:
+            entry = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
+            pin_path = write_pin(work, [entry])
+            result = pin_resolution.resolve_pin_verified_root(
+                root=Path(work) / "no-such-cache", pin_path=pin_path)
+            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_CACHE_ABSENT)
+            self.assertEqual(result["verified_paths"], [])
+
+    def test_unreadable_malformed_and_unexpected_schema_pins_are_named_states(self):
+        with tempfile.TemporaryDirectory() as work:
+            entry = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
+            broken = Path(work) / "broken.json"
+            broken.write_text("{not json", encoding="utf-8")
+            self.assertEqual(
+                pin_resolution.resolve_pin_verified_root(
+                    pin_path=broken)["state"],
+                pin_resolution.UNRESOLVED_PIN_MALFORMED)
+            wrong_schema = write_pin(work, [entry], schema="zarc.something-else/1")
+            self.assertEqual(
+                pin_resolution.resolve_pin_verified_root(
+                    pin_path=wrong_schema)["state"],
+                pin_resolution.UNRESOLVED_PIN_SCHEMA)
+            no_revision = write_pin(work, [entry], revision=None)
+            self.assertEqual(
+                pin_resolution.resolve_pin_verified_root(
+                    pin_path=no_revision)["state"],
+                pin_resolution.UNRESOLVED_PIN_MALFORMED)
+            no_artifacts = write_pin(work, [])
+            self.assertEqual(
+                pin_resolution.resolve_pin_verified_root(
+                    pin_path=no_artifacts)["state"],
+                pin_resolution.UNRESOLVED_PIN_MALFORMED)
+
+    def test_environment_override_is_honoured(self):
+        with tempfile.TemporaryDirectory() as work:
+            missing = Path(work) / "override-absent.json"
+            with mock.patch.dict(os.environ,
+                                 {pin_resolution.CANDIDATE_PIN_ENVIRONMENT: str(missing)}):
+                result = pin_resolution.resolve_pin_verified_root()
+            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_PIN_ABSENT)
+            self.assertIn(pin_resolution.CANDIDATE_PIN_ENVIRONMENT, result["reason"])
+            self.assertIn(str(missing), result["reason"])
+
+    def test_repository_default_is_reported_as_a_state_not_raised(self):
+        # The real record is absent on this branch and present once PR #1535
+        # lands, so the assertion is that a state is named either way.
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(pin_resolution.CANDIDATE_PIN_ENVIRONMENT, None)
+            result = pin_resolution.resolve_pin_verified_root()
+        self.assertIn(result["state"],
+                      (pin_resolution.RESOLVED,) + pin_resolution.UNRESOLVED_STATES)
+        self.assertIsInstance(result["resolved"], bool)
+        if result["state"] == pin_resolution.UNRESOLVED_PIN_ABSENT:
+            self.assertIn(pin_resolution.CANDIDATE_PIN_PATH, result["reason"])
+
+    def test_describe_pin_authority_reports_the_record_alone(self):
+        with tempfile.TemporaryDirectory() as work:
+            entry = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
+            pin_path = write_pin(work, [entry],
+                                 digests={"examples/agent_catalog.yaml": "d" * 64})
+            described = pin_resolution.describe_pin_authority(pin_path=pin_path)
+            self.assertEqual(described["state"], pin_resolution.RESOLVED)
+            self.assertEqual(described["revision"], PIN_REVISION)
+            self.assertEqual(described["artifact_count"], 1)
+            self.assertEqual(described["contract_digest_count"], 1)
+            self.assertEqual(described["pin_status"], "CANDIDATE_NOT_AUTHORIZED")
+            self.assertEqual(described["consumer_cutover"], "NOT_AUTHORIZED")
+            # No checkout is read to describe the record.
+            self.assertIsNone(described["cache_root"])
+
+    def test_sibling_root_resolution_behaviour_is_unchanged(self):
+        # D3 is additive: resolve_oaif_root keeps its own precedence and reasons.
+        with tempfile.TemporaryDirectory() as work:
+            path, reason = resolve_oaif_root(Path(work) / "no-such-oaif")
+        self.assertIsNone(path)
+        self.assertIn("absent", reason)
+        self.assertIn("explicit", reason)
+
+
+class ConsumerUnresolvedTests(unittest.TestCase):
+    """The facade no longer degrades on an absent authority."""
+
+    def test_absent_authority_is_unresolved_not_a_degraded_skip(self):
+        with tempfile.TemporaryDirectory() as work:
+            missing = Path(work) / "no-such-pin.json"
+            with mock.patch.dict(os.environ,
+                                 {pin_resolution.CANDIDATE_PIN_ENVIRONMENT: str(missing)}):
+                consumer = OaifConsumer(root=Path(work) / "no-such-oaif")
+                self.assertEqual(consumer.status, "UNRESOLVED")
+                self.assertTrue(consumer.unresolved)
+                self.assertEqual(consumer.resolution_status,
+                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
+                result = consumer.negotiate_with_peer({"contract": "x", "revisions": []})
+                record = result["record"]
+                self.assertEqual(record["payload"]["status"], "UNRESOLVED")
+                self.assertEqual(record["payload"]["resolution_status"],
+                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
+                self.assertIsNotNone(record["payload"]["resolution_reason"])
+                self.assertFalse(record["normative_admission"])
+                self.assertFalse(record["qualified_consumer"])
+                self.assertEqual(record["acceptance"], "NOT RUN")
+                review = consumer.review()
+                payload = review["record"]["payload"]
+                self.assertEqual(payload["resolution_status"],
+                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
+                authority = payload["authority_resolution"]
+                self.assertEqual(authority["state"],
+                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
+                self.assertEqual(authority["consumer_cutover"], "NOT_AUTHORIZED")
+                self.assertIs(authority["contract_digests_verified"], False)
+                self.assertEqual(authority["verified_artifact_count"], 0)
+                self.assertIn("PR #1535", " ".join(payload["pending_prerequisites"]))
+                self.assertEqual(review["record_sha256"],
+                                 sha256_object(review["record"]))
+
+    def test_a_resolved_authority_still_reports_the_surface_state(self):
+        # Positive control: UNRESOLVED is not a constant, it tracks the pin.
+        with tempfile.TemporaryDirectory() as work:
+            cache = Path(work) / "cache"
+            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
+            pin_path = write_pin(work, [entry])
+            with mock.patch.dict(os.environ,
+                                 {pin_resolution.CANDIDATE_PIN_ENVIRONMENT: str(pin_path)}):
+                consumer = OaifConsumer(root=cache)
+            self.assertEqual(consumer.resolution_status, pin_resolution.RESOLVED)
+            self.assertFalse(consumer.unresolved)
+            # The DRAFT surface is a separate question and is still a refusal
+            # here, because a synthetic cache is not a legacy checkout.
+            self.assertEqual(consumer.status, "SKIPPED")
+            self.assertIn("PR #1535", " ".join(
+                consumer.review()["record"]["payload"]["pending_prerequisites"]))
 
 
 class ReportMarkerTests(unittest.TestCase):
