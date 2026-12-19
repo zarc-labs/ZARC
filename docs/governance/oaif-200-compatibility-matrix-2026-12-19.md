@@ -332,6 +332,42 @@ concludes. No row above cites an in-flight run as verification.
    compatibility matrix pinned to one revision must not silently borrow numbers from another. Carried as
    `RI-17`.
 
+## Integration: what the verified heads became
+
+Both PRs are merged into `pre-main`, and the merges introduced no content of their own — which is the
+proof that this matrix describes the merged tree rather than a branch that once passed checks:
+
+| Repository | Merged at | Merge commit | Tree identity |
+|---|---|---|---|
+| ZARC #1540 | 2026-12-19 06:42:12Z | `e62c8d30d002f141681a4275049038650dce1da0` | equals `fd2f4651`'s tree `bd5a9a9c…`; `git diff --stat fd2f4651 e62c8d30` empty |
+| ZARC-Studio #812 | 2026-12-19 06:46:22Z | `78ff41f24b73148a6c97484b6d91f7c6b952b3dc` | equals `2eeda4bf`'s tree `a0579325…`; `git diff --stat 2eeda4bf 78ff41f2` empty |
+
+Both used `--delete-branch=false`, so the reviewed heads remain reachable by name after the merge. The
+gates were then re-run **at the merged ZARC tip itself**, checked out rather than inferred from the
+identical tree: vectors `PASS` / 22 / `problems []`; vendored subset `PASS` / 71 of 71 files / 301,724
+bytes / `failures []` — and its own `acceptance` field still reads `NOT RUN` with the note *"Integrity
+only. No admission, qualification or cutover is asserted."*; package-layering `PASS: 20 edges over 7
+packages`; test-command-map current at 576 suites / 52 rules; master RTM `CURRENT: 10 artifacts`; review
+register 0 findings; `test_oaif_200_shared_vectors` + `test_oaif200_canonical_anchors` +
+`test_review_register_currency` → **Ran 51 tests, OK**. The shared artifact was re-compared across the
+two *merged* tips: blob `e97b5d64…`, 26,571 bytes, `7df67c78…638993` in both.
+
+Studio's coverage was read out of the job log, and the first read was a **measurement failure** worth
+recording beside the platform facts: `gh api …/actions/jobs/<id>/logs` returned 0 bytes while stderr was
+being discarded — indistinguishable from "the tests never ran". The response was being *refused* for
+containing terminal escape sequences; with `--allow-escape-sequences` the log is 19,856 lines. In it the
+vector suite runs by name — `ok 794` *the shared vector set in Studio is byte-identical to the steward
+publication*, `ok 801` *the strict reader refuses all eight refusal vectors under the clause that forbids
+them*, `ok 806` *the catalog truthfulness vector is reported NOT_RUN, never skipped and never faked* —
+3,075 `ok` lines, **0 `not ok`**, TAP summaries `2,254 tests / 2,221 pass / 0 fail / 33 skipped` and
+`821 tests / 813 pass / 0 fail / 8 skipped`. Every skip states a reason and the visible ones are
+`Playwright unavailable`, an optional dependency; none is in a file this change added.
+
+**This act has a verification gap, stated rather than omitted.** A push to `pre-main` produces no CI
+verdict in either repository, so these record edits are checked pre-merge only; the merged tree's status
+rests on the measurements above taken directly at it. That is the same asymmetry accepted before the
+merge, restated where a post-merge reader will find it.
+
 ## Non-claims
 
 No authorized cutover occurred or is claimed. No OAIF gate was altered, bypassed, self-certified or

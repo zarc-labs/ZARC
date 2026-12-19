@@ -68,13 +68,16 @@
         "merge_base_with_main": "708d578848f4400a84c175481a7f8ed420773a37",
         "ahead_of_pre_main": 17,
         "pr": "https://github.com/zarc-labs/ZARC/pull/1540",
-        "pr_mergeable": "MERGEABLE at 5d14ff9a (re-read, not inferred from an absence of red)"
+        "pr_mergeable": "MERGEABLE at 5d14ff9a (re-read, not inferred from an absence of red)",
+        "pre_main_after_merge": "e62c8d30d002f141681a4275049038650dce1da0",
+        "pre_main_after_merge_note": "The pre_main value beside this one (9978ac1a) is the branch position at the moment the residuals were written and is left as measured history rather than rewritten. The merge moved the ref to e62c8d30d002f141681a4275049038650dce1da0, whose tree is identical to the verified branch head, so no row changes."
       },
       "zarc_studio": {
         "main": "539d1196a5d22b25d22a75361821060807714752",
         "pre_main": "a6d432e3f6b2849454545d2a354f6462785af352",
         "pr": "https://github.com/zarc-labs/ZARC-Studio/pull/812",
-        "pr_head": "2eeda4bf91f2c79eece6e158ffc6648bb27c0d1d"
+        "pr_head": "2eeda4bf91f2c79eece6e158ffc6648bb27c0d1d",
+        "pre_main_after_merge": "78ff41f24b73148a6c97484b6d91f7c6b952b3dc"
       },
       "oaif": {
         "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
@@ -1060,7 +1063,8 @@
         "consumer cutover, production readiness or interoperability of any kind",
         "that a schema validation or a synthetic exchange is real target interoperability"
       ],
-      "verification": "python -m engineering.tooling.verification.oaif_vendor --check -> PASS, 71 files, failures []"
+      "verification": "python -m engineering.tooling.verification.oaif_vendor --check -> PASS, 71 files, failures []",
+      "integration_state": "LANDED ON THE INTEGRATION BRANCH. Both bands are on pre-main in both repositories. This is integration of a candidate, not admission: release-gates.json at the frozen candidate still reads normative_admission NOT_APPROVED, release_authorization NOT_GRANTED, consumer_cutover NOT_AUTHORIZED."
     },
     "milestone_b": {
       "name": "Retiring previous authority, retargeting production pins, publishing tags and artifacts, declaring acceptance",
@@ -1584,5 +1588,15 @@
     "note": "Every number in this object is computed from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, never transcribed from prose; a prior revision of this note carried '38 surface rows and 15 residual issues, 2 blocker / 5 major / 8 minor', which this recomputation supersedes because RI-16 and RI-17 were added after it was written - the exact failure mode a derived counter is supposed to prevent, caught by re-running the derivation instead of re-reading the sentence. Current: 38 surface rows, 17 residual issues (2 blocker / 6 major / 9 minor), 6 unimplemented_and_blocked rows. 'blocked_items' counts unimplemented_and_blocked[], not residual issues - the two are different sets whose counts happen to be 6 and 17 here; they are not interchangeable and a reader must not add them. RI-16 describes an OPEN unmerged PR and RI-17 describes upstream movement; neither changed a surface row, which is why rows stayed 38.",
     "residual_issues_with_evidence": 9,
     "gating_findings_open_at_final_tip": 0
+  },
+  "integration": {
+    "recorded": "2026-12-19, after both merges",
+    "measured_state": "MEASURED 2026-12-19 after both approvals: ZARC #1540 merged into pre-main at e62c8d30d002f141681a4275049038650dce1da0 (mergedAt 2026-12-19T06:42:12Z) and ZARC-Studio #812 merged into pre-main at 78ff41f24b73148a6c97484b6d91f7c6b952b3dc (mergedAt 2026-12-19T06:46:22Z), both with --delete-branch=false. Neither merge introduced content of its own: `git rev-parse <merge>^{tree}` equals `git rev-parse <verified-head>^{tree}` in each repository (ZARC bd5a9a9c714996c7fab494dcd4e0fc65abf1d20c, Studio a057932569407f1da1bc2f83e688cd78df553c1b) and `git diff --stat <verified-head> <merge>` is empty. That is the proof the records describe the merged tree, not merely a branch that once passed checks - it is measured rather than asserted, and it is why no row had to be re-derived after the merge.",
+    "gates_at_merged_tip": "Re-run at the merged ZARC pre-main tip e62c8d30d002f141681a4275049038650dce1da0 itself (checked out, not inferred from the identical tree): oaif_candidate_vectors --check -> status PASS, vectors 22, problems []; oaif_vendor --check -> status PASS, files_verified 71 of files_on_disk 71, total_bytes 301,724, failures [], candidate_commit 932cdee7, and its own acceptance field still reads 'NOT RUN' with the note 'Integrity only. No admission, qualification or cutover is asserted.'; package_layering --check -> PASS: 20 package edge(s) over 7 package(s); generate_test_command_map --check -> current, 576 suites, 52 discovery rules; master_rtm --check -> CURRENT: 10 master traceability artifacts match the registers; review_register --check -> 0 findings; and PYTHONPATH=src python -m unittest tests.test_oaif_200_shared_vectors tests.test_oaif200_canonical_anchors tests.test_review_register_currency -> Ran 51 tests, OK.",
+    "studio_verdict_read_from_log": "Studio's coverage was read out of the job log rather than inferred from the green colour, and the first read was a measurement failure that had to be repaired before it became a finding: `gh api repos/.../actions/jobs/<id>/logs` returned 0 bytes and stderr was being discarded, which looks identical to 'the tests did not run'. The response was being refused for containing terminal escape sequences; with --allow-escape-sequences the log is 19,856 lines. In it the shared-vector suite runs by name - ok 794 'the shared vector set in Studio is byte-identical to the steward publication', ok 801 'the strict reader refuses all eight refusal vectors under the clause that forbids them', ok 806 'the catalog truthfulness vector is reported NOT_RUN, never skipped and never faked' - with 3,075 'ok' lines, 0 'not ok', and two TAP summaries (2,254 tests / 2,221 pass / 0 fail / 33 skipped and 821 tests / 813 pass / 0 fail / 8 skipped). Every skip names a reason; the visible ones are 'Playwright unavailable', an optional dependency, and none is in a file this change added.",
+    "shared_artifact_identity": "Cross-repository byte identity, re-measured at the two merged pre-main tips rather than at the two heads: tests/fixtures/oaif-200/vectors.json is git blob e97b5d640c5d23572e0eaf16bdd3bf986bb2e743 in both, 26,571 bytes in both, SHA-256 7df67c78...638993 in both. One shared artifact, not two copies that happen to agree today.",
+    "milestone_b_boundary": "The Milestone B boundary is intact and measurable: ZARC main is still 708d5788 and Studio main is still 539d1196, both re-read with git ls-remote at close, neither moved by this campaign. No 2.0.0 tag exists in any repository - ZARC and Studio carry only v1.0.0 plus archive/* rescue tags, OAIF only v1.0.0 plus archive/* - and OAIF main == pre-main == 33e3f914635b1c302857a8ac314dee01f78dc2b1 with the pinned candidate tree re-read unchanged at 69285762bd0720a38ba51d8f2b89a501153d3cf2. The local OAIF checkout is clean (0 status lines) and this campaign created no commit, branch, gate, signature, manifest or tag there.",
+    "verification_gap": "What this post-merge act cannot be verified by, stated instead of quietly omitted: a push to pre-main produces no CI verdict in either repository (recorded in ci_evidence), and the PR that carries these record edits is checked pre-merge only. So the merged tree's gate status rests on the measurements above taken directly at that tree, not on a CI run at it. This is the same asymmetry the campaign accepted before the merge, now restated where a post-merge reader will see it.",
+    "open_residue": "Two PRs remain open in the estate and neither belongs to this campaign: ZARC #1535 (the third canonicalisation implementation and a second YAML parser, recorded as RI-16) and Studio #810. Merging or closing another session's in-flight branch is not this campaign's decision to make; #1535 in particular re-opens RI-15 the moment it lands, and whoever merges it owes the same regenerate-don't-hand-merge duty for package-layering, the test-command map and the review register that this branch discharged three times."
   }
 }
