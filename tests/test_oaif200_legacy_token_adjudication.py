@@ -4,8 +4,7 @@
 Background. The stale-reference inventory and matrix row D-16 recorded the legacy
 format-token residue as aggregate counts ("18 in ZARC and 17 in Studio") with no
 per-token disposition, and the counts did not reproduce.  This test replaces the
-hand sweep with a measured baseline: the census in
-engineering/tooling/verification/oaif200_token_census.py
+hand sweep with a measured baseline: the census in src/engineering/tooling/verification/oaif200_token_census.py
 enumerates every format token outside the vendored 2.0.0 band, and every one of
 them must appear in docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json
 with a disposition, an owner and - where the disposition is HISTORICAL_AUTHORIZED -

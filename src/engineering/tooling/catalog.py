@@ -66,12 +66,14 @@ TOOLS = {
     # re-derives docs/governance/oaif-200-format-token-coverage-2026-12-19.json from the vendored
     # authority. Guarded, so the flag says True.
     "oaif_format_tokens": Tool("verification", "engineering.tooling.verification.oaif_format_tokens", True),
-    # The RI-13 format-token census: a real command, because `--check` re-runs the adjudication
-    # gate over both trees and a bare run publishes the census JSON. Guarded, so the flag says True.
+    # The RI-13 legacy format-token census and adjudication gate: a real command, because it
+    # prints the census as JSON and `--check` re-derives the adjudication register at
+    # docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json. Guarded, so True.
+    # tests/test_oaif200_legacy_token_adjudication.py also imports census() and TOKEN_RE from it.
     "oaif200_token_census": Tool("verification", "engineering.tooling.verification.oaif200_token_census", True),
-    # The RI-13 cross-repo reference sweep: a real command, because it resolves dead links and
-    # floating branch citations over two trees and returns 2 on a measurement failure. Guarded,
-    # so the flag says True.
+    # The cross-repo documentation reference resolver behind the OAIF 2.0.0 sweep: a real
+    # command, because it reports dangling relative links and floating branch citations over
+    # tracked sources and publishes the JSON inventory with --json. Guarded, so True.
     "oaif200_reference_sweep": Tool("verification", "engineering.tooling.verification.oaif200_reference_sweep", True),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),

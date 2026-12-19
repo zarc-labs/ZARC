@@ -181,7 +181,7 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   agreement is worth nothing as corroboration, because both transcribe the same upstream file.
 - **D-15 `SINGLE_SIDE_MEASURED`, with two dated corrections.** The row first read that both
   repositories exercise the same **3 of 10** tokens. The first correction (RI-13 adjudication,
-  `engineering.tooling.verification.oaif200_token_census`) fixed the denominator: the byte-verified vendored subset
+  `src/engineering/tooling/verification/oaif200_token_census.py`) fixed the denominator: the byte-verified vendored subset
   carries **13** distinct `format` tokens, not 10 — the earlier enumeration keyed on the
   `"format":` property and missed `oaif.native-plan/2.0.0`, `oaif.qualification-report/2.0.0`
   and `oaif.review-payload/2.0.0`, which appear only as JSON-Schema `const` values and never as
@@ -199,7 +199,7 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   and nothing of your analysis.*
 - **D-16 `SINGLE_SIDE_MEASURED`; the move to `AGREE_MEASURED` was not earned.** This row recorded
   "18 distinct non-2.0.0 tokens in ZARC and 17 in Studio" and "not individually adjudicated". Neither number
-  reproduces. Re-measured with `engineering.tooling.verification.oaif200_token_census` over `git ls-files` in both trees: **17**
+  reproduces. Re-measured with `src/engineering/tooling/verification/oaif200_token_census.py` over `git ls-files` in both trees: **17**
   distinct pre-2.0.0 format tokens in ZARC and **29** in Studio — 35 across both, 11 shared, 205 hit sites
   (78 ZARC, 127 Studio; 47 and 113 of those in source, tests or tooling rather than prose). The Studio figure
   was the material error. Two probe defects caused the earlier numbers: the pattern anchored on the literal
