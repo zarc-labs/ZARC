@@ -53,6 +53,21 @@ jobs:
         # `review-register` itself. This module needs no provisioning beyond setup-python and measures
         # ~40 s, so the fast path can carry it.
         run: python3 -m unittest -v tests.test_review_register_currency
+      # Residual M33: nothing refused a file that states no licence anywhere. Measured at
+      # `2c14ac9e`, the tracked tree held 2881 files, of which 1756 carry an SPDX header in
+      # the first 80 lines and 1120 are covered by a REUSE.toml annotation, and no gate
+      # computed that partition - `licensing_inventory` only built the review-queue inventory
+      # and uploaded it as an artifact. tests/test_reuse_coverage.py checks fifteen named
+      # documents against the first `path = [...]` list it finds, so it read 27 of the file's
+      # 1518 annotation patterns and never noticed a file that the next pull request adds.
+      # This step refuses that: every tracked path must carry an SPDX-License-Identifier
+      # header or match an annotation in any block, and a refusal names the paths.
+      # `--require-complete` stays uncalled on purpose: at the tip it reports 2881 files and
+      # 2881 without review records, because no licensing review envelope exists - enabling
+      # it would demand a rights review nobody has performed, which is an owner decision
+      # rather than a CI change.
+      - name: Assert every tracked file states a licence header or an annotation
+        run: python3 -m engineering.tooling.verification.licensing_inventory --require-annotated
       # Residual M34: the OAIF 2.0.0 contract suites were reachable only through the aggregate
       # campaign's own discovery leg, which the estate runs from native-review.yml inside the
       # consolidated run - i.e. after merge, on `main`. At `7223e889` no file under .github/ named any
