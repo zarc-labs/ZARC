@@ -1,0 +1,270 @@
+{
+  "files": [
+    {
+      "bytes": 1866,
+      "git_blob": "7ffa7568dd0cf3b119cf03386487bfde7838afa2",
+      "path": "schemas/README.md",
+      "sha256": "57b0c94996240e5bd894d51f92514d2fc8b8dd54c82a730898c0d4e612000a9b"
+    },
+    {
+      "bytes": 2676,
+      "git_blob": "dd09d8f87a83a3766cc4f874264c965efc3fe343",
+      "path": "schemas/baseline.schema.json",
+      "sha256": "f707b0b141a9d903308ed475bcda53b97a9212ee6105e70dfc6a1e2b78da6092"
+    },
+    {
+      "bytes": 7005,
+      "git_blob": "45c5c1083d16cd94b92e4ef00a8caa174586c20a",
+      "path": "schemas/binding-catalog.schema.json",
+      "sha256": "bbdf885daa1523ed8b837bd7a37a7ff4d25383c4ea64bfeda7331bd1f8a86f2e"
+    },
+    {
+      "bytes": 3670,
+      "git_blob": "a7137acdc10d3f89c7e74ca5db81530534baf1fc",
+      "path": "schemas/binding.schema.json",
+      "sha256": "53d172a22f23d5d204d20e23abd6ff859d596665e9885a8d8b4ceb568ce8fd5e"
+    },
+    {
+      "bytes": 3406,
+      "git_blob": "599f86b60cee1078e54d9bb785328c52118bf9d0",
+      "path": "schemas/composition.schema.json",
+      "sha256": "29e3229c6ad79635dfcd9b516cca764ef35716d34a36c358a658e35eb622a26e"
+    },
+    {
+      "bytes": 38583,
+      "git_blob": "53e52b7fd041218389be9629ee3d83718f5ec071",
+      "path": "schemas/interface.schema.json",
+      "sha256": "7726c5039d35c3719054b2d72ae51bdb6ee7932cda558705fae5f7abdc61dd88"
+    },
+    {
+      "bytes": 1837,
+      "git_blob": "6c69e3b8d1131190924f76a7a50271879decb7d9",
+      "path": "schemas/model-plan.schema.json",
+      "sha256": "81d75aa55de319e75787244a38f336ef076f89084989c414fd1717c97db5ce60"
+    },
+    {
+      "bytes": 2317,
+      "git_blob": "ad9f3ac0a479bcc874bcc5c8ceb64aed89d74b55",
+      "path": "schemas/native-plan.schema.json",
+      "sha256": "eac8e6a748bb88fe07dab9e1721621eda50cc6de06471dcde141565213c61882"
+    },
+    {
+      "bytes": 1886,
+      "git_blob": "b70c2d87cb657cdce6e312b40bf35338e75f15a7",
+      "path": "schemas/profiles.json",
+      "sha256": "4ef1977d9e456655863d94625ed0f4411188cfe87e0352ef289a68a60301c984"
+    },
+    {
+      "bytes": 5880,
+      "git_blob": "e912a9d35594fa126d886d46e92ecd38f3c29a50",
+      "path": "schemas/qualification.schema.json",
+      "sha256": "25e860fe1b93b020b03fcedd648785cec68cdedfc422478d8c5af3cf8f20ae8b"
+    },
+    {
+      "bytes": 1947,
+      "git_blob": "d039401febe5046b1d1521e9988056972536200f",
+      "path": "schemas/review-payload.schema.json",
+      "sha256": "4f1a8dff058e98beb7e99af5fc2dedeed2de0f54b1d11bfd1aaa59268f014d81"
+    },
+    {
+      "bytes": 795,
+      "git_blob": "e8bbe9b6ab3510d9e46e4ccce1a796c79df2e19c",
+      "path": "schemas/value.schema.json",
+      "sha256": "11d3bef41a096daf8b1a66dab3cd19cacf88f79e73182d0230ae662dc9b0d483"
+    },
+    {
+      "bytes": 1977,
+      "git_blob": "e1b6fb00df28b896e2d6d1a4a2c981b6f1ccdee6",
+      "path": "schemas/wire-plan.schema.json",
+      "sha256": "6fa34bd11df638e615f7d6dcb6c869478cded46b235cd929aea190ff5f974c0e"
+    },
+    {
+      "bytes": 907,
+      "git_blob": "a1db3baf6f3567afd8ad8de4548aa49cf86ccf03",
+      "path": "examples/adaptive_provider.yaml",
+      "sha256": "00da766ad24cdf4a1a9a35c3e9a57a35a41fd44817729b77094e9725ca85af43"
+    },
+    {
+      "bytes": 671,
+      "git_blob": "e1189220d6faec66d00b3b847c6a8987441622cb",
+      "path": "examples/agent_catalog.yaml",
+      "sha256": "d9587cb3a548453c7b2807f0ef87125d7d7bd52bf36fa3b0feb39cf3fa695b2d"
+    },
+    {
+      "bytes": 1482,
+      "git_blob": "1f5db42f047f1bb54e331b66abf4819dea77ba6d",
+      "path": "examples/ai_perception.yaml",
+      "sha256": "bf36c7b0b5ff58611ddb3f829783d06cad35142bb1e6a982ae91dda77a3c7ed0"
+    },
+    {
+      "bytes": 705,
+      "git_blob": "3b109b53875b896dc11d54999ef185671bdc227e",
+      "path": "examples/bindings/models/asyncapi_event_u32.json",
+      "sha256": "99fbd39f41b985a8313f60bfe575393250d005a1acfa12116d314f5fa8799422"
+    },
+    {
+      "bytes": 374,
+      "git_blob": "7f7a0a5c08f0647768459db405c9b581bc1a031b",
+      "path": "examples/bindings/models/asyncapi_event_u32.plan.json",
+      "sha256": "902d03af3ad72c2e3b4814d408a738ac49bb5fdda827b1c5d232e84b49b7c275"
+    },
+    {
+      "bytes": 403,
+      "git_blob": "a478665a0ed70ec7904229c51c8c175c00f06a53",
+      "path": "examples/bindings/models/dbc_signal_u32.plan.json",
+      "sha256": "9fc7ff390a8fd4bdafb1fae95e0aca5f213015c78f8af16e1e788f161a9ce796"
+    },
+    {
+      "bytes": 406,
+      "git_blob": "eed61d03abc3c35a3d49052b6795112ec7546de1",
+      "path": "examples/bindings/models/ifex_event_u32.plan.json",
+      "sha256": "280bcf80cfbd1e3ef33a66a3957ee6fdc9a4d24715d1a8b226d61e385624c1a9"
+    },
+    {
+      "bytes": 231,
+      "git_blob": "01a6a75642d0841e48e1949c707029dfc2ab6e38",
+      "path": "examples/bindings/models/ifex_event_u32.yaml",
+      "sha256": "c8d05307f8a067ff395d0f5c381ee0832e12b38fd1770dbfad3a45afb346989e"
+    },
+    {
+      "bytes": 399,
+      "git_blob": "b5aa7ec824a08a1a1eb3f1272705967f822dbb3e",
+      "path": "examples/bindings/models/omg_idl_property_u32.plan.json",
+      "sha256": "f7225ba3ac6b721f16e884c7e00a11079d87db117de828c9a176f5f79f5e80b7"
+    },
+    {
+      "bytes": 393,
+      "git_blob": "b16f02d075ad68f8644a5f5204a96d8afe1a54c0",
+      "path": "examples/bindings/models/vss_sensor_u32.plan.json",
+      "sha256": "bd6ffea66508874e5ac4ed909d97f34ff7176b19cf6248177824de0925df9b4b"
+    },
+    {
+      "bytes": 405,
+      "git_blob": "522a76d3f62cfc181e5f87a5a3d389f58662a998",
+      "path": "examples/bindings/models/wit_property_u32.plan.json",
+      "sha256": "edfa50b5899d32004ae59154adfa58296eb045f4276b3f1b615e2ec41c450310"
+    },
+    {
+      "bytes": 726,
+      "git_blob": "5a07de9be2220b73b41acf3770319e65ef04e34c",
+      "path": "examples/bindings/models/wot_property_u32.json",
+      "sha256": "2f58d387f216a5b849e51379fd91a9f189ab20cdfb6396591e494c2c614fe517"
+    },
+    {
+      "bytes": 384,
+      "git_blob": "e19ae912e1ae2d876b02fb55b40c1fdcc9ad5abb",
+      "path": "examples/bindings/models/wot_property_u32.plan.json",
+      "sha256": "97c28aa1c47697e7a1d427774197f0b044f41f51e15fbca88afdb9ddc3084a20"
+    },
+    {
+      "bytes": 396,
+      "git_blob": "518146c5e23e2689f5e2e2d40083d1024616ca30",
+      "path": "examples/bindings/models/yang_leaf_u32.plan.json",
+      "sha256": "e378ef5203db07108bdf89262ae260597788d301809dce50054a354389575d12"
+    },
+    {
+      "bytes": 395,
+      "git_blob": "b69ebf74233f60a82ebff276398604d96e6520ea",
+      "path": "examples/bindings/observation.protobuf.plan.json",
+      "sha256": "8d2297f0ed57614d65bcb6352656fdd2694498eff74dddc74d4187bdc69b276a"
+    },
+    {
+      "bytes": 278,
+      "git_blob": "589d4ae5bf5044b04a6d1727f882855efbcb87db",
+      "path": "examples/bindings/observation.yaml",
+      "sha256": "9fe270733040f62ebea071fb1410dfd2c19bdefd1c098090ea5a3d9fa073628c"
+    },
+    {
+      "bytes": 1913,
+      "git_blob": "6004f3dae5eae96a23709fb55f63d4f56b4283cb",
+      "path": "examples/compositions/mixed_system.json",
+      "sha256": "262964950013e5c7e121d1e1b117ca63d4d90db726587934d1a0b538dc7ce335"
+    },
+    {
+      "bytes": 766,
+      "git_blob": "6b5378505dd2753ff68c608235166dc4afa4fbf8",
+      "path": "examples/embedded_speed.yaml",
+      "sha256": "f59f6ade19374ee44c69f218acf0c2716158c62ba30887e1f5c8bf06bfb8edce"
+    },
+    {
+      "bytes": 632,
+      "git_blob": "e9447783b75846bf6991816d43f6cce9843c4972",
+      "path": "examples/external_observation.yaml",
+      "sha256": "021f286d11db72d91e6662cf21be4cb118d0019931ab3caa730287bb4f82b5a5"
+    },
+    {
+      "bytes": 911,
+      "git_blob": "41ed762e439a560f91dee006217135f035026ca9",
+      "path": "examples/fleet_events.yaml",
+      "sha256": "bd003ff9ace77772e1a34c331a400f0f6a0dc2572dccfd5cf896a7456bb684fb"
+    },
+    {
+      "bytes": 659,
+      "git_blob": "318ebd72fb2bf7d8c1c4c9d2285ef2555fe0f01d",
+      "path": "examples/iot_offline.yaml",
+      "sha256": "ed1d8ec286d1334f44351d9d14936542578330440c732c3107e81994381151f5"
+    },
+    {
+      "bytes": 1339,
+      "git_blob": "69db2b2477fbf7dd1769798c8705071a1cd03a9b",
+      "path": "examples/robot_observation.yaml",
+      "sha256": "3b61069d10234a3e0e42fc8cecf47a9466ec673185711f20cf402ee03834c611"
+    },
+    {
+      "bytes": 963,
+      "git_blob": "5e8e8f92f8a5726a44705a625c7f6318378e0503",
+      "path": "examples/safety_observation.yaml",
+      "sha256": "d77f42f7d6dd16545706e9fdc8cd550c75e509835e028db232fb4c00d46ceee4"
+    },
+    {
+      "bytes": 1357,
+      "git_blob": "11201827360c7024094f3bd45f2c1dfa07451f7e",
+      "path": "examples/simulator.yaml",
+      "sha256": "5f2f3c3f65c3f0f4577ecd2f19a7fd668ef902a52af80bfdd8eb0ac90cc1d18a"
+    },
+    {
+      "bytes": 909,
+      "git_blob": "c2db0816a20df79a57393c41c15cf7ec17c222bb",
+      "path": "examples/stateful_config.yaml",
+      "sha256": "afca63bd0c86692e4cce19079de3d2dc83d3ec1367a5730d60b6b1e70bc9363d"
+    },
+    {
+      "bytes": 1103,
+      "git_blob": "414d70636908773626c3b3de0e550ee921e94092",
+      "path": "examples/structured_data.yaml",
+      "sha256": "e2cd88aeaafb4811c3ea4d892f73fa70db965a8794568e1f89d26a68cc8a58d4"
+    },
+    {
+      "bytes": 621,
+      "git_blob": "4cca9536bfe43bb8ae0b2d6f412e2c065fd4aa5a",
+      "path": "examples/temperature.binding.json",
+      "sha256": "775940d1d46d0bc40220ae0af0e81f0fa4d3cac765f311115b496387c6fe58a5"
+    },
+    {
+      "bytes": 347,
+      "git_blob": "4db1ecb07dc390c41fc940f7c3a8985e9f2befe4",
+      "path": "examples/temperature.json",
+      "sha256": "d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6"
+    },
+    {
+      "bytes": 246,
+      "git_blob": "bced6c9c0717f3d05d9f1e85f5b8d5f15a3b952c",
+      "path": "examples/temperature.yaml",
+      "sha256": "6787bc93697407a0c5f26ce85456c10ae6e3e355a114e05b26bf270cb764c974"
+    },
+    {
+      "bytes": 269,
+      "git_blob": "019c81317680c53a92a4c144973ed19c9c93d094",
+      "path": "examples/values/structured.json",
+      "sha256": "1a8072eddd170105d29b116de41bebd9299c47da6dd4a77491b5f9fc59908533"
+    },
+    {
+      "bytes": 85,
+      "git_blob": "6f0bd50382061063b574c7ed369562bfd08a46d9",
+      "path": "examples/values/temperature.json",
+      "sha256": "17d1137d2c0e3afbffba6ca2d8cb35aa4190730c40aa29ea6ce868c9e8e84f6b"
+    }
+  ],
+  "origin_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+  "schema": "zarc.oaif200-candidate-artifact-set/1"
+}
