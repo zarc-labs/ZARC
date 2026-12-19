@@ -19,6 +19,16 @@ absent or mismatched content is an explicit unresolved failure).
 No network access occurs here. Every digest is computed locally from bytes on
 disk. The OAIF HEAD commit is resolved from the local ``.git`` metadata on a
 best-effort basis; failure yields ``UNAVAILABLE`` rather than an error.
+
+Scope of the JSON parsing here, stated because it is easy to mistake for the read
+dialect: this module reads OAIF *cataloguing* records - ``registry.json``, the
+experimental candidate's ``manifest.json`` and ``delivery.json``, and ZARC-authored
+review-vector files. It does not read a contract source, so it does not enforce
+``specification/core.md:24`` and its plain ``json.loads`` is not a second dialect
+reader. The single implementation of that clause is
+``engineering.integration.oaif_candidate.source``; a consumer that needs to read a
+2.0.0 contract source reads it through there, and
+``tests/test_oaif200_read_dialect_differential.py`` keeps that true.
 """
 from __future__ import annotations
 

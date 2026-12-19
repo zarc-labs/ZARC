@@ -72,6 +72,8 @@ class SourceTokenRuleTests(unittest.TestCase):
         except SourceError as exc:
             self.assertIn(needle, str(exc))
             self.assertEqual(exc.rule, "OAIF2-004")
+            self.assertTrue(getattr(exc, "refusal", ""),
+                            f"refused with prose but no refusal code for {text!r}")
             self.assertTrue(str(exc).startswith("source: "), str(exc))
             return str(exc)
         self.fail(f"expected {text!r} to be refused with {needle!r}")
@@ -83,52 +85,52 @@ class SourceTokenRuleTests(unittest.TestCase):
                 self.assertEqual(canonical_integer(token), int(token))
 
     def test_negative_zero_is_refused_as_a_structural_token(self):
-        self.assert_refused(parse_json, "-0", JSON_FIELD, "noncanonical or oversized integer")
+        self.assert_refused(parse_json, "-0", JSON_FIELD, "noncanonical integer token")
 
     @requires_yaml
     def test_negative_zero_is_refused_in_a_yaml_plain_scalar(self):
-        self.assert_refused(parse_yaml, "-0", YAML_FIELD, "noncanonical or oversized integer")
+        self.assert_refused(parse_yaml, "-0", YAML_FIELD, "noncanonical integer token")
 
     def test_padded_and_signed_integer_spellings_are_refused(self):
         for token in ("007", "+5", "5 ", "0x10", "", "-0", "1" + "0" * 17):
             with self.subTest(token=token):
                 with self.assertRaises(SourceError) as caught:
                     canonical_integer(token)
-                self.assertIn("source: noncanonical or oversized integer token",
+                self.assertIn("noncanonical integer token",
                               str(caught.exception))
 
     @requires_yaml
     def test_yaml_plain_scalars_refuse_padded_integer_spellings(self):
         for token in ("007", "+5"):
             with self.subTest(token=token):
-                self.assert_refused(parse_yaml, token, YAML_FIELD, "use a quoted exact value")
+                self.assert_refused(parse_yaml, token, YAML_FIELD, "exact quantities use strings")
 
     def test_integers_beyond_the_interoperable_range_are_refused(self):
-        self.assert_refused(parse_json, str(SAFE_INT + 1), JSON_FIELD, "exceeds interoperable range")
+        self.assert_refused(parse_json, str(SAFE_INT + 1), JSON_FIELD, "exceeds +/- (2^53-1)")
         self.assert_refused(parse_json, "1" + "0" * 17, JSON_FIELD,
-                            "noncanonical or oversized integer")
+                            "noncanonical integer token")
 
     def test_non_integer_numbers_are_refused_rather_than_rounded(self):
         for token in ("1.5", "1.50", "1e3", "0.0", "-0.0", "1.7976931348623157e308"):
             with self.subTest(token=token):
-                self.assert_refused(parse_json, token, JSON_FIELD, "use a quoted exact value")
+                self.assert_refused(parse_json, token, JSON_FIELD, "exact quantities use strings")
 
     @requires_yaml
     def test_yaml_plain_decimals_are_refused_rather_than_rounded(self):
         for token in ("1.50", ".5", "+1.5", "1e3", "1.0"):
             with self.subTest(token=token):
-                self.assert_refused(parse_yaml, token, YAML_FIELD, "use a quoted exact value")
+                self.assert_refused(parse_yaml, token, YAML_FIELD, "exact quantities use strings")
 
     def test_nonfinite_constants_are_refused_in_json(self):
         for token in ("NaN", "Infinity", "-Infinity"):
             with self.subTest(token=token):
-                self.assert_refused(parse_json, token, JSON_FIELD, "non-integer or non-finite")
+                self.assert_refused(parse_json, token, JSON_FIELD, "nonstandard constant")
 
     @requires_yaml
     def test_nonfinite_plain_scalars_are_refused_in_yaml(self):
         for token in (".nan", ".inf", "+.inf", "-.inf"):
             with self.subTest(token=token):
-                self.assert_refused(parse_yaml, token, YAML_FIELD, "non-integer or non-finite")
+                self.assert_refused(parse_yaml, token, YAML_FIELD, "nonstandard constant")
 
     def test_quoted_exact_values_survive_verbatim(self):
         self.assertEqual(parse_json('{"k": "1.50"}')["k"], "1.50")
@@ -145,11 +147,11 @@ class SourceTokenRuleTests(unittest.TestCase):
         self.assertEqual(parse_yaml("k: 3\n")["k"], 3)
 
     def test_duplicate_keys_are_refused_in_json(self):
-        self.assert_refused(parse_json, '{"a": 1, "a": 2}', "%s", "duplicate key")
+        self.assert_refused(parse_json, '{"a": 1, "a": 2}', "%s", "duplicate member")
 
     @requires_yaml
     def test_duplicate_keys_are_refused_in_yaml(self):
-        self.assert_refused(parse_yaml, "a: 1\na: 2\n", "%s", "duplicate key")
+        self.assert_refused(parse_yaml, "a: 1\na: 2\n", "%s", "duplicate member")
 
     def test_json_string_content_cannot_fake_a_depth_breach(self):
         inside = "[]" * (MAX_DEPTH + 12)
@@ -159,7 +161,7 @@ class SourceTokenRuleTests(unittest.TestCase):
 
     def test_nesting_beyond_the_ceiling_is_refused_before_parsing(self):
         self.assert_refused(parse_json, "[" * (MAX_DEPTH + 1) + "]" * (MAX_DEPTH + 1), "%s",
-                            "document nesting limit exceeded")
+                            "document nesting exceeds")
         self.assertIsInstance(parse_json('{"k": %s}' % ("[" * (MAX_DEPTH - 1)
                                                         + "]" * (MAX_DEPTH - 1))), dict)
 
@@ -181,6 +183,8 @@ class YamlGuardRuleTests(unittest.TestCase):
         except SourceError as exc:
             self.assertIn(needle, str(exc))
             self.assertEqual(exc.rule, "OAIF2-004")
+            self.assertTrue(getattr(exc, "refusal", ""),
+                            f"refused with prose but no refusal code for {text!r}")
             return str(exc)
         self.fail(f"expected YAML {text!r} to be refused with {needle!r}")
 
@@ -203,14 +207,14 @@ class YamlGuardRuleTests(unittest.TestCase):
 
     def test_nesting_is_bounded_before_the_interpreter_recurses(self):
         self.assert_refused("a: " + "[" * (MAX_DEPTH + 1) + "]" * (MAX_DEPTH + 1),
-                            "document nesting limit exceeded")
+                            "document nesting exceeds")
         self.assert_refused("[" * (MAX_DEPTH + 1) + "]" * (MAX_DEPTH + 1) + "\n",
-                            "document nesting limit exceeded")
+                            "document nesting exceeds")
 
     def test_event_count_ceiling_is_independent_of_the_byte_ceiling(self):
         text = "a: [" + ",".join(["1"] * (MAX_NODES * 2 + 6)) + "]\n"
         self.assertLess(len(text.encode("utf-8")), MAX_BYTES)
-        self.assert_refused(text, "document event limit exceeded")
+        self.assert_refused(text, "parsed-node ceiling")
 
     def test_yaml_and_json_twins_parse_to_the_same_document(self):
         document = {"id": "org.example.twin",
@@ -248,7 +252,7 @@ class SourceBoundsTests(unittest.TestCase):
         path = self.write("big.json", b'{"p": "' + b"x" * (MAX_BYTES + 1) + b'"}')
         with self.assertRaises(SourceError) as caught:
             load_source(path)
-        self.assertIn("file exceeds 1 MiB", str(caught.exception))
+        self.assertIn("1 MiB) source ceiling", str(caught.exception))
 
     def test_only_the_declared_source_suffixes_are_read(self):
         for name in ("contract.txt", "contract.JSONX", "contract"):

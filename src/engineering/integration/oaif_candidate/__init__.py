@@ -21,6 +21,15 @@ Modules:
 * ``checkout`` - 2.0.0 layout discovery, revision and artifact-set identity,
 * ``pin`` - the candidate pin record and its verification.
 
+READ-DIALECT AUTHORITY, designated 2026-12-19. ``source`` is the one ZARC
+implementation of the ``specification/core.md:24`` read dialect: consumers import
+``load_source`` / ``read_json_source`` / ``read_yaml_source`` from here, and
+``engineering.tooling.verification.oaif_candidate_authority.loads`` now delegates to it
+instead of holding a second copy of the rules. That designation is about the *dialect*,
+not about the candidate's standing: it does not make this package normative, and it does
+not change anything said above about ``NOT_APPROVED`` and ``NOT_AUTHORIZED``.
+``tests/test_oaif200_read_dialect_differential.py`` gates the designation.
+
 The pinned bytes a verification reads live in two committed vendored locations.
 The vendored-subset verification reads ``docs/upstream/oaif-2.0.0/``, committed by
 ``verification oaif-vendor`` and policed by ``tests/test_oaif_vendor_subset.py``.
@@ -66,16 +75,22 @@ from engineering.integration.oaif_candidate.representation import (
     canonical_length,
 )
 from engineering.integration.oaif_candidate.source import (
+    READ_DIALECT_AUTHORITY,
+    READ_DIALECT_CLAUSE,
     SourceError,
     check_tree,
     load_source,
     parse_json,
     parse_yaml,
+    read_json_source,
+    read_yaml_source,
 )
 
 __all__ = [
     "CANONICALIZATION_PROFILE",
     "DIGEST_FORM",
+    "READ_DIALECT_AUTHORITY",
+    "READ_DIALECT_CLAUSE",
     "ContractRefusal",
     "SourceError",
     "VENDORED_ROOT",
@@ -95,6 +110,8 @@ __all__ = [
     "parse_json",
     "parse_yaml",
     "pin_consistency",
+    "read_json_source",
+    "read_yaml_source",
     "resolve_candidate_root",
     "validate_contract",
     "vendored_pin_verification",
