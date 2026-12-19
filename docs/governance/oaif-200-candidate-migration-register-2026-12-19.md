@@ -1,0 +1,194 @@
+# OAIF 2.0.0 frozen review candidate — cross-repository consumer migration register
+
+Companion prose for [`oaif-200-candidate-migration-register-2026-12-19.json`](oaif-200-candidate-migration-register-2026-12-19.json), which is the machine-readable record of authority. This file is readable summary only; where the two disagree, the JSON governs.
+
+| Field | Value |
+| --- | --- |
+| Record class | Measured inventory and disposition record — not an approval, review disposition, verification verdict or release claim |
+| Provenance | `DELEGATED_AGENT_AUTHORITY_PIN_2026-12-19`, `DELEGATED_AGENT_MEASURED_REGISTER_2026-12-19` |
+| Measured | 2026-12-19, ZARC worktree `C:/workspace/wt/mzarc`, branch `master/oaif-200-authority` |
+| Candidate status | `FROZEN_REVIEW_CANDIDATE` |
+| Milestone A (build + verify candidate) | `PASS`, scope-bounded — see below |
+| Milestone B (retire authority, retarget pins, publish, accept) | `NOT_AUTHORIZED` |
+| Consumer cutover | `NOT_AUTHORIZED` |
+| Normative admission | `NOT_APPROVED` |
+| Rights clearance | `NOT_RECORDED` |
+| Independent review | `NOT_RUN` |
+
+## Scope of the `PASS`
+
+Milestone A is recorded as `PASS` **with an explicit scope field**, not as a scope-free success. It establishes exactly three things:
+
+1. the integrity of 71 vendored files totalling 301,724 bytes against the upstream-published record `governance/baseline-2.0.0.json` at candidate commit `932cdee7d47ff94adbf844ca27daca90bb932a30`;
+2. that the pinned revision, tree, format token and gate-snapshot identities are reproducible from upstream git objects rather than from a copy of ZARC's own files;
+3. a per-path disposition record for 34 surfaces spanning both OAIF bands.
+
+It establishes nothing about admission, qualification, behaviour, cutover or interoperability. `python -m engineering.tooling.verification.oaif_vendor --check` prints `acceptance: NOT RUN` on every code path, and this register keeps that bound rather than paraphrasing it.
+
+## Input revisions
+
+| Repository | Revision | Role |
+| --- | --- | --- |
+| zarc-labs/OAIF | `932cdee7d47ff94adbf844ca27daca90bb932a30` | frozen review candidate, tree `69285762bd0720a38ba51d8f2b89a501153d3cf2`, version 2.0.0 |
+| zarc-labs/OAIF | `0ba23e3cd3ebc0c19d977a0f68136360b3fefd78` | upstream-declared source revision — the one the recorded CI run actually ran on |
+| zarc-labs/ZARC | `708d578848f4400a84c175481a7f8ed420773a37` | campaign base (`pre-main`) |
+| zarc-labs/ZARC | `4acf89859f2972c096fc9a5a772660f6811e62e6` | `main` at measurement |
+| zarc-labs/ZARC-Studio | `539d1196a5d22b25d22a75361821060807714752` | `main` == `pre-main` at measurement |
+
+Observed tips came from `git ls-remote https://github.com/zarc-labs/OAIF refs/heads/main refs/heads/pre-main` (and the ZARC, ZARC-Studio equivalents) run in the same session.
+
+Two facts worth stating plainly. **The frozen candidate commit is currently also OAIF `main`.** The pin therefore binds content hashes, not a branch name, so later movement of `main` cannot silently change what ZARC consumes. **OAIF `pre-main` had already moved from `a6baa636` to `711aa5ef` since the earlier estate census** — direct evidence for the campaign rule that no consumer reference may use a floating branch.
+
+## The two-track strategy
+
+The historical band and the 2.0.0 candidate are kept as separate, separately revision-bound records instead of being merged.
+
+* **Track 1 — preserved.** `docs/oaif-review-pin.json` stays byte-identical, pinned to OAIF `9040bd3f0000dbefe908f42ac562205a54b2f9c0`, version `0.1.0-candidate.1`. Verified unchanged via `git diff --name-only 708d5788 HEAD -- docs/oaif-review-pin.json` (empty).
+* **Track 2 — additive and gated.** The new pin, the vendored subset, the resolver module, the gate tests and this register. Nothing in track 2 re-derives or relabels a track 1 claim.
+
+Why not simply retarget the old pin:
+
+* Upstream removes the premise. `specification/architecture.md` in the candidate states that migrating the historical API and backwards compatibility with the earlier tree are out of scope for 2.0.0, so a `0.1.x`-era citation cannot be repaired by pointing it at 2.0.0 bytes.
+* Retargeting would falsify the audit. This session measured **1,368 OAIF-mentioning lines** across `docs/governance`, `docs/traceability` and `requirements`, of which `docs/governance/audit-snapshots/2026-12-16-task-register-branch.csv` alone carries 174. The prior campaign note of "approximately 178 rows" was not reproducible as a single measured figure and is recorded as `NOT_VERIFIED` rather than repeated.
+* A single shared pin would be an unapproved authority transfer: flipping it would silently re-endorse every dated record that cites it.
+
+## Disposition vocabulary
+
+Exactly one token per row, drawn from nine. A separate `verification` axis (`VERIFIED` / `NOT_VERIFIED`) records whether a row was established by a command, so a disposition is never mistaken for a measurement.
+
+| Token | Meaning |
+| --- | --- |
+| `MIGRATED_CANDIDATE` | Surface resolves its 2.0.0 material from the pinned revision and vendored subset. Development and integration only; no authority transfer. |
+| `PRESERVED_AUTHORIZED_PATH` | Left exactly as it is because its statement is true only for the revision it is bound to. Retention is correct, not an omission. |
+| `BLOCKED_PENDING_APPROVAL` | Cannot proceed until a named gate changes state. Blocked ≠ failed. |
+| `NOT_RUN` | No attempt in this change. Records an absence. |
+| `FAILED` | An attempt ran and produced a rejecting result at the bound revision. |
+| `VERIFIED` | A named command was run and its recorded output supports the row. |
+| `UPDATE` | This change alters the surface; the new bytes are the current live claim. |
+| `RETIRE_AFTER_AUTHORIZATION` | Conditional future action only if every named prerequisite is satisfied. Never present tense. |
+| `NOT_APPLICABLE` | The surface has no members in the bound revision, established by an enumeration that returned empty. |
+
+`APPROVED`, `ACCEPTED`, `CERTIFIED`, `QUALIFIED`, `ADOPTED`, `SUPPORTED`, `COMPLIANT`, `INTEROPERABLE`, `PRODUCTION_READY` and `VERIFIED_FOR_SCOPE` are **prohibited** as dispositions. The first nine are outcome claims this change has no authority to make. `VERIFIED_FOR_SCOPE` is additionally refused because `src/engineering/tooling/governance/approval_vocabulary.py` admits only fixed token sets, whose pass states are `PASS` and `FAIL` — scope-limited success is therefore expressed as `PASS` plus an explicit `scope` field, never as a blended token.
+
+## Rows by disposition
+
+34 rows, all carrying at least one `path:line`, command or run-id reference.
+
+| Disposition | Rows |
+| --- | --- |
+| `PRESERVED_AUTHORIZED_PATH` | 12 |
+| `MIGRATED_CANDIDATE` | 6 |
+| `UPDATE` | 5 |
+| `NOT_RUN` | 3 |
+| `NOT_APPLICABLE` | 3 |
+| `VERIFIED` | 2 |
+| `BLOCKED_PENDING_APPROVAL` | 1 |
+| `RETIRE_AFTER_AUTHORIZATION` | 1 |
+| `FAILED` | 1 |
+
+Verification axis: 32 `VERIFIED`, 2 `NOT_VERIFIED` (`MR-21` the misnamed vendor file, which lives in ZARC-Studio and is outside this agent's ownership; `MR-32` the Studio consumer migration, deliberately not spoken for from ZARC).
+
+All 13 coverage areas named in the migration brief are covered.
+
+## Upstream counts, quoted verbatim
+
+Never re-labelled with ZARC vocabulary and never re-counted by a consumer: catalog entries **103**, executable slices **48** (wire 15, model 8, native 25), planned-not-tested **55**, fully qualified **0**.
+
+## Genuine gaps, not hidden ones
+
+Six blocked items. The five structural ones are the campaign's real limits:
+
+1. **`BLOCK-01` — clock-quality and lock-state have no admitted 2.0.0 expression.** `required_extensions` entries are refused by the candidate checker (`specification/core.md:89`: it "admits no external mandatory extension … returns an unsupported status and nonzero exit"), and an informational extension may not carry obligation (`core.md:17`). Measured: **0** occurrences of `draft.oaif`, clock-quality or lock-state vocabulary anywhere in the vendored subset.
+2. **`BLOCK-02` — no binding record can carry an admitted classification.** `schemas/binding.schema.json:31` pins `status` to the const `"review_only"`. `global_binding_completion: BLOCKED` is therefore consistent with the schema, not merely a policy hold.
+3. **`BLOCK-03` — 25 admitted native profiles exclude the estate's targets.** `schemas/native-plan.schema.json:10` has a 25-member enum. SOME/IP, CommonAPI, FlexRay, LIN (local interconnect network), J1939 and SIL (software-in-the-loop) Kit appear **nowhere** in it or in `schemas/profiles.json`, so each fails closed as `unsupported` rather than being mapped onto a nearby admitted name.
+4. **`BLOCK-04` — the `resource` facet has no CPU-time or bandwidth axis.** It expresses `max_payload_bytes`, `max_memory_bytes`, `max_concurrency`, `allocation` (`interface.schema.json:659`); **0** matches for `cpu_budget`/`bandwidth` across all vendored schemas and specification text — while `src/runtime/core/include/zarc/service_descriptor.h:54,56` carries `cpu_budget_us` and `bandwidth_budget_bps`.
+5. **`BLOCK-05` — 9 outcome values versus 12 categories, so no 1:1 mapping may be claimed.** `enum zarc_result` (`core.h:23-24`) has 9 members; `specification/core.md:77` lists 12 common categories. `ZARC_FULL` has no category; accepted, succeeded, cancelled, timeout and unsupported have no distinct ZARC value. No crosswalk is recorded, because publishing one would convert an unmapped obligation into an assumed one.
+6. **`BLOCK-06` — global binding completion** is `BLOCKED` in the candidate's own gate snapshot while the reference-slice campaign is only `LOCAL_PASS`.
+
+## Mutable branch URLs: found and fixed
+
+The brief predicted these would need fixing; the measured population was **3**, not a guess:
+
+```
+grep -rn "tree/main" README.md docs/guides/supplier-adoption.md      -> 3
+```
+
+All three were `https://github.com/zarc-labs/OAIF/tree/main/specification`, introduced by the merge of PR #1533 (`6bacff6b`) — truthful in direction but still floating. Each now reads:
+
+```
+https://github.com/zarc-labs/OAIF/tree/932cdee7d47ff94adbf844ca27daca90bb932a30/specification
+```
+
+`README.md:30`, `README.md:61`, `docs/guides/supplier-adoption.md:15`. Re-measured after the edit: **0** `tree/main` matches remain in `README.md` or `docs/` outside the vendored subset, and the vendored subset contained **0** to begin with.
+
+Two further `tree/main` URLs exist but are out of campaign scope and recorded rather than edited (`RI-08`): a FreeRTOS documentation link in `simulation/os-profiles/freertos-mps2/README.md:10` and ZARC's own architecture link in `src/website/overview.py:188`. Neither is an OAIF reference.
+
+**Naming correction.** The brief located the misnamed project title at `docs/vendor-neutrality-assessment.md:39` in this repository. That path does not exist in ZARC — `git ls-files | grep -i neutrality` is empty, the file is absent from `origin/main`, and `git grep -il "Interchange Format" HEAD` returns nothing. The defect is real but lives in **ZARC-Studio** at `docs/vendor-neutrality-assessment.md:39`, reading `(Open Asset/Architecture Interchange Format)`; it is the only such occurrence there. It is recorded as proposed edit `RI-04` for the Studio owner. ZARC itself already uses the correct *Open Automotive Interface Framework* at `README.md:59` and `docs/guides/supplier-adoption.md:15`.
+
+## Blocking discovery: the vendored subset makes terminology CI red
+
+This was found by measurement, not assumed. A full `check-terminology --enforce` scan of the pre-change tree (`build/terminology-baseline-probe.json`, 2,010,167,525 bytes, 2,770 tracked files, 474,230 scanned lines) yields **34** findings with gating action, of which 2 are the exempted pinned historical checklist quotation — leaving **32 gating findings, and all 32 fall under `docs/upstream/oaif-2.0.0/`**. The pre-existing tree contributes **zero**.
+
+| Kind | Count |
+| --- | --- |
+| Filename convention (`avoid`) | 30 |
+| Directory convention on `docs/upstream/oaif-2.0.0` (`avoid`) | 1 |
+| Mapped two-word policy phrase, `docs/upstream/oaif-2.0.0/bindings/README.md:133` (`review`) | 1 |
+| **Gating total from the vendored subset** | **32** |
+
+Commit `594e1f57` therefore turned the terminology leg red on this branch. Renaming is not an available fix: these bytes must stay identical to the objects at `932cdee7`, which is the entire purpose of vendoring. The resolution is 30 file entries plus one directory entry in `docs/standards/naming-exceptions.json`, and a scoped exemption for the quoted upstream prose — all in files outside this agent's ownership, so they are recorded as `RI-01` and `RI-02` rather than applied. The `FAILED` row `MR-34` exists so nobody mistakes a green integrity gate for a green terminology gate.
+
+**Environment caveat, stated rather than concealed.** The local run cannot produce a clean verdict at all: `pdftotext` on PATH here is Xpdf 4.06, which rejects the poppler stdin form `pdftotext - -` that the gate invokes, so `docs/requirements/5.0.0/software-requirements.pdf` yields one extraction error and `failed = bool(report["errors"]) or …` forces a nonzero exit **independent of any finding**. `.github/workflows/terminology-check.yml` installs `poppler-utils` first, so CI is the authoritative environment. The meaningful local measurement is the gating-finding delta, and this change's own delta is **0**.
+
+## Terminology
+
+Three tokens added: `MIGRATED_CANDIDATE`, `PRESERVED_AUTHORIZED_PATH`, `BLOCKED_PENDING_APPROVAL`.
+
+They are added to **`review_words`**, not to `terms`, and the reason is in the gate's own code: `load_policy` admits only `avoid` and `review` for `terms` (`check_terminology.py:274`), and `GATING_ACTIONS = ("avoid", "review")` (`:35`). Putting a disposition token in `terms` would therefore make every legitimate use of it — including in this register — a **gating failure**. `review_words` yields `action: context-review`, which is reported and retained but is not in `GATING_ACTIONS`. The policy still validates: `load_policy` → `terms 34, review_words 17, acronyms 28`, schema key set unchanged.
+
+One correction to the brief's premise: `check-terminology --enforce` does **not** maintain a closed allowlist that refuses unknown status tokens. It is a discouraged-phrase scanner plus a naming and acronym scan. None of the three tokens would have been refused before this edit — verified by checking `normalized()` collision (all three free) and by the baseline scan, in which no gating finding corresponds to any disposition token. Registering them in the policy is still the right act: it makes the vocabulary of record discoverable and turns each occurrence into a retained contextual candidate instead of an unpoliced string. Doing more than that would require changing the gate, which this agent does not own.
+
+## Residual issues (prioritised)
+
+| ID | Priority | Repository | Location | Disposition |
+| --- | --- | --- | --- | --- |
+| `RI-01` | blocker | ZARC | `docs/upstream/oaif-2.0.0/` (30 files) | `FAILED` — needs naming exceptions |
+| `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `FAILED` — needs directory exception + prose exemption |
+| `RI-03` | major | ZARC | `component-ownership-registry.json:11` | `UPDATE` — stale `oaif` binding `0ca442da`, 143 commits behind |
+| `RI-04` | major | ZARC-Studio | `docs/vendor-neutrality-assessment.md:39` | `UPDATE` — wrong project expansion |
+| `RI-09` | major | ZARC | `oaif-2.0.0-candidate-pin.json` | `PRESERVED_AUTHORIZED_PATH` — CI run `50424937942` is at `0ba23e3c`, **not** at the pinned commit |
+| `RI-05` | minor | ZARC | `verify-repository-inventory.yml:55-63` | `NOT_RUN` — no named leg for `--verify-upstream` |
+| `RI-06` | minor | ZARC | `src/runtime/core/tests/test_numeric.h:5` | `PRESERVED_AUTHORIZED_PATH` — a fourth revision `0741c52b` in circulation |
+| `RI-07` | minor | ZARC | `zero-legacy-migration-inventory.json:1037` | `PRESERVED_AUTHORIZED_PATH` — digests the pre-change terminology policy blob |
+| `RI-08` | minor | ZARC | `simulation/…/README.md:10`, `src/website/overview.py:188` | `NOT_APPLICABLE` — non-OAIF floating URLs, out of scope |
+
+Nine items: 2 blocker, 3 major, 4 minor.
+
+Four distinct OAIF revisions are in circulation across the estate — `9040bd3f` (historical pin), `0ca442da` (ownership registry binding), `0741c52b` (runtime test header) and `932cdee7` (frozen candidate). This register is the single place that names all four.
+
+## Reproducing the measurements
+
+```bash
+git ls-remote https://github.com/zarc-labs/OAIF refs/heads/main refs/heads/pre-main
+git ls-files src/runtime/core | wc -l                     # 382
+git ls-files simulation | wc -l                            # 510
+git ls-files interfaces/schemas | wc -l                    # 16
+git ls-files docs/upstream | wc -l                         # 72
+git ls-files 'src/engineering/tooling/verification/check_oaif_*' | wc -l   # 5
+git ls-files '.github/scripts/check_oaif_*' | wc -l        # 0
+git grep -il oaif HEAD -- src/runtime/core | wc -l         # 4
+git grep -in oaif HEAD -- docs/governance docs/traceability requirements | wc -l   # 1368
+git grep -c OAIF-REQ-C HEAD -- docs/traceability/reports/master-rtm.csv            # 90
+PYTHONPATH=src:. python -m engineering.tooling.verification.oaif_vendor --check
+PYTHONPATH=src:. python -m engineering publication check-terminology --enforce --out build/terminology-audit.json
+```
+
+## Deliberate non-claims
+
+* No file asserts OAIF 2.0.0 is supported, compatible, adopted, certified, qualified, compliant, interoperable or production-ready.
+* No human reviewer, `review_date`, approval or acceptance disposition appears anywhere. Provenance tokens are agent-scoped and dated.
+* No gate value was flipped; every authorization field is carried forward verbatim from the candidate pin.
+* `docs/traceability/manifest.json` is untouched, so candidate paths cannot leak into its input digest.
+* The RTM and the 5.0.0 requirement baseline are untouched, including all 90 `OAIF-REQ-C` rows.
+* `review-register --write` was **not** run. The register re-publication is the campaign's final commit and belongs to the coordinator; `MR-31` records it as `NOT_RUN` on purpose.
+* A schema pass or a synthetic exchange is not real target interoperability, and no row presents one as such.
