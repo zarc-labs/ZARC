@@ -165,10 +165,17 @@ def verify_artifact_set(root, entries=None) -> dict:
         if actual:
             mismatches.append({"path": entry["path"], "issue": actual})
     paths = [entry["path"] for entry in files]
+    absent = [entry["path"] for entry in files if not (root / entry["path"]).is_file()]
     return {
         "files_expected": len(files),
         "files_verified": len(files) - len(mismatches),
-        "artifact_set_aggregate_sha256": sha256_input_set(root, paths),
+        # The aggregate is defined over the exact bytes of every pinned path, so an
+        # absent path leaves it undefined rather than merely different. Reporting a
+        # traceback here would hide which path is missing.
+        "artifact_set_aggregate_sha256": None if absent else sha256_input_set(root, paths),
+        "aggregate_undefined_because": (
+            f"{len(absent)} of {len(paths)} pinned paths are absent, first: {absent[0]}"
+            if absent else None),
         "aggregate_construction": ("sha256 over, for each path in sorted order, the forward-slash "
                                   "path bytes, NUL, then the exact file bytes"),
         "mismatches": mismatches,
