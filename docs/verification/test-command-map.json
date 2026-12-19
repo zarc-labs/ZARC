@@ -665,6 +665,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_oaif200_format_token_coverage.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_oaif_200_cross_product_e2e.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3360,6 +3365,9 @@
     "tests/test_oaif200_canonical_anchors.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_oaif200_format_token_coverage.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_oaif_200_cross_product_e2e.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3617,11 +3625,11 @@
   "totals": {
     "ci_source_files": 128,
     "discovery_rules": 52,
-    "suites": 576,
-    "suites_only_in_aggregate_campaign": 210,
-    "suites_under_tests": 530,
+    "suites": 577,
+    "suites_only_in_aggregate_campaign": 211,
+    "suites_under_tests": 531,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 230
+    "suites_with_one_executor": 231
   },
   "uncovered_unexempt": []
 }

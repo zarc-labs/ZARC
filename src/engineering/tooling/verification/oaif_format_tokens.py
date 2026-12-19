@@ -1,0 +1,696 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Format-token coverage for the OAIF 2.0.0 candidate: census, exercises, record.
+
+D-15 of the compatibility matrix asks how much of the candidate format vocabulary a
+consumer actually exercises with its own code. Prose answers that question badly, so
+this module answers it with a machine-readable record derived from live runs:
+
+- ``census()`` enumerates every distinct ``format`` value carried by a document in the
+  vendored authority ``docs/upstream/oaif-2.0.0/`` (bindings catalog, governance and
+  example instances, plus YAML interface examples) and every ``format`` const declared
+  by a vendored schema. The token set is derived from the authority, never hand-listed;
+  the expected sets below are guard rails that turn a vocabulary change into a finding.
+- ``build_fixture()`` publishes, per instance token, one synthetic instance document in
+  non-canonical authored order plus four refusal inputs, with expectations derived from
+  the vendored schemas' top-level projections and the canonicalisation rule of
+  ``specification/core.md:26``. The fixture is copied byte-for-byte to ZARC-Studio,
+  exactly like ``tests/fixtures/oaif-200/vectors.json``; it carries no upstream bytes.
+- ``run_zarc_exercises()`` executes every row through ZARC's own code paths
+  (``oaif_candidate_authority.loads``/``canonical_bytes`` and
+  ``oaif_candidate.source.load_source`` against the vendored bytes) and returns verdicts.
+- ``build_record()`` turns those live verdicts into the coverage record committed at
+  ``docs/governance/oaif-200-format-token-coverage-2026-12-19.json``. Every row states
+  its own evidence class from the matrix vocabulary, and a row that was not actually run
+  is recorded NOT_RUN with a reason. The committed record must equal a fresh derivation,
+  so coverage cannot be inflated by editing prose.
+
+Honesty limits, stated in the record itself: this is representative coverage of the
+format vocabulary, not certification, qualification, target interoperability or
+independent review. No row upgrades a reference exercise or schema pass into real
+target behaviour; nothing here touches hardware or the network.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import re
+
+from engineering.integration.oaif_candidate import source as S
+from engineering.tooling.verification import oaif_candidate_authority as A
+from engineering.tooling.verification import oaif_candidate_vectors as V
+
+ROOT = A.authority_root()
+REPO = pathlib.Path(__file__).resolve().parents[4]
+FIXTURE_OUT = REPO / "tests" / "fixtures" / "oaif-200" / "format-tokens.json"
+FIXTURE_REL = FIXTURE_OUT.relative_to(REPO).as_posix()
+RECORD_OUT = REPO / "docs" / "governance" / "oaif-200-format-token-coverage-2026-12-19.json"
+RECORD_REL = RECORD_OUT.relative_to(REPO).as_posix()
+VECTORS_OUT = REPO / "tests" / "fixtures" / "oaif-200" / "vectors.json"
+ANCHOR_SET = (REPO / "src" / "engineering" / "integration" / "oaif_candidate"
+              / "vectors" / "oaif200-anchor-set.json")
+
+FIXTURE_SCHEMA = "oaif.candidate-format-tokens/1"
+RECORD_SCHEMA = "zarc.oaif200-format-token-coverage/1"
+GENERATED = "2026-12-19"
+CONSUMER = "zarc-labs/ZARC"
+COUNTERPART = "zarc-labs/ZARC-Studio"
+
+EVIDENCE_VOCABULARY = ("AGREE_MEASURED", "DISAGREE_MEASURED", "SINGLE_SIDE_MEASURED",
+                       "NOT_RUN", "CARRIED_VERBATIM", "AGREEMENT_NOT_INDEPENDENT")
+EVIDENCE_LEGEND = {
+    "AGREE_MEASURED": "Both consumers were run against the same published expectation and "
+                      "produced the same result.",
+    "DISAGREE_MEASURED": "A divergence was produced and measured, not inferred.",
+    "SINGLE_SIDE_MEASURED": "Established on one consumer; the other was not run for this row.",
+    "NOT_RUN": "No attempt. Never read as a pass. The reason is stated in the row.",
+    "CARRIED_VERBATIM": "An upstream state copied through unchanged; it reports upstream's "
+                        "position, not this repository's.",
+    "AGREEMENT_NOT_INDEPENDENT": "Both sides transcribe the same upstream record, so their "
+                                 "agreement is not independent evidence.",
+}
+EXERCISE_KINDS = ("parse", "validate", "canonicalize", "refuse", "schema-pass", "reference-slice")
+
+# Guard rails, not definitions: census() derives the real sets from the vendored tree and
+# these literals only assert that the vocabulary did not move without anyone noticing.
+EXPECTED_INSTANCE_TOKENS = frozenset({
+    "oaif/2.0.0", "oaif.value/2.0.0", "oaif.model-plan/2.0.0", "oaif.wire-plan/2.0.0",
+    "oaif.composition/2.0.0", "oaif.binding/2.0.0", "oaif.binding-catalog/2.0.0",
+    "oaif.baseline/2.0.0", "oaif.profiles/2", "oaif.release-gates/2",
+})
+EXPECTED_SCHEMA_ONLY_TOKENS = frozenset({
+    "oaif.native-plan/2.0.0", "oaif.qualification-report/2.0.0", "oaif.review-payload/2.0.0",
+})
+RETIRED_TOKEN = "oaif/1.0.0"
+BIG_INT = "9007199254740992"
+YAML_FORMAT_RX = re.compile(r"(?m)^format:[ \t]*([A-Za-z0-9._/-]+)[ \t]*$")
+
+# The vendored file each token's real-bytes exercise reads. The six anchor-backed tokens
+# reuse the paths already registered in the anchor set; the last four are exercised for
+# the first time by this module.
+VENDORED_EXERCISE_PATHS = {
+    "oaif/2.0.0": "examples/temperature.json",
+    "oaif.value/2.0.0": "examples/values/structured.json",
+    "oaif.model-plan/2.0.0": "examples/bindings/models/asyncapi_event_u32.plan.json",
+    "oaif.wire-plan/2.0.0": "examples/bindings/observation.protobuf.plan.json",
+    "oaif.composition/2.0.0": "examples/compositions/mixed_system.json",
+    "oaif.binding/2.0.0": "examples/temperature.binding.json",
+    "oaif.binding-catalog/2.0.0": "bindings/catalog.json",
+    "oaif.baseline/2.0.0": "governance/baseline-2.0.0.json",
+    "oaif.profiles/2": "schemas/profiles.json",
+    "oaif.release-gates/2": "governance/release-gates.json",
+}
+ANCHORED_TOKENS = frozenset({
+    "oaif/2.0.0", "oaif.value/2.0.0", "oaif.model-plan/2.0.0", "oaif.wire-plan/2.0.0",
+    "oaif.composition/2.0.0", "oaif.binding/2.0.0"})
+
+
+def _load_json(path: pathlib.Path):
+    return A.loads(path.read_bytes().decode("utf-8"))
+
+
+def vendor_rows() -> dict[str, dict]:
+    manifest = _load_json(ROOT / "VENDOR-MANIFEST.json")
+    return {row["path"]: row for row in manifest["files"]}
+
+
+def schema_const(rel: str):
+    """rel is the vendored path of the schema, e.g. schemas/baseline.schema.json."""
+    document = _load_json(ROOT / rel)
+    declared = (document.get("properties") or {}).get("format") or {}
+    return declared.get("const"), document
+
+
+def scan_census() -> dict:
+    """Every distinct format token in the vendored tree, with its declaration sites.
+
+    Instance tokens are the values carried by documents; schema-declared tokens are the
+    consts the vendored schemas close their documents with. A token can appear in both
+    sets (all instance tokens with a published schema do); the census records that.
+    """
+    rows = vendor_rows()
+    instances: dict[str, list[dict]] = {}
+    for rel in sorted(rows):
+        if rel == "VENDOR-MANIFEST.json":
+            continue
+        target = ROOT / rel
+        if target.suffix == ".json":
+            document = _load_json(target)
+            token = document.get("format") if isinstance(document, dict) else None
+            if isinstance(token, str) and token.startswith("oaif"):
+                instances.setdefault(token, []).append(
+                    {"path": rel, "syntax": "json", "sha256_file": rows[rel]["sha256"],
+                     "size": rows[rel]["size"]})
+        elif target.suffix in (".yaml", ".yml"):
+            match = YAML_FORMAT_RX.search(target.read_text(encoding="utf-8"))
+            if match:
+                instances.setdefault(match.group(1), []).append(
+                    {"path": rel, "syntax": "yaml", "sha256_file": rows[rel]["sha256"],
+                     "size": rows[rel]["size"]})
+    schema_tokens: dict[str, str] = {}
+    for name in sorted((ROOT / "schemas").glob("*.schema.json")):
+        token, _document = schema_const("schemas/" + name.name)
+        if isinstance(token, str):
+            schema_tokens[token] = "schemas/" + name.name
+    assert frozenset(instances) == EXPECTED_INSTANCE_TOKENS, (
+        "vendored instance format tokens moved away from the ten this record covers: "
+        + repr(sorted(set(instances) ^ EXPECTED_INSTANCE_TOKENS)))
+    only = frozenset(schema_tokens) - frozenset(instances)
+    assert only == EXPECTED_SCHEMA_ONLY_TOKENS, (
+        "schema-declared tokens without instances moved: " + repr(sorted(only ^ EXPECTED_SCHEMA_ONLY_TOKENS)))
+    tokens = []
+    for token in sorted(instances):
+        paths = instances[token]
+        tokens.append({"token": token,
+                       "declared_at": {"schema": schema_tokens.get(token),
+                                       "instances": paths,
+                                       "instance_count": len(paths),
+                                       "json_instances": sum(1 for p in paths if p["syntax"] == "json"),
+                                       "yaml_instances": sum(1 for p in paths if p["syntax"] == "yaml")}})
+    schema_only = [{"token": token, "declared_at": {"schema": schema_tokens[token], "instances": []}}
+                   for token in sorted(only)]
+    return {"tokens": tokens, "schema_only_tokens": schema_only}
+
+
+def project_property(declared: dict) -> dict:
+    """The keywords both consumers' validators agree on, same rule as the vector set."""
+    return {keyword: value for keyword, value in sorted(declared.items())
+            if keyword in {"type", "const", "enum", "pattern"}}
+
+
+def projection_for(token: str, schema_name: str | None) -> dict:
+    if schema_name:
+        _const, document = schema_const(schema_name)
+        projection = {"type": document["type"],
+                      "required": list(document["required"]),
+                      "additionalProperties": document.get("additionalProperties"),
+                      "properties": {name: project_property(declared) for name, declared
+                                     in sorted((document.get("properties") or {}).items())}}
+        limits = sorted(name for name, declared in (document.get("properties") or {}).items()
+                        if not project_property(declared))
+        return {"projection": projection, "projection_source": schema_name, "projection_limits": limits}
+    # profiles and release-gates publish no JSON Schema in the candidate tree; the shape
+    # is transcribed from the vendored instance itself and the record says so.
+    rel = VENDORED_EXERCISE_PATHS[token]
+    document = _load_json(ROOT / rel)
+    properties = {}
+    for name, value in sorted(document.items()):
+        if name == "format":
+            properties[name] = {"const": token}
+        else:
+            properties[name] = {"type": "object" if isinstance(value, dict)
+                                else "array" if isinstance(value, list)
+                                else "string" if isinstance(value, str)
+                                else "boolean" if isinstance(value, bool)
+                                else "integer" if isinstance(value, int) else "unknown"}
+    return {"projection": {"type": "object", "required": sorted(document),
+                           "additionalProperties": False, "properties": properties},
+            "projection_source": "instance-shape:" + rel, "projection_limits": []}
+
+
+# ---------------------------------------------------------------------------
+# synthetic instance documents, authored in non-canonical key order
+# ---------------------------------------------------------------------------
+
+SYNTHETIC_DOCS: dict[str, list[tuple[str, object]]] = {
+    "oaif/2.0.0": [
+        ("description", "Synthetic interface exercising the oaif/2.0.0 token; debit debit."),
+        ("version", "1.0.0"),
+        ("members", {"speed": {"kind": "property", "type": "uint16", "access": "read"}}),
+        ("id", "org.zarc.formattokens.interface"),
+        ("format", "oaif/2.0.0"),
+    ],
+    "oaif.value/2.0.0": [
+        ("value", {"kind": "scalar", "unit": "Cel", "magnitude": "21"}),
+        ("member", "cabin_temperature"),
+        ("type", "scalar"),
+        ("format", "oaif.value/2.0.0"),
+    ],
+    "oaif.model-plan/2.0.0": [
+        ("scope", "ONE_MEMBER_MODEL_REVIEW_ONLY"),
+        ("technology", "vss"),
+        ("member", "speed"),
+        ("contract", {"id": "org.zarc.formattokens.plan", "version": "1.0.0"}),
+        ("profile_version", "1.0.0"),
+        ("profile", "vss_sensor_u32"),
+        ("format", "oaif.model-plan/2.0.0"),
+    ],
+    "oaif.wire-plan/2.0.0": [
+        ("scope", "ONE_MEMBER_REVIEW_ONLY"),
+        ("technology", "json"),
+        ("member", "speed"),
+        ("contract", {"id": "org.zarc.formattokens.wire", "version": "1.0.0"}),
+        ("profile_version", "1.0.0"),
+        ("profile", "json_u32"),
+        ("format", "oaif.wire-plan/2.0.0"),
+    ],
+    "oaif.composition/2.0.0": [
+        ("description", "Synthetic composition exercising oaif.composition/2.0.0; dbits."),
+        ("version", "1.0.0"),
+        ("id", "org.zarc.formattokens.composition"),
+        ("connections", [{"provider": "c1.speed", "consumer": "c2.speed",
+                          "contract": "org.zarc.formattokens.wire"}]),
+        ("components", {"c1": {"provides": ["speed"], "requires": []},
+                        "c2": {"provides": [], "requires": ["speed"]}}),
+        ("contracts", {"org.zarc.formattokens.wire":
+                       {"id": "org.zarc.formattokens.wire", "version": "1.0.0"}}),
+        ("format", "oaif.composition/2.0.0"),
+    ],
+    "oaif.binding/2.0.0": [
+        ("technology_version", "RFC-8259"),
+        ("technology", "json"),
+        ("status", "review_only"),
+        ("members", {"speed": {"target": "org.zarc.formattokens.wire", "classification": "exact",
+                               "assumptions": [], "losses": [], "evidence_refs": []}}),
+        ("version", "1.0.0"),
+        ("id", "org.zarc.formattokens.binding"),
+        ("contract", {"sha256": "0" * 64}),
+        ("format", "oaif.binding/2.0.0"),
+    ],
+    "oaif.binding-catalog/2.0.0": [
+        ("scope", "Synthetic two-row register exercising the catalog token rules only; "
+                  "no row implies qualification."),
+        ("entries", [
+            {"id": "ZSYN-JSON", "name": "Synthetic JSON slice", "layer": "data",
+             "regions": ["global"], "reference": "https://example.invalid/zsyn",
+             "state": "EXECUTABLE_SLICE", "profile": "json_u32", "profile_version": "1.0.0",
+             "scope": "synthetic uint32 scalar", "qualification": "local only",
+             "exercise_kind": "WIRE"},
+            {"id": "ZSYN-TARGET", "name": "Synthetic planned target", "layer": "data",
+             "regions": ["global"], "reference": "https://example.invalid/zsyn2",
+             "state": "PLANNED_NOT_TESTED", "profile": None, "profile_version": None,
+             "scope": "synthetic placeholder", "qualification": "local only",
+             "exercise_kind": None},
+        ]),
+        ("format", "oaif.binding-catalog/2.0.0"),
+    ],
+    "oaif.baseline/2.0.0": [
+        ("counts", {"files": 1}),
+        ("files", [{"path": "README.md", "sha256": "0" * 64, "size": 1}]),
+        ("prior_ci_run", 50424937942),
+        ("prior_ci_tests", 83),
+        ("source_revision", "1" * 40),
+        ("status", "FROZEN_REVIEW_CANDIDATE"),
+        ("format", "oaif.baseline/2.0.0"),
+    ],
+    "oaif.profiles/2": [
+        ("profiles", {"synthetic_review": {"required_facets": ["state"]},
+                      "synthetic_run": {"required_facets": ["delivery", "timing"]}}),
+        ("core", "implicit"),
+        ("format", "oaif.profiles/2"),
+    ],
+    "oaif.release-gates/2": [
+        ("gates", {"consumer_cutover": "NOT_AUTHORIZED",
+                   "normative_admission": "NOT_APPROVED",
+                   "release_authorization": "NOT_GRANTED"}),
+        ("status", "FROZEN_REVIEW_CANDIDATE"),
+        ("candidate_version", "2.0.0"),
+        ("format", "oaif.release-gates/2"),
+    ],
+}
+
+
+def _authored_text(token: str) -> tuple[dict, str]:
+    document = dict(SYNTHETIC_DOCS[token])
+    text = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
+    canonical_order = sorted(document, key=lambda key: [ord(ch) for ch in key])
+    assert list(document) != canonical_order, token + " authored order is already canonical"
+    assert '"format":"' + token + '"' in text, token
+    return document, text
+
+
+def refusal_inputs(token: str, document: dict, text: str) -> list[dict]:
+    canonical = A.canonical_bytes(document).decode("utf-8")
+    const_text = text.replace('"format":"' + token + '"', '"format":"' + RETIRED_TOKEN + '"')
+    return [
+        {"id": "F-CONST", "kind": "refuse", "layer": "validate",
+         "input_text": const_text, "expect_violation_member": "format",
+         "title": "a stale format token fails the declared const of " + token},
+        {"id": "F-DUP", "kind": "refuse", "layer": "read",
+         "input_text": '{"d":1,"d":2,' + canonical[1:], "expect_refusal_needle": "duplicate member",
+         "title": "a duplicate member name is refused on the read path of " + token},
+        {"id": "F-RANGE", "kind": "refuse", "layer": "read",
+         "input_text": '{"big":' + BIG_INT + "," + canonical[1:],
+         "expect_refusal_needle": BIG_INT,
+         "title": "a structural integer past +/- (2^53-1) is refused ahead of " + token},
+        {"id": "F-CLOSED", "kind": "refuse", "layer": "validate",
+         "input_text": canonical[:-1] + ',"zarc_extra":1}', "expect_violation_member": "zarc_extra",
+         "title": "a key outside the closed top level is refused by " + token},
+    ]
+
+
+def build_fixture() -> dict:
+    census = scan_census()
+    rows = vendor_rows()
+    blocks = []
+    for entry in census["tokens"]:
+        token = entry["token"]
+        _const, schema_name = None, entry["declared_at"]["schema"]
+        projection = projection_for(token, schema_name)
+        document, text = _authored_text(token)
+        canonical = A.canonical_bytes(document).decode("utf-8")
+        blocks.append({
+            "token": token,
+            "id": "FT-" + re.sub(r"[^A-Za-z0-9]+", "-", token.replace("oaif.", "")).strip("-").upper(),
+            "input_text": text + "\n",
+            "key_order": list(document),
+            "canonical_text": canonical,
+            "digest": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+            "projection": projection["projection"],
+            "projection_source": projection["projection_source"],
+            "projection_limits": projection["projection_limits"],
+            "refusals": refusal_inputs(token, document, text),
+        })
+    fixture = {
+        "schema": FIXTURE_SCHEMA,
+        "title": "Shared synthetic format-token exercises for the OAIF 2.0.0 candidate",
+        "generated_by": "python -m engineering.tooling.verification.oaif_format_tokens --write",
+        "authority": {"repository": "zarc-labs/OAIF", "commit": A.pin()["candidate_commit"],
+                      "tree": A.pin()["candidate_tree"], "version": A.CANDIDATE_VERSION,
+                      "status": A.STATUS},
+        "steward": {"repository": CONSUMER, "path": FIXTURE_REL,
+                    "census_source": "live scan of docs/upstream/oaif-2.0.0 at the pinned subset"},
+        "consumer_copy": {"repository": COUNTERPART, "path": FIXTURE_REL,
+                          "identity": "the file is copied byte-for-byte; a consumer proves identity "
+                                      "by its own SHA-256 and never re-derives an expectation"},
+        "digest_rule": "SHA-256 over the compact canonical UTF-8 JSON without the final LF "
+                       "(specification/core.md:26).",
+        "claim_limit": "Synthetic instance documents exercising the format vocabulary. These are "
+                       "not upstream bytes and no row here certifies, qualifies or interoperates "
+                       "with a real target.",
+        "census": census,
+        "schema_file_digests": {name: rows["schemas/" + name]["sha256"]
+                                for name in sorted(p.name for p in (ROOT / "schemas").iterdir()
+                                                   if p.name.endswith(".schema.json"))},
+        "blocks": blocks,
+        "counts": {"tokens_with_instances": len(blocks),
+                   "schema_only_tokens": len(census["schema_only_tokens"]),
+                   "exercises": sum(len(b["refusals"]) + 1 for b in blocks)},
+    }
+    return fixture
+
+
+# ---------------------------------------------------------------------------
+# live execution
+# ---------------------------------------------------------------------------
+
+def _zarc_validate(document: dict, projection: dict) -> list[str]:
+    return V.top_level_violations(document, projection)
+
+
+def run_zarc_exercises(fixture: dict) -> dict:
+    """Execute every fixture leg through ZARC's own code and return per-token verdicts."""
+    results = {}
+    for block in fixture["blocks"]:
+        token = block["token"]
+        legs: list[dict] = []
+        text = block["input_text"]
+        try:
+            parsed = A.loads(text)
+        except Exception as exc:  # noqa: BLE001
+            parsed, legs = None, [{"id": block["id"], "kind": "parse", "status": "FAIL",
+                                   "detail": str(exc)}]
+        if parsed is not None:
+            digest = A.document_digest(parsed)
+            violations = _zarc_validate(parsed, block["projection"])
+            authored_order = list(parsed)
+            legs.append({"id": block["id"], "kind": "canonicalize", "status": "PASS" if all((
+                digest == block["digest"],
+                A.canonical_bytes(parsed).decode("utf-8") == block["canonical_text"],
+                authored_order == block["key_order"],
+                hashlib.sha256(A.canonical_bytes(parsed)).hexdigest() == digest,
+            )) else "FAIL", "digest": digest})
+            legs.append({"id": block["id"] + "-SCHEMA", "kind": "schema-pass",
+                         "status": "PASS" if violations == [] else "FAIL",
+                         "detail": violations or None})
+        for refusal in block["refusals"]:
+            status, detail = "FAIL", "no result"
+            if refusal["layer"] == "read":
+                try:
+                    A.loads(refusal["input_text"])
+                    detail = "accepted an input the read clause forbids"
+                except Exception as exc:  # noqa: BLE001
+                    message = str(exc)
+                    if refusal["expect_refusal_needle"] in message:
+                        status, detail = "PASS", message
+                    else:
+                        detail = "refused for a different reason: " + message
+            else:
+                mutated = A.loads(refusal["input_text"])
+                violations = _zarc_validate(mutated, block["projection"])
+                if violations and refusal["expect_violation_member"] in " ".join(violations):
+                    status, detail = "PASS", violations[0]
+                else:
+                    detail = "expected a violation naming " + refusal["expect_violation_member"]
+            legs.append({"id": token_refusal_id(token, refusal["id"]), "kind": "refuse",
+                         "status": status, "detail": detail})
+        results[token] = legs
+    return results
+
+
+def token_refusal_id(token: str, refusal_id: str) -> str:
+    short = token.replace("oaif.", "").replace("/2.0.0", "").replace("/2", "").replace("/", "-")
+    return "FT-" + short.upper() + "-" + refusal_id
+
+
+def run_vendored_legs(fixture: dict) -> dict:
+    """Parse and canonicalise the real vendored bytes for every instance token."""
+    anchors = {row["path"]: row for row in _load_json(ANCHOR_SET)["rows"]}
+    rows = vendor_rows()
+    out = {}
+    for block in fixture["blocks"]:
+        token = block["token"]
+        rel = VENDORED_EXERCISE_PATHS[token]
+        document = S.load_source(ROOT / rel)
+        digest = A.document_digest(document)
+        manifest_row = rows[rel]
+        status = digest and manifest_row["sha256"] == hashlib.sha256(
+            (ROOT / rel).read_bytes()).hexdigest()
+        detail = {"path": rel, "canonical_digest": digest,
+                  "file_sha256": manifest_row["sha256"]}
+        if token in ANCHORED_TOKENS:
+            anchor = anchors.get(rel)
+            detail["anchor_digest_matches"] = bool(anchor) and anchor["canonical_digest"] == digest
+            status = bool(detail["anchor_digest_matches"])
+        if token == "oaif.binding-catalog/2.0.0":
+            states = {}
+            planned_ok = True
+            for entry in document["entries"]:
+                states[entry["state"]] = states.get(entry["state"], 0) + 1
+                if entry["state"] != "EXECUTABLE_SLICE" and not (
+                        entry["exercise_kind"] is None and entry["profile"] is None):
+                    planned_ok = False
+            detail["states"] = states
+            detail["planned_rows_null_kind_and_profile"] = planned_ok
+            status = status and planned_ok
+        out[token] = {"status": "PASS" if status else "FAIL", "detail": detail}
+    return out
+
+
+def run_vectors_leg() -> dict:
+    """The independent-anchor row: ZARC's leg of the shared vector set, run live."""
+    report = V.check()
+    blob = hashlib.sha1(b"blob %d\0" % len(VECTORS_OUT.read_bytes())
+                        + VECTORS_OUT.read_bytes()).hexdigest()
+    return {"status": "PASS" if report["status"] == "PASS" else "FAIL",
+            "vectors": report["vectors"], "problems": report["problems"],
+            "fixture_git_blob": blob, "fixture_sha256": report["digest"]}
+
+
+def serialise(document: dict) -> str:
+    return json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def _best_class(classes: list[str]) -> str:
+    """The headline class for a token. A measured disagreement leads; an inventory row
+    (CARRIED_VERBATIM) never masks a leg that was not run."""
+    for candidate in ("DISAGREE_MEASURED", "AGREE_MEASURED", "SINGLE_SIDE_MEASURED",
+                      "AGREEMENT_NOT_INDEPENDENT", "NOT_RUN", "CARRIED_VERBATIM"):
+        if candidate in classes:
+            return candidate
+    return "NOT_RUN"
+
+
+def build_record(fixture: dict) -> dict:
+    """Derive the coverage record from live runs. Nothing here is copied from prose."""
+    census = fixture["census"]
+    exercises = run_zarc_exercises(fixture)
+    vendored = run_vendored_legs(fixture)
+    vectors = run_vectors_leg()
+    fixture_bytes = FIXTURE_OUT.read_bytes() if FIXTURE_OUT.exists() else serialise(fixture).encode("utf-8")
+    rows: list[dict] = []
+    for entry in census["tokens"]:
+        token = entry["token"]
+        block = next(b for b in fixture["blocks"] if b["token"] == token)
+        synth = exercises[token]
+        all_passed = all(leg["status"] == "PASS" for leg in synth)
+        vend = vendored[token]
+        exercises_rows = [{
+            "id": "X-VENDORED-PARSE-CANONICALIZE", "kind": "canonicalize",
+            "basis": "vendored-bytes", "path": VENDORED_EXERCISE_PATHS[token],
+            "implementation": "engineering.integration.oaif_candidate.source.load_source + "
+                              "engineering.tooling.verification.oaif_candidate_authority.document_digest",
+            "evidence_class": "SINGLE_SIDE_MEASURED" if vend["status"] == "PASS" else "NOT_RUN",
+            "status": vend["status"],
+            "reason": None if vend["status"] == "PASS" else "vendored leg failed live: "
+                      + json.dumps(vend["detail"], sort_keys=True),
+            "evidence": vend["detail"],
+            "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no "
+                    "candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+        }, {
+            "id": "X-SYNTHETIC-PARSE-CANONICALIZE", "kind": "canonicalize",
+            "basis": "synthetic-fixture", "path": FIXTURE_REL,
+            "implementation": "engineering.tooling.verification.oaif_candidate_authority.loads/"
+                              "canonical_bytes (core.md:26 profile)",
+            "evidence_class": "AGREEMENT_NOT_INDEPENDENT" if all_passed else "NOT_RUN",
+            "status": "PASS" if all_passed else "FAIL",
+            "reason": None if all_passed else "synthetic legs did not pass live",
+            "evidence": {"digest": block["digest"]},
+            "note": "Expectation authored by the steward's authority-derived generator; both "
+                    "consumers measure their own implementation against it, so agreement is "
+                    "real but not independent of the expectation's author.",
+        }, {
+            "id": "X-SYNTHETIC-SCHEMA-PASS", "kind": "schema-pass", "basis": "synthetic-fixture",
+            "implementation": "engineering.tooling.verification.oaif_candidate_vectors."
+                              "top_level_violations against the vendored projection",
+            "evidence_class": "AGREEMENT_NOT_INDEPENDENT" if all_passed else "NOT_RUN",
+            "status": "PASS" if all_passed else "FAIL",
+            "reason": None if all_passed else "schema-pass leg did not pass live",
+            "evidence": {"projection_source": block["projection_source"],
+                         "projection_limits": block["projection_limits"]},
+        }, {
+            "id": "X-SYNTHETIC-REFUSALS", "kind": "refuse", "basis": "synthetic-fixture",
+            "implementation": "core.md:24 read refusals + projection violations",
+            "evidence_class": "AGREEMENT_NOT_INDEPENDENT" if all_passed else "NOT_RUN",
+            "status": "PASS" if all_passed else "FAIL",
+            "reason": None if all_passed else "refusal legs did not pass live",
+            "evidence": {"leg_ids": [leg["id"] for leg in synth if leg["kind"] == "refuse"]},
+        }]
+        if token == "oaif/2.0.0" and vectors["status"] == "PASS":
+            exercises_rows.append({
+                "id": "X-VECTORS-UPSTREAM-ANCHOR", "kind": "parse", "basis": "shared-vector-set",
+                "path": VECTORS_OUT.relative_to(REPO).as_posix(),
+                "implementation": "engineering.tooling.verification.oaif_candidate_vectors.check",
+                "evidence_class": "AGREE_MEASURED", "status": "PASS",
+                "reason": None,
+                "evidence": {"fixture_git_blob": vectors["fixture_git_blob"],
+                             "anchor": "OAIF publishes this digest in examples/temperature."
+                                       "binding.json /contract/sha256"},
+                "note": "Both consumers execute C-01 against an expectation published upstream "
+                        "before either consumer ran; each repository gates byte identity of the "
+                        "shared set. Counterpart leg: " + COUNTERPART
+                        + " tests/zarc-oaif-200-vectors.test.mjs.",
+            })
+        rows.append({
+            "token": token, "declared_at": entry["declared_at"],
+            "census_source": "live vendored scan",
+            "token_class": _best_class([row["evidence_class"] for row in exercises_rows]),
+            "exercises": exercises_rows,
+        })
+    for entry in census["schema_only_tokens"]:
+        rows.append({
+            "token": entry["token"], "declared_at": entry["declared_at"],
+            "census_source": "live vendored scan", "token_class": "NOT_RUN",
+            "exercises": [{
+                "id": "X-CENSUS-INVENTORY", "kind": "reference-slice", "basis": "vendored-bytes",
+                "path": entry["declared_at"]["schema"],
+                "implementation": "schema const transcription only",
+                "evidence_class": "CARRIED_VERBATIM", "status": "PASS", "reason": None,
+                "evidence": {"sha256_file": fixture["schema_file_digests"][
+                    pathlib.PurePosixPath(entry["declared_at"]["schema"]).name]},
+            }, {
+                "id": "X-NO-EXERCISE", "kind": "parse", "basis": "synthetic-fixture",
+                "implementation": "not implemented in this wave",
+                "evidence_class": "NOT_RUN", "status": "NOT_RUN",
+                "reason": "no instance document for this token exists in the vendored subset and "
+                          "this wave deliberately did not fabricate one; the schema const is "
+                          "inventoried, not exercised",
+            }],
+        })
+    by_class: dict[str, int] = {}
+    by_kind: dict[str, int] = {}
+    for row in rows:
+        for exercise in row["exercises"]:
+            by_class[exercise["evidence_class"]] = by_class.get(exercise["evidence_class"], 0) + 1
+            by_kind[exercise["kind"]] = by_kind.get(exercise["kind"], 0) + 1
+    record = {
+        "schema": RECORD_SCHEMA, "consumer": CONSUMER, "counterpart": COUNTERPART,
+        "generated": GENERATED,
+        "generated_by": "python -m engineering.tooling.verification.oaif_format_tokens --write",
+        "title": "OAIF 2.0.0 format-token coverage exercised by zarc-labs/ZARC consumer code",
+        "authority": fixture["authority"],
+        "fixture": {"path": FIXTURE_REL, "sha256": hashlib.sha256(fixture_bytes).hexdigest(),
+                    "git_blob": hashlib.sha1(b"blob %d\0" % len(fixture_bytes)
+                                             + fixture_bytes).hexdigest(),
+                    "size": len(fixture_bytes)},
+        "shared_vectors": {"path": VECTORS_OUT.relative_to(REPO).as_posix(),
+                           "git_blob": vectors["fixture_git_blob"],
+                           "sha256": vectors["fixture_sha256"],
+                           "status": vectors["status"]},
+        "evidence_vocabulary": list(EVIDENCE_VOCABULARY),
+        "evidence_legend": dict(EVIDENCE_LEGEND),
+        "claim_limit": "Representative coverage of the candidate format vocabulary measured with "
+                       "ZARC consumer code and synthetic fixtures. No row certifies, qualifies or "
+                       "claims interoperability with a real target; the vendored-bytes legs are "
+                       "single-sided because only ZARC holds the bytes; the shared-anchor row is "
+                       "the only agreement against an upstream-published expectation. Product "
+                       "acceptance is NOT_RUN.",
+        "rows": rows,
+        "counts": {"tokens": len(rows),
+                   "instance_tokens": len(census["tokens"]),
+                   "schema_only_tokens": len(census["schema_only_tokens"]),
+                   "by_token_class": {cls: sum(1 for r in rows if r["token_class"] == cls)
+                                      for cls in EVIDENCE_VOCABULARY if any(
+                                          r["token_class"] == cls for r in rows)},
+                   "by_exercise_class": by_class, "by_kind": by_kind},
+    }
+    return record
+
+
+def write_all() -> dict:
+    fixture = build_fixture()
+    FIXTURE_OUT.parent.mkdir(parents=True, exist_ok=True)
+    FIXTURE_OUT.write_text(serialise(fixture), encoding="utf-8", newline="\n")
+    record = build_record(fixture)
+    RECORD_OUT.parent.mkdir(parents=True, exist_ok=True)
+    RECORD_OUT.write_text(serialise(record), encoding="utf-8", newline="\n")
+    return {"fixture": {"path": FIXTURE_REL, "bytes": FIXTURE_OUT.stat().st_size},
+            "record": {"path": RECORD_REL, "bytes": RECORD_OUT.stat().st_size},
+            "counts": record["counts"]}
+
+
+def check_all() -> dict:
+    fixture = build_fixture()
+    problems: list[str] = []
+    if FIXTURE_OUT.read_bytes().decode("utf-8") != serialise(fixture):
+        problems.append("tests/fixtures/oaif-200/format-tokens.json differs from the derived set")
+    record = build_record(fixture)
+    if RECORD_OUT.read_bytes().decode("utf-8") != serialise(record):
+        problems.append("the committed coverage record differs from a fresh live derivation")
+    for row in record["rows"]:
+        for exercise in row["exercises"]:
+            if exercise["evidence_class"] not in EVIDENCE_VOCABULARY:
+                problems.append(row["token"] + ": class outside the vocabulary")
+            if exercise["evidence_class"] == "NOT_RUN" and not exercise.get("reason"):
+                problems.append(row["token"] + ": NOT_RUN row without a reason")
+    return {"status": "PASS" if not problems else "FAIL", "problems": problems,
+            "counts": record["counts"]}
+
+
+def main(argv=None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    arguments = parser.parse_args(argv)
+    if arguments.write:
+        print(json.dumps(write_all(), indent=2, sort_keys=True))
+        return 0
+    report = check_all()
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0 if report["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
