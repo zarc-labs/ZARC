@@ -226,6 +226,26 @@ and who may change each, are in the cutover plan.
    these as a new `PREMERGE_GATES` entry would violate that rule, because no admitted consolidated
    gate owns them.
 
+   **Closed by #1578 on this branch.** The ten suites are now steps inside
+   `verify-architecture.yml` — an already admitted consolidated gate (`main-verification.yml:35`) that
+   the subset already calls — so no gate was added and `PREMERGE_GATES` is unchanged. The stated reason
+   a new gate was not used is measured rather than stylistic: `premerge_budget` reports 55 declared
+   minutes against `PREMERGE_MAX_TOTAL_TIMEOUT = 60`, so a fifth called workflow breaches the budget on
+   arrival. After the change the map lists two executors for each of the ten, `discovery_rules` stays
+   52, `suites_only_in_aggregate_campaign` falls 218 → 208 and `suites_with_one_executor` 238 → 228;
+   the gate's pre-merge surface becomes 359 tests across 20 modules, ~99 s of measured local runtime
+   for the ten added suites.
+10. **`FIXED-IN-CAMPAIGN` (residual M35, found while doing item 9)** — `generate_test_command_map`
+   scanned every line of every CI source with no comment filter, so an explanatory `#` line quoting the
+   campaign's discovery command registered a **real discovery rule** for that workflow. Measured effect
+   of one comment block: `discovery_rules` 52 → 53, `suites_only_in_aggregate_campaign` 218 → **0**,
+   `suites_with_one_executor` 238 → 20 — the generated artifact claimed a minutes-scale gate executes
+   218 suites it never runs, and `test_discovery_rules_are_all_attributable_to_a_file` stayed green
+   because the bogus rule was still attributable to a real file. `collect_rules` now skips comment-only
+   lines, matching the filter `aggregate_verification._runnable_lines` already applies to the
+   heavy-gate decision, and `test_a_comment_never_registers_a_ci_command` pins it. Boundary: this is a
+   comment filter, not a parser — a command inside a quoted string still registers.
+
 ## 7. Explicit non-claims
 
 - No cutover, retarget, tag or publication occurred. `main` is unmoved on both product repos.
