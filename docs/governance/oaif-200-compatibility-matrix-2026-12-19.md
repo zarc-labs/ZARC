@@ -242,6 +242,28 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   (`oaif.candidate-format-tokens/1`, `oaif.consumer-candidate-pin/1`, `oaif.release-gates/1`) are
   pre-existing ZARC record schemas and one pin-refusal negative control the earlier denominator missed,
   not new residue; the Studio figure **29** is left as published because Studio was not re-measured here.
+  **Third pass, 2026-12-19, at the merged tip `6b12c345` (pre-main `5343ebc7`).** The census was re-run the
+  way the gate runs it —
+  `PYTHONPATH=src python -m engineering.tooling.verification.oaif200_token_census . <studio> --check --adjudication docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json`
+  → *40 adjudicated, 0 unadjudicated, 0 problems*, exit 0 — and it measures **40** distinct out-of-band
+  tokens, **38** pre-2.0.0 and the same 2 consumer-authored 2.x, over **2874** tracked files. The population
+  did not move from the second pass; only the file count did (2872 at `11448ea5`, 2874 here) and the two
+  paths are `tests/fixtures/oaif-200/yaml-refusals.json` and `tests/test_oaif200_yaml_refusals.py`, which
+  came in with the D-09 refusal set and contain no format token. Studio was measured rather than carried:
+  in a detached checkout of the current published pre-main `ff5f0f14` the same census measures 2919 tracked
+  files, **15** distinct out-of-band tokens, all 15 pre-2.0.0, over 111 sites, while a detached checkout of
+  `78ff41f2` reproduces the published **29** / 29 / 127 sites / 2837 files exactly. The Studio number is a
+  function of the revision measured — fifteen of the tokens recorded Studio-side at `78ff41f2` no longer
+  occur at `ff5f0f14` — so both are held in the register, each labelled with its revision, and the pinned
+  population is the ZARC one. The `AGREE_MEASURED` refusal also still holds at that tip: `gh api
+  repos/zarc-labs/ZARC-Studio/branches/pre-main` reports `ff5f0f14` (`2da64103` is an ancestor of it, not the
+  tip), and reading `gh api repos/zarc-labs/ZARC-Studio/git/trees/ff5f0f14?recursive=1` over its 3003 tree
+  entries finds no `legacy-format-tokens` path and no gate equivalent to
+  `tests/test_oaif200_legacy_token_adjudication.py`; the nearest names are still `lab/legacy-format-metadata.mjs`
+  and `tests/agent06-legacy-formats.test.mjs`, and the shared `tests/fixtures/oaif-200/format-tokens.json`
+  is still byte-identical to the ZARC blob (`e00f19fe6635ecdc77dd67ffb0de920d32979463`) with
+  `oaif.candidate-format-tokens/1` on line 1207 on both sides. **`D-16` therefore stays
+  `SINGLE_SIDE_MEASURED`**; the second side has still not been measured by Studio's own gate.
 - **D-17.** Upstream counts are representative, not certification: 103 catalog entries, 48 executable
   reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
   qualified**. This campaign changed no qualification state and relabels no reference exercise, schema

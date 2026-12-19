@@ -17,12 +17,13 @@
     "built_utc": "2026-12-19T08:45:33Z"
   },
   "method": {
-    "tool": "src/engineering/tooling/verification/oaif200_token_census.py",
+    "tool": "engineering.tooling.verification.oaif200_token_census (file: src/engineering/tooling/verification/oaif200_token_census.py)",
     "token_pattern": "\\b(?:[a-z][a-z0-9]*\\.)?oaif(?:\\.[A-Za-z0-9][A-Za-z0-9_-]*)?/[0-9]+(?:\\.[0-9]+)*\\b",
     "population": "git ls-files in each repository, text suffixes only, __pycache__ excluded",
     "band_definition": "A token is CURRENT_2_0_0 if it occurs in the byte-verified vendored subset docs/upstream/oaif-2.0.0/; otherwise it is outside the band and must be adjudicated.",
     "correction_to_prior_probe": "MEASURED CORRECTION 2026-12-19. RI-13 and matrix row D-16 recorded '18 distinct non-2.0.0 tokens in ZARC and 17 in Studio'. Re-derived with the census above: 17 distinct pre-2.0.0 tokens in ZARC and 29 in Studio, plus two ZARC-authored tokens in the 2.x band. The Studio figure is the one that was materially wrong; no defensible path rule reproduces 17. Two further defects in the earlier number: it was measured with a pattern anchored on 'oaif' rather than on the optional dotted namespace, which reports draft.oaif.observation/1 with its namespace stripped, a name that exists nowhere, and it counted the vendored band as 10 tokens where the vendored tree measures 13.",
-    "measurement_controls": "The census refuses to conclude on fewer than 500 tracked files, and the builder refuses to emit a record for a token absent from the adjudication table, so a token cannot be added to either tree without appearing here."
+    "measurement_controls": "The census refuses to conclude on fewer than 500 tracked files, and the builder refuses to emit a record for a token absent from the adjudication table, so a token cannot be added to either tree without appearing here.",
+    "command": "PYTHONPATH=src python -m engineering.tooling.verification.oaif200_token_census <zarc-path> <studio-path> --json <out>; gate form adds --check --adjudication docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json"
   },
   "measured_baseline": {
     "vendored_2_0_0_band_size": 13,
@@ -43,30 +44,33 @@
     ],
     "repositories": {
       "zarc-labs/ZARC": {
-        "tracked_files": 2790,
-        "pre_2_0_0_distinct_tokens": 17,
-        "out_of_band_distinct_tokens": 19,
+        "tracked_files": 2874,
+        "pre_2_0_0_distinct_tokens": 38,
+        "out_of_band_distinct_tokens": 40,
+        "re_measured_2026_12_19": "MEASURED CORRECTION, second pass. This block shipped as tracked_files 2790, pre_2_0_0_distinct_tokens 17, out_of_band_distinct_tokens 19. Those numbers measured the pre-register tree and cannot survive the package that records them: the census population is git ls-files over every text suffix including docs/governance, and this register plus the corrected matrix and migration prose enumerate every token as literal text, so landing the adjudication made the register itself the largest token site in ZARC. Re-measured at this tip with the relocated census module the population is 40 distinct out-of-band tokens, 38 of them pre-2.0.0 and the same 2 consumer-authored 2.x, and 37 of the 40 were already adjudicated - the three genuinely new ones are oaif.candidate-format-tokens/1, oaif.consumer-candidate-pin/1 and oaif.release-gates/1, each now carrying a row. The pre-2.0.0 count moved from 17 to 38 by governance-prose inflation, not by new residue: no token here was introduced by a production path.",
         "consumer_authored_2x_tokens": [
           "draft.oaif.observation/2",
           "oaif.consumer-review-pin/2"
         ],
-        "vendored_byte_verified": true
+        "vendored_byte_verified": true,
+        "re_measured_2026_12_19_third_pass": "MEASURED CORRECTION, third pass, 2026-12-19, at the merged tip 6b12c345 (pre-main 5343ebc7). The counts in this block are unchanged by that merge: the census reads 2874 tracked files and finds 40 distinct out-of-band tokens, 38 of them pre-2.0.0 and the same 2 consumer-authored 2.x, over 205 hit sites, with the vendored band still 13. tracked_files above was recorded as 2872 when the second-pass note was written at 11448ea5; the two additional paths are tests/fixtures/oaif-200/yaml-refusals.json and tests/test_oaif200_yaml_refusals.py, which arrived with the D-09 refusal set and contain no format token, so the file count moved and the token population did not. The gate runs as PYTHONPATH=src python -m engineering.tooling.verification.oaif200_token_census <zarc> <studio> --check --adjudication docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json. The three rows for oaif.candidate-format-tokens/1, oaif.consumer-candidate-pin/1 and oaif.release-gates/1 were re-derived from this tree, and their recorded sites exclude this register itself, which a dated register cannot enumerate. Sites in the pre-existing rows remain the coordinates measured at the revision named in measured_at; the token set they name is unchanged here, and no token was merged, renamed or dropped to reach these numbers."
       },
       "zarc-labs/ZARC-Studio": {
         "tracked_files": 2837,
         "pre_2_0_0_distinct_tokens": 29,
         "out_of_band_distinct_tokens": 29,
         "consumer_authored_2x_tokens": [],
-        "vendored_byte_verified": false
+        "vendored_byte_verified": false,
+        "re_measured_2026_12_19_third_pass": "MEASURED CORRECTION, third pass, 2026-12-19. The fields above reproduce and are kept: re-running the census in a detached checkout of studio_revision 78ff41f2 gives 2837 tracked files, 29 distinct out-of-band tokens, 29 pre-2.0.0 and 127 hit sites. The Studio tree has since moved, and gh api repos/zarc-labs/ZARC-Studio/branches/pre-main reports ff5f0f14099217a9b032fa49541c53d9af74a146 (2da64103 is an ancestor of that tip, not the tip). In a detached checkout of ff5f0f14 the same census measures 2919 tracked files, 15 distinct out-of-band tokens, all 15 pre-2.0.0, and 111 hit sites; every one of those 15 is already adjudicated in this register. Fifteen of the tokens recorded Studio-side at 78ff41f2 no longer occur at ff5f0f14 - draft.oaif.numeric-scaling/1 leaves with the deep-consumer paths, for example - and tests/fixtures/oaif-200/format-tokens.json, which carries oaif.candidate-format-tokens/1 at ff5f0f14, is not in the Studio tree at 78ff41f2. This block therefore stays labelled to 78ff41f2 as the population the residual was adjudicated against, with the current-tip figures recorded beside it rather than over it; no Studio disposition was added, removed or reclassified on the strength of the moved tree."
       }
     },
-    "total_adjudicated_tokens": 37,
+    "total_adjudicated_tokens": 40,
     "disposition_tally": {
-      "RETIRE_AFTER_AUTHORIZATION": 27,
+      "CONSUMER_OWNED_RECORD_SCHEMA": 5,
+      "CURRENT_2_0_0": 1,
       "HISTORICAL_AUTHORIZED": 4,
-      "INTENTIONAL_NEGATIVE_CONTROL": 2,
-      "CONSUMER_OWNED_RECORD_SCHEMA": 3,
-      "CURRENT_2_0_0": 1
+      "INTENTIONAL_NEGATIVE_CONTROL": 3,
+      "RETIRE_AFTER_AUTHORIZATION": 27
     }
   },
   "disposition_vocabulary": {
@@ -79,6 +83,34 @@
     "CONSUMER_OWNED_RECORD_SCHEMA": "The token is ZARC's or Studio's own record-format identifier, not an OAIF contract revision. The 'pre-2.0.0 format token' framing is a category error for these; they are kept and are out of scope for OAIF migration in either milestone."
   },
   "tokens": [
+    {
+      "token": "oaif.candidate-format-tokens/1",
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "shared format-token fixture owner",
+      "reason": "Schema identifier of ZARC's own format-token coverage input: src/engineering/tooling/verification/oaif_format_tokens.py:55 binds it as FIXTURE_SCHEMA and tests/fixtures/oaif-200/format-tokens.json:1207 declares it. It names a ZARC record format, not an OAIF contract revision, so it is not migration residue and Milestone B retirement does not apply; changing it desynchronises the fixture pair that the D-15 coverage record is generated from. Re-verified at the merged tip 6b12c345 rather than transplanted from the branch. The Studio side was read, not assumed, and the revision matters: the byte-identical fixture blob e00f19fe6635ecdc77dd67ffb0de920d32979463 carries this token at line 1207 in ZARC and in ZARC-Studio at cba177eb and at the current pre-main ff5f0f14, but the fixture is absent from Studio at 78ff41f2, which is the revision the Studio population of this register was measured at. A shared fixture is a shared input, not a Studio adjudication, which is why matrix row D-16 stays SINGLE_SIDE_MEASURED.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 12,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1332",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:230",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:242",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:265",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:55",
+            "tests/fixtures/oaif-200/format-tokens.json:1207"
+          ]
+        }
+      }
+    },
     {
       "token": "oaif.candidate-vectors/1",
       "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
@@ -122,6 +154,27 @@
           "sites": [
             "docs/oaif-2.0.0-candidate-reference.json:2",
             "tests/zarc-oaif-200-reference.test.mjs:143"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.consumer-candidate-pin/1",
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "consumer candidate-pin owner",
+      "reason": "Schema constant PIN_SCHEMA of ZARC's own candidate-pin record at src/engineering/integration/oaif_candidate/pin.py:38, re-verified at the merged tip 6b12c345. It is the sibling of the already-recorded oaif.consumer-review-pin/1 and /2: it names a ZARC record format, not an OAIF contract revision, so counting it as pre-2.0.0 migration residue repeats the category error this register corrects for oaif.candidate-vectors/1, and no retirement is claimed or authorised here. ZARC-Studio has no counterpart path - it carries no src/engineering tree - measured at 78ff41f2 and again in a detached checkout of the current pre-main ff5f0f14, so the row is recorded ZARC-side only and the Studio population was not assumed for it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 5,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1332",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:242",
+            "src/engineering/integration/oaif_candidate/pin.py:38"
           ]
         }
       }
@@ -301,6 +354,26 @@
           "sites": [
             "tests/fixtures/oaif-200/vectors.json:507",
             "tests/fixtures/oaif-200/vectors.json:518"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.release-gates/1",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "candidate-pin test author",
+      "reason": "Present because a test requires a stale value to be refused, so it is not residue and correcting it would delete a rejection case. tests/test_oaif200_candidate_pin.py:259 sets measured_gates.format to this 1.x identifier inside test_verification_refuses_a_pin_that_paraphrased_the_candidate and asserts the verdict comes back VENDORED_PIN_BLOCKED with the gate format named among the breaches; re-read at the merged tip 6b12c345. Stated as a reading of the assertion, because that file does not currently execute here: tests/test_oaif200_candidate_pin.py errors at setUpClass on this tree and on pre-main 5343ebc7 for a reason unrelated to this token - docs/oaif-2.0.0-candidate-pin.json carries schema oaif.consumer-review-pin/2 while src/engineering/integration/oaif_candidate/pin.py requires oaif.consumer-candidate-pin/1 - and the pin file is on this register's own do_not_edit list, so this change neither fixes nor depends on it. The token stays adjudicated as a negative control on the strength of the code that is present, not of a green run. The current-band sibling oaif.release-gates/2 is the exercised token and is recorded in docs/governance/oaif-200-format-token-coverage-2026-12-19.json. This row is deliberately not closed by deleting the negative control: the disposition records that the token is here on purpose, and no approval or waiver is implied by that. ZARC-Studio has no counterpart test path at 78ff41f2 or at the current pre-main ff5f0f14, so the Studio population was not measured for it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 4,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1332",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:242",
+            "tests/test_oaif200_candidate_pin.py:259"
           ]
         }
       }
