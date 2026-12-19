@@ -92,7 +92,8 @@
       "stale_because": "OAIF 2.0.0 has specification/ (singular); specifications/ does not exist at 932cdee7.",
       "effect": "Returns 'incomplete' for every valid 2.0.0 checkout, so resolve_oaif_root() yields None and the OAIF contract-surface suite skips. Root cause of SR-02 and of the 12 inert tests.",
       "disposition": "CANDIDATE_REPOINT",
-      "status": "BLOCKED_PENDING_APPROVAL — code-owner correction required"
+      "status": "BLOCKED_PENDING_APPROVAL — code-owner correction required",
+      "resolution": "RESOLVED_IN b088e8d2 (PR #1541, content commit 90ae3b3d): the predicate now returns legacy / oaif200 / incomplete / absent and only legacy resolves. The line anchor moved with the change — measured at 39e60daa this was contracts.py:107, at b088e8d2 it is contracts.py:127. The status above is the state at zarc_revision_measured and is kept as authored; this field records what closed it."
     },
     {
       "id": "SR-02",
@@ -100,7 +101,8 @@
       "owner_scope": "code agent (src/**)",
       "asserts": "Human-readable skip reason naming 'schemas/ or specifications/'.",
       "stale_because": "Same plural tree name; the message now misdescribes a healthy 2.0.0 checkout.",
-      "disposition": "CANDIDATE_REPOINT"
+      "disposition": "CANDIDATE_REPOINT",
+      "resolution": "RESOLVED_IN b088e8d2 (PR #1541): the skip and refusal reasons are built from RETIRED_LEGACY_SURFACE and describe_checkout(), so they name the layout that was actually found instead of asserting the plural tree. SR-03 and SR-04 are deliberately unchanged — retiring the legacy DRAFT locators is the cutover, not this repair."
     },
     {
       "id": "SR-03",

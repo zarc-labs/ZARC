@@ -26,19 +26,29 @@ prose it stranded, now followed through at every site that restates a pin.
     the OAIF gate state quoted verbatim (`normative_admission NOT_APPROVED`,
     `consumer_cutover NOT_AUTHORIZED`).
   - `docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md` — **the flagship finding.**
-    The OAIF consumer adapter is silently inert against 2.0.0:
-    `src/engineering/integration/oaif_consumer/contracts.py:107` requires both `schemas/` and
-    `specifications/` (plural), 2.0.0 ships `specification/` (singular), so `resolve_oaif_root()`
-    returns `None` and `tests/test_e02_oaif_contract_surface.py` reports `OK (skipped=12)` over
-    all 12 of its tests inside a green `Ran 64 tests`. Classified **FAIL-OPEN**. A skipped test
-    is not a passed test; the compatibility statement those twelve skips hide has never been
-    executed. Correction belongs to the code owner and is not made here.
+    ZARC's live OAIF consumer adapter cannot recognize a 2.0.0 checkout:
+    `src/engineering/integration/oaif_consumer/contracts.py:107` (measured at `39e60daa`) gates a
+    checkout's validity on both `schemas/` **and** `specifications/` (plural), while 2.0.0 ships
+    `specification/` (singular), so `resolve_oaif_root()` returns `None` and the contract surface
+    is never exercised against the candidate. Classified **FAIL-OPEN** on the predicate: three
+    distinct checkout states collapsed into one label, so a green job could not tell "2.0.0 works"
+    from "2.0.0 was never looked at", and no artifact accounted for the coverage the collapse left
+    as a gap. The twelve skips are **named, not silent** — class-level guards whose reason text
+    already read `NOT_RUN … not evidence of compatibility`; the first draft of this record said
+    "silently inert over all 12 tests", which is corrected in that document and in PR #1541 rather
+    than quietly rewritten. Repaired by PR #1541, merged at `b088e8d2`.
   - `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` — controlled
-    inventory of 32 stale OAIF reference sites with `path:line`, what each asserts and its
-    disposition (`CANDIDATE_REPOINT` 19, `HISTORICAL_IMMUTABLE` 10, `PRESERVE_AUTHORIZED_PATH`
-    2, `MIGRATED_CANDIDATE` 1; 4 blocked pending an owner or code-owner decision). Records six
-    pre-2.0.0 revisions still cited in tracked content (`9040bd3f`, `3ccaa7a4`, `0741c52b`,
-    `0ca442da`, `f235db18`, `1312fb79`) plus `d5e841f8`. Three sites the commissioning brief did
+    inventory of 41 stale OAIF reference sites with `path:line`, what each asserts and its
+    disposition (`CANDIDATE_REPOINT` 20, `HISTORICAL_IMMUTABLE` 13, `MIGRATED_CANDIDATE` 6,
+    `PRESERVE_AUTHORIZED_PATH` 2; 5 rows carry a `BLOCKED_PENDING_APPROVAL` status naming the
+    decision they wait on, 1 a `VERIFIED` status, 35 none). `sweep_scope` declares the coverage
+    rather than asserting it: **2700** tracked paths at `4acf8985` were read as bytes and searched
+    for **11** OAIF revision prefixes; **30** name a revision, **21** were named by the first pass,
+    **9** (SR-33 to SR-41) were added by the coverage repair and **0** remain unnamed, and what was
+    **not** swept is listed too (untracked/ignored files, the generated `build/` tree, object
+    content inside the 2026-12-16 Jira archive). Records six pre-2.0.0 revisions still cited in
+    tracked content (`9040bd3f`, `3ccaa7a4`, `0741c52b`, `0ca442da`, `f235db18`, `1312fb79`) plus
+    `d5e841f8`. Three sites the commissioning brief did
     not list were found: a fourth `0741c52b` pin at
     `src/engineering/simulation/oaif_review.py:13`, `d5e841f8` at
     `structural-migration-status-2026-12-17.md:16`, and four still-`TO DO` rows
@@ -71,9 +81,34 @@ the cutover decision, which remains `NOT_AUTHORIZED`. The dead
 `docs/governance/component-ownership-registry.json`, are repaired by open PR #1533 and were
 not duplicated here; the version-identity gap and the `bound_revisions.oaif` inconsistency that
 PR #1533 leaves behind are itemized in the candidate-consumption record.
+- ZARC can now reproduce OAIF's declared canonical form for the frozen 2.0.0 review
+  candidate from committed bytes, without an OAIF checkout on the machine:
+  `src/engineering/integration/oaif_candidate/` carries a bounded strict reader
+  (`source.py`), the canonical representation re-exported from ZARC's single
+  canonicalization implementation (`representation.py`, so no second digest helper
+  exists on this path), and `vectors/oaif200-anchor-set.json`, 31 upstream authority
+  digests recorded at `932cdee7` across six declared candidate formats.
+  `tests/test_oaif200_canonical_anchors.py` reproduces all 31 from
+  `docs/upstream/oaif-2.0.0/` and refuses to skip. It is a determinism and byte-identity
+  proof only: OAIF's own gates at the pinned revision still read `normative_admission
+  NOT_APPROVED` and `consumer_cutover NOT_AUTHORIZED`, and product acceptance remains
+  NOT RUN.
 
 ### Changed
 
+- The OAIF consumer checkout classifier now measures the layout instead of failing open on a
+  skip (PR #1541, merged at `b088e8d2`). `_oaif_checkout_status()` in
+  `src/engineering/integration/oaif_consumer/contracts.py` returns four states — `legacy`,
+  `oaif200`, `incomplete`, `absent` — and **only `legacy` resolves**: a 2.0.0 tree is named
+  `oaif200` and refused with the reason upstream records (`consumer_cutover NOT_AUTHORIZED`),
+  pointing at `engineering.integration.oaif_candidate` as the candidate path. `describe_checkout()`
+  reports which retired paths are absent and how much of the legacy surface survives, so an
+  incomplete checkout can no longer be mistaken for a compatible one. Retiring the legacy layout
+  or repointing `docs/oaif-review-pin.json` is not this change's call: those files,
+  `docs/upstream/**`, `docs/requirements/**` and `.github/workflows/verify.yml` are zero-diff in
+  #1541. `tests/test_e02_oaif_contract_surface.py` grows 15 → 28 tests with `skipped` still 12 by
+  design, because the added tests are the ones that always run; the skip reasons now name the
+  checkout that was found, the retired surface, and the accounting class that holds the gaps.
 - Nine dependency bumps merged between `30db685b` (the revision `v1.0.0` names) and
   `d3f39bec`: `tomli` 2.3.0 → 2.5.0 (#1515), `coverage` 7.6.12 → 7.16.2 (#1517),
   `protobuf` 6.33.6 → 7.37.0 (#1519), `lxml` 6.1.1 → 6.2.1 (#1521), `cryptography`

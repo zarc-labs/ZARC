@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# OAIF 2.0.0 consumer adapter is silently inert — fail-open condition (2026-12-19)
+# OAIF 2.0.0 consumer adapter cannot recognise the candidate layout — fail-open predicate (2026-12-19)
 
 Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-19`. AI-assisted work. No reviewer,
 approver or review date is recorded here; none was supplied. Nothing in this document
@@ -149,3 +149,53 @@ that any part of it is complete:
 3. Owner decision: until (1) lands, no statement that ZARC's consumer surface was
    exercised against OAIF 2.0.0 is supportable.
 4. Register owner: re-publish the revision-bound review register after these paths settle.
+
+## 8. Correction to this record, and its resolution (2026-12-19)
+
+**§1 and §3 over-stated the symptom, and the correction is recorded rather than
+rewritten.** This document says the module is "12 tests out of 12 — the entire module is
+inert" and that the skips are silent. That measurement is true of `67af0dfc`, the head of
+the parallel PR #1535 line, which carries 12 `def test_` methods, one bare
+`unittest.skipUnless(OAIF_ROOT is not None, …)` and no revision guard. It is **not** true
+of the integration base: at `origin/pre-main 39e60daa` the same file has **15** tests —
+12 class-level `@requires_oaif` skips whose reason text already reads `NOT_RUN … not
+evidence of compatibility`, a `LEGACY_PINNED_COMMIT` guard that rejects a
+wrong-revision checkout *loudly*, and 3 tests that always run. Proof of the direction:
+`git diff --stat origin/pre-main 67af0dfc -- tests/test_e02_oaif_contract_surface.py` is
+**1 insertion, 74 deletions**, i.e. that branch is behind the base, not ahead of it.
+
+So the skips were **named, not silent**, and "a skipped test is not a passed test" was
+already partly honored by the reason text. What survives this correction is the defect
+that matters: the predicate collapsed `oaif200` / `incomplete` / `absent` into the single
+label `incomplete`, nothing accounted for the coverage the collapse left as a gap, and a
+green job therefore could not distinguish "2.0.0 works" from "2.0.0 was never looked at".
+The classification in §6 is unchanged for that reason.
+
+**Resolution of §7 item 1, landed.** PR **#1541**, merged into `pre-main` at
+`b088e8d2` (commits `90ae3b3d`, `80ca68f7`), makes `_oaif_checkout_status()` return four
+measured states — `legacy` / `oaif200` / `incomplete` / `absent` — with **only `legacy`
+resolving**: a 2.0.0 tree is named `oaif200` and refused with the reason upstream records
+`consumer_cutover NOT_AUTHORIZED`, pointing at `engineering.integration.oaif_candidate`
+as the candidate path. `describe_checkout()` reports the retired paths that are absent and
+how much of the legacy surface survives. The suite grows 15 → 28 tests with `skipped` still
+**12 by design**, because the added tests are the always-running ones
+(`CheckoutLayoutPredicateTests`, `LegacySurfaceAccountingTests`); the accounting class maps
+each skipped class to the surviving counterpart that covers it, names the open gaps, and
+constrains counterparts to a sanctioned-module allowlist so a gap cannot be papered over by
+citing a module that does not exist. Verified at `80ca68f7`:
+`PYTHONPATH=src python -m unittest tests.test_package_layering tests.test_oaif_vendor_subset
+tests.test_oaif_candidate_authority tests.test_oaif200_canonical_anchors
+tests.test_e02_oaif_contract_surface` → **Ran 92, OK (skipped=12)**.
+
+**What item 1 does not do.** It names the 2.0.0 layout; it does not *accept* it as a
+consumer root, because acceptance is the cutover decision. §5's objection stands in full:
+`DEFAULT_OAIF_ROOT_CANDIDATES = ("../OAIF", "../../OAIF")` is still filesystem coincidence,
+so register row **SR-05 remains `BLOCKED_PENDING_APPROVAL`** pending an owner decision on
+revision binding. **SR-03 and SR-04** (`CANDIDATE_DIRECTORY` and the four
+`specifications/draft-*.md` locators) are deliberately **not** retargeted: they are the
+legacy DRAFT surface this module still reads, and retiring them *is* Milestone B.
+
+§7 item 3 is therefore still in force: **no statement that ZARC's consumer surface was
+exercised against OAIF 2.0.0 is supportable.** `skipped=12` is still not a pass. Item 4 is
+discharged by this branch's final commit, which re-publishes the register with the
+repository's own generator.
