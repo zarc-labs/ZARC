@@ -43,9 +43,10 @@
     ],
     "repositories": {
       "zarc-labs/ZARC": {
-        "tracked_files": 2790,
-        "pre_2_0_0_distinct_tokens": 17,
-        "out_of_band_distinct_tokens": 19,
+        "tracked_files": 2872,
+        "pre_2_0_0_distinct_tokens": 38,
+        "out_of_band_distinct_tokens": 40,
+        "re_measured_2026_12_19": "MEASURED CORRECTION, second pass. This block shipped as tracked_files 2790, pre_2_0_0_distinct_tokens 17, out_of_band_distinct_tokens 19. Those numbers measured the pre-register tree and cannot survive the package that records them: the census population is git ls-files over every text suffix including docs/governance, and this register plus the corrected matrix and migration prose enumerate every token as literal text, so landing the adjudication made the register itself the largest token site in ZARC. Re-measured at this tip with the relocated census module the population is 40 distinct out-of-band tokens, 38 of them pre-2.0.0 and the same 2 consumer-authored 2.x, and 37 of the 40 were already adjudicated - the three genuinely new ones are oaif.candidate-format-tokens/1, oaif.consumer-candidate-pin/1 and oaif.release-gates/1, each now carrying a row. The pre-2.0.0 count moved from 17 to 38 by governance-prose inflation, not by new residue: no token here was introduced by a production path.",
         "consumer_authored_2x_tokens": [
           "draft.oaif.observation/2",
           "oaif.consumer-review-pin/2"
@@ -60,12 +61,12 @@
         "vendored_byte_verified": false
       }
     },
-    "total_adjudicated_tokens": 37,
+    "total_adjudicated_tokens": 40,
     "disposition_tally": {
       "RETIRE_AFTER_AUTHORIZATION": 27,
       "HISTORICAL_AUTHORIZED": 4,
-      "INTENTIONAL_NEGATIVE_CONTROL": 2,
-      "CONSUMER_OWNED_RECORD_SCHEMA": 3,
+      "INTENTIONAL_NEGATIVE_CONTROL": 3,
+      "CONSUMER_OWNED_RECORD_SCHEMA": 5,
       "CURRENT_2_0_0": 1
     }
   },
@@ -79,6 +80,31 @@
     "CONSUMER_OWNED_RECORD_SCHEMA": "The token is ZARC's or Studio's own record-format identifier, not an OAIF contract revision. The 'pre-2.0.0 format token' framing is a category error for these; they are kept and are out of scope for OAIF migration in either milestone."
   },
   "tokens": [
+    {
+      "token": "oaif.candidate-format-tokens/1",
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "shared format-token fixture owner",
+      "reason": "Schema identifier of ZARC's own format-token coverage input: src/engineering/tooling/verification/oaif_format_tokens.py:55 binds it as FIXTURE_SCHEMA and tests/fixtures/oaif-200/format-tokens.json:1207 declares it. It names a ZARC record format, not an OAIF contract revision, so it is not migration residue and Milestone B retirement does not apply; changing it desynchronises the fixture pair. The Studio side was read rather than assumed: ZARC-Studio carries the same token on the same line of tests/fixtures/oaif-200/format-tokens.json at cba177eb, which is what the cross-repo byte-identical claim asserts.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "src/engineering/tooling/verification/oaif_format_tokens.py:55",
+            "tests/fixtures/oaif-200/format-tokens.json:1207"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "tests/fixtures/oaif-200/format-tokens.json:1207"
+          ]
+        }
+      }
+    },
     {
       "token": "oaif.candidate-vectors/1",
       "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
@@ -122,6 +148,23 @@
           "sites": [
             "docs/oaif-2.0.0-candidate-reference.json:2",
             "tests/zarc-oaif-200-reference.test.mjs:143"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.consumer-candidate-pin/1",
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "consumer candidate-pin owner",
+      "reason": "Schema constant PIN_SCHEMA of ZARC's own candidate-pin record (src/engineering/integration/oaif_candidate/pin.py:38), the sibling of the already-recorded oaif.consumer-review-pin/1 and /2. It names a ZARC record format, not an OAIF contract revision, so counting it as migration residue repeats the category error this register corrects for oaif.candidate-vectors/1. ZARC-Studio has no counterpart path at cba177eb - it carries no src/engineering tree - so the row is recorded ZARC-side only and the Studio population was not measured for it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "src/engineering/integration/oaif_candidate/pin.py:38"
           ]
         }
       }
@@ -301,6 +344,23 @@
           "sites": [
             "tests/fixtures/oaif-200/vectors.json:507",
             "tests/fixtures/oaif-200/vectors.json:518"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.release-gates/1",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "candidate-pin test author",
+      "reason": "Present because a test requires a stale value to be refused. tests/test_oaif200_candidate_pin.py:259 poisons measured_gates.format with the 1.x identifier inside test_verification_refuses_a_pin_that_paraphrased_the_candidate, which asserts the pin comes back VENDORED_PIN_BLOCKED. Correcting the token would delete a refusal case, so it is not residue. The current-band sibling oaif.release-gates/2 is the exercised one and is recorded in the D-15 coverage record. ZARC-Studio has no counterpart test path at cba177eb, so the Studio population was not measured for it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "tests/test_oaif200_candidate_pin.py:259"
           ]
         }
       }
