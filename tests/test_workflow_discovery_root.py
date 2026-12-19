@@ -13,10 +13,12 @@ not resolved: such a value cannot be compared with the repository layout here, s
 an unusable declaration rather than silently accepted or ignored.
 """
 import argparse
+import ast
 import itertools
 import posixpath
 import re
 import shlex
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -269,6 +271,52 @@ class WorkflowFileParsingTests(unittest.TestCase):
         self.assertEqual(list(workflow_discoveries(path)), [("w.yml", 2, "tests", ".")])
 
 
+# A directory placed first on sys.path can hide a standard-library module behind a project
+# package of the same name. `engineering.platform` is exactly such a name, and a parent process
+# that already imported the real `platform` does not notice -- but `multiprocessing` spawn
+# children re-import from the inherited sys.path, so only the child dies. That is the shape of
+# the failure this rule prevents, and it was reached by a `sys.path.insert(0, ...)` in a test,
+# not by a discovery command. The shadowable vocabulary is read from the interpreter rather than
+# hand-listed, so a newly-colliding standard-library name is covered without editing this file.
+STDLIB_NAMES = frozenset(sys.stdlib_module_names)
+
+
+def literal_path_parts(node):
+    """The trailing literal components of `expr / "a" / "b"`, unwrapped from `str(...)`."""
+    while (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+           and node.func.id == "str" and len(node.args) == 1):
+        node = node.args[0]
+    parts = []
+    while isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        right = node.right
+        if isinstance(right, ast.Constant) and isinstance(right.value, str):
+            parts.insert(0, right.value)
+        node = node.left
+    return parts
+
+
+def syspath_shadow_candidates(source):
+    """Yield (line, directory, shadowed names) for `sys.path.insert(0, <literal path>)`."""
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "insert" and len(node.args) == 2):
+            continue
+        index = node.args[0]
+        if not (isinstance(index, ast.Constant) and index.value == 0):
+            continue
+        parts = literal_path_parts(node.args[1])
+        if not parts:
+            continue
+        directory = ROOT.joinpath(*parts)
+        if not directory.is_dir():
+            continue
+        present = {child.stem for child in directory.iterdir()}
+        shadowed = sorted(present & set(STDLIB_NAMES))
+        if shadowed:
+            yield node.lineno, directory, shadowed
+
+
 class WorkflowDiscoveryTests(unittest.TestCase):
     def test_tests_package_discoveries_run_from_the_repository_root(self):
         offenders = root_package_discoveries(list(entry_point_discoveries()))
@@ -327,6 +375,38 @@ class WorkflowDiscoveryTests(unittest.TestCase):
         stdlib = {"platform"}
         shadowing = {path.name for path in (ROOT / "tests").iterdir() if path.is_dir()} & stdlib
         self.assertEqual(shadowing, {"platform"})
+
+    def test_no_test_module_puts_a_stdlib_shadowing_directory_first_on_sys_path(self):
+        # Only literal path components are resolved, so a computed value is not claimed to be
+        # safe here; it is the quoted repository layout that can be compared with this checkout.
+        offenders = []
+        for path in sorted((ROOT / "tests").rglob("*.py")):
+            candidates = syspath_shadow_candidates(path.read_text(encoding="utf-8"))
+            for line, directory, shadowed in candidates:
+                offenders.append(f"{path.relative_to(ROOT)}:{line} inserts {directory.relative_to(ROOT)}, "
+                                 f"which shadows the standard library as {', '.join(shadowed)}")
+        self.assertEqual(offenders, [],
+                         "a spawned test child re-imports the inherited sys.path and would resolve "
+                         "a project package instead of the standard library")
+
+    def test_the_shadowing_scanner_finds_the_line_that_broke_ci_children(self):
+        # Positive control: the repository assertion above must not pass because the scanner
+        # stopped matching. This is the exact statement that was live in the repository.
+        source = "\n".join(["from pathlib import Path", "import sys",
+                            'sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "engineering"))'])
+        found = list(syspath_shadow_candidates(source))
+        self.assertEqual(len(found), 1, "the scanner no longer matches the hazard it was written for")
+        line, directory, shadowed = found[0]
+        self.assertEqual(line, 3)
+        self.assertEqual(directory.relative_to(ROOT).as_posix(), "src/engineering")
+        self.assertEqual(shadowed, ["platform"])
+
+    def test_a_temporary_directory_insert_is_not_reported(self):
+        # The rule is about repository layout, not about sys.path use in general: a fixture path
+        # that does not shadow a standard-library name must stay silent, or the rule is noise.
+        source = "\n".join(["import pathlib",
+                            "sys.path.insert(0, str(pathlib.Path(tempfile.mkdtemp())))"])
+        self.assertEqual(list(syspath_shadow_candidates(source)), [])
 
 
 if __name__ == "__main__":
