@@ -1,0 +1,374 @@
+{
+  "schema": "zarc.oaif-2.0.0-stale-reference-inventory/1",
+  "record_class": "Controlled inventory of stale OAIF references. It records what each site asserts and what disposition is proposed. It is not an approval, a review disposition, a verification result, a cutover or a release claim.",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-19",
+  "recorded": "2026-12-19",
+  "review_attribution": "No reviewer, approver or review date is recorded anywhere in this register; none was supplied. AI-assisted review is not an independent approval.",
+  "authority": "zarc-labs/ZARC",
+  "zarc_revision_measured": "4acf89859f2972c096fc9a5a772660f6811e62e6",
+  "subject": {
+    "repository": "zarc-labs/OAIF",
+    "candidate_version": "2.0.0",
+    "frozen_reference_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "frozen_reference_is_origin_main": true,
+    "candidate_status": "FROZEN_REVIEW_CANDIDATE",
+    "consumer_authorization": "NOT_AUTHORIZED",
+    "note": "2.0.0 is a non-authorized review candidate. Recording it here does not admit it normatively, authorize consumer use or change any pin."
+  },
+  "tree_measured_at_frozen_reference": {
+    "method": "git ls-tree -r --name-only, executed against the OAIF object store at the frozen commit",
+    "present": {
+      "specification": 10,
+      "schemas": 13,
+      "tests": 19,
+      "bindings": 2,
+      "examples": 41,
+      "oaif": 13,
+      "governance": 5,
+      "total_tracked_files": 114
+    },
+    "absent": ["candidates/", "specifications/", "conformance/", "test-vectors/", "registry/"],
+    "specification_documents": [
+      "architecture.md", "assurance.md", "core.md", "engineering-guide.md",
+      "future-interoperability.md", "interoperability.md", "profiles.md",
+      "references.md", "requirements.md", "review-values.md"
+    ],
+    "note": "The 2.0.0 schemas/ set (baseline, binding-catalog, binding, composition, interface, model-plan, native-plan, profiles, qualification, review-payload, value, wire-plan, README) contains none of the draft-observation / draft-stateful / draft-negotiated-admission file names the 0.1.0 candidate published."
+  },
+  "release_gates_verbatim_at_frozen_reference": {
+    "source": "governance/release-gates.json at 932cdee7d47ff94adbf844ca27daca90bb932a30, format oaif.release-gates/2",
+    "gates": {
+      "owner_design_direction": "RECORDED",
+      "normative_admission": "NOT_APPROVED",
+      "rights_clearance": "NOT_RECORDED",
+      "independent_review": "NOT_RUN",
+      "independent_implementations": "NOT_RUN",
+      "external_binding_qualification": "NOT_RUN",
+      "hardware_and_runtime_qualification": "NOT_RUN",
+      "production_qualification": "NOT_RUN",
+      "release_authorization": "NOT_GRANTED",
+      "consumer_cutover": "NOT_AUTHORIZED",
+      "binding_reference_slice_campaign": "LOCAL_PASS",
+      "global_binding_completion": "BLOCKED",
+      "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE"
+    }
+  },
+  "disposition_vocabulary": {
+    "note": "These four tokens are introduced by this register. They are not pre-existing repository-wide controlled vocabulary; no other tracked path defined them when this register was authored.",
+    "MIGRATED_CANDIDATE": "A reference that names the OAIF 2.0.0 candidate as what is being looked at, still review-only and not authorized.",
+    "CANDIDATE_REPOINT": "The site is stale and should be retargeted to the 2.0.0 layout or revision. Named here as required follow-up; not performed by this register.",
+    "PRESERVE_AUTHORIZED_PATH": "The site records the existing authorized REVIEW_ONLY pin and must stay byte-identical. Changing it IS the cutover decision, which is NOT_AUTHORIZED.",
+    "RETIRE_AFTER_AUTHORIZATION": "The site only becomes removable once a consumer cutover is authorized; until then it stays, stale but load-bearing.",
+    "HISTORICAL_IMMUTABLE": "The site is a revision-bound record of what was true at the revision it names. Rewriting it would falsify evidence, so the staleness is correct and is left in place. Dated records under docs/governance/audit-snapshots/ are governed by this rule.",
+    "BLOCKED_PENDING_APPROVAL": "Work that cannot proceed without an owner or code-owner decision this register is not authorised to make.",
+    "NOT_RUN": "No verification was executed against 2.0.0 at this revision.",
+    "VERIFIED": "A statement was re-measured at the revision named in this register."
+  },
+  "measured_condition": {
+    "headline": "ZARC's OAIF consumer adapter is silently inert against OAIF 2.0.0",
+    "classification": "FAIL-OPEN",
+    "gate_site": "src/engineering/integration/oaif_consumer/contracts.py:107",
+    "evidence": "python -m unittest tests.test_e02_oaif_contract_surface tests.test_e02_oaif_consumer tests.test_oaif_consumer_review -> 'Ran 64 tests' / 'OK (skipped=12)'; module test_e02_oaif_contract_surface alone -> 'Ran 12 tests' / 'OK (skipped=12)'",
+    "detail": "oaif-2.0.0-consumer-fail-open-2026-12-19.md"
+  },
+  "references": [
+    {
+      "id": "SR-01",
+      "path": "src/engineering/integration/oaif_consumer/contracts.py:107",
+      "owner_scope": "code agent (src/**), not editable in this branch",
+      "asserts": "Checkout validity requires both schemas/ AND specifications/ (plural) to be directories.",
+      "stale_because": "OAIF 2.0.0 has specification/ (singular); specifications/ does not exist at 932cdee7.",
+      "effect": "Returns 'incomplete' for every valid 2.0.0 checkout, so resolve_oaif_root() yields None and the OAIF contract-surface suite skips. Root cause of SR-02 and of the 12 inert tests.",
+      "disposition": "CANDIDATE_REPOINT",
+      "status": "BLOCKED_PENDING_APPROVAL — code-owner correction required"
+    },
+    {
+      "id": "SR-02",
+      "path": "src/engineering/integration/oaif_consumer/contracts.py:142; :156",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "Human-readable skip reason naming 'schemas/ or specifications/'.",
+      "stale_because": "Same plural tree name; the message now misdescribes a healthy 2.0.0 checkout.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-03",
+      "path": "src/engineering/integration/oaif_consumer/contracts.py:65",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "CANDIDATE_DIRECTORY = \"candidates/0.1.0-candidate.1\".",
+      "stale_because": "The candidates/ tree does not exist at OAIF 932cdee7 (measured 0 tracked entries).",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-04",
+      "path": "src/engineering/integration/oaif_consumer/contracts.py:48; :53; :58; :62",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "Four consumer surface locators: specifications/draft-observation-profile.md, specifications/draft-observation-envelope-profile.md, specifications/draft-negotiated-admission-profile.md, specifications/draft-stateful-profile.md.",
+      "stale_because": "None of these paths or file names exists at 932cdee7. The 2.0.0 specification/ documents are architecture, assurance, core, engineering-guide, future-interoperability, interoperability, profiles, references, requirements, review-values.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-05",
+      "path": "src/engineering/integration/oaif_consumer/contracts.py:30",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "DEFAULT_OAIF_ROOT_CANDIDATES = (\"../OAIF\", \"../../OAIF\").",
+      "stale_because": "Not a revision defect but an authority defect: whichever OAIF tree happens to sit beside the checkout silently decides which revision the consumer surface is compared against. Widening SR-01 without binding a revision would substitute filesystem coincidence for a pin.",
+      "disposition": "CANDIDATE_REPOINT",
+      "status": "BLOCKED_PENDING_APPROVAL — owner decision on revision binding"
+    },
+    {
+      "id": "SR-06",
+      "path": "docs/oaif-review-pin.json:4; :5; :6; :7",
+      "owner_scope": "docs — explicitly excluded from this branch's edits",
+      "asserts": "candidate_commit 9040bd3f0000dbefe908f42ac562205a54b2f9c0, candidate_version 0.1.0-candidate.1, manifest_path candidates/0.1.0-candidate.1/manifest.json, manifest_git_blob 65bb2960d48e5007ce56d38935f23841f5069805, status REVIEW_ONLY, normative_admission false.",
+      "stale_because": "The candidate it names is not the 2.0.0 tree; manifest_git_blob 65bb2960 is the ZARC-side docs/oaif-review-manifest.json blob measured at this revision, not an OAIF object.",
+      "disposition": "PRESERVE_AUTHORIZED_PATH",
+      "reason": "This file records the existing authorized REVIEW_ONLY pin. Editing it IS the cutover decision, which release-gates.json records as NOT_AUTHORIZED. Byte-identical in this branch. Note manifest_git_blob 65bb2960 is absent from the OAIF object store (git cat-file: could not get object info), so it identifies the local ZARC copy only."
+    },
+    {
+      "id": "SR-07",
+      "path": "docs/oaif-review-manifest.json",
+      "owner_scope": "docs — explicitly excluded from this branch's edits",
+      "asserts": "The pinned 0.1.0 candidate manifest contents.",
+      "disposition": "PRESERVE_AUTHORIZED_PATH",
+      "reason": "Paired with SR-06; same cutover gate. Byte-identical in this branch."
+    },
+    {
+      "id": "SR-08",
+      "path": "README.md:30",
+      "owner_scope": "docs — owned in this branch, deliberately NOT edited (see collisions)",
+      "asserts": "Links the 'experimental OAIF review candidate' to https://github.com/zarc-labs/OAIF/tree/main/candidates/0.1.0-candidate.1.",
+      "stale_because": "Dead tree: candidates/ has 0 tracked entries at 932cdee7.",
+      "disposition": "CANDIDATE_REPOINT",
+      "collision": "Open PR #1533 (branch docs/oaif-2-0-0-references, head 077c9cc6) rewrites this exact line to /tree/main/specification. Editing it here would conflict line-for-line. Left to #1533."
+    },
+    {
+      "id": "SR-09",
+      "path": "README.md:61",
+      "owner_scope": "docs — owned in this branch, deliberately NOT edited",
+      "asserts": "Same dead candidates/ URL, inside the claim-boundary sentence 'ZARC retains its present contract authority and both products retain their existing contract pins until an authorized cutover.'",
+      "stale_because": "Dead tree. The sentence itself remains true and must be preserved verbatim in meaning.",
+      "disposition": "CANDIDATE_REPOINT",
+      "authority_sentence_disposition": "PRESERVE_AUTHORIZED_PATH",
+      "collision": "Same line is rewritten by PR #1533. Left to #1533 to avoid a two-way conflict on the load-bearing claim boundary."
+    },
+    {
+      "id": "SR-10",
+      "path": "docs/guides/supplier-adoption.md:15",
+      "owner_scope": "docs/guides — owned in this branch, deliberately NOT edited",
+      "asserts": "Same dead candidates/ URL in the supplier adoption boundary.",
+      "disposition": "CANDIDATE_REPOINT",
+      "collision": "Same line is rewritten by PR #1533. Left to #1533."
+    },
+    {
+      "id": "SR-11",
+      "path": "docs/governance/component-ownership-registry.json:206-215 (CMP-X20)",
+      "owner_scope": "docs/governance — owned in this branch, deliberately NOT edited",
+      "asserts": "authoritative_owner.paths = [\"specifications/\"]; evidence cites 'specifications/ listing verified at OAIF 0ca442da: 21 tracked entries, 20 draft-*.md plus README.md'.",
+      "stale_because": "specifications/ has 0 entries at 932cdee7. The 0ca442da measurement was accurate for its own revision (re-verified: 21 tracked entries) and went stale with the 2.0.0 clean sheet — it was not fabricated.",
+      "disposition": "CANDIDATE_REPOINT",
+      "collision": "Fully and accurately repaired by PR #1533, which re-measured specification/ = 10 documents at 932cdee7. Re-verified independently in this branch; left to #1533 rather than duplicated."
+    },
+    {
+      "id": "SR-12",
+      "path": "docs/governance/component-ownership-registry.json:216-225 (CMP-X21)",
+      "owner_scope": "docs/governance — owned in this branch, deliberately NOT edited",
+      "asserts": "authoritative_owner.paths = [\"conformance/\", \"test-vectors/\"]; evidence 'directories verified at OAIF 0ca442da'.",
+      "stale_because": "conformance/ and test-vectors/ have 0 entries at 932cdee7.",
+      "disposition": "CANDIDATE_REPOINT",
+      "collision": "Fully and accurately repaired by PR #1533 to bindings/ 2, schemas/ 13, tests/ 19 at 932cdee7. Re-verified independently in this branch; left to #1533."
+    },
+    {
+      "id": "SR-13",
+      "path": "docs/governance/component-ownership-registry.json:11",
+      "owner_scope": "docs/governance",
+      "asserts": "bound_revisions.oaif = 0ca442da3ea61d6a2673d86fd63c2f3dbef164bb, i.e. the revision the whole registry claims to be bound to.",
+      "stale_because": "PR #1533 retargets the CMP-X20 and CMP-X21 evidence to 932cdee7 but leaves this binding at 0ca442da, so the registry would cite a revision it does not name in its own bound_revisions block. Not covered by #1533 and not edited here for the same reason.",
+      "disposition": "CANDIDATE_REPOINT",
+      "status": "BLOCKED_PENDING_APPROVAL — needs one owner decision about which revision the registry binds to, applied consistently across line 11 and the CMP-X20/X21 evidence strings."
+    },
+    {
+      "id": "SR-14",
+      "path": ".github/workflows/verify-repository-inventory.yml:59",
+      "owner_scope": "this branch",
+      "asserts": "Clones OAIF with git-fetch.sh clone --no-checkout https://github.com/zarc-labs/OAIF.git; no OAIF revision is checked out, unlike the Studio steps which detach at the pin in .github/zarc-studio-pin.json.",
+      "stale_because": "The OAIF revisions actually consumed are those recorded per leg in docs/governance/zero-legacy-migration-inventory.json, which the migration-references tool resolves with git cat-file against this clone. Nothing in the workflow names which OAIF candidate the gate is talking about.",
+      "disposition": "MIGRATED_CANDIDATE",
+      "constraint": "tests/test_dependency_shared_provisioning.py:128 asserts this exact clone line exists; the URL and the --no-checkout form must not change.",
+      "action_taken": "The consumed frozen candidate revision is recorded in a non-asserting step immediately after the clone; the asserted line is byte-unchanged."
+    },
+    {
+      "id": "SR-15",
+      "path": "src/engineering/tooling/verification/check_oaif_governed_history.py:19",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "OAIF_COMMIT = 3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01.",
+      "stale_because": "Pre-2.0.0 review revision; it is an ancestor of main, so the site is semantically obsolete rather than dangling.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-16",
+      "path": "src/engineering/tooling/verification/check_oaif_provider_graph.mjs:10",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "OAIF_COMMIT = 3ccaa7a4... plus RESOLVER_BLOB = e6b1d566ea4eeb650b9927ca114dd3875204da77.",
+      "stale_because": "Both the revision and the resolver blob belong to the pre-2.0.0 tree.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-17",
+      "path": "src/engineering/tooling/verification/check_oaif_provider_mapping.mjs:10",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "OAIF_COMMIT = 3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-18",
+      "path": "src/engineering/tooling/verification/check_oaif_consumer_review.py:23; :25",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "OAIF_SOURCE = 3ccaa7a4...; OAIF_CONTRACT_REFERENCE = 0741c52b534628dc2db5bd291031c0db177e5a1f.",
+      "stale_because": "Two different pre-2.0.0 revisions pinned in one checker.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-19",
+      "path": "src/engineering/tooling/verification/check_oaif_numeric.py:14",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "OAIF_COMMIT = 0741c52b534628dc2db5bd291031c0db177e5a1f.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-20",
+      "path": "src/runtime/core/tests/test_numeric.h:5",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "Header comment: 'OAIF review reference: 0741c52b...'.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-21",
+      "path": "src/engineering/simulation/oaif_review.py:13",
+      "owner_scope": "code agent (src/**)",
+      "asserts": "OAIF_REVIEW_COMMIT = 0741c52b534628dc2db5bd291031c0db177e5a1f.",
+      "stale_because": "Fourth stale 0741c52b code site; not listed in the commissioning brief, found by this register's search.",
+      "disposition": "CANDIDATE_REPOINT"
+    },
+    {
+      "id": "SR-22",
+      "path": "docs/governance/audit-snapshots/2026-12-16-oaif-pin-parity-review.json:7; :10; :11; :12; :18",
+      "owner_scope": "docs/governance/audit-snapshots — dated record",
+      "asserts": "oaif_current_revision 1312fb79..., candidate_revision 9040bd3f..., candidate_manifest_blob 1d8ac911..., delivery_blob d7fc54c0..., and path candidates/0.1.0-candidate.1/delivery.json.",
+      "stale_because": "Drifted against today's tree. Measured: 1312fb79 is 274 commits behind 932cdee7 and is its ancestor; candidates/ is absent at 932cdee7; ZARC interfaces/schemas/engineering-exchange/delivery.json is now e6876a65 (was d7fc54c0 at the snapshot's own source_revision 900dcc86); docs/oaif-review-pin.json is now e2a2c49d (was 6e7f20c8, the snapshot's consumer_pin_blob).",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "action_taken": "Not edited. Drift recorded in audit-snapshots/2026-12-19-oaif-pin-parity-drift.json, which cross-references this file and rewrites nothing."
+    },
+    {
+      "id": "SR-23",
+      "path": "docs/governance/prog-e/e02-ownership.json:25-43",
+      "owner_scope": "docs/governance — editable here, deliberately NOT edited",
+      "asserts": "read_only_inputs.paths lists schemas/draft-observation-v1.json, four specifications/draft-*.md, four test-vectors/draft-*.json, registry/draft-interfaces.json and two candidates/0.1.0-candidate.1 files, bound to 'checkout: C:/workspace/OAIF (read-only sibling reference, main 8b700b6)' at base 'origin/main 8101c5bd'.",
+      "stale_because": "Every one of those trees is absent at 932cdee7 and none of those file names exists in the 2.0.0 schemas/ set.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "reason": "The file declares its own base revision and a NEW FILES ONLY track policy; it states what the E02 wave read at 8b700b6, which was true then. Rewriting the list would falsify a track record rather than correct a live claim. Registered for the candidate path instead."
+    },
+    {
+      "id": "SR-24",
+      "path": "docs/governance/prog-e/e02-zarc-oaif.md:19",
+      "owner_scope": "docs/governance — editable here, deliberately NOT edited",
+      "asserts": "The E02 track 'compares it with the MIT experimental candidate candidates/0.1.0-candidate.1', scoped to branch base 8101c5bd.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "reason": "Same track-scoped record as SR-23. Its normative statements (Qualified-consumer status NOT claimed, normative admission PENDING) remain accurate and are left intact."
+    },
+    {
+      "id": "SR-25",
+      "path": "docs/governance/zero-legacy-migration-inventory.json:31-32; :106; :244; :288; :551-554; :571; :579; :620; :626-629; :1461",
+      "owner_scope": "docs/governance",
+      "asserts": "Bound OAIF revisions f235db18 (main/pre-main), 9040bd3f (pinned candidate), 0ca442da; and the candidates/0.1.0-candidate.1 manifest/delivery blob identities the 2026-12-18 binding measured.",
+      "stale_because": "f235db18 and 9040bd3f both precede 932cdee7; the candidate blobs resolve at 9040bd3f but their paths do not exist at 932cdee7.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "gate_dependency": "This file is the INVENTORY input of engineering verification migration-references (src/engineering/tooling/verification/migration_references.py:10) and therefore an input to SR-14's CI step. Rewriting its recorded legs would change what that gate verifies, so it is left unedited and the drift is recorded in this register instead."
+    },
+    {
+      "id": "SR-26",
+      "path": "docs/governance/zero-legacy-migration-inventory-2026-12-18.md:44; :78; :84",
+      "owner_scope": "docs/governance",
+      "asserts": "Dated binding to OAIF 0ca442da, and the open ODR-2 question of whether candidates/ and research/ should remain in the OAIF production tree.",
+      "stale_because": "The 2.0.0 clean sheet removed both trees, so ODR-2 is answered by upstream deletion rather than by an owner relocation decision.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "note": "Dated record. The finding for the register owner is that ODR-2 should be closed as SUPERSEDED_BY_2.0.0_CLEAN_SHEET by a new decision record, not by editing this file."
+    },
+    {
+      "id": "SR-27",
+      "path": "docs/governance/audit-snapshots/2026-12-16-qualification-gate-reconciliation.md:14",
+      "owner_scope": "docs/governance/audit-snapshots — dated record",
+      "asserts": "Readback against OAIF 1312fb79 as a 'reviewed source identity'.",
+      "disposition": "HISTORICAL_IMMUTABLE"
+    },
+    {
+      "id": "SR-28",
+      "path": "docs/governance/branch-consolidation-2026-12-16.md:38",
+      "owner_scope": "docs/governance — dated record",
+      "asserts": "OAIF at f235db18 during the 2026-12-16 consolidation.",
+      "disposition": "HISTORICAL_IMMUTABLE"
+    },
+    {
+      "id": "SR-29",
+      "path": "docs/design/engineering-services/oaif-consumer-integration-review.md:12; :160",
+      "owner_scope": "docs/design — NOT owned in this branch",
+      "asserts": "OAIF PR #92 at exact source 0741c52b; review instruction naming OAIF review candidate 3ccaa7a4.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "note": "Revision-bound review records. Listed for completeness; out of this branch's write scope."
+    },
+    {
+      "id": "SR-30",
+      "path": "docs/design/engineering-services/oaif-lifecycle-review.md:5; oaif-native-numeric-review.md:20; oaif-observation-review.md:6; oaif-provider-review.md:5",
+      "owner_scope": "docs/design — NOT owned in this branch",
+      "asserts": "Four dated OAIF review records all bound to OAIF 0741c52b.",
+      "disposition": "HISTORICAL_IMMUTABLE"
+    },
+    {
+      "id": "SR-31",
+      "path": "docs/governance/structural-migration-status-2026-12-17.md:16",
+      "owner_scope": "docs/governance — dated record",
+      "asserts": "OAIF bound to d5e841f82bcedac9b63a7b71b7390f444e53927f, an earlier pre-2.0.0 revision than the other sites in this register.",
+      "stale_because": "Superseded by 932cdee7; the same value is cited as OAIF's own consumption-pin oaif_revision in zero-legacy-migration-inventory.json:586 and :621.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "note": "Found by this register's search; not listed in the commissioning brief."
+    }
+  ],
+  "revision_census": {
+    "0.1.0 era revisions still cited in tracked content": {
+      "9040bd3f": "docs/oaif-review-pin.json (PRESERVE_AUTHORIZED_PATH), audit-snapshots/2026-12-16-oaif-pin-parity-review.json, delegated-decisions-2026-12-18.md, zero-legacy-migration-inventory.json",
+      "3ccaa7a4": "check_oaif_governed_history.py, check_oaif_provider_graph.mjs, check_oaif_provider_mapping.mjs, check_oaif_consumer_review.py, oaif-consumer-integration-review.md",
+      "0741c52b": "check_oaif_numeric.py, check_oaif_consumer_review.py, oaif_review.py, src/runtime/core/tests/test_numeric.h, four docs/design OAIF review records",
+      "0ca442da": "component-ownership-registry.json bound_revisions and CMP-X20/X21 evidence, zero-legacy-migration-inventory-2026-12-18.md",
+      "f235db18": "zero-legacy-migration-inventory.json, branch-consolidation-2026-12-16.md",
+      "1312fb79": "audit-snapshots/2026-12-16-oaif-pin-parity-review.json, audit-snapshots/2026-12-16-qualification-gate-reconciliation.md"
+    },
+    "2.0.0 revisions named": {
+      "932cdee7d47ff94adbf844ca27daca90bb932a30": "frozen review candidate, == origin/main; the revision this register measures",
+      "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78": "OAIF's own governance/baseline-2.0.0.json source_revision — the commit the baseline counts were measured at. Not referenced anywhere in ZARC tracked content."
+    }
+  },
+  "oaif_baseline_counts_at_frozen_reference": {
+    "source": "governance/baseline-2.0.0.json at 932cdee7 (counts measured at its own source_revision 0ba23e3cd3ebc0c19d977a0f68136360b3fefd78)",
+    "catalog_entries": 103,
+    "executable_slices": 48,
+    "wire_slices": 15,
+    "model_slices": 8,
+    "native_slices": 25,
+    "planned_not_tested": 55,
+    "fully_qualified": 0,
+    "status": "FROZEN_REVIEW_CANDIDATE",
+    "reading": "fully_qualified is 0 and planned_not_tested is 55. Nothing in these counts is qualification evidence."
+  },
+  "design_freeze_verbatim": {
+    "source": "governance/design-freeze.md at 932cdee7, line 31",
+    "quoted": "Consumer use in ZARC or other projects is not authorized by this freeze."
+  },
+  "summary_counts": {
+    "note": "Recomputed from the references array after authoring, not asserted in advance. One further site (SR-09, README.md:61) carries an additional authority_sentence_disposition of PRESERVE_AUTHORIZED_PATH on the sentence it contains, while its own disposition is CANDIDATE_REPOINT.",
+    "total_registered": 31,
+    "CANDIDATE_REPOINT": 18,
+    "PRESERVE_AUTHORIZED_PATH": 2,
+    "HISTORICAL_IMMUTABLE": 10,
+    "MIGRATED_CANDIDATE": 1,
+    "blocked_pending_approval": 3
+  }
+}

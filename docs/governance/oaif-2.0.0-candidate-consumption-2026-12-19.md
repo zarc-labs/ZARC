@@ -1,0 +1,153 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# OAIF 2.0.0 candidate consumption status (2026-12-19)
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-19`. AI-assisted work. No reviewer,
+approver or review date is recorded; none was supplied. Nothing in this document has
+been independently reviewed, approved, audited, certified, qualified or found compliant.
+Recorded under `docs/governance/` rather than `docs/verification/**` to stay outside the
+`check_verification_commit_pins` report gate, which exempts no new report.
+
+## 1. What this record is
+
+ZARC's documentation, ownership registry, claim boundaries and CI references described
+the retired OAIF **0.1.0** candidate tree. This record states what is true now, against
+OAIF **2.0.0 as a non-authorized review candidate**. It promotes no authority, asserts no
+acceptance and performs no cutover.
+
+| Dimension | Value |
+|---|---|
+| OAIF candidate | `2.0.0`, frozen at `932cdee7d47ff94adbf844ca27daca90bb932a30` (== `origin/main`) |
+| Candidate status | `FROZEN_REVIEW_CANDIDATE`, review-only |
+| Consumer authorization | **NOT_AUTHORIZED** |
+| ZARC contract authority | **NOT retired** — unchanged; see [e01-contract-authority.md](prog-e/e01-contract-authority.md) |
+| Product acceptance | `NOT RUN`, conformance C0 |
+| ZARC-vs-2.0.0 behavioral compatibility | **NOT_RUN** — and not executable today; see §4 |
+
+Distinct version identities, none of them bumped here: ZARC software `1.0.0`, ZARC
+requirements `5.0.0`, OAIF candidate `2.0.0`, ZARC-Studio its own version.
+
+## 2. Measured OAIF 2.0.0 layout
+
+Measured with `git ls-tree -r --name-only` against the OAIF object store at
+`932cdee7`, 2026-12-19:
+
+| Present | Tracked entries |
+|---|---|
+| `specification/` | 10 |
+| `schemas/` | 13 |
+| `tests/` | 19 |
+| `bindings/` | 2 |
+| `examples/` | 41 |
+| `oaif/` | 13 |
+| `governance/` | 5 |
+| **total tracked** | **114** |
+
+| Absent (0 entries) | Was in 0.1.0 |
+|---|---|
+| `candidates/` | yes — `candidates/0.1.0-candidate.1` |
+| `specifications/` (plural) | yes |
+| `conformance/` | yes |
+| `test-vectors/` | yes |
+| `registry/` | yes |
+
+The ten `specification/` documents: `architecture`, `assurance`, `core`,
+`engineering-guide`, `future-interoperability`, `interoperability`, `profiles`,
+`references`, `requirements`, `review-values`. None of the 0.1.0 `draft-*` document
+names survives, and the 2.0.0 `schemas/` set shares no filename with the
+`draft-observation-v1.json`-style names ZARC's consumer code still cites.
+
+OAIF's own gate state at that commit (`governance/release-gates.json`, verbatim):
+`normative_admission NOT_APPROVED`, `rights_clearance NOT_RECORDED`,
+`independent_review NOT_RUN`, `release_authorization NOT_GRANTED`,
+`consumer_cutover NOT_AUTHORIZED`, `global_binding_completion BLOCKED`,
+`binding_reference_slice_campaign LOCAL_PASS`, `design_baseline_freeze
+OWNER_DIRECTED_CANDIDATE_FREEZE`. `governance/baseline-2.0.0.json` reports
+`planned_not_tested 55` and `fully_qualified 0`. `governance/design-freeze.md` states:
+*"Consumer use in ZARC or other projects is not authorized by this freeze."*
+
+A `LOCAL_PASS` at OAIF is a local result on OAIF's tree. It is not ZARC qualification,
+not interoperability and not product acceptance.
+
+## 3. What was changed in this branch
+
+| File | Change |
+|---|---|
+| [prog-e/e01-contract-authority.md](prog-e/e01-contract-authority.md) | Names the consumed candidate as OAIF 2.0.0 review-only and non-authorized, in the header, in the §1 ownership-map row and in a new §8. The **NOT retired** conclusion is unchanged and §3 rule 6 still fails. |
+| [.github/workflows/verify-repository-inventory.yml](../../.github/workflows/verify-repository-inventory.yml) | Records the OAIF revision the gate describes into the job summary and asserts the frozen commit resolves in the clone. The `git-fetch.sh clone --no-checkout https://github.com/zarc-labs/OAIF.git` line that `tests/test_dependency_shared_provisioning.py:128` asserts is **byte-unchanged**. |
+| [oaif-2.0.0-consumer-fail-open-2026-12-19.md](oaif-2.0.0-consumer-fail-open-2026-12-19.md) | New. The flagship finding: the consumer adapter is silently inert against 2.0.0. |
+| [oaif-2.0.0-stale-reference-inventory-2026-12-19.json](oaif-2.0.0-stale-reference-inventory-2026-12-19.json) | New. 31 registered sites with `path:line`, what each asserts and its disposition. |
+| [audit-snapshots/2026-12-19-oaif-pin-parity-drift.json](audit-snapshots/2026-12-19-oaif-pin-parity-drift.json) | New. Drift against the immutable 2026-12-16 snapshot, cross-referenced rather than edited. |
+| `REUSE.toml` | SPDX override for the four new records. |
+
+## 4. Preserved authorized paths — deliberately untouched
+
+`docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` are **byte-identical** to
+the state at `4acf8985`. They record the existing authorized `REVIEW_ONLY` pin at
+`9040bd3f0000dbefe908f42ac562205a54b2f9c0`. Changing either file *is* the cutover
+decision, and `consumer_cutover` is `NOT_AUTHORIZED`, so they were left alone. This
+includes the stale `manifest_path` and `candidate_version` values they carry, which the
+inventory registers as `PRESERVE_AUTHORIZED_PATH`.
+
+Also left unedited as immutable evidence: the dated `2026-12-16` audit snapshots,
+`branch-consolidation-2026-12-16.md`, `structural-migration-status-2026-12-17.md`,
+`zero-legacy-migration-inventory.json` / `-2026-12-18.md`, the five dated
+`docs/design/engineering-services/oaif-*-review.md` records, and the track-scoped
+`prog-e/e02-ownership.json` / `e02-zarc-oaif.md` (both declare their own base revision, so
+their path lists are truthful records of what the E02 wave read, not live claims).
+`zero-legacy-migration-inventory.json` is additionally the CI `INVENTORY` input; rewriting
+it would silently change what the gate verifies.
+
+## 5. Collision report — open PR #1533
+
+PR #1533 (branch `docs/oaif-2-0-0-references`, head `077c9cc6`) was read before any edit
+in this branch. It **fully and accurately** covers three of the commissioned defects, and
+its numbers were re-measured here independently and confirmed (10 / 2 / 13 / 19 at
+`932cdee7`; retired trees at 0 entries). Those rows and lines are therefore **left to
+#1533 rather than duplicated**, because editing the same lines twice guarantees a merge
+conflict:
+
+| Site | #1533 content | Verified here | Action in this branch |
+|---|---|---|---|
+| `component-ownership-registry.json` CMP-X20 | repoints to `specification/`, names 10 documents, cites `932cdee7` | yes — exact document names match `git ls-tree` | none |
+| `component-ownership-registry.json` CMP-X21 | repoints to `bindings/` 2, `schemas/` 13, `tests/` 19 at `932cdee7` | yes | none |
+| `README.md:30`, `README.md:61` | dead URL → `/tree/main/specification` | yes, URL is the right target | none |
+| `docs/guides/supplier-adoption.md:15` | dead URL → `/tree/main/specification` | yes | none |
+
+**Residual gap #1533 does not close, recorded as follow-up rather than resolved
+unilaterally here:** #1533 corrects the dead URLs but does not state the **version
+identity**. Its rewritten lines still read "experimental OAIF review candidate" with no
+`2.0.0`, no `FROZEN_REVIEW_CANDIDATE`, and no `NOT_AUTHORIZED` marker, and it points at the
+mutable `main` branch rather than the frozen commit. Recommend one follow-up on #1533's
+post-merge text: describe it as *"the OAIF 2.0.0 review candidate (`932cdee7`), not
+authorized for consumer use"*, which preserves the sentence on line 61 — "ZARC retains its
+present contract authority and both products retain their existing contract pins until an
+authorized cutover" — verbatim in meaning.
+
+**Inconsistency #1533 introduces:** it retargets the CMP-X20 and CMP-X21 evidence to
+`932cdee7` while leaving `bound_revisions.oaif` at `0ca442da` on line 11, so the registry
+would cite a revision its own binding block does not name. Registered as SR-13. Needs a
+single owner decision applied to line 11 and both evidence strings together.
+
+#1533 also leaves `docs/oaif-review-pin.json` alone, which matches §4 above. No conflict
+between the two branches' scopes was found beyond the four rows above, which this branch
+does not touch.
+
+## 6. Required follow-up (not performed here)
+
+1. **Code owner** (`src/engineering/integration/**`): fix the plural `specifications/`
+   conjunction at `contracts.py:107`, retarget `CANDIDATE_DIRECTORY` and the four
+   `specifications/draft-*.md` locators, and bind the gate to a named revision instead of
+   the `../OAIF` sibling guess. Until then the OAIF consumer surface is **NOT_RUN** and no
+   compatibility statement about 2.0.0 is supportable.
+2. **Register owner**: republish `docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json`
+   centrally as the last integration commit — it is blob-pinned per path and was not
+   touched or hand-edited here. New paths added by this branch need their rows.
+3. **Register owner**: regenerate `docs/verification/test-command-map.*` if the added
+   records shift the command map.
+4. **Owner decision**: close `zero-legacy-migration-inventory-2026-12-18.md` ODR-2 as
+   superseded by the 2.0.0 clean sheet, in a new dated record, not by editing that file.
+5. **Owner decision**: whether the registry's `bound_revisions.oaif` moves to `932cdee7`
+   (SR-13).
+6. **Terminology inventory**: the new records add occurrences of already-flagged context
+   words (`conformance`, `evidence`, `admission`, `assurance`); the review inventory needs
+   regeneration for them.
