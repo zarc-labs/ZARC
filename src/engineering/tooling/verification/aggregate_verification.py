@@ -244,6 +244,17 @@ MANUAL_ONLY_WORKFLOWS = {
     "verify-physical-readiness-inventory.yml", "verify-profiling-capture-integration.yml",
 }
 
+# Five of the manual-only files above are single-selection wrappers of
+# `verify-offline-review-gates.yml`, so their shape is constrained below. Two are not
+# wrappers and are excluded by name: `publish-engineering-portal.yml` publishes, and
+# `shared-free-quality-review.yml` delegates to an organisation-owned reusable workflow
+# that `_calls` cannot resolve as a local gate and that reports advisory findings and can
+# gate nothing. Neither may be called from the consolidated graph; admitting either would
+# let an external page publish or an upstream edit decide this repository's verdict.
+OFFLINE_GATE_WRAPPERS = MANUAL_ONLY_WORKFLOWS - {
+    "publish-engineering-portal.yml", "shared-free-quality-review.yml",
+}
+
 # Pre-merge verification subset (audit H-03).
 #
 # The protected `main` branch only ever receives post-merge pushes, so the consolidated
@@ -617,14 +628,7 @@ def consolidated_gate_inventory(root):
     if "      selection: all" not in jobs.get("verify-offline-review-gates", []):
         raise ValueError("offline gate group must select all checks")
     grouped_jobs = _job_blocks(sources["verify-offline-review-gates.yml"])
-    # 2026-12-18: the two exempted files are the manual-only entries that are deliberately not
-    # wrappers around the offline gate group, so the wrapper invariant cannot apply to them.
-    # publish-engineering-portal.yml is a publication action; shared-free-quality-review.yml is a
-    # dispatch entry point whose single job delegates to the org-owned reusable workflow at
-    # zarc-labs/.github, which _calls() cannot resolve as a local gate and which is advisory, so
-    # admitting it as a gate would make the consolidated verdict depend on an external repository.
-    for filename in MANUAL_ONLY_WORKFLOWS - {"publish-engineering-portal.yml",
-                                             "shared-free-quality-review.yml"}:
+    for filename in OFFLINE_GATE_WRAPPERS:
         selected = filename.removesuffix(".yml")
         wrapper_jobs = _job_blocks(sources[filename])
         if list(_calls(wrapper_jobs).values()) != ["verify-offline-review-gates.yml"]:

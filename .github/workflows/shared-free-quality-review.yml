@@ -12,6 +12,10 @@ name: Shared free quality review
 # The consolidated verdict comes solely from .github/workflows/main-verification.yml; the
 # advisory findings reached through this file gate nothing, record no approval and cannot make
 # that verdict pass or fail (tests.test_workflow_actions.DispatchOnlyWorkflowDeclarationTests).
+# The caller itself grants a read-only contents permission and passes no inputs and no
+# credential surface, which tests.test_action_pin_consistency pins, so this file cannot hand
+# a secret to the organisation-side review; deleting it would remove no verification and
+# keeping it undeclared is exactly what L-13 objected to.
 on:
   workflow_dispatch:
 
