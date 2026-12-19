@@ -11,10 +11,10 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 | `test_*.py` files in the tree | 585 |
 | of those, under `tests/` | 539 |
 | discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 239 |
-| suites whose only command is the aggregate Python campaign | 219 |
+| suites reached by exactly one command | 238 |
+| suites whose only command is the aggregate Python campaign | 218 |
 | suites with no CI command | 1 |
-| CI source files parsed | 128 |
+| CI source files parsed | 129 |
 
 ## How discovery is rooted
 
@@ -141,7 +141,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_hosting_capacity.py` | 1 | 1 | 0 |
 | `tests/test_implementation_assessment.py` | 1 | 1 | 0 |
 | `tests/test_implementation_register.py` | 1 | 0 | 1 |
-| `tests/test_independence_declaration_pin.py` | 1 | 0 | 1 |
+| `tests/test_independence_declaration_pin.py` | 1 | 1 | 0 |
 | `tests/test_independent_review_pack.py` | 1 | 0 | 1 |
 | `tests/test_interface_package_inventory.py` | 1 | 0 | 1 |
 | `tests/test_interfaces_coverage_integrity.py` | 1 | 0 | 1 |

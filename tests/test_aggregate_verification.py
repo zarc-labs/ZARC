@@ -59,6 +59,12 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 # in `verdict_inventory_findings` refuse.
 MINIMUM_ADMITTED_GATES = 47
 
+# The declaration-pin class of defect (residual M14): stdlib-only suites that recompute a
+# revision-bound digest printed inside a declaration document. Each one must be named by a gate
+# the pre-merge subset actually calls, so the class is measured before merge and not only by the
+# consolidated Python discovery job.
+DECLARATION_CLASS_SUITES = ("tests.test_independence_declaration_pin",)
+
 # A gate is deferred when its defining workflow file is not in the tree. The set is
 # measured from the tree, never remembered by hand: a hand-written tuple went empty in the
 # 2026-12 restoration and the test that looped over it kept passing while asserting nothing
@@ -477,6 +483,41 @@ class AggregateVerificationTests(unittest.TestCase):
             self.assertIn(name, heavy, name)
         for name in PREMERGE_GATES:
             self.assertNotIn(name, heavy, name)
+
+    def test_declaration_class_suites_run_on_the_pre_merge_fast_path(self):
+        # Residual M14. A declaration document prints revision-bound digests for the object it
+        # describes; amending that object leaves the document asserting an identity the revision
+        # does not have. That class turned two consolidated runs red (commits e94f6a1d and
+        # e939e901) and both were found by the full Python discovery leg, after the change had
+        # landed. The suites are stdlib-only, so there is no provisioning reason to defer them.
+        # The assertion is about reachability through the pre-merge calls, not about a step
+        # existing somewhere in .github/workflows: a module named only by a heavy gate, or by an
+        # orphan workflow, would still run after merge and still let the PR through.
+        called = set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())
+        self.assertTrue(called, "the pre-merge subset declares no gate calls")
+        for suite in DECLARATION_CLASS_SUITES:
+            with self.subTest(suite=suite):
+                named = {filename for filename in called
+                         if suite in (WORKFLOWS / filename).read_text(encoding="utf-8")}
+                self.assertTrue(named,
+                                "%s is not asserted by any pre-merge gate, so a pull request "
+                                "merges with the stale-pin class unmeasured" % suite)
+        # Dropping the step must be caught, not merely recorded: the same scan over a tree where
+        # the call site was deleted reports the class as absent.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            target = copy / "verify-architecture.yml"
+            stripped = "\n".join(line for line in target.read_text(encoding="utf-8").splitlines()
+                                 if "test_independence_declaration_pin" not in line)
+            self.assertLess(len(stripped), len(target.read_text(encoding="utf-8")))
+            target.write_text(stripped + "\n", encoding="utf-8")
+            names = {filename for filename in set(consolidated_call_jobs(directory,
+                                                                         PREMERGE_FILE).values())
+                     if any(suite in (copy / filename).read_text(encoding="utf-8")
+                            for suite in DECLARATION_CLASS_SUITES)}
+            self.assertEqual(names, set(),
+                             "the reachability scan matches something other than the call site")
 
     def test_consolidated_verdict_inventory_agrees_with_the_recorded_gates(self):
         # H-04: the needs list, the admitted uses set, the recorded inventory and the
