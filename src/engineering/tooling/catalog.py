@@ -50,6 +50,7 @@ TOOLS = {
     "oaif_provider_graph_native": Tool("verification", "engineering.tooling.verification.oaif_provider_graph_native", False),
     "oaif_vendor": Tool("verification", "engineering.tooling.verification.oaif_vendor", True),
     "oaif_candidate_authority": Tool("verification", "engineering.tooling.verification.oaif_candidate_authority", True),
+    "oaif_candidate_vectors": Tool("verification", "engineering.tooling.verification.oaif_candidate_vectors", True),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),

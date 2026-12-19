@@ -58,6 +58,7 @@ NOT_PACKAGED_ROOTS = ("runtime",)
 EXPECTED_PACKAGES = frozenset({
     "engineering",
     "engineering.integration",
+    "engineering.integration.oaif_candidate",
     "engineering.integration.oaif_consumer",
     "engineering.local_exchange",
     "engineering.pipeline",
