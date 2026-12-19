@@ -33,7 +33,7 @@ and pinned the negative cases: a test patches the metadata reader to return `0.1
 requires the resolver to ignore it, and a decoy `pyproject.toml` carrying a
 `[build-system]` version or a foreign project `name` must raise rather than be read.
 | ZARC Studio | `"version"` in `package.json` | `sdk/sdk-manifest.json` via `tools/de-sdk-package.mjs`, `docs/software-bill-of-materials.json` via `tools/w3-delivery-sbom.mjs` | `tests/product-version-authority.test.mjs` |
-| OAIF | `project(OAIFReview VERSION …)` in `CMakeLists.txt` | `cmake/OAIFReviewConfig.cmake.in` through `@OAIFReview_VERSION@` substitution at configure time | `test_single_product_version_authority` in `tests/test_semantic_release_scope.py` |
+| OAIF | `__version__` in `oaif/__init__.py`, the one declared source of the candidate version | `governance/release-gates.json` `candidate_version`, every declared `format` constant and every `profile_version` constraint in `schemas/` | `tests/test_version_authority.py` |
 
 The gates assert three things beyond agreement: the authority is a bare `X.Y.Z` with no
 prerelease suffix, the human-readable displays equal the authority, and the newest
@@ -585,4 +585,127 @@ gh api repos/zarc-labs/ZARC/git/ref/tags/v1.0.0 --jq '"\(.object.type) \(.object
 gh api repos/zarc-labs/ZARC/releases --jq '.[] | {id, tag_name, draft, prerelease,
   assets: [.assets[] | {name, size, digest}]}'
 gh api repos/zarc-labs/ZARC/actions/runs/50404401190 --jq '{status, conclusion, head_sha}'
+```
+
+## 10. Dated correction - 2026-12-19: two claims in this record that were false when written
+
+This section follows the idiom of §8.2 and §9.4: the correction is appended with its
+measurement rather than silently folded into the prose above, so the earlier text stays
+auditable as what it said.
+
+### 10.1 The OAIF row of the §1 table named three artifacts that do not exist
+
+§1 asserted, for the OAIF repository, an authority site `project(OAIFReview VERSION …)`
+in `CMakeLists.txt`, a derivation through `cmake/OAIFReviewConfig.cmake.in` by
+`@OAIFReview_VERSION@` substitution, and a validating test `test_single_product_version_authority`
+in `tests/test_semantic_release_scope.py`. All three cells were fictitious. Measured:
+
+- `CMakeLists.txt` is absent from zarc-labs/OAIF: the contents API returns 404 at the pinned
+  immutable candidate revision `932cdee7d47ff94adbf844ca27daca90bb932a30`, and again at the
+  `main` tip measured on 2026-12-19. OAIF's root listing at that revision carries no `cmake/`
+  tree and no CMake build at all, so the row described a build system the repository does not
+  have. The `main` tip is named by date rather than by token: it moves, and a moving reference
+  inside a durable record is the staleness this section retracts.
+- `tests/test_semantic_release_scope.py` exists nowhere in the estate. A workspace-wide
+  `find` for the filename returned nothing, and `git ls-tree -r --name-only main` in ZARC
+  matched zero paths containing `semantic_release`. The only two references to it anywhere
+  were this row and a to-do row in `docs/governance/master-task-register.csv` naming the
+  file at a recorded blob, i.e. the file was planned and never written, and the table then
+  cited it as though it were load-bearing.
+- The validating test named in the row therefore validated nothing. A reader relying on §1
+  would have believed OAIF's product version was fail-closed by a gate that does not exist.
+
+The row has been replaced with what OAIF actually declares, re-measured at its `main` tip:
+the authority is `__version__` in `oaif/__init__.py` (`"2.0.0"`), the single declared source;
+it derives `governance/release-gates.json` `candidate_version` (`"2.0.0"`), every declared
+`format` constant and every `profile_version` constraint in `schemas/`; and
+`tests/test_version_authority.py` is the gate that fails closed on drift. That test asserts
+the authority is declared exactly once, matches a bare `X.Y.Z` with no prerelease suffix,
+and agrees with the release-gate record and the schema-ID major segment.
+
+The ZARC and Studio rows of the same table were re-measured at the same time and are
+accurate: `tests/test_release_version_consistency.py` exists in ZARC, and
+`tests/product-version-authority.test.mjs` exists in ZARC-Studio, against `pyproject.toml`
+`version = "1.0.0"` and `package.json` `"version": "1.0.0"` respectively. Only the OAIF row
+was wrong.
+
+### 10.2 The §2 PRODUCT row is date-scoped and is now superseded by OAIF's own cutover
+
+§2 lists `OAIF interface library 1.0.0` among the PRODUCT namespace examples and states it
+was "Collapsed to `1.0.0` everywhere, from one authority each". That was true of the
+2026-12-18 act and is no longer true of the estate: OAIF now declares `2.0.0`, and its
+`candidates/0.1.0-candidate.1` tree was retired by the 2.0.0 clean sheet. The row is left
+unchanged because it records a dated namespace decision, not a current currency claim; this
+subsection is the note that a reader must not carry it forward. §2's own rule - a sweep that
+renumbers a non-product namespace falsifies evidence - is unaffected, and nothing here
+re-versions any ZARC or Studio namespace.
+
+### 10.3 `README.md` contradicted §9 of this record
+
+§9 documents the publication act: the tag, the Release, its assets and the certified
+revision. `README.md` nonetheless still said that publishing the release "is a separate
+authorised step that has not been executed, so no installer or wheel is offered here". Both
+halves were false, re-measured on the remote:
+
+- tag `v1.0.0`, annotated, object `f71a559f178c2609c7400c80824e4b560c476496`, peeled to the
+  commit `30db685b5337e01063f9bcd12db84e5e2d01eb66`;
+- GitHub Release `v1.0.0`, `draft=false`, `prerelease=false`, published
+  `2026-12-18T23:51:49Z`, titled "ZARC 1.0.0 — unsigned engineering candidate", carrying
+  eight assets: `BUILD_SHA`, `certified-distribution.zip`, `dependency-sbom.zip`,
+  `portable-sdk-release-ubuntu-24.04.zip`, `portable-sdk-release-windows-2025.zip`,
+  `RELEASE-SHA256SUMS.txt`, `zarc_engineering-1.0.0-py3-none-any.whl` and
+  `zarc_engineering-1.0.0.tar.gz`.
+
+A wheel and an sdist were therefore published, so "no installer or wheel is offered here"
+was wrong on its face. The README bullet has been rewritten to state the publication as
+measured. It still claims nothing the Release does not claim: the Release records itself as
+`DELEGATED_AGENT_RELEASE_ACT_2026-12-18`, authorised by the repository owner and executed by
+a delegated agent, and is not a code review, an independent assessment or a product
+acceptance. No reviewer, review date or approval disposition is added by this correction.
+
+### 10.4 What was deliberately NOT corrected
+
+`docs/oaif-review-pin.json` still names `candidate_commit` `9040bd3f0000dbefe908f42ac562205a54b2f9c0`
+and `candidate_version` `0.1.0-candidate.1`, and its `superseding_records` block says the
+reconciliation of the two 2.0.0 pin records "is NOT done and NOT claimed here". That file was
+left byte-unchanged, for a recorded reason rather than an oversight:
+
+- `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` dispositions it
+  `PRESERVE_AUTHORIZED_PATH` at row SR-06 and states that editing the pin "IS the cutover
+  decision, which `release-gates.json` records as NOT_AUTHORIZED".
+- `docs/governance/oaif-200-candidate-migration-register-2026-12-19.json` lists
+  "editing `docs/oaif-review-pin.json` to the candidate revision" among the rejected actions,
+  because a single shared pin would silently re-endorse every dated record that cites it.
+
+The reconciliation the file defers is in fact already done and recorded, just not in that
+file: the stale-reference inventory measures that both 2.0.0 pin records have been tracked in
+the same tree since `2026-12-19T08:26:01Z` (PR #1535, merge commit `fe96f42c3701d86b746676314c23528e222c66f7`),
+that neither file names the other, and that they have disjoint readers -
+`docs/oaif-2.0.0-candidate-pin.json` is read by `oaif_candidate/pin.py`, `checkout.py`,
+`oaif_vendor.py`, `check_terminology.py` and its two suites, while
+`docs/governance/oaif-2-0-0-candidate-pin.json` is read by `oaif_consumer/consumer.py`,
+`pin_resolution.py`, `oaif2/authority.py`, `oaif_revision_authority.py` and
+`tests/test_oaif2_canonical_core.py`. They carry different schemas
+(`oaif.consumer-review-pin/2` `FROZEN_REVIEW_CANDIDATE` against `zarc.oaif-candidate-pin/1`
+`CANDIDATE_NOT_AUTHORIZED`). They are therefore not duplicates and must not be deduplicated.
+Writing a pointer into the preserved file would duplicate a correction that already exists in
+a gated record, at the cost of falsifying its byte-identity disposition.
+
+PR #1535's head also moved after the pin file recorded it: the file names
+`67af0dfcd36f42891fe82b96f5744a49c1b06b01`, while the merged PR's head is
+`5e07b65d04a5d4b7ebd2dc90600466a9cea3132d`. The field is explicitly
+`state_at_measurement`, so the recorded value was accurate at the instant it was taken and is
+left as the dated sibling it is.
+
+### 10.5 How to re-measure this correction
+
+```bash
+git -C ../OAIF rev-parse main
+gh api repos/zarc-labs/OAIF/contents/CMakeLists.txt --jq .sha          # expect 404
+gh api repos/zarc-labs/OAIF/contents/oaif/__init__.py?ref=main --jq .content | base64 -d | grep __version__
+gh api repos/zarc-labs/OAIF/contents/tests/test_version_authority.py?ref=main --jq .size
+git ls-tree -r --name-only main | grep -c semantic_release              # expect 0
+gh api repos/zarc-labs/ZARC/releases/tags/v1.0.0 --jq '{draft, prerelease, assets: [.assets[].name]}'
+git ls-remote --tags origin | grep 'v1.0.0'
+gh api repos/zarc-labs/ZARC/pulls/1535 --jq '{merged, merged_at, head: .head.sha}'
 ```
