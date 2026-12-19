@@ -110,5 +110,79 @@ class GeneratedVersionClaimTests(unittest.TestCase):
                          "the published map names a coverage version the lock does not pin")
 
 
+class ProtobufPinCoherenceTests(unittest.TestCase):
+    """The native lock, the guards that restate it and the parser that validates it must agree.
+
+    protobuf is pinned once in the native lock and named again as a literal in three runtime
+    guards, in three vehicle documents, and in the format the campaign provisioning step accepts.
+    A bump that moves only the lock stalls the run twice over: provisioning aborts before it
+    installs anything, and the native peer comparison refuses the installed version instead of
+    proving the wire binding on it. That is what #1519 did between its merge and the
+    consolidated run at `a61031c2313bfc63e99f3bc577e2e2f18b2b5600`.
+    """
+
+    GUARDS = (
+        (Path("src/engineering/simulation/communication_ipc.py"),
+         re.compile(r"PROTOBUF_VERSION = '([^']+)'")),
+        (Path("src/engineering/simulation/service_ipc.py"),
+         re.compile(r"version\('protobuf'\) != '([^']+)'")),
+        (Path("src/runtime/core/tests/test_native_observation_peer.py"),
+         re.compile(r'upstream_version != "([^"]+)"')),
+    )
+    DOCUMENTS = (
+        Path("simulation/vehicle/communication-ipc.md"),
+        Path("simulation/vehicle/communication-portfolio.md"),
+        Path("simulation/vehicle/typed-observation.md"),
+    )
+
+    @staticmethod
+    def declared_protobuf(root):
+        lock = root / ".github" / "dependencies" / "native-verification-requirements.txt"
+        declared = None
+        for line in lock.read_text(encoding="utf-8").splitlines():
+            if line.startswith("protobuf=="):
+                declared = line.split()[0].partition("==")[2]
+        return declared
+
+    def test_runtime_guards_match_the_declared_protobuf_pin(self):
+        root = Path(__file__).resolve().parents[1]
+        declared = self.declared_protobuf(root)
+        self.assertIsNotNone(declared, "no protobuf pin declared in the native lock")
+        for relative, pattern in self.GUARDS:
+            with self.subTest(guard=str(relative)):
+                found = pattern.findall((root / relative).read_text(encoding="utf-8"))
+                self.assertEqual(found, [declared],
+                                 "runtime guard drifted from the declared protobuf pin")
+
+    def test_vehicle_documents_name_the_declared_protobuf_pin(self):
+        root = Path(__file__).resolve().parents[1]
+        declared = self.declared_protobuf(root)
+        pattern = re.compile(r"protobuf[= ]+['\"]?(\d+\.\d+\.\d+)")
+        for relative in self.DOCUMENTS:
+            with self.subTest(document=str(relative)):
+                found = pattern.findall((root / relative).read_text(encoding="utf-8"))
+                self.assertEqual(found, [declared],
+                                 "document text drifted from the declared protobuf pin")
+
+    def test_native_lock_lines_satisfy_the_provisioning_pin_format(self):
+        # The provisioning step validates the lock with its own regex before pip runs, so the
+        # accepted format is a second contract over the same lines as check_campaign_pins.
+        root = Path(__file__).resolve().parents[1]
+        script = (root / ".github" / "scripts"
+                        / "provision-full-python-campaign.sh").read_text(encoding="utf-8")
+        patterns = re.findall(r're\.fullmatch\(\s*r"([^"]+)"', script)
+        self.assertEqual(len(patterns), 1,
+                         "expected exactly one pin-format regex in the provisioning script")
+        formatter = re.compile(patterns[0])
+        lock = root / ".github" / "dependencies" / "native-verification-requirements.txt"
+        pins = [line.strip() for line in lock.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
+        self.assertTrue(pins, "the native lock declares no pins")
+        for pin in pins:
+            with self.subTest(pin=pin.split()[0]):
+                self.assertTrue(formatter.fullmatch(pin),
+                                "native lock pin rejected by the provisioning pin format")
+
+
 if __name__ == "__main__":
     unittest.main()

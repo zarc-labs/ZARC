@@ -8,7 +8,7 @@ The existing communication fixture now has two additional real transports:
   reads the snapshot before the owner unlinks it. The caller must supply a
   trusted local handle. No concurrency protocol, authenticity or native ECU
   shared memory is claimed.
-- Optional upstream gRPC (`grpcio==1.80.0`, `protobuf==6.33.6`): one unary
+- Optional upstream gRPC (`grpcio==1.80.0`, `protobuf==7.37.0`): one unary
   `zarc.communication.v1.ObservationService/ReadFixture` method, using
   `google.protobuf.Empty` and `google.protobuf.BytesValue` containing the
   canonical synthetic JSON. Bounded request/response, loopback-only ephemeral

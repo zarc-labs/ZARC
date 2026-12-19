@@ -14,8 +14,8 @@ mkdir "$output/wheelhouse"
 # as soon as any requirement in the file carries one, which then fails every
 # hash-free root (CI run 50061287453, job 154333932555: the hashed platform pin
 # lines auto-triggered the mode and protobuf==6.33.6 had no hash). Keep the
-# already admitted protobuf hash intact in the native lock, strip hash options
-# from every resolution root, then require exactly the same hash in the
+# already admitted protobuf digests intact in the native lock, strip hash options
+# from every resolution root, then require exactly those digests in the
 # candidate lock, which is where hash enforcement actually happens.
 native=.github/dependencies/native-verification-requirements.txt
 platform=.github/dependencies/platform-verification-requirements.txt
@@ -27,8 +27,12 @@ from pathlib import Path
 native, platform, output = map(Path, sys.argv[1:])
 pins = [line.strip() for line in native.read_text().splitlines()
         if line.strip() and not line.lstrip().startswith("#")]
+# One pin line may enumerate several accepted digests, exactly as pip allows and
+# as engineering.tooling.dependencies.check_campaign_pins already admits: an
+# upstream release that publishes a wheel per platform carries one hash each.
+# At least one sha256 digest per line stays mandatory; that is what this checks.
 if not pins or any(not re.fullmatch(
-    r"[a-z0-9][a-z0-9-]*==[A-Za-z0-9.!+_-]+ --hash=sha256:[0-9a-f]{64}", pin
+    r"[a-z0-9][a-z0-9-]*==[A-Za-z0-9.!+_-]+(?: --hash=sha256:[0-9a-f]{64})+", pin
 ) for pin in pins):
     raise ValueError("Unexpected native verification pin format")
 

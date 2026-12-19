@@ -274,7 +274,7 @@ GRPC_METHOD = '/zarc.communication.v1.ServiceFixture/Exchange'
 
 
 def grpc_dependencies():
-    if version('grpcio') != '1.80.0' or version('protobuf') != '6.33.6':
+    if version('grpcio') != '1.80.0' or version('protobuf') != '7.37.0':
         raise RuntimeError('unverified optional dependency versions')
     import grpc
     from google.protobuf.wrappers_pb2 import BytesValue
