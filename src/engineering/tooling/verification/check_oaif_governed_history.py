@@ -1,5 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Offline lifecycle campaign against a trusted pinned OAIF source."""
+"""Offline lifecycle campaign against a trusted pinned OAIF source.
+
+``OAIF_COMMIT`` and ``PINS`` below are historical attestations of the pinned OAIF
+source this campaign replayed, not the current authority. They are deliberately
+not repointed to a newer candidate, because that would falsify what this campaign
+measured. The single authority record a future re-pin lands on, and the register
+of every such site, is ``engineering.tooling.verification.oaif_revision_authority``.
+"""
 import argparse
 from copy import deepcopy
 from hashlib import sha256

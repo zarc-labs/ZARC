@@ -3,6 +3,13 @@
 
 Run only with trusted developer checkouts. This tool is not an admission gate,
 and does not download, install, deploy or publish anything.
+
+``OAIF_SOURCE`` and ``OAIF_CONTRACT_REFERENCE`` below are historical attestations
+of the review checkouts this tool measured, not the current authority. They are
+deliberately not repointed to a newer candidate, because that would falsify what
+this tool measured. The single authority record a future re-pin lands on, and the
+register of every such site, is
+``engineering.tooling.verification.oaif_revision_authority``.
 """
 import argparse
 import hashlib
