@@ -205,6 +205,12 @@ def reuse_annotations(root, name=REUSE_FILE):
                             "excludes": [item for item in (block.get("excludePaths") or [])
                                          if isinstance(item, str)]})
     if not annotations:
+        if findings:
+            # Refuse for the reason that is true rather than the generic one. Returning the
+            # findings keeps the caller's exit non-zero (the report turns them into a refusal)
+            # and, because nothing is annotated, the covered-file partition also reports every
+            # unheadered path, so a misspelled key cannot pass.
+            return annotations, findings
         raise ValueError("%s carries no usable [[annotations]] path block" % name)
     return annotations, findings
 
