@@ -78,6 +78,21 @@ not interoperability and not product acceptance.
 | [oaif-2.0.0-stale-reference-inventory-2026-12-19.json](oaif-2.0.0-stale-reference-inventory-2026-12-19.json) | New. 32 registered sites with `path:line`, what each asserts and its disposition. |
 | [audit-snapshots/2026-12-19-oaif-pin-parity-drift.json](audit-snapshots/2026-12-19-oaif-pin-parity-drift.json) | New. Drift against the immutable 2026-12-16 snapshot, cross-referenced rather than edited. |
 | `REUSE.toml` | SPDX override for the four new records. |
+| `CHANGELOG.md` | A new `### Added` subsection describing these records, placed before the existing `### Changed` section. |
+
+### 3.1 Gate results on this branch
+
+Executed by the same delegated agent that wrote this record; no independent review, and
+the word "pass" below means only that the machine check did not fail.
+
+| Check | Result |
+|---|---|
+| `tests.test_repository_naming`, `test_reuse_coverage`, `test_apache_policy`, `test_repository_inventory`, `test_terminology_inventory`, `test_zero_legacy_inventory_consistency` | pass |
+| `tests.test_verification_commit_pins` | pass — 28 reports examined, 1 exempt generator-owned, 0 unpinned |
+| `tests.test_component_ownership_registry_gate`, `test_workflow_test_refs`, `test_workflow_triggers`, `test_dependency_shared_provisioning`, `test_review_inventory` | pass — 61 tests, one run |
+| `tests.test_e02_oaif_contract_surface` and the two consumer modules | pass **but inert** — see [the fail-open record](oaif-2.0.0-consumer-fail-open-2026-12-19.md); this is a fail-open result, not evidence |
+| `tests.test_review_register_currency` | **fails with 6 findings** — expected, and fixed only by the central republish in follow-up 2 below. This branch does not hand-edit the pinned register. |
+| `engineering publication check-terminology --enforce` | exits 1 — see follow-up 6; no gating term finding comes from this branch |
 
 ## 4. Preserved authorized paths — deliberately untouched
 
@@ -171,9 +186,23 @@ does not touch.
    superseded by the 2.0.0 clean sheet, in a new dated record, not by editing that file.
 5. **Owner decision**: whether the registry's `bound_revisions.oaif` moves to `932cdee7`
    (SR-13).
-6. **Terminology inventory**: the new records add occurrences of already-flagged context
-   words (`conformance`, `evidence`, `admission`, `assurance`); the review inventory needs
-   regeneration for them.
+6. **Terminology inventory**: measured on this branch with
+   `python -m engineering publication check-terminology --enforce`. `avoid` findings: 0.
+   `review` findings: 2 — both pre-existing `RETAIN_HISTORICAL_QUOTATION` dispositions on
+   the inherited `Assurance Gate` phrase inside
+   `docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip:2640` and
+   `docs/governance/master-task-register.csv:2638`, which `gating_finding()` exempts and
+   which this branch does not touch. None of the 34 mapped terms in
+   `docs/standards/terminology.json` occurs in any file this branch changed, so the run's
+   non-zero exit comes from the extraction error, not from this branch's prose:
+   `pdftotext` returns exit status 99 on `docs/requirements/5.0.0/software-requirements.pdf`,
+   which is `incomplete extraction` and lives in a path this branch must not modify. The
+   same exit status 1 and the same error reproduce at the base revision `4acf8985`, so this
+   is a pre-existing condition and is reported here rather than presented as fixed.
+   Contextual candidates rose from 57460 to 57508 dispositions because these records discuss
+   `evidence`, `admission`, `conformance` and `assurance` about the retired trees; they
+   remain `UNRESOLVED` with `reviewer: none recorded`, which is the correct state for
+   agent-written text, and accountable review of them is still outstanding.
 7. **Register owner**: `docs/governance/master-task-register.csv` still carries four
    actionable `TO DO` rows (3540–3543) against retired
    `candidates/0.1.0-candidate.1/{LICENSE,README.md,delivery.json,manifest.json}` paths, plus
