@@ -1,0 +1,883 @@
+{
+  "authority": {
+    "commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "repository": "zarc-labs/OAIF",
+    "status": "FROZEN_REVIEW_CANDIDATE",
+    "tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+    "version": "2.0.0"
+  },
+  "consumer_copy": {
+    "identity": "the file is copied byte-for-byte; a consumer proves identity by its own SHA-256 and never re-derives an expectation",
+    "path": "tests/fixtures/oaif-200/vectors.json",
+    "repository": "zarc-labs/ZARC-Studio"
+  },
+  "counts": {
+    "classes": {
+      "canonical": 6,
+      "read_acceptance": 1,
+      "read_refusal": 8,
+      "structural": 5,
+      "truthfulness": 2
+    },
+    "evidence_classes": {
+      "INDEPENDENT_UPSTREAM_ANCHOR": 1,
+      "RULE_DERIVED": 19,
+      "STEWARD_TRANSCRIPTION": 2
+    },
+    "vectors": 22
+  },
+  "digest_rule": "SHA-256 over the compact canonical UTF-8 JSON without the final LF (specification/core.md:26).",
+  "generated_by": "python -m engineering.tooling.verification.oaif_candidate_vectors --write",
+  "rules": {
+    "R-ARRAY": {
+      "quote": "Array order is preserved",
+      "source": "specification/core.md:26",
+      "statement": "Sequences are never sorted, renamed, unit-converted or trimmed."
+    },
+    "R-CATALOG": {
+      "fact": [
+        "/format",
+        "oaif.binding-catalog/2.0.0",
+        "/entries/0/state",
+        "EXECUTABLE_SLICE"
+      ],
+      "source": "bindings/catalog.json",
+      "statement": "The catalog is representative: slices are exercised, targets are planned."
+    },
+    "R-CLOSED": {
+      "fact": [
+        "/additionalProperties",
+        false,
+        "/properties/format/const",
+        "oaif/2.0.0"
+      ],
+      "source": "schemas/interface.schema.json",
+      "statement": "The interface schema closes its top level and declares its format token."
+    },
+    "R-DIGEST": {
+      "quote": "The canonical digest SHA-256 covers the compact UTF-8 JSON without that LF.",
+      "source": "specification/core.md:26",
+      "statement": "The digest is taken over the canonical bytes, excluding the file's LF."
+    },
+    "R-DUP": {
+      "quote": "JSON rejects duplicate names and nonstandard constants.",
+      "source": "specification/core.md:24",
+      "statement": "A repeated member name is refused on the read path."
+    },
+    "R-GATES": {
+      "fact": [
+        "/format",
+        "oaif.release-gates/2",
+        "/status",
+        "FROZEN_REVIEW_CANDIDATE"
+      ],
+      "source": "governance/release-gates.json",
+      "statement": "No gate may be carried by a consumer as passed that upstream leaves open."
+    },
+    "R-INTLIM": {
+      "quote": "Structural integer tokens are restricted to +/- (2^53-1).",
+      "source": "specification/core.md:24",
+      "statement": "Structural integers stay inside the exactly representable range."
+    },
+    "R-KEYORDER": {
+      "quote": "sorted object keys by code point",
+      "source": "specification/core.md:26",
+      "statement": "Normalized JSON sorts object keys by Unicode code point."
+    },
+    "R-MULTI": {
+      "quote": "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+      "source": "specification/core.md:24",
+      "statement": "One document per stream, and no YAML authoring constructs in JSON."
+    },
+    "R-NONINT": {
+      "quote": "Non-integer JSON number tokens and YAML numeric decimal/exponent tokens are refused; exact quantities use strings.",
+      "source": "specification/core.md:24",
+      "statement": "Only integer structural tokens are admitted; quantities are strings."
+    },
+    "R-SURR": {
+      "quote": "UTF-8 only; invalid Unicode surrogate code points refused.",
+      "source": "specification/core.md:24",
+      "statement": "Lone surrogates are refused rather than round-tripped."
+    }
+  },
+  "schema": "oaif.candidate-vectors/1",
+  "steward": {
+    "byte_source": "docs/upstream/oaif-2.0.0",
+    "path": "tests/fixtures/oaif-200/vectors.json",
+    "repository": "zarc-labs/ZARC"
+  },
+  "title": "Shared synthetic end-to-end vectors for the OAIF 2.0.0 candidate",
+  "vectors": [
+    {
+      "class": "canonical",
+      "evidence_class": "INDEPENDENT_UPSTREAM_ANCHOR",
+      "expect": {
+        "digest": "aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03",
+        "key_order": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "members"
+        ],
+        "must_not_equal": {
+          "stored_file_sha256": "d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6"
+        }
+      },
+      "expectation_source": {
+        "json_pointer": "/contract/sha256",
+        "path": "examples/temperature.binding.json",
+        "repository": "zarc-labs/OAIF"
+      },
+      "id": "C-01",
+      "input_text": "{\n  \"format\": \"oaif/2.0.0\",\n  \"id\": \"org.example.cabin_temperature\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Reports the current cabin temperature.\",\n  \"members\": {\n    \"temperature\": {\n      \"kind\": \"property\",\n      \"type\": \"float32\",\n      \"access\": \"read\",\n      \"unit\": \"Cel\",\n      \"range\": [\n        \"-40\",\n        \"85\"\n      ]\n    }\n  }\n}\n",
+      "note": "The stored file is indented and LF-terminated, so hashing its bytes is exactly the failure mode this vector exists to catch.",
+      "rules": [
+        "R-DIGEST",
+        "R-KEYORDER"
+      ],
+      "source": {
+        "file_sha256": "d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6",
+        "git_blob": "4db1ecb07dc390c41fc940f7c3a8985e9f2befe4",
+        "path": "examples/temperature.json",
+        "repository": "zarc-labs/OAIF",
+        "size": 347
+      },
+      "title": "the candidate digest OAIF publishes for examples/temperature.json is reproduced"
+    },
+    {
+      "class": "canonical",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "canonical_text": "{\"\":1,\"😀\":2}",
+        "digest": "871954531859c7572c6279f90eb83a594ddc3a289e8bdc28d2a84ffb8c1a1703",
+        "key_order": [
+          "",
+          "😀"
+        ]
+      },
+      "id": "C-02",
+      "input": {
+        "": 1,
+        "😀": 2
+      },
+      "input_text": "{\"\":1,\"😀\":2}",
+      "negative": {
+        "digest_if_keys_sorted_by_code_unit": "28c95d1bbb2209223307e62f489020e8f9e0cfa16adf2daf6d88127a1e8dd22a",
+        "why": "U+E000 precedes U+1F600 by code point; a surrogate-pair-first sort produces the negative digest instead."
+      },
+      "rules": [
+        "R-KEYORDER"
+      ],
+      "title": "keys sort by Unicode code point, not by UTF-16 code unit"
+    },
+    {
+      "class": "canonical",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "canonical_text": "{\"k\":\"ok\",\"note\":\"débit\",\"unit\":\"Cel°\"}",
+        "digest": "55584bb88f1a86d4b785b3f510b7677a87265121eafe82b28b4bd2c29fc56c09"
+      },
+      "id": "C-03",
+      "input": {
+        "k": "ok",
+        "note": "débit",
+        "unit": "Cel°"
+      },
+      "input_text": "{\"unit\":\"Cel°\",\"note\":\"débit\",\"k\":\"ok\"}",
+      "negative": {
+        "digest_if_ascii_escaped": "18098d5fa7b27b1ca7aa4f883c2751d168e2abf8ede92cea5a5f5fb4e7d315c8"
+      },
+      "rules": [
+        "R-KEYORDER"
+      ],
+      "title": "non-ASCII text is emitted raw, with no gratuitous ASCII escaping"
+    },
+    {
+      "class": "canonical",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "canonical_text": "{\"v\":[3,1,2]}",
+        "digest": "2bf8657fed5de4ca2d3aeace31c10882aba631938747231ce090d85c62efe0a3"
+      },
+      "id": "C-04",
+      "input": {
+        "v": [
+          3,
+          1,
+          2
+        ]
+      },
+      "input_text": "{\"v\":[3,1,2]}",
+      "negative": {
+        "digest_if_arrays_sorted": "b6b08b922eb614852ce7d593fb895d02cbac7a2c89d52118d59529f5b68bca4c"
+      },
+      "rules": [
+        "R-ARRAY"
+      ],
+      "title": "array order is preserved and never sorted"
+    },
+    {
+      "class": "canonical",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "canonical_text": "{\"a\":[1,{\"p\":2,\"q\":1}],\"b\":{\"a\":[{\"x\":3,\"y\":2}],\"z\":1}}",
+        "digest": "975ef0cd466d2828974f57463c62b5bd930494392c91c64fba569d35aadbf9bc",
+        "key_order": [
+          "b",
+          "a"
+        ]
+      },
+      "id": "C-05",
+      "input": {
+        "a": [
+          1,
+          {
+            "p": 2,
+            "q": 1
+          }
+        ],
+        "b": {
+          "a": [
+            {
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "z": 1
+        }
+      },
+      "input_text": "{\"b\":{\"z\":1,\"a\":[{\"y\":2,\"x\":3}]},\"a\":[1,{\"q\":1,\"p\":2}]}\n",
+      "negative": {
+        "sha256_of_the_lf_terminated_bytes": "084fcec9497c9bb61e08fb44cf269f30be8ca6ac2ccd1b823e42e8438ff2cc8d"
+      },
+      "rules": [
+        "R-DIGEST"
+      ],
+      "title": "the final LF delimits the file and is excluded from the digest"
+    },
+    {
+      "class": "canonical",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "canonical_text": "{\"a\":[1,{\"p\":2,\"q\":1}],\"b\":{\"a\":[{\"x\":3,\"y\":2}],\"z\":1}}",
+        "digest": "975ef0cd466d2828974f57463c62b5bd930494392c91c64fba569d35aadbf9bc"
+      },
+      "id": "C-06",
+      "input": {
+        "a": [
+          1,
+          {
+            "p": 2,
+            "q": 1
+          }
+        ],
+        "b": {
+          "a": [
+            {
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "z": 1
+        }
+      },
+      "input_text": "{\"b\":{\"z\":1,\"a\":[{\"y\":2,\"x\":3}]},\"a\":[1,{\"q\":1,\"p\":2}]}",
+      "negative": {
+        "digest_if_only_top_level_keys_sorted": "0d74fd0f05951bc643c5f95a8e351a7c03fb7240660128d0866bb359cdcaa485"
+      },
+      "rules": [
+        "R-KEYORDER",
+        "R-ARRAY"
+      ],
+      "title": "ordering applies at every depth, including inside array members"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "duplicate member",
+        "refuse": true
+      },
+      "id": "R-01",
+      "input_text": "{\"format\":\"oaif/2.0.0\",\"format\":\"oaif/2.0.0\"}",
+      "rules": [
+        "R-DUP"
+      ],
+      "title": "duplicate member names are refused"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "non-integer structural number",
+        "refuse": true
+      },
+      "id": "R-02",
+      "input_text": "{\"n\":1.5}",
+      "rules": [
+        "R-NONINT"
+      ],
+      "title": "a decimal structural token is refused"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "non-integer structural number",
+        "refuse": true
+      },
+      "id": "R-03",
+      "input_text": "{\"n\":1e3}",
+      "rules": [
+        "R-NONINT"
+      ],
+      "title": "an exponent token is refused"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "exceeds",
+        "refuse": true
+      },
+      "id": "R-04",
+      "input_text": "{\"n\":9007199254740992}",
+      "rules": [
+        "R-INTLIM"
+      ],
+      "title": "an integer beyond the exact range is refused"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "nonstandard constant",
+        "refuse": true
+      },
+      "id": "R-05",
+      "input_text": "{\"n\":NaN}",
+      "rules": [
+        "R-DUP"
+      ],
+      "title": "NaN is refused"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "nonstandard constant",
+        "refuse": true
+      },
+      "id": "R-06",
+      "input_text": "{\"n\":Infinity}",
+      "rules": [
+        "R-DUP"
+      ],
+      "title": "Infinity is refused"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "lone surrogate",
+        "refuse": true
+      },
+      "id": "R-07",
+      "input_text": "{\"s\":\"\\ud800\"}",
+      "rules": [
+        "R-SURR"
+      ],
+      "title": "a lone surrogate escape is refused"
+    },
+    {
+      "class": "read_refusal",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "error_contains": "Extra data",
+        "refuse": true
+      },
+      "id": "R-08",
+      "input_text": "{\"a\":1}\n{\"b\":2}",
+      "rules": [
+        "R-MULTI"
+      ],
+      "title": "two documents in one stream are refused"
+    },
+    {
+      "class": "read_acceptance",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "accept": true
+      },
+      "id": "R-09",
+      "input_text": "{\"n\":9007199254740991}",
+      "note": "The refusals are only meaningful with the in-range boundary admitted beside them.",
+      "rules": [
+        "R-INTLIM"
+      ],
+      "title": "the exact-range boundary itself is admitted"
+    },
+    {
+      "class": "structural",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "steward_violation_count": 0,
+        "violations": []
+      },
+      "id": "S-01",
+      "input": {
+        "description": "The positive control for the closed interface surface.",
+        "format": "oaif/2.0.0",
+        "id": "org.zarc.vector.interface.valid",
+        "members": {
+          "m": {
+            "access": "read",
+            "kind": "property",
+            "type": "uint16"
+          }
+        },
+        "version": "1.0.0"
+      },
+      "input_text": "{\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.vector.interface.valid\",\"version\":\"1.0.0\",\"description\":\"The positive control for the closed interface surface.\",\"members\":{\"m\":{\"kind\":\"property\",\"type\":\"uint16\",\"access\":\"read\"}}}",
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "facets": {},
+          "format": {
+            "const": "oaif/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "members": {
+            "type": "object"
+          },
+          "profiles": {
+            "type": "array"
+          },
+          "required_extensions": {
+            "type": "object"
+          },
+          "types": {
+            "type": "object"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "members"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [
+        "facets"
+      ],
+      "projection_source": "schemas/interface.schema.json",
+      "rules": [
+        "R-CLOSED"
+      ],
+      "title": "an admitted interface document raises no structural violation"
+    },
+    {
+      "class": "structural",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "steward_violation_count": 1,
+        "violations": [
+          "format"
+        ]
+      },
+      "id": "S-02",
+      "input": {
+        "description": "The positive control for the closed interface surface.",
+        "format": "oaif/1.0.0",
+        "id": "org.zarc.vector.interface.valid",
+        "members": {
+          "m": {
+            "access": "read",
+            "kind": "property",
+            "type": "uint16"
+          }
+        },
+        "version": "1.0.0"
+      },
+      "input_text": "{\"format\":\"oaif/1.0.0\",\"id\":\"org.zarc.vector.interface.valid\",\"version\":\"1.0.0\",\"description\":\"The positive control for the closed interface surface.\",\"members\":{\"m\":{\"kind\":\"property\",\"type\":\"uint16\",\"access\":\"read\"}}}",
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "facets": {},
+          "format": {
+            "const": "oaif/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "members": {
+            "type": "object"
+          },
+          "profiles": {
+            "type": "array"
+          },
+          "required_extensions": {
+            "type": "object"
+          },
+          "types": {
+            "type": "object"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "members"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [
+        "facets"
+      ],
+      "projection_source": "schemas/interface.schema.json",
+      "rules": [
+        "R-CLOSED"
+      ],
+      "title": "a stale format token is refused by the declared const"
+    },
+    {
+      "class": "structural",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "steward_violation_count": 1,
+        "violations": [
+          "description"
+        ]
+      },
+      "id": "S-03",
+      "input": {
+        "format": "oaif/2.0.0",
+        "id": "org.zarc.vector.interface.valid",
+        "members": {
+          "m": {
+            "access": "read",
+            "kind": "property",
+            "type": "uint16"
+          }
+        },
+        "version": "1.0.0"
+      },
+      "input_text": "{\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.vector.interface.valid\",\"version\":\"1.0.0\",\"members\":{\"m\":{\"kind\":\"property\",\"type\":\"uint16\",\"access\":\"read\"}}}",
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "facets": {},
+          "format": {
+            "const": "oaif/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "members": {
+            "type": "object"
+          },
+          "profiles": {
+            "type": "array"
+          },
+          "required_extensions": {
+            "type": "object"
+          },
+          "types": {
+            "type": "object"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "members"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [
+        "facets"
+      ],
+      "projection_source": "schemas/interface.schema.json",
+      "rules": [
+        "R-CLOSED"
+      ],
+      "title": "a missing required key is refused"
+    },
+    {
+      "class": "structural",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "steward_violation_count": 1,
+        "violations": [
+          "zarc_private"
+        ]
+      },
+      "id": "S-04",
+      "input": {
+        "description": "The positive control for the closed interface surface.",
+        "format": "oaif/2.0.0",
+        "id": "org.zarc.vector.interface.valid",
+        "members": {
+          "m": {
+            "access": "read",
+            "kind": "property",
+            "type": "uint16"
+          }
+        },
+        "version": "1.0.0",
+        "zarc_private": {
+          "x": 1
+        }
+      },
+      "input_text": "{\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.vector.interface.valid\",\"version\":\"1.0.0\",\"description\":\"The positive control for the closed interface surface.\",\"members\":{\"m\":{\"kind\":\"property\",\"type\":\"uint16\",\"access\":\"read\"}},\"zarc_private\":{\"x\":1}}",
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "facets": {},
+          "format": {
+            "const": "oaif/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "members": {
+            "type": "object"
+          },
+          "profiles": {
+            "type": "array"
+          },
+          "required_extensions": {
+            "type": "object"
+          },
+          "types": {
+            "type": "object"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "members"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [
+        "facets"
+      ],
+      "projection_source": "schemas/interface.schema.json",
+      "rules": [
+        "R-CLOSED"
+      ],
+      "title": "a key outside the closed top level is refused"
+    },
+    {
+      "class": "structural",
+      "evidence_class": "RULE_DERIVED",
+      "expect": {
+        "steward_violation_count": 0,
+        "violations": []
+      },
+      "id": "S-05",
+      "input": {
+        "description": "The positive control for the closed interface surface.",
+        "extensions": {},
+        "format": "oaif/2.0.0",
+        "id": "org.zarc.vector.interface.valid",
+        "members": {
+          "m": {
+            "access": "read",
+            "kind": "property",
+            "type": "uint16"
+          }
+        },
+        "version": "1.0.0"
+      },
+      "input_text": "{\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.vector.interface.valid\",\"version\":\"1.0.0\",\"description\":\"The positive control for the closed interface surface.\",\"members\":{\"m\":{\"kind\":\"property\",\"type\":\"uint16\",\"access\":\"read\"}},\"extensions\":{}}",
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "facets": {},
+          "format": {
+            "const": "oaif/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "members": {
+            "type": "object"
+          },
+          "profiles": {
+            "type": "array"
+          },
+          "required_extensions": {
+            "type": "object"
+          },
+          "types": {
+            "type": "object"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "members"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [
+        "facets"
+      ],
+      "projection_source": "schemas/interface.schema.json",
+      "rules": [
+        "R-CLOSED"
+      ],
+      "title": "a declared optional property does not over-refuse"
+    },
+    {
+      "class": "truthfulness",
+      "evidence_class": "STEWARD_TRANSCRIPTION",
+      "expect": {
+        "entries": 103,
+        "exercise_kinds": {
+          "MODEL": 8,
+          "NATIVE": 25,
+          "WIRE": 15
+        },
+        "planned_rows_null_kind_and_profile": true,
+        "qualifying_states_present": [],
+        "states": {
+          "EXECUTABLE_SLICE": 48,
+          "PLANNED_NOT_TESTED": 55
+        }
+      },
+      "id": "T-01",
+      "requires_bytes": true,
+      "rules": [
+        "R-CATALOG"
+      ],
+      "source": {
+        "git_blob": "8b03b1a4934f86f7ec1c42e0a92cc4de545fc5c0",
+        "path": "bindings/catalog.json",
+        "repository": "zarc-labs/OAIF",
+        "size": 58600
+      },
+      "title": "the catalog's executable/planned split is carried verbatim, never relabelled"
+    },
+    {
+      "class": "truthfulness",
+      "evidence_class": "STEWARD_TRANSCRIPTION",
+      "expect": {
+        "candidate_version": "2.0.0",
+        "format": "oaif.release-gates/2",
+        "gates": {
+          "binding_reference_slice_campaign": "LOCAL_PASS",
+          "consumer_cutover": "NOT_AUTHORIZED",
+          "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE",
+          "external_binding_qualification": "NOT_RUN",
+          "global_binding_completion": "BLOCKED",
+          "hardware_and_runtime_qualification": "NOT_RUN",
+          "independent_implementations": "NOT_RUN",
+          "independent_review": "NOT_RUN",
+          "normative_admission": "NOT_APPROVED",
+          "owner_design_direction": "RECORDED",
+          "production_qualification": "NOT_RUN",
+          "release_authorization": "NOT_GRANTED",
+          "rights_clearance": "NOT_RECORDED"
+        },
+        "never_reported_passed": [
+          "binding_reference_slice_campaign",
+          "consumer_cutover",
+          "design_baseline_freeze",
+          "external_binding_qualification",
+          "global_binding_completion",
+          "hardware_and_runtime_qualification",
+          "independent_implementations",
+          "independent_review",
+          "normative_admission",
+          "owner_design_direction",
+          "production_qualification",
+          "release_authorization",
+          "rights_clearance"
+        ],
+        "status": "FROZEN_REVIEW_CANDIDATE"
+      },
+      "id": "T-02",
+      "requires_bytes": false,
+      "rules": [
+        "R-GATES"
+      ],
+      "source": {
+        "git_blob": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+        "path": "governance/release-gates.json",
+        "repository": "zarc-labs/OAIF",
+        "sha256": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+        "size": 729
+      },
+      "title": "no upstream gate is carried by a consumer as passed"
+    }
+  ]
+}

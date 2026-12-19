@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from engineering.local_exchange import serialization
 from engineering.tooling.verification import oaif_vendor
 
 FORMAT_TOKEN = "oaif/2.0.0"
@@ -114,13 +115,90 @@ def schema(name: str) -> dict:
     return {
         "path": rel,
         "sha256": digest(rel),
-        "document": json.loads(path.read_bytes().decode("utf-8")),
+        "document": loads(path.read_bytes().decode("utf-8")),
     }
 
 
+# The read path and the digest rule are declared once here, quoting the clauses that
+# impose them, so no consumer layer re-states a dialect of its own.
+MAX_SAFE_INTEGER = 2 ** 53 - 1
+
+
+class RuleRefusal(ValueError):
+    """An input the candidate forbids, carrying the clause that forbids it."""
+
+    def __init__(self, clause: str, detail: str):
+        super().__init__(f"{clause} {detail}")
+        self.clause = clause
+        self.detail = detail
+
+
+def _refuse_constant(token):
+    raise RuleRefusal("core.md:24", f"nonstandard constant {token!r}")
+
+
+def _refuse_number(token):
+    raise RuleRefusal("core.md:24", f"non-integer structural number {token!r}")
+
+
+def _unique_members(pairs):
+    seen = set()
+    for key, _ in pairs:
+        if key in seen:
+            raise RuleRefusal("core.md:24", f"duplicate member {key!r}")
+        seen.add(key)
+    return dict(pairs)
+
+
+def _check_scalars(value, path="document"):
+    if isinstance(value, bool):
+        return
+    if isinstance(value, int):
+        if abs(value) > MAX_SAFE_INTEGER:
+            raise RuleRefusal("core.md:24", f"{path}: integer {value} exceeds +/- (2^53-1)")
+        return
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8", errors="strict")
+        except UnicodeEncodeError as exc:
+            raise RuleRefusal("core.md:24", f"{path}: lone surrogate code point") from exc
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _check_scalars(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            _check_scalars(item, f"{path}[{index}]")
+
+
+def loads(text: str):
+    """Parse only the subset the frozen candidate admits, refusing the rest.
+
+    ``json.loads`` alone is not the candidate dialect: it accepts duplicate member
+    names as last-write-wins, accepts ``NaN``/``Infinity``, and keeps any integer
+    width, so a consumer built on it reports success for documents the authority
+    forbids. Failures are typed so a caller can attribute them to the clause.
+    """
+    parsed = json.loads(text, object_pairs_hook=_unique_members,
+                        parse_constant=_refuse_constant, parse_float=_refuse_number)
+    _check_scalars(parsed)
+    return parsed
+
+
+def canonical_bytes(value) -> bytes:
+    """Normalized JSON: sorted by code point, compact separators, no trailing LF."""
+    return serialization.canonical_bytes(value)
+
+
+def document_digest(value) -> str:
+    """The canonical digest: SHA-256 over the compact bytes without the file LF."""
+    return serialization.sha256_object(value)
+
+
 def __all__() -> list[str]:
-    return ["FORMAT_TOKEN", "CANDIDATE_VERSION", "STATUS", "DISPOSITION", "authority_root",
-            "pin", "surface", "digest", "schema"]
+    return ["FORMAT_TOKEN", "CANDIDATE_VERSION", "STATUS", "DISPOSITION", "MAX_SAFE_INTEGER",
+            "RuleRefusal", "authority_root", "pin", "surface", "digest", "schema", "loads",
+            "canonical_bytes", "document_digest"]
 
 
 if __name__ == "__main__":  # pragma: no cover
