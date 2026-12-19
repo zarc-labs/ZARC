@@ -43,7 +43,7 @@ jobs:
         # an unreadable API, an in-flight run or an empty run list all exit non-zero.
         run: |
           set -euo pipefail
-          python3 "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin-green.py" \
+          python3 "$GITHUB_WORKSPACE/.github/scripts/verify_studio_pin_green.py" \
             --mode enforce --revision "$STUDIO_COMMIT" --studio-dir "$RUNNER_TEMP/audit-studio"
           mkdir -p "$RUNNER_TEMP/repository-inventory"
           python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"

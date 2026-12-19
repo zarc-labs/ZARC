@@ -196,7 +196,20 @@ and who may change each, are in the cutover plan.
 7. **`NOT_RUN` (CI-verification residue)** — ZARC has no completed consolidated verdict at
    `1001e27a` as of writing. That is a pending measurement, not a red, and not a gap in the
    implementation.
-8. **`NOT_GATED` (residual M34, measured at `7223e889`)** — the OAIF-2.0.0 contract suites are
+8. **`RED-AT-BASE` then repaired (gate hygiene, dated 2026-12-19f)** — `tests/test_terminology_inventory.py`
+   `::InheritedVendorPathRetentionTests::test_the_candidate_vendor_index_is_read_from_real_bytes` was
+   failing on `pre-main` **before** #1575: `.github/scripts/verify-studio-pin-green.py`, landed through
+   `19f664a8`, is a hyphenated `.py` path, and the gate requires every terminology-violating tracked
+   path to be either vendor-indexed at its current blob or exception-listed. Measured: exactly 1 of 24
+   violating paths was unmapped, and it was that script. Repaired by renaming it to
+   `verify_studio_pin_green.py` rather than by adding an exception row, because the directory's
+   hyphenated siblings are `.sh` and the `.py` grammar is `[a-z0-9_]+` — an exception would have
+   exempted a name that never needed to be hyphenated, weakening the gate instead of satisfying it.
+   All four callers were repointed (3 workflows, 1 test) and the test's own assertions were moved to the
+   new token so its non-vacuity survives the rename. Its `User-Agent` string is unchanged: it is request
+   metadata, not a path. Verified green in the same checkout with the pin gate: 38 passed, 27 subtests.
+
+9. **`NOT_GATED` (residual M34, measured at `7223e889`)** — the OAIF-2.0.0 contract suites are
    reachable only through the aggregate campaign, so a PR that re-breaks the pin vocabulary still
    lands green. `git grep -l "tests.test_oaif200" HEAD -- .github/` returns **empty** (positive
    control: the same pattern matches files under `docs/governance/` at the same revision), and the

@@ -316,7 +316,7 @@ jobs:
         # Enforcing mode: a queued or in-progress run is not verification and exits non-zero.
         run: |
           set -euo pipefail
-          python3 "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin-green.py" \
+          python3 "$GITHUB_WORKSPACE/.github/scripts/verify_studio_pin_green.py" \
             --mode enforce --revision "$STUDIO_COMMIT" --studio-dir studio
       - name: Scan cross-repository duplication
         run: python3 -B -m engineering.tooling.verification.duplication_review --platform . --studio studio > duplication-report.json
