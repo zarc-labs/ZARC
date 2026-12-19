@@ -47,6 +47,11 @@ NEEDS_SOURCE = unittest.skipIf(SOURCE is None, "no byte-verified pinned source a
 
 
 def _upstream_blob(relative: str) -> bytes:
+    # A missing cwd raises FileNotFoundError from Popen before any returncode exists to guard,
+    # so an absent object store needs its own stated reason, naming the knob that supplies it.
+    if not OAIF_REPO.is_dir():
+        raise unittest.SkipTest(f"no OAIF object DB at {OAIF_REPO} (set OAIF_REPO) for "
+                                f"{relative} at {REVISION[:8]}")
     result = subprocess.run(["git", "cat-file", "blob", f"{REVISION}:{relative}"],
                             cwd=OAIF_REPO, capture_output=True)
     if result.returncode != 0:
@@ -119,13 +124,10 @@ class GoldenVectorTests(unittest.TestCase):
     def test_git_object_db_holds_the_same_bytes_as_the_source_tree(self):
         pin = authority.load_pin(PIN_PATH)
         for relative, artifact in pin.artifacts.items():
-            result = subprocess.run(["git", "cat-file", "blob", f"{REVISION}:{relative}"],
-                                    cwd=OAIF_REPO, capture_output=True)
-            if result.returncode != 0:
-                self.skipTest("OAIF object DB unavailable at the pinned revision")
+            result_stdout = _upstream_blob(relative)
             with self.subTest(path=relative):
-                self.assertEqual(hashlib.sha256(result.stdout).hexdigest(), artifact.sha256, relative)
-                self.assertEqual(result.stdout, authority.resolve(pin, relative, root=SOURCE), relative)
+                self.assertEqual(hashlib.sha256(result_stdout).hexdigest(), artifact.sha256, relative)
+                self.assertEqual(result_stdout, authority.resolve(pin, relative, root=SOURCE), relative)
     @NEEDS_SOURCE
     def test_agrees_with_the_upstream_module_on_the_same_bytes(self):
         if not (REFERENCE / "oaif" / "contract.py").is_file():

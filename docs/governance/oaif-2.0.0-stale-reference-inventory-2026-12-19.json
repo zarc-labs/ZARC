@@ -496,5 +496,95 @@
     "blocked_pending_approval": 5,
     "dispositions_by_row": "20 + 2 + 13 + 6 = 41",
     "verification": "sweep_scope.measured_at_repair.unnamed_after_repair = 0, reproduced by enumerating git ls-files and matching the revision_prefixes_searched list"
+  },
+  "coverage_recheck_2026-12-19": {
+   "measured_utc": "2026-12-19T09:23:11Z",
+   "recorded_by": "DELEGATED_AGENT_EXECUTED_2026-12-19 coverage-fidelity recheck",
+   "nothing_above_is_rewritten": "sweep_scope, revision_census and every SR row are kept verbatim as the 2026-12-19T04:22:04Z record. This block is a dated sibling that scopes those claims to the tree they were taken in; it does not update them in place.",
+   "why": "Studio carries docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json, whose note names this file as the cross-repo authority, so a completeness claim made here is relied on in another repository. No test in this repository reads this record, so the claim was re-measured by hand against the bytes at two revisions.",
+   "method": "git archive each revision into a scratch export, then grep -rlF over every exported path for the eleven prefixes listed in sweep_scope.revision_prefixes_searched. The same prefix list run as git grep -l at the pinned revision returns identical counts (23 at 4acf8985, 58 at f59ae727), so the byte-read and the git-grep readings agree and neither was chosen to produce a number.",
+   "measured": {
+    "at_zarc_revision_measured": {
+     "revision": "4acf89859f2972c096fc9a5a772660f6811e62e6",
+     "tracked_paths": 2696,
+     "files_naming_a_prefix": 23,
+     "logged_by_sweep_scope_measured_at_repair": {"tracked_paths": 2700, "files_naming_a_prefix": 30},
+     "reproduces": false
+    },
+    "at_pre_main_tip": {
+     "revision": "f59ae7277c2eebd45e4fe47b7fa6826c22af6a24",
+     "revision_provenance": "re-read as refs/heads/pre-main from git ls-remote --heads in the same session, not inferred from a local ref or a bundle",
+     "tracked_paths": 2862,
+     "files_naming_a_prefix": 58,
+     "named_by_a_row": 32,
+     "named_by_no_row": 26,
+     "resolution_rule": "a file counts as named when a references[].path string contains the full relative path, or contains both its parent directory and its basename in the same row (the SR-30 grouping this record warns produces three naive false misses). 29 rows matched on the full path and 3 on the SR-30 sibling form."
+    }
+   },
+   "findings": [
+    {
+     "id": "RC-1",
+     "claim_under_test": "sweep_scope.coverage_claim_after_repair: 'Every tracked file that names an OAIF revision is named by a row in this register.'",
+     "measurement": "At pre-main tip f59ae727, 58 tracked files name one of the eleven declared prefixes and 26 of them appear in no row. The claim is false at that revision. It is also unreproducible at the revision the record declares, where the same method yields 23 files rather than the logged 30.",
+     "status": "FALSE AT TIP; UNREPRODUCIBLE AT THE DECLARED REVISION"
+    },
+    {
+     "id": "RC-2",
+     "claim_under_test": "sweep_scope.measured_at_repair = {tracked_paths: 2700, tracked_paths_containing_an_oaif_revision: 30, unnamed_after_repair: 0}",
+     "measurement": "The declared method at the declared revision gives 2696 tracked paths and 23 files naming a prefix. No commit in the 30 most recent pre-main revisions has 2700 tracked paths at all: the measured range across that window is 2790 to 2862 tracked and 48 to 58 prefix-naming. The tree that produced the logged pair is therefore not recoverable from the repository, and the record names no tree other than zarc_revision_measured.",
+     "status": "LOGGED TOTALS NOT REPRODUCIBLE; PROVENANCE OF THE 30 UNRESOLVED. This is stated as a measurement gap, not as proof that the repair pass did not run."
+    },
+    {
+     "id": "RC-3",
+     "claim_under_test": "zarc_revision_measured names the tree the rows describe.",
+     "measurement": "SR-36 (docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md), SR-37 (docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md), SR-38 (docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json) and SR-39 (this file) are absent from the export of 4acf8985, and SR-08, SR-09, SR-10, SR-14, SR-33 and SR-35 name no declared prefix there while all six do at the tip. The rows describe a tree later than the revision the record declares.",
+     "status": "THE DECLARED REVISION IS OLDER THAN THE MEASURED TREE"
+    },
+    {
+     "id": "RC-4",
+     "claim_under_test": "sweep_scope.method as the derivation of every row.",
+     "measurement": "SR-01 to SR-05, SR-07, SR-23, SR-24 and SR-32 name none of the eleven prefixes at either revision, yet every one of them is a live file. They are retired-layout rows (specifications/, schemas/, candidates/0.1.0-candidate.1/ paths), which is a second hit class the record legitimately carries and the prefix sweep cannot find. SR-32 also names docs/governance/master-task-register.csv, which is 7667121 bytes and so exceeds the 4 MB ceiling the method sentence says it skipped, and contains none of the eleven prefixes.",
+     "status": "THE METHOD SENTENCE DESCRIBES ONLY ONE OF THE TWO HIT CLASSES THE RECORD CONTAINS; the rows are not wrong, the derivation claim is incomplete."
+    },
+    {
+     "id": "RC-5",
+     "claim_under_test": "revision_census.2.0.0 revisions named: 'origin/main was 7f8a8f6c1c0f5b8771669bcde989529844f79cf4, 105 commits ahead, when re-measured at 2026-12-19T04:22:04Z'.",
+     "measurement": "That SHA is not a ZARC commit object: gh api repos/zarc-labs/ZARC/git/commits/7f8a8f6c... returns 404, as does zarc-labs/ZARC-Studio and zarc-labs/.github, and git cat-file -e fails locally with 128. It resolves in zarc-labs/OAIF. ZARC's own branches, measured in the same session, are main 708d578848f4400a84c175481a7f8ed420773a37 and pre-main f59ae7277c2eebd45e4fe47b7fa6826c22af6a24.",
+     "status": "CITATION ERROR: an OAIF commit is attributed to ZARC origin/main. The 105-commits-ahead figure may be a true OAIF measurement; it was not re-derived here, so it is recorded as unverified rather than as false."
+    },
+    {
+     "id": "RC-6",
+     "claim_under_test": "docs/governance/oaif-2-0-0-migration-residue-2026-12-19.md section 1.4: two candidate pins exist, one on pre-main and one on open PR #1535.",
+     "measurement": "Both pin files are now tracked in the same tree at f59ae727 (docs/oaif-2.0.0-candidate-pin.json, 7769 bytes, schema oaif.consumer-review-pin/2, status FROZEN_REVIEW_CANDIDATE; docs/governance/oaif-2-0-0-candidate-pin.json, 10034 bytes, schema zarc.oaif-candidate-pin/1, status CANDIDATE_NOT_AUTHORIZED, header 'Single source of truth for the frozen OAIF 2.0.0 review-candidate reference consumed by ZARC and cited by ZARC-Studio'). Neither file names the other: git grep -c oaif-2-0-0-candidate-pin in the first is 0, and git grep -c oaif-2.0.0-candidate-pin in the second is 0. They have disjoint readers: the first is read by src/engineering/integration/oaif_candidate/pin.py and checkout.py, src/engineering/tooling/verification/oaif_vendor.py, src/engineering/tooling/publication/check_terminology.py, tests/test_oaif_candidate_authority.py, tests/test_oaif_vendor_subset.py and README.md; the second by src/engineering/integration/oaif_consumer/consumer.py and pin_resolution.py, src/engineering/oaif2/authority.py, src/engineering/tooling/verification/oaif_revision_authority.py and tests/test_oaif2_canonical_core.py. PR #1535 merged into pre-main at 2026-12-19T08:26:01Z with merge commit fe96f42c3701d86b746676314c23528e222c66f7; the other surface arrived with PR #1545, which is the tip itself.",
+     "coexistence_start_measured": "git cat-file -e against the two parents of fe96f42c: at fe96f42c^1 (pre-main immediately before the merge) docs/oaif-2.0.0-candidate-pin.json is present and docs/governance/oaif-2-0-0-candidate-pin.json is absent; at fe96f42c both are present. So the two pins have been simultaneously tracked on pre-main since 2026-12-19T08:26:01Z, and section 1.4's claim that only one was on pre-main was accurate up to that instant. src/engineering/integration/oaif_candidate/pin.py is absent at fe96f42c and 4fa37baa^1 and present at 4fa37baa, and reached pre-main through f59ae727 (PR #1545).",
+     "status": "THE UNRECONCILED STATE MOVED FROM ACROSS A PR BOUNDARY INTO ONE BRANCH. Timing note: the docs/ pin records staleness.measured_utc 2026-12-19T08:25:55Z, six seconds before #1535 merged, so section 1.4 was accurate when written and became false moments later.",
+     "not_a_finding_here": "The docs/ pin carries reviewer null, review_date null and formal_approval NOT_RECORDED. Nothing in this finding records or implies a reviewer, approver or acceptance; which pin is authoritative is an owner decision, and residue section 1.4 already declines to make it."
+    }
+   ],
+   "the_26_files_naming_a_prefix_with_no_row": {
+    "vendored_upstream_bytes_4": ["docs/upstream/oaif-2.0.0/governance/baseline-2.0.0.json", "docs/upstream/oaif-2.0.0/governance/design-freeze.md", "docs/upstream/oaif-2.0.0/governance/verification.md", "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json"],
+    "candidate_authority_pins_2": ["docs/oaif-2.0.0-candidate-pin.json", "docs/governance/oaif-2-0-0-candidate-pin.json"],
+    "campaign_records_created_after_this_register_5": ["docs/governance/oaif-2-0-0-migration-decision-2026-12-19.md", "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json", "docs/governance/oaif-200-candidate-migration-register-2026-12-19.md", "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json", "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md"],
+    "candidate_path_code_and_vectors_6": ["src/engineering/integration/oaif_candidate/checkout.py", "src/engineering/integration/oaif_candidate/vectors/oaif200-anchor-set.json", "src/engineering/integration/oaif_candidate/vectors/oaif200-artifact-set.json", "src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/vendor-manifest.json", "src/engineering/integration/oaif_candidate/vectors/oaif200-vector-index.json", "src/engineering/tooling/verification/oaif200_pin_vectors.py"],
+    "candidate_path_tests_6": ["tests/fixtures/oaif-200/vectors.json", "tests/test_e02_oaif_consumer.py", "tests/test_oaif200_candidate_pin.py", "tests/test_oaif200_canonical_anchors.py", "tests/test_oaif200_contract_surface.py", "tests/test_oaif_candidate_authority.py"],
+    "licensing_and_naming_surfaces_3": ["NOTICE", "REUSE.toml", "docs/standards/naming-exceptions.json"],
+    "first_prefix_hit_per_file_measured": {
+     "NOTICE": "the full 40-hex candidate revision, in the line stating the vendored copies are unmodified",
+     "REUSE.toml": "932cdee7 inside the SPDX annotation text saying upstream states no explicit copyright line at that revision",
+     "docs/standards/naming-exceptions.json": "932cdee7 in the reason field for the vendored naming exception",
+     "src/engineering/integration/oaif_candidate/checkout.py": "CANDIDATE_COMMIT = 932cdee7...",
+     "tests/test_oaif200_candidate_pin.py": "REVIEW_COMMIT = 9040bd3f... (the superseded 0.1.0 review pin, asserted as the negative case)",
+     "docs/upstream/oaif-2.0.0/governance/*": "0ba23e3c..., the upstream baseline source_revision, in upstream's own bytes"
+    },
+    "not_applied": "No rows were added for these 26 in this change. Adjudicating 26 dispositions by hand is exactly the work this record keeps failing at; the classes above are proposed so an owner can disposition them by group rather than by file, and so a generator can own the list."
+   },
+   "what_would_prevent_recurrence": "Studio solved the identical failure mode with a generator and a gate: tools/oaif200-stale-reference-scan.mjs --check exits 1 on register drift and on any UNCLASSIFIED row, and tests/oaif200-stale-reference.test.mjs pins the adjudicated set plus the continued existence of each citation. This repository has the same pattern available for a different artifact, tests/test_review_register_currency.py, which keeps the dated review register equal to the tracked tree and was measured here passing at the tip, 2861 rows plus its own path against 2862 tracked. A generator plus a currency test for this inventory would have failed on RC-1 when the vendored copy landed, instead of the drift surviving the 130 commits and 27 merges measured between 4acf8985... and f59ae727... before someone re-read it by hand.",
+   "not_rechecked": [
+    "The retired-layout hit class (RC-4) was not swept at either revision. This recheck only re-derives the revision-prefix class that sweep_scope.method declares, so the 26 is a lower bound on files that carry an OAIF reference of some kind and no row.",
+    "Whether the eleven prefixes are still the right set. All eleven were searched as declared; none was added and none dropped, so a revision added to a pin after 2026-12-19T04:22:04Z is outside both the original and this recheck.",
+    "The rows' own factual assertions (what each site asserts and why it is stale) were not re-read against current bytes; a row can still describe its site accurately while the denominator around it is wrong.",
+    "Any disposition that belongs on the 26 files. Naming them is not adjudicating them."
+   ],
+   "honesty": "AI-assisted engineering by a delegated agent identity. This block is a dated measurement of a record in this repository, not an independent review, an admission, an authorisation, a cutover or an acceptance, and it records no reviewer, approver or review date. RC-2 and RC-5 name limits of what could be recovered, not proof that a step was skipped."
   }
 }
