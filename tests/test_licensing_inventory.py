@@ -44,8 +44,15 @@ def reuse_toml(blocks):
             out.append('SPDX-FileCopyrightText = "%s"' % block["SPDX-FileCopyrightText"])
         elif block.get("omit_copyright") is None:
             out.append('SPDX-FileCopyrightText = "fixture"')
-        if block.get("SPDX-License-Identifier") is not None:
-            out.append('SPDX-License-Identifier = "%s"' % block["SPDX-License-Identifier"])
+        if "SPDX-License-Identifier" in block:
+            if block["SPDX-License-Identifier"] is not None:
+                out.append('SPDX-License-Identifier = "%s"' % block["SPDX-License-Identifier"])
+        else:
+            # A block with no licence id is the very defect the module reports, so the
+            # default here is what makes the coverage tests about coverage. A block that
+            # spells the key with an explicit None asks for the key to be omitted and is
+            # the malformed case.
+            out.append('SPDX-License-Identifier = "MIT"')
         out.append("")
     return "\n".join(out) + "\n"
 
