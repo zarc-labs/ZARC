@@ -1,5 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Offline review of selected native numeric functions against pinned OAIF vectors."""
+"""Offline review of selected native numeric functions against pinned OAIF vectors.
+
+``OAIF_COMMIT`` below is a historical attestation of the OAIF revision this
+review measured, not the current authority. It is deliberately not repointed to
+a newer candidate, because that would falsify what this review measured. The
+single authority record a future re-pin lands on, and the register of every
+such site, is ``engineering.tooling.verification.oaif_revision_authority``.
+"""
 import argparse
 import itertools
 import json
