@@ -558,7 +558,8 @@
       "evidence": [
         "ZARC-Studio docs/vendor-neutrality-assessment.md:39 reads '**OAIF** (Open Asset/Architecture Interchange Format) interfaces are'",
         "git ls-files | grep -i neutrality in the ZARC worktree -> no matches; git cat-file -e origin/main:docs/vendor-neutrality-assessment.md -> 'does not exist in origin/main'; git grep -il 'Interchange Format' HEAD -> no matches",
-        "grep -rn 'Interchange Format' docs/ README.md in ZARC-Studio -> exactly 1 hit, the same line 39; docs/standards-applicability-matrix-phase-l.md:366 'ReqIF (Requirements Interchange Format)' is a different, correct expansion and is out of scope"
+        "grep -rn 'Interchange Format' docs/ README.md in ZARC-Studio -> exactly 1 hit, the same line 39; docs/standards-applicability-matrix-phase-l.md:366 'ReqIF (Requirements Interchange Format)' is a different, correct expansion and is out of scope",
+        "correction 2026-12-19: RI-04 records the misnaming as still open in Studio at its own tip; this row is the measurement, not a claim that it was fixed"
       ],
       "scope": "The misnamed project title is a ZARC-Studio file, not a ZARC file: the brief located it at docs/vendor-neutrality-assessment.md:39 in this repository and that path does not exist here. Renaming the expansion belongs to the Studio work package and no Studio file is edited from this worktree.",
       "prerequisite": "Applied in the Studio repository as 'Open Automotive Interface Framework'. ZARC already uses the correct expansion at README.md:59 and docs/guides/supplier-adoption.md:15, verified by git grep -n 'Open Automotive Interface Framework' HEAD.",
@@ -765,7 +766,8 @@
       ],
       "scope": "Studio executes its own candidate slice against this register. ZARC records no Studio result it has not measured.",
       "prerequisite": null,
-      "not_verified_reason": "The Studio repositories are owned by a parallel agent and are outside this agent's reach for this campaign. Reporting a Studio disposition from ZARC would be an unmeasured claim."
+      "not_verified_reason": "The Studio repositories are owned by a parallel agent and are outside this agent's reach for this campaign. Reporting a Studio disposition from ZARC would be an unmeasured claim.",
+      "correction_2026-12-19": "Recorded against Studio 539d1196a5d22b25d22a75361821060807714752, which was then main and pre-main. Superseded as a current statement: Studio pre-main is a6d432e3 (merged OAIF 2.0.0 reference authority, Milestone A) with a green consolidated run 50443352612 at c7d4e485, whose tree equals the merged tip's tree. The original evidence lines are kept because each was true at its bound revision; the row's disposition and verification are unchanged, since this register still does not certify Studio's outcome."
     },
     {
       "id": "MR-33",
@@ -957,7 +959,7 @@
       "establishes": [
         "integrity of 71 vendored files totalling 301,724 bytes against governance/baseline-2.0.0.json at the candidate commit",
         "the pinned revision, tree, format token and gate snapshot identities are reproducible from upstream objects",
-        "a per-path disposition record for 34 surfaces across both bands"
+        "a per-path disposition record for 36 surfaces across both bands"
       ],
       "does_not_establish": [
         "normative admission, rights clearance or independent review",
@@ -1200,7 +1202,7 @@
   "limitations": [
     "This register measures the ZARC tree at one bound revision. Counts are not self-maintaining and go stale as the branch moves.",
     "check-terminology --enforce could not be given a clean local verdict because the local pdftotext is Xpdf 4.06 and rejects the poppler stdin invocation, yielding one extraction error that forces a nonzero exit independent of findings.",
-    "The Studio side is NOT_RUN and NOT_VERIFIED here by design; this register is the shared record but does not speak for Studio's results.",
+    "This register does not speak for ZARC-Studio's results. Studio's own Milestone A landed on its pre-main at a6d432e3 with a consolidated verdict, and the shared vector fixture is byte-identical in both checkouts, but every Studio-side claim is recorded in Studio's records and re-measured in the compatibility matrix, not asserted here.",
     "Dispositions describe what a surface points at, not whether it works. Behavioural verification of the 2.0.0 candidate is Milestone B material and is NOT_RUN.",
     "Rows whose verification is NOT_VERIFIED are listed with their reason and must not be summarized as outcomes."
   ],

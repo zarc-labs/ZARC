@@ -87,6 +87,8 @@ Exactly one token per row, drawn from nine. A separate `verification` axis (`VER
 
 Verification axis: 34 `VERIFIED`, 2 `NOT_VERIFIED` (`MR-21` the misnamed vendor file, which lives in ZARC-Studio and is outside this agent's ownership; `MR-32` the Studio consumer migration, deliberately not spoken for from ZARC).
 
+`MR-32` carries a dated correction rather than a rewrite: it was measured against Studio `539d1196`, when that was both `main` and `pre-main`, and Studio's `pre-main` has since moved to `a6d432e3` with the OAIF 2.0.0 reference authority merged and consolidated run `50443352612` green at `c7d4e485`, whose tree is identical to the merged tip's. The original evidence lines stay because each was true at its bound revision, and the row's disposition is unchanged because this register still does not certify Studio's outcome — Studio's results belong to Studio's records and are re-measured in the compatibility matrix.
+
 All 13 coverage areas named in the migration brief are covered.
 
 ## The shared vector set (`MR-35`) and the strict read path (`MR-36`)
