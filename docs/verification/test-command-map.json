@@ -680,6 +680,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_oaif200_read_dialect_differential.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_oaif200_representation.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3402,6 +3407,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif200_format_token_coverage.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif200_read_dialect_differential.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif200_representation.py": [

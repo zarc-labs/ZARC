@@ -163,6 +163,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif200_canonical_anchors.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_contract_surface.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_format_token_coverage.py` | 1 | 0 | 1 |
+| `tests/test_oaif200_read_dialect_differential.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_representation.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_source_rules.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_yaml_refusals.py` | 1 | 0 | 1 |
