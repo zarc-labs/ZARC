@@ -9,6 +9,11 @@ from engineering.simulation.host_resources import export_host_workload_evidence
 from engineering.simulation.host_domain_observations import (
     MAX_COUNTER, NETWORK_FIELDS, _network_delta, _energy_delta,
 )
+# This module carries no revision literal of its own: the OAIF identity it
+# projects comes from engineering.simulation.oaif_review, a historical
+# attestation of that review base and not the current authority. The single
+# authority record a future re-pin lands on is named by
+# src/engineering/tooling/verification/oaif_revision_authority.py.
 from engineering.simulation.oaif_review import _identifier, _integer, _result
 
 CONTRACT = "draft.oaif.resource-measurement/1"
