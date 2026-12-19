@@ -76,7 +76,7 @@
       "role": "mutual_debt"
     },
     "tooling->integration": {
-      "count": 1,
+      "count": 2,
       "note": "The OAIF 2.0.0 format-token census reuses the candidate source loader in engineering.integration.oaif_candidate rather than duplicating its YAML/identity resolution; integration imports no tooling module, so this pair stays one-directional and the gated module graph acyclic.",
       "role": "downward"
     },
@@ -111,7 +111,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "bd9a084e",
+  "measured_at_revision": "c06bd7c9",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [

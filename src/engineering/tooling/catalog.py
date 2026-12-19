@@ -58,6 +58,10 @@ TOOLS = {
     # It still sits at command-shaped depth under tooling/verification/, which is where the
     # surface gate requires an entry.
     "oaif_revision_authority": Tool("verification", "engineering.tooling.verification.oaif_revision_authority", False),
+    # The read-dialect census, not a command: it carries no `__main__` guard, so the flag says
+    # False. It sits at command-shaped depth under tooling/verification/, which is where the
+    # surface gate requires an entry.
+    "oaif_read_dialect_readers": Tool("verification", "engineering.tooling.verification.oaif_read_dialect_readers", False),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),
