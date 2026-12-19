@@ -314,6 +314,14 @@ jobs:
         # revision was green. Studio is already checked out at exactly $STUDIO_COMMIT above, so the
         # consolidated entry point is read from that tree and the verdict from the Actions API.
         # Enforcing mode: a queued or in-progress run is not verification and exits non-zero.
+        env:
+          # Measured 2026-12-19: in run 50524223748 this step logged "GitHub API returned HTTP 403"
+          # on an unauthenticated read (GitHub-hosted runners share one source address against a
+          # 60-requests-per-hour limit) and reported NOT_VERIFIED / measurement_failure, while the
+          # byte-identical step succeeded an hour earlier in run 50519437646. The script already uses
+          # GITHUB_TOKEN when present; passing it removes the shared-address dependency without
+          # changing what a pass means. Only its presence is recorded, never its value.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/.github/scripts/verify_studio_pin_green.py" \
