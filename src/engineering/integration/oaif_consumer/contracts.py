@@ -27,7 +27,7 @@ import json
 import os
 from pathlib import Path
 
-from engineering.integration.oaif_consumer import pin_resolution
+import engineering.integration.oaif_consumer.pin_resolution as pin_resolution
 
 OAIF_ROOT_ENVIRONMENT = "OAIF_ROOT"
 # Legacy single-candidate default, kept for API compatibility.
