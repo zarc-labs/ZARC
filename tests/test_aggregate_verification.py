@@ -65,6 +65,16 @@ MINIMUM_ADMITTED_GATES = 47
 # consolidated Python discovery job.
 DECLARATION_CLASS_SUITES = ("tests.test_independence_declaration_pin",)
 
+# Residual M32: the dated every-file review register carries a digest row per tracked path, so a change
+# that edits a tracked path without re-publishing it leaves the branch carrying a register that
+# misdescribes the tree underneath it. Measured instance: PR #1569 landed four workflow edits, two test
+# files and a new script, and `review-register --check` at the resulting tip `9bd75c22` reported 1
+# TRACKED_PATH_WITHOUT_ROW, 8 RECORDED_DIGEST_STALE and 7 RECORDED_SHAPE_STALE - every row one of that
+# PR's own files - while the pre-merge subset reported success. The detecting suite existed but was
+# reachable only through full-python-campaign.sh, which the estate calls from native-review.yml: after
+# merge, on `main`. Nothing in `.github/workflows/` invoked `review-register` at all.
+REGISTER_CURRENCY_CLASS_SUITES = ("tests.test_review_register_currency",)
+
 # A gate is deferred when its defining workflow file is not in the tree. The set is
 # measured from the tree, never remembered by hand: a hand-written tuple went empty in the
 # 2026-12 restoration and the test that looped over it kept passing while asserting nothing
@@ -516,6 +526,44 @@ class AggregateVerificationTests(unittest.TestCase):
                                                                          PREMERGE_FILE).values())
                      if any(suite in (copy / filename).read_text(encoding="utf-8")
                             for suite in DECLARATION_CLASS_SUITES)}
+            self.assertEqual(names, set(),
+                             "the reachability scan matches something other than the call site")
+
+    def test_register_currency_suite_runs_on_the_pre_merge_fast_path(self):
+        # Residual M32. Same shape as the declaration-class assertion above, for the register class:
+        # the requirement is reachability through the workflow files the pre-merge subset actually
+        # calls, not the existence of a step somewhere in .github/workflows.
+        called = set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())
+        self.assertTrue(called, "the pre-merge subset declares no gate calls")
+        for suite in REGISTER_CURRENCY_CLASS_SUITES:
+            with self.subTest(suite=suite):
+                named = {filename for filename in called
+                         if suite in (WORKFLOWS / filename).read_text(encoding="utf-8")}
+                self.assertTrue(named,
+                                "%s is not asserted by any pre-merge gate, so a pull request can land a "
+                                "tracked-path change and leave the dated register misdescribing the tree"
+                                % suite)
+        # Non-vacuity: with the call site deleted, the same scan reports the class absent rather than
+        # matching an unrelated line.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            host = {filename for filename in called
+                    if any(suite in (WORKFLOWS / filename).read_text(encoding="utf-8")
+                           for suite in REGISTER_CURRENCY_CLASS_SUITES)}
+            self.assertTrue(host, "no called workflow names the class, so there is nothing to strip")
+            for filename in host:
+                path = copy / filename
+                text = path.read_text(encoding="utf-8")
+                stripped = "\n".join(line for line in text.splitlines()
+                                     if not any(suite in line
+                                                for suite in REGISTER_CURRENCY_CLASS_SUITES))
+                self.assertLess(len(stripped), len(text), filename)
+                path.write_text(stripped + "\n", encoding="utf-8")
+            names = {filename for filename in set(consolidated_call_jobs(directory,
+                                                                         PREMERGE_FILE).values())
+                     if any(suite in (copy / filename).read_text(encoding="utf-8")
+                            for suite in REGISTER_CURRENCY_CLASS_SUITES)}
             self.assertEqual(names, set(),
                              "the reachability scan matches something other than the call site")
 

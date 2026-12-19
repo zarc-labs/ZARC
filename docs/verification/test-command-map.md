@@ -11,8 +11,8 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 | `test_*.py` files in the tree | 585 |
 | of those, under `tests/` | 539 |
 | discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 238 |
-| suites whose only command is the aggregate Python campaign | 218 |
+| suites reached by exactly one command | 237 |
+| suites whose only command is the aggregate Python campaign | 217 |
 | suites with no CI command | 1 |
 | CI source files parsed | 129 |
 
@@ -202,7 +202,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_review_context_findings.py` | 1 | 1 | 0 |
 | `tests/test_review_inventory.py` | 1 | 1 | 0 |
 | `tests/test_review_provenance_truth.py` | 1 | 0 | 1 |
-| `tests/test_review_register_currency.py` | 1 | 0 | 1 |
+| `tests/test_review_register_currency.py` | 1 | 1 | 0 |
 | `tests/test_site_verification.py` | 1 | 0 | 1 |
 | `tests/test_source_discovery_inventory.py` | 1 | 0 | 1 |
 | `tests/test_source_quality.py` | 1 | 0 | 1 |

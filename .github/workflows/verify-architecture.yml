@@ -41,6 +41,19 @@ jobs:
         # by the full Python discovery leg, i.e. after merge. This module recomputes both digests
         # from HEAD and needs no provisioning beyond setup-python, so it belongs on the fast path.
         run: python3 -m unittest -v tests.test_independence_declaration_pin
+      - name: Assert the every-file review register describes this tree
+        # Residual M32: the dated register rows carry a digest per tracked path, so any PR that edits a
+        # tracked file without re-publishing it leaves `pre-main` carrying a register that misdescribes
+        # the tree it sits in. Measured instance: PR #1569 landed four workflow edits, two test files and
+        # a new script, and `review-register --check` at the resulting tip `9bd75c22` reported 1
+        # TRACKED_PATH_WITHOUT_ROW, 8 RECORDED_DIGEST_STALE and 7 RECORDED_SHAPE_STALE - every row one of
+        # that PR's own files - while the pre-merge subset reported success. The gate that detects this
+        # exists (tests/test_review_register_currency.py, 23 tests) but was reachable only through
+        # full-python-campaign.sh, which the estate runs from native-review.yml inside the consolidated
+        # run - i.e. after merge, on `main`. Nothing in `.github/workflows/` ever invoked
+        # `review-register` itself. This module needs no provisioning beyond setup-python and measures
+        # ~40 s, so the fast path can carry it.
+        run: python3 -m unittest -v tests.test_review_register_currency
       - name: Verify architecture package consistency
         run: python3 -m engineering architecture verify
       - name: Verify component delegation records
