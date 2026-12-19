@@ -42,9 +42,12 @@ How the verdict workflow is identified. Not by a name grep. A workflow whose nam
 happens to contain "consolidated" proves nothing, and conversely the absence of a keyword in
 `.github/workflows/` does not prove a check is ungated, because a workflow can be invoked
 indirectly through `uses:`. This script reads the pinned Studio tree and takes the entry point to
-be the unique file that declares a `push` trigger and is not named by any other workflow's
-`uses:`, then takes the verdict job to be the unique job whose `needs:` covers every `uses:` job
-in that file. Zero or several candidates is a measurement failure, not a guess. The
+be the unique file that declares a `push` trigger, is not named by any other workflow's `uses:`,
+CALLS at least one child workflow, and carries exactly one job whose `needs:` covers every `uses:`
+job in that file on `if: always()`. A push trigger alone does not make a workflow the consolidated
+verdict: a standalone push-triggered check that calls nothing and aggregates nothing cannot record
+a verdict, so it is disqualified by topology rather than by name. Zero or several qualifying
+candidates is a measurement failure, not a guess. The
 `GET /actions/workflows` listing is not used as a source of topology: a deleted workflow can
 remain listed there as `active`.
 
@@ -159,20 +162,28 @@ def resolve_consolidated_entry(workflow_dir: Path):
     roots = [name for name, source in sources.items()
              if re.search(r"^\s*push:", _on_block(source), re.M) and name not in called]
     if len(roots) != 1:
-        raise MeasurementError(
-            "consolidated entry point is not unique: push-triggered uncalled workflows are %s; "
-            "refusing to guess which one records the verdict"
-            % (", ".join(sorted(roots)) or "none"))
+        # The trigger census is the primary rule and normally decides on its own. Topology is used
+        # only to break a tie, never to re-adjudicate a unique answer: requiring an entry to match
+        # an aggregation shape as well would turn a previously working resolution into a refusal
+        # whenever a pilot reformats its verdict job.
+        qualified = {}
+        for name in roots:
+            children, verdicts = _aggregate_shape(sources[name])
+            if children and len(verdicts) == 1:
+                qualified[name] = (children, verdicts[0])
+        if len(qualified) != 1:
+            raise MeasurementError(
+                "consolidated entry point is not unique: push-triggered uncalled workflows are %s, "
+                "of which %s carry a verdict job that needs every child they call on `if: always()`; "
+                "exactly one must, refusing to guess which one records the verdict"
+                % (", ".join(sorted(roots)) or "none",
+                   ", ".join(sorted(qualified)) or "none"))
+        roots = list(qualified)
     entry = roots[0]
     source = sources[entry]
-    jobs = re.findall(r"^  ([A-Za-z0-9_-]+):\n", source, re.M)
-    children = [job for job in jobs
-                if re.search(r"^    uses: ", _job_block(source, job) or "", re.M)]
+    children, verdicts = _aggregate_shape(source)
     if not children:
         raise MeasurementError("consolidated entry %s calls no workflow" % entry)
-    verdicts = [job for job in jobs
-                if set(_job_needs(_job_block(source, job))) >= set(children)
-                and "    if: always()" in (_job_block(source, job) or "")]
     if len(verdicts) != 1:
         raise MeasurementError(
             "verdict job of %s is not unique: candidates %s"
@@ -183,6 +194,23 @@ def resolve_consolidated_entry(workflow_dir: Path):
             "verdict_job": verdicts[0],
             "child_count": len(children),
             "topology": "local-tree"}
+
+
+def _aggregate_shape(source: str):
+    """(jobs calling a child workflow, jobs whose needs: covers them all on `if: always()`).
+
+    A verdict job must depend on every child the entry calls and run even when they fail, which is
+    what makes it the record of the whole run. Returning candidates rather than a single answer
+    keeps the two distinct refusals -- an entry that calls nothing, and an entry whose verdict is
+    ambiguous -- intact for the caller that has to report them.
+    """
+    jobs = re.findall(r"^  ([A-Za-z0-9_-]+):\n", source, re.M)
+    children = [job for job in jobs
+                if re.search(r"^    uses: ", _job_block(source, job) or "", re.M)]
+    verdicts = [job for job in jobs
+                if set(_job_needs(_job_block(source, job))) >= set(children)
+                and "    if: always()" in (_job_block(source, job) or "")]
+    return children, verdicts
 
 
 def _job_block(source: str, job: str):
