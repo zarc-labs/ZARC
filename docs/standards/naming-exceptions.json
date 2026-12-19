@@ -180,6 +180,186 @@
       "reason": "Existing OAIF verification module or command identity; preserve current imports and checked-in evidence references during scoped CI repair",
       "owner": "repository maintainers",
       "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
+      "reason": "ZARC's own derived index for the mirror, deliberately not an upstream path; uppercase marks it as the consumer index rather than a byte-pinned upstream file",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/adaptive_provider.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/agent_catalog.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/ai_perception.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/fmi-modelDescription.xml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/asyncapi_event_u32.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/asyncapi_event_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/dbc_signal_u32.dbc",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/dbc_signal_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/ifex_event_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/ifex_event_u32.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/omg_idl_property_u32.idl",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/omg_idl_property_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/vss_sensor_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/vss_sensor_u32.vspec",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/wit_property_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/wit_property_u32.wit",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/wot_property_u32.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/wot_property_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/yang_leaf_u32.plan.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/bindings/models/yang_leaf_u32.yang",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/compositions/mixed_system.json",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/embedded_speed.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/external_observation.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/fleet_events.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/iot_offline.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/robot_observation.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/safety_observation.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/stateful_config.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0/examples/structured_data.yaml",
+      "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
+      "owner": "repository maintainers",
+      "requirement": "exact"
     }
   ],
   "directories": [
@@ -212,6 +392,12 @@
       "reason": "Directory matches the declared ROS interface package name",
       "owner": "ROS service fixture maintainers",
       "requirement": "package-name"
+    },
+    {
+      "path": "docs/upstream/oaif-2.0.0",
+      "reason": "The final segment is the upstream release token the bytes reproduce (2.0.0), not a ZARC directory naming choice",
+      "owner": "repository maintainers",
+      "requirement": "exact"
     }
   ]
 }

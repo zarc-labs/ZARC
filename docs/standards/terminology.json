@@ -186,7 +186,10 @@
     "conformance",
     "admission",
     "evidence",
-    "claim ledger"
+    "claim ledger",
+    "MIGRATED_CANDIDATE",
+    "PRESERVED_AUTHORIZED_PATH",
+    "BLOCKED_PENDING_APPROVAL"
   ],
   "acronyms": [
     {"acronym": "ECU", "expansion": "electronic control unit"},

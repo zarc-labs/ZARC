@@ -1,0 +1,13 @@
+{
+  "format": "oaif.model-plan/2.0.0",
+  "profile": "asyncapi_event_u32",
+  "profile_version": "1.0.0",
+  "contract": {
+    "id": "org.example.wire_observation",
+    "version": "1.0.0",
+    "sha256": "4964737d97b5caaec665d6aae0b31da6e8339c22a0d124573c8409649ed23225"
+  },
+  "member": "observed",
+  "technology": "AsyncAPI 3.0.0",
+  "scope": "ONE_MEMBER_MODEL_REVIEW_ONLY"
+}

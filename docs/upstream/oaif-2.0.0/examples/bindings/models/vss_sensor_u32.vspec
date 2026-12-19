@@ -1,0 +1,12 @@
+Vehicle:
+  type: branch
+  description: Synthetic example root.
+Vehicle.OaifCandidate:
+  type: branch
+  description: Synthetic OAIF observation group.
+Vehicle.OaifCandidate.Count:
+  type: sensor
+  datatype: uint32
+  description: Synthetic non-actuating scalar observation for candidate wire interoperability.
+  min: 0
+  max: 4294967295

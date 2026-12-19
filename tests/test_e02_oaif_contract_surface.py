@@ -26,8 +26,45 @@ from engineering.integration.oaif_consumer.observation import (
 )
 
 OAIF_ROOT, OAIF_REASON = resolve_oaif_root()
+
+# This suite exercises the preserved 0.1.x review surface, whose fixtures live at a
+# historical OAIF revision that is deliberately not vendored. When a checkout IS
+# present it must be the exact pinned revision: an older-but-ancestor tree would still
+# satisfy a path-existence probe while returning stale content, so the guard compares
+# commits rather than directory names. A wrong checkout fails loudly instead of
+# producing green results from the wrong bytes.
+LEGACY_PINNED_COMMIT = None
+_pin_path = Path(__file__).resolve().parents[1] / "docs" / "oaif-review-pin.json"
+if _pin_path.is_file():
+    LEGACY_PINNED_COMMIT = json.loads(_pin_path.read_text(encoding="utf-8")).get("candidate_commit")
+
+if OAIF_ROOT is not None and LEGACY_PINNED_COMMIT:
+    from engineering.integration.oaif_consumer.contracts import _oaif_head_commit
+
+    _observed = _oaif_head_commit(OAIF_ROOT)
+    if _observed != LEGACY_PINNED_COMMIT:
+        OAIF_REASON = (
+            f"checkout at {OAIF_ROOT} is at {_observed!r}, not the pinned historical "
+            f"revision {LEGACY_PINNED_COMMIT!r}"
+        )
+        OAIF_ROOT = None
+        LEGACY_CHECKOUT_REJECTED = True
+    else:
+        LEGACY_CHECKOUT_REJECTED = False
+else:
+    LEGACY_CHECKOUT_REJECTED = False
+
 requires_oaif = unittest.skipUnless(
-    OAIF_ROOT is not None, f"OAIF sibling checkout unavailable: {OAIF_REASON}")
+    OAIF_ROOT is not None,
+    "preserved 0.1.x surface requires an explicit checkout at the pinned historical "
+    f"revision {LEGACY_PINNED_COMMIT}; NOT_RUN here, not evidence of compatibility: "
+    f"{OAIF_REASON}",
+)
+if OAIF_ROOT is None and OAIF_REASON:
+    OAIF_REASON = (
+        f"{OAIF_REASON}; the preserved 0.1.x surface needs an explicit checkout at the "
+        f"pinned historical revision {LEGACY_PINNED_COMMIT}"
+    )
 
 
 def _vectors(name):
@@ -206,6 +243,42 @@ class ConsumerAgainstDraftProfileTests(unittest.TestCase):
         self.assertEqual(
             consumer.negotiate_with_peer(mismatched)["record"]["payload"]["status"],
             "INCOMPATIBLE")
+
+
+class CandidateAuthorityAlwaysRunsTests(unittest.TestCase):
+    """Unguarded assertions, so this module can never be wholly vacuous in CI."""
+
+    def test_pinned_candidate_authority_resolves_in_a_clean_clone(self):
+        from engineering.tooling.verification import oaif_candidate_authority
+
+        result = oaif_candidate_authority.surface()
+        self.assertEqual(result["status"], "AVAILABLE", f"reason: {result['reason']}")
+        self.assertEqual(result["files_verified"], 71)
+        self.assertEqual(result["counts"]["schema"], 13)
+        self.assertEqual(result["counts"]["specification"], 10)
+        self.assertEqual(result["disposition"], "CANDIDATE_NOT_AUTHORIZED")
+
+    def test_the_preserved_0_1_x_layout_is_absent_from_the_frozen_candidate(self):
+        # If these paths ever reappear upstream, the two-track split below is obsolete
+        # and this assertion is the signal to retire it deliberately.
+        from engineering.tooling.verification import oaif_candidate_authority
+
+        root = oaif_candidate_authority.authority_root()
+        for retired in ("specifications", "test-vectors", "conformance", "registry", "candidates"):
+            self.assertFalse(
+                (root / retired).exists(),
+                f"{retired}/ is a 0.1.x layout and must not appear in the 2.0.0 subset",
+            )
+        self.assertTrue((root / "specification").is_dir())
+
+    def test_legacy_surface_reports_why_it_did_not_run(self):
+        # A skip must name itself as NOT_RUN rather than reading as an unremarked green.
+        if OAIF_ROOT is None:
+            self.assertTrue(OAIF_REASON, "an unavailable legacy surface must state its reason")
+            self.assertIn("pinned historical revision", OAIF_REASON)
+        else:
+            self.assertEqual(OAIF_REASON, None)
+            self.assertEqual(LEGACY_CHECKOUT_REJECTED, False)
 
 
 if __name__ == "__main__":

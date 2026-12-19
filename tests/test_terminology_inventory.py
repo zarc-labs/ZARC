@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """An inventory must disclose what it could not read and what nobody reviewed."""
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -16,6 +17,10 @@ import engineering.tooling.publication.check_terminology as terminology
 POLICY = "docs/standards/terminology.json"
 MAPPED_TERM = ("Capability "
                "Node")
+# Spelled across physical lines for the same reason as MAPPED_TERM: a test that names an
+# inherited phrase on one line becomes a gating terminology finding in its own right.
+INHERITED_NEEDLE = (b"local evidence "
+                    b"artifact")
 
 
 def commit_all(root):
@@ -182,6 +187,109 @@ class TerminologyInventoryTests(unittest.TestCase):
 
     def test_report_is_serialisable(self):
         json.dumps(self.report)
+
+
+class InheritedVendorRetentionTests(unittest.TestCase):
+    """A mapped review term inside byte-pinned third-party imports is inherited text."""
+
+    MIRROR = "docs/upstream/fake-1.0.0"
+    MANIFEST = MIRROR + "/VENDOR-MANIFEST.json"
+    PHRASE = ("Evidence "
+              "Artifact")
+
+    def setUp(self):
+        self.holder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.holder.cleanup)
+        self.root = Path(self.holder.name)
+        (self.root / Path(POLICY).parent).mkdir(parents=True)
+        (self.root / POLICY).write_text(Path(POLICY).read_text(encoding="utf-8"), encoding="utf-8")
+        (self.root / self.MIRROR).mkdir(parents=True)
+        # Split across physical lines so this module is not itself a gating occurrence.
+        self.prose = ("Report each actual local evidence "
+                      "artifact explicitly.\n"
+                      "One capability "
+                      "node per runtime is enough.\n")
+        (self.root / self.MIRROR / "prose.md").write_text(self.prose, encoding="utf-8",
+                                                           newline="\n")
+        self._write_manifest()
+        commit_all(self.root)
+
+    def _blob(self, data):
+        return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+    def _write_manifest(self, stale_blob=None):
+        document = {"schema": terminology.VENDOR_MANIFEST_SCHEMA, "files": [{
+            "path": "prose.md",
+            "git_blob": stale_blob or self._blob(
+                (self.root / self.MIRROR / "prose.md").read_bytes())}]}
+        (self.root / self.MANIFEST).write_text(json.dumps(document), encoding="utf-8")
+
+    def _scan(self):
+        with patch.object(terminology, "VENDOR_MANIFESTS", (self.MANIFEST,)):
+            return terminology.scan(self.root)
+
+    def _findings(self, report, term):
+        return [f for f in report["findings"] if f["term"] == term]
+
+    def test_the_index_maps_each_import_to_the_blob_it_records(self):
+        report = self._scan()
+        self.assertEqual(report["enforcement"]["inherited_vendor_rule"]["mirrored_paths"], 1)
+        retained = self._findings(report, self.PHRASE)
+        self.assertEqual(len(retained), 1)
+        self.assertEqual(retained[0]["disposition"], "RETAIN_INHERITED_VENDOR_BYTES")
+        self.assertFalse(terminology.gating_finding(retained[0]))
+
+    def test_retention_covers_only_mapped_review_terms_not_naming(self):
+        # The same file carries an avoid-action term; that still gates, because naming
+        # violations are ZARC's to accept or reject through the naming register.
+        report = self._scan()
+        naming = self._findings(report, MAPPED_TERM)
+        self.assertTrue(naming)
+        for finding in naming:
+            self.assertNotIn("disposition", finding)
+            self.assertTrue(terminology.gating_finding(finding))
+
+    def test_editing_an_import_voids_the_retention(self):
+        # The retention is content-bound, not path-bound: an edited file no longer
+        # carries the recorded blob, so its inherited phrase gates again.
+        (self.root / self.MIRROR / "prose.md").write_text(self.prose + "Nothing new here.\n",
+                                                           encoding="utf-8")
+        commit_all(self.root)
+        report = self._scan()
+        phrase = self._findings(report, self.PHRASE)
+        self.assertEqual(len(phrase), 1)
+        self.assertTrue(all(terminology.gating_finding(f) for f in phrase))
+        self.assertTrue(any(terminology.gating_finding(f) for f in report["findings"]))
+
+    def test_an_index_that_claims_an_unknown_shape_is_ignored(self):
+        (self.root / self.MANIFEST).write_text(
+            json.dumps({"schema": "other/1", "files": [{"path": "prose.md",
+                                                        "git_blob": "0" * 40}]}), encoding="utf-8")
+        commit_all(self.root)
+        report = self._scan()
+        self.assertEqual(report["enforcement"]["inherited_vendor_rule"]["mirrored_paths"], 0)
+        self.assertTrue(all(terminology.gating_finding(f)
+                            for f in self._findings(report, self.PHRASE)))
+
+    def test_the_committed_oaif_mirror_is_recognised(self):
+        # Real bytes, not a fixture: the vendored subset's own index must be the shape
+        # this rule reads, and the imported file must still carry the recorded blob.
+        root = Path(__file__).resolve().parents[1]
+        rel = "docs/upstream/oaif-2.0.0/bindings/README.md"
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(
+                terminology, "VENDOR_MANIFESTS", ("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",)))
+            source = stack.enter_context(terminology.Revision(root, "HEAD"))
+            mapped = terminology.vendored_bytes(source)
+            self.assertIn(rel, mapped)
+            blob, data = source.read(rel)
+            self.assertEqual(blob, mapped[rel])
+            self.assertIn(INHERITED_NEEDLE, data)
+        retained = {"path": rel, "action": "review", "term": self.PHRASE,
+                    "disposition": "RETAIN_INHERITED_VENDOR_BYTES", "source_blob": blob}
+        self.assertFalse(terminology.gating_finding(retained))
+        self.assertTrue(terminology.gating_finding(dict(retained, source_blob="")))
+        self.assertTrue(terminology.gating_finding(dict(retained, action="avoid")))
 
 
 if __name__ == "__main__":

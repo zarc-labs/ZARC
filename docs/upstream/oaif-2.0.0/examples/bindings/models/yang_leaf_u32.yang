@@ -1,0 +1,11 @@
+module oaif-observation {
+  yang-version 1.1;
+  namespace "urn:oaif:review:observation";
+  prefix obs;
+  container observation {
+    config false;
+    leaf count {
+      type uint32 { range "0..4294967295"; }
+    }
+  }
+}
