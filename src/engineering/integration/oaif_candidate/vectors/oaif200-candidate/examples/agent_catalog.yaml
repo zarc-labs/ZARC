@@ -1,0 +1,35 @@
+format: oaif/2.0.0
+id: org.example.agent_catalog
+version: 1.0.0
+description: Read-only synthetic capability catalog for authorized tools.
+types:
+  Summary:
+    kind: text
+    max_bytes: 1024
+members:
+  describe:
+    kind: operation
+    input: unit
+    output: Summary
+    execution: sync
+    effect: read_only
+    errors: {}
+profiles:
+- agent
+- secure
+- stateless
+facets:
+  agent:
+    exposed_members:
+    - describe
+    approval: read_only
+    policy_ref: synthetic:catalog-policy
+  trust:
+    identity: mutual
+    policy_ref: example-policy:review-only
+    integrity: true
+    confidentiality: true
+    audit: true
+    revocation: required
+  state:
+    mode: stateless

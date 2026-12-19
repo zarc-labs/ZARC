@@ -1,0 +1,64 @@
+format: oaif/2.0.0
+id: org.example.structured_data
+version: 1.0.0
+description: Illustrates bounded structured types and exact data domains.
+types:
+  Label:
+    kind: text
+    max_bytes: 64
+  Blob:
+    kind: bytes
+    max_bytes: 128
+  MaybeLabel:
+    kind: nullable
+    value: Label
+  List:
+    kind: sequence
+    items: uint8
+    max_items: 8
+  Fixed:
+    kind: array
+    items: int16
+    length: 3
+  Metadata:
+    kind: map
+    values: Label
+    max_items: 4
+    max_key_bytes: 16
+  Reading:
+    kind: scalar
+    base: rational
+    range:
+    - -1/3
+    - 2/3
+  Variant:
+    kind: union
+    variants:
+      reading: Reading
+      empty: unit
+  Record:
+    kind: record
+    fields:
+      label:
+        type: MaybeLabel
+        required: false
+      blob:
+        type: Blob
+        required: true
+      items:
+        type: List
+        required: true
+      fixed:
+        type: Fixed
+        required: true
+      metadata:
+        type: Metadata
+        required: true
+      variant:
+        type: Variant
+        required: true
+members:
+  record:
+    kind: property
+    type: Record
+    access: read

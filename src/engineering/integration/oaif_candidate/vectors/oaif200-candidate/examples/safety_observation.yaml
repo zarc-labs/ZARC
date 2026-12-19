@@ -1,0 +1,43 @@
+format: oaif/2.0.0
+id: org.example.safety_review
+version: 1.0.0
+description: Synthetic safety-related observation; no actual safety claim.
+members:
+  health:
+    kind: property
+    type: bool
+    access: read
+profiles:
+- safety
+- realtime
+- embedded
+- secure
+facets:
+  resource:
+    max_payload_bytes: 8
+    max_memory_bytes: 4096
+    max_concurrency: 1
+    allocation: static
+  timing:
+    class: hard
+    clock:
+      id: local_mono
+      kind: monotonic
+    deadline_ns: '5000000'
+    freshness_ns: '20000000'
+    jitter_ns: '1000000'
+    period_ns: '10000000'
+    on_miss: discard
+  trust:
+    identity: mutual
+    policy_ref: example-policy:review-only
+    integrity: true
+    confidentiality: true
+    audit: true
+    revocation: required
+  safety:
+    context: Synthetic bench only
+    assumptions:
+    - No connection to physical actuators
+    failure_response: Mark unavailable, no physical action
+    evidence_ref: planned:independent-assurance-not-run

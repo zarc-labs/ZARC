@@ -1,0 +1,13 @@
+{
+    "contract": {
+        "id": "org.example.wire_observation",
+        "sha256": "4964737d97b5caaec665d6aae0b31da6e8339c22a0d124573c8409649ed23225",
+        "version": "1.0.0"
+    },
+    "format": "oaif.wire-plan/2.0.0",
+    "member": "count",
+    "profile": "protobuf_u32",
+    "profile_version": "1.0.0",
+    "scope": "ONE_MEMBER_REVIEW_ONLY",
+    "technology": "Protocol Buffers proto2"
+}
