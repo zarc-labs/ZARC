@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/2/model-plan.schema.json",
+  "title": "OAIF exact single-member candidate model plan",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.model-plan/2.0.0"
+    },
+    "profile": {
+      "enum": [
+        "vss_sensor_u32",
+        "ifex_event_u32",
+        "wot_property_u32",
+        "asyncapi_event_u32",
+        "dbc_signal_u32",
+        "omg_idl_property_u32",
+        "yang_leaf_u32",
+        "wit_property_u32"
+      ]
+    },
+    "profile_version": {
+      "const": "1.0.0"
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "member": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+      "maxLength": 80
+    },
+    "technology": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "scope": {
+      "const": "ONE_MEMBER_MODEL_REVIEW_ONLY"
+    }
+  },
+  "required": [
+    "format",
+    "profile",
+    "profile_version",
+    "contract",
+    "member",
+    "technology",
+    "scope"
+  ],
+  "additionalProperties": false
+}

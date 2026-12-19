@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/2/wire-plan.schema.json",
+  "title": "OAIF exact single-member candidate wire plan",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.wire-plan/2.0.0"
+    },
+    "profile": {
+      "enum": [
+        "json_u32",
+        "xml_u32",
+        "cbor_u32",
+        "protobuf_u32",
+        "msgpack_u32",
+        "can_payload_u32_le",
+        "modbus_read_u32",
+        "http_openapi_u32",
+        "cloudevents_u32",
+        "tcp_u32_be",
+        "udp_u32_be",
+        "websocket_json_u32",
+        "avro_long_u32",
+        "mqtt_publish_u32",
+        "coap_read_u32"
+      ]
+    },
+    "profile_version": {
+      "const": "1.0.0"
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "member": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+      "maxLength": 80
+    },
+    "technology": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "scope": {
+      "const": "ONE_MEMBER_REVIEW_ONLY"
+    }
+  },
+  "required": [
+    "format",
+    "profile",
+    "profile_version",
+    "contract",
+    "member",
+    "technology",
+    "scope"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,74 @@
+format: oaif/2.0.0
+id: org.example.simulation_job
+version: 1.0.0
+description: Synthetic long-running simulation job.
+types:
+  Scenario:
+    kind: text
+    max_bytes: 128
+  Result:
+    kind: record
+    fields:
+      success:
+        type: bool
+        required: true
+      steps:
+        type: uint32
+        required: true
+members:
+  run:
+    kind: action
+    input: Scenario
+    output: Result
+    feedback: uint8
+    effect: read_only
+    errors: {}
+profiles:
+- simulation
+- asynchronous
+- stateful
+facets:
+  simulation:
+    time_mode: virtual
+    seed: '123'
+    replay: deterministic_required
+    scenario_ref: synthetic:bench
+  timing:
+    class: soft
+    clock:
+      id: virtual_sim
+      kind: simulation
+    deadline_ns: '5000000'
+    freshness_ns: '20000000'
+    jitter_ns: '1000000'
+    period_ns: '10000000'
+    on_miss: discard
+  delivery:
+    reliability: reliable
+    ordering: per_source
+    queue_depth: 8
+    history: 1
+    overflow: drop_oldest
+    deduplication: none
+  state:
+    mode: stateful
+    states:
+    - idle
+    - running
+    - done
+    initial: idle
+    system_events:
+    - complete
+    - reset
+    transitions:
+    - from: idle
+      trigger: run
+      to: running
+    - from: running
+      trigger: complete
+      to: done
+    - from: done
+      trigger: reset
+      to: idle
+    persistence: volatile
+    recovery: reset
