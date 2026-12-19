@@ -15,6 +15,72 @@ prose it stranded, now followed through at every site that restates a pin.
 
 ### Added
 
+- OAIF 2.0.0 truth-alignment records, dated 2026-12-19. ZARC's documentation, ownership
+  registry and CI references still described the retired OAIF `0.1.0` candidate tree; these
+  records make them describe OAIF **2.0.0 as a non-authorized review candidate** without
+  promoting any authority, acceptance or cutover claim. No version was bumped and no code
+  changed.
+  - `docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md` — the measured 2.0.0
+    layout (`specification/` 10, `schemas/` 13, `tests/` 19, `bindings/` 2 at
+    `932cdee7d47ff94adbf844ca27daca90bb932a30`), the five retired trees at zero entries, and
+    the OAIF gate state quoted verbatim (`normative_admission NOT_APPROVED`,
+    `consumer_cutover NOT_AUTHORIZED`).
+  - `docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md` — **the flagship finding.**
+    ZARC's live OAIF consumer adapter cannot recognize a 2.0.0 checkout:
+    `src/engineering/integration/oaif_consumer/contracts.py:107` (measured at `39e60daa`) gates a
+    checkout's validity on both `schemas/` **and** `specifications/` (plural), while 2.0.0 ships
+    `specification/` (singular), so `resolve_oaif_root()` returns `None` and the contract surface
+    is never exercised against the candidate. Classified **FAIL-OPEN** on the predicate: three
+    distinct checkout states collapsed into one label, so a green job could not tell "2.0.0 works"
+    from "2.0.0 was never looked at", and no artifact accounted for the coverage the collapse left
+    as a gap. The twelve skips are **named, not silent** — class-level guards whose reason text
+    already read `NOT_RUN … not evidence of compatibility`; the first draft of this record said
+    "silently inert over all 12 tests", which is corrected in that document and in PR #1541 rather
+    than quietly rewritten. Repaired by PR #1541, merged at `b088e8d2`.
+  - `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` — controlled
+    inventory of 41 stale OAIF reference sites with `path:line`, what each asserts and its
+    disposition (`CANDIDATE_REPOINT` 20, `HISTORICAL_IMMUTABLE` 13, `MIGRATED_CANDIDATE` 6,
+    `PRESERVE_AUTHORIZED_PATH` 2; 5 rows carry a `BLOCKED_PENDING_APPROVAL` status naming the
+    decision they wait on, 1 a `VERIFIED` status, 35 none). `sweep_scope` declares the coverage
+    rather than asserting it: **2700** tracked paths at `4acf8985` were read as bytes and searched
+    for **11** OAIF revision prefixes; **30** name a revision, **21** were named by the first pass,
+    **9** (SR-33 to SR-41) were added by the coverage repair and **0** remain unnamed, and what was
+    **not** swept is listed too (untracked/ignored files, the generated `build/` tree, object
+    content inside the 2026-12-16 Jira archive). Records six pre-2.0.0 revisions still cited in
+    tracked content (`9040bd3f`, `3ccaa7a4`, `0741c52b`, `0ca442da`, `f235db18`, `1312fb79`) plus
+    `d5e841f8`. Three sites the commissioning brief did
+    not list were found: a fourth `0741c52b` pin at
+    `src/engineering/simulation/oaif_review.py:13`, `d5e841f8` at
+    `structural-migration-status-2026-12-17.md:16`, and four still-`TO DO` rows
+    (`3540`–`3543`) in the generated `master-task-register.csv` that direct owners to review
+    retired `candidates/0.1.0-candidate.1` files — alongside 17, 55, 18 and 2 mentions of the
+    other four trees that have zero entries at `932cdee7`.
+  - `docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json` — the 2026-12-16
+    pin-parity snapshot carries digests that have since moved. Dated records are immutable
+    evidence, so nothing was edited in place: this new record cross-references the original and
+    states the drift. Measured — `1312fb79` is an ancestor of `932cdee7` and 274 commits behind;
+    `candidates/0.1.0-candidate.1/delivery.json` is absent at `932cdee7`; ZARC's
+    `interfaces/schemas/engineering-exchange/delivery.json` moved `d7fc54c0` → `e6876a65`;
+    `docs/oaif-review-pin.json` moved `6e7f20c8` → `e2a2c49d`. The Studio side was **not**
+    re-measured and is reported `NOT_RUN` rather than assumed unchanged.
+- `verify-repository-inventory.yml` now records which OAIF revision its migration-reference
+  step describes into the job summary, and fails if the frozen candidate commit no longer
+  resolves in the clone. The workflow had no OAIF pin file to detach against (unlike the Studio
+  steps) and consumed `--no-checkout`, so nothing previously named the candidate. The
+  `git-fetch.sh clone --no-checkout https://github.com/zarc-labs/OAIF.git` line asserted by
+  `tests/test_dependency_shared_provisioning.py:128` is byte-unchanged.
+- `docs/governance/prog-e/e01-contract-authority.md` gains the identity of the candidate being
+  consumed (§8 and its header) while its conclusion stands unchanged: **ZARC contract authority
+  is NOT retired**, and the §3 rule-6 precondition still does not hold.
+
+`docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` were deliberately left
+byte-identical: they record the existing authorized `REVIEW_ONLY` pin, and changing them *is*
+the cutover decision, which remains `NOT_AUTHORIZED`. The dead
+`tree/main/candidates/0.1.0-candidate.1` links in `README.md` (lines 30 and 61) and
+`docs/guides/supplier-adoption.md` (line 15), and the `CMP-X20`/`CMP-X21` rows of
+`docs/governance/component-ownership-registry.json`, are repaired by open PR #1533 and were
+not duplicated here; the version-identity gap and the `bound_revisions.oaif` inconsistency that
+PR #1533 leaves behind are itemized in the candidate-consumption record.
 - ZARC can now reproduce OAIF's declared canonical form for the frozen 2.0.0 review
   candidate from committed bytes, without an OAIF checkout on the machine:
   `src/engineering/integration/oaif_candidate/` carries a bounded strict reader
@@ -30,6 +96,19 @@ prose it stranded, now followed through at every site that restates a pin.
 
 ### Changed
 
+- The OAIF consumer checkout classifier now measures the layout instead of failing open on a
+  skip (PR #1541, merged at `b088e8d2`). `_oaif_checkout_status()` in
+  `src/engineering/integration/oaif_consumer/contracts.py` returns four states — `legacy`,
+  `oaif200`, `incomplete`, `absent` — and **only `legacy` resolves**: a 2.0.0 tree is named
+  `oaif200` and refused with the reason upstream records (`consumer_cutover NOT_AUTHORIZED`),
+  pointing at `engineering.integration.oaif_candidate` as the candidate path. `describe_checkout()`
+  reports which retired paths are absent and how much of the legacy surface survives, so an
+  incomplete checkout can no longer be mistaken for a compatible one. Retiring the legacy layout
+  or repointing `docs/oaif-review-pin.json` is not this change's call: those files,
+  `docs/upstream/**`, `docs/requirements/**` and `.github/workflows/verify.yml` are zero-diff in
+  #1541. `tests/test_e02_oaif_contract_surface.py` grows 15 → 28 tests with `skipped` still 12 by
+  design, because the added tests are the ones that always run; the skip reasons now name the
+  checkout that was found, the retired surface, and the accounting class that holds the gaps.
 - Nine dependency bumps merged between `30db685b` (the revision `v1.0.0` names) and
   `d3f39bec`: `tomli` 2.3.0 → 2.5.0 (#1515), `coverage` 7.6.12 → 7.16.2 (#1517),
   `protobuf` 6.33.6 → 7.37.0 (#1519), `lxml` 6.1.1 → 6.2.1 (#1521), `cryptography`
