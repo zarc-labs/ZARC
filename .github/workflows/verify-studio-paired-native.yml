@@ -56,6 +56,15 @@ jobs:
         # Paired native evidence only describes a revision that is still reachable
         # from the line of development it claims to be paired with.
         run: bash "$GITHUB_WORKSPACE/zarc/.github/scripts/verify-studio-pin.sh" studio https://github.com/zarc-labs/ZARC-Studio.git error
+      - name: Confirm the pinned Studio revision has a completed green consolidated verdict
+        # Paired native evidence is quoted as describing the reviewed Studio baseline, so the
+        # baseline's own verdict has to be measured rather than assumed. `studio` is the tree
+        # checked out at $STUDIO_COMMIT by the step above, which is where the consolidated entry
+        # point is read from; the script path resolves beside the ZARC checkout.
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/zarc/.github/scripts/verify-studio-pin-green.py" \
+            --mode enforce --revision "$STUDIO_COMMIT" --studio-dir studio
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
