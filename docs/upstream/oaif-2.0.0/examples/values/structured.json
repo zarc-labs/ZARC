@@ -1,0 +1,12 @@
+{
+  "format": "oaif.value/2.0.0",
+  "type": "Record",
+  "value": {
+    "label": null,
+    "blob": "abcd",
+    "items": ["0", "255"],
+    "fixed": ["-32768", "0", "32767"],
+    "metadata": {"source": "synthetic"},
+    "variant": {"tag": "reading", "value": "1/3"}
+  }
+}

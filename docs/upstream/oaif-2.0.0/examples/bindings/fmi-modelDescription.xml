@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="OaifObservation" instantiationToken="oaif-synthetic-review-token">
+  <CoSimulation modelIdentifier="oaif_observation"/>
+  <ModelVariables>
+    <UInt32 name="count" valueReference="1" causality="output" variability="discrete" initial="calculated"/>
+  </ModelVariables>
+  <ModelStructure>
+    <Output valueReference="1"/>
+    <InitialUnknown valueReference="1"/>
+  </ModelStructure>
+</fmiModelDescription>
