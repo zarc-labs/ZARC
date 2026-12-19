@@ -12,7 +12,7 @@ ZARC enables suppliers to:
 
 ## OAIF interface transition
 
-The [Open Automotive Interface Framework (OAIF)](https://github.com/zarc-labs/OAIF) is a proposed independent upstream authority for reviewed public automotive interface specifications. The existing ZARC contracts remain authoritative until the [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231) authorizes a cutover. The current [experimental review candidate](https://github.com/zarc-labs/OAIF/tree/main/candidates/0.1.0-candidate.1) is not a production or normative release.
+The [Open Automotive Interface Framework (OAIF)](https://github.com/zarc-labs/OAIF) is a proposed independent upstream authority for reviewed public automotive interface specifications. The existing ZARC contracts remain authoritative until the [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231) authorizes a cutover. The current [experimental review candidate](https://github.com/zarc-labs/OAIF/tree/main/specification) is not a production or normative release.
 
 For a proposed consumer migration, record the current contract and source revision, exact immutable candidate version and digest, authorized scope, offline integrity and compatibility results, and rollback procedure. Do not change production pins or retire existing authoring authority merely because the candidate can be read or tested. Both ZARC and [ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio) must meet the applicable cutover gates; recipient acceptance remains a separate decision.
 
