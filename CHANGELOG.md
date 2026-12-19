@@ -10,8 +10,8 @@ authoritative history is the repository commit and release history.
 
 ## [Unreleased]
 
-Post-1.0.0 maintenance on `pre-main`: a dependency wave, the runtime guards and generated
-prose it stranded, and one drift deliberately left open.
+Post-1.0.0 maintenance on `pre-main`: a dependency wave and the runtime guards and generated
+prose it stranded, now followed through at every site that restates a pin.
 
 ### Changed
 
@@ -44,17 +44,31 @@ prose it stranded, and one drift deliberately left open.
 - `docs/guides/python-tooling.md` recorded "the lock pins `coverage==7.6.12`" as a present
   fact; it states 7.16.2 with the date the number moved. The observation that no workflow
   installs that lock is unchanged and still measured true.
-
-### Known drift, deliberately not closed
-
-- `src/engineering/simulation/communication_ipc.py`,
-  `src/engineering/simulation/service_ipc.py` and
-  `src/runtime/core/tests/test_native_observation_peer.py` still name protobuf 6.33.6 while
-  `native-verification-requirements.txt` pins 7.37.0. Nothing merged in this wave exercised
-  the protobuf wire binding at 7.37.0: the pre-merge subset that green-lighted #1519 (run
-  `50413488951`) has no `native-review` leg, and `tests/test_communication_boundaries.py`
-  patches `version()` with the module constant, so it passes at either literal. Moving those
-  guards would assert a verification that has not run. Tracked in #1526 with its exit criteria.
+- The protobuf bump (#1519) is now carried through every site that restates it. Three guards
+  and three documents named 6.33.6 while the native lock named 7.37.0:
+  `src/engineering/simulation/communication_ipc.py`, `src/engineering/simulation/service_ipc.py`,
+  `src/runtime/core/tests/test_native_observation_peer.py` and the three `simulation/vehicle/`
+  pages. The bump also wrote one digest per published upstream file — the sdist, the
+  `py3-none-any` wheel and six `cp310-abi3` platform wheels — and the campaign provisioning
+  step rejected that shape. Consolidated run `50418283091` measured both halves of the break:
+  `provision-full-python-campaign.sh` aborted with `Unexpected native verification pin format`
+  before pip ran, and `native_protobuf_peer` aborted with `Pinned upstream peer version
+  required`. The script now accepts one or more `--hash=sha256:` entries per pin line, which is
+  the shape `engineering.tooling.dependencies.check_campaign_pins` already admits
+  (`test_multiple_hash_entries_accepted`) and the shape the admitted-digest comparison further
+  down the same script assumes. Enforcement is unchanged: a pin line still needs at least one
+  sha256 digest and the candidate lock must remain a subset of the admitted digests.
+- `native_protobuf_peer` is what the version move depends on and what it repairs: the suite
+  byte-compares 5,000 records in each direction between the native codec and the upstream
+  Python peer, so at 7.37.0 it produces the wire comparison #1526 asked for instead of refusing
+  the installed version. In
+  the same run `tests.simulation.test_observation_native.NativeObservationTests`
+  `test_protobuf_cross_language` had already passed at 7.37.0, and the job that installed the
+  lock reported `protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64`.
+- `ProtobufPinCoherenceTests` in `tests/test_dependency_campaign_pins.py` fails when the native
+  lock, a runtime guard, a vehicle document or the provisioning pin format drift apart. Run
+  against `a61031c2313bfc63e99f3bc577e2e2f18b2b5600` it reports seven failing subtests; on this
+  tree all three tests pass.
 
 ## [1.0.0] - 2026-12-18
 
