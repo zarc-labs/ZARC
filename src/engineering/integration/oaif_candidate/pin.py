@@ -35,8 +35,20 @@ CANDIDATE_PIN_PATH = repository_root() / "docs" / CANDIDATE_PIN_FILENAME
 REVIEW_PIN_PATH = repository_root() / "docs" / "oaif-review-pin.json"
 REVIEW_PIN_SCHEMA = "oaif.consumer-review-pin/1"
 REVIEW_PIN_STATUS = "REVIEW_ONLY"
-PIN_SCHEMA = "oaif.consumer-candidate-pin/1"
-PIN_STATUS = "CANDIDATE_NOT_AUTHORIZED_FOR_CONSUMER_CUTOVER"
+# These two name what the committed record actually says, not what this module would prefer.
+# `oaif.consumer-review-pin/2` is the schema family the candidate pin carries: the review pin
+# above is `/1`, and `/2` is the same record shape with the candidate fields (`milestone`,
+# `formal_approval`, `authorization`) that `docs/oaif-2.0.0-candidate-pin.json` holds. Both
+# strings, and the `FROZEN_REVIEW_CANDIDATE` status, are what that document plus
+# oaif-2-0-0-migration-residue, oaif-2.0.0-stale-reference-inventory, the candidate migration
+# register and the legacy format-token record all record. The previous pair of values here
+# (`oaif.consumer-candidate-pin/1`, `CANDIDATE_NOT_AUTHORIZED_FOR_CONSUMER_CUTOVER`) appeared in
+# no document, no record and no test anywhere in the estate, which made `load_candidate_pin`
+# refuse the repository's own committed pin in all 17 tests of this path. Refusing an approved
+# pin is still the point of this module: the fail-closed flip cases below assert that a pin
+# whose status moves to an approval value is reported as a breach.
+PIN_SCHEMA = "oaif.consumer-review-pin/2"
+PIN_STATUS = "FROZEN_REVIEW_CANDIDATE"
 ARTIFACT_SET_AGGREGATE = (
     "7ce9c92a800641dbd796aea259b66265ccbf78e0a8c45ec97d826074d7e0a595")
 ARTIFACT_SET_AGGREGATE_CONSTRUCTION = (
