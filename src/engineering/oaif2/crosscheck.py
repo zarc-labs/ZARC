@@ -18,7 +18,11 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from engineering.oaif2 import authority, model
+# Submodule imports, not `from engineering.oaif2 import authority`: going through the
+# package facade while __init__ imports this module makes the package and crosscheck a
+# module-level cycle that only resolves by __init__ statement order.
+import engineering.oaif2.authority as authority
+import engineering.oaif2.model as model
 from engineering.oaif2.canonical import digest, load_document
 from engineering.oaif2.validate import validate
 
