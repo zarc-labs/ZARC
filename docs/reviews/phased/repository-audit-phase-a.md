@@ -1,6 +1,6 @@
 # Phase A — Repository Audit (ZARC Runtime)
 
-Historical review snapshot; counts and findings describe the dated audit, not the current main tree. For current status and verification sources, see [integration status](verification/integration-status.md).
+Historical review snapshot; counts and findings describe the dated audit, not the current main tree. For current status and verification sources, see [integration status](../../verification/integration-status.md).
 
 **Date:** 2026-12-12
 **Branch:** `phase-a/repo-audit-20261212`

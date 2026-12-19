@@ -1323,14 +1323,26 @@
       "priority": "minor",
       "repository": "zarc-labs/ZARC",
       "path_line": "src, tests, .github and docs/governance in ZARC; contracts, tools, tests, services, lab, studio and docs/governance in Studio",
-      "disposition": "PRESERVED_AUTHORIZED_PATH",
-      "issue": "Pre-2.0.0 format tokens are still referenced by tracked files: 18 distinct non-2.0.0 tokens in ZARC and 17 in Studio. Milestone A preserves the authorized existing paths, so this is expected rather than a migration failure - but the residue was not adjudicated token by token for this matrix, so no row here distinguishes a deliberate legacy path from a forgotten one.",
+      "disposition": "ADJUDICATED_PER_TOKEN",
+      "status_correction": "MEASURED CORRECTION 2026-12-19. This row previously read '18 distinct non-2.0.0 tokens in ZARC and 17 in Studio' under disposition PRESERVED_AUTHORIZED_PATH, with the note that the residue was not adjudicated token by token. Neither count reproduces and the disposition described a residue nobody had classified. Re-measured with tools/oaif200_token_census.py over git ls-files in both trees: 17 distinct pre-2.0.0 format tokens in ZARC and 29 in Studio - 35 across both with 11 shared, over 205 hit sites (78 ZARC, 127 Studio). Two probe defects produced the earlier pair: the census anchored on the literal 'oaif' rather than the optional dotted namespace, so draft.oaif.observation/1 was reported with its draft. namespace stripped, a name that exists in neither tree; and the vendored band was enumerated as 10 tokens where the vendored bytes measure 13, because the enumeration keyed on the '\"format\":' property and missed three tokens that appear only as schema 'const' values.",
+      "issue": "Closed as to adjudication, narrowed as to action. Every pre-2.0.0 format token now has a named disposition, owner and evidence class in docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json, and tests/test_oaif200_legacy_token_adjudication.py fails if either tree gains a token without one. The remaining open work is not documentation: 27 tokens are RETIRE_AFTER_AUTHORIZATION, which means they are live in production consumer paths that Milestone A may not touch.",
       "evidence": [
-        "token census run for this record over both trees, excluding __pycache__, with 2.0.0-band hits separated from legacy hits",
-        "matrix row D-16 records SINGLE_SIDE_MEASURED precisely because the per-token adjudication does not exist"
+        "python tools/oaif200_token_census.py <zarc> <studio> --check --adjudication docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json -> 37 adjudicated, 0 unadjudicated, 0 problems",
+        "tally over 37 distinct out-of-band tokens: 27 RETIRE_AFTER_AUTHORIZATION, 4 HISTORICAL_AUTHORIZED, 3 CONSUMER_OWNED_RECORD_SCHEMA, 2 INTENTIONAL_NEGATIVE_CONTROL, 1 CURRENT_2_0_0, 0 STALE_FIX",
+        "zero STALE_FIX among token sites is the substantive finding: no surviving site asserts anything false about the present, so no src module and no Studio module was edited to close this residual. What was stale was the prose about the residue, corrected in matrix rows D-15 and D-16 and in this row.",
+        "category correction the adjudication forced: 17 of the 37 tokens are this estate's own record-format identifiers (oaif.candidate-vectors/1, oaif.consumer-review-pin/1, oaif.dependency-review/1, seven Studio *-vectors/1 formats, two review-record schemas), not OAIF contract revisions, so counting them as migration residue was wrong in kind and not only in number",
+        "oaif/1.0.0 and draft.oaif.observation/2 survive because tests require a stale value to be refused: oaif_candidate_vectors.py S-02, tests/test_oaif_200_cross_product_e2e.py:228 and the byte-identical tests/fixtures/oaif-200/vectors.json. None was touched; the fixture is byte-identical across the two repositories.",
+        "matrix row D-16 moves from SINGLE_SIDE_MEASURED to AGREE_MEASURED because both trees are now measured and classified by one tool rather than counted by hand on one side"
       ],
-      "would_resolve": "A per-token disposition pass at Milestone B: for each legacy token, name the authorized requirement that keeps it live or schedule its retirement. Until then the counts are a starting inventory, not a defect list.",
-      "owner_boundary": "Milestone B scoping; each retained token needs an owner-stated reason."
+      "would_resolve": "Nothing further at Milestone A. The 27 RETIRE_AFTER_AUTHORIZATION tokens retire at Milestone B, gated on normative_admission and consumer_cutover; retire_after_authorization_list_for_owner in the adjudication register names each with its sites and its owner. Do not close this row by editing them early.",
+      "owner_boundary": "Milestone B scoping. The owner list is retire_after_authorization_list_for_owner in docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json; every retained token names its owner there.",
+      "slots_reserved_for_other_agents": {
+        "note": "RI-10, RI-12 and RI-15 are owned by agents sending paste-ready paragraphs into this register. Those rows are untouched by this change. When a paragraph arrives it replaces its row and the register is republished so the revision-bound rows stay in one commit.",
+        "RI-15": "PENDING OWNER PARAGRAPH - two implementations of the core.md:24 read dialect.",
+        "RI-12": "PENDING OWNER PARAGRAPH - unexercised YAML refusals in the read dialect.",
+        "RI-10": "PENDING OWNER PARAGRAPH - the consumer pin carries 10 of upstream's 13 gates.",
+        "D-15": "PENDING OWNER PARAGRAPH in the compatibility matrix - coverage fraction against the measured band of 13. The denominator correction is recorded; the analysis is not."
+      }
     },
     {
       "id": "RI-14",
@@ -1523,12 +1535,12 @@
       },
       {
         "item": "RI-13 adjudicated: every surviving pre-2.0.0 format token names the requirement that keeps it, or is scheduled for retirement",
-        "state_now": "18 in ZARC, 17 in Studio",
+        "state_now": "ADJUDICATED 2026-12-19. Measured 17 in ZARC, 29 in Studio (not the 18/17 previously recorded); 37 distinct out-of-band tokens each carry a disposition, owner and evidence in docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json, and tests/test_oaif200_legacy_token_adjudication.py gates it. 27 are scheduled for retirement at Milestone B and are listed for their owners there; the item stays open until those retirements are authorised.",
         "who": "each consumer's owner"
       },
       {
-        "item": "token coverage beyond the 3 of 10 currently exercised",
-        "state_now": "3 of 10 both sides",
+        "item": "token coverage beyond the 3 of 13 currently exercised",
+        "state_now": "3 exercised on both sides. MEASURED CORRECTION 2026-12-19: the denominator was recorded as 10; the byte-verified vendored subset carries 13 distinct format tokens, so '3 of 10' was three of the wrong whole. The identity of the three exercised tokens is unchanged. SLOT - the D-15 owner restates the fraction and dispositions the three newly-named tokens.",
         "who": "each consumer's owner"
       },
       {

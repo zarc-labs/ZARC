@@ -136,7 +136,7 @@ accident.
 | D-13 | gate-map transcription in consumer records | `AGREEMENT_NOT_INDEPENDENT` |
 | D-14 | pin completeness against the upstream gate map | `DISAGREE_MEASURED` |
 | D-15 | format token coverage | `AGREE_MEASURED` |
-| D-16 | legacy 1.x token residue | `SINGLE_SIDE_MEASURED` |
+| D-16 | legacy 1.x token residue | `AGREE_MEASURED` |
 | D-17 | catalog truthfulness | `NOT_RUN` |
 | D-18 | cross-repo integration lock | `SINGLE_SIDE_MEASURED` |
 | D-19 | ZARC 5.0.0 requirement trace | `SINGLE_SIDE_MEASURED` |
@@ -179,11 +179,36 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   is how a row like this quietly becomes a pass. Tracked as `RI-12`, with the duplicate reader as `RI-15`.
 - **D-13 `AGREEMENT_NOT_INDEPENDENT`.** Studio's gate record and ZARC's reference suite agree, and that
   agreement is worth nothing as corroboration, because both transcribe the same upstream file.
-- **D-15.** Both repositories exercise the **same 3 of 10** 2.0.0 `format` tokens
-  (`oaif/2.0.0`, `oaif.binding-catalog/2.0.0`, `oaif.release-gates/2`). The other seven —
-  `oaif.baseline/2.0.0`, `oaif.binding/2.0.0`, `oaif.composition/2.0.0`, `oaif.model-plan/2.0.0`,
-  `oaif.profiles/2`, `oaif.value/2.0.0`, `oaif.wire-plan/2.0.0` — are read as vendored bytes and never
-  through a consumer code path.
+- **D-15.** Both repositories exercise the **same 3** 2.0.0 `format` tokens
+  (`oaif/2.0.0`, `oaif.binding-catalog/2.0.0`, `oaif.release-gates/2`). This page said "3 of 10" and named
+  "the other seven". **Measured correction 2026-12-19:** the vendored subset carries **13** distinct format
+  tokens, not 10 — the enumeration keyed on the `"format":` property and missed `oaif.native-plan/2.0.0`,
+  `oaif.qualification-report/2.0.0` and `oaif.review-payload/2.0.0`, which appear only as schema `const`
+  values and never as instance keys. The seven unexercised tokens named above are still unexercised; there
+  are now ten named in that set once the three added tokens are counted. The exercised-3 finding is
+  unchanged; only the denominator was wrong. *Slot for the D-15 owner: the restated coverage fraction and
+  the disposition of the three newly-named tokens are yours to write; this row records the denominator and
+  nothing of your analysis.*
+- **D-16 `AGREE_MEASURED`, and `SINGLE_SIDE_MEASURED` was the wrong status.** This row recorded
+  "18 distinct non-2.0.0 tokens in ZARC and 17 in Studio" and "not individually adjudicated". Neither number
+  reproduces. Re-measured with `tools/oaif200_token_census.py` over `git ls-files` in both trees: **17**
+  distinct pre-2.0.0 format tokens in ZARC and **29** in Studio — 35 across both, 11 shared, 205 hit sites
+  (78 ZARC, 127 Studio; 47 and 113 of those in source, tests or tooling rather than prose). The Studio figure
+  was the material error. Two probe defects caused the earlier numbers: the pattern anchored on the literal
+  `oaif` instead of the optional dotted namespace, so `draft.oaif.observation/1` was reported with its
+  `draft.` namespace stripped — a name present in neither tree — and the band was taken as 10 where the vendored
+  bytes measure 13. Every token now carries a disposition in
+  [`oaif-200-legacy-format-tokens-2026-12-19.json`](oaif-200-legacy-format-tokens-2026-12-19.json):
+  **27** `RETIRE_AFTER_AUTHORIZATION`, **4** `HISTORICAL_AUTHORIZED`, **3** `CONSUMER_OWNED_RECORD_SCHEMA`,
+  **2** `INTENTIONAL_NEGATIVE_CONTROL`, **1** `CURRENT_2_0_0`, **0** `STALE_FIX`. That last zero is the
+  substantive finding: no surviving token site says anything false about the present, so nothing in `src`
+  was edited to close this residual — what was stale was the prose about the residue, corrected in these two
+  records. The adjudication also forces a category correction: 17 of the 37 recorded tokens are ZARC's or
+  Studio's own record-format identifiers (`oaif.candidate-vectors/1`, `oaif.consumer-review-pin/1`, the seven
+  Studio `*-vectors/1` formats) and are not OAIF contract revisions at all, so counting them as migration
+  residue was a category error; and `oaif/1.0.0` and `draft.oaif.observation/2` survive *because* a test
+  needs a stale value to refuse. `tests/test_oaif200_legacy_token_adjudication.py` fails if a token appears
+  in either tree without a disposition, which is what stops the residue silently regrowing.
 - **D-17.** Upstream counts are representative, not certification: 103 catalog entries, 48 executable
   reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
   qualified**. This campaign changed no qualification state and relabels no reference exercise, schema

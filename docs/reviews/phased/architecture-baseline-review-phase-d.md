@@ -12,7 +12,7 @@ The ZARC architecture baseline at v5.0.0 is comprehensive in scope, covering 30 
 
 **Key findings:**
 
-- **Strong layering model:** Seven-layer module structure with a stated dependency direction (portable domain → service infrastructure → contract runtime → binding adapters → platform integration → evidence → offline tooling). This is the design intent for the target runtime; no gate in this repository measures `#include` direction in `src/runtime/`, and the Python package census measures reciprocal imports instead — see [package layering §3 and §3.1](architecture/5.0.0/package-layering.md).
+- **Strong layering model:** Seven-layer module structure with a stated dependency direction (portable domain → service infrastructure → contract runtime → binding adapters → platform integration → evidence → offline tooling). This is the design intent for the target runtime; no gate in this repository measures `#include` direction in `src/runtime/`, and the Python package census measures reciprocal imports instead — see [package layering §3 and §3.1](../../architecture/5.0.0/package-layering.md).
 - **Complete component inventory:** 30 components with explicit requirement counts (total 380 requirements at v5.0.0)
 - **28 interfaces defined** but all 28 ICDs are at "Planned" status — no detailed interface contracts exist yet
 - **Error model is well-defined:** Six error classes (admission, contract, transport, service fault, safety fault, evidence error) with explicit fail-closed/fail-contained/fail-safe principles
