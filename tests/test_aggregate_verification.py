@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import io
 import json
+import re
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -294,6 +295,23 @@ class AggregateVerificationTests(unittest.TestCase):
         triggered = set(push_triggered_gate_workflows(root))
         self.assertEqual(triggered, active - set(manual_only_gate_workflows(root)))
         self.assertTrue(triggered, "no gate triggers on a main push")
+
+    def test_the_published_gate_count_matches_the_derived_inventory(self):
+        # The prose carried "27 named gates" while EXPECTED held 50, and the suite cannot close that
+        # gap with a count assertion of its own: test_gate_inventory_records_the_current_automation_
+        # surface deliberately pins the invariant instead of a number so gate restoration stays
+        # incremental. So the check lands on the sentence that makes the claim instead: documentation
+        # that states a count must state the derived one. A failure here means a gate was added or
+        # removed and docs/verification/integration-status.md still describes the old surface.
+        text = (Path(__file__).resolve().parents[1] / "docs" / "verification"
+                / "integration-status.md").read_text(encoding="utf-8")
+        stated = re.findall(r"(\d+) named gates at this revision", text)
+        self.assertEqual(len(stated), 1,
+                         "the gate-inventory prose no longer states exactly one count where this "
+                         "check can find it, so the claim has become unverifiable rather than wrong")
+        self.assertEqual(int(stated[0]), len(EXPECTED),
+                         "docs/verification/integration-status.md states %s named gates while the "
+                         "derived inventory holds %s" % (stated[0], len(EXPECTED)))
 
     def test_declared_gate_workflows_use_the_expected_gate_name(self):
         root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
