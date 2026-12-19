@@ -16,8 +16,33 @@
   "revisions_now": {
     "zarc": "4acf89859f2972c096fc9a5a772660f6811e62e6",
     "oaif_origin_main": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "oaif_origin_main_scope": "Point-in-time observation taken earlier on 2026-12-19, when OAIF main did equal the frozen commit. It is not a current value: see remeasurement_later_same_day. Kept rather than edited so the earlier measurement stays readable.",
     "oaif_candidate_version_now": "2.0.0",
     "note": "OAIF 2.0.0 is a FROZEN_REVIEW_CANDIDATE and is not authorized for consumer use. Naming it here records identity only; it does not admit it normatively or authorize a cutover."
+  },
+  "remeasurement_later_same_day": {
+    "measured_utc": "2026-12-19T04:22:04Z",
+    "method": "git ls-remote --heads against the OAIF remote, the commit-compare API for the frozen commit against main, and git rev-parse <rev>:<path> blob comparison against the OAIF object store for the 44 paths in the vendored candidate set",
+    "oaif_origin_main": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+    "oaif_origin_pre_main": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+    "frozen_vs_main": "932cdee7 is an ancestor of main; main is 105 ahead and 0 behind",
+    "vendored_paths": {
+      "total": 44,
+      "byte_identical_freeze_to_main": 28,
+      "blob_differs": 16,
+      "absent_at_either": 0,
+      "differing_set": "five of the JSON Schemas under schemas/ plus schemas/README.md, eight examples/bindings/models/*.plan.json, and examples/bindings/observation.protobuf.plan.json"
+    },
+    "whole_tree": "19 paths added and 39 modified between the frozen commit and main, with no deletions",
+    "release_gates": {
+      "blob_at_frozen_commit": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+      "blob_at_current_main": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+      "identical": true,
+      "gates_at_current_main": "normative_admission NOT_APPROVED, consumer_cutover NOT_AUTHORIZED, release_authorization NOT_GRANTED, rights_clearance NOT_RECORDED, independent_review NOT_RUN, independent_implementations NOT_RUN, external_binding_qualification NOT_RUN, hardware_and_runtime_qualification NOT_RUN, production_qualification NOT_RUN, global_binding_completion BLOCKED, design_baseline_freeze OWNER_DIRECTED_CANDIDATE_FREEZE",
+      "reading": "OAIF moved 105 commits without touching the gate file. The blocking state in not_claimed holds at the current tip, not only at the freeze."
+    },
+    "effect_on_this_record": "None of the drift rows below change: each compares a dated identity against the frozen commit, which is immutable. What changes is the meaning of the oaif_origin_main value above and of any live document that treats a branch name as a pin. docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md §2.1 and inventory rows SR-41 and subject.remote_state_measured carry the same measurement.",
+    "durable_rule": "Record remote branch state with the time it was read. A branch tip is not an identity; it moved off the frozen commit on the same day this record was written."
   },
   "drift": [
     {

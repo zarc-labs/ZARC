@@ -16,7 +16,7 @@ acceptance and performs no cutover.
 
 | Dimension | Value |
 |---|---|
-| OAIF candidate | `2.0.0`, frozen at `932cdee7d47ff94adbf844ca27daca90bb932a30` (== `origin/main`) |
+| OAIF candidate | `2.0.0`, frozen at `932cdee7d47ff94adbf844ca27daca90bb932a30`. This equalled `origin/main` when the freeze was recorded and no longer does; see §2.1 |
 | Candidate status | `FROZEN_REVIEW_CANDIDATE`, review-only |
 | Consumer authorization | **NOT_AUTHORIZED** |
 | ZARC contract authority | **NOT retired** — unchanged; see [e01-contract-authority.md](prog-e/e01-contract-authority.md) |
@@ -68,6 +68,48 @@ OWNER_DIRECTED_CANDIDATE_FREEZE`. `governance/baseline-2.0.0.json` reports
 A `LOCAL_PASS` at OAIF is a local result on OAIF's tree. It is not ZARC qualification,
 not interoperability and not product acceptance.
 
+### 2.1 Movement since the freeze, re-measured 2026-12-19T04:22:04Z
+
+`git ls-remote --heads` against `https://github.com/zarc-labs/OAIF.git` and the commit-compare
+API, with blob identity from the OAIF object store:
+
+| Measurement | Value |
+|---|---|
+| OAIF `origin/main` | `7f8a8f6c1c0f5b8771669bcde989529844f79cf4` |
+| OAIF `origin/pre-main` | `604c79d0ffca368a842f62b24a5a1dd2f1d7d646` |
+| Frozen commit vs `main` | ancestor; `main` is **105 ahead, 0 behind** |
+| Vendored candidate paths, freeze → `main` | **28 byte-identical, 16 differing blobs, 0 absent** |
+| Whole tree, freeze → `main` | 19 paths added, 39 modified, **no deletions** |
+| `governance/release-gates.json` | blob `e0e4919c5bcda977ced5cfa8e557b786a84294bf` — **identical at both revisions** |
+
+The last row is the load-bearing one. 105 commits after the freeze, OAIF's own gate file still
+reads `normative_admission NOT_APPROVED`, `consumer_cutover NOT_AUTHORIZED`,
+`release_authorization NOT_GRANTED`, `rights_clearance NOT_RECORDED`, and
+`independent_review`, `independent_implementations`, `external_binding_qualification`,
+`hardware_and_runtime_qualification` and `production_qualification` all `NOT_RUN`. Nothing
+upstream has moved this candidate toward acceptance, so §1's statement stands at the current
+tip as well as at the freeze.
+
+Three consequences, each measured rather than inferred:
+
+1. **The vendored-bytes design is justified, not defensive.** Sixteen of the 44 pinned paths
+   differ between the freeze and `main`, including five of the JSON Schemas under `schemas/`
+   and `schemas/README.md`. A consumer that read a live sibling checkout would validate
+   against a different contract surface than the one this programme measured, and would notice
+   nothing, because the paths still exist. The 44-file vendored set is what makes the
+   comparison reproducible from a clean clone.
+2. **A reference to a branch name is not a pin.** §5 records that PR #1533 repoints dead URLs
+   to `/tree/main/specification`. That target resolves, but after this movement it no longer
+   serves the content the change describes. The version-identity follow-up recommended there
+   should name the commit, not the branch.
+3. **This document originally asserted the equality in its own table.** It was true when
+   written and is false now. The durable rule taken from it: a record may state that a
+   revision *was* a branch tip at a stated time, or it may state an identity against an
+   immutable object, but it must not state `branch == commit` with no timestamp. The same
+   correction and reasoning are registered as SR-41 against
+   `docs/governance/zero-legacy-migration-inventory.md:61`, which carries exactly this
+   undated form for `f235db18`.
+
 ## 3. What was changed in this branch
 
 | File | Change |
@@ -75,7 +117,7 @@ not interoperability and not product acceptance.
 | [prog-e/e01-contract-authority.md](prog-e/e01-contract-authority.md) | Names the consumed candidate as OAIF 2.0.0 review-only and non-authorized, in the header, in the §1 ownership-map row and in a new §8. The **NOT retired** conclusion is unchanged and §3 rule 6 still fails. |
 | [.github/workflows/verify-repository-inventory.yml](../../.github/workflows/verify-repository-inventory.yml) | Records the OAIF revision the gate describes into the job summary and asserts the frozen commit resolves in the clone. The `git-fetch.sh clone --no-checkout https://github.com/zarc-labs/OAIF.git` line that `tests/test_dependency_shared_provisioning.py:128` asserts is **byte-unchanged**. |
 | [oaif-2.0.0-consumer-fail-open-2026-12-19.md](oaif-2.0.0-consumer-fail-open-2026-12-19.md) | New. The flagship finding: the consumer adapter is silently inert against 2.0.0. |
-| [oaif-2.0.0-stale-reference-inventory-2026-12-19.json](oaif-2.0.0-stale-reference-inventory-2026-12-19.json) | New. 32 registered sites with `path:line`, what each asserts and its disposition. |
+| [oaif-2.0.0-stale-reference-inventory-2026-12-19.json](oaif-2.0.0-stale-reference-inventory-2026-12-19.json) | New. 41 registered sites with `path:line`, what each asserts and its disposition. A later coverage repair on this branch swept every tracked path for the eleven OAIF revision prefixes, which found nine files the first pass had not registered, and added the `sweep_scope` block that makes the register's exhaustiveness checkable rather than asserted. |
 | [audit-snapshots/2026-12-19-oaif-pin-parity-drift.json](audit-snapshots/2026-12-19-oaif-pin-parity-drift.json) | New. Drift against the immutable 2026-12-16 snapshot, cross-referenced rather than edited. |
 | `REUSE.toml` | SPDX override for the four new records. |
 | `CHANGELOG.md` | A new `### Added` subsection describing these records, placed before the existing `### Changed` section. |

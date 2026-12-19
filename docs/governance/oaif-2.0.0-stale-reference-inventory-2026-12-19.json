@@ -10,7 +10,19 @@
     "repository": "zarc-labs/OAIF",
     "candidate_version": "2.0.0",
     "frozen_reference_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
-    "frozen_reference_is_origin_main": true,
+    "frozen_reference_is_origin_main": false,
+    "remote_state_measured": {
+      "measured_utc": "2026-12-19T04:22:04Z",
+      "method": "git ls-remote --heads against https://github.com/zarc-labs/OAIF.git, plus the compare API for the frozen commit against main",
+      "origin_main": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+      "origin_pre_main": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+      "frozen_commit_is_ancestor_of_origin_main": true,
+      "origin_main_ahead_by": 105,
+      "origin_main_behind_by": 0,
+      "true_at_first_authoring": "This register originally asserted frozen_reference_is_origin_main = true, which held when it was written on 2026-12-19. OAIF main moved after that. The claim is corrected rather than deleted because the correction is itself the finding: a record that states equality with a mutable branch ref becomes false within hours.",
+      "consequence": "Any ZARC or Studio site that reaches the OAIF tree through the main branch rather than through the frozen commit or the vendored bytes now reads a different tree from the one this register describes. Measured at the same time: of the 44 vendored candidate paths, 28 are byte-identical between the frozen commit and origin/main, 16 differ by blob, and 0 are absent at either revision; across the whole tree 19 paths were added and 39 modified with no deletions. governance/release-gates.json is blob-identical (e0e4919c5bcda977ced5cfa8e557b786a84294bf) at both, so consumer_cutover remains NOT_AUTHORIZED and normative_admission NOT_APPROVED 105 commits past the freeze.",
+      "effect_on_pr_1533": "PR #1533 repairs dead URLs to /tree/main/specification. The target is live but is no longer the frozen content, so that retarget alone does not pin what it appears to pin. Recorded against SR-08, SR-09 and SR-10."
+    },
     "candidate_status": "FROZEN_REVIEW_CANDIDATE",
     "consumer_authorization": "NOT_AUTHORIZED",
     "note": "2.0.0 is a non-authorized review candidate. Recording it here does not admit it normatively, authorize consumer use or change any pin."
@@ -54,7 +66,7 @@
     }
   },
   "disposition_vocabulary": {
-    "note": "These four tokens are introduced by this register. They are not pre-existing repository-wide controlled vocabulary; no other tracked path defined them when this register was authored.",
+    "note": "Measured count: this register defines eight tokens below, not four. Three of them — BLOCKED_PENDING_APPROVAL, NOT_RUN and VERIFIED — are the status labels the commissioning directive supplied and describe the state of work rather than the nature of a reference; the other five describe what to do with a site. None of the eight is a pre-existing repository-wide controlled vocabulary: no other tracked path defined them when this register was authored, and a later register must not read them as if they were enforced elsewhere.",
     "MIGRATED_CANDIDATE": "A reference that names the OAIF 2.0.0 candidate as what is being looked at, still review-only and not authorized.",
     "CANDIDATE_REPOINT": "The site is stale and should be retargeted to the 2.0.0 layout or revision. Named here as required follow-up; not performed by this register.",
     "PRESERVE_AUTHORIZED_PATH": "The site records the existing authorized REVIEW_ONLY pin and must stay byte-identical. Changing it IS the cutover decision, which is NOT_AUTHORIZED.",
@@ -320,7 +332,8 @@
       "path": "docs/design/engineering-services/oaif-lifecycle-review.md:5; oaif-native-numeric-review.md:20; oaif-observation-review.md:6; oaif-provider-review.md:5",
       "owner_scope": "docs/design — NOT owned in this branch",
       "asserts": "Four dated OAIF review records all bound to OAIF 0741c52b.",
-      "disposition": "HISTORICAL_IMMUTABLE"
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "path_note": "This row groups four sites; only the first carries the directory. All four are under docs/design/engineering-services/: oaif-lifecycle-review.md:5, oaif-native-numeric-review.md:20, oaif-observation-review.md:6, oaif-provider-review.md:5. A per-file census of this register must expand the bare filenames against that directory or it will report these four as unregistered."
     },
     {
       "id": "SR-31",
@@ -340,6 +353,88 @@
       "disposition": "CANDIDATE_REPOINT",
       "status": "BLOCKED_PENDING_APPROVAL — the register is regenerated centrally by src/engineering/tooling/governance/bootstrap_master_task_register.py, so re-derivation against the 2.0.0 tree is the register owner's step, not a hand edit in this branch.",
       "note": "Found by this register's search; not listed in the commissioning brief. The four candidate-file blobs named here (905f7892, c4706d2a, d7fc54c0, 1d8ac911) were confirmed present at 9040bd3f and absent by path at 932cdee7."
+    },
+    {
+      "id": "SR-33",
+      "path": "CHANGELOG.md:25, :40, :41, :42, :47, :51, :52",
+      "owner_scope": "repository root — append-only release history",
+      "asserts": "Seven lines cite 932cdee7, 9040bd3f, 3ccaa7a4, 0741c52b, 0ca442da and f235db18 while describing what this programme measured and which sites remain stale.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "stale_because": "Nothing is wrong with these lines today. They are dated history: each describes the state measured on the date of its entry. Rewriting a published entry to match a later tree would falsify the history.",
+      "note": "Registered by the coverage repair, not by the original authoring pass. Requirement for future entries: name the revision the statement was measured against, because an unqualified present-tense claim about a moving branch ref goes stale within hours — see subject.remote_state_measured.",
+      "status": "VERIFIED against the tracked content at zarc_revision_measured"
+    },
+    {
+      "id": "SR-34",
+      "path": "docs/governance/delegated-decisions-2026-12-18.md:256, :279",
+      "owner_scope": "docs/governance — dated decision record",
+      "asserts": "Records the delegated decision that docs/oaif-review-pin.json still names candidate_commit 9040bd3f0000dbefe908f42ac562205a54b2f9c0.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "stale_because": "The cited pin value is still current because SR-06 is PRESERVE_AUTHORIZED_PATH, so the assertion remains true. It is registered so the census is complete, and it is dated, so it is not edited.",
+      "note": "Found by the coverage repair. Recorded under the same rule as SR-22 and SR-28."
+    },
+    {
+      "id": "SR-35",
+      "path": "docs/governance/prog-e/e01-contract-authority.md:16",
+      "owner_scope": "docs/governance/prog-e — edited in the branch that carries this register",
+      "asserts": "Names the consumed candidate as OAIF 2.0.0 frozen at 932cdee7d47ff94adbf844ca27daca90bb932a30, review-only and not authorized.",
+      "disposition": "MIGRATED_CANDIDATE",
+      "note": "This is the file the same branch changed; registered for census completeness. The NOT retired conclusion in that document is unchanged and its §3 rule 6 still fails, so the citation here is not an admission."
+    },
+    {
+      "id": "SR-36",
+      "path": "docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md:19, :32, :101, :120, :126, :127, :136, :142, :187, :219",
+      "owner_scope": "docs/governance — record added by this branch",
+      "asserts": "The status table, the layout measurement and the §5 collision report, all citing 932cdee7 and the retained authorized pin 9040bd3f.",
+      "disposition": "MIGRATED_CANDIDATE",
+      "stale_because": "Line 19 asserted the frozen commit was equal to origin/main. That held when written and is false as of 2026-12-19T04:22:04Z. Corrected in place in that record, against this row.",
+      "note": "Registered by the coverage repair."
+    },
+    {
+      "id": "SR-37",
+      "path": "docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md:135",
+      "owner_scope": "docs/governance — record added by this branch",
+      "asserts": "A disposition table row naming the existing authorized pin 9040bd3f as PRESERVED_AUTHORIZED_PATH.",
+      "disposition": "MIGRATED_CANDIDATE",
+      "note": "Registered by the coverage repair. Consistent with SR-06; no change made."
+    },
+    {
+      "id": "SR-38",
+      "path": "docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json:18, :26, :27, :34, :36, :41, :58, :60, :69, :78",
+      "owner_scope": "docs/governance/audit-snapshots — record added by this branch",
+      "asserts": "Records oaif_origin_main = 932cdee7 and the relationship of the pre-freeze pins to it.",
+      "disposition": "MIGRATED_CANDIDATE",
+      "stale_because": "The oaif_origin_main field was a point-in-time observation presented as a current value. A re-measurement block naming 7f8a8f6c1c0f5b8771669bcde989529844f79cf4 at 2026-12-19T04:22:04Z was added to that record rather than overwriting the original line, so both measurements stay readable.",
+      "note": "Registered by the coverage repair."
+    },
+    {
+      "id": "SR-39",
+      "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json (this file)",
+      "owner_scope": "docs/governance — the register itself",
+      "asserts": "The register cites the revisions it is cataloguing, including in revision_census.",
+      "disposition": "MIGRATED_CANDIDATE",
+      "stale_because": "revision_census stated 932cdee7 was equal to origin/main. Corrected by subject.remote_state_measured; the census row itself is kept because it describes the revision, not the branch.",
+      "note": "Registered by the coverage repair so that a reader who searches this repository for an OAIF revision finds this row and understands why the register names revisions it does not treat as stale."
+    },
+    {
+      "id": "SR-40",
+      "path": "docs/governance/audit-snapshots/2026-12-16-task-register-branch.csv:2500, :3578, :3590, :3591, :3907, :3914, :3917",
+      "owner_scope": "docs/governance/audit-snapshots — dated snapshot, immutable",
+      "asserts": "Seven task rows carry the OAIF revision 1312fb79 in their branch or scope field, recording which revision each 2026-12-16 review cycle was run against.",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "stale_because": "These are timestamps of past review work, not live pointers. 1312fb79 is an ancestor of the frozen commit, so the recorded work happened against a tree this register does not describe; that is what the snapshot is for.",
+      "note": "Found by the coverage repair. This file is a CSV, so an OAIF revision appears as a substring of a longer field rather than as a sentence — a reader sweeping for prose mentions misses it."
+    },
+    {
+      "id": "SR-41",
+      "path": "docs/governance/zero-legacy-migration-inventory.md:61, :62, :68",
+      "owner_scope": "docs/governance — prose sibling of the CI inventory input",
+      "asserts": "OAIF main and pre-main both at f235db18928c68dc77ad7c9b0363644cc68cb1d1 with a named tree, and a worktree state citing the same revision.",
+      "disposition": "CANDIDATE_REPOINT",
+      "stale_because": "These are undated live claims about a moving branch ref, not dated records. Measured 2026-12-19T04:22:04Z: OAIF main is 7f8a8f6c1c0f5b8771669bcde989529844f79cf4 and pre-main is 604c79d0ffca368a842f62b24a5a1dd2f1d7d646, so both lines are false as written. f235db18 was the correct value when the file was written and is an ancestor of the frozen commit.",
+      "status": "BLOCKED_PENDING_APPROVAL — docs/governance owner step; the .json sibling is the CI INVENTORY input and must not be hand-edited, so this row is reported rather than repaired in this branch.",
+      "note": "Found by the coverage repair. Durable rule taken from this row and from subject.remote_state_measured: an undated statement of the form repo branch == commit is a claim about remote state, and remote state moves. Such a statement either names the revision it is about, as SR-22 to SR-31 do, or carries its measurement time.",
+      "action_taken": "Left unedited in this branch; registered instead."
     }
   ],
   "revision_census": {
@@ -352,7 +447,7 @@
       "1312fb79": "audit-snapshots/2026-12-16-oaif-pin-parity-review.json, audit-snapshots/2026-12-16-qualification-gate-reconciliation.md"
     },
     "2.0.0 revisions named": {
-      "932cdee7d47ff94adbf844ca27daca90bb932a30": "frozen review candidate, == origin/main; the revision this register measures",
+      "932cdee7d47ff94adbf844ca27daca90bb932a30": "frozen review candidate and the revision this register measures. It equalled origin/main when this census was written and no longer does: origin/main was 7f8a8f6c1c0f5b8771669bcde989529844f79cf4, 105 commits ahead, when re-measured at 2026-12-19T04:22:04Z. See subject.remote_state_measured.",
       "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78": "OAIF's own governance/baseline-2.0.0.json source_revision — the commit the baseline counts were measured at. Not referenced anywhere in ZARC tracked content."
     }
   },
@@ -372,13 +467,32 @@
     "source": "governance/design-freeze.md at 932cdee7, line 31",
     "quoted": "Consumer use in ZARC or other projects is not authorized by this freeze."
   },
+  "sweep_scope": {
+    "why": "The first version of this register listed the sites named in the commissioning brief plus those found by targeted searches, and did not state what it had covered. That made its exhaustiveness a claim rather than a checkable property. This block declares the coverage, and SR-33 to SR-41 close the nine files the declared method found that the original pass had not registered.",
+    "method": "every path in git ls-files at zarc_revision_measured was read as bytes and searched for each OAIF revision prefix listed here; files over 4 MB and paths that could not be read were skipped",
+    "revision_prefixes_searched": ["9040bd3f", "3ccaa7a4", "0741c52b", "0ca442da", "f235db18", "1312fb79", "932cdee7", "0ba23e3c", "b4def253", "49a4276d", "d5e841f8"],
+    "measured_at_repair": {
+      "tracked_paths": 2700,
+      "tracked_paths_containing_an_oaif_revision": 30,
+      "of_those_named_by_the_first_version": 21,
+      "added_by_this_repair": 9,
+      "rows_after_repair": 41,
+      "unnamed_after_repair": 0,
+      "timestamp": "2026-12-19T04:22:04Z"
+    },
+    "coverage_claim_after_repair": "Every tracked file that names an OAIF revision is named by a row in this register. Reproduce with: enumerate git ls-files, grep the prefixes above, and expand each references[].path against its row — SR-30 groups four sites under one directory, so a naive per-file match reports three false misses. That false miss was produced while writing this row and is the reason SR-30 carries a path_note.",
+    "not_swept": ["untracked and ignored files", "the build/ tree, which holds generated audit output rather than authored claims", "object content inside the 2026-12-16 Jira register archive, which was read at the named line rather than swept"],
+    "recorded_by": "DELEGATED_AGENT_EXECUTED_2026-12-19 coverage repair"
+  },
   "summary_counts": {
-    "note": "Recomputed from the references array after authoring, not asserted in advance. One further site (SR-09, README.md:61) carries an additional authority_sentence_disposition of PRESERVE_AUTHORIZED_PATH on the sentence it contains, while its own disposition is CANDIDATE_REPOINT.",
-    "total_registered": 32,
-    "CANDIDATE_REPOINT": 19,
+    "note": "Recomputed from the references array after authoring and again after the coverage repair, not asserted in advance. One further site (SR-09, README.md:61) carries an additional authority_sentence_disposition of PRESERVE_AUTHORIZED_PATH on the sentence it contains, while its own disposition is CANDIDATE_REPOINT. The repair added nine rows and changed no existing disposition; the counts below are the machine tally over all 41 rows and sum to 41.",
+    "total_registered": 41,
+    "CANDIDATE_REPOINT": 20,
     "PRESERVE_AUTHORIZED_PATH": 2,
-    "HISTORICAL_IMMUTABLE": 10,
-    "MIGRATED_CANDIDATE": 1,
-    "blocked_pending_approval": 4
+    "HISTORICAL_IMMUTABLE": 13,
+    "MIGRATED_CANDIDATE": 6,
+    "blocked_pending_approval": 5,
+    "dispositions_by_row": "20 + 2 + 13 + 6 = 41",
+    "verification": "sweep_scope.measured_at_repair.unnamed_after_repair = 0, reproduced by enumerating git ls-files and matching the revision_prefixes_searched list"
   }
 }
