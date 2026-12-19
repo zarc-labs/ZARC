@@ -6,16 +6,38 @@
     "product_engineering_requirements_traceability_evidence_runtime": "zarc-labs/ZARC"
   },
   "authorization": {
+    "binding_reference_slice_campaign": "LOCAL_PASS",
     "consumer_cutover": "NOT_AUTHORIZED",
     "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE",
     "external_binding_qualification": "NOT_RUN",
     "global_binding_completion": "BLOCKED",
     "hardware_and_runtime_qualification": "NOT_RUN",
+    "independent_implementations": "NOT_RUN",
     "independent_review": "NOT_RUN",
     "normative_admission": "NOT_APPROVED",
+    "owner_design_direction": "RECORDED",
     "production_qualification": "NOT_RUN",
     "release_authorization": "NOT_GRANTED",
     "rights_clearance": "NOT_RECORDED"
+  },
+  "authorization_completeness": {
+    "carried_gate_count": 13,
+    "declared_gate_count": 13,
+    "key_names_are_upstream": true,
+    "measured_first_upload": "The block carried 10 of upstream's 13 declared gates until this revision. The three omissions were owner_design_direction (RECORDED), independent_implementations (NOT_RUN) and binding_reference_slice_campaign (LOCAL_PASS); two of the three state a positive upstream condition, so a reader who consulted only this pin could have read them as unmet or unreported. The record was faithful in what it said and misleading in what it left out, which is the defect class this pin exists to remove.",
+    "omitted_gate_count": 0,
+    "positive_states_are_not_zarc_readiness": "owner_design_direction RECORDED and binding_reference_slice_campaign LOCAL_PASS are carried verbatim because upstream records them. Neither is a ZARC admission, approval, qualification or cutover: normative_admission stays NOT_APPROVED, release_authorization NOT_GRANTED, consumer_cutover NOT_AUTHORIZED, and formal_approval NOT_RECORDED. Completeness here is not an improvement in readiness.",
+    "read_from": "docs/upstream/oaif-2.0.0/governance/release-gates.json",
+    "read_from_note": "The byte-verified vendored copy of the pinned revision; its identity is re-checked by tests/test_oaif_candidate_authority.py against digests measured upstream, and by the vendor gate against the upstream integrity record.",
+    "read_via": "GitHub contents API on zarc-labs/OAIF with ref=932cdee7d47ff94adbf844ca27daca90bb932a30 (the full 40-hex candidate revision, not a branch), base64-decoded; the same bytes are carried by the vendored subset and are re-derived by the parity test rather than trusted from this document.",
+    "source": {
+      "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+      "git_blob": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+      "path": "governance/release-gates.json",
+      "sha256": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+      "size": 729
+    },
+    "values_are_verbatim": true
   },
   "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
   "candidate_repository": "https://github.com/zarc-labs/OAIF",
@@ -39,11 +61,25 @@
   "meaning": "Development and integration only. ZARC contract authority is unchanged; no production pin, tag or artifact is retargeted by this record.",
   "milestone": "A",
   "provenance": [
-    "DELEGATED_AGENT_AUTHORITY_PIN_2026-12-19"
+    "DELEGATED_AGENT_AUTHORITY_PIN_2026-12-19",
+    "DELEGATED_AGENT_PIN_GATE_PARITY_2026-12-19"
   ],
   "review_date": null,
   "reviewer": null,
   "schema": "oaif.consumer-review-pin/2",
+  "staleness": {
+    "candidate_commits_behind_upstream_main": 130,
+    "candidate_is_ancestor_of_upstream_main": true,
+    "gate_snapshot_blob_at_upstream_main": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+    "gate_snapshot_unchanged_between_candidate_and_upstream_main": true,
+    "measured_utc": "2026-12-19T08:25:55Z",
+    "method": "gh api repos/zarc-labs/OAIF/commits/<branch> for the two branch heads, gh api repos/zarc-labs/OAIF/compare/932cdee7d47ff94adbf844ca27daca90bb932a30...main for the divergence, and gh api repos/zarc-labs/OAIF/contents/governance/release-gates.json?ref=<full 40-hex> for the gate object at each revision. Counts are commit counts between the pinned revision and the branch head at the moment of measurement.",
+    "point_in_time_observation": "Both branch heads had already moved since the finding that produced this block was written. Measured against the pinned candidate 932cdee7d47ff94adbf844ca27daca90bb932a30: upstream main was 33e3f914635b1c302857a8ac314dee01f78dc2b1 (124 commits ahead) when the gate-omission gap was first measured, and is ad1c341323eaf854df4a1cf79b1de8c37c2505f1 (130 ahead) here. A count recorded in this block is a dated measurement, never a live value, and no scheduled gate re-measures it.",
+    "reading_rule": "This record describes the frozen candidate revision 932cdee7d47ff94adbf844ca27daca90bb932a30 and nothing else. It must not be quoted as a statement about current upstream, and it is not evidence that any gate has since moved. Where a gate value is needed for a decision, it must be re-read at the revision the decision is about.",
+    "upstream_main_commit": "ad1c341323eaf854df4a1cf79b1de8c37c2505f1",
+    "upstream_pre_main_commit": "ad1c341323eaf854df4a1cf79b1de8c37c2505f1",
+    "upstream_pre_main_equals_main": true
+  },
   "status": "FROZEN_REVIEW_CANDIDATE",
   "title": "OAIF 2.0.0 frozen review candidate - ZARC consumer pin (Milestone A, not authorized for production use)",
   "upstream_ci_evidence": {
