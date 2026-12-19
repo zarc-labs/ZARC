@@ -119,7 +119,7 @@ Measurements, all completed locally on 2026-12-18:
   `gh api repos/zarc-labs/<repo>/git/refs/tags` (each 404). The brief's
   "0 remote tags estate-wide" is confirmed.
 - `SECURITY.md` was already repaired. Line 13 addresses the historical baseline
-  by commit — ``requirements-v5.0.0`` at commit [`ceec6f61`](.../commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592) — and states explicitly that "the
+  by commit — ``requirements-v5.0.0`` at commit [`ceec6f61`](https://github.com/zarc-labs/ZARC/commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592) — and states explicitly that "the
   pre-1.0.0 tag namespace was retired on 2026-12-18, so this name is an
   identifier and not a resolvable ref". `docs/verification/configuration-control.md`
   carries the same rule ("a historical baseline is cited by commit and tree,
