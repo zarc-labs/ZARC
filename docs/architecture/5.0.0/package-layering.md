@@ -40,6 +40,7 @@ in the absolute module import graph fail the gate.
 | `simulation` | `platform` | 6 | `mutual debt` |
 | `simulation` | `services` | 7 | `mutual debt` |
 | `tooling` | `local_exchange` | 28 | `downward` |
+| `tooling` | `oaif2` | 3 | `downward` |
 | `tooling` | `pipeline` | 9 | `mutual debt` |
 | `tooling` | `platform` | 2 | `downward` |
 | `tooling` | `services` | 4 | `downward` |
