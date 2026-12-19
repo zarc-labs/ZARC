@@ -70,11 +70,20 @@ COUNT_KEYS = ("components", "defined", "owner_decision_required")
 HEX40 = re.compile(r"[0-9a-f]{40}")
 
 # bound_revisions key -> repository whose history it cites.
+# Two OAIF bands are cited deliberately: ``oaif`` is the 2026-12-18 historical anchor
+# the record was authored against, and ``oaif_2_0_0_frozen_review_candidate`` is the
+# frozen 2.0.0 review candidate the CMP-X20/X21 evidence is measured at. A foreign path
+# is resolved at EVERY band citing that repository, so naming only the historical
+# anchor made CMP-X20's ``specification/`` unresolvable: that directory is absent at
+# 0ca442da and present at 932cdee7 (register row RI-03, corrected 2026-12-19). Naming
+# the candidate is an identity statement on the candidate path, not an admission, an
+# approval or a cutover, and it does not retire docs/oaif-review-pin.json.
 BOUND_REVISION_REPOSITORIES = {
     "zarc": "zarc-labs/ZARC",
     "zarc_studio_main": "zarc-labs/ZARC-Studio",
     "zarc_studio_duplication_scan_pin": "zarc-labs/ZARC-Studio",
     "oaif": "zarc-labs/OAIF",
+    "oaif_2_0_0_frozen_review_candidate": "zarc-labs/OAIF",
 }
 
 # Conservative default capability -> glob mapping. Every pattern is deliberately
