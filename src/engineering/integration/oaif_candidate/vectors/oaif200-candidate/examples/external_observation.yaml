@@ -1,0 +1,23 @@
+format: oaif/2.0.0
+id: org.example.external_observation
+version: "1.0.0"
+description: Observation whose content uses an independently specified external format.
+types:
+  ExternalObservation:
+    kind: external
+    artifact:
+      uri: urn:example:synthetic-observation-schema
+      version: "3.2"
+      sha256: "1111111111111111111111111111111111111111111111111111111111111111"
+    selector: Observation
+    media_type: application/octet-stream
+    max_bytes: 4096
+members:
+  observation:
+    kind: event
+    type: ExternalObservation
+  diagnostic_note:
+    kind: property
+    type: bool
+    access: read
+    availability: optional

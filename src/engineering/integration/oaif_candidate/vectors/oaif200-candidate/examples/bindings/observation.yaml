@@ -1,0 +1,12 @@
+format: oaif/2.0.0
+id: org.example.wire_observation
+version: "1.0.0"
+description: Synthetic non-actuating scalar observation for candidate wire interoperability.
+members:
+  count:
+    kind: property
+    type: uint32
+    access: read
+  observed:
+    kind: event
+    type: uint32

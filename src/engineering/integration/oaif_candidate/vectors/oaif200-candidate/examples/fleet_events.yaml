@@ -1,0 +1,44 @@
+format: oaif/2.0.0
+id: org.example.fleet_events
+version: 1.0.0
+description: Synthetic cloud telemetry events.
+types:
+  Health:
+    kind: enum
+    values:
+      ok: 0
+      degraded: 1
+      unavailable: 2
+members:
+  health:
+    kind: event
+    type: Health
+profiles:
+- cloud
+- distributed
+- secure
+- diagnostics
+facets:
+  distribution:
+    scope: cloud
+    connectivity: connected
+    discovery: startup
+    partition: reject
+  delivery:
+    reliability: reliable
+    ordering: per_source
+    queue_depth: 8
+    history: 1
+    overflow: drop_oldest
+    deduplication: none
+  trust:
+    identity: mutual
+    policy_ref: example-policy:review-only
+    integrity: true
+    confidentiality: true
+    audit: true
+    revocation: required
+  diagnostics:
+    health_semantics: Synthetic health category
+    correlation: provider-local opaque event identifier
+    redaction_policy: No vehicle identity or personal data

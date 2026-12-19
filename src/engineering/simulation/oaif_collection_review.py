@@ -5,6 +5,11 @@ from hashlib import sha256
 
 from engineering.local_exchange.serialization import sha256_object
 from engineering.simulation.diagnostic_collection import collect_evidence, MAX_CAPTURE_BYTES
+# This module carries no revision literal of its own: the OAIF identity it
+# projects comes from engineering.simulation.oaif_review, a historical
+# attestation of that review base and not the current authority. The single
+# authority record a future re-pin lands on is named by
+# src/engineering/tooling/verification/oaif_revision_authority.py.
 from engineering.simulation.oaif_review import project_diagnostic_review
 
 

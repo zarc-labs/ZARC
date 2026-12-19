@@ -36,6 +36,8 @@ import json
 import pathlib
 import re
 
+# The census reuses the candidate loader; the tooling->integration edge is declared
+# in docs/architecture/5.0.0/package-layering.json rather than duplicated here.
 from engineering.integration.oaif_candidate import source as S
 from engineering.tooling.verification import oaif_candidate_authority as A
 from engineering.tooling.verification import oaif_candidate_vectors as V

@@ -1,0 +1,40 @@
+format: oaif/2.0.0
+id: org.example.synthetic_adaptive
+version: 1.0.0
+description: Declarative approved-only provider selection; no automatic deployment.
+members:
+  value:
+    kind: property
+    type: uint32
+    access: read
+profiles:
+- adaptive
+- distributed
+- secure
+facets:
+  adaptation:
+    mode: approved_only
+    allowed_changes:
+    - provider
+    - binding
+    fallback: Use approved local provider or return unavailable
+    evidence_ref: synthetic:planned-not-qualified
+  distribution:
+    scope: vehicle
+    connectivity: intermittent
+    discovery: dynamic
+    partition: local_fallback
+  trust:
+    identity: mutual
+    policy_ref: example-policy:review-only
+    integrity: true
+    confidentiality: true
+    audit: true
+    revocation: required
+  delivery:
+    reliability: best_effort
+    ordering: per_source
+    queue_depth: 8
+    history: 1
+    overflow: drop_oldest
+    deduplication: none

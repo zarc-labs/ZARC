@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 577 |
-| of those, under `tests/` | 531 |
+| `test_*.py` files in the tree | 582 |
+| of those, under `tests/` | 536 |
 | discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 231 |
-| suites whose only command is the aggregate Python campaign | 211 |
+| suites reached by exactly one command | 236 |
+| suites whose only command is the aggregate Python campaign | 216 |
 | suites with no CI command | 1 |
 | CI source files parsed | 128 |
 
@@ -159,8 +159,13 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_native_sdk_surface.py` | 1 | 1 | 0 |
 | `tests/test_native_source_anchors.py` | 1 | 1 | 0 |
 | `tests/test_need_review.py` | 1 | 1 | 0 |
+| `tests/test_oaif200_candidate_pin.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_canonical_anchors.py` | 1 | 0 | 1 |
+| `tests/test_oaif200_contract_surface.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_format_token_coverage.py` | 1 | 0 | 1 |
+| `tests/test_oaif200_representation.py` | 1 | 0 | 1 |
+| `tests/test_oaif200_source_rules.py` | 1 | 0 | 1 |
+| `tests/test_oaif2_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif_200_cross_product_e2e.py` | 1 | 0 | 1 |
 | `tests/test_oaif_200_shared_vectors.py` | 1 | 0 | 1 |
 | `tests/test_oaif_candidate_authority.py` | 1 | 0 | 1 |

@@ -1,0 +1,72 @@
+format: oaif/2.0.0
+id: org.example.synthetic_detection
+version: 1.0.0
+description: Illustrative offline model inference over synthetic images.
+types:
+  Image:
+    kind: tensor
+    element: uint8
+    shape:
+    - 480
+    - 640
+    - 3
+    layout: row_major
+  Score:
+    kind: scalar
+    base: float32
+    range:
+    - '0'
+    - '1'
+  Result:
+    kind: record
+    fields:
+      score:
+        type: Score
+        required: true
+      valid:
+        type: bool
+        required: true
+members:
+  detect:
+    kind: operation
+    input: Image
+    output: Result
+    execution: async
+    effect: read_only
+    errors: {}
+profiles:
+- ai
+- accelerated
+- hpc
+- asynchronous
+facets:
+  resource:
+    max_payload_bytes: 1048576
+    max_memory_bytes: 16777216
+    max_concurrency: 2
+    allocation: bounded
+  ai:
+    model_format: ONNX
+    model_ref: synthetic:model-not-supplied
+    model_version: 1.0.0
+    artifact_sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+    intended_use: Offline demonstration only
+    uncertainty: Detection confidence is a score, not guaranteed correctness
+    fallback: Return unavailable
+  compute:
+    devices:
+    - cpu
+    - gpu
+    - npu
+    transfer: shared
+    synchronization: fence
+    lifetime: owner_retained
+    max_inflight: 2
+    fallback: Refuse unsupported buffer or device
+  delivery:
+    reliability: reliable
+    ordering: per_source
+    queue_depth: 8
+    history: 1
+    overflow: drop_oldest
+    deduplication: none

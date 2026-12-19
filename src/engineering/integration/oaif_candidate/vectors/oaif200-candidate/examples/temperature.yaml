@@ -1,0 +1,13 @@
+format: oaif/2.0.0
+id: org.example.cabin_temperature
+version: 1.0.0
+description: Reports the current cabin temperature.
+members:
+  temperature:
+    kind: property
+    type: float32
+    access: read
+    unit: Cel
+    range:
+    - '-40'
+    - '85'

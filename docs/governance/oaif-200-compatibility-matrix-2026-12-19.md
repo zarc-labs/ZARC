@@ -135,7 +135,7 @@ accident.
 | D-12 | release-gate positions | `CARRIED_VERBATIM` |
 | D-13 | gate-map transcription in consumer records | `AGREEMENT_NOT_INDEPENDENT` |
 | D-14 | pin completeness against the upstream gate map | `DISAGREE_MEASURED` |
-| D-15 | format token coverage | `AGREE_MEASURED` |
+| D-15 | format token coverage | `SINGLE_SIDE_MEASURED` |
 | D-16 | legacy 1.x token residue | `SINGLE_SIDE_MEASURED` |
 | D-17 | catalog truthfulness | `NOT_RUN` |
 | D-18 | cross-repo integration lock | `SINGLE_SIDE_MEASURED` |
@@ -179,11 +179,16 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   is how a row like this quietly becomes a pass. Tracked as `RI-12`, with the duplicate reader as `RI-15`.
 - **D-13 `AGREEMENT_NOT_INDEPENDENT`.** Studio's gate record and ZARC's reference suite agree, and that
   agreement is worth nothing as corroboration, because both transcribe the same upstream file.
-- **D-15.** Both repositories exercise the **same 3 of 10** 2.0.0 `format` tokens
-  (`oaif/2.0.0`, `oaif.binding-catalog/2.0.0`, `oaif.release-gates/2`). The other seven —
-  `oaif.baseline/2.0.0`, `oaif.binding/2.0.0`, `oaif.composition/2.0.0`, `oaif.model-plan/2.0.0`,
-  `oaif.profiles/2`, `oaif.value/2.0.0`, `oaif.wire-plan/2.0.0` — are read as vendored bytes and never
-  through a consumer code path.
+- **D-15 `SINGLE_SIDE_MEASURED`.** Corrected 2026-12-19 — an earlier version of this row said both
+  repositories exercise the same **3 of 10** tokens, which described the trees before the shared fixture
+  carried the whole instance vocabulary. ZARC now exercises **10 of 10** 2.0.0 `format` instance tokens
+  through consumer code (`oaif-200-format-token-coverage-2026-12-19.json`, measured over the fixture blob
+  `e00f19fe6635ecdc77dd67ffb0de920d32979463`): `oaif/2.0.0` is `AGREE_MEASURED` against the
+  upstream-published expectation and the other nine are `SINGLE_SIDE_MEASURED`. Studio's companion record
+  of the same fixture classifies those nine as `AGREEMENT_NOT_INDEPENDENT`, because its legs re-derive from
+  that fixture rather than from an independent Studio path — so nine tokens have one consumer, not two. The
+  three schema-only tokens (`oaif.native-plan/2.0.0`, `oaif.qualification-report/2.0.0`,
+  `oaif.review-payload/2.0.0`) are `NOT_RUN` on both sides: no attempt, not a pass.
 - **D-17.** Upstream counts are representative, not certification: 103 catalog entries, 48 executable
   reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
   qualified**. This campaign changed no qualification state and relabels no reference exercise, schema
