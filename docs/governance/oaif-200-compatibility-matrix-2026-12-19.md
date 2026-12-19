@@ -181,7 +181,16 @@ concludes. No row above cites an in-flight run as verification.
 3. 18 (ZARC) and 17 (Studio) distinct pre-2.0.0 `format` tokens are still referenced by tracked files.
    These belong to the authorized existing paths that Milestone A preserves; they were not individually
    adjudicated here and are tracked as `RI-13`.
-4. The C-05 defect in ZARC's own published artifact — an ordering claim whose shipped input text was
+4. **The independence has a precise extent.** ZARC's canonicalisation is a delegation:
+   `oaif_candidate_authority.canonical_bytes()` calls
+   `engineering.local_exchange.serialization.canonical_bytes()`, a repository-wide helper that predates
+   the 2.0.0 band. That helper was checked against `core.md:26` and satisfies it — code-point ordering via
+   Python's `str` comparison, compact separators, `ensure_ascii=False`, `allow_nan=False`, no trailing LF —
+   so the agreement is genuine. But the `AGREE_MEASURED` in D-01 is independence **between the two
+   repositories and their suites**, not between two purpose-written rule modules. Studio wrote one; ZARC
+   reused its existing canonicaliser rather than instantiating a second, which is the behaviour rule 1
+   asks for and the coupling `RI-11`'s counterpart would eventually regret. Recorded as `RI-14`.
+5. The C-05 defect in ZARC's own published artifact — an ordering claim whose shipped input text was
    already sorted, making the claim unfalsifiable — was found by **Studio's** suite, not ZARC's. The
    repair made the claim demonstrable and added an invariant to `--check` plus a test, rather than
    deleting the vector.

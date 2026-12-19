@@ -831,7 +831,8 @@
         "the five structural vectors embed a projection of the vendored interface schema, and the suite asserts keyword-by-keyword that the projection equals that schema and names its delegations, so it cannot quietly become a second hand-maintained schema",
         "no absolute or cross-repo host path occurs in the published fixture: grep -c workspace tests/fixtures/oaif-200/vectors.json -> 0",
         "Studio's independent schema-subset validator satisfies 5 of 5 structural vectors against this projection",
-        "python -m unittest tests.test_oaif_200_shared_vectors -> Ran 16 tests, OK"
+        "python -m unittest tests.test_oaif_200_shared_vectors -> Ran 16 tests, OK",
+        "The consolidated pre-merge run at 016412a4 attributed one red job to this module: tests.test_package_layering reported 'count drift on tooling->local_exchange: documented 27, measured 29'. Both extra edges were this branch's, and one of them was a fault of it: oaif_candidate_vectors imported engineering.local_exchange.serialization and never used it, so it registered an architecture edge for a dependency that did not exist. Removing that import took the drift to 27 vs 28, and the single remaining edge is the real one - the candidate authority delegates its canonical bytes to the repository's existing serialization helper. The committed census was then refreshed with package-layering --update, which is the fix the gate prescribes, and tests.test_package_layering runs 39 tests OK at the regenerated model."
       ],
       "scope": "Wave 3 candidate evidence for ZARC and Studio conformance to the frozen OAIF 2.0.0 canonicalisation and read-dialect rules.",
       "prerequisite": "None for candidate scope. Qualification of a real target remains outside this set; the truthfulness rows record that two of the 22 vectors are steward transcriptions, not independent agreement.",
@@ -1259,6 +1260,21 @@
       ],
       "would_resolve": "A per-token disposition pass at Milestone B: for each legacy token, name the authorized requirement that keeps it live or schedule its retirement. Until then the counts are a starting inventory, not a defect list.",
       "owner_boundary": "Milestone B scoping; each retained token needs an owner-stated reason."
+    },
+    {
+      "id": "RI-14",
+      "priority": "minor",
+      "repository": "zarc-labs/ZARC",
+      "path_line": "src/engineering/tooling/verification/oaif_candidate_authority.py:190,195",
+      "disposition": "PRESERVED_AUTHORIZED_PATH",
+      "issue": "ZARC's candidate canonicalisation is not a purpose-written implementation of specification/core.md:26. canonical_bytes() and document_digest() delegate to engineering.local_exchange.serialization, a repository-wide helper that predates the 2.0.0 band. Measured against the clause it does satisfy it: json.dumps with sort_keys (Python compares str by code point), separators (',',':'), ensure_ascii=False, allow_nan=False, UTF-8 encoded, no trailing LF. The consequence is a coupling, not a defect: any future change to that shared helper moves candidate digests, and the helper has other consumers whose needs could justify such a change.",
+      "evidence": [
+        "grep of the two call sites shows only canonical_bytes and sha256_object are borrowed; the strict read dialect, the refusal taxonomy and the clause tagging are local to the candidate module",
+        "deleting the delegation would not be an improvement: it would duplicate a canonicaliser, which is what rule 1 forbids and what the pre-existing Studio code-unit divergence (RI-11) shows happens when copies drift",
+        "tests.test_package_layering records the tooling->local_exchange edge count in the committed model, so the coupling is visible to an architecture gate rather than incidental"
+      ],
+      "would_resolve": "Either an owner decision to give the candidate band its own rule module - which Studio has done and which would make the two implementations genuinely symmetric - or a recorded acceptance of the coupling with the serialization helper's owners notified that OAIF candidate digests now depend on its behaviour.",
+      "owner_boundary": "Owner decision. This campaign deliberately reuses the helper instead of instantiating a second canonicaliser, and says so here rather than claiming an independence it does not have."
     }
   ],
   "non_claims": [
@@ -1289,6 +1305,130 @@
     "Dispositions describe what a surface points at, not whether it works. Behavioural verification of the 2.0.0 candidate is Milestone B material and is NOT_RUN.",
     "Rows whose verification is NOT_VERIFIED are listed with their reason and must not be summarized as outcomes."
   ],
+  "cutover": {
+    "purpose": "The rollback and data-preservation plan plus the explicit acceptance checklist that Milestone B requires. Written now, executed by nobody: every approval line below is recorded in the state upstream actually publishes, and no field on this checklist may be filled in by a delegated agent.",
+    "milestone_a_rollback": {
+      "applies_to": "this branch and the eight commits it adds onto pre-main 39e60daa",
+      "procedure": [
+        "Decline or revert: no file on any authorized production path is touched by Milestone A, so removal is a normal merge-commit revert (git revert -m 1 <merge>) on pre-main, never a force-push and never a history rewrite of a published ref.",
+        "Before reverting, prove the fallback exists on the remote: git ls-remote --heads origin pre-main must print 39e60daa (or a descendant) and git merge-base --is-ancestor 39e60daa HEAD must be true, so the revert target is real rather than a local ref.",
+        "After reverting, re-run the candidate gates at the reverted tip and require them to report the pre-campaign state, not an error: review_register --check, master_rtm --check, generate_test_command_map --check and pipeline verify-assessment-pins."
+      ],
+      "data_at_risk": "None. Vendored bytes are additive files under docs/upstream/oaif-2.0.0, the vector fixture is a new file, and the strict reader is a new module. Removing them deletes nothing that any authorized path consumes.",
+      "proves_lossless": "git diff --stat between the reverted tip and 39e60daa must be empty for every path outside the campaign's own additions."
+    },
+    "milestone_b_rollback": {
+      "applies_to": "any future retarget of a production pin, authority pointer, tag or artifact",
+      "rule": "A retarget commit is not mergeable until it records, in the same commit, the exact previous value of every pin it moves: repository, commit SHA, tree SHA and the blob digest of the pinned file. A rollback that has to reconstruct a prior value from prose or from git log archaeology is not a rollback plan.",
+      "procedure": [
+        "git revert the retarget commit on the integration branch; never reset a shared branch and never force-push a published ref.",
+        "Re-run the integrity gate at the reverted tip: the vendored-subset verifier must reproduce 71/71 entries against the restored pin, and the digest-bearing records must re-verify.",
+        "Re-derive every dated record whose live claim the retarget changed, then supersede it explicitly in place. A dated snapshot is never silently rewritten; it is corrected by a new row or a dated correction, which is how MR-32 and MR-36 are handled in this register."
+      ],
+      "data_preservation": [
+        "Published tags and releases are not moved. If a retarget is withdrawn, a new tag is cut; a published tag is never re-pointed.",
+        "Unique branches are not deleted to make a cutover look clean. Any branch whose tip is at no remote ref is published as a wip-archive ref before any cleanup.",
+        "Controlled requirements and signed baselines are immutable inputs to the cutover, not outputs of it: ZARC 5.0.0 requirements and software 1.0.0 stay as signed, and trace records are re-derived rather than edited to match new code.",
+        "The 1.x band stays readable and reproducible after the cutover, so a withdrawn 2.0.0 change does not strand the material it replaced."
+      ],
+      "conversion_path": "Offline and explicit. No silent fallback, no guessing, no dual authoring: a consumer either reads the admitted dialect or refuses with the clause named. Where a legacy document cannot be expressed in 2.0.0 semantics it is reported blocked, which is what commit ea493a0d changed Studio's retired-layout behaviour to do."
+    },
+    "acceptance_checklist": [
+      {
+        "item": "normative_admission moves off NOT_APPROVED",
+        "state_now": "NOT_APPROVED",
+        "who": "upstream OAIF owner",
+        "verifiable_by": "governance/release-gates.json at the pinned revision"
+      },
+      {
+        "item": "rights_clearance is recorded",
+        "state_now": "NOT_RECORDED",
+        "who": "upstream OAIF owner",
+        "verifiable_by": "same file"
+      },
+      {
+        "item": "independent_review actually runs",
+        "state_now": "NOT_RUN",
+        "who": "a named human reviewer outside the producing session",
+        "note": "This campaign deliberately records no reviewer, approver or review_date anywhere."
+      },
+      {
+        "item": "independent_implementations is recorded",
+        "state_now": "NOT_RUN",
+        "who": "upstream OAIF owner",
+        "note": "Two consumer implementations agreeing on 22 vectors is evidence for those vectors, not an upstream independent-implementation finding."
+      },
+      {
+        "item": "release_authorization moves off NOT_GRANTED",
+        "state_now": "NOT_GRANTED",
+        "who": "ZARC owner",
+        "verifiable_by": "the pin's authorization block plus upstream gates"
+      },
+      {
+        "item": "consumer_cutover authorized for BOTH products",
+        "state_now": "NOT_AUTHORIZED",
+        "who": "ZARC owner and Studio owner together",
+        "note": "One product alone would split the estate's authority."
+      },
+      {
+        "item": "BLOCK-01 to BLOCK-06 closed, or accepted as unmet with a recorded owner decision",
+        "state_now": "open",
+        "who": "upstream for the schema gaps, owner for acceptance",
+        "verifiable_by": "unimplemented_and_blocked[] rows in this register"
+      },
+      {
+        "item": "an approved immutable OAIF release exists, so a consumer binds a release rather than a review candidate",
+        "state_now": "only FROZEN_REVIEW_CANDIDATE exists",
+        "who": "upstream OAIF owner"
+      },
+      {
+        "item": "RI-10 resolved: the consumer pin carries all 13 upstream gates or names its omissions",
+        "state_now": "10 of 13",
+        "who": "ZARC owner",
+        "verifiable_by": "set difference against the vendored release-gates.json"
+      },
+      {
+        "item": "RI-11 decided per site: Studio's eight code-unit canonicalisers migrated, kept with a reason, or migrated with their digest pins regenerated in the same change",
+        "state_now": "unowned",
+        "who": "Studio owner",
+        "note": "Cannot be delegated: the pins are the artifact at risk."
+      },
+      {
+        "item": "RI-12 closed: YAML read-dialect refusals exercised against a real parser in both consumers, or the absence of a YAML surface recorded as a product decision",
+        "state_now": "NOT_RUN",
+        "who": "each consumer's owner"
+      },
+      {
+        "item": "RI-13 adjudicated: every surviving pre-2.0.0 format token names the requirement that keeps it, or is scheduled for retirement",
+        "state_now": "18 in ZARC, 17 in Studio",
+        "who": "each consumer's owner"
+      },
+      {
+        "item": "token coverage beyond the 3 of 10 currently exercised",
+        "state_now": "3 of 10 both sides",
+        "who": "each consumer's owner"
+      },
+      {
+        "item": "green consolidated verdict at the retarget tip in each repository, re-read from the remote rather than inferred from a local run",
+        "state_now": "pre-campaign heads only",
+        "who": "whoever performs the retarget",
+        "verifiable_by": "gh api repos/<repo>/actions/runs/<id> returning completed/success at that SHA"
+      },
+      {
+        "item": "every dated record whose live claim the retarget changes is re-derived or explicitly superseded",
+        "state_now": "n/a until a retarget exists",
+        "who": "the master coordinator",
+        "verifiable_by": "review register and this register re-published last"
+      },
+      {
+        "item": "rollback proven on a throwaway branch before the retarget is attempted on the real one",
+        "state_now": "not yet needed",
+        "who": "the master coordinator"
+      }
+    ],
+    "approval_reality": "Zero of the sixteen acceptance lines above are satisfiable by this campaign, and none was marked satisfied. The gates that block them are upstream's and the owners'; a delegated agent recording them, signing them, or merging a pull request 'as evidence of admission' would be fabricating the approval this checklist exists to withhold.",
+    "provenance": "DELEGATED_AGENT_CUTOVER_PLAN_2026-12-19"
+  },
   "counters": {
     "rows": 37,
     "by_disposition": {
@@ -1308,7 +1448,7 @@
     "residual_issues_by_priority": {
       "blocker": 2,
       "major": 4,
-      "minor": 7
+      "minor": 8
     },
     "blocked_items": 6,
     "surfaces_required_by_brief_covered": 13,
@@ -1317,12 +1457,12 @@
     "mutable_branch_urls_fixed": 3,
     "gating_findings_introduced_by_vendoring": 32,
     "gating_findings_introduced_by_this_change": 0,
-    "residual_issues_total": 13,
+    "residual_issues_total": 14,
     "unimplemented_and_blocked_rows": 6,
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6
     },
-    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. 37 surface rows and 13 residual issues after MR-37 and RI-10 through RI-13 landed alongside the compatibility matrix.",
+    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. 37 surface rows and 14 residual issues after RI-14 recorded the canonicalisation coupling the pre-merge run exposed.",
     "residual_issues_with_evidence": 9,
     "gating_findings_open_at_final_tip": 0
   }

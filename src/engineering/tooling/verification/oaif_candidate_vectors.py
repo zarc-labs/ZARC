@@ -11,7 +11,6 @@ import hashlib
 import json
 import pathlib
 
-from engineering.local_exchange import serialization
 from engineering.tooling.verification import oaif_candidate_authority as A
 
 ROOT = A.authority_root()

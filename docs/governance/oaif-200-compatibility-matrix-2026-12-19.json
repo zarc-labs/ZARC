@@ -77,15 +77,27 @@
     "total_bytes": 301724,
     "per_file_verification": "71/71 entries match on both sha256 and size against the working tree (re-measured for this record, 0 problems)",
     "manifest_agrees_with_pin": true,
-    "vendor_prefixes": ["schemas/", "specification/", "examples/", "bindings/", "governance/"],
-    "vendor_excludes": ["oaif/", "tests/"],
+    "vendor_prefixes": [
+      "schemas/",
+      "specification/",
+      "examples/",
+      "bindings/",
+      "governance/"
+    ],
+    "vendor_excludes": [
+      "oaif/",
+      "tests/"
+    ],
     "exclude_reason": "Upstream's reference implementation and its private unit tests are not vendored, so ZARC cannot inherit a duplicated validator or depend on the upstream authoring framework at runtime.",
     "studio_position": "Studio holds no upstream bytes by design under Milestone A; it consumes the shared vector set and the pinned revision identity only.",
     "frozen_source_untouched": "The OAIF repository was read-only for this campaign. No commit, gate, signature, manifest or tag of OAIF was created or modified by it."
   },
   "shared_vector_set": {
     "path": "tests/fixtures/oaif-200/vectors.json",
-    "carried_by": ["zarc-labs/ZARC", "zarc-labs/ZARC-Studio"],
+    "carried_by": [
+      "zarc-labs/ZARC",
+      "zarc-labs/ZARC-Studio"
+    ],
     "byte_identity": "measured equal on both sides by sha256sum and byte count",
     "vectors": 22,
     "bytes": 26571,
@@ -118,7 +130,7 @@
       "observable": "Object members sorted by Unicode code point, not by UTF-16 code unit.",
       "clause": "specification/core.md:26",
       "status": "AGREE_MEASURED",
-      "evidence": "Both consumers derive every canonical vector of the shared set from their own independent implementation and reproduce the same 22 expectations. ZARC: tests/test_oaif_200_shared_vectors.py (16 tests, Ran 16 / OK). Studio: tests/zarc-oaif-200-vectors.test.mjs (15 pass / 0 fail / 0 skipped / 0 todo)."
+      "evidence": "Both consumers derive every canonical vector of the shared set from their own independent implementation and reproduce the same 22 expectations. This independence is between the two repositories, not between two from-scratch rule modules: ZARC's canonicaliser delegates to its existing engineering.local_exchange.serialization helper instead of implementing the clause locally, and that coupling is carried as RI-14 rather than presented as symmetry. ZARC: tests/test_oaif_200_shared_vectors.py (16 tests, Ran 16 / OK). Studio: tests/zarc-oaif-200-vectors.test.mjs (15 pass / 0 fail / 0 skipped / 0 todo)."
     },
     {
       "id": "D-02",
@@ -378,7 +390,8 @@
     "Three of the ten 2.0.0 format tokens are exercised; the remaining seven are read as bytes only.",
     "The Studio divergence in D-02 is a real, unfixed disagreement inside shipped code, deliberately left as an owner decision rather than repaired by a delegated agent.",
     "ZARC's own vector-set defect (C-05 recorded an authoring order while shipping already-sorted input text) was found by Studio's suite, not by ZARC's, which shows the suites were not symmetric in falsifiability before the repair.",
-    "The compatibility matrix describes contract-level agreement. It does not describe product acceptance, and it is not evidence for any qualification gate."
+    "The compatibility matrix describes contract-level agreement. It does not describe product acceptance, and it is not evidence for any qualification gate.",
+    "ZARC's canonicalisation is a delegation to a repository-wide serialization helper, not a purpose-written rule module, so the cross-repo independence this matrix relies on is between repositories and their test suites rather than between two from-scratch implementations of core.md:26 (RI-14)."
   ],
   "non_claims": [
     "No authorized cutover occurred and none is claimed.",

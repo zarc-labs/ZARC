@@ -122,6 +122,20 @@ Three results from building it are worth stating here because they are not flatt
 - **D-15: token coverage is 3 of 10 on both sides.** Measured identically over both trees, ZARC and Studio exercise `oaif/2.0.0`, `oaif.binding-catalog/2.0.0` and `oaif.release-gates/2`, and never the other seven tokens present in the vendored tree. The count also corrected a carried note in this campaign that said "3 of 11": the vendored 2.0.0 tree declares **10** distinct `format` tokens.
 - **D-19's gate is not what its colour suggests.** `engineering pipeline verify-assessment-pins` reports `PASS` at `4ca59672` — 3,957 pins reproduced against the bases they declare, 0 identity failures — and simultaneously 1,727 drifted pins across 350 records as `CONTENT_CHANGED_AT_HEAD`. Green means no pin was silently refreshed, not that the ledger is current, and the matrix records both halves.
 
+## What the pre-merge CI run found in this branch's own code
+
+Run `50450294644` at `016412a4` came back red with one real failure, and the failure was this campaign's, not the platform's. The verdict job was derived; four tests in `tests.test_package_layering` failed on one cause:
+
+```
+count drift on tooling->local_exchange: documented 27, measured 29
+```
+
+Both extra edges came from commits on this branch, and one of them was a straightforward defect: `oaif_candidate_vectors.py` imported `engineering.local_exchange.serialization` and **never used it** — so the repository registered an architecture edge for a dependency that did not exist, and the gate caught a phantom import that no test would have. Removing it took the drift to `27 → 28`.
+
+The remaining edge is real and worth stating rather than hiding: the candidate authority's `canonical_bytes()` and `document_digest()` **delegate** to `local_exchange.serialization`, a repository-wide helper that predates the 2.0.0 band. Checked against the clause, the helper genuinely satisfies `core.md:26` — `sort_keys` (Python compares `str` by code point), compact separators, `ensure_ascii=False`, `allow_nan=False`, UTF-8, no trailing LF — so the delegation is not an accident. But it means ZARC did not write a second implementation of the rule, and the matrix's `AGREE_MEASURED` on canonicalisation is independence **between repositories**, not between two from-scratch rule modules. That is carried as `RI-14`, and the matrix now says so in the row itself rather than only in the limitations.
+
+The fix the gate prescribes was then applied — `python -m engineering architecture package-layering --update` — which changed 4 lines in the committed model and 2 in its generated block, after which `--check` and `--verify-reproducible` both pass and `tests.test_package_layering` runs **39 tests OK** (the same 39 that failed four). Writing a second canonicaliser to avoid the coupling would have been the wrong instinct: duplicating a canonicaliser is what rule 1 forbids, and `RI-11` is a live demonstration of what happens when the copies drift.
+
 ## Upstream counts, quoted verbatim
 
 Never re-labelled with ZARC vocabulary and never re-counted by a consumer: catalog entries **103**, executable slices **48** (wire 15, model 8, native 25), planned-not-tested **55**, fully qualified **0**.
@@ -197,8 +211,9 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 | `RI-11` | major | ZARC-Studio | `contracts/schema-subset.mjs:54` + 7 sites named in `tools/oaif-200-rule.mjs` | `BLOCKED_PENDING_APPROVAL` — code-unit vs code-point divergence measured (`28c95d1b` vs `87195453`); several sites feed pinned digests, so consolidation is an owner decision |
 | `RI-12` | minor | ZARC | `specification/core.md:24` (YAML leg) | `NOT_RUN` — no YAML refusal exercised in either consumer; ZARC reads no YAML in the candidate band, Studio has no parser |
 | `RI-13` | minor | ZARC + Studio | tracked source trees | `PRESERVED_AUTHORIZED_PATH` — 18 (ZARC) and 17 (Studio) distinct pre-2.0.0 `format` tokens still referenced, not adjudicated per token |
+| `RI-14` | minor | ZARC | `oaif_candidate_authority.py:190,195` | `PRESERVED_AUTHORIZED_PATH` — canonicalisation delegates to `engineering.local_exchange.serialization` instead of implementing `core.md:26` locally; the helper satisfies the clause, but candidate digests now depend on it |
 
-Thirteen items: 2 blocker, 4 major, 7 minor.
+Fourteen items: 2 blocker, 4 major, 8 minor.
 
 `RI-09` closed as an evidence gap and reopened as an interpretation limit. The pin first carried only run `50424937942`, whose `head_sha` is `0ba23e3c` — the declared source revision, not the revision actually pinned. Commit `02f8255c` added run `50425732087` beside it, independently re-verified here as `conclusion success` with `head_sha 932cdee7d47ff94adbf844ca27daca90bb932a30` and 87 tests. What that pass cannot mean is anything about ZARC: it is upstream's own suite over upstream's own tree, and no `authorization` value in the pin moved when it was recorded.
 
