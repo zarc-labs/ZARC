@@ -127,8 +127,23 @@ def _on_block(source: str) -> str:
 
 
 def _uses_targets(source: str) -> set:
-    return {Path(match.group(1)).name for match in
-            re.finditer(r"uses:\s*(?:[\w.-]|\$\{|\})+/([A-Za-z0-9_.-]+\.ya?ml)", source)}
+    """File identities this workflow calls. A comment line registers nothing."""
+    targets = set()
+    for line in source.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        match = re.search(r"uses:\s*(\S+)", line)
+        if match is None:
+            continue
+        # Both local (`./.github/workflows/x.yml`) and cross-repository references end in the
+        # file identity. The character class this replaced excluded `/`, so it matched neither
+        # form and also missed every `owner/repo/...` path: `called` stayed empty, every
+        # push-triggered workflow looked uncalled, and the consolidated entry point read as
+        # ambiguous in a tree whose entry point was in fact unique.
+        name = match.group(1).split("@", 1)[0].rsplit("/", 1)[-1]
+        if re.fullmatch(r"[A-Za-z0-9_.-]+\.ya?ml", name):
+            targets.add(name)
+    return targets
 
 
 def resolve_consolidated_entry(workflow_dir: Path):

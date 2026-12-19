@@ -210,6 +210,38 @@ class StudioPinGreenGateTests(unittest.TestCase):
             with self.assertRaises(GREEN.MeasurementError):
                 GREEN.resolve_consolidated_entry(directory)
 
+    def test_uses_forms_are_recognised_and_comments_register_nothing(self):
+        # The matcher this replaced used a character class of `[\w.-]`, which excludes `/`. It
+        # therefore matched no realistic reference at all, so `called` stayed empty and every
+        # push-triggered workflow in the pinned tree looked uncalled.
+        source = ("# uses: ./.github/workflows/commented.yml\n"
+                  "    uses: ./.github/workflows/a.yml\n"
+                  "    uses: owner/repo/.github/workflows/b.yml\n"
+                  "    uses: ./.github/workflows/c.yml@3d3c42e5aac5ba805825da76410c181273ba90b1\n"
+                  "    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n")
+        self.assertEqual(GREEN._uses_targets(source), {"a.yml", "b.yml", "c.yml"})
+
+    def test_a_called_push_triggered_child_is_not_a_second_entry_point(self):
+        # Studio's pilot calls the drift gate by the local path form and the drift gate carries a
+        # push trigger restricted to pre-main. With the dead matcher above, both read as
+        # push-triggered and uncalled, the entry point read as ambiguous, and three consolidated
+        # legs failed with a measurement failure instead of a verdict.
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "workflows"
+            directory.mkdir()
+            (directory / "main-verification-pilot.yml").write_text(
+                "name: pilot\non:\n  push:\n    branches: [main]\njobs:\n"
+                "  generated-surface-drift:\n    uses: ./.github/workflows/drift.yml\n"
+                "  required-verdict:\n    needs:\n      - generated-surface-drift\n"
+                "    if: always()\n    runs-on: ubuntu\n", encoding="utf-8")
+            (directory / "drift.yml").write_text(
+                "name: drift\non:\n  push:\n    branches: [pre-main]\njobs:\n  x:\n"
+                "    runs-on: ubuntu\n", encoding="utf-8")
+            entry = GREEN.resolve_consolidated_entry(directory)
+        self.assertEqual(entry["workflow_file"], "main-verification-pilot.yml")
+        self.assertEqual(entry["child_count"], 1)
+        self.assertEqual(entry["verdict_job"], "required-verdict")
+
 
 if __name__ == "__main__":
     unittest.main()
