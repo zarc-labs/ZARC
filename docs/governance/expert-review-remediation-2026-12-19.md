@@ -92,6 +92,33 @@ a measurement rather than declare a behaviour correct.
 - No `NOT RUN` lane was run, and nothing in this file is a certification: hardware, HIL, physical
   timing and platform ECU behaviour remain outside it.
 
+### 5.1 Dated sibling — `main` promoted to the integration tip at 19:47:28Z
+
+Superseding values are recorded here as a sibling rather than by rewriting §5, because §5 is an
+accurate statement of the state at the revision where it was drafted.
+
+- `main` moved `7049cec2 → ad44cbba9a7ee66022d3fb300fd33dd69ed2d05d` by
+  `gh api -X PATCH repos/zarc-labs/ZARC/git/refs/heads/main -f sha=<40-hex> -F force=false`. That
+  endpoint rejects a non-fast-forward when `force` is false, so the successful response is itself the
+  losslessness proof; `git ls-remote --heads origin main pre-main` then printed `ad44cbba…` for both
+  refs (a push of a branch that merely looked fast locally would not have been accepted).
+- `ad44cbba` is PR #1592's merge commit, authored by the authenticated human account. Its tree
+  `6a7daaa28eca50b125f076c31b56e10730a2488e` is identical to the tree of the reviewed head
+  `fff5ab0c` — `git rev-parse <commit>^{tree}` for both, plus an empty `git diff --stat ad44cbba fff5ab0c` —
+  so the merge contributed no content beyond the branch it merged.
+- The three derived records were re-measured at `ad44cbba` instead of carried over from the head: the
+  register check exits 0 with `"findings": []` and `tracked_at_tip: 2882`; the OAIF-revision sweep
+  exits 0 with "80 rows … 0 unadjudicated"; the assessment-pin verifier exits 0 with 3957 pins
+  reproduced, 1729 declared as unreviewed drift, and `source_commit: ad44cbba…`.
+- The cross-repo pin gate was pre-cleared before the promotion so the incoming verdict could not fail
+  on it: `studio_commit fbc8c8dc0ed4…` is an ancestor of Studio `main f16b989a37c0…` at lag **2**
+  against `max_commits_behind_main: 50`, and `verify_studio_pin_green.py --mode report` prints
+  `GREEN_VERIFIED` for run **50502877062** (`completed/success`) at that revision.
+- Run consequence: **50530328256**, the verdict for `main 7049cec2`, had 88 of 92 jobs settled with no
+  failure when `main` moved, and — unlike the two earlier promotions — it survived the push (§6.5).
+  **50531788893** was dispatched by this promotion and is the verdict that would describe `main` at the
+  tip this file reaches; it is deliberately **not** claimed here, and §7 reads its conclusion.
+
 ## 6. Corrections issued during this wave
 
 Kept visible rather than rewritten, because the wrong versions influenced planning:
@@ -110,6 +137,16 @@ Kept visible rather than rewritten, because the wrong versions influenced planni
 4. An earlier claim in this session that ZARC had "no per-file register row requirement for a new
    file" was falsified: a new tracked path returns `TRACKED_PATH_WITHOUT_ROW`, which is why the
    register re-publish is the last commit of every branch in this wave.
+5. The blanket rule "a push to `main` replaces a queued **or running** consolidated verdict even with
+   `cancel-in-progress: false`" is only partly supported. It holds for run **50524223748**
+   (`main a272a0cd`, started 18:33:27Z, updated/cancelled 19:14:43Z) and run **50528176823**
+   (`main 862d842e`, started 19:11:50Z, updated/cancelled 19:33:53Z). It did **not** hold for the
+   19:47:28Z promotion recorded in §5.1: run **50530328256** was still `in_progress` when re-read at
+   19:48:32Z and again at 19:49:14Z, and its successor **50531788893** reported `pending`, i.e.
+   serialised behind it. What the source guarantees is narrower than either claim —
+   `group: zarc-main-verification-${{ github.ref }}` with `cancel-in-progress: false`
+   (`.github/workflows/main-verification.yml:9-17`) — so whether a given in-flight verdict survives a
+   given push is read from both run ids, never inferred from a rule.
 
 ## 7. Re-measuring any row in this file
 
