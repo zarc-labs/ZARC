@@ -12,13 +12,21 @@ tested cutover and rollback plan. It does **not** mean any production pin, tag o
 
 | Repo | `pre-main` | `main` | Open PRs | Merged today |
 | --- | --- | --- | --- | --- |
-| ZARC | `9bd75c22` | `708d5788` | 1 (this record's PR #1568) | 47 |
+| ZARC | `1001e27a` | `708d5788` | 0 | 50 |
 | ZARC-Studio | `fbc8c8dc` | `539d1196` | 0 | 24 |
-| OAIF | `9fedd057` | `9fedd057` | 6 (255–260) | — |
-| .github | `70126824` | `70126824` | 0 | — |
+| OAIF | `9fedd057` | `9fedd057` | 6 (255–260, all Dependabot) | 47 |
+| .github | `70126824` | `70126824` | 0 | 4 |
 
 `main` did not move on either product repo. **No cutover occurred.** The merge counts span every
 concurrent session today, not one author.
+
+OAIF's six open PRs are automated dependency bumps (`actions/setup-node`, `uvicorn`, `pyyaml`,
+`numpy`, `pydantic-core`, `cryptography` 50.0.0→51.0.1), not migration work, and they are not
+mergeable as-is: `requirements-verification.txt:25` is one of the 142 `(path, size, sha256)` rows in
+`governance/baseline-2.0.0.json`, so any requirements bump changes a byte the freeze record binds.
+No OAIF source file references `cryptography` at all (0 hits), so the version-guard repair class that
+ZARC needed for the same bump does not apply here — the baseline re-cut does. Retiring or re-cutting
+that record is an owner act on the frozen authority, not consumer migration work.
 
 OAIF notes, because they bound the pins: the frozen candidate `932cdee7d47ff94adbf844ca27daca90bb932a30`
 still resolves to tree `69285762bd0720a38ba51d8f2b89a501153d3cf2`; `main` and `pre-main` are 216
@@ -71,16 +79,17 @@ ZARC-Studio:
 
 ## 3. Verification state, stated honestly
 
-**Nothing at the current tips has a completed consolidated verdict.** Runs dispatched:
+**Studio's `pre-main` tip has a completed green consolidated verdict. ZARC's does not.** Runs
+measured on the remote at the time of writing:
 
 | Run | Repo | Ref | State |
 | --- | --- | --- | --- |
-| `50480971871` | ZARC | `793ef67a` | in flight — superseded by later merges, so it cannot certify the tip |
-| `50485519211` | ZARC | `3c297041` | queued — superseded by `9bd75c22` |
+| `50480971871` | ZARC | `793ef67a` | **completed: failure** — 6 red jobs, on a ref superseded by later merges, so it says nothing about the current tip. The one leg this record can attribute is `smoke/smoke`, which refuses on baseline governance ("the baseline approval does not verify, so there is nothing to freeze"), i.e. the owner-side signed-baseline gap, not a migration defect |
+| `50485519211` | ZARC | `3c297041` | **completed: cancelled** — superseded, never reached a conclusion |
 | `50480495161` | Studio | `2da64103` | **completed: failure** (2335 tests, 4 fails) — this is the evidence that motivated #830 |
 | `50486534716` | Studio | `b4e4b712` | **completed: failure** — one `not ok` in each of `verify` and `lab-browser`: `maturity: Publication drift: docs/maturity-ladder.json is stale; run python tools/maturity.py --generate`. #833 landed without the maturity regen; the gate that catches this class is #834's |
-| `50487711122` | Studio | `fbc8c8dc` | **completed: success** — the Generated-surface drift gate, which is exactly the property `50486534716` failed |
-| `50487740384` | Studio | `fbc8c8dc` | in flight — the consolidated verdict for the current tip |
+| `50487711122` | Studio | `fbc8c8dc` | **completed: success** — the Generated-surface drift gate, fired by the `pre-main` push, which is exactly the property `50486534716` failed |
+| `50487740384` | Studio | `fbc8c8dc` | **completed: success** — the consolidated verdict for Studio's current `pre-main` tip |
 
 A queued or in-flight run is not verification. What *was* measured, locally, at the exact
 revisions that landed:
@@ -96,20 +105,40 @@ revisions that landed:
 - Studio `pre-main` `dbaf64a2` (the immediately prior tip): derived chain consistent 7/7 (473 suites,
   3207 tests, register 46 rows / 0 unclassified).
 
-Two CI-model facts govern how any of the above must be read, both re-verified at the current tip:
-ZARC's required pre-merge check runs **no tests** (`PREMERGE_GATES` at
-`aggregate_verification.py:275` is four documentation/architecture jobs), and neither repo has
-`pull_request` CI (`main-verification.yml` triggers on `push:[main]` + `workflow_dispatch`). A
-merged PR is therefore not a verified branch; truth comes only from a consolidated run dispatched at
-the ref you intend to promote from.
+Three CI-model facts govern how any of the above must be read, each re-verified at the tip named
+below rather than recalled:
+
+- **ZARC's required pre-merge check runs no tests.** `PREMERGE_GATES` at
+  `aggregate_verification.py:275` is four documentation/architecture jobs.
+- **ZARC does gate pull requests, but only with that subset.**
+  `premerge-verification.yml` has `pull_request: branches:[pre-main]` plus `workflow_dispatch`, so a
+  structural break is refused before it lands — and test health is not one of the things it refuses.
+  13 of ZARC's 59 workflow files mention `pull_request`; this is the one with a real PR trigger.
+- **Studio has no PR trigger at all.** Its 3 mentioning files are prose or `workflow_call` inputs;
+  `generated-surface-drift.yml` fires on `push:[pre-main]`, which is why that gate has a completed
+  green run at `fbc8c8dc` without anyone dispatching it, and `main-verification-pilot.yml` fires on
+  `push:[main]` + `workflow_dispatch` only.
+
+Consequence: a merged PR is not a verified branch on either repo. Truth comes only from a
+consolidated run dispatched at, or pushed to, the ref you intend to promote from — and a run that is
+queued or in flight is not verification either.
 
 ## 4. Superseded rather than merged
 
 - **ZARC #1561** — closed unmerged. The token register it re-derived landed through #1566/#1567/#1569
-  while it was still measuring, and its tip deletes `.github/scripts/verify-studio-pin-green.py`,
-  which is live at `9bd75c22`. 72 novel objects, none of them unlanded semantics. Branch retained on
-  the remote; the authoring agent's in-flight edits were also checkpointed to a rescue ref before it
-  finished, so no measurement depends on a branch name surviving.
+  while it was still measuring, and its head `5e613ff3` deletes
+  `.github/scripts/verify-studio-pin-green.py`, which is live at `1001e27a`: the path is absent from
+  that head's tree and present in `pre-main`'s. 72 novel objects, none of them unlanded semantics.
+  Branch retained on the remote; the authoring agent's in-flight edits were also checkpointed to a
+  rescue ref before it finished, so no measurement depends on a branch name surviving.
+- **ZARC #1570** — closed unmerged at `12:46Z`, superseded rather than rejected. It declared SPDX
+  headers on `oaif200_token_census.py` and `oaif200_reference_sweep.py` because the licensing
+  inventory had them as `UNDECLARED_OR_AGGREGATE_REVIEW`. A parallel session landed the identical
+  header change through #1571 (`743b3e15` → `1001e27a`), so both files now read
+  `DECLARED_LICENSE_REVIEW` with `spdx_header: ["Apache-2.0"]`, verified by re-running
+  `licensing_inventory` at each tip. The stale register commit it also carried was already superseded
+  by #1568's re-publish. Non-vacuity held: 977 files remain `UNDECLARED_OR_AGGREGATE_REVIEW` at the
+  same tip, so the gate is live and these two moved out of it.
 - **Studio `origin/oaif200/s3-chain-merged`** — flagged landable by a branch sweep at `b4e4b712`, then
   superseded at `dbaf64a2` when #834 landed the same generated-surface drift gate. Re-measured rather
   than trusted.
@@ -146,9 +175,14 @@ and who may change each, are in the cutover plan.
 6. **`FAILED` then repaired** — Studio `50486534716` at `b4e4b712` is a completed failure, and it
    **was** introduced here: #833 changed canonical-text emission without re-running
    `python tools/maturity.py --generate`, so `docs/maturity-ladder.json` was stale. Attributed from the
-   single `not ok` in the log, not from the job colour. Repaired downstream by #834's drift gate, and
-   re-measured above at `fbc8c8dc`. ZARC's consolidated run at `793ef67a` is still in flight; nothing
-   is being claimed from it.
+   single `not ok` in the log, not from the job colour. Repaired downstream by #834's drift gate,
+   re-measured at `fbc8c8dc`, and now closed by a **completed green** consolidated run at the current
+   Studio tip (`50487740384`). ZARC's run at `793ef67a` completed **failed** on six jobs at a
+   superseded ref, including one leg that refuses on baseline governance rather than on tests; the
+   verdict for ZARC's actual tip is dispatched, not yet concluded, so nothing is claimed from it.
+7. **`NOT_RUN` (CI-verification residue)** — ZARC has no completed consolidated verdict at
+   `1001e27a` as of writing. That is a pending measurement, not a red, and not a gap in the
+   implementation.
 
 ## 7. Explicit non-claims
 
