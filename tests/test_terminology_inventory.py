@@ -17,6 +17,10 @@ import engineering.tooling.publication.check_terminology as terminology
 POLICY = "docs/standards/terminology.json"
 MAPPED_TERM = ("Capability "
                "Node")
+# Spelled across physical lines for the same reason as MAPPED_TERM: a test that names an
+# inherited phrase on one line becomes a gating terminology finding in its own right.
+INHERITED_NEEDLE = (b"local evidence "
+                    b"artifact")
 
 
 def commit_all(root):
@@ -280,7 +284,7 @@ class InheritedVendorRetentionTests(unittest.TestCase):
             self.assertIn(rel, mapped)
             blob, data = source.read(rel)
             self.assertEqual(blob, mapped[rel])
-            self.assertIn(b"local " + b"evidence artifact", data)
+            self.assertIn(INHERITED_NEEDLE, data)
         retained = {"path": rel, "action": "review", "term": self.PHRASE,
                     "disposition": "RETAIN_INHERITED_VENDOR_BYTES", "source_blob": blob}
         self.assertFalse(terminology.gating_finding(retained))

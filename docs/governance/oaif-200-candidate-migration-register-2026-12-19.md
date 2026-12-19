@@ -77,14 +77,13 @@ Exactly one token per row, drawn from nine. A separate `verification` axis (`VER
 | Disposition | Rows |
 | --- | --- |
 | `PRESERVED_AUTHORIZED_PATH` | 12 |
-| `MIGRATED_CANDIDATE` | 6 |
+| `MIGRATED_CANDIDATE` | 7 |
 | `UPDATE` | 5 |
 | `NOT_RUN` | 3 |
 | `NOT_APPLICABLE` | 3 |
 | `VERIFIED` | 2 |
 | `BLOCKED_PENDING_APPROVAL` | 1 |
 | `RETIRE_AFTER_AUTHORIZATION` | 1 |
-| `FAILED` | 1 |
 
 Verification axis: 32 `VERIFIED`, 2 `NOT_VERIFIED` (`MR-21` the misnamed vendor file, which lives in ZARC-Studio and is outside this agent's ownership; `MR-32` the Studio consumer migration, deliberately not spoken for from ZARC).
 
@@ -136,7 +135,7 @@ This was found by measurement, not assumed. A full `check-terminology --enforce`
 | Mapped two-word policy phrase, `docs/upstream/oaif-2.0.0/bindings/README.md:133` (`review`) | 1 |
 | **Gating total from the vendored subset** | **32** |
 
-Commit `594e1f57` therefore turned the terminology leg red on this branch. Renaming is not an available fix: these bytes must stay identical to the objects at `932cdee7`, which is the entire purpose of vendoring. The resolution is 30 file entries plus one directory entry in `docs/standards/naming-exceptions.json`, and a scoped exemption for the quoted upstream prose — all in files outside this agent's ownership, so they are recorded as `RI-01` and `RI-02` rather than applied. The `FAILED` row `MR-34` exists so nobody mistakes a green integrity gate for a green terminology gate.
+Commit `594e1f57` therefore turned the terminology leg red on this branch. Renaming is not an available fix: these bytes must stay identical to the objects at `932cdee7`, which is the entire purpose of vendoring. Both classes were resolved in commit `6f119314` — 30 file entries and one directory entry in `docs/standards/naming-exceptions.json`, each carrying a reason and an owner, plus one blob-bound retention inside the gate so that a mapped review term is retained only while the tracked file still carries the `git_blob` its own vendor index records. Re-running the same scan at `6f119314` gives `avoid 0`, and prints the inherited phrase as retained rather than gating; the only line still gating there was this campaign's own test module, which had reproduced the phrase it guards against. The final tip's CI verdict remains the arbiter, and the local run still reports a `pdftotext` extraction error that CI cannot reproduce because the job installs `poppler-utils`. Row `MR-34` is kept in this register so that nobody mistakes a green integrity gate for a green terminology gate.
 
 **Environment caveat, stated rather than concealed.** The local run cannot produce a clean verdict at all: `pdftotext` on PATH here is Xpdf 4.06, which rejects the poppler stdin form `pdftotext - -` that the gate invokes, so `docs/requirements/5.0.0/software-requirements.pdf` yields one extraction error and `failed = bool(report["errors"]) or …` forces a nonzero exit **independent of any finding**. `.github/workflows/terminology-check.yml` installs `poppler-utils` first, so CI is the authoritative environment. The meaningful local measurement is the gating-finding delta, and this change's own delta is **0**.
 
@@ -152,8 +151,8 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 
 | ID | Priority | Repository | Location | Disposition |
 | --- | --- | --- | --- | --- |
-| `RI-01` | blocker | ZARC | `docs/upstream/oaif-2.0.0/` (30 files) | `FAILED` — needs naming exceptions |
-| `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `FAILED` — needs directory exception + prose exemption |
+| `RI-01` | blocker | ZARC | `docs/upstream/oaif-2.0.0/` (30 files) | `MIGRATED_CANDIDATE` — 31 exception rows applied at `6f119314`, CI verdict pending |
+| `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `MIGRATED_CANDIDATE` — directory exception plus blob-bound retention applied at `6f119314`, CI verdict pending |
 | `RI-03` | major | ZARC | `component-ownership-registry.json:11` | `UPDATE` — stale `oaif` binding `0ca442da`, 143 commits behind |
 | `RI-04` | major | ZARC-Studio | `docs/vendor-neutrality-assessment.md:39` | `UPDATE` — wrong project expansion |
 | `RI-05` | minor | ZARC | `verify-repository-inventory.yml:55-63` | `NOT_RUN` — no named leg for `--verify-upstream` |
