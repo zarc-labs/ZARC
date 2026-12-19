@@ -365,6 +365,24 @@
       "re_measured": "2026-12-19 via gh api on the remote after conclusion"
     },
     {
+      "repository": "zarc-labs/ZARC",
+      "run": "50453278132",
+      "url": "https://github.com/zarc-labs/ZARC/actions/runs/50453278132",
+      "workflow": "Pre-merge verification subset",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "7f5f840dfbd8d3d556cbf89d976a83e1f9f9b050",
+      "event": "pull_request",
+      "why_this_head": "The head this record's rows describe moved twice more after 70c02552: PR #1541 and then PR #1538 landed on pre-main while PR #1540 was in review, and the branch was merged forward both times (ebfab285, 53237ffd), with the generated review register republished after each merge. 7f5f840d is the head that carries all of it.",
+      "coverage_measured_from_the_job_log": {
+        "jobs": "6 total: verify-architecture, verify-clause-review, verify-package-layering (2 sub-jobs incl. 'Generated import census against the documented model'), verify-requirement-review and the derived 'Required pre-merge verification verdict (subset)' job - all completed / success",
+        "python_tests_observed": "five unittest invocations in the architecture job, reporting Ran 8, 39, 35, 3 and 15 tests (100 total), each ending OK. The 39-test run is the layering gate whose red at 016412a4 caused the repair, so the repair is confirmed by CI and not only locally",
+        "duration_note": "29 seconds wall clock. That looked like a skip, so the job log was read: the subset is four lightweight called workflows, and the census job prints real test counts. A short run is not automatically a vacuous one, but the only way to know is to open the log."
+      },
+      "what_this_verdict_does_not_cover": "It is a subset, by the workflow's own declaration ('Nothing is verified about product behaviour here; NOT RUN is the standing value'). Neither test_oaif_200_shared_vectors nor test_review_register_currency appears in its logs, and master_rtm --check, generate_test_command_map --check, pipeline verify-assessment-pins and the OAIF vendored-subset verification are post-merge consolidated gates, not pre-merge ones. Those were run locally at this head and their outputs are in reproduction / the register rows; the consolidated verdict for the merged tree arrives only when this branch lands. Saying 'CI is green at the head' without naming which gates CI actually reached would overstate it.",
+      "re_measured": "2026-12-19 via gh api on the remote; jobs and the architecture job log pulled and read"
+    },
+    {
       "reasoning": "Neither consumer repository runs CI on a pre-main push (Studio's pilot triggers on push to main plus workflow_dispatch; ZARC's consolidated verdict likewise), so the green verdicts above are the arbiter for the merged trees only because each merged commit's tree object was measured identical to the verified head - not because CI observed the merge. A verdict for each new head in this campaign is dispatched and must be reported when it concludes; no row above cites an in-flight run as verification."
     }
   ],
@@ -434,7 +452,8 @@
     "The compatibility matrix describes contract-level agreement. It does not describe product acceptance, and it is not evidence for any qualification gate.",
     "ZARC's canonicalisation is a delegation to a repository-wide serialization helper, not a purpose-written rule module, so the cross-repo independence this matrix relies on is between repositories and their test suites rather than between two from-scratch implementations of core.md:26 (RI-14).",
     "Rows describe the campaign head 70c02552, not the first published revision: a pre-merge red in this campaign's own module changed both the code and the architecture census after this matrix was authored. See D-21 and register rows MR-35/MR-37 and RI-14.",
-    "Rows were re-measured at a merge head (ebfab285), not at the branch tip first published: PR #1541 landed a second OAIF-2.0.0 candidate band underneath this work. D-09 carries the correction that exposed, and register row MR-38 with residual RI-15 carries the duplicated read dialect it left behind."
+    "Rows were re-measured at a merge head (ebfab285), not at the branch tip first published: PR #1541 landed a second OAIF-2.0.0 candidate band underneath this work. D-09 carries the correction that exposed, and register row MR-38 with residual RI-15 carries the duplicated read dialect it left behind.",
+    "Both records here live under docs/governance/, which is outside the REPORT_GLOB of engineering.tooling.verification.check_verification_commit_pins (docs/verification/**/*.md). Nothing requires these digests and revision claims to be re-pinned when they go stale, so their currency depends on the 're-measure before quoting' prerequisite written into them, not on a gate. The same applies to the concurrently landed oaif-2.0.0-candidate-consumption record, which says so in its own opening section."
   ],
   "non_claims": [
     "No authorized cutover occurred and none is claimed.",
@@ -442,5 +461,9 @@
     "No tag, release or production artifact was published by this campaign.",
     "No real target interoperability, determinism or hardware conformance is claimed.",
     "Milestone A candidate paths are exercised on synthetic fixtures only."
-  ]
+  ],
+  "platform_facts": {
+    "conflicting_pr_gets_no_pull_request_checks": "Measured, not inferred: pushing 70c02552 to PR #1540 produced no run at all. gh api actions/runs?head_sha=<40-hex> returned empty and the PR's statusCheckRollup was blank, while the same workflow ran four other PRs' heads in that window. The PR was CONFLICTING, because pre-main had moved. After merging pre-main forward and pushing 7f5f840d, the run appeared within seconds. Consequence for anyone reading a green dashboard: a red-absent check and an absent check are different states, and a PR that silently stops receiving verdicts can look merely idle.",
+    "studio_has_no_pull_request_ci": "Studio runs no per-PR CI and its consolidated pilot triggers on push to main plus workflow_dispatch, so a Studio candidate head has zero observed runs unless one is dispatched. Foundation checks (verify.yml, permissions: contents: read) is the dispatchable read-only gate and is the one that ran; the consolidated pilot was deliberately not dispatched at a candidate ref because its jobs hold pages: write."
+  }
 }

@@ -184,9 +184,34 @@ All three runs were re-read from the remote on 2026-12-19 rather than carried fr
 | Studio | [50443352612](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50443352612) | Consolidated main verification | `completed` / `success` at `c7d4e485` |
 | Studio | [50451600338](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50451600338) | Foundation checks | `completed` / `success` at `ecf6d4fa` |
 | Studio | [50452283189](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50452283189) | Foundation checks | `completed` / `success` at `2eeda4bf` |
+| ZARC | [50453278132](https://github.com/zarc-labs/ZARC/actions/runs/50453278132) | Pre-merge verification subset | `completed` / `success` at `7f5f840d` |
 | OAIF | [50425732087](https://github.com/zarc-labs/OAIF/actions/runs/50425732087) | OAIF candidate verification | `completed` / `success` at `932cdee7` |
 
-The middle Studio row is the one that matters for PR #812, and it did not exist when this record was
+The newest ZARC row's head is not the head this record was authored at. `pre-main` moved twice during review —
+PR #1541 then PR #1538, both from a parallel band of the same programme — and the branch merged forward
+each time (`ebfab285`, `53237ffd`) rather than rebasing a published head that carried a verdict, with the
+review register republished after each merge. `7f5f840d` is the head with everything on it.
+
+**What that green actually covers, read out of the job log rather than inferred from its colour.** Six
+jobs: `verify-architecture`, `verify-clause-review`, `verify-package-layering` (including *"Generated
+import census against the documented model"* — the gate whose red produced the phantom-import fix),
+`verify-requirement-review`, and the derived verdict job. The architecture job ran five unittest
+invocations — 8, 39, 35, 3 and 15 tests, all `OK`. The whole thing took 29 seconds, which looks like a
+skip until you open it. It is a **subset by its own declaration** ("Nothing is verified about product
+behaviour here; `NOT RUN` is the standing value"): neither `test_oaif_200_shared_vectors` nor
+`test_review_register_currency` is in it, and `master_rtm --check`, `generate_test_command_map --check`,
+`pipeline verify-assessment-pins` and the vendored-subset verification are consolidated post-merge gates.
+They were run locally at this head; the consolidated verdict arrives when the branch lands. "CI is green"
+without naming which gates CI reached would overstate this.
+
+**A platform fact that changed how a verdict must be read.** The push of `70c02552` produced *no run at
+all*: `actions/runs?head_sha=<40-hex>` came back empty and the PR's `statusCheckRollup` was blank, while the
+same workflow ran four other PR heads in that window. The PR was `CONFLICTING`. After the forward merge, the
+run appeared within seconds of the push. So a PR that stops receiving verdicts can look merely idle, and
+"no red" is not evidence — an absent check and a passing check are different states, and the only safe
+reading is to query runs by the exact 40-hex head.
+
+Two of the Studio rows matter for PR #812, and neither existed when this record was
 first written. Studio runs no per-PR CI and its consolidated pilot fires on `push: [main]` or
 `workflow_dispatch` only, so the number of workflow runs observed at `ecf6d4fa` was **zero** — measured,
 not assumed: `actions/runs?head_sha=ecf6d4fa3a19867521c41e976f78671539fc7c97` returned
@@ -235,6 +260,14 @@ concludes. No row above cites an in-flight run as verification.
    already sorted, making the claim unfalsifiable — was found by **Studio's** suite, not ZARC's. The
    repair made the claim demonstrable and added an invariant to `--check` plus a test, rather than
    deleting the vector.
+
+6. **Nothing gates the currency of this page.** Both records sit under `docs/governance/`, outside the
+   `REPORT_GLOB` of `engineering.tooling.verification.check_verification_commit_pins`
+   (`docs/verification/**/*.md`), so no gate demands these digests and revision claims be re-pinned when
+   they go stale. Their accuracy rests on the "re-measure before quoting" prerequisite written into the
+   register rows and on the dated corrections above — which is why every superseded claim here was corrected
+   in place with its date instead of being quietly rewritten. The concurrently landed
+   `oaif-2.0.0-candidate-consumption-2026-12-19.md` says the same about itself, in its own opening section.
 
 ## Non-claims
 
