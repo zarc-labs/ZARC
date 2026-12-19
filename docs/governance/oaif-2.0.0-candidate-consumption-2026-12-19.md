@@ -142,6 +142,29 @@ does not touch.
 2. **Register owner**: republish `docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json`
    centrally as the last integration commit — it is blob-pinned per path and was not
    touched or hand-edited here. New paths added by this branch need their rows.
+   Measured drift this branch introduces (from `tests.test_review_register_currency`,
+   which fails with 6 findings on this branch tip and is expected to be cleared by that
+   republish, not by a hand edit): the published register names
+   `source_commit e3a47f46c0e930f6d11d1b75eebd1c24d3aaa980`, so four previously-rowed
+   paths now hash elsewhere —
+
+   | path | register row | tree at this tip |
+   | --- | --- | --- |
+   | `.github/workflows/verify-repository-inventory.yml` | `be9a9e8bce032624d36bbae67a4906d8eb9b61c6` | `a82e6323f56709ceffb65eed689418a27ccd6544` |
+   | `CHANGELOG.md` | `b5e39d52d3a288c6069f5b024754b5f6cb9e921d` | `30fcec0db3ce1e4224c4078c78bff2342649bdb4` |
+   | `REUSE.toml` | `25f17c8c8f5f3294a2f4bdd4c8d0de31b48e6bc8` | `4d6d62a97487fe2092cdda6c155268217e7e5b26` |
+   | `docs/governance/prog-e/e01-contract-authority.md` | `a98af36ed79c1e637f31f48347bb04fe1258168d` | `109cd7792af5c89b54d40db74e64692d51b6862f` |
+
+   and the four records added by this branch have no row at all:
+   `docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md`,
+   `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json`,
+   `docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md`,
+   `docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json`.
+   The register's own invariants (declared revision reproducibility, scope vocabulary,
+   no reviewer or acceptance disposition, unrowed-path detection) all still pass, so
+   regeneration is mechanical: no scope decision is being asked of the register owner
+   beyond what the generator derives, and this branch asserts no scope label for the new
+   records.
 3. **Register owner**: regenerate `docs/verification/test-command-map.*` if the added
    records shift the command map.
 4. **Owner decision**: close `zero-legacy-migration-inventory-2026-12-18.md` ODR-2 as
