@@ -17,7 +17,8 @@
       "repository": "zarc-labs/ZARC",
       "branch": "master/oaif-200-authority",
       "base_commit": "708d578848f4400a84c175481a7f8ed420773a37",
-      "head_at_measurement": "b4d711940dba431efecfbd7847df64e33c32b0f6",
+      "head_at_measurement": "9fb77145534f1c7cef5dc31981cd364ec71a9e07",
+      "dc_re_signing": "92c12b54ed0de0b0ee52e7b266c622805eb67d8c is the last commit of this stack that already carried a Signed-off-by matching its own author identity. The two commits above it were committed without one, so the branch was re-signed with git rebase --signoff: 6f119314 became ed7b2ef0f1676e3d57f9d07fc4d9fa7956fc66ec and b4d71194 became 9fb77145534f1c7cef5dc31981cd364ec71a9e07. The rewrite is metadata-only -- the tree before and after is 3b19020fe3c89f8cb00379b8d77a2e547f26a453 -- and nothing published was rewritten: the stack above 92c12b54 had never been pushed. This file is the commit after that rebase.",
       "pre_main": "708d578848f4400a84c175481a7f8ed420773a37",
       "main": "4acf89859f2972c096fc9a5a772660f6811e62e6",
       "note": "The campaign base is ZARC pre-main 708d5788, not main. main is 4acf89859f2972c096fc9a5a772660f6811e62e6 and is 1 commit behind the base in this ref direction, so the base already carries landed campaign material that main does not. Nothing in this register retargets main, pre-main, a tag or a published artifact.",
@@ -800,9 +801,9 @@
         "all 32 gating findings are under docs/upstream/oaif-2.0.0/: 30 filename convention, 1 directory convention on docs/upstream/oaif-2.0.0, and 1 mapped review-word pair recorded at docs/upstream/oaif-2.0.0/bindings/README.md:133",
         "src/engineering/tooling/publication/check_terminology.py:875 'failed = bool(report[\"errors\"]) or (args.enforce and any(gating_finding(f) ...))'",
         "GATING_ACTIONS is ('avoid', 'review') and context-review, predicate-review, identifier-review and acronym-review are retained without gating, so the 57954 UNRESOLVED lines in the job log are not the cause of the red",
-        "re-run at 6f119314 -> counts avoid 0, review 4; the run printed 'INHERITED IMPORT docs/upstream/oaif-2.0.0/bindings/README.md:133 ... retained as upstream bytes 20c7a05afd212a11250561c725ddd09ae2c2ada6' plus the 2 historical quotation lines, and one remaining gating line at tests/test_terminology_inventory.py:283, which is this register's own test module reproducing the phrase it guards against",
+        "re-run at ed7b2ef0 -> counts avoid 0, review 4; the run printed 'INHERITED IMPORT docs/upstream/oaif-2.0.0/bindings/README.md:133 ... retained as upstream bytes 20c7a05afd212a11250561c725ddd09ae2c2ada6' plus the 2 historical quotation lines, and one remaining gating line at tests/test_terminology_inventory.py:283, which is this register's own test module reproducing the phrase it guards against",
         "the naming route was chosen over renaming and the retention route over editing: 31 exception rows for the 30 filenames and the mirror directory, one blob-bound content retention for the inherited phrase",
-        "re-run at b4d711940dba431efecfbd7847df64e33c32b0f6 -> counts avoid 0, review 3, and the run printed exactly three retention lines (the two historical quotations plus the inherited import) and zero gating lines; the review-action count fell from 4 to 3 because that commit removed the retention suite's own single-line occurrence of the phrase",
+        "re-run at 9fb77145534f1c7cef5dc31981cd364ec71a9e07 -> counts avoid 0, review 3, and the run printed exactly three retention lines (the two historical quotations plus the inherited import) and zero gating lines; the review-action count fell from 4 to 3 because that commit removed the retention suite's own single-line occurrence of the phrase",
         "the local --enforce exit status is 1 on the pre-existing pdftotext exit-99 extraction failure at docs/requirements/5.0.0/software-requirements.pdf, which the terminology-check job cannot reproduce because it installs poppler-utils; the measurement above is the counts block and the printed gating lines, not that exit code"
       ],
       "scope": "The vendoring commit 594e1f57 introduced 32 gating terminology findings and the pre-existing tree contributed none. Both classes are now resolved in-tree: the naming rows through docs/standards/naming-exceptions.json, the inherited phrase through a blob-bound retention in the gate. What remains unproven is only the final tip's own CI verdict, which is the arbiter; the local run still reports a pdftotext extraction error that CI cannot reproduce because the job installs poppler-utils.",
@@ -952,15 +953,15 @@
       "repository": "zarc-labs/ZARC",
       "path_line": "docs/upstream/oaif-2.0.0/ (30 files)",
       "disposition": "MIGRATED_CANDIDATE",
-      "applied": "Applied in commit 6f119314: docs/standards/naming-exceptions.json gained 30 files[] rows, each with requirement exact, owner 'repository maintainers' and a reason naming the pinned upstream integrity record as the authority that fixes the filename. Measured at b4d711940dba431efecfbd7847df64e33c32b0f6: the enforcement scan reports avoid 0 and prints no naming finding, so these 30 paths no longer gate.",
+      "applied": "Applied in commit ed7b2ef0: docs/standards/naming-exceptions.json gained 30 files[] rows, each with requirement exact, owner 'repository maintainers' and a reason naming the pinned upstream integrity record as the authority that fixes the filename. Measured at 9fb77145534f1c7cef5dc31981cd364ec71a9e07: the enforcement scan reports avoid 0 and prints no naming finding, so these 30 paths no longer gate.",
       "issue": "30 vendored filenames violate the tracked naming convention, so check-terminology --enforce reports 30 gating avoid findings on paths added by commit 594e1f57.",
       "evidence": [
         "git ls-files docs/upstream | wc -l -> 72",
         "PYTHONPATH=src:. python -c \"from pathlib import Path; from engineering.tooling.publication import check_terminology as ct; reg=ct.load_exceptions(Path('.')); ps=[q for q in subprocess-listed docs/upstream]; print(sum(1 for q in ps if not ct.valid_filename(q,reg)))\" -> 30 violations, re-run in this session at HEAD b4d2c15c",
         "affected[] in this row enumerates the 30 violating paths, so the count is auditable without re-running the scan",
         "the violations were introduced by vendoring commit 594e1f57, not by this register change",
-        "applied in commit 6f119314: docs/standards/naming-exceptions.json gained 30 files[] rows and 1 directories[] row, each with requirement exact, a reason naming the upstream integrity record as the fixing authority, and owner 'repository maintainers'",
-        "python -c \"import json;d=json.load(open('docs/standards/naming-exceptions.json'));print(len(d['files']),len(d['directories']))\" at 6f119314 -> 60 6 (was 30 5)",
+        "applied in commit ed7b2ef0: docs/standards/naming-exceptions.json gained 30 files[] rows and 1 directories[] row, each with requirement exact, a reason naming the upstream integrity record as the fixing authority, and owner 'repository maintainers'",
+        "python -c \"import json;d=json.load(open('docs/standards/naming-exceptions.json'));print(len(d['files']),len(d['directories']))\" at ed7b2ef0 -> 60 6 (was 30 5)",
         "renaming remains unavailable: every one of these bytes must stay identical to the object at 932cdee7, which is the whole point of the vendoring"
       ],
       "affected": [
@@ -996,7 +997,7 @@
         "docs/upstream/oaif-2.0.0/examples/structured_data.yaml"
       ],
       "would_resolve": "Add each path to docs/standards/naming-exceptions.json files[] with a reason naming upstream byte-fidelity as the cause and the coordinator as owner. Renaming is not an available fix: every one of these bytes must stay identical to the object at 932cdee7, which is the whole point of the vendoring.",
-      "owner_boundary": "Applied by the coordinator in 6f119314; the register stays outside implementing agents because it is a shared governance surface."
+      "owner_boundary": "Applied by the coordinator in ed7b2ef0; the register stays outside implementing agents because it is a shared governance surface."
     },
     {
       "id": "RI-02",
@@ -1004,20 +1005,20 @@
       "repository": "zarc-labs/ZARC",
       "path_line": "docs/upstream/oaif-2.0.0 (directory) and docs/upstream/oaif-2.0.0/bindings/README.md:133",
       "disposition": "MIGRATED_CANDIDATE",
-      "applied": "Applied in commit 6f119314: the mirror directory gained a directories[] exception row, and the inherited prose occurrence is retained inside the gate by a content-bound rule -- a mapped review term in an imported file is retained only while its tracked blob equals the git_blob that file's own vendor index records, so editing the import voids the retention and gates again. Measured at b4d711940dba431efecfbd7847df64e33c32b0f6: review 3, all three retained, zero gating lines printed; tests.test_terminology_inventory runs 16 tests OK including the void-on-edit control.",
+      "applied": "Applied in commit ed7b2ef0: the mirror directory gained a directories[] exception row, and the inherited prose occurrence is retained inside the gate by a content-bound rule -- a mapped review term in an imported file is retained only while its tracked blob equals the git_blob that file's own vendor index records, so editing the import voids the retention and gates again. Measured at 9fb77145534f1c7cef5dc31981cd364ec71a9e07: review 3, all three retained, zero gating lines printed; tests.test_terminology_inventory runs 16 tests OK including the void-on-edit control.",
       "issue": "2 further gating findings from the vendored subset: the directory docs/upstream/oaif-2.0.0 violates the directory convention because of the embedded dot in the version segment, and the vendored upstream prose at bindings/README.md line 133 contains a mapped two-word policy phrase that arrives byte-for-byte from upstream.",
       "evidence": [
         "PYTHONPATH=src:. python -c \"...ct.valid_directory(Path('.'),'docs/upstream/oaif-2.0.0',register=ct.load_exceptions(Path('.')))\" -> False (embedded dot in the version segment)",
         "the vendored line at bindings/README.md:133 is a sentence beginning 'After completing the report, supply each actual local' followed by a two-word policy phrase and ending 'explicitly:'; the phrase is not reproduced here because reproducing it makes this register itself a gating finding",
         "normalized(that line, preserve_commas=True) matches the policy term recorded in the audit JSON with action review, which is in GATING_ACTIONS -> one gating finding",
         "30 (RI-01) + 1 (directory) + 1 (prose) = 32, the gating total attributed to the vendored subset by the enforcement scan",
-        "applied in commit 6f119314: the directory gained a naming-exceptions.json directories[] row, and the prose occurrence gained a content-bound retention inside the gate -- a mapped review term in an imported file is retained only while its tracked blob equals the git_blob that file's own vendor index records",
+        "applied in commit ed7b2ef0: the directory gained a naming-exceptions.json directories[] row, and the prose occurrence gained a content-bound retention inside the gate -- a mapped review term in an imported file is retained only while its tracked blob equals the git_blob that file's own vendor index records",
         "the retention chain is not self-authorising: docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json restates digests from governance/baseline-2.0.0.json, whose blob and sha256 are pinned in docs/oaif-2.0.0-candidate-pin.json and re-declared as literals in tests/test_oaif_candidate_authority.py",
         "PYTHONPATH=src python -m unittest tests.test_terminology_inventory -> Ran 16 tests, OK, including the controls that an edited import voids the retention and that a naming finding in the same file still gates",
         "this register no longer quotes the inherited phrase: quoting it made the register itself a gating occurrence, measured as 2 findings at 92c12b54"
       ],
       "would_resolve": "Directory: add docs/upstream/oaif-2.0.0 to naming-exceptions.json directories[] for the same byte-fidelity reason. Prose: the phrase is inside an upstream byte-identical document that cannot be edited without breaking its recorded sha256, so it needs a scoped exemption in the terminology gate rather than a wording change.",
-      "owner_boundary": "Both halves applied by the coordinator in 6f119314. The gate module is a shared governance surface, so the retention is deliberately narrow: review-action only, blob-bound, printed in the run output rather than applied silently."
+      "owner_boundary": "Both halves applied by the coordinator in ed7b2ef0. The gate module is a shared governance surface, so the retention is deliberately narrow: review-action only, blob-bound, printed in the run output rather than applied silently."
     },
     {
       "id": "RI-03",
