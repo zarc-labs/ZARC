@@ -53,6 +53,19 @@ jobs:
         # `review-register` itself. This module needs no provisioning beyond setup-python and measures
         # ~40 s, so the fast path can carry it.
         run: python3 -m unittest -v tests.test_review_register_currency
+      - name: Assert the automation-surface pin register describes this tree
+        # Z-08 option (b), owner-authorised 2026-12-19: `main-verification.yml` reaches 47
+        # workflow files by direct local `uses:` legs (50 transitively, through the three
+        # nested gates), and only 10 workflow paths appear in any assessment record's
+        # `reviewed_files`. Extending `reviewed_files` would fabricate review coverage, so
+        # this gate pins the reached surface with content digests instead: pinned, not
+        # reviewed. The register at `docs/governance/automation-surface-pin-register.json`
+        # is derived - the surface is computed from `main-verification.yml` through
+        # `aggregate_verification.consolidated_call_jobs`, never carried as a list - so any
+        # edit to a reached workflow without a register refresh fails here, before merge.
+        # A digest proves content integrity only; no workflow on this surface was reviewed
+        # for the register, and that claim must stay true.
+        run: python3 -m unittest -v tests.test_automation_surface_pins
       # Residual M33: nothing refused a file that states no licence anywhere. Measured at
       # `2c14ac9e`, the tracked tree held 2881 files, of which 1756 carry an SPDX header in
       # the first 80 lines and 1120 are covered by a REUSE.toml annotation, and no gate

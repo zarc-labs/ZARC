@@ -88,6 +88,12 @@ TOOLS = {
     "header_status_surface": Tool("verification", "engineering.tooling.verification.header_status_surface", True),
     "test_category_gate": Tool("verification", "engineering.tooling.verification.test_category_gate", True),
     "generate_test_command_map": Tool("verification", "engineering.tooling.verification.generate_test_command_map", True),
+    # The Z-08 automation-surface content-integrity gate: `--write` publishes
+    # docs/governance/automation-surface-pin-register.json from the workflow surface
+    # derived from `main-verification.yml`, and `--check` re-derives it and refuses any
+    # drift. Guarded, so True. The register is "pinned, not reviewed": it asserts
+    # content integrity only and must never be read as review coverage.
+    "automation_surface_pins": Tool("verification", "engineering.tooling.verification.automation_surface_pins", True),
     "verify_source_syntax": Tool("verification", "engineering.tooling.verification.verify_source_syntax", True),
     "check_verification_commit_pins": Tool("verification", "engineering.tooling.verification.check_verification_commit_pins", True),
     "verify_workflow_actions": Tool("verification", "engineering.tooling.verification.verify_workflow_actions", True),
