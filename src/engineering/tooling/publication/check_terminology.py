@@ -28,7 +28,18 @@ REGISTER_QUOTE_KEY = "ZL-ZR-GH-1208-C14"
 # ZARC style choice, so it is retained with the same blob-bound treatment as a verbatim
 # quotation. Editing an imported file changes its blob, voids the retention and gates.
 VENDOR_MANIFEST_SCHEMA = "zarc.oaif-vendor-subset/2.0.0"
-VENDOR_MANIFESTS = ("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",)
+# The pinned OAIF 2.0.0 candidate vectors carry their own index. Each entry it records
+# is covered by the aggregate digest pinned in
+# src/engineering/integration/oaif_candidate/vectors/oaif200-artifact-set.json, so an
+# index is only as trustworthy as the gate that pins its aggregate.
+CANDIDATE_VENDOR_SCHEMA = "zarc.oaif200-candidate-vendor/1"
+# Each index is read only under the schema it declares; an index that restates another
+# tool's shape is ignored rather than trusted.
+VENDOR_INDEXES = {
+    "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json": VENDOR_MANIFEST_SCHEMA,
+    "src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/vendor-manifest.json":
+        CANDIDATE_VENDOR_SCHEMA,
+}
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 GLB_CHUNKS = {b"JSON", b"BIN\0"}
 # Console surface for unresolved dispositions; the retained JSON keeps all of them.
@@ -660,9 +671,13 @@ def vendored_bytes(source):
     and again as literals in ``tests/test_oaif_candidate_authority.py``. Rewriting an
     imported file therefore changes its blob, voids the retention here and re-gates,
     while rewriting the index breaks that pin chain and the vendor gate.
+
+    Nothing here knows which directories hold vendored bytes. Coverage comes only from
+    an index that declares a recognised schema, so a file no index lists stays gated and
+    a file a newly recognised index adds is covered without editing this tool.
     """
     out = {}
-    for manifest_rel in VENDOR_MANIFESTS:
+    for manifest_rel, schema in VENDOR_INDEXES.items():
         if manifest_rel not in source.modes:
             continue
         try:
@@ -670,7 +685,7 @@ def vendored_bytes(source):
             document = json.loads(raw)
         except (OSError, ValueError):
             continue
-        if document.get("schema") != VENDOR_MANIFEST_SCHEMA or not isinstance(document.get("files"), list):
+        if document.get("schema") != schema or not isinstance(document.get("files"), list):
             continue
         vendor_root = manifest_rel.rsplit("/", 1)[0]
         for entry in document["files"]:
@@ -708,6 +723,10 @@ def gating_finding(finding):
         return False
     if finding["action"] == "review" and finding.get("disposition") == "RETAIN_INHERITED_VENDOR_BYTES":
         # Retained only while the bytes still carry the blob the vendor index recorded.
+        return not finding.get("source_blob")
+    if finding["action"] == "avoid" and finding.get("disposition") == "RETAIN_INHERITED_VENDOR_PATH":
+        # Retained only while the path still carries the blob the vendor index recorded,
+        # which is what makes this a vendored-name exemption rather than a path ignore.
         return not finding.get("source_blob")
     return not (
         finding["action"] == "review"
@@ -801,10 +820,23 @@ def scan(root, revision="HEAD"):
                     files.pop()
                 findings[:] = [finding for finding in findings if finding["path"] != rel]
                 errors.append({"path": rel, "error": str(error)})
+    scanned_blobs = {record["path"]: record["blob"] for record in files}
     for rel in paths:
         if not valid_filename(rel, register):
-            findings.append({"path": rel, "line": 0, "column": 0, "term": "filename convention",
-                             "preferred": "standard descriptive filename", "action": "avoid"})
+            finding = {"path": rel, "line": 0, "column": 0, "term": "filename convention",
+                       "preferred": "standard descriptive filename", "action": "avoid"}
+            # A vendored file cannot be renamed to satisfy the convention without breaking
+            # the byte-and-path pin its own index records, so the two gates would be jointly
+            # unsatisfiable. Retain the name only while the path still carries the recorded
+            # blob: editing the bytes, renaming the file or dropping it from every recognised
+            # index restores the gate. The finding stays in the report either way.
+            if rel in vendored and scanned_blobs.get(rel) == vendored[rel]:
+                finding.update(disposition="RETAIN_INHERITED_VENDOR_PATH",
+                               source_blob=vendored[rel],
+                               rationale="Verbatim third-party import whose path is fixed by the "
+                                         "blob its own vendor index records; not a ZARC naming choice",
+                               reviewer=None, review_date=None)
+            findings.append(finding)
     for rel in directories:
         if not valid_directory(root, rel, register, revision=commit, paths=paths):
             findings.append({"path": rel, "line": 0, "column": 0, "term": "directory convention",
@@ -862,8 +894,11 @@ def scan(root, revision="HEAD"):
             "enforcement": {"fails_on": list(GATING_ACTIONS) + ["incomplete extraction"],
                             "historical_quotation_rule": "Only the exact pinned checklist summary is retained; all other mapped uses still gate",
                             "inherited_vendor_rule": {"retains": "mapped review terms in bytes whose blob matches the vendor index",
+                                                      "retains_paths": "filename-convention findings on a path whose blob matches the vendor index that lists it",
                                                       "mirrored_paths": len(vendored),
-                                                      "voided_by": "any edit to the imported bytes or to the pinned index chain"},
+                                                      "vendor_indexes": sorted(VENDOR_INDEXES),
+                                                      "voided_by": "any edit to the imported bytes or to the pinned index chain, "
+                                                                   "and for a retained path also any rename of that path"},
                             "does_not_establish": ["contextual dispositions", "acronym introduction",
                                                    "boolean predicate names", "heuristic constant and variable names", "semantic or visual review"],
                             "candidate_findings": candidates},
@@ -873,6 +908,8 @@ def scan(root, revision="HEAD"):
                             "Columns are offsets in the normalized line, not in the source line.",
                             "A passing enforcement run means no gating finding was observed; it is not a completed terminology review.",
                             "Mapped review terms in byte-pinned third-party imports are retained as inherited text; retention is not approval of upstream wording.",
+                            "A retained inherited path is a vendored name ZARC may not change without voiding its "
+                            "byte pin; retention is not approval of upstream naming and exempts no ZARC-authored path.",
                             "Identifier checks cover Python declarations, constants, local variables and project JSON Schema properties; other source identifiers require review."]}
 
 
@@ -910,6 +947,9 @@ def main():
         elif finding.get("disposition") == "RETAIN_INHERITED_VENDOR_BYTES":
             print(f"INHERITED IMPORT {finding['path']}:{finding['line']}: {finding['term']} "
                   f"retained as upstream bytes {finding['source_blob']}")
+        elif finding.get("disposition") == "RETAIN_INHERITED_VENDOR_PATH":
+            print(f"INHERITED PATH {finding['path']}:{finding['line']}: {finding['term']} "
+                  f"retained as upstream path pinned to blob {finding['source_blob']}")
     # The UNRESOLVED dispositions assigned to context-review hits are part of the report;
     # withholding them would make the run look settled when it is not. The retained JSON
     # carries every one, so the console shows the roll-up plus a bounded sample.
