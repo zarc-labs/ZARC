@@ -29,7 +29,7 @@ The build discovers packages under `src/` only, and only these two roots:
 
 | Root | Packages | Content |
 | --- | --- | --- |
-| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif_candidate`, `engineering.integration.oaif_consumer`, `engineering.local_exchange`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. |
+| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif_candidate`, `engineering.integration.oaif_consumer`, `engineering.local_exchange`, `engineering.oaif2`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. |
 | `website` | `website`, `website.locales` | The portal generation modules used by `engineering publication build`, plus the per-locale page-resource package (`website.locales`, currently the `de` resource module) that `website.build` and `website.layout` import; a locale is added as a resource module there, never as literals inside the builders. |
 
 The relationship between these two roots is reciprocal and is declared here as such: the
@@ -43,7 +43,7 @@ between independently versioned packages. The import census that gates package d
 installed-surface document from implying that `website` is a leaf the engineering root merely
 drives.
 
-That is the whole surface: 21 packages, with Python module membership checked against the actual source tree. Packaging them does
+That is the whole surface: 24 packages (22 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states that standalone wheel installation is not supported because
 the candidate reads controlled schemas and fixtures from the checkout. The wheel

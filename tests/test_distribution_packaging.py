@@ -61,6 +61,7 @@ EXPECTED_PACKAGES = frozenset({
     "engineering.integration.oaif_candidate",
     "engineering.integration.oaif_consumer",
     "engineering.local_exchange",
+    "engineering.oaif2",
     "engineering.pipeline",
     "engineering.platform",
     "engineering.services",
