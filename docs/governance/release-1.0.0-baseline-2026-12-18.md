@@ -600,9 +600,12 @@ in `CMakeLists.txt`, a derivation through `cmake/OAIFReviewConfig.cmake.in` by
 `@OAIFReview_VERSION@` substitution, and a validating test `test_single_product_version_authority`
 in `tests/test_semantic_release_scope.py`. All three cells were fictitious. Measured:
 
-- `CMakeLists.txt` is absent from zarc-labs/OAIF at `main` (`9fedd057edb2d2a7e799dfa4d34f5c1c2d926434`);
-  the contents API returns 404. OAIF has no `cmake/` tree and no CMake build at all. The
-  row described a build system the repository does not have.
+- `CMakeLists.txt` is absent from zarc-labs/OAIF: the contents API returns 404 at the pinned
+  immutable candidate revision `932cdee7d47ff94adbf844ca27daca90bb932a30`, and again at the
+  `main` tip measured on 2026-12-19. OAIF's root listing at that revision carries no `cmake/`
+  tree and no CMake build at all, so the row described a build system the repository does not
+  have. The `main` tip is named by date rather than by token: it moves, and a moving reference
+  inside a durable record is the staleness this section retracts.
 - `tests/test_semantic_release_scope.py` exists nowhere in the estate. A workspace-wide
   `find` for the filename returned nothing, and `git ls-tree -r --name-only main` in ZARC
   matched zero paths containing `semantic_release`. The only two references to it anywhere
