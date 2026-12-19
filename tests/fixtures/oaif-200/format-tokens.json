@@ -1,0 +1,1227 @@
+{
+  "authority": {
+    "commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "repository": "zarc-labs/OAIF",
+    "status": "FROZEN_REVIEW_CANDIDATE",
+    "tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+    "version": "2.0.0"
+  },
+  "blocks": [
+    {
+      "canonical_text": "{\"counts\":{\"files\":1},\"files\":[{\"path\":\"README.md\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"size\":1}],\"format\":\"oaif.baseline/2.0.0\",\"prior_ci_run\":50424937942,\"prior_ci_tests\":83,\"source_revision\":\"1111111111111111111111111111111111111111\",\"status\":\"FROZEN_REVIEW_CANDIDATE\"}",
+      "digest": "f36e2c98b41d8bfc07362b55586750cd2db27159e8a426b43fef146d46508f62",
+      "id": "FT-BASELINE-2-0-0",
+      "input_text": "{\"counts\":{\"files\":1},\"files\":[{\"path\":\"README.md\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"size\":1}],\"prior_ci_run\":50424937942,\"prior_ci_tests\":83,\"source_revision\":\"1111111111111111111111111111111111111111\",\"status\":\"FROZEN_REVIEW_CANDIDATE\",\"format\":\"oaif.baseline/2.0.0\"}\n",
+      "key_order": [
+        "counts",
+        "files",
+        "prior_ci_run",
+        "prior_ci_tests",
+        "source_revision",
+        "status",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "type": "object"
+          },
+          "files": {
+            "type": "array"
+          },
+          "format": {
+            "const": "oaif.baseline/2.0.0"
+          },
+          "prior_ci_run": {
+            "type": "integer"
+          },
+          "prior_ci_tests": {
+            "type": "integer"
+          },
+          "source_revision": {
+            "pattern": "^[0-9a-f]{40}(?![\\s\\S])",
+            "type": "string"
+          },
+          "status": {
+            "const": "FROZEN_REVIEW_CANDIDATE"
+          }
+        },
+        "required": [
+          "format",
+          "status",
+          "source_revision",
+          "prior_ci_run",
+          "prior_ci_tests",
+          "counts",
+          "files"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "schemas/baseline.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"counts\":{\"files\":1},\"files\":[{\"path\":\"README.md\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"size\":1}],\"prior_ci_run\":50424937942,\"prior_ci_tests\":83,\"source_revision\":\"1111111111111111111111111111111111111111\",\"status\":\"FROZEN_REVIEW_CANDIDATE\",\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.baseline/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"counts\":{\"files\":1},\"files\":[{\"path\":\"README.md\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"size\":1}],\"format\":\"oaif.baseline/2.0.0\",\"prior_ci_run\":50424937942,\"prior_ci_tests\":83,\"source_revision\":\"1111111111111111111111111111111111111111\",\"status\":\"FROZEN_REVIEW_CANDIDATE\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.baseline/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"counts\":{\"files\":1},\"files\":[{\"path\":\"README.md\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"size\":1}],\"format\":\"oaif.baseline/2.0.0\",\"prior_ci_run\":50424937942,\"prior_ci_tests\":83,\"source_revision\":\"1111111111111111111111111111111111111111\",\"status\":\"FROZEN_REVIEW_CANDIDATE\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.baseline/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"counts\":{\"files\":1},\"files\":[{\"path\":\"README.md\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"size\":1}],\"format\":\"oaif.baseline/2.0.0\",\"prior_ci_run\":50424937942,\"prior_ci_tests\":83,\"source_revision\":\"1111111111111111111111111111111111111111\",\"status\":\"FROZEN_REVIEW_CANDIDATE\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.baseline/2.0.0"
+        }
+      ],
+      "token": "oaif.baseline/2.0.0"
+    },
+    {
+      "canonical_text": "{\"entries\":[{\"exercise_kind\":\"WIRE\",\"id\":\"ZSYN-JSON\",\"layer\":\"data\",\"name\":\"Synthetic JSON slice\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn\",\"regions\":[\"global\"],\"scope\":\"synthetic uint32 scalar\",\"state\":\"EXECUTABLE_SLICE\"},{\"exercise_kind\":null,\"id\":\"ZSYN-TARGET\",\"layer\":\"data\",\"name\":\"Synthetic planned target\",\"profile\":null,\"profile_version\":null,\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn2\",\"regions\":[\"global\"],\"scope\":\"synthetic placeholder\",\"state\":\"PLANNED_NOT_TESTED\"}],\"format\":\"oaif.binding-catalog/2.0.0\",\"scope\":\"Synthetic two-row register exercising the catalog token rules only; no row implies qualification.\"}",
+      "digest": "3bad365bb9123c143d926f0c6c212d0ed1f03830e3b45457504779a4ae94a079",
+      "id": "FT-BINDING-CATALOG-2-0-0",
+      "input_text": "{\"scope\":\"Synthetic two-row register exercising the catalog token rules only; no row implies qualification.\",\"entries\":[{\"id\":\"ZSYN-JSON\",\"name\":\"Synthetic JSON slice\",\"layer\":\"data\",\"regions\":[\"global\"],\"reference\":\"https://example.invalid/zsyn\",\"state\":\"EXECUTABLE_SLICE\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"synthetic uint32 scalar\",\"qualification\":\"local only\",\"exercise_kind\":\"WIRE\"},{\"id\":\"ZSYN-TARGET\",\"name\":\"Synthetic planned target\",\"layer\":\"data\",\"regions\":[\"global\"],\"reference\":\"https://example.invalid/zsyn2\",\"state\":\"PLANNED_NOT_TESTED\",\"profile\":null,\"profile_version\":null,\"scope\":\"synthetic placeholder\",\"qualification\":\"local only\",\"exercise_kind\":null}],\"format\":\"oaif.binding-catalog/2.0.0\"}\n",
+      "key_order": [
+        "scope",
+        "entries",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "type": "array"
+          },
+          "format": {
+            "const": "oaif.binding-catalog/2.0.0"
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "scope",
+          "entries"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "schemas/binding-catalog.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"scope\":\"Synthetic two-row register exercising the catalog token rules only; no row implies qualification.\",\"entries\":[{\"id\":\"ZSYN-JSON\",\"name\":\"Synthetic JSON slice\",\"layer\":\"data\",\"regions\":[\"global\"],\"reference\":\"https://example.invalid/zsyn\",\"state\":\"EXECUTABLE_SLICE\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"synthetic uint32 scalar\",\"qualification\":\"local only\",\"exercise_kind\":\"WIRE\"},{\"id\":\"ZSYN-TARGET\",\"name\":\"Synthetic planned target\",\"layer\":\"data\",\"regions\":[\"global\"],\"reference\":\"https://example.invalid/zsyn2\",\"state\":\"PLANNED_NOT_TESTED\",\"profile\":null,\"profile_version\":null,\"scope\":\"synthetic placeholder\",\"qualification\":\"local only\",\"exercise_kind\":null}],\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.binding-catalog/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"entries\":[{\"exercise_kind\":\"WIRE\",\"id\":\"ZSYN-JSON\",\"layer\":\"data\",\"name\":\"Synthetic JSON slice\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn\",\"regions\":[\"global\"],\"scope\":\"synthetic uint32 scalar\",\"state\":\"EXECUTABLE_SLICE\"},{\"exercise_kind\":null,\"id\":\"ZSYN-TARGET\",\"layer\":\"data\",\"name\":\"Synthetic planned target\",\"profile\":null,\"profile_version\":null,\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn2\",\"regions\":[\"global\"],\"scope\":\"synthetic placeholder\",\"state\":\"PLANNED_NOT_TESTED\"}],\"format\":\"oaif.binding-catalog/2.0.0\",\"scope\":\"Synthetic two-row register exercising the catalog token rules only; no row implies qualification.\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.binding-catalog/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"entries\":[{\"exercise_kind\":\"WIRE\",\"id\":\"ZSYN-JSON\",\"layer\":\"data\",\"name\":\"Synthetic JSON slice\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn\",\"regions\":[\"global\"],\"scope\":\"synthetic uint32 scalar\",\"state\":\"EXECUTABLE_SLICE\"},{\"exercise_kind\":null,\"id\":\"ZSYN-TARGET\",\"layer\":\"data\",\"name\":\"Synthetic planned target\",\"profile\":null,\"profile_version\":null,\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn2\",\"regions\":[\"global\"],\"scope\":\"synthetic placeholder\",\"state\":\"PLANNED_NOT_TESTED\"}],\"format\":\"oaif.binding-catalog/2.0.0\",\"scope\":\"Synthetic two-row register exercising the catalog token rules only; no row implies qualification.\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.binding-catalog/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"entries\":[{\"exercise_kind\":\"WIRE\",\"id\":\"ZSYN-JSON\",\"layer\":\"data\",\"name\":\"Synthetic JSON slice\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn\",\"regions\":[\"global\"],\"scope\":\"synthetic uint32 scalar\",\"state\":\"EXECUTABLE_SLICE\"},{\"exercise_kind\":null,\"id\":\"ZSYN-TARGET\",\"layer\":\"data\",\"name\":\"Synthetic planned target\",\"profile\":null,\"profile_version\":null,\"qualification\":\"local only\",\"reference\":\"https://example.invalid/zsyn2\",\"regions\":[\"global\"],\"scope\":\"synthetic placeholder\",\"state\":\"PLANNED_NOT_TESTED\"}],\"format\":\"oaif.binding-catalog/2.0.0\",\"scope\":\"Synthetic two-row register exercising the catalog token rules only; no row implies qualification.\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.binding-catalog/2.0.0"
+        }
+      ],
+      "token": "oaif.binding-catalog/2.0.0"
+    },
+    {
+      "canonical_text": "{\"contract\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"format\":\"oaif.binding/2.0.0\",\"id\":\"org.zarc.formattokens.binding\",\"members\":{\"speed\":{\"assumptions\":[],\"classification\":\"exact\",\"evidence_refs\":[],\"losses\":[],\"target\":\"org.zarc.formattokens.wire\"}},\"status\":\"review_only\",\"technology\":\"json\",\"technology_version\":\"RFC-8259\",\"version\":\"1.0.0\"}",
+      "digest": "b059fcb1ce3ab84482dd9bf90b20653fe4cbb751203e51c5aceec2f852097e14",
+      "id": "FT-BINDING-2-0-0",
+      "input_text": "{\"technology_version\":\"RFC-8259\",\"technology\":\"json\",\"status\":\"review_only\",\"members\":{\"speed\":{\"target\":\"org.zarc.formattokens.wire\",\"classification\":\"exact\",\"assumptions\":[],\"losses\":[],\"evidence_refs\":[]}},\"version\":\"1.0.0\",\"id\":\"org.zarc.formattokens.binding\",\"contract\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"format\":\"oaif.binding/2.0.0\"}\n",
+      "key_order": [
+        "technology_version",
+        "technology",
+        "status",
+        "members",
+        "version",
+        "id",
+        "contract",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "type": "object"
+          },
+          "format": {
+            "const": "oaif.binding/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "members": {
+            "type": "object"
+          },
+          "status": {
+            "const": "review_only"
+          },
+          "technology": {
+            "type": "string"
+          },
+          "technology_version": {
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "status",
+          "contract",
+          "technology",
+          "technology_version",
+          "members"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "schemas/binding.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"technology_version\":\"RFC-8259\",\"technology\":\"json\",\"status\":\"review_only\",\"members\":{\"speed\":{\"target\":\"org.zarc.formattokens.wire\",\"classification\":\"exact\",\"assumptions\":[],\"losses\":[],\"evidence_refs\":[]}},\"version\":\"1.0.0\",\"id\":\"org.zarc.formattokens.binding\",\"contract\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.binding/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"contract\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"format\":\"oaif.binding/2.0.0\",\"id\":\"org.zarc.formattokens.binding\",\"members\":{\"speed\":{\"assumptions\":[],\"classification\":\"exact\",\"evidence_refs\":[],\"losses\":[],\"target\":\"org.zarc.formattokens.wire\"}},\"status\":\"review_only\",\"technology\":\"json\",\"technology_version\":\"RFC-8259\",\"version\":\"1.0.0\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.binding/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"contract\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"format\":\"oaif.binding/2.0.0\",\"id\":\"org.zarc.formattokens.binding\",\"members\":{\"speed\":{\"assumptions\":[],\"classification\":\"exact\",\"evidence_refs\":[],\"losses\":[],\"target\":\"org.zarc.formattokens.wire\"}},\"status\":\"review_only\",\"technology\":\"json\",\"technology_version\":\"RFC-8259\",\"version\":\"1.0.0\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.binding/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"contract\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"format\":\"oaif.binding/2.0.0\",\"id\":\"org.zarc.formattokens.binding\",\"members\":{\"speed\":{\"assumptions\":[],\"classification\":\"exact\",\"evidence_refs\":[],\"losses\":[],\"target\":\"org.zarc.formattokens.wire\"}},\"status\":\"review_only\",\"technology\":\"json\",\"technology_version\":\"RFC-8259\",\"version\":\"1.0.0\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.binding/2.0.0"
+        }
+      ],
+      "token": "oaif.binding/2.0.0"
+    },
+    {
+      "canonical_text": "{\"components\":{\"c1\":{\"provides\":[\"speed\"],\"requires\":[]},\"c2\":{\"provides\":[],\"requires\":[\"speed\"]}},\"connections\":[{\"consumer\":\"c2.speed\",\"contract\":\"org.zarc.formattokens.wire\",\"provider\":\"c1.speed\"}],\"contracts\":{\"org.zarc.formattokens.wire\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"}},\"description\":\"Synthetic composition exercising oaif.composition/2.0.0; dbits.\",\"format\":\"oaif.composition/2.0.0\",\"id\":\"org.zarc.formattokens.composition\",\"version\":\"1.0.0\"}",
+      "digest": "ab8718a33af4fa0da5600da14e2c8e3caf28999e45ead61f063c8b199a7ee4b7",
+      "id": "FT-COMPOSITION-2-0-0",
+      "input_text": "{\"description\":\"Synthetic composition exercising oaif.composition/2.0.0; dbits.\",\"version\":\"1.0.0\",\"id\":\"org.zarc.formattokens.composition\",\"connections\":[{\"provider\":\"c1.speed\",\"consumer\":\"c2.speed\",\"contract\":\"org.zarc.formattokens.wire\"}],\"components\":{\"c1\":{\"provides\":[\"speed\"],\"requires\":[]},\"c2\":{\"provides\":[],\"requires\":[\"speed\"]}},\"contracts\":{\"org.zarc.formattokens.wire\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"}},\"format\":\"oaif.composition/2.0.0\"}\n",
+      "key_order": [
+        "description",
+        "version",
+        "id",
+        "connections",
+        "components",
+        "contracts",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "type": "object"
+          },
+          "connections": {
+            "type": "array"
+          },
+          "contracts": {
+            "type": "object"
+          },
+          "description": {
+            "type": "string"
+          },
+          "format": {
+            "const": "oaif.composition/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "contracts",
+          "components",
+          "connections"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "schemas/composition.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"description\":\"Synthetic composition exercising oaif.composition/2.0.0; dbits.\",\"version\":\"1.0.0\",\"id\":\"org.zarc.formattokens.composition\",\"connections\":[{\"provider\":\"c1.speed\",\"consumer\":\"c2.speed\",\"contract\":\"org.zarc.formattokens.wire\"}],\"components\":{\"c1\":{\"provides\":[\"speed\"],\"requires\":[]},\"c2\":{\"provides\":[],\"requires\":[\"speed\"]}},\"contracts\":{\"org.zarc.formattokens.wire\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"}},\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.composition/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"components\":{\"c1\":{\"provides\":[\"speed\"],\"requires\":[]},\"c2\":{\"provides\":[],\"requires\":[\"speed\"]}},\"connections\":[{\"consumer\":\"c2.speed\",\"contract\":\"org.zarc.formattokens.wire\",\"provider\":\"c1.speed\"}],\"contracts\":{\"org.zarc.formattokens.wire\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"}},\"description\":\"Synthetic composition exercising oaif.composition/2.0.0; dbits.\",\"format\":\"oaif.composition/2.0.0\",\"id\":\"org.zarc.formattokens.composition\",\"version\":\"1.0.0\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.composition/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"components\":{\"c1\":{\"provides\":[\"speed\"],\"requires\":[]},\"c2\":{\"provides\":[],\"requires\":[\"speed\"]}},\"connections\":[{\"consumer\":\"c2.speed\",\"contract\":\"org.zarc.formattokens.wire\",\"provider\":\"c1.speed\"}],\"contracts\":{\"org.zarc.formattokens.wire\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"}},\"description\":\"Synthetic composition exercising oaif.composition/2.0.0; dbits.\",\"format\":\"oaif.composition/2.0.0\",\"id\":\"org.zarc.formattokens.composition\",\"version\":\"1.0.0\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.composition/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"components\":{\"c1\":{\"provides\":[\"speed\"],\"requires\":[]},\"c2\":{\"provides\":[],\"requires\":[\"speed\"]}},\"connections\":[{\"consumer\":\"c2.speed\",\"contract\":\"org.zarc.formattokens.wire\",\"provider\":\"c1.speed\"}],\"contracts\":{\"org.zarc.formattokens.wire\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"}},\"description\":\"Synthetic composition exercising oaif.composition/2.0.0; dbits.\",\"format\":\"oaif.composition/2.0.0\",\"id\":\"org.zarc.formattokens.composition\",\"version\":\"1.0.0\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.composition/2.0.0"
+        }
+      ],
+      "token": "oaif.composition/2.0.0"
+    },
+    {
+      "canonical_text": "{\"contract\":{\"id\":\"org.zarc.formattokens.plan\",\"version\":\"1.0.0\"},\"format\":\"oaif.model-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"vss_sensor_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_MODEL_REVIEW_ONLY\",\"technology\":\"vss\"}",
+      "digest": "26bc82c8720a9d1da55001f7f15bf0d73a11bc632d98d9e7ce450741d6e7f5fb",
+      "id": "FT-MODEL-PLAN-2-0-0",
+      "input_text": "{\"scope\":\"ONE_MEMBER_MODEL_REVIEW_ONLY\",\"technology\":\"vss\",\"member\":\"speed\",\"contract\":{\"id\":\"org.zarc.formattokens.plan\",\"version\":\"1.0.0\"},\"profile_version\":\"1.0.0\",\"profile\":\"vss_sensor_u32\",\"format\":\"oaif.model-plan/2.0.0\"}\n",
+      "key_order": [
+        "scope",
+        "technology",
+        "member",
+        "contract",
+        "profile_version",
+        "profile",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "type": "object"
+          },
+          "format": {
+            "const": "oaif.model-plan/2.0.0"
+          },
+          "member": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+            "type": "string"
+          },
+          "profile": {
+            "enum": [
+              "vss_sensor_u32",
+              "ifex_event_u32",
+              "wot_property_u32",
+              "asyncapi_event_u32",
+              "dbc_signal_u32",
+              "omg_idl_property_u32",
+              "yang_leaf_u32",
+              "wit_property_u32"
+            ]
+          },
+          "profile_version": {
+            "const": "1.0.0"
+          },
+          "scope": {
+            "const": "ONE_MEMBER_MODEL_REVIEW_ONLY"
+          },
+          "technology": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "profile",
+          "profile_version",
+          "contract",
+          "member",
+          "technology",
+          "scope"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "schemas/model-plan.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"scope\":\"ONE_MEMBER_MODEL_REVIEW_ONLY\",\"technology\":\"vss\",\"member\":\"speed\",\"contract\":{\"id\":\"org.zarc.formattokens.plan\",\"version\":\"1.0.0\"},\"profile_version\":\"1.0.0\",\"profile\":\"vss_sensor_u32\",\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.model-plan/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"contract\":{\"id\":\"org.zarc.formattokens.plan\",\"version\":\"1.0.0\"},\"format\":\"oaif.model-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"vss_sensor_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_MODEL_REVIEW_ONLY\",\"technology\":\"vss\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.model-plan/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"contract\":{\"id\":\"org.zarc.formattokens.plan\",\"version\":\"1.0.0\"},\"format\":\"oaif.model-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"vss_sensor_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_MODEL_REVIEW_ONLY\",\"technology\":\"vss\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.model-plan/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"contract\":{\"id\":\"org.zarc.formattokens.plan\",\"version\":\"1.0.0\"},\"format\":\"oaif.model-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"vss_sensor_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_MODEL_REVIEW_ONLY\",\"technology\":\"vss\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.model-plan/2.0.0"
+        }
+      ],
+      "token": "oaif.model-plan/2.0.0"
+    },
+    {
+      "canonical_text": "{\"core\":\"implicit\",\"format\":\"oaif.profiles/2\",\"profiles\":{\"synthetic_review\":{\"required_facets\":[\"state\"]},\"synthetic_run\":{\"required_facets\":[\"delivery\",\"timing\"]}}}",
+      "digest": "bc7f687f7c78faf8113cf8b6a796dc438e7384fa722d9ddaed43a484bd0f887e",
+      "id": "FT-PROFILES-2",
+      "input_text": "{\"profiles\":{\"synthetic_review\":{\"required_facets\":[\"state\"]},\"synthetic_run\":{\"required_facets\":[\"delivery\",\"timing\"]}},\"core\":\"implicit\",\"format\":\"oaif.profiles/2\"}\n",
+      "key_order": [
+        "profiles",
+        "core",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "core": {
+            "type": "string"
+          },
+          "format": {
+            "const": "oaif.profiles/2"
+          },
+          "profiles": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "core",
+          "format",
+          "profiles"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "instance-shape:schemas/profiles.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"profiles\":{\"synthetic_review\":{\"required_facets\":[\"state\"]},\"synthetic_run\":{\"required_facets\":[\"delivery\",\"timing\"]}},\"core\":\"implicit\",\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.profiles/2"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"core\":\"implicit\",\"format\":\"oaif.profiles/2\",\"profiles\":{\"synthetic_review\":{\"required_facets\":[\"state\"]},\"synthetic_run\":{\"required_facets\":[\"delivery\",\"timing\"]}}}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.profiles/2"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"core\":\"implicit\",\"format\":\"oaif.profiles/2\",\"profiles\":{\"synthetic_review\":{\"required_facets\":[\"state\"]},\"synthetic_run\":{\"required_facets\":[\"delivery\",\"timing\"]}}}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.profiles/2"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"core\":\"implicit\",\"format\":\"oaif.profiles/2\",\"profiles\":{\"synthetic_review\":{\"required_facets\":[\"state\"]},\"synthetic_run\":{\"required_facets\":[\"delivery\",\"timing\"]}},\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.profiles/2"
+        }
+      ],
+      "token": "oaif.profiles/2"
+    },
+    {
+      "canonical_text": "{\"candidate_version\":\"2.0.0\",\"format\":\"oaif.release-gates/2\",\"gates\":{\"consumer_cutover\":\"NOT_AUTHORIZED\",\"normative_admission\":\"NOT_APPROVED\",\"release_authorization\":\"NOT_GRANTED\"},\"status\":\"FROZEN_REVIEW_CANDIDATE\"}",
+      "digest": "dc74f5c25aeea6c35d2d461d62fcda4596fe36380d38c86761f2016e76372297",
+      "id": "FT-RELEASE-GATES-2",
+      "input_text": "{\"gates\":{\"consumer_cutover\":\"NOT_AUTHORIZED\",\"normative_admission\":\"NOT_APPROVED\",\"release_authorization\":\"NOT_GRANTED\"},\"status\":\"FROZEN_REVIEW_CANDIDATE\",\"candidate_version\":\"2.0.0\",\"format\":\"oaif.release-gates/2\"}\n",
+      "key_order": [
+        "gates",
+        "status",
+        "candidate_version",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_version": {
+            "type": "string"
+          },
+          "format": {
+            "const": "oaif.release-gates/2"
+          },
+          "gates": {
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_version",
+          "format",
+          "gates",
+          "status"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "instance-shape:governance/release-gates.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"gates\":{\"consumer_cutover\":\"NOT_AUTHORIZED\",\"normative_admission\":\"NOT_APPROVED\",\"release_authorization\":\"NOT_GRANTED\"},\"status\":\"FROZEN_REVIEW_CANDIDATE\",\"candidate_version\":\"2.0.0\",\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.release-gates/2"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"candidate_version\":\"2.0.0\",\"format\":\"oaif.release-gates/2\",\"gates\":{\"consumer_cutover\":\"NOT_AUTHORIZED\",\"normative_admission\":\"NOT_APPROVED\",\"release_authorization\":\"NOT_GRANTED\"},\"status\":\"FROZEN_REVIEW_CANDIDATE\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.release-gates/2"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"candidate_version\":\"2.0.0\",\"format\":\"oaif.release-gates/2\",\"gates\":{\"consumer_cutover\":\"NOT_AUTHORIZED\",\"normative_admission\":\"NOT_APPROVED\",\"release_authorization\":\"NOT_GRANTED\"},\"status\":\"FROZEN_REVIEW_CANDIDATE\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.release-gates/2"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"candidate_version\":\"2.0.0\",\"format\":\"oaif.release-gates/2\",\"gates\":{\"consumer_cutover\":\"NOT_AUTHORIZED\",\"normative_admission\":\"NOT_APPROVED\",\"release_authorization\":\"NOT_GRANTED\"},\"status\":\"FROZEN_REVIEW_CANDIDATE\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.release-gates/2"
+        }
+      ],
+      "token": "oaif.release-gates/2"
+    },
+    {
+      "canonical_text": "{\"format\":\"oaif.value/2.0.0\",\"member\":\"cabin_temperature\",\"type\":\"scalar\",\"value\":{\"kind\":\"scalar\",\"magnitude\":\"21\",\"unit\":\"Cel\"}}",
+      "digest": "fd45dfc16f39b815a45bb19b5efba490d3a6105bacc6aeae4a9add5bdb15c5a0",
+      "id": "FT-VALUE-2-0-0",
+      "input_text": "{\"value\":{\"kind\":\"scalar\",\"unit\":\"Cel\",\"magnitude\":\"21\"},\"member\":\"cabin_temperature\",\"type\":\"scalar\",\"format\":\"oaif.value/2.0.0\"}\n",
+      "key_order": [
+        "value",
+        "member",
+        "type",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "const": "oaif.value/2.0.0"
+          },
+          "member": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+            "type": "string"
+          },
+          "type": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+            "type": "string"
+          },
+          "value": {}
+        },
+        "required": [
+          "format",
+          "value"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [
+        "value"
+      ],
+      "projection_source": "schemas/value.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"value\":{\"kind\":\"scalar\",\"unit\":\"Cel\",\"magnitude\":\"21\"},\"member\":\"cabin_temperature\",\"type\":\"scalar\",\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.value/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"format\":\"oaif.value/2.0.0\",\"member\":\"cabin_temperature\",\"type\":\"scalar\",\"value\":{\"kind\":\"scalar\",\"magnitude\":\"21\",\"unit\":\"Cel\"}}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.value/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"format\":\"oaif.value/2.0.0\",\"member\":\"cabin_temperature\",\"type\":\"scalar\",\"value\":{\"kind\":\"scalar\",\"magnitude\":\"21\",\"unit\":\"Cel\"}}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.value/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"format\":\"oaif.value/2.0.0\",\"member\":\"cabin_temperature\",\"type\":\"scalar\",\"value\":{\"kind\":\"scalar\",\"magnitude\":\"21\",\"unit\":\"Cel\"},\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.value/2.0.0"
+        }
+      ],
+      "token": "oaif.value/2.0.0"
+    },
+    {
+      "canonical_text": "{\"contract\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"},\"format\":\"oaif.wire-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_REVIEW_ONLY\",\"technology\":\"json\"}",
+      "digest": "8d3630d13d6fea55c4c8acd4723fdd4b9d0529ee686a27763c2e90f636a5ba9c",
+      "id": "FT-WIRE-PLAN-2-0-0",
+      "input_text": "{\"scope\":\"ONE_MEMBER_REVIEW_ONLY\",\"technology\":\"json\",\"member\":\"speed\",\"contract\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"},\"profile_version\":\"1.0.0\",\"profile\":\"json_u32\",\"format\":\"oaif.wire-plan/2.0.0\"}\n",
+      "key_order": [
+        "scope",
+        "technology",
+        "member",
+        "contract",
+        "profile_version",
+        "profile",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "type": "object"
+          },
+          "format": {
+            "const": "oaif.wire-plan/2.0.0"
+          },
+          "member": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+            "type": "string"
+          },
+          "profile": {
+            "enum": [
+              "json_u32",
+              "xml_u32",
+              "cbor_u32",
+              "protobuf_u32",
+              "msgpack_u32",
+              "can_payload_u32_le",
+              "modbus_read_u32",
+              "http_openapi_u32",
+              "cloudevents_u32",
+              "tcp_u32_be",
+              "udp_u32_be",
+              "websocket_json_u32",
+              "avro_long_u32",
+              "mqtt_publish_u32",
+              "coap_read_u32"
+            ]
+          },
+          "profile_version": {
+            "const": "1.0.0"
+          },
+          "scope": {
+            "const": "ONE_MEMBER_REVIEW_ONLY"
+          },
+          "technology": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "profile",
+          "profile_version",
+          "contract",
+          "member",
+          "technology",
+          "scope"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [],
+      "projection_source": "schemas/wire-plan.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"scope\":\"ONE_MEMBER_REVIEW_ONLY\",\"technology\":\"json\",\"member\":\"speed\",\"contract\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"},\"profile_version\":\"1.0.0\",\"profile\":\"json_u32\",\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif.wire-plan/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"contract\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"},\"format\":\"oaif.wire-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_REVIEW_ONLY\",\"technology\":\"json\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif.wire-plan/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"contract\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"},\"format\":\"oaif.wire-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_REVIEW_ONLY\",\"technology\":\"json\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif.wire-plan/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"contract\":{\"id\":\"org.zarc.formattokens.wire\",\"version\":\"1.0.0\"},\"format\":\"oaif.wire-plan/2.0.0\",\"member\":\"speed\",\"profile\":\"json_u32\",\"profile_version\":\"1.0.0\",\"scope\":\"ONE_MEMBER_REVIEW_ONLY\",\"technology\":\"json\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif.wire-plan/2.0.0"
+        }
+      ],
+      "token": "oaif.wire-plan/2.0.0"
+    },
+    {
+      "canonical_text": "{\"description\":\"Synthetic interface exercising the oaif/2.0.0 token; debit debit.\",\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.formattokens.interface\",\"members\":{\"speed\":{\"access\":\"read\",\"kind\":\"property\",\"type\":\"uint16\"}},\"version\":\"1.0.0\"}",
+      "digest": "10a60af2a8eee389dfdf8ec44deb68cfe4af0c6b5c64f0e6f5548dcb45ba8f3f",
+      "id": "FT-OAIF-2-0-0",
+      "input_text": "{\"description\":\"Synthetic interface exercising the oaif/2.0.0 token; debit debit.\",\"version\":\"1.0.0\",\"members\":{\"speed\":{\"kind\":\"property\",\"type\":\"uint16\",\"access\":\"read\"}},\"id\":\"org.zarc.formattokens.interface\",\"format\":\"oaif/2.0.0\"}\n",
+      "key_order": [
+        "description",
+        "version",
+        "members",
+        "id",
+        "format"
+      ],
+      "projection": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "object"
+          },
+          "facets": {},
+          "format": {
+            "const": "oaif/2.0.0"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])",
+            "type": "string"
+          },
+          "members": {
+            "type": "object"
+          },
+          "profiles": {
+            "type": "array"
+          },
+          "required_extensions": {
+            "type": "object"
+          },
+          "types": {
+            "type": "object"
+          },
+          "version": {
+            "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "id",
+          "version",
+          "description",
+          "members"
+        ],
+        "type": "object"
+      },
+      "projection_limits": [
+        "facets"
+      ],
+      "projection_source": "schemas/interface.schema.json",
+      "refusals": [
+        {
+          "expect_violation_member": "format",
+          "id": "F-CONST",
+          "input_text": "{\"description\":\"Synthetic interface exercising the oaif/2.0.0 token; debit debit.\",\"version\":\"1.0.0\",\"members\":{\"speed\":{\"kind\":\"property\",\"type\":\"uint16\",\"access\":\"read\"}},\"id\":\"org.zarc.formattokens.interface\",\"format\":\"oaif/1.0.0\"}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a stale format token fails the declared const of oaif/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "duplicate member",
+          "id": "F-DUP",
+          "input_text": "{\"d\":1,\"d\":2,\"description\":\"Synthetic interface exercising the oaif/2.0.0 token; debit debit.\",\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.formattokens.interface\",\"members\":{\"speed\":{\"access\":\"read\",\"kind\":\"property\",\"type\":\"uint16\"}},\"version\":\"1.0.0\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a duplicate member name is refused on the read path of oaif/2.0.0"
+        },
+        {
+          "expect_refusal_needle": "9007199254740992",
+          "id": "F-RANGE",
+          "input_text": "{\"big\":9007199254740992,\"description\":\"Synthetic interface exercising the oaif/2.0.0 token; debit debit.\",\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.formattokens.interface\",\"members\":{\"speed\":{\"access\":\"read\",\"kind\":\"property\",\"type\":\"uint16\"}},\"version\":\"1.0.0\"}",
+          "kind": "refuse",
+          "layer": "read",
+          "title": "a structural integer past +/- (2^53-1) is refused ahead of oaif/2.0.0"
+        },
+        {
+          "expect_violation_member": "zarc_extra",
+          "id": "F-CLOSED",
+          "input_text": "{\"description\":\"Synthetic interface exercising the oaif/2.0.0 token; debit debit.\",\"format\":\"oaif/2.0.0\",\"id\":\"org.zarc.formattokens.interface\",\"members\":{\"speed\":{\"access\":\"read\",\"kind\":\"property\",\"type\":\"uint16\"}},\"version\":\"1.0.0\",\"zarc_extra\":1}",
+          "kind": "refuse",
+          "layer": "validate",
+          "title": "a key outside the closed top level is refused by oaif/2.0.0"
+        }
+      ],
+      "token": "oaif/2.0.0"
+    }
+  ],
+  "census": {
+    "schema_only_tokens": [
+      {
+        "declared_at": {
+          "instances": [],
+          "schema": "schemas/native-plan.schema.json"
+        },
+        "token": "oaif.native-plan/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instances": [],
+          "schema": "schemas/qualification.schema.json"
+        },
+        "token": "oaif.qualification-report/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instances": [],
+          "schema": "schemas/review-payload.schema.json"
+        },
+        "token": "oaif.review-payload/2.0.0"
+      }
+    ],
+    "tokens": [
+      {
+        "declared_at": {
+          "instance_count": 1,
+          "instances": [
+            {
+              "path": "governance/baseline-2.0.0.json",
+              "sha256_file": "b2ada6b42b9b5d77d7ca4e1b919dffaea48518635058063d446e2a7e8a9de051",
+              "size": 18756,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 1,
+          "schema": "schemas/baseline.schema.json",
+          "yaml_instances": 0
+        },
+        "token": "oaif.baseline/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instance_count": 1,
+          "instances": [
+            {
+              "path": "bindings/catalog.json",
+              "sha256_file": "65203407ade295c0c2b6905bb4b753ba94d5f824bb07168877c3e8eb684d1a26",
+              "size": 58600,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 1,
+          "schema": "schemas/binding-catalog.schema.json",
+          "yaml_instances": 0
+        },
+        "token": "oaif.binding-catalog/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instance_count": 1,
+          "instances": [
+            {
+              "path": "examples/temperature.binding.json",
+              "sha256_file": "775940d1d46d0bc40220ae0af0e81f0fa4d3cac765f311115b496387c6fe58a5",
+              "size": 621,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 1,
+          "schema": "schemas/binding.schema.json",
+          "yaml_instances": 0
+        },
+        "token": "oaif.binding/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instance_count": 1,
+          "instances": [
+            {
+              "path": "examples/compositions/mixed_system.json",
+              "sha256_file": "262964950013e5c7e121d1e1b117ca63d4d90db726587934d1a0b538dc7ce335",
+              "size": 1913,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 1,
+          "schema": "schemas/composition.schema.json",
+          "yaml_instances": 0
+        },
+        "token": "oaif.composition/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instance_count": 8,
+          "instances": [
+            {
+              "path": "examples/bindings/models/asyncapi_event_u32.plan.json",
+              "sha256_file": "902d03af3ad72c2e3b4814d408a738ac49bb5fdda827b1c5d232e84b49b7c275",
+              "size": 374,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/bindings/models/dbc_signal_u32.plan.json",
+              "sha256_file": "9fc7ff390a8fd4bdafb1fae95e0aca5f213015c78f8af16e1e788f161a9ce796",
+              "size": 403,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/bindings/models/ifex_event_u32.plan.json",
+              "sha256_file": "280bcf80cfbd1e3ef33a66a3957ee6fdc9a4d24715d1a8b226d61e385624c1a9",
+              "size": 406,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/bindings/models/omg_idl_property_u32.plan.json",
+              "sha256_file": "f7225ba3ac6b721f16e884c7e00a11079d87db117de828c9a176f5f79f5e80b7",
+              "size": 399,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/bindings/models/vss_sensor_u32.plan.json",
+              "sha256_file": "bd6ffea66508874e5ac4ed909d97f34ff7176b19cf6248177824de0925df9b4b",
+              "size": 393,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/bindings/models/wit_property_u32.plan.json",
+              "sha256_file": "edfa50b5899d32004ae59154adfa58296eb045f4276b3f1b615e2ec41c450310",
+              "size": 405,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/bindings/models/wot_property_u32.plan.json",
+              "sha256_file": "97c28aa1c47697e7a1d427774197f0b044f41f51e15fbca88afdb9ddc3084a20",
+              "size": 384,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/bindings/models/yang_leaf_u32.plan.json",
+              "sha256_file": "e378ef5203db07108bdf89262ae260597788d301809dce50054a354389575d12",
+              "size": 396,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 8,
+          "schema": "schemas/model-plan.schema.json",
+          "yaml_instances": 0
+        },
+        "token": "oaif.model-plan/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instance_count": 1,
+          "instances": [
+            {
+              "path": "schemas/profiles.json",
+              "sha256_file": "4ef1977d9e456655863d94625ed0f4411188cfe87e0352ef289a68a60301c984",
+              "size": 1886,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 1,
+          "schema": null,
+          "yaml_instances": 0
+        },
+        "token": "oaif.profiles/2"
+      },
+      {
+        "declared_at": {
+          "instance_count": 1,
+          "instances": [
+            {
+              "path": "governance/release-gates.json",
+              "sha256_file": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+              "size": 729,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 1,
+          "schema": null,
+          "yaml_instances": 0
+        },
+        "token": "oaif.release-gates/2"
+      },
+      {
+        "declared_at": {
+          "instance_count": 2,
+          "instances": [
+            {
+              "path": "examples/values/structured.json",
+              "sha256_file": "1a8072eddd170105d29b116de41bebd9299c47da6dd4a77491b5f9fc59908533",
+              "size": 269,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/values/temperature.json",
+              "sha256_file": "17d1137d2c0e3afbffba6ca2d8cb35aa4190730c40aa29ea6ce868c9e8e84f6b",
+              "size": 85,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 2,
+          "schema": "schemas/value.schema.json",
+          "yaml_instances": 0
+        },
+        "token": "oaif.value/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instance_count": 1,
+          "instances": [
+            {
+              "path": "examples/bindings/observation.protobuf.plan.json",
+              "sha256_file": "8d2297f0ed57614d65bcb6352656fdd2694498eff74dddc74d4187bdc69b276a",
+              "size": 395,
+              "syntax": "json"
+            }
+          ],
+          "json_instances": 1,
+          "schema": "schemas/wire-plan.schema.json",
+          "yaml_instances": 0
+        },
+        "token": "oaif.wire-plan/2.0.0"
+      },
+      {
+        "declared_at": {
+          "instance_count": 15,
+          "instances": [
+            {
+              "path": "examples/adaptive_provider.yaml",
+              "sha256_file": "00da766ad24cdf4a1a9a35c3e9a57a35a41fd44817729b77094e9725ca85af43",
+              "size": 907,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/agent_catalog.yaml",
+              "sha256_file": "d9587cb3a548453c7b2807f0ef87125d7d7bd52bf36fa3b0feb39cf3fa695b2d",
+              "size": 671,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/ai_perception.yaml",
+              "sha256_file": "bf36c7b0b5ff58611ddb3f829783d06cad35142bb1e6a982ae91dda77a3c7ed0",
+              "size": 1482,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/bindings/observation.yaml",
+              "sha256_file": "9fe270733040f62ebea071fb1410dfd2c19bdefd1c098090ea5a3d9fa073628c",
+              "size": 278,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/embedded_speed.yaml",
+              "sha256_file": "f59f6ade19374ee44c69f218acf0c2716158c62ba30887e1f5c8bf06bfb8edce",
+              "size": 766,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/external_observation.yaml",
+              "sha256_file": "021f286d11db72d91e6662cf21be4cb118d0019931ab3caa730287bb4f82b5a5",
+              "size": 632,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/fleet_events.yaml",
+              "sha256_file": "bd003ff9ace77772e1a34c331a400f0f6a0dc2572dccfd5cf896a7456bb684fb",
+              "size": 911,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/iot_offline.yaml",
+              "sha256_file": "ed1d8ec286d1334f44351d9d14936542578330440c732c3107e81994381151f5",
+              "size": 659,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/robot_observation.yaml",
+              "sha256_file": "3b61069d10234a3e0e42fc8cecf47a9466ec673185711f20cf402ee03834c611",
+              "size": 1339,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/safety_observation.yaml",
+              "sha256_file": "d77f42f7d6dd16545706e9fdc8cd550c75e509835e028db232fb4c00d46ceee4",
+              "size": 963,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/simulator.yaml",
+              "sha256_file": "5f2f3c3f65c3f0f4577ecd2f19a7fd668ef902a52af80bfdd8eb0ac90cc1d18a",
+              "size": 1357,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/stateful_config.yaml",
+              "sha256_file": "afca63bd0c86692e4cce19079de3d2dc83d3ec1367a5730d60b6b1e70bc9363d",
+              "size": 909,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/structured_data.yaml",
+              "sha256_file": "e2cd88aeaafb4811c3ea4d892f73fa70db965a8794568e1f89d26a68cc8a58d4",
+              "size": 1103,
+              "syntax": "yaml"
+            },
+            {
+              "path": "examples/temperature.json",
+              "sha256_file": "d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6",
+              "size": 347,
+              "syntax": "json"
+            },
+            {
+              "path": "examples/temperature.yaml",
+              "sha256_file": "6787bc93697407a0c5f26ce85456c10ae6e3e355a114e05b26bf270cb764c974",
+              "size": 246,
+              "syntax": "yaml"
+            }
+          ],
+          "json_instances": 1,
+          "schema": "schemas/interface.schema.json",
+          "yaml_instances": 14
+        },
+        "token": "oaif/2.0.0"
+      }
+    ]
+  },
+  "claim_limit": "Synthetic instance documents exercising the format vocabulary. These are not upstream bytes and no row here certifies, qualifies or interoperates with a real target.",
+  "consumer_copy": {
+    "identity": "the file is copied byte-for-byte; a consumer proves identity by its own SHA-256 and never re-derives an expectation",
+    "path": "tests/fixtures/oaif-200/format-tokens.json",
+    "repository": "zarc-labs/ZARC-Studio"
+  },
+  "counts": {
+    "exercises": 50,
+    "schema_only_tokens": 3,
+    "tokens_with_instances": 10
+  },
+  "digest_rule": "SHA-256 over the compact canonical UTF-8 JSON without the final LF (specification/core.md:26).",
+  "generated_by": "python -m engineering.tooling.verification.oaif_format_tokens --write",
+  "schema": "oaif.candidate-format-tokens/1",
+  "schema_file_digests": {
+    "baseline.schema.json": "f707b0b141a9d903308ed475bcda53b97a9212ee6105e70dfc6a1e2b78da6092",
+    "binding-catalog.schema.json": "bbdf885daa1523ed8b837bd7a37a7ff4d25383c4ea64bfeda7331bd1f8a86f2e",
+    "binding.schema.json": "53d172a22f23d5d204d20e23abd6ff859d596665e9885a8d8b4ceb568ce8fd5e",
+    "composition.schema.json": "29e3229c6ad79635dfcd9b516cca764ef35716d34a36c358a658e35eb622a26e",
+    "interface.schema.json": "7726c5039d35c3719054b2d72ae51bdb6ee7932cda558705fae5f7abdc61dd88",
+    "model-plan.schema.json": "81d75aa55de319e75787244a38f336ef076f89084989c414fd1717c97db5ce60",
+    "native-plan.schema.json": "eac8e6a748bb88fe07dab9e1721621eda50cc6de06471dcde141565213c61882",
+    "qualification.schema.json": "25e860fe1b93b020b03fcedd648785cec68cdedfc422478d8c5af3cf8f20ae8b",
+    "review-payload.schema.json": "4f1a8dff058e98beb7e99af5fc2dedeed2de0f54b1d11bfd1aaa59268f014d81",
+    "value.schema.json": "11d3bef41a096daf8b1a66dab3cd19cacf88f79e73182d0230ae662dc9b0d483",
+    "wire-plan.schema.json": "6fa34bd11df638e615f7d6dcb6c869478cded46b235cd929aea190ff5f974c0e"
+  },
+  "steward": {
+    "census_source": "live scan of docs/upstream/oaif-2.0.0 at the pinned subset",
+    "path": "tests/fixtures/oaif-200/format-tokens.json",
+    "repository": "zarc-labs/ZARC"
+  },
+  "title": "Shared synthetic format-token exercises for the OAIF 2.0.0 candidate"
+}
