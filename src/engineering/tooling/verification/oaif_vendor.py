@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Vendor and verify the OAIF declarative authority subset at a pinned revision.
 
 The upstream integrity record (governance/baseline-2.0.0.json) is the authority for
