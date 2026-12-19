@@ -46,7 +46,20 @@ that already produced a verdict.
 
 Observed tips came from `git ls-remote https://github.com/zarc-labs/OAIF refs/heads/main refs/heads/pre-main` (and the ZARC, ZARC-Studio equivalents) run in the same session.
 
-Two facts worth stating plainly. **The frozen candidate commit is currently also OAIF `main`.** The pin therefore binds content hashes, not a branch name, so later movement of `main` cannot silently change what ZARC consumes. **OAIF `pre-main` had already moved from `a6baa636` to `711aa5ef` since the earlier estate census** — direct evidence for the campaign rule that no consumer reference may use a floating branch.
+Two facts worth stating plainly. **The frozen candidate commit was, at measurement, also OAIF `main` — and it
+is not any more.** Re-read at campaign close, OAIF `main` == `pre-main` == `33e3f914`, which
+`gh api compare/932cdee7...33e3f914` reports as `ahead_by 124, behind_by 0`: the candidate is a strict
+ancestor of live upstream, still reachable, its tree re-read unchanged at `69285762…`. The pin binds a
+commit-and-tree hash pair rather than a branch name, so those 124 commits cannot silently change what ZARC
+consumes, and the consumer checks still pass on the pinned bytes (`oaif_vendor --check` 71/71 files /
+301,724 bytes / `failures []`, vectors `--check` `PASS` / `problems []`). That sentence about `main` is the
+first thing in this register to go stale through no fault of its author, and it is why the drift rule below
+says any row whose verification is a remote command must be re-run before quoting. Upstream counts here
+(103 / 48 / 55 / 0) remain quoted at `932cdee7` and were deliberately **not** re-derived at the new head —
+recorded as `RI-17`. **`33e3f914` is real forward work, not drift:** it merges PR #234, `feat/oaif-2-0-0-wave3f`,
+which executes the PTPv2, EtherNet/IP and PROFINET native slices.
+
+**OAIF `pre-main` had already moved from `a6baa636` to `711aa5ef` since the earlier estate census** — direct evidence for the campaign rule that no consumer reference may use a floating branch.
 
 ## The two-track strategy
 
@@ -266,8 +279,9 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 | `RI-14` | minor | ZARC | `oaif_candidate_authority.py:190,195` | `PRESERVED_AUTHORIZED_PATH` — canonicalisation delegates to `engineering.local_exchange.serialization` instead of implementing `core.md:26` locally; the helper satisfies the clause, but candidate digests now depend on it. Corroborated after the merge: `integration/oaif_candidate/representation.py`, written by another work package, re-exports the same helper on the same reasoning |
 | `RI-15` | major | ZARC | `tooling/verification/oaif_candidate_authority.py` vs `integration/oaif_candidate/source.py` | `BLOCKED_PENDING_APPROVAL` — the merge left **two implementations of the `core.md:24` read dialect** in one repository. Canonicalisation is shared; the refusal taxonomy is not: theirs adds nesting/size ceilings and refuses `-0` as a non-canonical token, claims this campaign neither makes nor tests. No test feeds the same refusal vectors to both readers, so a divergence would be silent |
 | `RI-16` | major | ZARC | `src/engineering/oaif2/{canonical.py,yaml_subset.py,crosscheck.py}` at **open, unmerged** PR #1535 head `67af0dfc` | `BLOCKED_PENDING_APPROVAL` — a **third** canonicalisation implementation and a **second** YAML parser are in flight in this repository. Measured at that ref, not from a checkout: `canonical.py` writes its own encoder ("the encoder is written here instead of borrowing a generic JSON library's defaults") rather than re-exporting the helper `RI-14` records — yet its ordering is correct, `canonical.py:81` does `sorted(value)` over `str` keys, i.e. code-point order per `core.md:26`. Its suite already does what `D-09` says nobody does: `test_oaif2_canonical_core.py:154` refuses YAML decimal/exponent tokens and `:229` proves the no-trailing-LF rule through `parse_yaml`. `crosscheck.py` recomputes the pinned upstream contract digests from scratch — real capability, but on the ZARC-vs-upstream axis, **not** the reader-vs-reader axis `RI-15` names. Overlap with PR #1540 is confined to generated artifacts (`comm -12` of the two file listings: package-layering ×2, review-register snapshot, test-command-map ×2), no `src/` or `tests/` collision |
+| `RI-17` | minor | OAIF (observed read-only) + both consumers | `docs/oaif-2.0.0-candidate-pin.json` vs OAIF `refs/heads/main` | `PRESERVED_AUTHORIZED_PATH` — the frozen candidate sits **124 commits behind** live upstream at campaign close (`main` == `pre-main` == `33e3f914`, `ahead_by 124 / behind_by 0`, candidate reachable with tree `69285762…` unchanged). The hash pin holds — vendored subset and vector digests re-verify — but every upstream figure in these records is a statement about `932cdee7`, not about current OAIF, and was not re-derived |
 
-Sixteen items: 2 blocker, 6 major, 8 minor.
+Seventeen items: 2 blocker, 6 major, 9 minor.
 
 `RI-16` is the one item that describes code **not in this tree**. It is included because the campaign rule is
 that a residual which will change a measured row gets named before it lands, not reconstructed from a merge

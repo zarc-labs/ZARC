@@ -79,7 +79,11 @@
       "oaif": {
         "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
         "candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
-        "tree_measurement_note": "gh api repos/zarc-labs/OAIF/git/commits/<sha> --jq .commit.tree.sha returns null because GitHub puts the tree at the TOP level (.tree.sha); .commit holds git's commit metadata. A null from the wrong path is a failed measurement, not a changed pin."
+        "tree_measurement_note": "gh api repos/zarc-labs/OAIF/git/commits/<sha> --jq .commit.tree.sha returns null because GitHub puts the tree at the TOP level (.tree.sha); .commit holds git's commit metadata. A null from the wrong path is a failed measurement, not a changed pin.",
+        "main": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+        "pre_main": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
+        "candidate_is_ancestor_of_live_upstream": "MEASURED 2026-12-19, after the earlier rows were written: OAIF main and pre-main have both moved to 33e3f914635b1c302857a8ac314dee01f78dc2b1, which gh api compare/932cdee7...33e3f914 reports as status ahead, ahead_by 124, behind_by 0. The frozen candidate is therefore a strict ancestor of live upstream, still reachable, with its tree re-read unchanged at 69285762bd0720a38ba51d8f2b89a501153d3cf2. The movement is real work, not drift: 33e3f914 is 'Merge pull request #234 from zarc-labs/feat/oaif-2-0-0-wave3f', whose subject commit executes the PTPv2, EtherNet/IP and PROFINET native slices.",
+        "pin_defence_holds": "Why this validates the design instead of breaking the record: the pin binds a commit and tree hash pair, not a branch name, so 124 upstream commits cannot silently change what ZARC consumes. This is the first time in the campaign that the rule 'no consumer reference may use a floating branch' has been exercised by reality rather than argued - and the corresponding consumer check still passes on the pinned bytes: oaif_vendor --check reports 71/71 files, 301,724 bytes, failures [] at the campaign tip, and oaif_candidate_vectors --check reports PASS with problems [] at digest 7df67c78...638993."
       },
       "corrections": [
         "zarc.main: bound 4acf8985 at first measurement; live main is 708d5788, which the campaign base already was - main was promoted onto it during the campaign.",
@@ -1374,6 +1378,22 @@
       "would_resolve": "An owner decision on canonical authority across three candidate implementations, and one cross-refusal test that feeds the same core.md:24 vectors to every surviving reader. Note what would NOT resolve it: crosscheck.py cross-verifies ZARC against UPSTREAM pinned digests, which is a different axis from cross-verifying ZARC's readers against each other - the latter is the gap RI-15 names and this row repeats.",
       "owner_boundary": "The decision spans three work packages that reached candidate state independently. A delegated agent may read an open PR and record what it will change; it may not merge another session's branch, retitle its module, or retire it.",
       "prerequisite": "Re-measure D-09, D-15, RI-14 and RI-15 against the tree after any merge of #1535. Do not treat this row as describing landed code - it describes 67af0dfc, which is OPEN."
+    },
+    {
+      "id": "RI-17",
+      "priority": "minor",
+      "repository": "zarc-labs/OAIF (state observed read-only) / both consumers",
+      "path_line": "docs/oaif-2.0.0-candidate-pin.json vs OAIF refs/heads/main",
+      "disposition": "PRESERVED_AUTHORIZED_PATH",
+      "issue": "The frozen candidate is 124 commits behind live upstream OAIF at campaign close, so every upstream count, gate position and reference-slice census carried in these records describes 932cdee7 rather than current main. The hash pin makes that safe for consumers, but it is a staleness an owner must see before quoting any upstream figure forward.",
+      "evidence": [
+        "MEASURED 2026-12-19, after the earlier rows were written: OAIF main and pre-main have both moved to 33e3f914635b1c302857a8ac314dee01f78dc2b1, which gh api compare/932cdee7...33e3f914 reports as status ahead, ahead_by 124, behind_by 0. The frozen candidate is therefore a strict ancestor of live upstream, still reachable, with its tree re-read unchanged at 69285762bd0720a38ba51d8f2b89a501153d3cf2. The movement is real work, not drift: 33e3f914 is 'Merge pull request #234 from zarc-labs/feat/oaif-2-0-0-wave3f', whose subject commit executes the PTPv2, EtherNet/IP and PROFINET native slices.",
+        "Why this validates the design instead of breaking the record: the pin binds a commit and tree hash pair, not a branch name, so 124 upstream commits cannot silently change what ZARC consumes. This is the first time in the campaign that the rule 'no consumer reference may use a floating branch' has been exercised by reality rather than argued - and the corresponding consumer check still passes on the pinned bytes: oaif_vendor --check reports 71/71 files, 301,724 bytes, failures [] at the campaign tip, and oaif_candidate_vectors --check reports PASS with problems [] at digest 7df67c78...638993.",
+        "What was deliberately NOT re-derived: upstream_counts at the frozen candidate (103 catalog entries, 48 executable reference slices, 55 planned, 0 independently fully qualified) stay quoted for 932cdee7, because that is the revision this matrix is about. The wave3f merge adds native slices, so those counts are certainly different at 33e3f914, and this record states that as a consequence rather than pretending to a number it did not measure. Re-deriving upstream's census at its moving head is out of scope for a candidate-pinned compatibility matrix; it belongs to whatever future act consumes a newer revision.",
+        "the campaign's own earlier wording is the thing being corrected here: this register said 'The frozen candidate commit is currently also OAIF main', which was true at measurement and is false now - the reason the record dates such statements and the reason a floating branch reference would have let 124 commits of upstream change flow into ZARC unnoticed"
+      ],
+      "would_resolve": "Nothing in Milestone A. When an owner authorizes consumption of a newer OAIF revision, that is a re-pin act with its own vendoring, digest re-derivation and gate run; it is not something a delegated agent may do by advancing a branch name.",
+      "owner_boundary": "Choosing which upstream revision the estate consumes is an authority decision. This campaign pinned one by hash on instruction and reports, without acting on, the fact that upstream has moved."
     }
   ],
   "non_claims": [
@@ -1547,7 +1567,7 @@
     "residual_issues_by_priority": {
       "blocker": 2,
       "major": 6,
-      "minor": 8
+      "minor": 9
     },
     "blocked_items": 6,
     "surfaces_required_by_brief_covered": 13,
@@ -1556,7 +1576,7 @@
     "mutable_branch_urls_fixed": 3,
     "gating_findings_introduced_by_vendoring": 32,
     "gating_findings_introduced_by_this_change": 0,
-    "residual_issues_total": 16,
+    "residual_issues_total": 17,
     "unimplemented_and_blocked_rows": 6,
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6

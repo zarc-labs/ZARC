@@ -320,6 +320,18 @@ concludes. No row above cites an in-flight run as verification.
    concern is not that it is wrong, it is that three implementations agree by docstring rather than by one
    test. Carried as `RI-16`, and deliberately kept out of the rows until it merges.
 
+8. **The frozen candidate is no longer upstream's head, which validates the pin and stales the prose.**
+   Re-read at close: OAIF `main` == `pre-main` == `33e3f914`, `ahead_by 124` / `behind_by 0` over
+   `932cdee7`, the candidate still reachable with tree `69285762…` unchanged, and the movement is real work
+   (PR #234, `feat/oaif-2-0-0-wave3f`: PTPv2, EtherNet/IP, PROFINET native slices). Because the pin binds a
+   commit-and-tree hash pair instead of a branch name, none of those commits can reach ZARC's consumed bytes —
+   `oaif_vendor --check` still reports 71/71 files / 301,724 bytes / `failures []` and vectors `--check` still
+   reports `PASS` / `problems []`. What does change is any sentence of the form "the candidate is current":
+   the upstream census quoted in `D-17` (103 entries, 48 executable slices, 55 planned, 0 independently fully
+   qualified) is a statement about `932cdee7` and was deliberately **not** re-derived at `33e3f914`, because a
+   compatibility matrix pinned to one revision must not silently borrow numbers from another. Carried as
+   `RI-17`.
+
 ## Non-claims
 
 No authorized cutover occurred or is claimed. No OAIF gate was altered, bypassed, self-certified or
