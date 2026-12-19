@@ -63,7 +63,7 @@ jobs:
         # point is read from; the script path resolves beside the ZARC checkout.
         run: |
           set -euo pipefail
-          python3 "$GITHUB_WORKSPACE/zarc/.github/scripts/verify-studio-pin-green.py" \
+          python3 "$GITHUB_WORKSPACE/zarc/.github/scripts/verify_studio_pin_green.py" \
             --mode enforce --revision "$STUDIO_COMMIT" --studio-dir studio
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:

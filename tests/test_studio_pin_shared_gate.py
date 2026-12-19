@@ -10,7 +10,7 @@ and the lag tolerance cannot diverge between callers again.
 The second half of the file holds the green-verdict gate (residual M30). Reaching main and being
 recent are not the same thing as having been verified, and no consumer of the pin had ever
 queried the Actions API, so "pin only a revision with a green Studio verdict" was prose. These
-tests fix the outcome vocabulary of `.github/scripts/verify-studio-pin-green.py` — in-flight is
+tests fix the outcome vocabulary of `.github/scripts/verify_studio_pin_green.py` — in-flight is
 not verified, an empty run list is not a pass, a short SHA is a measurement failure rather than a
 verdict — and hold the script's fan-out to the workflows that enforce the live pin.
 """
@@ -22,7 +22,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 SCRIPT = ROOT / ".github" / "scripts" / "verify-studio-pin.sh"
-GREEN_SCRIPT = ROOT / ".github" / "scripts" / "verify-studio-pin-green.py"
+GREEN_SCRIPT = ROOT / ".github" / "scripts" / "verify_studio_pin_green.py"
 CALLERS = (
     "verify-offline-review-gates.yml",
     "verify-repository-inventory.yml",
@@ -110,11 +110,11 @@ class StudioPinGreenGateTests(unittest.TestCase):
         for name in GREEN_CALLERS:
             with self.subTest(workflow=name):
                 content = (WORKFLOWS / name).read_text(encoding="utf-8")
-                self.assertIn("verify-studio-pin-green.py", content)
+                self.assertIn("verify_studio_pin_green.py", content)
                 self.assertIn("--mode enforce", content)
         # The frozen-baseline caller stays warn-only and must not claim a green verdict for it.
         journeys = (WORKFLOWS / "verify-studio-journeys.yml").read_text(encoding="utf-8")
-        self.assertNotIn("verify-studio-pin-green.py", journeys)
+        self.assertNotIn("verify_studio_pin_green.py", journeys)
 
     def test_the_checker_is_given_the_pinned_tree_not_a_name_guess(self):
         # Topology has to come from the tree already checked out at the pin; matching a run on a
