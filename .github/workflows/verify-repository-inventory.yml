@@ -37,10 +37,18 @@ jobs:
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin.sh" "$RUNNER_TEMP/audit-studio" https://github.com/zarc-labs/ZARC-Studio.git error
       - name: Confirm the pinned Studio revision has a completed green consolidated verdict
         # Reachability and lag say where the pin sits in Studio's history; they say nothing about
-        # the verdict recorded for it. This is the only consumer of the Studio Actions API in this
-        # repository, so the green claim is measured instead of asserted. Topology comes from the
+        # the verdict recorded for it. Three jobs call this same script (here, verify-offline-review-gates
+        # and verify-studio-paired-native), so every place that makes the green claim measures it. Topology comes from the
         # pinned tree that was just checked out, never from a workflow-name match. Enforcing mode:
         # an unreadable API, an in-flight run or an empty run list all exit non-zero.
+        env:
+          # Measured 2026-12-19: in run 50524223748 this step logged "GitHub API returned HTTP 403"
+          # on an unauthenticated read (GitHub-hosted runners share one source address against a
+          # 60-requests-per-hour limit) and reported NOT_VERIFIED / measurement_failure, while the
+          # byte-identical step succeeded an hour earlier in run 50519437646. The script already uses
+          # GITHUB_TOKEN when present; passing it removes the shared-address dependency without
+          # changing what a pass means. Only its presence is recorded, never its value.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/.github/scripts/verify_studio_pin_green.py" \
