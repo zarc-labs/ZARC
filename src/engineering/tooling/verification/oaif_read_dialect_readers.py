@@ -1,0 +1,269 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The executable census of ZARC's OAIF 2.0.0 read-dialect readers.
+
+``specification/core.md:24`` declares one read dialect. RI-15 recorded that ZARC had
+acquired two independent implementations of it - ``integration.oaif_candidate.source``
+and ``tooling.verification.oaif_candidate_authority.loads`` - and that no test fed one
+refusal vector to more than one reader, so a divergence between them was silent. The
+owner authorised resolving it, and this module is the part of the resolution that has
+to stay true afterwards: it is the list ``tests/test_oaif200_read_dialect_differential.py``
+feeds vectors to, and the expectation that discovery agrees with it.
+
+Two separate questions are kept apart deliberately.
+
+*Who implements the dialect themselves?* :func:`discover` answers that from the
+filesystem, by looking for the syntactic fingerprints of the clause's numeric and
+structural refusals. Exactly one module may, and it is :data:`AUTHORITY_MODULE`. A
+second one appearing is the regression RI-15 describes, so it is a test failure.
+
+*Who offers the dialect to callers?* :data:`READERS` answers that, and it is a
+declared list because readers are reached through differently named entry points. A
+reader listed here whose entry point disappears is also a test failure, so the two
+lists cannot rot independently.
+
+Designation basis for :data:`AUTHORITY_MODULE`, clause by clause against
+``docs/upstream/oaif-2.0.0/specification/core.md:24``:
+
+* the clause admits two source forms ("restricted YAML 1.2-style JSON-compatible
+  subset or RFC 8259 JSON"); the authority reads both, the other reader read neither;
+* the clause enumerates six parser rejections ("aliases, anchors, explicit tags,
+  directives, duplicate keys and multiple documents"); the authority enforces all six,
+  the other enforced only duplicate names, and could not have seen the other five;
+* the clause sets three resource ceilings ("1 MiB, nesting to 48 levels and parsed
+  nodes to 50,000"); the authority enforces all three, the other enforced none;
+* the clause interprets only "canonical integer tokens", which refuses ``-0``; the
+  authority refused it, the other silently coerced it to ``0``.
+
+So the designation follows from coverage of the clause, not from which module was
+written first or which one the campaign owns.
+"""
+from __future__ import annotations
+
+import ast
+import pathlib
+import re
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
+SRC = REPO_ROOT / "src" / "engineering"
+
+AUTHORITY_MODULE = "engineering.integration.oaif_candidate.source"
+AUTHORITY_FILE = "src/engineering/integration/oaif_candidate/source.py"
+READ_DIALECT_CLAUSE = "core.md:24"
+CANONICALISATION_CLAUSE = "core.md:26"
+
+#: The refusal whose treatment differed between the two readers RI-15 found, recorded
+#: here so the differential test names the gap rather than quietly omitting it.
+KNOWN_DIVERGENCE = {
+    "token": "-0",
+    "was": "source.py refused it as a noncanonical integer token; "
+           "oaif_candidate_authority.loads accepted it as 0",
+    "now": "both refuse it, because the second reader now delegates to the authority",
+    "clause": f"{READ_DIALECT_CLAUSE}: only canonical integer tokens are implicitly "
+              f"interpreted",
+}
+
+#: What the vector set exercises, and therefore what the matrix must cover per form.
+VECTOR_CLASSES = ("read_refusal", "read_acceptance")
+
+
+class Reader:
+    """One module that hands the ``core.md:24`` dialect to callers."""
+
+    def __init__(self, name: str, module: str, role: str, json_entry: str | None,
+                 yaml_entry: str | None, note: str):
+        self.name = name
+        self.module = module
+        self.role = role
+        self.json_entry = json_entry
+        self.yaml_entry = yaml_entry
+        self.note = note
+
+    def forms(self) -> tuple[str, ...]:
+        return tuple(form for form, entry in (("json", self.json_entry),
+                                              ("yaml", self.yaml_entry)) if entry)
+
+    def __repr__(self) -> str:  # pragma: no cover - diagnostics only
+        return f"Reader({self.name!r}, role={self.role!r}, forms={self.forms()!r})"
+
+
+#: The readers the differential matrix feeds. Every entry must import and every named
+#: entry point must be callable; ``role`` is ``"authority"`` for the one module that
+#: implements the clause and ``"delegates"`` for a reader whose decisions come from it.
+READERS: tuple[Reader, ...] = (
+    Reader(
+        name="oaif_candidate.source",
+        module=AUTHORITY_MODULE,
+        role="authority",
+        json_entry="read_json_source",
+        yaml_entry="read_yaml_source",
+        note="The designated authority for core.md:24. Implements the refusals and the "
+             "three resource ceilings, and carries the clause on every SourceError.",
+    ),
+    Reader(
+        name="oaif_candidate_authority.loads",
+        module="engineering.tooling.verification.oaif_candidate_authority",
+        role="delegates",
+        json_entry="loads",
+        yaml_entry=None,
+        note="Campaign-side reader kept for the cross-repo vector set's RuleRefusal type. "
+             "It implements no dialect rule of its own any more: loads() calls the "
+             "authority's read_json_source and re-types the refusal. It claims the JSON "
+             "form only, because the frozen vector set exercises the JSON leg.",
+    ),
+)
+
+#: Modules examined for the census and excluded, each with the reason it is not a
+#: reader of this dialect. ``tests/test_oaif200_read_dialect_differential.py`` re-checks
+#: the reason still holds, so an exclusion cannot outlive the fact that justified it.
+NON_READERS: tuple[dict[str, str], ...] = (
+    {
+        "module": "engineering.integration.oaif_consumer.contracts",
+        "reads": "OAIF checkout cataloguing records (registry.json, candidate "
+                 "manifest.json and delivery.json) and ZARC review-vector files",
+        "reason": "It parses those records with bare json.loads and asserts no clause "
+                  "obligation, so it is not a reader of the core.md:24 dialect; it "
+                  "reports digests and counts about candidate files rather than reading "
+                  "a contract source. The consumer band is also not authorised to read "
+                  "2.0.0 sources for admission: consumer_cutover is NOT_AUTHORIZED.",
+    },
+    {
+        "module": "engineering.tooling.verification.oaif_governed_history",
+        "reads": "zarc.oaif-governed-history-review/1",
+        "reason": "A ZARC-authored transcript schema, not an OAIF contract source. It "
+                  "refuses duplicate names and non-finite constants for its own record "
+                  "integrity, which is why the fingerprint scan notices it.",
+    },
+    {
+        "module": "engineering.tooling.verification.migration_references",
+        "reads": "zarc.zero-legacy-migration-inventory/1",
+        "reason": "A governance inventory, not an OAIF contract source.",
+    },
+    {
+        "module": "engineering.tooling.verification.oaif_candidate_vectors",
+        "reads": "the vendored candidate subset through the campaign authority",
+        "reason": "It generates and checks the shared vector set; it delegates its "
+                  "reading and its canonicalisation and defines no dialect rule itself.",
+    },
+)
+
+# ---------------------------------------------------------------- discovery
+
+_KWARG_MARKERS = {
+    "object_pairs_hook": "duplicate-names",
+    "parse_float": "non-integer-number",
+}
+# (?:0|[1-9] is the canonical-integer alternation that refuses 07, +7 and -0; it is not
+# a general JSON feature and does not occur in a permissive reader.
+_CANONICAL_INTEGER = re.compile(r"\(\?0\|\[1-9\]")
+_YAML_EVENT_PARSE = re.compile(r"yaml\.(?:parse|compose)\(")
+_AUTHORING_REFUSAL = re.compile(r"anchors,? aliases|aliases,? anchors", re.I)
+MIN_INDEPENDENT_MARKERS = 2
+# ``parse_constant`` is deliberately absent: refusing NaN is how any strict record
+# reader in this tree is written, so it says nothing about the OAIF dialect. Refusing a
+# non-integer *structural* number is what only a core.md:24 reader does.
+
+
+def markers_for(path: pathlib.Path) -> set[str]:
+    """Which core.md:24 obligations a module appears to implement itself."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    found: set[str] = set()
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return found
+    keywords = {kw.arg for node in ast.walk(tree) if isinstance(node, ast.Call)
+                for kw in node.keywords if kw.arg}
+    for keyword, marker in _KWARG_MARKERS.items():
+        if keyword in keywords:
+            found.add(marker)
+    if _CANONICAL_INTEGER.search(text):
+        found.add("canonical-integer-token")
+    if _YAML_EVENT_PARSE.search(text):
+        found.add("yaml-subset-parse")
+    if _AUTHORING_REFUSAL.search(text):
+        found.add("authoring-construct-refusal")
+    return found
+
+
+def relative(path: pathlib.Path) -> str:
+    return path.relative_to(REPO_ROOT).as_posix()
+
+
+def dotted(relative_path: str) -> str:
+    """The importable name of a source file under ``src``."""
+    stem = relative_path[len("src/"):].removesuffix(".py")
+    return stem.replace("/", ".").removesuffix(".__init__")
+
+
+def module_path(module: str) -> pathlib.Path:
+    """The source file implementing a dotted module name under ``src``."""
+    path = REPO_ROOT / "src" / (module.replace(".", "/") + ".py")
+    if not path.is_file():
+        raise FileNotFoundError(f"{module} has no source file at {relative(path)}")
+    return path
+
+
+def discover() -> dict[str, list[str]]:
+    """Every module under src/engineering that implements the dialect itself.
+
+    Two independent fingerprints, not one: a single ``object_pairs_hook`` is a common
+    way to read a strict record of any shape, whereas a module that both refuses
+    duplicate member names and refuses non-integer structural tokens (or carries the
+    canonical-integer alternation and the YAML anchor refusal) is reading OAIF's
+    dialect rather than its own.
+    """
+    hits: dict[str, list[str]] = {}
+    for path in sorted(SRC.rglob("*.py")):
+        markers = markers_for(path)
+        if len(markers) >= MIN_INDEPENDENT_MARKERS:
+            hits[relative(path)] = sorted(markers)
+    return hits
+
+
+def independent_implementations() -> list[str]:
+    """Discovered dialect implementations that are not the designated authority."""
+    return sorted(name for name in discover() if dotted(name) != AUTHORITY_MODULE)
+
+
+def classification_gap() -> list[str]:
+    """Discovered modules not accounted for by the authority designation."""
+    return independent_implementations()
+
+
+def reader_modules() -> set[str]:
+    return {reader.module for reader in READERS}
+
+
+def authority() -> Reader:
+    matches = [reader for reader in READERS if reader.role == "authority"]
+    if len(matches) != 1:
+        raise AssertionError(f"expected exactly one authority reader, got {matches!r}")
+    return matches[0]
+
+
+def load(reader: Reader):
+    """Import a registered reader and prove its claimed entry points are callable."""
+    import importlib
+    module = importlib.import_module(reader.module)
+    missing = [entry for entry in (reader.json_entry, reader.yaml_entry)
+               if entry is not None and not callable(getattr(module, entry, None))]
+    if missing:
+        raise AssertionError(f"{reader.module} no longer exposes callable {missing}")
+    return module
+
+
+#: The package edge the designation creates, and the reverse edge that must never
+#: appear. ``package_layering`` records the first and fails closed on the second: an
+#: authority that imported from a consumer band would be a module-level cycle, and the
+#: model permits none (``module_cycles_permitted: false``).
+AUTHORITY_EDGE = "tooling->integration"
+FORBIDDEN_REVERSE_EDGE = "integration->tooling"
+LAYERING_MODEL = REPO_ROOT / "docs/architecture/5.0.0/package-layering.json"
+
+
+def __all__() -> list[str]:
+    return ["AUTHORITY_EDGE", "AUTHORITY_FILE", "AUTHORITY_MODULE",
+            "CANONICALISATION_CLAUSE", "FORBIDDEN_REVERSE_EDGE", "KNOWN_DIVERGENCE",
+            "LAYERING_MODEL", "NON_READERS", "READERS", "READ_DIALECT_CLAUSE",
+            "VECTOR_CLASSES", "authority", "classification_gap", "discover", "dotted",
+            "load", "markers_for", "MIN_INDEPENDENT_MARKERS", "module_path", "reader_modules"]
