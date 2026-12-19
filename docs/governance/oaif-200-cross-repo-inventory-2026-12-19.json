@@ -49,7 +49,7 @@
     "BLOCKED_PENDING_APPROVAL": 0,
     "CANDIDATE_REPOINT": 14,
     "HISTORICAL_IMMUTABLE": 33,
-    "MIGRATED_CANDIDATE": 26,
+    "MIGRATED_CANDIDATE": 27,
     "PRESERVE_AUTHORIZED_PATH": 3,
     "RETIRE_AFTER_AUTHORIZATION": 2,
     "UNCLASSIFIED": 0
@@ -68,10 +68,10 @@
       "d5e841f8",
       "f235db18"
     ],
-    "files_naming_a_declared_prefix": 70,
+    "files_naming_a_declared_prefix": 71,
     "method": "the register's own: git ls-files, each declared 8-hex prefix searched as a byte substring of the file, and the register's own rule for 'named' (the full path, or its parent directory and basename inside one row)",
     "of_those_named_by_a_row": 32,
-    "of_those_named_by_no_row": 38,
+    "of_those_named_by_no_row": 39,
     "question": "RC-1 measured 58 tracked files naming one of the eleven declared prefixes at tip f59ae727 with 26 named by no row; the register's sweep_scope.coverage_claim_after_repair asserts that every tracked file naming an OAIF revision is named by a row",
     "unnamed_paths": [
       "NOTICE",
@@ -88,6 +88,7 @@
       "docs/governance/oaif-200-format-token-coverage-2026-12-19.json",
       "docs/governance/oaif-200-integration-status-2026-12-19.md",
       "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json",
+      "docs/governance/prog-e/duplication-cross-repo-baseline.json",
       "docs/governance/release-1.0.0-baseline-2026-12-18.md",
       "docs/oaif-2.0.0-candidate-pin.json",
       "docs/standards/naming-exceptions.json",
@@ -119,15 +120,15 @@
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
       "RETIRED_LAYOUT": 25,
-      "REVISION_PREFIX": 74
+      "REVISION_PREFIX": 75
     },
-    "closed_by_this_inventory": 42,
+    "closed_by_this_inventory": 43,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
     "named_by_a_stale_reference_row": 36,
     "out_of_scope_classes_measured": [
       {
         "class": "OAIF_WORD_ADJACENT_REVISION",
-        "paths_measured": 21,
+        "paths_measured": 22,
         "rule": "a 40-hex token sharing a line with the bare word OAIF, without the repository slug, that is in neither the declared floor nor the derived set",
         "sample_tokens": [
           "02936257888a27f75a6d627bcc8bb0e0a954880f",
@@ -143,12 +144,12 @@
           "07321cc701d9dd379d3b38e158a90968e2ac00ee",
           "0764c4b7d56ca18c21e7f4c5bdf40adee1765adf"
         ],
-        "tokens_measured": 418,
+        "tokens_measured": 419,
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
     "paths_read": 2881,
-    "row_count": 78,
+    "row_count": 79,
     "stale_reference_rows_citing_untracked_paths": [],
     "tracked_paths": 2881,
     "unreadable_paths": 0
@@ -2831,6 +2832,29 @@
       "named_by_stale_reference_row": false,
       "path": "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json",
       "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "VENDORED_COPY_PROVENANCE",
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/prog-e/duplication-cross-repo-baseline.json",
+      "reason": "Line 13 -- the extension.verification string -- carries all 3 mentions of 932cdee7 (two full 40-hex, one bare prefix), each stating which OAIF revision the accounted vendored bytes were measured against: 43 docs/upstream/oaif-2.0.0 paths whose HEAD blobs equal the candidate blobs at 932cdee7d47ff94adbf844ca27daca90bb932a30, and 42 oaif_candidate/vectors/oaif200-candidate paths whose vendor-manifest origin_commit is the same revision. This file is the baseline consumed by .github/scripts/check_duplication_baseline.py and gated by tests/test_duplication_baseline_gate.py, so the revision is the authority for a live accounting claim rather than stale prose: changing it would falsify which bytes the 134 zarc_paths describe. The token resolves in zarc-labs/OAIF (object kind commit, source declared floor, i.e. docs/oaif-2.0.0-candidate-pin.json), which is the current candidate, so nothing here supersedes or repoints. No row of either register names this path.",
       "retired_roots": [],
       "revisions": [
         {

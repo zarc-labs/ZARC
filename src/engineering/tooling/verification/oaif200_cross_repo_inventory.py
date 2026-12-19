@@ -475,6 +475,26 @@ DECLARED_SITES: dict[str, dict] = {
                   "candidate band is a current attribution, not a stale reference, and no row of "
                   "either register adjudicates this file.",
     },
+    # Added 2026-12-19 by the cross-repository duplication baseline extension (PR #1589). The
+    # sweep flagged this path only after that extension wrote the vendoring measurement into it;
+    # the file itself is a live gate input, not a dated capture, so no location rule may classify it.
+    "docs/governance/prog-e/duplication-cross-repo-baseline.json": {
+        "disposition": "MIGRATED_CANDIDATE",
+        "instrument": "VENDORED_COPY_PROVENANCE",
+        "reason": "Line 13 -- the extension.verification string -- carries all 3 mentions of "
+                  "932cdee7 (two full 40-hex, one bare prefix), each stating which OAIF revision "
+                  "the accounted vendored bytes were measured against: 43 docs/upstream/oaif-2.0.0 "
+                  "paths whose HEAD blobs equal the candidate blobs at 932cdee7d47ff94adbf844ca27"
+                  "daca90bb932a30, and 42 oaif_candidate/vectors/oaif200-candidate paths whose "
+                  "vendor-manifest origin_commit is the same revision. This file is the baseline "
+                  "consumed by .github/scripts/check_duplication_baseline.py and gated by "
+                  "tests/test_duplication_baseline_gate.py, so the revision is the authority for a "
+                  "live accounting claim rather than stale prose: changing it would falsify which "
+                  "bytes the 134 zarc_paths describe. The token resolves in zarc-labs/OAIF (object "
+                  "kind commit, source declared floor, i.e. docs/oaif-2.0.0-candidate-pin.json), "
+                  "which is the current candidate, so nothing here supersedes or repoints. No row "
+                  "of either register names this path.",
+    },
 }
 
 #: The instrument classes this module's own adjudications declare. Derived from DECLARED_SITES
