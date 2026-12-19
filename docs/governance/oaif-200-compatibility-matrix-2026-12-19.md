@@ -38,8 +38,9 @@ wording in this record should be read as having done it.
 | | revision |
 |---|---|
 | ZARC, measured head | `4ca59672` |
-| ZARC, campaign head after the repairs below | `ebfab285` (through `70c02552`, then a forward merge of `pre-main`) |
-| ZARC `pre-main` | `39e60daa972110b24bd508d22c049742bec70bc7` |
+| ZARC, campaign head after the repairs below | `5d14ff9a` (`70c02552` → `ebfab285` → `552a2fa5` → `11cf75c9` → `53237ffd` → `7f5f840d` → `ceda9bd1` → `5d14ff9a`) |
+| ZARC `pre-main`, live value | `9978ac1ada7d2382af59927d1862c59a805bac77` |
+| ZARC `pre-main`, superseded values | `39e60daa…` (PR #1536), then `b088e8d2` (PR #1541) |
 | ZARC `main` | `708d578848f4400a84c175481a7f8ed420773a37` |
 | Studio, measured head | `ecf6d4fa` (PR [#812](https://github.com/zarc-labs/ZARC-Studio/pull/812)) |
 | Studio `pre-main` | `a6d432e3f6b2849454545d2a354f6462785af352` |
@@ -49,6 +50,13 @@ wording in this record should be read as having done it.
 
 Toolchain: Python 3.14.10, Node v26.13.0, git 2.56.0.windows.4, win32 x64.
 
+Two rows in that table are claims about **remote** state, so they were re-read rather than carried:
+`git ls-remote --heads origin` gave `pre-main 9978ac1a` and `main 708d5788`, and
+`gh api repos/zarc-labs/OAIF/git/commits/932cdee7…` gave tree `69285762…` unchanged. All three superseded
+`pre-main` values (`39e60daa`, `b088e8d2`, `9978ac1a`) and `main` are ancestors of `5d14ff9a`, so the branch
+carries every one of them and PR #1540 merges against the live base instead of rebasing a head that already
+produced a verdict.
+
 **A measured correction, because an earlier sentence here was wrong.** This page first said the commit
 publishing it "changes no measured surface". That held for the publish commit and stopped holding
 immediately afterwards: the pre-merge verdict at `016412a4` was red on `tests.test_package_layering`, and
@@ -57,6 +65,23 @@ therefore describe `70c02552`. What did *not* move is the shared artifact —
 `sha256 7df67c78…638993` re-verified by `--check` at the new head — so no digest row needed
 re-derivation. `D-21` carries the episode rather than reporting only an unqualified agreement, and
 register rows `MR-35`, `MR-37` and `RI-14` carry it as well.
+
+**The same sentence, true the second time because the diff says so.** Commits that publish this record after
+`7f5f840d` genuinely do change no measured surface — but that is established per publication rather than
+declared once: `git diff --name-only 7f5f840d..5d14ff9a` lists exactly four paths, all under
+`docs/governance/`, and filtering any later publish diff for `src/`, `tests/`, `docs/architecture/`,
+`docs/upstream/` or `.github/` returns nothing. Every such commit is a governance record plus the
+revision-bound review register republish, and nothing else. Then every gate was re-run at `5d14ff9a` and
+reproduced the recorded values: vectors `--check`
+`PASS` / `problems []` at digest `7df67c78…638993` and 26,571 bytes, `package-layering --check` and
+`--verify-reproducible` both `PASS` at 20 edges over 7 packages, command map current at 576 suites / 52 rules,
+`master_rtm --check` `CURRENT` for 10 artifacts, vendored subset 71/71 files and 301,724 bytes with
+`failures []`, `verify-assessment-pins` `PASS` at 3,957 pins with 0 identity failures, 28 tests `OK` across
+both OAIF candidate suites, 23 `OK` for register currency, `review_register --check` 2,789 rows /
+`findings []`. Cross-repo byte identity was re-proven at both current heads rather than trusted from an
+earlier run: git blob `e97b5d640c5d23572e0eaf16bdd3bf986bb2e743` in both repositories. A claim about a
+commit's blast radius is a claim about a diff; the first version of it here was wrong because nobody read the
+diff of the commits that followed.
 
 ## Legend
 
@@ -176,7 +201,8 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
 
 ## Verification actually observed
 
-All three runs were re-read from the remote on 2026-12-19 rather than carried from an earlier note:
+Every run below was re-read from the remote on 2026-12-19 rather than carried from an earlier note, and each
+row's `head_sha` was matched against the full 40-hex commit it claims to verify:
 
 | repository | run | workflow | result |
 |---|---|---|---|
@@ -185,14 +211,19 @@ All three runs were re-read from the remote on 2026-12-19 rather than carried fr
 | Studio | [50451600338](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50451600338) | Foundation checks | `completed` / `success` at `ecf6d4fa` |
 | Studio | [50452283189](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50452283189) | Foundation checks | `completed` / `success` at `2eeda4bf` |
 | ZARC | [50453278132](https://github.com/zarc-labs/ZARC/actions/runs/50453278132) | Pre-merge verification subset | `completed` / `success` at `7f5f840d` |
+| ZARC | [50453578941](https://github.com/zarc-labs/ZARC/actions/runs/50453578941) | Pre-merge verification subset | `completed` / `success` at `5d14ff9a` |
 | OAIF | [50425732087](https://github.com/zarc-labs/OAIF/actions/runs/50425732087) | OAIF candidate verification | `completed` / `success` at `932cdee7` |
 
-The newest ZARC row's head is not the head this record was authored at. `pre-main` moved twice during review —
-PR #1541 then PR #1538, both from a parallel band of the same programme — and the branch merged forward
-each time (`ebfab285`, `53237ffd`) rather than rebasing a published head that carried a verdict, with the
-review register republished after each merge. `7f5f840d` is the head with everything on it.
+The newest ZARC row's head is not the head this record was authored at, and now neither is the one before it.
+`pre-main` moved twice during review — PR #1541 then PR #1538, both from a parallel band of the same
+programme — and the branch merged forward each time (`ebfab285`, `53237ffd`) rather than rebasing a published
+head that carried a verdict, with the review register republished after each merge. `7f5f840d` is the head
+with everything on it; `5d14ff9a` adds only this record and the register republish, which is the four-path
+diff measured above. PR #1540 was re-read as `MERGEABLE` against base `9978ac1a` at that tip.
 
-**What that green actually covers, read out of the job log rather than inferred from its colour.** Six
+**What that green actually covers, read out of the job log rather than inferred from its colour.** The
+description below was measured on run `50453278132` and applies unchanged to `50453578941`, whose only
+additional commits are the four governance paths above. Six
 jobs: `verify-architecture`, `verify-clause-review`, `verify-package-layering` (including *"Generated
 import census against the documented model"* — the gate whose red produced the phantom-import fix),
 `verify-requirement-review`, and the derived verdict job. The architecture job ran five unittest
@@ -210,6 +241,14 @@ same workflow ran four other PR heads in that window. The PR was `CONFLICTING`. 
 run appeared within seconds of the push. So a PR that stops receiving verdicts can look merely idle, and
 "no red" is not evidence — an absent check and a passing check are different states, and the only safe
 reading is to query runs by the exact 40-hex head.
+
+**A second platform fact, from trying to re-verify the pinned OAIF tree.** `gh api
+repos/zarc-labs/OAIF/git/commits/932cdee7… --jq .commit.tree.sha` returns `null` — not because the tree
+changed, but because GitHub's `git/commits` response puts the tree object at the **top level** (`.tree.sha`)
+while `.commit` carries git's own commit metadata. Read the wrong path and a valid pin looks unverifiable,
+which is how a real revision can be reported as missing. The same class of error as an empty `--jq` read in a
+waiter: a null from a wrong path is a failed measurement, never a finding. Queried as `.tree.sha`, the pinned
+candidate tree is `69285762…`, unchanged.
 
 Two of the Studio rows matter for PR #812, and neither existed when this record was
 first written. Studio runs no per-PR CI and its consolidated pilot fires on `push: [main]` or

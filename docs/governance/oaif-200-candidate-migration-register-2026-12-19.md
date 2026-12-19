@@ -31,9 +31,18 @@ It establishes nothing about admission, qualification, behaviour, cutover or int
 | --- | --- | --- |
 | zarc-labs/OAIF | `932cdee7d47ff94adbf844ca27daca90bb932a30` | frozen review candidate, tree `69285762bd0720a38ba51d8f2b89a501153d3cf2`, version 2.0.0 |
 | zarc-labs/OAIF | `0ba23e3cd3ebc0c19d977a0f68136360b3fefd78` | upstream-declared source revision, the head of upstream run `50424937942` |
-| zarc-labs/ZARC | `708d578848f4400a84c175481a7f8ed420773a37` | campaign base (`pre-main`) |
-| zarc-labs/ZARC | `4acf89859f2972c096fc9a5a772660f6811e62e6` | `main` at measurement |
-| zarc-labs/ZARC-Studio | `539d1196a5d22b25d22a75361821060807714752` | `main` == `pre-main` at measurement |
+| zarc-labs/ZARC | `708d578848f4400a84c175481a7f8ed420773a37` | revision the campaign branch started from, which was `pre-main` then and is `main` now |
+| zarc-labs/ZARC | `9978ac1ada7d2382af59927d1862c59a805bac77` | `pre-main` re-read at campaign close (was `39e60daa`, then `b088e8d2`, both superseded by PRs #1541 and #1538) |
+| zarc-labs/ZARC | `4acf89859f2972c096fc9a5a772660f6811e62e6` | `main` when the estate was first censused, before the promotion that moved it to `708d5788` |
+| zarc-labs/ZARC-Studio | `539d1196a5d22b25d22a75361821060807714752` | `main` at campaign close |
+| zarc-labs/ZARC-Studio | `a6d432e3f6b2849454545d2a354f6462785af352` | `pre-main` at campaign close — **no longer equal to `main`**, PR #811 landed there |
+
+Re-measured at campaign close rather than carried, because two rows of the original table had gone stale in the
+interval: ZARC `main` moved from `4acf8985` to `708d5788`, and Studio's `main == pre-main` stopped holding at
+`a6d432e3`. `git merge-base HEAD origin/pre-main` now returns `9978ac1a` itself and
+`git merge-base HEAD origin/main` returns `708d5788`, i.e. the campaign branch contains both live bases and is
+17 commits ahead of `pre-main` — which is why PR #1540 merges against the live base instead of rebasing a head
+that already produced a verdict.
 
 Observed tips came from `git ls-remote https://github.com/zarc-labs/OAIF refs/heads/main refs/heads/pre-main` (and the ZARC, ZARC-Studio equivalents) run in the same session.
 

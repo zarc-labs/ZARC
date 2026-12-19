@@ -53,7 +53,40 @@
     "rebinding": {
       "previous_binding": null,
       "reason": "First authoring of this register. No earlier binding exists to supersede.",
-      "drift_rule": "Any row whose verification is a git or gh command must be re-run before the values in this file are relied upon at a later revision; the recorded identities describe the bound revisions above and no other."
+      "drift_rule": "Any row whose verification is a git or gh command must be re-run before the values in this file are relied upon at a later revision; the recorded identities describe the bound revisions above and no other.",
+      "campaign_close_rebind": "At campaign close, bound_revisions.campaign_close_re_measured supersedes the live-remote values above while the at-measurement values are retained rather than edited, so the drift itself stays auditable. The original 'previous_binding: None' statement above remains true of this file's first authoring and is left intact."
+    },
+    "campaign_close_re_measured": {
+      "measured": "2026-12-19, git ls-remote --heads and gh api on the remote, plus git merge-base locally",
+      "zarc": {
+        "branch": "master/oaif-200-vectors",
+        "branch_note": "The zarc.branch value above (master/oaif-200-authority) is the branch this register was first authored on. The vectors/matrix band it now documents - MR-35 to MR-38 - lives on master/oaif-200-vectors, PR #1540. Reading only the older field would send a reviewer to the wrong branch, so both are stated instead of one being overwritten.",
+        "head": "5d14ff9ad2db13a37e3e24def54a91cba5663ef8",
+        "pre_main": "9978ac1ada7d2382af59927d1862c59a805bac77",
+        "main": "708d578848f4400a84c175481a7f8ed420773a37",
+        "merge_base_with_pre_main": "9978ac1ada7d2382af59927d1862c59a805bac77",
+        "merge_base_with_main": "708d578848f4400a84c175481a7f8ed420773a37",
+        "ahead_of_pre_main": 17,
+        "pr": "https://github.com/zarc-labs/ZARC/pull/1540",
+        "pr_mergeable": "MERGEABLE at 5d14ff9a (re-read, not inferred from an absence of red)"
+      },
+      "zarc_studio": {
+        "main": "539d1196a5d22b25d22a75361821060807714752",
+        "pre_main": "a6d432e3f6b2849454545d2a354f6462785af352",
+        "pr": "https://github.com/zarc-labs/ZARC-Studio/pull/812",
+        "pr_head": "2eeda4bf91f2c79eece6e158ffc6648bb27c0d1d"
+      },
+      "oaif": {
+        "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+        "candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+        "tree_measurement_note": "gh api repos/zarc-labs/OAIF/git/commits/<sha> --jq .commit.tree.sha returns null because GitHub puts the tree at the TOP level (.tree.sha); .commit holds git's commit metadata. A null from the wrong path is a failed measurement, not a changed pin."
+      },
+      "corrections": [
+        "zarc.main: bound 4acf8985 at first measurement; live main is 708d5788, which the campaign base already was - main was promoted onto it during the campaign.",
+        "zarc.pre_main: bound 708d5788 at first measurement; live pre-main is 9978ac1a after PRs #1536 (39e60daa), #1541 (b088e8d2) and #1538 (9978ac1a) landed during this branch's review.",
+        "zarc_studio: main == pre-main no longer holds; pre-main advanced to a6d432e3 when PR #811 (the Studio reference-authority band) merged. Studio main is still 539d1196.",
+        "Three rows of the prose Input revisions table carried the first two of these stale values and were corrected in place rather than left as a footnote."
+      ]
     }
   },
   "identity_forms": {
@@ -880,7 +913,9 @@
         "the prose companion and the JSON were cross-checked mechanically: 22 rows each with 0 status mismatches, and 13 identity digests and revisions verified present in both files, so the two cannot silently disagree. Neither artifact carries a host-absolute path.",
         "shared set identity restated in the matrix matches the artifact: 26571 bytes, 22 vectors, digest 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993, with both superseded digests recorded as values that must not validate.",
         "Pre-merge run 50453278132 concluded success at 7f5f840d, the head carrying both forward merges and this record. Its logs were read rather than its colour: 6 jobs, five unittest runs of 8/39/35/3/15 tests each ending OK, including 'Generated import census against the documented model' - the layering gate whose failure at 016412a4 produced the phantom-import fix. It does not include test_oaif_200_shared_vectors or test_review_register_currency, so it verifies the architecture and review gates at this head and leaves the consolidated python gates to post-merge integration.",
-        "Platform fact learned the hard way and recorded because it changes how a verdict is read: while PR #1540 was CONFLICTING, pushes produced no pull_request run whatsoever (empty actions/runs?head_sha= result, blank statusCheckRollup) even though the same workflow was running other PRs at the same moment. A missing verdict is not a passing one, and 'no red' is not evidence."
+        "Platform fact learned the hard way and recorded because it changes how a verdict is read: while PR #1540 was CONFLICTING, pushes produced no pull_request run whatsoever (empty actions/runs?head_sha= result, blank statusCheckRollup) even though the same workflow was running other PRs at the same moment. A missing verdict is not a passing one, and 'no red' is not evidence.",
+        "Final verdict for the published campaign tip: pre-merge run 50453578941 concluded success at 5d14ff9a (full sha 5d14ff9ad2db13a37e3e24def54a91cba5663ef8), re-read from the remote after conclusion, with PR #1540 re-read as MERGEABLE against base 9978ac1a. The head bound in this record was therefore moved from ebfab285 to 5d14ff9a, and the claim that the two publish commits change no measured surface rests on git diff --name-only 7f5f840d..5d14ff9a listing four docs/governance paths and nothing under src/, tests/, docs/architecture/, docs/upstream/ or .github/ - and every later publish commit re-checked the same way, since a record publication is governance files plus the review-register republish - the same sentence that was false at 016412a4 is true here because the diff says so.",
+        "Every gate was re-run at 5d14ff9a rather than carried: vectors --check PASS / problems [] at digest 7df67c78...638993; package-layering --check and --verify-reproducible both PASS at 20 edges over 7 packages; generate_test_command_map --check current at 576 suites / 52 rules; master_rtm --check CURRENT for 10 artifacts; oaif_vendor --check 71/71 files, 301,724 bytes, failures []; verify-assessment-pins PASS at 3,957 pins / 0 identity failures with 1,727 drifted pins across 350 records and source_commit equal to this tip; 28 tests OK across both OAIF candidate suites; 23 tests OK for register currency; review_register --check rows 2789, findings []. Cross-repo byte identity re-proven at both current heads: git blob e97b5d640c5d23572e0eaf16bdd3bf986bb2e743 in both repositories, 26,571 bytes each."
       ],
       "scope": "Presents measured agreement and measured divergence between the two consumers and the frozen candidate, with the command or artifact that produced each row. Candidate scope only: it records Milestone A state and asserts no admission, qualification or cutover.",
       "prerequisite": "Re-measure before quoting. Every row is bound to the two consumer heads and the candidate commit named in bound_revisions; if the shared set digest changes or either head moves, the affected rows are stale rather than conservative."
@@ -1507,7 +1542,7 @@
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6
     },
-    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. 38 surface rows and 15 residual issues after MR-38 merged the concurrently landed candidate band and RI-15 recorded the duplicated read dialect it exposed.",
+    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. 38 surface rows and 15 residual issues after MR-38 merged the concurrently landed candidate band and RI-15 recorded the duplicated read dialect it exposed. Recomputed at 5d14ff9a; the tally is unchanged (38 surface rows, 15 residual issues, 2 blocker / 5 major / 8 minor) because the campaign-close commits touch records, not surfaces.",
     "residual_issues_with_evidence": 9,
     "gating_findings_open_at_final_tip": 0
   }

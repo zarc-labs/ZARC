@@ -16,15 +16,18 @@
   },
   "bound_revisions": {
     "zarc_labs_ZARC_head_measured_at": "4ca59672",
-    "zarc_labs_ZARC_pre_main": "39e60daa972110b24bd508d22c049742bec70bc7",
+    "zarc_labs_ZARC_pre_main": "9978ac1ada7d2382af59927d1862c59a805bac77",
     "zarc_labs_ZARC_main": "708d578848f4400a84c175481a7f8ed420773a37",
     "zarc_labs_ZARC_Studio_head_measured_at": "ecf6d4fa",
     "zarc_labs_ZARC_Studio_pre_main": "a6d432e3f6b2849454545d2a354f6462785af352",
     "zarc_labs_ZARC_Studio_main": "539d1196a5d22b25d22a75361821060807714752",
     "zarc_labs_OAIF_candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
     "zarc_labs_OAIF_candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
-    "record_commit_note": "MEASURED CORRECTION 2026-12-19. This record previously stated that the commit publishing it \"changes no measured surface\". That was true of the publish commit alone and became false immediately after: the pre-merge verdict at 016412a4 was red on tests.test_package_layering, and the repair removed an unused import from a module this matrix measures and regenerated the committed architecture census. So the campaign head moved to 70c02552, which is what the rows below now describe. The vector fixture this matrix pins is unchanged by that repair - sha256 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 re-verified by --check at 70c02552 - so no digest row needed re-derivation, and D-21 carries the layering episode instead of reporting only an unqualified agreement. The head then moved twice more the same day: PR #1541 landed a second candidate band on pre-main (b088e8d2), and this branch merged it forward at ebfab285 instead of rebasing a published head that carries a verdict. Both conflicts were generated artifacts and were regenerated, not hand-resolved. D-09 carries the correction that merge forced; register row MR-38 and residual RI-15 carry the duplicate reader it left behind.",
-    "zarc_labs_ZARC_head_after_repairs": "ebfab285"
+    "record_commit_note": "MEASURED CORRECTION 2026-12-19. This record previously stated that the commit publishing it \"changes no measured surface\". That was true of the publish commit alone and became false immediately after: the pre-merge verdict at 016412a4 was red on tests.test_package_layering, and the repair removed an unused import from a module this matrix measures and regenerated the committed architecture census. So the campaign head moved to 70c02552, which is what the rows below now describe. The vector fixture this matrix pins is unchanged by that repair - sha256 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 re-verified by --check at 70c02552 - so no digest row needed re-derivation, and D-21 carries the layering episode instead of reporting only an unqualified agreement. The head then moved twice more the same day: PR #1541 landed a second candidate band on pre-main (b088e8d2), and this branch merged it forward at ebfab285 instead of rebasing a published head that carries a verdict. Both conflicts were generated artifacts and were regenerated, not hand-resolved. D-09 carries the correction that merge forced; register row MR-38 and residual RI-15 carry the duplicate reader it left behind. SECOND, CONTRASTING CASE 2026-12-19, at 5d14ff9a. The two commits that publish this correction - ceda9bd1 and the register republish 5d14ff9a - do change no measured surface, and unlike the first claim of that kind here this one is measured rather than asserted: git diff --name-only 7f5f840d..5d14ff9a lists exactly four paths, all under docs/governance/, and a filter for ^(src|tests|docs/architecture|docs/upstream|\\.github)/ returns nothing. Each later publication of this record is checked the same way rather than assumed: a publish commit is governance records plus the revision-bound review register republish, and nothing else. Every gate was then re-run at the tip and reproduced the recorded values, including the shared fixture digest 7df67c78...638993 at 26,571 bytes with vectors --check PASS / problems [] and the vendored subset at 71/71 files, 301,724 bytes, failures []. So the sentence is true here and was false there, and the difference is the diff, not the confidence.",
+    "zarc_labs_ZARC_head_after_repairs": "5d14ff9a",
+    "zarc_labs_ZARC_pre_main_history": "Re-measured with git ls-remote --heads origin on 2026-12-19 rather than carried: pre-main moved twice while PR #1540 was in review. 39e60daa (PR #1536) was the value first recorded here; b088e8d2 followed when PR #1541 landed, and 9978ac1a is the live value after PR #1538 landed. All three are ancestors of the campaign head - git merge-base --is-ancestor returns true for 39e60daa, 9978ac1a and main 708d5788 - so the branch carries every one of them and the PR is MERGEABLE with the base rather than rebased. A bound base revision is a claim about remote state, and remote state moves.",
+    "zarc_labs_ZARC_head_after_repairs_chain": "70c02552 (repair of the phantom import) -> ebfab285 (merge of pre-main b088e8d2, PR #1541) -> 552a2fa5 -> 11cf75c9 (register republish) -> 53237ffd (merge of pre-main 9978ac1a, PR #1538) -> 7f5f840d (register republish, verdict 50453278132) -> ceda9bd1 (this record) -> 5d14ff9a (register republish, verdict 50453578941). Merged forward rather than rebasing a published head that carried a verdict.",
+    "zarc_labs_OAIF_candidate_tree_re_measured": "2026-12-19 via gh api repos/zarc-labs/OAIF/git/commits/932cdee7d47ff94adbf844ca27daca90bb932a30: tree 69285762bd0720a38ba51d8f2b89a501153d3cf2, unchanged from the bound value, and the commit is still reachable. See platform_facts for the jq path that makes this measurement silently fail."
   },
   "pull_requests": {
     "zarc_labs_ZARC_Studio": "https://github.com/zarc-labs/ZARC-Studio/pull/812",
@@ -383,6 +386,19 @@
       "re_measured": "2026-12-19 via gh api on the remote; jobs and the architecture job log pulled and read"
     },
     {
+      "repository": "zarc-labs/ZARC",
+      "run": "50453578941",
+      "url": "https://github.com/zarc-labs/ZARC/actions/runs/50453578941",
+      "workflow": "Pre-merge verification subset",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "5d14ff9ad2db13a37e3e24def54a91cba5663ef8",
+      "event": "pull_request",
+      "why_this_head": "5d14ff9a is the pushed campaign tip: 7f5f840d carried both forward merges and the record, ceda9bd1 added this correction and 5d14ff9a republished the revision-bound review register as the final commit. PR #1540 was re-read as MERGEABLE with base 9978ac1a at this head. The diff from the previously verified head is four docs/governance paths and nothing else, so the verdict for 7f5f840d and the verdict for this head describe the same measured surfaces.",
+      "same_limits_as_50453278132": "Still the pre-merge subset, so the same exclusions apply: neither test_oaif_200_shared_vectors nor test_review_register_currency is in it, and master_rtm --check, generate_test_command_map --check, verify-assessment-pins and the vendored-subset verification remain consolidated post-merge gates. Those were re-run locally at this exact tip, with the outputs in reproduction.zarc_gates_re_measured_at_5d14ff9a.",
+      "re_measured": "2026-12-19 via gh api on the remote after conclusion; head_sha matched the full 40-hex tip"
+    },
+    {
       "reasoning": "Neither consumer repository runs CI on a pre-main push (Studio's pilot triggers on push to main plus workflow_dispatch; ZARC's consolidated verdict likewise), so the green verdicts above are the arbiter for the merged trees only because each merged commit's tree object was measured identical to the verified head - not because CI observed the merge. A verdict for each new head in this campaign is dispatched and must be reported when it concludes; no row above cites an in-flight run as verification."
     }
   ],
@@ -431,7 +447,25 @@
       "python tools/architecture.py check",
       "python tools/reuse_catalog.py"
     ],
-    "expected_shared_digest": "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 (26571 bytes, 22 vectors)"
+    "expected_shared_digest": "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 (26571 bytes, 22 vectors)",
+    "zarc_gates_re_measured_at_5d14ff9a": {
+      "revision": "5d14ff9ad2db13a37e3e24def54a91cba5663ef8",
+      "measured": "2026-12-19, all commands run in this checkout at this tip, outputs quoted as printed",
+      "working_tree": "git status --porcelain empty before and after the battery",
+      "commands": {
+        "oaif_candidate_vectors --check": "status PASS, vectors 22, executed 22, problems [], digest 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993",
+        "package-layering --check": "PASS: 20 package edge(s) over 7 package(s) agree with docs/architecture/5.0.0/package-layering.json and .md; 7 mutual pair(s) are declared as acknowledged debt",
+        "package-layering --verify-reproducible": "PASS: ... follow from the measured tree; measured_at_revision is excluded because it records the checkout of the last refresh",
+        "generate_test_command_map --check": "test-command-map current: 576 suites, 52 discovery rules",
+        "master_rtm --check": "CURRENT: 10 master traceability artifacts match the registers",
+        "oaif_vendor --check": "status PASS, files_on_disk 71, files_verified 71, failures [], total_bytes 301724",
+        "python -m engineering pipeline verify-assessment-pins": "PASS: 3957 pin(s) reproduced against the bases they declare; 1727 differ from 5d14ff9ad2db and are enumerated as current content that has not been reviewed; identity_failures 0, declared_non_validating_pins 0, records 428, source_commit 5d14ff9ad2db...",
+        "unittest tests.test_oaif_200_shared_vectors tests.test_oaif200_canonical_anchors": "Ran 28 tests OK",
+        "unittest tests.test_review_register_currency": "Ran 23 tests OK",
+        "review_register --check --revision <register's own revision>": "rows 2789, findings []"
+      },
+      "note": "verify-assessment-pins is recorded with both halves on purpose: PASS over 3,957 pins with 0 identity failures AND 1,727 drifted pins across 350 records. Its source_commit tracked this tip as it moved, which is the gate telling the truth about a branch under review rather than a stale number. Green means no pin was silently refreshed, not that the ledger is current."
+    }
   },
   "summary_counts": {
     "dimensions": 22,
@@ -464,6 +498,7 @@
   ],
   "platform_facts": {
     "conflicting_pr_gets_no_pull_request_checks": "Measured, not inferred: pushing 70c02552 to PR #1540 produced no run at all. gh api actions/runs?head_sha=<40-hex> returned empty and the PR's statusCheckRollup was blank, while the same workflow ran four other PRs' heads in that window. The PR was CONFLICTING, because pre-main had moved. After merging pre-main forward and pushing 7f5f840d, the run appeared within seconds. Consequence for anyone reading a green dashboard: a red-absent check and an absent check are different states, and a PR that silently stops receiving verdicts can look merely idle.",
-    "studio_has_no_pull_request_ci": "Studio runs no per-PR CI and its consolidated pilot triggers on push to main plus workflow_dispatch, so a Studio candidate head has zero observed runs unless one is dispatched. Foundation checks (verify.yml, permissions: contents: read) is the dispatchable read-only gate and is the one that ran; the consolidated pilot was deliberately not dispatched at a candidate ref because its jobs hold pages: write."
+    "studio_has_no_pull_request_ci": "Studio runs no per-PR CI and its consolidated pilot triggers on push to main plus workflow_dispatch, so a Studio candidate head has zero observed runs unless one is dispatched. Foundation checks (verify.yml, permissions: contents: read) is the dispatchable read-only gate and is the one that ran; the consolidated pilot was deliberately not dispatched at a candidate ref because its jobs hold pages: write.",
+    "gh_api_git_commits_tree_is_top_level": "Measured trap: gh api repos/<r>/git/commits/<sha> --jq .commit.tree.sha returns null, because GitHub's git/commits response puts the tree object at the TOP level (.tree.sha), while .commit holds git's commit metadata. A null there reads like 'the tree changed' or 'the pinned revision is unverifiable' and is neither - it is a wrong path. Query .tree.sha, or pass the result through a real JSON reader and print both shapes. The same class as an empty --jq read in a waiter: a null from the wrong path is a failed measurement, never a finding."
   }
 }
