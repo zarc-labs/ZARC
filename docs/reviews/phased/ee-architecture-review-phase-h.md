@@ -54,12 +54,18 @@ The ZARC architecture defines a comprehensive E/E architecture through 30 compon
 
 ### 3.2 Sensor/Actuator Models
 - `simulation/peripheral-models/sensor-actuator/` — generic sensor and actuator peripheral
-- `simulation/peripheral-models/adc-voltage/` — analog sensor interface
-- `simulation/peripheral-models/dac/` — analog actuator output
-- `simulation/peripheral-models/gpio/` — digital I/O
-- `simulation/peripheral-models/pwm-duty/` — PWM actuator control
+- `simulation/renode/peripherals/adc-voltage/` — analog sensor interface. Zephyr native test app on the Renode STM32H743 model; compares exact 16-bit simulated counts, "not physical accuracy or calibration"
+- `simulation/renode/peripherals/dac/` — analog actuator output. Zephyr native test app; "no physical voltage, duty cycle or reset timing is implied by any of these records"
+- `simulation/renode/peripherals/gpio/` — digital I/O. Zephyr native test app; "no timing or electrical claim"
+- `simulation/renode/peripherals/pwm-duty/` — PWM actuator control. Zephyr native test app; "attempts to measure 20 ms period / 50% duty against virtual time and model output. Does not establish physical timing"
 - `simulation/virtual-lab/models/sensors/` — virtual lab sensor models
 - `simulation/virtual-lab/models/actuators/` — virtual lab actuator models
+
+The four entries above were corrected on 2026-12-19: they were cited at
+`simulation/peripheral-models/<name>/`, which does not exist for any of them. The fixtures
+live under `simulation/renode/peripherals/` and are Zephyr native test applications that
+drive Renode's built-in STM32H743 peripherals, not peripheral models of their own — see
+`simulation/renode/peripherals/README.md`, "Candidate feasibility only; acceptance NOT RUN".
 
 ### 3.3 Gateway Models
 - CAN FD binding (CMP-010) with frame mapping and timeout rules
@@ -73,11 +79,11 @@ The ZARC architecture defines a comprehensive E/E architecture through 30 compon
 
 | Channel | Model | Provider | Fidelity |
 |---|---|---|---|
-| CAN/CAN FD | `src/runtime/core/bindings/canfd/`, `simulation/virtual-lab/models/peripherals/can.py` | Renode / native | Frame-level. The virtual-lab model self-declares `MODEL_SCOPE = "behavioural-approximation, not protocol-conformant"` and `PROTOCOL_CONFORMANT = False`, so this is frame-level without protocol conformance |
+| CAN/CAN FD | `src/runtime/core/bindings/canfd/`, `simulation/renode/peripherals/canfd/`, `simulation/renode/peripherals/canfd-peer/`, `simulation/virtual-lab/models/peripherals/can.py` | Renode / native | Frame-level. The two Renode-side entries are Zephyr native test applications driving Renode's built-in STM32H743 peripheral: the loopback fixture verifies a 64-byte payload with "no physical bit timing or multi-node FD claim", the peer fixture has "no real-world bus connection". The virtual-lab model self-declares `MODEL_SCOPE = "behavioural-approximation, not protocol-conformant"` and `PROTOCOL_CONFORMANT = False`, so it is frame-level without protocol conformance. This row previously cited `simulation/peripheral-models/canfd/`, which does not exist |
 | FlexRay | `simulation/providers/flexray/`, `silkit/` | SIL Kit | Protocol-level |
 | Ethernet | SOME/IP, DDS, MQTT bindings | CMP-011 | Middleware-level |
-| I2C/I3C | `simulation/renode/peripherals/i2c/`, `simulation/peripheral-models/i3c-qemu/` | Renode/QEMU | Register-level. The I2C path previously cited here, `simulation/peripheral-models/i2c/`, does not exist; the model lives under `simulation/renode/peripherals/` |
-| SPI | `simulation/peripheral-models/spi/`, `mspi-native/` | Renode | Register-level |
+| I2C/I3C | `simulation/renode/peripherals/i2c/`, `simulation/peripheral-models/i3c-qemu/` | Renode/QEMU | Declared mock. The I2C fixture uses the stock board pin mapping against a Renode mock target at 0x42 and the firmware must match both bytes — "a declared mock, not a sensor model or bus electrical validation". This row previously cited `simulation/peripheral-models/i2c/` and graded the result "Register-level"; the path does not exist and the grading was wrong for the fixture that does |
+| SPI | `simulation/renode/peripherals/spi/`, `simulation/peripheral-models/mspi-native/` | Renode | Candidate model extension. The SPI1 fixture uses the real H7 register model at the address and IRQ in the pinned Zephyr DTS, registered to the existing SPI1 RCC alias, "with an explicit mock response, not a physical sensor or a proven chip-select or DMA implementation"; the pinned common STM32H7 model declares SPI4 and QSPI, not SPI1. This row previously cited `simulation/peripheral-models/spi/`, which does not exist |
 | UART | `src/runtime/core/bindings/uart/` | Runtime | Byte-stream |
 | Host link | `src/runtime/core/bindings/native-app/` | Runtime | Broker-mediated |
 
