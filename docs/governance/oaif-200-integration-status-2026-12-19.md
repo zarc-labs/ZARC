@@ -245,15 +245,18 @@ and who may change each, are in the cutover plan.
    `python3 -m engineering.tooling.verification.aggregate_verification premerge-admissibility`, which
    probes every `tests/test_oaif200_*.py` in the tree in a child interpreter with PyYAML withdrawn —
    the profile this gate really runs in — and refuses unless the wired set equals the admissible set.
-   Measured at `14d61055` (the wiring commit): admissible `candidate_pin` (41), `cross_repo_inventory` (20),
+   Measured at `a79eaace`, after merging #1579: admissible `candidate_pin` (41),
+   `cross_repo_inventory` (25),
    `format_token_coverage` (22), `legacy_token_adjudication` (12), `representation` (13), `source_rules`
    (31, of which 14 skip with `NOT_RUN: pyyaml is not installed`); not admissible `canonical_anchors`,
    `contract_surface`, `read_dialect_differential`, `yaml_refusals` (which collects no tests and refuses
    in `setUpClass`: "PyYAML is absent, so every refusal below would be an import error wearing a test's
    clothes; that is a finding, not a pass"). After the change the map lists two executors for each of the
    six and one for each of the four, `discovery_rules` stays 52, `suites_only_in_aggregate_campaign`
-   218 → 212 and `suites_with_one_executor` 238 → 232; the gate's pre-merge surface becomes 270 tests
-   across 13 modules, ~60 s of measured local runtime for the six added suites.
+   218 → 212 and `suites_with_one_executor` 238 → 232; the gate's pre-merge surface becomes 275 tests
+   across 13 modules, ~60 s of measured local runtime for the six added suites. Re-measuring the probe
+   after merging #1579 is what caught that `cross_repo_inventory` had grown from 20 tests to 25 on the
+   sibling branch: the partition (six admissible, four not) held, the numbers did not.
 
    Provisioning the reader inside the gate was measured and rejected, not assumed: `HEAVY_GATE_EVIDENCE`
    lists `pip install`, so a one-line `python3 -m pip install pyyaml` step makes
