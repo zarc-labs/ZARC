@@ -218,8 +218,11 @@ jobs:
           # the installed host packages for this runner and no workspace checkout
           # rows. The exporter reads the file unconditionally, so an empty input is
           # silent: the scope sidecar written below states the omission inside the
-          # uploaded bundle, and the count is cross-checked against the produced SBOM
-          # rather than asserted from memory. The authoritative checkout rows come
+          # uploaded bundle. The comparison below is only one half of the screening:
+          # because this input is empty by construction, the row/component pairing
+          # cannot fail here, so the exporter contract is additionally exercised against
+          # a synthetic workspace and both inventories carry non-empty floors. The
+          # authoritative checkout rows come
           # from the container-image job of this workflow, which runs
           # simulation/renode/record-workspace.sh inside a built image that does have
           # a west workspace (the native build jobs record theirs the same way).
@@ -236,20 +239,49 @@ jobs:
           import subprocess
           import sys
 
+          from engineering.tooling.dependencies.export_native_workspace_sbom import components
+
           native = json.loads(pathlib.Path("build/sbom/native-workspace-sbom.cdx.json")
                               .read_text(encoding="utf-8"))
           python = json.loads(pathlib.Path("build/sbom/python-environment-sbom.cdx.json")
                               .read_text(encoding="utf-8"))
-          rows = [line for line in pathlib.Path("build/sbom/west-checkouts.tsv")
-                  .read_text(encoding="utf-8").splitlines() if line.strip()]
+          # rows counts only the input the exporter is contracted to convert:
+          # simulation/renode/record-workspace.sh emits UNCLONED rows for projects a
+          # workspace declares but does not clone, and the exporter skips them by design
+          # (tests/test_dependency_native_sbom.py). Counting them as expected components
+          # would make this comparison fail on any real workspace.
+          def clonable(text):
+              return [line for line in text.splitlines()
+                      if line.strip() and not line.endswith("\tUNCLONED")]
+
+          rows = clonable(pathlib.Path("build/sbom/west-checkouts.tsv")
+                         .read_text(encoding="utf-8"))
           git_components = [item for item in native["components"]
                             if str(item.get("bom-ref", "")).startswith("git:")]
+          host_components = [item for item in native["components"]
+                             if str(item.get("bom-ref", "")).startswith("pkg:deb/")]
+          # Positive control: the input below is deliberately empty, so the row/component
+          # pairing on it cannot fail and proves nothing on its own. Exercise the same
+          # contract against a synthetic workspace first so a broken exporter is caught
+          # here rather than in a job that has real rows to hide behind.
+          probe = components("zephyr\tv4.2.0\t" + "a" * 40 + "\noptional\tmain\tUNCLONED\n", "")
+          if [item["bom-ref"] for item in probe] != ["git:zephyr@" + "a" * 40]:
+              raise SystemExit(f"workspace exporter contract probe failed: {probe}")
           # Self-consistency: the deliberately empty input must show up as an empty
           # section. A mismatch means the sidecar would be describing a different
           # artifact than the one being uploaded.
           if len(git_components) != len(rows):
               raise SystemExit(f"native SBOM has {len(git_components)} workspace components but "
                                f"{len(rows)} checkout rows were supplied")
+          # Floors the empty-input case left unasserted: both SBOMs claim a scope that is
+          # non-empty on any runner this job can run on, so zero components means the
+          # exporter stopped reading its source rather than that the source is empty.
+          if not python["components"]:
+              raise SystemExit("python SBOM has no components, so no installed distribution "
+                               "was found in this interpreter")
+          if not host_components:
+              raise SystemExit(f"native SBOM has no host package components "
+                               f"({len(native['components'])} components, none pkg:deb/)")
           scope = {
               "schema": "zarc.sbom-scope/1",
               "generated_by": ".github/workflows/verify-distribution-packaging.yml",
@@ -271,10 +303,11 @@ jobs:
                   "native-workspace-sbom.cdx.json": {
                       "component_count": len(native["components"]),
                       "workspace_checkout_count": len(git_components),
+                      "host_package_component_count": len(host_components),
                       "scope": "installed Debian packages of this runner only",
                       "omissions": [{
                           "what": "Zephyr west workspace source checkouts",
-                          "count": 0,
+                          "count": len(rows),
                           "why": "this job provisions no west workspace, so build/sbom/"
                                  "west-checkouts.tsv is deliberately empty, and the exporter "
                                  "reads it unconditionally and emits no workspace components",
