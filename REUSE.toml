@@ -45,6 +45,18 @@ precedence = "override"
 SPDX-FileCopyrightText = "2010-2023 Three.js Authors"
 SPDX-License-Identifier = "MIT"
 
+# Verbatim upstream copies of the OAIF 2.0.0 frozen review candidate, retained for
+# offline interface-authority reference. ZARC asserts no authorship of these bytes;
+# their integrity is fixed by docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json.
+# Upstream records normative admission as NOT_APPROVED, rights clearance as
+# NOT_RECORDED and consumer cutover as NOT_AUTHORIZED, so this copy is review-only
+# material pending the LC-01 provenance screening and is not a redistribution grant.
+[[annotations]]
+path = ["docs/upstream/oaif-2.0.0/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream states no explicit copyright line at 932cdee7)"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Newly authored first-party licensing policy and its regression test.
 # Retain aggregate MIT annotations on legacy material until artifact-level review.
 [[annotations]]
