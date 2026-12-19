@@ -62,6 +62,9 @@
       ],
       "workflow_references": [],
       "documentation_references": [
+        "docs/reviews/phased/ee-architecture-review-phase-h.md",
+        "docs/reviews/phased/standards-applicability-matrix-phase-l.md",
+        "docs/reviews/phased/vehicle-network-review-phase-i.md",
         "docs/verification/vhl-physical-replacement-review.md",
         "simulation/virtual-lab/README.md"
       ],

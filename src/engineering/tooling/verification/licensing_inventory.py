@@ -44,7 +44,10 @@ import json
 from pathlib import Path
 import re
 import sys
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 
 from .source_quality import git, identity, inventory, load_json
 
@@ -154,6 +157,10 @@ def reuse_annotations(root, name=REUSE_FILE):
     skipped.
     """
     path = Path(root) / name
+    if tomllib is None:
+        raise ValueError(
+            "%s needs the tomllib stdlib module, which requires Python 3.11; on a lower "
+            "interpreter SPDX annotations cannot be verified" % name)
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
