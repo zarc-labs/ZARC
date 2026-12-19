@@ -42,9 +42,12 @@ How the verdict workflow is identified. Not by a name grep. A workflow whose nam
 happens to contain "consolidated" proves nothing, and conversely the absence of a keyword in
 `.github/workflows/` does not prove a check is ungated, because a workflow can be invoked
 indirectly through `uses:`. This script reads the pinned Studio tree and takes the entry point to
-be the unique file that declares a `push` trigger and is not named by any other workflow's
-`uses:`, then takes the verdict job to be the unique job whose `needs:` covers every `uses:` job
-in that file. Zero or several candidates is a measurement failure, not a guess. The
+be the unique file that declares a `push` trigger, is not named by any other workflow's `uses:`,
+CALLS at least one child workflow, and carries exactly one job whose `needs:` covers every `uses:`
+job in that file on `if: always()`. A push trigger alone does not make a workflow the consolidated
+verdict: a standalone push-triggered check that calls nothing and aggregates nothing cannot record
+a verdict, so it is disqualified by topology rather than by name. Zero or several qualifying
+candidates is a measurement failure, not a guess. The
 `GET /actions/workflows` listing is not used as a source of topology: a deleted workflow can
 remain listed there as `active`.
 
@@ -143,31 +146,48 @@ def resolve_consolidated_entry(workflow_dir: Path):
         called |= _uses_targets(source)
     roots = [name for name, source in sources.items()
              if re.search(r"^\s*push:", _on_block(source), re.M) and name not in called]
-    if len(roots) != 1:
+    qualified = {}
+    for name in roots:
+        shape = _aggregate_verdict_job(sources[name])
+        if shape is not None:
+            qualified[name] = shape
+    if len(qualified) != 1:
         raise MeasurementError(
-            "consolidated entry point is not unique: push-triggered uncalled workflows are %s; "
-            "refusing to guess which one records the verdict"
-            % (", ".join(sorted(roots)) or "none"))
-    entry = roots[0]
+            "consolidated entry point is not unique: push-triggered uncalled workflows are %s, "
+            "of which %s carry a verdict job that needs every child they call on `if: always()`; "
+            "exactly one must, refusing to guess which one records the verdict"
+            % (", ".join(sorted(roots)) or "none",
+               ", ".join(sorted(qualified)) or "none"))
+    entry, (children, verdict) = next(iter(qualified.items()))
     source = sources[entry]
+    name = re.search(r"^name:[ \t]+(\S.*)$", source, re.M)
+    return {"workflow_file": entry,
+            "workflow_name": (name.group(1).strip().strip("'\"") if name else ""),
+            "verdict_job": verdict,
+            "child_count": len(children),
+            "topology": "local-tree"}
+
+
+def _aggregate_verdict_job(source: str):
+    """(called children, verdict job) for a consolidated entry, or None if it is not one.
+
+    A workflow qualifies only by topology: it must call at least one child workflow, and it must
+    carry exactly one job whose `needs:` covers every called child and which runs on
+    `if: always()`. Returning None is a disqualification, never a pass, so a push-triggered
+    standalone check cannot be mistaken for the verdict and two aggregating entries cannot be
+    silently resolved in favour of whichever sorts first.
+    """
     jobs = re.findall(r"^  ([A-Za-z0-9_-]+):\n", source, re.M)
     children = [job for job in jobs
                 if re.search(r"^    uses: ", _job_block(source, job) or "", re.M)]
     if not children:
-        raise MeasurementError("consolidated entry %s calls no workflow" % entry)
+        return None
     verdicts = [job for job in jobs
                 if set(_job_needs(_job_block(source, job))) >= set(children)
                 and "    if: always()" in (_job_block(source, job) or "")]
     if len(verdicts) != 1:
-        raise MeasurementError(
-            "verdict job of %s is not unique: candidates %s"
-            % (entry, ", ".join(sorted(verdicts)) or "none"))
-    name = re.search(r"^name:[ \t]+(\S.*)$", source, re.M)
-    return {"workflow_file": entry,
-            "workflow_name": (name.group(1).strip().strip("'\"") if name else ""),
-            "verdict_job": verdicts[0],
-            "child_count": len(children),
-            "topology": "local-tree"}
+        return None
+    return children, verdicts[0]
 
 
 def _job_block(source: str, job: str):

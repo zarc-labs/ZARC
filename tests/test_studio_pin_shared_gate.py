@@ -49,6 +49,42 @@ def run_of(run_id, status, conclusion, workflow="main-verification-pilot.yml", n
             "conclusion": conclusion, "path": ".github/workflows/" + workflow}
 
 
+# Workflow topologies for the entry-point resolver, written as the shapes the real repos use rather
+# than as minimal strings: the resolver parses raw YAML text, so indentation is part of the fixture.
+AGGREGATOR = """name: Consolidated main verification
+on:
+  push:
+    branches: [main]
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    uses: ./.github/workflows/audit.yml
+  package:
+    runs-on: ubuntu-latest
+    uses: ./.github/workflows/package.yml
+  required-verdict:
+    needs:
+      - audit
+      - package
+    if: always()
+    runs-on: ubuntu-latest
+"""
+STANDALONE = """name: Generated surface drift
+on:
+  push:
+    branches: [pre-main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+"""
+CHILD = """name: %s
+on:
+  workflow_call:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+"""
+
 class StudioPinSharedGateTests(unittest.TestCase):
     def test_script_declares_the_supported_severities(self):
         content = SCRIPT.read_text(encoding="utf-8")
@@ -209,6 +245,57 @@ class StudioPinGreenGateTests(unittest.TestCase):
                     "ubuntu\n" % name, encoding="utf-8")
             with self.assertRaises(GREEN.MeasurementError):
                 GREEN.resolve_consolidated_entry(directory)
+
+    def test_an_aggregating_entry_wins_over_a_second_push_trigger(self):
+        # 2026-12-19: a second push-triggered workflow that records no verdict made the entry point
+        # non-unique, and the resolver aborted. A pin whose verdict can never be certified is not a
+        # measurement of an unverified pin, it is a permanent block, so the entry is qualified by
+        # topology (calls children and aggregates all of them on `if: always()`) not by trigger count.
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = self._topology(tmp, {"drift.yml": STANDALONE, "pilot.yml": AGGREGATOR})
+            entry = GREEN.resolve_consolidated_entry(directory)
+            self.assertEqual(entry["workflow_file"], "pilot.yml")
+            self.assertEqual(entry["workflow_name"], "Consolidated main verification")
+            self.assertEqual(entry["verdict_job"], "required-verdict")
+            self.assertEqual(entry["child_count"], 2)
+            self.assertEqual(entry["topology"], "local-tree")
+
+    def test_a_push_trigger_without_a_verdict_job_never_qualifies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = self._topology(tmp, {"drift.yml": STANDALONE})
+            with self.assertRaises(GREEN.MeasurementError) as caught:
+                GREEN.resolve_consolidated_entry(directory)
+            self.assertIn("of which none", str(caught.exception))
+
+    def test_a_verdict_job_that_skips_a_called_child_does_not_qualify(self):
+        # Half an aggregation is not an aggregate: a job that ignores one called child cannot be the
+        # record of the whole run, so it must disqualify the file rather than resolve to it.
+        with tempfile.TemporaryDirectory() as tmp:
+            partial = AGGREGATOR.replace("      - package\n", "")
+            directory = self._topology(tmp, {"drift.yml": STANDALONE, "pilot.yml": partial})
+            with self.assertRaises(GREEN.MeasurementError):
+                GREEN.resolve_consolidated_entry(directory)
+
+    def test_two_aggregating_entries_still_refuse_to_guess(self):
+        # Qualification narrows ambiguity, it does not end it. Two real verdicts means two candidate
+        # verdicts, and the error names both so the owner sees which two workflows must be reconciled.
+        with tempfile.TemporaryDirectory() as tmp:
+            second = AGGREGATOR.replace("Consolidated main verification", "Second consolidated")
+            directory = self._topology(tmp, {"one.yml": AGGREGATOR, "two.yml": second})
+            with self.assertRaises(GREEN.MeasurementError) as caught:
+                GREEN.resolve_consolidated_entry(directory)
+            message = str(caught.exception)
+            for name in ("one.yml", "two.yml"):
+                self.assertIn(name, message)
+
+    def _topology(self, tmp, files):
+        directory = Path(tmp) / "workflows"
+        directory.mkdir()
+        for name, source in files.items():
+            (directory / name).write_text(source, encoding="utf-8")
+        for child in ("audit.yml", "package.yml"):
+            (directory / child).write_text(CHILD % child, encoding="utf-8")
+        return directory
 
 
 if __name__ == "__main__":
