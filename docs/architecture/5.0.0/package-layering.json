@@ -81,7 +81,7 @@
       "role": "downward"
     },
     "tooling->local_exchange": {
-      "count": 29,
+      "count": 30,
       "note": "",
       "role": "downward"
     },
@@ -111,7 +111,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "c06bd7c9",
+  "measured_at_revision": "76e5ded3",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
