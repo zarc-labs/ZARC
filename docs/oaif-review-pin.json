@@ -1,4 +1,22 @@
 {
+  "//": "SUPERSEDED for live consumption by the OAIF 2.0.0 candidate records named in superseding_records below. Agent-authored governance record; it is NOT an independent human review, and no reviewer, approver or review date is recorded here because none was supplied. Every historical value below is preserved unchanged so the superseded 0.1.0-candidate.1 claims stay auditable. This record names the superseding authority; it does not transfer authority. Upstream authorization.gates.consumer_cutover is NOT_AUTHORIZED in the 2.0.0 candidate pin and nothing added here changes that. Measured 2026-12-19.",
+  "superseded_by": "docs/oaif-2.0.0-candidate-pin.json",
+  "superseded_on": "2026-12-19",
+  "superseding_records": [
+    {
+      "path": "docs/oaif-2.0.0-candidate-pin.json",
+      "repository": "zarc-labs/ZARC",
+      "state_at_measurement": "ON_PRE_MAIN",
+      "note": "Present at origin/pre-main 18b44a6fca48ec803e55c916fe1676b3c93c3620 (git ls-remote 2026-12-19T08:21:32Z)."
+    },
+    {
+      "path": "docs/governance/oaif-2-0-0-candidate-pin.json",
+      "repository": "zarc-labs/ZARC",
+      "state_at_measurement": "OPEN_PR_NOT_MERGED",
+      "note": "Arrives on zarc-labs/ZARC#1535 (head 67af0dfcd36f42891fe82b96f5744a49c1b06b01, base pre-main, state OPEN at 2026-12-19T08:21:32Z). Absent at origin/pre-main at measurement time. Two candidate pins for the same upstream candidate exist and their reconciliation is NOT done and NOT claimed here."
+    }
+  ],
+  "provenance": "DELEGATED_AGENT_GOVERNANCE_2026-12-19",
   "schema": "oaif.consumer-review-pin/1",
   "candidate_repository": "zarc-labs/OAIF",
   "candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
