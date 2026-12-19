@@ -1,0 +1,10 @@
+VERSION "OAIF review"
+
+NS_ :
+
+BS_:
+
+BU_: OaifSource OaifSink
+
+BO_ 100 OaifObservation: 4 OaifSource
+ SG_ count : 0|32@1+ (1,0) [0|4294967295] "" OaifSink

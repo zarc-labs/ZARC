@@ -1,0 +1,1589 @@
+{
+  "format": "oaif.binding-catalog/2.0.0",
+  "scope": "Representative worldwide evaluation register; open-ended, not exhaustive. Regions are research scope, not market or regulatory claims. No row implies production certification.",
+  "entries": [
+    {
+      "id": "RFC-8259",
+      "name": "JSON",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc8259",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "json_u32",
+      "profile_version": "1.0.0",
+      "scope": "Canonical uint32 scalar only",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "XML-1-0",
+      "name": "XML",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.w3.org/TR/xml/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "xml_u32",
+      "profile_version": "1.0.0",
+      "scope": "Exact single uint32 value element; no namespaces, DTD, external entities or XSD import",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "RFC-8949",
+      "name": "CBOR",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc8949",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "cbor_u32",
+      "profile_version": "1.0.0",
+      "scope": "Deterministic unsigned integer major type 0 to 32 bits",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "PROTOBUF",
+      "name": "Protocol Buffers",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://protobuf.dev/programming-guides/encoding/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "protobuf_u32",
+      "profile_version": "1.0.0",
+      "scope": "Proto2 required field 1 uint32, canonical single varint; no unknown fields, RPC or generated SDK conformance",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "MSGPACK",
+      "name": "MessagePack",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://github.com/msgpack/msgpack/blob/master/spec.md",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "msgpack_u32",
+      "profile_version": "1.0.0",
+      "scope": "Minimal unsigned integer encoding only",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "CAN-CLASSIC",
+      "name": "Classical CAN payload",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.can-cia.org/can-knowledge/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "can_payload_u32_le",
+      "profile_version": "1.0.0",
+      "scope": "Four-byte synthetic payload, unsigned start bit 0 little-endian; no arbitration ID, frame transfer or bus test",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "MODBUS",
+      "name": "Modbus",
+      "layer": "industrial",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "modbus_read_u32",
+      "profile_version": "1.0.0",
+      "scope": "Function 03 read response PDU, two unsigned 16-bit registers, explicitly high word first; fixed synthetic loopback TCP request/response; no production TCP/RTU routing, arbitrary requests or device",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "HTTP-OPENAPI",
+      "name": "HTTP/1.1 + OpenAPI",
+      "layer": "application",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://spec.openapis.org/oas/v3.1.1.html",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "http_openapi_u32",
+      "profile_version": "1.0.0",
+      "scope": "Read-only GET returning uint32 JSON and generated OpenAPI 3.1.1 schema; actual loopback exchange",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "CLOUDEVENTS",
+      "name": "CloudEvents",
+      "layer": "event",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://github.com/cloudevents/spec/tree/v1.0.2/cloudevents",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "cloudevents_u32",
+      "profile_version": "1.0.0",
+      "scope": "Structured JSON 1.0 synthetic event context plus uint32 data and loopback HTTP structured-mode POST; not broker delivery, deduplication or native SDK conformance",
+      "qualification": "Broaden types and interaction behavior; independent native-stack/vendor and applicable hardware campaign; verify applicable versions and rights.",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "AUTOSAR-CLASSIC",
+      "name": "AUTOSAR Classic / ARXML",
+      "layer": "automotive_model",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.autosar.org/standards/classic-platform/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared ARXML import/export; signal/service types, SWC ports, deployment, timing and E2E",
+      "exercise_kind": null
+    },
+    {
+      "id": "AUTOSAR-ADAPTIVE",
+      "name": "AUTOSAR Adaptive / ARXML",
+      "layer": "automotive_model",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.autosar.org/standards/adaptive-platform/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Service instances, methods/events/fields, manifests, lifecycle and actual stack",
+      "exercise_kind": null
+    },
+    {
+      "id": "AUTOSAR-FO",
+      "name": "AUTOSAR Foundation / SOME/IP",
+      "layer": "vehicle_network",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.autosar.org/standards/foundation/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Serialization, request correlation, SOME/IP-SD lifecycle and target-stack interop",
+      "exercise_kind": null
+    },
+    {
+      "id": "IFEX",
+      "name": "COVESA IFEX",
+      "layer": "automotive_model",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://covesa.github.io/ifex/specification/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "ifex_event_u32",
+      "profile_version": "1.0.0",
+      "scope": "Exact restricted IFEX core event with one uint32 input; native YAML document projection/assessment; no IFEX compiler/native generator.",
+      "qualification": "Independent IFEX model importer/exporter, namespaces/types/errors and generator",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "VSS",
+      "name": "COVESA VSS",
+      "layer": "vehicle_data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://covesa.github.io/vehicle_signal_specification/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "vss_sensor_u32",
+      "profile_version": "1.0.0",
+      "scope": "Exact restricted synthetic read-only uint32 vspec leaf/branch projection and round-trip assessment; no VSS toolchain, catalog import or full model qualification.",
+      "qualification": "Versioned signal catalog mapping, units, typed values, metadata and access",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "VISS",
+      "name": "COVESA VISS",
+      "layer": "vehicle_data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://covesa.github.io/vehicle-information-service-specification/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Native server/client, read/subscribe/write policy, errors and version pin",
+      "exercise_kind": null
+    },
+    {
+      "id": "USERVICES",
+      "name": "COVESA uServices",
+      "layer": "automotive_model",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://github.com/COVESA/uservices",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Service API, semantics, ports and reference implementation",
+      "exercise_kind": null
+    },
+    {
+      "id": "UPROTOCOL",
+      "name": "Eclipse uProtocol",
+      "layer": "automotive_model",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://uprotocol.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Addressing, message attributes, transport and RPC/event interoperability",
+      "exercise_kind": null
+    },
+    {
+      "id": "SCORE",
+      "name": "Eclipse S-CORE",
+      "layer": "automotive_model",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://eclipse.dev/score/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Runtime integration and selected IPC/API semantics",
+      "exercise_kind": null
+    },
+    {
+      "id": "ECLIPSE-AAF",
+      "name": "Eclipse Automotive API Framework",
+      "layer": "automotive_model",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://projects.eclipse.org/projects/automotive.autoapiframework",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Model/type import/export and generated API checks",
+      "exercise_kind": null
+    },
+    {
+      "id": "FRANCA",
+      "name": "Franca IDL and CommonAPI",
+      "layer": "automotive_model",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://github.com/franca/franca",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Type signatures, client/server lifecycle, broadcast and generated bindings",
+      "exercise_kind": null
+    },
+    {
+      "id": "YORIITO",
+      "name": "JASPAR Yoriito Vehicle API",
+      "layer": "vehicle_data",
+      "regions": [
+        "Japan",
+        "global"
+      ],
+      "reference": "https://yoriito.dev/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Version-pinned Yoriito server/client and VSS value/availability semantics",
+      "exercise_kind": null
+    },
+    {
+      "id": "AGL",
+      "name": "Automotive Grade Linux interfaces",
+      "layer": "automotive_model",
+      "regions": [
+        "global",
+        "Japan"
+      ],
+      "reference": "https://www.automotivelinux.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared APIs and actual AGL integration",
+      "exercise_kind": null
+    },
+    {
+      "id": "ANDROID-VHAL",
+      "name": "Android Automotive VHAL",
+      "layer": "vehicle_data",
+      "regions": [
+        "global",
+        "North America"
+      ],
+      "reference": "https://source.android.com/docs/automotive/vhal",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Property IDs/areas, permissions, availability, timestamp and AIDL",
+      "exercise_kind": null
+    },
+    {
+      "id": "AIDL",
+      "name": "Android AIDL",
+      "layer": "component",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://source.android.com/docs/core/architecture/aidl",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Binder typed calls, parcelables, versioning and process identity",
+      "exercise_kind": null
+    },
+    {
+      "id": "SOAFEE",
+      "name": "SOAFEE automotive deployment interfaces",
+      "layer": "component",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.soafee.io/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Deployment descriptor and independent target execution",
+      "exercise_kind": null
+    },
+    {
+      "id": "CAN-FD",
+      "name": "CAN FD",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.can-cia.org/can-knowledge/can-fd",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "canfd_linux_abi_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual C/Linux CAN FD user-space struct and independent byte check. Offline synthetic payload only; no CAN socket, controller or bus timing.",
+      "qualification": "FD payload/DLC, timing and physical network",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "CAN-XL",
+      "name": "CAN XL",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.can-cia.org/can-knowledge/can-xl",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "canxl_linux_abi_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual C/Linux CAN XL user-space header and 64-byte synthetic data, independently checked. No bus, physical layer, security or timing.",
+      "qualification": "XL frame format, payload, addressing and qualified hardware",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "DBC",
+      "name": "DBC signal database",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.vector.com/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "dbc_signal_u32",
+      "profile_version": "1.0.0",
+      "scope": "Original standalone DBC synthetic frame and unsigned little-endian 32-bit signal; exact restricted text/signal assessment, no bus or general DBC importer.",
+      "qualification": "Rights-cleared parser, endianness/start-bit/multiplexing/scaling, bus integration",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "LIN",
+      "name": "LIN / LDF",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.lin-cia.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Schedule, checksums, signals, diagnostics on independent masters/slaves",
+      "exercise_kind": null
+    },
+    {
+      "id": "FLEXRAY",
+      "name": "FlexRay / FIBEX",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.asam.net/standards/detail/fibex/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Right-cleared network descriptions, slots, cycles and frame timing",
+      "exercise_kind": null
+    },
+    {
+      "id": "CANOPEN",
+      "name": "CANopen / CiA 301",
+      "layer": "industrial",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.can-cia.org/can-knowledge/canopen",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "canopen_sdo_u32",
+      "profile_version": "1.0.0",
+      "scope": "One service data object uploaded and downloaded as unsigned32 between the pinned CANopen master and slave over an in-process virtual CAN bus; no PDO, EMCY, NMT heartbeat, CiA 402 or physical bus timing",
+      "qualification": "Qualify PDO, EMCY and NMT state machines, electronic data store handling and physical bus timing on authorized hardware.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "J1939",
+      "name": "SAE J1939",
+      "layer": "vehicle_network",
+      "regions": [
+        "global",
+        "North America"
+      ],
+      "reference": "https://www.sae.org/standards/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "PGN/SPN, addressing, transport, units, diagnostics and hardware",
+      "exercise_kind": null
+    },
+    {
+      "id": "FMS",
+      "name": "Fleet Management System standard",
+      "layer": "vehicle_data",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.fms-standard.com/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared heavy-vehicle mappings, scaling and native CAN",
+      "exercise_kind": null
+    },
+    {
+      "id": "ISOBUS",
+      "name": "ISO 11783 / ISOBUS",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.aef-online.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Agricultural vehicle functions, task/controller semantics, hardware",
+      "exercise_kind": null
+    },
+    {
+      "id": "AUTOMOTIVE-ETH",
+      "name": "Automotive Ethernet / OPEN Alliance",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://opensig.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "ethernet_local_abi_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual native Linux Ethernet header fixture with local experimental type and 60-byte offline buffer, independently checked. No frame transmission, automotive PHY, AVB or TSN.",
+      "qualification": "Ethernet frame/PHY, VLAN and automotive target hardware",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "TSN",
+      "name": "IEEE 802.1 Time-Sensitive Networking",
+      "layer": "vehicle_network",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://1.ieee802.org/tsn/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Scheduling, synchronization, QoS and hardware latency/jitter",
+      "exercise_kind": null
+    },
+    {
+      "id": "PTP",
+      "name": "IEEE 1588 PTP and 802.1AS",
+      "layer": "timing",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://standards.ieee.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Clock domain, synchronization error and hardware timestamping",
+      "exercise_kind": null
+    },
+    {
+      "id": "UDS",
+      "name": "ISO 14229 UDS",
+      "layer": "diagnostic",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.iso.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "uds_isotp_u32",
+      "profile_version": "1.0.0",
+      "scope": "One data identifier read and written as a four-byte unsigned value through the pinned UDS library over the pinned ISO-TP stack on an in-process virtual CAN bus, with the library's own negative-response and identifier-range refusals; no ECU, no authorized test bench, no real vehicle bus, no security access or session transition",
+      "qualification": "Qualify against an authorized diagnostic test bench and real ECUs; cover sessions, security access, routines, transfer, timing parameters and every applicable transport option.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "DOIP",
+      "name": "ISO 13400 DoIP",
+      "layer": "diagnostic",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.iso.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "doip_uds_tcp_u32",
+      "profile_version": "1.0.0",
+      "scope": "One UDS read and write carried in ISO 13400 DoIP diagnostic messages over loopback TCP with the pinned DoIP client, including routing activation and the diagnostic-message positive acknowledgement; the vehicle-side responder is authored for this review and there is no authorized test bench, real ECU, TLS secure onboarding or vehicle announcement",
+      "qualification": "Qualify routing activation variants, secure authentication onboarding, timing parameter responses and multi-ECU addressing against independent DoIP stacks.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "ODX",
+      "name": "ASAM ODX",
+      "layer": "diagnostic",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/detail/odx/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared diagnostic metadata and codec",
+      "exercise_kind": null
+    },
+    {
+      "id": "OTX",
+      "name": "ASAM OTX",
+      "layer": "diagnostic",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/detail/otx/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Declarative diagnostic sequence mapping; no untrusted script execution",
+      "exercise_kind": null
+    },
+    {
+      "id": "SOVD",
+      "name": "ASAM SOVD",
+      "layer": "diagnostic",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/detail/sovd/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Versioned API/status and independent authorized diagnostic simulator",
+      "exercise_kind": null
+    },
+    {
+      "id": "XCP",
+      "name": "ASAM XCP",
+      "layer": "measurement",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/detail/xcp/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Authorized synthetic DAQ/calibration bench and timing constraints",
+      "exercise_kind": null
+    },
+    {
+      "id": "A2L",
+      "name": "ASAM MCD-2 MC / A2L",
+      "layer": "measurement",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/detail/mcd-2-mc/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared description import, addresses/units and measurement layout",
+      "exercise_kind": null
+    },
+    {
+      "id": "MDF",
+      "name": "ASAM MDF",
+      "layer": "measurement",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/detail/mdf/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "mdf_channel_u32",
+      "profile_version": "1.0.0",
+      "scope": "One MDF 4.10 file with a single uint32 measurement channel written and read by the pinned implementation; no bus trace, attachments, header variables or generator semantics",
+      "qualification": "Broaden channel types, source-info and attachments; qualify against a second implementation and ASAM conformance material; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "DDS",
+      "name": "OMG DDS / DDS-XTypes / RTPS",
+      "layer": "distributed",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.omg.org/spec/DDS/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "dds_rtps_u32",
+      "profile_version": "1.0.0",
+      "scope": "One typed uint32 sample published and taken by a CycloneDDS writer and reader on domain 0; no QoS policy, partition, discovery or RTPS wire-format inspection",
+      "qualification": "Broaden QoS, topic and XTypes type coverage; inspect RTPS wire interoperability with a second vendor stack; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "OMG-IDL",
+      "name": "OMG IDL",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.omg.org/spec/IDL/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "omg_idl_property_u32",
+      "profile_version": "1.0.0",
+      "scope": "Restricted IDL readonly unsigned long attribute; exact text assessment, no IDL compiler, DDS or CORBA runtime.",
+      "qualification": "IDL parsing, types, bounds, union discriminators and independent codegen",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "ZENOH",
+      "name": "Eclipse Zenoh",
+      "layer": "distributed",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://zenoh.io/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "zenoh_keyexpr_u32",
+      "profile_version": "1.0.0",
+      "scope": "One key-expression put received by a local subscriber through the pinned Zenoh session; no clustering, query, attachment, QoS or interest semantics",
+      "qualification": "Broaden key expressions, QoS and query/get interactions; qualify a multi-host router deployment; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "ROS2",
+      "name": "ROS 2 interfaces / actions",
+      "layer": "robotics",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://docs.ros.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Native ROS 2 actions/topics/services, QoS, frame/timing and cancellation",
+      "exercise_kind": null
+    },
+    {
+      "id": "OPCUA",
+      "name": "OPC UA and companion models",
+      "layer": "industrial",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://opcfoundation.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "opcua_variable_u32",
+      "profile_version": "1.0.0",
+      "scope": "One address-space variable written by a client and read back by the server over unsecured opc.tcp loopback; no companion models, subscriptions, methods or security policies",
+      "qualification": "Add subscriptions, methods, nodeset and companion-profile coverage; qualify a second vendor stack with security policies enabled; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "ETHERCAT",
+      "name": "EtherCAT",
+      "layer": "industrial",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.ethercat.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Process data objects, cycles, clocks and hardware",
+      "exercise_kind": null
+    },
+    {
+      "id": "PROFINET",
+      "name": "PROFINET",
+      "layer": "industrial",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.profibus.com/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Device model, cyclic IO, alarms and timing on hardware",
+      "exercise_kind": null
+    },
+    {
+      "id": "ETHERNET-IP",
+      "name": "EtherNet/IP / CIP",
+      "layer": "industrial",
+      "regions": [
+        "global",
+        "North America"
+      ],
+      "reference": "https://www.odva.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Object model, implicit/explicit messaging and target devices",
+      "exercise_kind": null
+    },
+    {
+      "id": "MQTT",
+      "name": "MQTT 3.1.1 / 5.0",
+      "layer": "event",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://mqtt.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "mqtt_publish_u32",
+      "profile_version": "1.0.0",
+      "scope": "MQTT 3.1.1 one QoS 0 non-retained PUBLISH packet under fixed synthetic topic convention; no broker, CONNECT/session, subscriptions or QoS 1/2.",
+      "qualification": "Independent broker/clients, topics, QoS, sessions, expiry and error behavior",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "AMQP",
+      "name": "AMQP 1.0",
+      "layer": "event",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.amqp.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Link/session behavior and broker testing",
+      "exercise_kind": null
+    },
+    {
+      "id": "COAP",
+      "name": "CoAP RFC 7252",
+      "layer": "application",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc7252",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "coap_read_u32",
+      "profile_version": "1.0.0",
+      "scope": "Fixed synthetic CON GET and piggybacked ACK 2.05 JSON response, actual loopback UDP; no general options, retransmission, Observe, security or native stack qualification.",
+      "qualification": "Observe, blockwise exchange, errors and constrained device",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "ASYNCAPI",
+      "name": "AsyncAPI",
+      "layer": "event",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.asyncapi.com/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "asyncapi_event_u32",
+      "profile_version": "1.0.0",
+      "scope": "AsyncAPI 3.0 one send operation/channel/message with bounded scalar payload; exact model assessment, no native parser or broker.",
+      "qualification": "Generated channels/operations/message bindings plus native brokers",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "GRPC",
+      "name": "gRPC",
+      "layer": "application",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://grpc.io/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "grpc_unary_u32",
+      "profile_version": "1.0.0",
+      "scope": "One generated unary uint32 request/response over IPv4 loopback with the pinned gRPC runtime; no TLS, streaming, deadlines, interceptors or status-code semantics",
+      "qualification": "Add streaming, cancellation, deadline and status-code behavior; qualify TLS and a second language implementation; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "GRAPHQL",
+      "name": "GraphQL",
+      "layer": "application",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://spec.graphql.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "graphql_scalar_u32",
+      "profile_version": "1.0.0",
+      "scope": "One query field executed against a schema carrying the uint32 domain as a canonical decimal scalar; GraphQL Int is signed 32-bit so it cannot carry the full domain",
+      "qualification": "Broaden to mutations, introspection and error semantics; qualify a second server implementation; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "WOT",
+      "name": "W3C WoT Thing Description",
+      "layer": "iot",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.w3.org/TR/wot-thing-description11/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "wot_property_u32",
+      "profile_version": "1.0.0",
+      "scope": "WoT TD 1.1 one read-only uint32 property with synthetic non-routable example URI, exact model assessment; no real discovery/authentication.",
+      "qualification": "Thing descriptions, forms, interaction affordances and protocol bindings",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "WEBSOCKET",
+      "name": "WebSocket RFC 6455",
+      "layer": "application",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc6455",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "websocket_json_u32",
+      "profile_version": "1.0.0",
+      "scope": "One canonical uint32 JSON text message; actual Python websockets and Node WebSocket native peers on local fixture server.",
+      "qualification": "Framing, close/error handling, actual peers and flow rules",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "QUIC",
+      "name": "QUIC / HTTP/3",
+      "layer": "distributed",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc9000",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "quic_datagram_u32",
+      "profile_version": "1.0.0",
+      "scope": "One DATAGRAM frame each way over IPv4 loopback with the pinned QUIC stack and a single-use self-signed certificate that the client validates against that same certificate as its only trust anchor; no HTTP/3, streams, connection migration or public certificate-chain trust",
+      "qualification": "Qualify streams, HTTP/3 mapping, connection migration and transport integrity against independent implementations.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "TCP",
+      "name": "TCP RFC 9293",
+      "layer": "distributed",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc9293",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "tcp_u32_be",
+      "profile_version": "1.0.0",
+      "scope": "Four-byte OAIF big-endian observation frame; independently coded data peers and actual local fragmented TCP stream; no application session semantics.",
+      "qualification": "Framing, session, timeout and reconnect; not implied by HTTP exercise",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "UDP",
+      "name": "UDP RFC 768",
+      "layer": "distributed",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc768",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "udp_u32_be",
+      "profile_version": "1.0.0",
+      "scope": "Four-byte OAIF big-endian observation datagram; native loopback datagram exchange; no reliability or discovery guarantee.",
+      "qualification": "Explicit datagram format, loss/size behavior and loopback/target tests",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "BLE",
+      "name": "Bluetooth LE / GATT",
+      "layer": "iot",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.bluetooth.com/specifications/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Services/characteristics, subscriptions and device testing",
+      "exercise_kind": null
+    },
+    {
+      "id": "MATTER",
+      "name": "Matter / Thread",
+      "layer": "iot",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://csa-iot.org/all-solutions/matter/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Clusters/data model, interactions and native devices",
+      "exercise_kind": null
+    },
+    {
+      "id": "LWM2M",
+      "name": "OMA LwM2M",
+      "layer": "iot",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://omaspecworks.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Objects/resources, registration, observation and native client/server",
+      "exercise_kind": null
+    },
+    {
+      "id": "LORAWAN",
+      "name": "LoRaWAN",
+      "layer": "iot",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://lora-alliance.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Device payload, network/application semantics and test hardware",
+      "exercise_kind": null
+    },
+    {
+      "id": "YANG",
+      "name": "IETF YANG / NETCONF / RESTCONF",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.rfc-editor.org/rfc/rfc7950",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "yang_leaf_u32",
+      "profile_version": "1.0.0",
+      "scope": "YANG 1.1 config false uint32 leaf with explicit range; exact restricted text assessment, no YANG validator/datastore/NETCONF/RESTCONF.",
+      "qualification": "Model constraints, datastore operations and independent parsers",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "AVRO",
+      "name": "Apache Avro",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://avro.apache.org/docs/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "avro_long_u32",
+      "profile_version": "1.0.0",
+      "scope": "Avro zig-zag binary signed long limited to unsigned 32-bit domain; original .avsc and cross-language codec, not native Avro SDK or schema resolution.",
+      "qualification": "Schema resolution, union/default evolution, native libraries",
+      "exercise_kind": "WIRE"
+    },
+    {
+      "id": "FLATBUFFERS",
+      "name": "FlatBuffers",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://flatbuffers.dev/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "flatbuffers_table_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual official FlatBuffers 25.2.10 Python SDK builder/table read and independent bounded table layout check. One uint32 field with file identifier; no flatc, arbitrary schemas or version compatibility.",
+      "qualification": "Schema evolution, offsets/alignment, generated peer and buffer validation",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "CAPNP",
+      "name": "Cap'n Proto",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://capnproto.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "capnp_canonical_u32",
+      "profile_version": "1.0.0",
+      "scope": "One uint32 field written and read back by the pinned Cap'n Proto compiler in canonical and packed framing, with the compiler's own domain refusal; no capabilities, services or schema evolution",
+      "qualification": "Exercise capability semantics, schema evolution and a second independent native peer; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "ARROW",
+      "name": "Apache Arrow",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://arrow.apache.org/docs/format/Columnar.html",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "arrow_c_data_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual Arrow C Data Interface compiled native producer/Python consumer, one non-null uint32 with ownership/release checks. No Arrow IPC or independent analytics framework.",
+      "qualification": "Columnar layouts, nullable arrays, IPC and independent implementations",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "PARQUET",
+      "name": "Apache Parquet",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://parquet.apache.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "parquet_column_u32",
+      "profile_version": "1.0.0",
+      "scope": "One-row single uint32 column written and read by the pinned Parquet implementation; no nested types, encoding, compression, partition or statistics claims",
+      "qualification": "Broaden types and row counts; qualify encodings, compression and statistics against a second independent implementation; verify applicable versions and rights.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "HDF5",
+      "name": "HDF5",
+      "layer": "data",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.hdfgroup.org/solutions/hdf5/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "hdf5_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual native HDF5 C library private dataset create/write/reopen/read with standard U32LE and checked rank/type; one local scalar dataset only.",
+      "qualification": "Shape, type, metadata and independent library/target",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "ONNX",
+      "name": "ONNX",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://onnx.ai/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "onnx_cpu_identity_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual ONNX Runtime 1.21 native C API CPU execution of fixed IR 8 opset 13 uint32 Identity graph; pinned header and shape/type checks. No generic model import, arbitrary operator, AI inference quality or accelerator qualification.",
+      "qualification": "Graph/artifact version, tensors, model outputs and runtime backend",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "DLPACK",
+      "name": "DLPack",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://dmlc.github.io/dlpack/latest/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "dlpack_cpu_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual NumPy DLPack CPU one-element uint32 borrowed non-writeable view, shape/type/shared memory checked; no GPU or cross-framework qualification.",
+      "qualification": "Device, lifetime, ownership and stream synchronization across libraries",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "SYCL",
+      "name": "SYCL",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://registry.khronos.org/SYCL/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Device memory, kernels, synchronization and heterogeneous targets",
+      "exercise_kind": null
+    },
+    {
+      "id": "OPENCL",
+      "name": "OpenCL",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://registry.khronos.org/OpenCL/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Buffer/events/queues and target execution evidence",
+      "exercise_kind": null
+    },
+    {
+      "id": "VULKAN",
+      "name": "Vulkan compute",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://registry.khronos.org/vulkan/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Resource ownership, memory domains, synchronization and device tests",
+      "exercise_kind": null
+    },
+    {
+      "id": "CUDA",
+      "name": "NVIDIA CUDA",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://docs.nvidia.com/cuda/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Vendor SDK rights and actual accelerator execution",
+      "exercise_kind": null
+    },
+    {
+      "id": "ROCM",
+      "name": "AMD ROCm/HIP",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://rocm.docs.amd.com/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Vendor SDK and actual accelerator execution",
+      "exercise_kind": null
+    },
+    {
+      "id": "MPI",
+      "name": "MPI",
+      "layer": "ai_hpc",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.mpi-forum.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "mpi_openmpi_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual native two-rank local Open MPI uint32 send/return via Open MPI C ABI; not a portable multi-vendor MPI adapter, cluster or collective qualification.",
+      "qualification": "Independent MPI ranks, datatype mapping, ordering, collective and failure behavior",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "C-ABI",
+      "name": "C ABI / POSIX / shared memory",
+      "layer": "component",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://pubs.opengroup.org/onlinepubs/9799919799/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "c_abi_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual compiled C uint32_t pure fixture function called through Python ctypes; no full calling-convention matrix, raw shared-memory or target ABI proof.",
+      "qualification": "Calling convention, layout/alignment, cross-process lifetime and synchronization",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "RUST-FFI",
+      "name": "Rust FFI",
+      "layer": "component",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://doc.rust-lang.org/nomicon/ffi.html",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "ABI/lifetimes and cross-language integration",
+      "exercise_kind": null
+    },
+    {
+      "id": "WIT-WASI",
+      "name": "WebAssembly component model / WIT / WASI",
+      "layer": "component",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://component-model.bytecodealliance.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "wit_property_u32",
+      "profile_version": "1.0.0",
+      "scope": "WIT component-model uint32 read function and world export; exact restricted text assessment, no Wasm component runtime or WASI operation.",
+      "qualification": "WIT types, resource ownership, independent component implementations",
+      "exercise_kind": "MODEL"
+    },
+    {
+      "id": "FMI",
+      "name": "FMI / SSP",
+      "layer": "simulation",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://fmi-standard.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "fmi3_cs_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual limited FMI 3.0 C ABI fixture lifecycle, UInt32 output, fixed stepping, invalid state/reference refusal; official v3.0.2 headers. Not a complete FMU, SSP or general simulator.",
+      "qualification": "Co-simulation/model exchange, clocks, state and independent simulators",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "OSI",
+      "name": "ASAM OSI",
+      "layer": "simulation",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/detail/osi/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Sensor and ground truth coordinate/time semantics, external schema",
+      "exercise_kind": null
+    },
+    {
+      "id": "OPENSCENARIO",
+      "name": "ASAM OpenSCENARIO / OpenDRIVE",
+      "layer": "simulation",
+      "regions": [
+        "global",
+        "Europe"
+      ],
+      "reference": "https://www.asam.net/standards/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Scenario/road and model identity, virtual time and independent simulator",
+      "exercise_kind": null
+    },
+    {
+      "id": "REQIF",
+      "name": "OMG ReqIF",
+      "layer": "engineering",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.omg.org/spec/ReqIF/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Requirements exchange, identities and trace fidelity",
+      "exercise_kind": null
+    },
+    {
+      "id": "MCP",
+      "name": "Model Context Protocol",
+      "layer": "agent",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://modelcontextprotocol.io/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "mcp_resource_u32",
+      "profile_version": "1.0.0",
+      "scope": "Actual MCP SDK initialize/list/read resource over in-memory client/server, explicit URI with contract hash and no exposed tools; no remote transport, agent authority or vendor certification.",
+      "qualification": "Typed tools, schema, user authorization, negative cases; no unrestricted actuation",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "A2A",
+      "name": "Agent2Agent protocol",
+      "layer": "agent",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://a2a-protocol.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Task lifecycle, artifacts, authentication, uncertainty and approval",
+      "exercise_kind": null
+    },
+    {
+      "id": "OCPP",
+      "name": "Open Charge Point Protocol",
+      "layer": "charging",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://openchargealliance.org/",
+      "state": "EXECUTABLE_SLICE",
+      "profile": "ocpp_j_data_u32",
+      "profile_version": "1.0.0",
+      "scope": "One OCPP 2.0.1 DataTransfer call and result over a local WebSocket, validated by the protocol schemas shipped by the pinned library; no charger or charge-point state machine, transactions or security profile",
+      "qualification": "Qualify the transaction lifecycle and message set against independent charger and backend simulators; add transport security profile coverage.",
+      "exercise_kind": "NATIVE"
+    },
+    {
+      "id": "ISO15118",
+      "name": "ISO 15118",
+      "layer": "charging",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.iso.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared vehicle/EVSE simulation and actual protocol, security and plug/charge",
+      "exercise_kind": null
+    },
+    {
+      "id": "CHADEMO",
+      "name": "CHAdeMO",
+      "layer": "charging",
+      "regions": [
+        "Japan",
+        "global"
+      ],
+      "reference": "https://www.chademo.com/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared charger/vehicle communication and bench tests",
+      "exercise_kind": null
+    },
+    {
+      "id": "GBT-CHARGING",
+      "name": "China GB/T vehicle charging family",
+      "layer": "charging",
+      "regions": [
+        "China"
+      ],
+      "reference": "https://openstd.samr.gov.cn/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Pin applicable GB/T editions, rights and qualified vehicle/EVSE test bench",
+      "exercise_kind": null
+    },
+    {
+      "id": "ETSI-ITS",
+      "name": "ETSI ITS CAM/DENM",
+      "layer": "v2x",
+      "regions": [
+        "Europe",
+        "global"
+      ],
+      "reference": "https://www.etsi.org/technologies/automotive-intelligent-transport",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Message schema, timestamps, location/units, independent V2X stack",
+      "exercise_kind": null
+    },
+    {
+      "id": "SAE-J2735",
+      "name": "SAE J2735 V2X",
+      "layer": "v2x",
+      "regions": [
+        "North America",
+        "global"
+      ],
+      "reference": "https://www.sae.org/standards/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights-cleared ASN.1 data dictionary, message encoding and native stack",
+      "exercise_kind": null
+    },
+    {
+      "id": "3GPP-V2X",
+      "name": "3GPP LTE/NR-V2X",
+      "layer": "v2x",
+      "regions": [
+        "global"
+      ],
+      "reference": "https://www.3gpp.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Applicable release, radio/transport/operations and certified test equipment",
+      "exercise_kind": null
+    },
+    {
+      "id": "CHINA-LTE-V2X",
+      "name": "GB/T 45315-2025 LTE-V2X information interaction",
+      "layer": "v2x",
+      "regions": [
+        "China"
+      ],
+      "reference": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=DA93D8B41BB17EC99CA5BEE63EBAC504",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Actual standard edition, rights, message/behavior and test bench",
+      "exercise_kind": null
+    },
+    {
+      "id": "INDIA-AIS140",
+      "name": "AIS-140 vehicle tracking / backend interface",
+      "layer": "vehicle_data",
+      "regions": [
+        "India"
+      ],
+      "reference": "https://morth.gov.in/sites/default/files/ASI/14201910518PMAIS-140_0.pdf",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Rights and applicable revisions, approved synthetic tracking and alert exchange, official test requirements",
+      "exercise_kind": null
+    },
+    {
+      "id": "KOREA-TTA-ITS",
+      "name": "Korean TTA ITS / connected vehicle profiles",
+      "layer": "v2x",
+      "regions": [
+        "South Korea"
+      ],
+      "reference": "https://www.tta.or.kr/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Identify applicable national profile editions with local standards partner and qualify",
+      "exercise_kind": null
+    },
+    {
+      "id": "REGIONAL-OEM",
+      "name": "Regional and proprietary OEM / supplier APIs",
+      "layer": "automotive_model",
+      "regions": [
+        "Africa",
+        "Latin America",
+        "Middle East",
+        "Oceania",
+        "Europe",
+        "North America",
+        "China",
+        "Japan",
+        "South Korea",
+        "India",
+        "Southeast Asia",
+        "global"
+      ],
+      "reference": "https://www.iso.org/",
+      "state": "PLANNED_NOT_TESTED",
+      "profile": null,
+      "profile_version": null,
+      "scope": "No executable OAIF binding qualified in this candidate.",
+      "qualification": "Obtain publisher authorization and exact native specification; no inferred access or compliance",
+      "exercise_kind": null
+    }
+  ]
+}

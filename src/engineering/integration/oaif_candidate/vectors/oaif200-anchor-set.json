@@ -1,0 +1,317 @@
+{
+ "origin_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+ "recipe": "oaif.contract.digest(yaml.safe_load|json.loads) \u2014 sha256 over UTF-8 of json.dumps(ensure_ascii=False,sort_keys=True,separators=(\",\",\":\"),allow_nan=False); canonical() additionally runs check_tree first",
+ "rows": [
+  {
+   "bytes": 907,
+   "canonical_digest": "9d84ef1d0d7418faf2f0026f938236ada83ff08a385ab4f22dd63dd8470762b4",
+   "format": "oaif/2.0.0",
+   "id": "org.example.synthetic_adaptive",
+   "load": "OK",
+   "path": "examples/adaptive_provider.yaml",
+   "sha256_file": "00da766ad24cdf4a1a9a35c3e9a57a35a41fd44817729b77094e9725ca85af43",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 671,
+   "canonical_digest": "1341e6eef21db3c74463586f03fdf372c18947f1787a5178dc7359aa22adac66",
+   "format": "oaif/2.0.0",
+   "id": "org.example.agent_catalog",
+   "load": "OK",
+   "path": "examples/agent_catalog.yaml",
+   "sha256_file": "d9587cb3a548453c7b2807f0ef87125d7d7bd52bf36fa3b0feb39cf3fa695b2d",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 1482,
+   "canonical_digest": "c3b60578bdddcf7da0d78b103b3d6fec3f0f99947e339de5d98f3a7cf5cb0dd4",
+   "format": "oaif/2.0.0",
+   "id": "org.example.synthetic_detection",
+   "load": "OK",
+   "path": "examples/ai_perception.yaml",
+   "sha256_file": "bf36c7b0b5ff58611ddb3f829783d06cad35142bb1e6a982ae91dda77a3c7ed0",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 705,
+   "canonical_digest": "c0b8d11d8988ccfbd62a76d9b75229ebd78cd03c3805eb77ef27224272fd8778",
+   "format": null,
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/asyncapi_event_u32.json",
+   "sha256_file": "99fbd39f41b985a8313f60bfe575393250d005a1acfa12116d314f5fa8799422",
+   "version": null
+  },
+  {
+   "bytes": 374,
+   "canonical_digest": "12681c6df52eb25dee59a3a5000fa2c72f4ed1dbbf282e774a997a4613b1493d",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/asyncapi_event_u32.plan.json",
+   "sha256_file": "902d03af3ad72c2e3b4814d408a738ac49bb5fdda827b1c5d232e84b49b7c275",
+   "version": null
+  },
+  {
+   "bytes": 403,
+   "canonical_digest": "3660e27705b1b727d031ca6a0b069b3ded7498e0359a5c5ae8759e78b39be519",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/dbc_signal_u32.plan.json",
+   "sha256_file": "9fc7ff390a8fd4bdafb1fae95e0aca5f213015c78f8af16e1e788f161a9ce796",
+   "version": null
+  },
+  {
+   "bytes": 406,
+   "canonical_digest": "6572076eeeed700fef7c9abb01cb901b2da031c5bd6a99c40ade9df8603a13cd",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/ifex_event_u32.plan.json",
+   "sha256_file": "280bcf80cfbd1e3ef33a66a3957ee6fdc9a4d24715d1a8b226d61e385624c1a9",
+   "version": null
+  },
+  {
+   "bytes": 231,
+   "canonical_digest": "5a5875c490faa8bf7d11ed8d47c906bbf903a1c509ed1fca4fbed7583d9741cc",
+   "format": null,
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/ifex_event_u32.yaml",
+   "sha256_file": "c8d05307f8a067ff395d0f5c381ee0832e12b38fd1770dbfad3a45afb346989e",
+   "version": null
+  },
+  {
+   "bytes": 399,
+   "canonical_digest": "884b19e7712c4863d3f20f5f763096b5c250656902b1647ccc1f02c1d0d2194d",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/omg_idl_property_u32.plan.json",
+   "sha256_file": "f7225ba3ac6b721f16e884c7e00a11079d87db117de828c9a176f5f79f5e80b7",
+   "version": null
+  },
+  {
+   "bytes": 393,
+   "canonical_digest": "fb08dd50426515aee34489ec0aa3e3db10bc28a66df87625f52920de00c7265f",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/vss_sensor_u32.plan.json",
+   "sha256_file": "bd6ffea66508874e5ac4ed909d97f34ff7176b19cf6248177824de0925df9b4b",
+   "version": null
+  },
+  {
+   "bytes": 405,
+   "canonical_digest": "9959bc7260d5176253b9f60f969fcf9356e474bd27b9ab5043e563abc9ff29c5",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/wit_property_u32.plan.json",
+   "sha256_file": "edfa50b5899d32004ae59154adfa58296eb045f4276b3f1b615e2ec41c450310",
+   "version": null
+  },
+  {
+   "bytes": 726,
+   "canonical_digest": "74302d1ae56ac510e9b881cee84854586a8f39313eae30bb93c516ab12fe5c0f",
+   "format": null,
+   "id": "urn:oaif:org.example.wire_observation",
+   "load": "OK",
+   "path": "examples/bindings/models/wot_property_u32.json",
+   "sha256_file": "2f58d387f216a5b849e51379fd91a9f189ab20cdfb6396591e494c2c614fe517",
+   "version": null
+  },
+  {
+   "bytes": 384,
+   "canonical_digest": "2c792ccc500c922bbebf6f759f9f74f052de2c5317ff71d6a7bb3e69354f2c1e",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/wot_property_u32.plan.json",
+   "sha256_file": "97c28aa1c47697e7a1d427774197f0b044f41f51e15fbca88afdb9ddc3084a20",
+   "version": null
+  },
+  {
+   "bytes": 396,
+   "canonical_digest": "424190ef5218d0090b3b9014542fb943dd1ebf85a2846d840eec2a2e9d7c7bb0",
+   "format": "oaif.model-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/models/yang_leaf_u32.plan.json",
+   "sha256_file": "e378ef5203db07108bdf89262ae260597788d301809dce50054a354389575d12",
+   "version": null
+  },
+  {
+   "bytes": 395,
+   "canonical_digest": "90a823bc9f5fae6b71a97b025a5ad9f1bdeb357d97d45b14817e06718eee3c16",
+   "format": "oaif.wire-plan/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/bindings/observation.protobuf.plan.json",
+   "sha256_file": "8d2297f0ed57614d65bcb6352656fdd2694498eff74dddc74d4187bdc69b276a",
+   "version": null
+  },
+  {
+   "bytes": 278,
+   "canonical_digest": "4964737d97b5caaec665d6aae0b31da6e8339c22a0d124573c8409649ed23225",
+   "format": "oaif/2.0.0",
+   "id": "org.example.wire_observation",
+   "load": "OK",
+   "path": "examples/bindings/observation.yaml",
+   "sha256_file": "9fe270733040f62ebea071fb1410dfd2c19bdefd1c098090ea5a3d9fa073628c",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 1913,
+   "canonical_digest": "90debe5aa2b55a25d3bfb79ed9d3be0494136fedd20a92cd995a60f42ab7b865",
+   "format": "oaif.composition/2.0.0",
+   "id": "org.example.mixed_system",
+   "load": "OK",
+   "path": "examples/compositions/mixed_system.json",
+   "sha256_file": "262964950013e5c7e121d1e1b117ca63d4d90db726587934d1a0b538dc7ce335",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 766,
+   "canonical_digest": "b52e6c7563361118fbf346f2c8326c93e4cb4848a75152fe530dbae7aec8aefc",
+   "format": "oaif/2.0.0",
+   "id": "org.example.bench_wheel_speed",
+   "load": "OK",
+   "path": "examples/embedded_speed.yaml",
+   "sha256_file": "f59f6ade19374ee44c69f218acf0c2716158c62ba30887e1f5c8bf06bfb8edce",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 632,
+   "canonical_digest": "f5754a2cdfb2caf75f5eeeace854ac036549872101019ce6d9c361839a25498b",
+   "format": "oaif/2.0.0",
+   "id": "org.example.external_observation",
+   "load": "OK",
+   "path": "examples/external_observation.yaml",
+   "sha256_file": "021f286d11db72d91e6662cf21be4cb118d0019931ab3caa730287bb4f82b5a5",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 911,
+   "canonical_digest": "997a402658ba4638b05189a1cb9d7af2a899a306e76a49fce9575d89b03dec14",
+   "format": "oaif/2.0.0",
+   "id": "org.example.fleet_events",
+   "load": "OK",
+   "path": "examples/fleet_events.yaml",
+   "sha256_file": "bd003ff9ace77772e1a34c331a400f0f6a0dc2572dccfd5cf896a7456bb684fb",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 659,
+   "canonical_digest": "3cc736b8ab98c726d1609f4de62d0b73f1386f2d3eb0c0c72332ddbfec56c65d",
+   "format": "oaif/2.0.0",
+   "id": "org.example.offline_sensor",
+   "load": "OK",
+   "path": "examples/iot_offline.yaml",
+   "sha256_file": "ed1d8ec286d1334f44351d9d14936542578330440c732c3107e81994381151f5",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 1339,
+   "canonical_digest": "3bd714a6220d11819213f5b064b2c61e7536a2545529f71aaf83895869f23709",
+   "format": "oaif/2.0.0",
+   "id": "org.example.robot_pose",
+   "load": "OK",
+   "path": "examples/robot_observation.yaml",
+   "sha256_file": "3b61069d10234a3e0e42fc8cecf47a9466ec673185711f20cf402ee03834c611",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 963,
+   "canonical_digest": "da7a7eb6802e4b9a7361186c78b9770da54517ab76fa614ed3e92e0c34fb3649",
+   "format": "oaif/2.0.0",
+   "id": "org.example.safety_review",
+   "load": "OK",
+   "path": "examples/safety_observation.yaml",
+   "sha256_file": "d77f42f7d6dd16545706e9fdc8cd550c75e509835e028db232fb4c00d46ceee4",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 1357,
+   "canonical_digest": "8d246962eff7947e599a64bc81fea9766bf73101daf45e2a98cda7c6fcc6ca9a",
+   "format": "oaif/2.0.0",
+   "id": "org.example.simulation_job",
+   "load": "OK",
+   "path": "examples/simulator.yaml",
+   "sha256_file": "5f2f3c3f65c3f0f4577ecd2f19a7fd668ef902a52af80bfdd8eb0ac90cc1d18a",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 909,
+   "canonical_digest": "3347eae922d5b173f3507db27cded670fb70e39ae27500cdf06d2d4b9158a6a1",
+   "format": "oaif/2.0.0",
+   "id": "org.example.configuration",
+   "load": "OK",
+   "path": "examples/stateful_config.yaml",
+   "sha256_file": "afca63bd0c86692e4cce19079de3d2dc83d3ec1367a5730d60b6b1e70bc9363d",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 1103,
+   "canonical_digest": "7044d9989d2245357867628d2d27ba8e60e908d46bda30290adb78025d167848",
+   "format": "oaif/2.0.0",
+   "id": "org.example.structured_data",
+   "load": "OK",
+   "path": "examples/structured_data.yaml",
+   "sha256_file": "e2cd88aeaafb4811c3ea4d892f73fa70db965a8794568e1f89d26a68cc8a58d4",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 621,
+   "canonical_digest": "2f5526e88fdad4559628ce0437263386d2ef656f0e0ccad1a0b8cc691c53a215",
+   "format": "oaif.binding/2.0.0",
+   "id": "org.example.temperature_review",
+   "load": "OK",
+   "path": "examples/temperature.binding.json",
+   "sha256_file": "775940d1d46d0bc40220ae0af0e81f0fa4d3cac765f311115b496387c6fe58a5",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 347,
+   "canonical_digest": "aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03",
+   "format": "oaif/2.0.0",
+   "id": "org.example.cabin_temperature",
+   "load": "OK",
+   "path": "examples/temperature.json",
+   "sha256_file": "d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 246,
+   "canonical_digest": "aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03",
+   "format": "oaif/2.0.0",
+   "id": "org.example.cabin_temperature",
+   "load": "OK",
+   "path": "examples/temperature.yaml",
+   "sha256_file": "6787bc93697407a0c5f26ce85456c10ae6e3e355a114e05b26bf270cb764c974",
+   "version": "1.0.0"
+  },
+  {
+   "bytes": 269,
+   "canonical_digest": "89b5db5b9beefa2e810ec02dc13d6a04545569d37a5d73a8d05fd110323cbd3d",
+   "format": "oaif.value/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/values/structured.json",
+   "sha256_file": "1a8072eddd170105d29b116de41bebd9299c47da6dd4a77491b5f9fc59908533",
+   "version": null
+  },
+  {
+   "bytes": 85,
+   "canonical_digest": "9a43810c5a743629e7ddb3a6067a5b7ae24b3448b38594f4f780c7334fc3363a",
+   "format": "oaif.value/2.0.0",
+   "id": null,
+   "load": "OK",
+   "path": "examples/values/temperature.json",
+   "sha256_file": "17d1137d2c0e3afbffba6ca2d8cb35aa4190730c40aa29ea6ce868c9e8e84f6b",
+   "version": null
+  }
+ ],
+ "schema": "zarc.oaif200-anchor-set/1"
+}

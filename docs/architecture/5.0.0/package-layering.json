@@ -1,7 +1,7 @@
 {
   "edges": {
     "integration->local_exchange": {
-      "count": 3,
+      "count": 4,
       "note": "Reference-host measurements consume existing local recording services; no reverse dependency is admitted.",
       "role": "downward"
     },
@@ -76,7 +76,7 @@
       "role": "mutual_debt"
     },
     "tooling->local_exchange": {
-      "count": 27,
+      "count": 28,
       "note": "",
       "role": "downward"
     },
@@ -106,7 +106,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "5edbb7f5",
+  "measured_at_revision": "67af0dfc",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [

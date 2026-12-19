@@ -40,3 +40,19 @@ Redistributions of applicable legacy material must therefore carry both the
 Apache-2.0 root license and this preserved MIT notice. Third-party assets,
 code, dependencies and notices retain their own terms as recorded in REUSE.toml.
 The full license texts are available under LICENSES/.
+
+--------------------------------------------------------------------------
+Vendored OAIF 2.0.0 reference subset (docs/upstream/oaif-2.0.0/)
+
+This directory holds verbatim copies of declarative interface-authority files from
+the independent OAIF project at the frozen review-candidate revision
+932cdee7d47ff94adbf844ca27daca90bb932a30. The copies are unmodified; each byte is
+fixed by the upstream integrity record governance/baseline-2.0.0.json, whose own
+git blob identity is recorded in docs/oaif-2.0.0-candidate-pin.json.
+
+OAIF proposes Apache-2.0 for eligible original material and records no explicit
+copyright line at that revision. OAIF also records rights_clearance as
+NOT_RECORDED and consumer_cutover as NOT_AUTHORIZED at that revision, so these
+files are carried as review reference only. Their presence transfers no contract
+authority away from ZARC and implies no normative admission, qualification,
+rights clearance or product acceptance.

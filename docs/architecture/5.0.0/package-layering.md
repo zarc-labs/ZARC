@@ -24,7 +24,7 @@ in the absolute module import graph fail the gate.
 
 | Importing package | Imported package | Imports counted | Direction class |
 | --- | --- | --- | --- |
-| `integration` | `local_exchange` | 3 | `downward` |
+| `integration` | `local_exchange` | 4 | `downward` |
 | `local_exchange` | `pipeline` | 1 | `downward` |
 | `local_exchange` | `platform` | 2 | `mutual debt` |
 | `local_exchange` | `services` | 9 | `mutual debt` |
@@ -39,7 +39,7 @@ in the absolute module import graph fail the gate.
 | `simulation` | `local_exchange` | 38 | `mutual debt` |
 | `simulation` | `platform` | 6 | `mutual debt` |
 | `simulation` | `services` | 7 | `mutual debt` |
-| `tooling` | `local_exchange` | 27 | `downward` |
+| `tooling` | `local_exchange` | 28 | `downward` |
 | `tooling` | `oaif2` | 3 | `downward` |
 | `tooling` | `pipeline` | 9 | `mutual debt` |
 | `tooling` | `platform` | 2 | `downward` |

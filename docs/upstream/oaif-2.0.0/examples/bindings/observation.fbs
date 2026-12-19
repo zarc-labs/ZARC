@@ -1,0 +1,7 @@
+// Synthetic single-field OAIF review projection, not a general schema binding.
+namespace Oaif.Review;
+table Observation {
+  value:uint32;
+}
+root_type Observation;
+file_identifier "OAIF";

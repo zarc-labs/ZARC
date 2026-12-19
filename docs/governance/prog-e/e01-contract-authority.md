@@ -11,6 +11,21 @@ replacement exists AND both consumers (ZARC, ZARC-Studio) have established
 compatibility against it, ZARC `interfaces/schemas/**` remains the single
 published contract authority.
 
+**Candidate identity correction (2026-12-19).** The OAIF candidate ZARC
+refers to in §1 and in its public claim boundaries is **OAIF 2.0.0**, frozen
+at `932cdee7d47ff94adbf844ca27daca90bb932a30`. That candidate is
+**review-only and not authorized for consumer use**: OAIF's own
+`governance/release-gates.json` records `normative_admission NOT_APPROVED`,
+`release_authorization NOT_GRANTED` and `consumer_cutover NOT_AUTHORIZED`,
+and `governance/design-freeze.md` states verbatim that *"Consumer use in
+ZARC or other projects is not authorized by this freeze."* The earlier
+`0.1.0-candidate.1` tree that this document's wave referenced no longer
+exists at that revision. None of this changes the conclusion above: ZARC
+contract authority is **NOT retired**. Renaming which candidate is being
+looked at is not an admission of it. See §8 for the measured detail and
+[`../oaif-2.0.0-consumer-fail-open-2026-12-19.md`](../oaif-2.0.0-consumer-fail-open-2026-12-19.md)
+for why ZARC has not in fact exercised its consumer surface against 2.0.0.
+
 ## 1. Contract ownership map
 
 | Artifact | Owner / authority | Location | Role |
@@ -22,7 +37,7 @@ published contract authority.
 | Integrity pins | ZARC-Studio (consumer gate) | `contracts/integrity.json` | Byte pins (git blob SHA-1 + SHA-256) over the vendored bytes; `contracts/contract-package.mjs` recomputes and refuses mismatch |
 | Dialect validator | ZARC-Studio (consumer) | `contracts/schema-subset.mjs` | Mirrors the keyword subset and semantics of ZARC `src/engineering/local_exchange/json_schema.py` so both repositories apply one dialect |
 | Provider bridge protocol | ZARC (published), Studio runtime (consumer) | `interfaces/schemas/studio-bridge/provider-protocol.json` | Local Studio bridge provider discovery and session requests; not a transport, security or product acceptance claim |
-| OAIF replacement contract | Programme D (OAIF) — PENDING, not yet approved | OAIF repository | Future authority; must be approved and proven compatible with both consumers before any transfer |
+| OAIF replacement contract | Programme D (OAIF) — candidate exists, NOT approved | OAIF repository, `specification/` + `schemas/` at 2.0.0 | Review-only candidate as of 2026-12-19; not an authority. Must be approved and proven compatible with both consumers before any transfer |
 
 Ownership rule: a contract change is authored in ZARC only. Studio consumes
 via the vendor + integrity-pin refresh described in §4. No consumer may
@@ -122,6 +137,10 @@ document under issue #1231/#1219 coordination.
   (issue #1231 via #1219).
 - Emulator/browser/hardware-dependent contract checks: NOT RUN — none
   applicable to byte-parity verification.
+- ZARC consumer execution against the OAIF 2.0.0 candidate: NOT RUN — and
+  not merely unexecuted by choice; the consumer surface silently skips
+  against a 2.0.0 checkout (§8). The `PENDING` status of the replacement
+  contract above is unchanged by the candidate's existence.
 
 ## 7. Integration items
 
@@ -133,3 +152,62 @@ document under issue #1231/#1219 coordination.
 - The E01 parity test requires the sibling checkout at test time; CI
   integration (if desired) is an owner decision — a workflow change would
   touch `.github/workflows/**`, which is forbidden for this track.
+
+## 8. OAIF 2.0.0 candidate as actually consumed (measured 2026-12-19)
+
+Added 2026-12-19. Provenance `DELEGATED_AGENT_EXECUTED_2026-12-19`; no
+reviewer, approver or review date is recorded here, none was supplied. This
+section records identity and non-authorization. It transfers no authority
+and retires nothing.
+
+### 8.1 Identity
+
+| Item | Measured value |
+|---|---|
+| Frozen reference commit | `932cdee7d47ff94adbf844ca27daca90bb932a30` (== OAIF `origin/main`) |
+| Candidate version | `2.0.0` |
+| Candidate status | `FROZEN_REVIEW_CANDIDATE` |
+| Tree at that commit | `specification/` 10, `schemas/` 13, `tests/` 19, `bindings/` 2, `examples/` 41, `oaif/` 13, `governance/` 5 — 114 tracked files |
+| Trees no longer present | `candidates/`, `specifications/`, `conformance/`, `test-vectors/`, `registry/` — 0 entries each |
+| Consumer authorization | **NOT_AUTHORIZED** |
+
+Version identities stay distinct and are not interchangeable: ZARC software
+`1.0.0`, ZARC requirements `5.0.0`, OAIF candidate `2.0.0`, and ZARC-Studio's
+own version. Nothing in this section bumps any of them.
+
+### 8.2 Gate state, verbatim from OAIF `governance/release-gates.json`
+
+`owner_design_direction RECORDED` · `normative_admission NOT_APPROVED` ·
+`rights_clearance NOT_RECORDED` · `independent_review NOT_RUN` ·
+`independent_implementations NOT_RUN` · `external_binding_qualification
+NOT_RUN` · `hardware_and_runtime_qualification NOT_RUN` ·
+`production_qualification NOT_RUN` · `release_authorization NOT_GRANTED` ·
+`consumer_cutover NOT_AUTHORIZED` · `binding_reference_slice_campaign
+LOCAL_PASS` · `global_binding_completion BLOCKED` · `design_baseline_freeze
+OWNER_DIRECTED_CANDIDATE_FREEZE`.
+
+`LOCAL_PASS` on the binding slice campaign is a local result at OAIF, not a
+ZARC qualification. `governance/baseline-2.0.0.json` reports
+`planned_not_tested 55` against `fully_qualified 0`, so nothing in the
+candidate's own numbers supports a compatibility or qualification claim.
+
+### 8.3 What this means for the §3 rule-6 precondition
+
+Rule 6 requires an approved replacement plus recorded compatibility from
+both consumers before OAIF acquires any authority. Against 2.0.0 the first
+condition is unmet (`normative_admission NOT_APPROVED`) and the second has
+never been evaluated (`consumer_cutover NOT_AUTHORIZED`; ZARC's own consumer
+suite skips — see the fail-open record). The precondition therefore does not
+hold, and §1, §4 and §5 stand unchanged: ZARC `interfaces/schemas/**` is
+still the single published contract authority.
+
+### 8.4 The consumer surface does not currently exercise 2.0.0
+
+`src/engineering/integration/oaif_consumer/contracts.py:107` requires both
+`schemas/` and `specifications/` (plural). 2.0.0 ships `specification/`
+(singular), so the gate classifies a healthy 2.0.0 checkout as `incomplete`,
+`resolve_oaif_root()` returns `None`, and
+`tests/test_e02_oaif_contract_surface.py` reports `OK (skipped=12)` over all
+12 of its tests. A green result here means the comparison did not run. This
+is tracked as a fail-open condition requiring code-owner correction, not as
+an E01 finding to be closed by documentation.

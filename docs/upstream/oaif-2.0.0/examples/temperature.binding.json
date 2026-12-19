@@ -1,0 +1,24 @@
+{
+  "format": "oaif.binding/2.0.0",
+  "id": "org.example.temperature_review",
+  "version": "1.0.0",
+  "status": "review_only",
+  "contract": {
+    "id": "org.example.cabin_temperature",
+    "version": "1.0.0",
+    "sha256": "aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03"
+  },
+  "technology": "Unimplemented example mapping",
+  "technology_version": "proposal",
+  "members": {
+    "temperature": {
+      "target": null,
+      "classification": "unsupported",
+      "assumptions": [],
+      "losses": [
+        "No implementation or verification campaign"
+      ],
+      "evidence_refs": []
+    }
+  }
+}
