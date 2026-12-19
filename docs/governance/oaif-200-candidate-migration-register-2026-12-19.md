@@ -279,9 +279,9 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 | --- | --- | --- | --- | --- |
 | `RI-01` | blocker | ZARC | `docs/upstream/oaif-2.0.0/` (30 files) | `MIGRATED_CANDIDATE` — 31 exception rows applied at `ed7b2ef0`; consolidated run `50443471190` concluded `success` at `2b0614dc`, whose tree equals the `pre-main` tip tree |
 | `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `MIGRATED_CANDIDATE` — directory exception plus blob-bound retention applied at `ed7b2ef0`; same green verdict and tree identity as `RI-01` |
-| `RI-03` | major | ZARC | `component-ownership-registry.json:11` | `UPDATE` — stale `oaif` binding `0ca442da`, 143 commits behind |
+| `RI-03` | major | ZARC | `component-ownership-registry.json:11` | `UPDATE` — stale `oaif` binding `0ca442da`, 143 commits behind. **Corrected 2026-12-19d:** implemented on the candidate path. The `oaif` value is retained unchanged because it is the 2026-12-18 historical anchor, and `engineering.tooling.governance.ownership_registry` treats a bound revision as "the historical anchor and is never rewritten by this gate"; the record's own `verification` clause and `recorded: 2026-12-18` attest to that SHA. The defect was not a wrong date, it was an unnamed band: `CMP-X20` cites the authoritative path `specification/`, which is **absent at `0ca442da`** (that revision carries plural `specifications/`, retired by the 2.0.0 clean sheet) and present at `932cdee7`, so the binding block could not resolve a claim its own component rows made. `bound_revisions.oaif_2_0_0_frozen_review_candidate = 932cdee7d47ff94adbf844ca27daca90bb932a30` is added alongside the preserved anchor, mapped to `zarc-labs/OAIF` in the gate, and the `verification` clause now states that this is a candidate-path identity binding — not an admission, approval, qualification or cutover — that `docs/oaif-review-pin.json` remains in force and unretired, and that `docs/oaif-2.0.0-candidate-pin.json` is the authoritative candidate pin record |
 | `RI-04` | major | ZARC-Studio | `docs/vendor-neutrality-assessment.md:39` | `MIGRATED_CANDIDATE` — applied at Studio `2eeda4bf`; the expansion now matches the candidate's own `README.md:1`, read from the frozen revision |
-| `RI-05` | minor | ZARC | `verify-repository-inventory.yml:55-63` | `NOT_RUN` — no named leg for `--verify-upstream` |
+| `RI-05` | minor | ZARC | `verify-repository-inventory.yml:55-63` | `UPDATE` — was `NOT_RUN`: no named leg for `--verify-upstream`. **Corrected 2026-12-19d:** a named leg now exists. `verify-repository-inventory.yml` gains the step "Re-derive the vendored OAIF identities from upstream objects (anti-tautology)", which runs `python3 -m engineering.tooling.verification.oaif_vendor --verify-upstream --oaif-root "$RUNNER_TEMP/migration-oaif"` and writes the JSON verdict to the job summary. No new clone and no worktree are required: `verify_upstream` reads the pinned revision only through `git ls-tree`, so the `--no-checkout` object store the preceding migration-references step already provisions is sufficient, and the leg reuses it. The leg is **not** vacuous — measured at this tip: green run `status PASS`, `upstream_paths 114`, `vendored_paths 71`, `failures []`, exit 0; zeroing one recorded blob id gives `status FAIL`, naming `bindings/README.md`, exit 1; an absent store gives `cannot list 932cdee7…`, exit 1; omitting `--oaif-root` raises, and `set -euo pipefail` aborts the step rather than falling through, so every non-verdict path is red. The first runner-executed verdict is this PR's own CI result and is not claimed before it is read |
 | `RI-06` | minor | ZARC | `src/runtime/core/tests/test_numeric.h:5` | `PRESERVED_AUTHORIZED_PATH` — a fourth revision `0741c52b` in circulation |
 | `RI-07` | minor | ZARC | `zero-legacy-migration-inventory.json:1037` | `PRESERVED_AUTHORIZED_PATH` — digests the pre-change terminology policy blob |
 | `RI-08` | minor | ZARC | `simulation/…/README.md:10`, `src/website/overview.py:188` | `NOT_APPLICABLE` — non-OAIF floating URLs, out of scope |
@@ -359,6 +359,118 @@ acceptance, and it claims no reviewer and no approver.
 The matrix `summary_counts` block was found stale at this revision (published 11 `AGREE_MEASURED` / 5
 `SINGLE_SIDE_MEASURED` while the rows carried 10 / 6, drift left by the earlier `D-15` flip). With the
 `D-09` flip it is re-derived from the rows: 10 + 2 + 7 + 1 + 1 + 1 = 22.
+
+## Dated correction 2026-12-19d: `RI-03` and `RI-05` are implemented on the candidate path
+
+This section adds to the record; it does not rewrite the rows above, the `ebfab285`-dated `MR-38`
+correction, or the `2026-12-19c` correction. Both rows were recorded by that campaign as *proposed*
+edits that its agent had no ownership to make (`RI-03` "Proposed edit only", `RI-05` "outside this
+agent's ownership"). They are now made, on `fix/oaif200-ri03-ri05` against `pre-main 793ef67a`, as a
+Milestone A candidate path: no tag, no production pin change, no authority retirement, no approval
+recorded, and no claim of admission.
+
+### Facts re-measured rather than trusted
+
+A dedicated `--no-checkout` clone of `zarc-labs/OAIF` was provisioned with
+`.github/scripts/git-fetch.sh` and every figure below read from it, because a value copied from the
+register would inherit the register's own staleness:
+
+| Claim | Measurement | Result |
+| --- | --- | --- |
+| candidate revision | `gh api repos/zarc-labs/OAIF/git/commits/932cdee7…` | `sha 932cdee7d47ff94adbf844ca27daca90bb932a30` |
+| candidate tree | same response, `.tree.sha` (not `.commit.tree.sha`, which returns null) | `69285762bd0720a38ba51d8f2b89a501153d3cf2` — equals `candidate_tree` in `docs/oaif-2.0.0-candidate-pin.json` |
+| lag quoted by the row | `git rev-list --count 0ca442da..932cdee7` | `143` — the register's figure reproduces |
+| relationship | `git merge-base --is-ancestor 0ca442da 932cdee7` | ancestor, so the historical SHA is reachable and still resolves |
+| state / version | `docs/oaif-2.0.0-candidate-pin.json` | `FROZEN_REVIEW_CANDIDATE`, `2.0.0`, `authorization.consumer_cutover NOT_AUTHORIZED`, `normative_admission NOT_APPROVED` |
+
+### `RI-03`: what the row actually is, and why the fix is additive
+
+`docs/governance/component-ownership-registry.json:11` is a **historical snapshot**, and the
+measurement that proves it is read that way and not as an authority is in its only consumer,
+`src/engineering/tooling/governance/ownership_registry.py`: the bound-revision currency block comments
+"Historical bound revisions must resolve; current tip movement is informational", records
+`CURRENT_TIP` as "the bound revision is the historical anchor and is never rewritten by this gate", and
+downgrades any foreign-repository doubt to the note `BOUND_REVISION_FOREIGN_UNCONFIRMED` — "reported for
+the owner, not gated". Foreign paths resolve at every cited band and are `note`-only, so no gate reads
+line 11 as a live consumption claim.
+
+That is exactly why overwriting `0ca442da` with `932cdee7` would have made the record *less* truthful,
+not more: the sibling `verification` clause and `recorded: 2026-12-18` both attest that the SHA set was
+checked on 2026-12-18, so replacing the value while keeping that clause would falsify the date-scoped
+verification claim.
+
+The genuine falsity was different and is measurable. `CMP-X20` names `specification/` as the
+authoritative path, and `CMP-X20`/`CMP-X21` evidence prose already cites `932cdee7` (retargeted by
+PR #1533), while the binding block named only `0ca442da`. Reading the two trees shows the contradiction
+is not cosmetic:
+
+```
+path            0ca442da   932cdee7
+specification   MISSING    tree
+specifications  tree       MISSING
+```
+
+So the registry asserted an ownership boundary over a directory that does not exist at the only OAIF
+revision its own binding block admitted — SR-13's "would cite a revision its own binding block does not
+name", now demonstrated. The fix therefore *adds* the missing band rather than moving the anchor:
+`bound_revisions.oaif_2_0_0_frozen_review_candidate`, mapped to `zarc-labs/OAIF` in
+`BOUND_REVISION_REPOSITORIES` so foreign OAIF paths resolve at both bands and the gate can confirm the
+candidate's existence in the cited repository. Both bands are now named, the anchor is intact, and the
+`verification` clause carries the candidate-path caveat explicitly.
+
+Gate before and after: `ownership-registry: PASS - 0 violation(s), 23 reported finding(s)` →
+`PASS - 0 violation(s), 24 reported finding(s)`. The single new finding is the informational
+`BOUND_REVISION_FOREIGN_NOT_VERIFIED` row for the added band, which is the expected shape of a default
+run that makes no network calls. `tests.test_component_ownership_registry_gate`: 28 tests, OK.
+
+### `RI-05`: what the mode needs, and the fail-closed evidence
+
+`oaif_vendor --verify-upstream` needs one thing beyond the repository itself: a git object store in
+which `git ls-tree -r <candidate>` succeeds. It never reads an OAIF worktree, so `--no-checkout` is
+sufficient and no sibling checkout, vendored path or `OAIF_REPO` environment variable is required. The
+job already had that store; it simply had no step that used it for vendor identity.
+
+The leg was added only after confirming it can produce a rejecting verdict. Four paths were measured at
+this tip, each in the same `set -euo pipefail` shape the step uses:
+
+| Condition | Observed | Exit |
+| --- | --- | --- |
+| truthful run | `status PASS`, `upstream_paths 114`, `vendored_paths 71`, `failures []` | 0 |
+| recorded blob id zeroed | `status FAIL`, "upstream blob id for bindings/README.md is 20c7a05a…, vendor manifest claims 0000…" | 1 |
+| `--oaif-root` pointing nowhere | `cannot list 932cdee7… in …: No such file or directory` | 1 |
+| `--oaif-root` omitted | `--verify-upstream requires --oaif-root` | non-zero |
+
+A green run is therefore evidence rather than absence of evidence: the authority it compares against is
+upstream's own objects at the pinned revision, so a pin to a blob that does not exist upstream cannot
+pass. `tests.test_repository_inventory`, `tests.test_workflow_actions`,
+`tests.test_aggregate_verification`, `tests.test_migration_references`: 75 tests, OK.
+
+### Inventory and pin work this change did and did not need
+
+No workflow file was created and no job was added, so the declaration fan-out a new
+`.github/workflows/*.yml` triggers (manual-only set, isolated-set markers, aggregate source lists) does
+not apply: `aggregate_verification.py:126` already maps the display name
+"Paired repository structural inventory" to this file, and the map's `CI_SOURCE_DIRS` counter keys on
+workflow *files*, which did not change.
+
+The file did carry one recorded identity worth naming.
+`docs/governance/zero-legacy-migration-inventory.json` pins
+`.github/workflows/verify-repository-inventory.yml` with `identity_form: git-blob-sha1` and
+`git_blob_sha1: e4c41b3ff85780b3378d94842b3bac6eccc9d24b`. That value is already historical: the blob
+at `pre-main 793ef67a`, before this change, is
+`a82e6323f56709ceffb65eed689418a27ccd6544`. Nothing reads it as a gate —
+`migration_references.py` resolves each reference with `cat-file -t <recorded revision>:<path>` and its
+own report says "recorded content identities and consumer prose are not verified" — so re-pinning it
+would convert a dated snapshot into a false currency claim. It is left alone. No `sha256`
+`reviewed_files` digest pin covers either edited file.
+
+### Standing after this change
+
+`RI-03` and `RI-05` remain candidate-path work. Neither advances `normative_admission`
+(`NOT_APPROVED`), `consumer_cutover` (`NOT_AUTHORIZED`) or `release_authorization` (`NOT_GRANTED`);
+`docs/oaif-review-pin.json` is untouched and stays in force; no tag was created and no production pin
+moved. Rows recorded by other work packages (`RI-01`, `RI-02`, `RI-04`, `RI-10`, `RI-11`, `RI-12`,
+`RI-13`, `RI-15`, `RI-16`, `RI-17`) are not spoken for here.
 
 ## Reproducing the measurements
 
