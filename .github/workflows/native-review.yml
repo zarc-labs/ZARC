@@ -305,7 +305,20 @@ jobs:
           test -x "$executable"
           ln -s "$executable" "$RUNNER_TEMP/browser-bin/chromium"
           printf '%s\n' "$RUNNER_TEMP/browser-bin" >> "$GITHUB_PATH"
+      - name: Provision the pinned OAIF object store
+        run: |
+          set -euo pipefail
+          # Blob reads only: --no-checkout fetches the object store and produces no worktree, so no
+          # OAIF revision is consumed as files. The revision comes from the authority pin rather than
+          # a copy here, so this step cannot drift from what the tests resolve.
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=5 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --no-checkout https://github.com/zarc-labs/OAIF.git "$RUNNER_TEMP/oaif-object-store"
+          revision=$(python -c "import json;print(json.load(open('docs/governance/oaif-2-0-0-candidate-pin.json'))['upstream']['revision'])")
+          git -C "$RUNNER_TEMP/oaif-object-store" cat-file -e "${revision}^{commit}"
+          printf '%s\n' "$revision" > build/full-python-prerequisites/oaif-object-store-revision.txt
       - name: Execute full Python discovery
+        env:
+          OAIF_REPO: ${{ runner.temp }}/oaif-object-store
         run: |
           bash -n .github/scripts/full-python-campaign.sh
           bash .github/scripts/full-python-campaign.sh
