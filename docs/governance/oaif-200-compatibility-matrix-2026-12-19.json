@@ -272,9 +272,9 @@
       "id": "D-15",
       "surface": "format token coverage",
       "observable": "How many of the 10 format tokens present in the vendored 2.0.0 tree are exercised by consumer code.",
-      "status": "AGREE_MEASURED",
-      "evidence": "Token census over src, tests, .github and docs/governance (ZARC) and over contracts, tools, tests, services, lab, studio and docs/governance (Studio), excluding __pycache__: both repos exercise the same 3 of 10 - oaif/2.0.0, oaif.binding-catalog/2.0.0, oaif.release-gates/2. Neither exercises oaif.baseline/2.0.0, oaif.binding/2.0.0, oaif.composition/2.0.0, oaif.model-plan/2.0.0, oaif.profiles/2, oaif.value/2.0.0 or oaif.wire-plan/2.0.0.",
-      "known_limitation": "Coverage of the 2.0.0 token band is therefore 30% on both sides. The unexercised tokens are read only as vendored bytes, never through a consumer code path."
+      "status": "SINGLE_SIDE_MEASURED",
+      "evidence": "Token census over src, tests, .github and docs/governance (ZARC) and over contracts, tools, tests, services, lab, studio and docs/governance (Studio), excluding __pycache__. ZARC now exercises all 10 instance tokens through consumer code: oaif/2.0.0 is AGREE_MEASURED against the upstream-published expectation, and oaif.baseline/2.0.0, oaif.binding-catalog/2.0.0, oaif.binding/2.0.0, oaif.composition/2.0.0, oaif.model-plan/2.0.0, oaif.profiles/2, oaif.release-gates/2, oaif.value/2.0.0 and oaif.wire-plan/2.0.0 are SINGLE_SIDE_MEASURED. Recorded in docs/governance/oaif-200-format-token-coverage-2026-12-19.json over the shared fixture tests/fixtures/oaif-200/format-tokens.json (blob e00f19fe6635ecdc77dd67ffb0de920d32979463). Studio's companion record of the same fixture classifies the same nine as AGREEMENT_NOT_INDEPENDENT, because its legs re-derive from that fixture rather than from an independent Studio code path.",
+      "known_limitation": "Superseded 2026-12-19: an earlier census of this row said 3 of 10 on both sides, which described the trees before the shared fixture carried the whole instance vocabulary. Instance-token coverage is 10 of 10 through ZARC consumer code, but only oaif/2.0.0 is corroborated by an independent second consumer, so the row cannot be read as agreement. The three schema-only tokens oaif.native-plan/2.0.0, oaif.qualification-report/2.0.0 and oaif.review-payload/2.0.0 are NOT_RUN on both sides, which is an absence of attempt, not a pass."
     },
     {
       "id": "D-16",
