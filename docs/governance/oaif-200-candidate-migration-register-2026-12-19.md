@@ -30,7 +30,7 @@ It establishes nothing about admission, qualification, behaviour, cutover or int
 | Repository | Revision | Role |
 | --- | --- | --- |
 | zarc-labs/OAIF | `932cdee7d47ff94adbf844ca27daca90bb932a30` | frozen review candidate, tree `69285762bd0720a38ba51d8f2b89a501153d3cf2`, version 2.0.0 |
-| zarc-labs/OAIF | `0ba23e3cd3ebc0c19d977a0f68136360b3fefd78` | upstream-declared source revision — the one the recorded CI run actually ran on |
+| zarc-labs/OAIF | `0ba23e3cd3ebc0c19d977a0f68136360b3fefd78` | upstream-declared source revision, the head of upstream run `50424937942` |
 | zarc-labs/ZARC | `708d578848f4400a84c175481a7f8ed420773a37` | campaign base (`pre-main`) |
 | zarc-labs/ZARC | `4acf89859f2972c096fc9a5a772660f6811e62e6` | `main` at measurement |
 | zarc-labs/ZARC-Studio | `539d1196a5d22b25d22a75361821060807714752` | `main` == `pre-main` at measurement |
@@ -156,13 +156,15 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 | `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `FAILED` — needs directory exception + prose exemption |
 | `RI-03` | major | ZARC | `component-ownership-registry.json:11` | `UPDATE` — stale `oaif` binding `0ca442da`, 143 commits behind |
 | `RI-04` | major | ZARC-Studio | `docs/vendor-neutrality-assessment.md:39` | `UPDATE` — wrong project expansion |
-| `RI-09` | major | ZARC | `oaif-2.0.0-candidate-pin.json` | `PRESERVED_AUTHORIZED_PATH` — CI run `50424937942` is at `0ba23e3c`, **not** at the pinned commit |
 | `RI-05` | minor | ZARC | `verify-repository-inventory.yml:55-63` | `NOT_RUN` — no named leg for `--verify-upstream` |
 | `RI-06` | minor | ZARC | `src/runtime/core/tests/test_numeric.h:5` | `PRESERVED_AUTHORIZED_PATH` — a fourth revision `0741c52b` in circulation |
 | `RI-07` | minor | ZARC | `zero-legacy-migration-inventory.json:1037` | `PRESERVED_AUTHORIZED_PATH` — digests the pre-change terminology policy blob |
 | `RI-08` | minor | ZARC | `simulation/…/README.md:10`, `src/website/overview.py:188` | `NOT_APPLICABLE` — non-OAIF floating URLs, out of scope |
+| `RI-09` | minor | ZARC | `oaif-2.0.0-candidate-pin.json` | `PRESERVED_AUTHORIZED_PATH` — upstream CI run `50425732087` now covers the pinned commit; it attests to upstream only |
 
-Nine items: 2 blocker, 3 major, 4 minor.
+Nine items: 2 blocker, 2 major, 5 minor.
+
+`RI-09` closed as an evidence gap and reopened as an interpretation limit. The pin first carried only run `50424937942`, whose `head_sha` is `0ba23e3c` — the declared source revision, not the revision actually pinned. Commit `02f8255c` added run `50425732087` beside it, independently re-verified here as `conclusion success` with `head_sha 932cdee7d47ff94adbf844ca27daca90bb932a30` and 87 tests. What that pass cannot mean is anything about ZARC: it is upstream's own suite over upstream's own tree, and no `authorization` value in the pin moved when it was recorded.
 
 Four distinct OAIF revisions are in circulation across the estate — `9040bd3f` (historical pin), `0ca442da` (ownership registry binding), `0741c52b` (runtime test header) and `932cdee7` (frozen candidate). This register is the single place that names all four.
 

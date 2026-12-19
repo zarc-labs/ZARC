@@ -22,7 +22,7 @@
       "main": "4acf89859f2972c096fc9a5a772660f6811e62e6",
       "note": "The campaign base is ZARC pre-main 708d5788, not main. main is 4acf89859f2972c096fc9a5a772660f6811e62e6 and is 1 commit behind the base in this ref direction, so the base already carries landed campaign material that main does not. Nothing in this register retargets main, pre-main, a tag or a published artifact.",
       "verification": "git rev-parse HEAD; git log --oneline -1; git ls-remote https://github.com/zarc-labs/ZARC refs/heads/main refs/heads/pre-main -> 4acf89859f2972c096fc9a5a772660f6811e62e6 main, 708d578848f4400a84c175481a7f8ed420773a37 pre-main",
-      "concurrency_note": "The branch is shared with a parallel campaign agent, which landed be310f6f, 2d1c8fd5 and f23e7619 while this register was being authored. Counts tied to the vendored subset, the candidate pin, the vendored schemas and the ownership registry were measured at 2d1c8fd5 and were re-checked unchanged at f23e7619 with git diff --name-only 2d1c8fd5 HEAD, which returned only docs/verification/test-command-map.json, docs/verification/test-command-map.md and tests/test_oaif_200_cross_product_e2e.py. The tests-surface row was re-measured at f23e7619."
+      "concurrency_note": "The branch is shared with a parallel campaign agent, which landed be310f6f, 2d1c8fd5 and f23e7619 while this register was being authored. Counts tied to the vendored subset, the candidate pin, the vendored schemas and the ownership registry were measured at 2d1c8fd5 and were re-checked unchanged at f23e7619 with git diff --name-only 2d1c8fd5 HEAD, which returned only docs/verification/test-command-map.json, docs/verification/test-command-map.md and tests/test_oaif_200_cross_product_e2e.py. The tests-surface row was re-measured at f23e7619. Commit 02f8255c, landed by the parallel campaign agent between this register's two commits, extended docs/oaif-2.0.0-candidate-pin.json upstream_ci_evidence from one row to two without moving any authorization gate value: verified here by git rev-parse HEAD:docs/oaif-2.0.0-candidate-pin.json -> 044e44c4bbe7cf2939311e502a8b5d1652a77964 and by re-reading the authorization block, which still reports normative_admission NOT_APPROVED, rights_clearance NOT_RECORDED, independent_review NOT_RUN, release_authorization NOT_GRANTED, consumer_cutover NOT_AUTHORIZED and global_binding_completion BLOCKED."
     },
     "oaif": {
       "repository": "zarc-labs/OAIF",
@@ -186,7 +186,7 @@
       "verification": "VERIFIED",
       "evidence": [
         "docs/oaif-2.0.0-candidate-pin.json:29 candidate_commit 932cdee7d47ff94adbf844ca27daca90bb932a30",
-        "git rev-parse HEAD:docs/oaif-2.0.0-candidate-pin.json -> 61d918768fa4cc27a32ff63a283096cd104cb48b at 2d1c8fd5",
+        "git rev-parse HEAD:docs/oaif-2.0.0-candidate-pin.json -> 044e44c4bbe7cf2939311e502a8b5d1652a77964 (61d918768fa4cc27a32ff63a283096cd104cb48b at 2d1c8fd5, extended by commit 02f8255c)",
         "landed by commit 594e1f57 feat(oaif): pin and vendor the OAIF 2.0.0 candidate authority subset"
       ],
       "scope": "Milestone A: declares the candidate revision, the vendored prefix selection, the integrity anchor and the unchanged gate snapshot. Schema oaif.consumer-review-pin/2, status FROZEN_REVIEW_CANDIDATE, formal_approval NOT_RECORDED, reviewer null, review_date null.",
@@ -948,6 +948,12 @@
       "path_line": "docs/upstream/oaif-2.0.0/ (30 files)",
       "disposition": "FAILED",
       "issue": "30 vendored filenames violate the tracked naming convention, so check-terminology --enforce reports 30 gating avoid findings on paths added by commit 594e1f57.",
+      "evidence": [
+        "git ls-files docs/upstream | wc -l -> 72",
+        "PYTHONPATH=src:. python -c \"from pathlib import Path; from engineering.tooling.publication import check_terminology as ct; reg=ct.load_exceptions(Path('.')); ps=[q for q in subprocess-listed docs/upstream]; print(sum(1 for q in ps if not ct.valid_filename(q,reg)))\" -> 30 violations, re-run in this session at HEAD b4d2c15c",
+        "affected[] in this row enumerates the 30 violating paths, so the count is auditable without re-running the scan",
+        "the violations were introduced by vendoring commit 594e1f57, not by this register change"
+      ],
       "affected": [
         "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
         "docs/upstream/oaif-2.0.0/examples/adaptive_provider.yaml",
@@ -990,6 +996,12 @@
       "path_line": "docs/upstream/oaif-2.0.0 (directory) and docs/upstream/oaif-2.0.0/bindings/README.md:133",
       "disposition": "FAILED",
       "issue": "2 further gating findings from the vendored subset: the directory docs/upstream/oaif-2.0.0 violates the directory convention because of the embedded dot in the version segment, and the vendored upstream prose at bindings/README.md line 133 contains a mapped two-word policy phrase that arrives byte-for-byte from upstream.",
+      "evidence": [
+        "PYTHONPATH=src:. python -c \"...ct.valid_directory(Path('.'),'docs/upstream/oaif-2.0.0',register=ct.load_exceptions(Path('.')))\" -> False (embedded dot in the version segment)",
+        "docs/upstream/oaif-2.0.0/bindings/README.md:133 -> '# After completing the report, supply each actual local evidence artifact explicitly:'",
+        "normalized(that line, preserve_commas=True) matches policy term 'Evidence Artifact' with action review, which is in GATING_ACTIONS -> one gating finding",
+        "30 (RI-01) + 1 (directory) + 1 (prose) = 32, the gating total attributed to the vendored subset by the enforcement scan"
+      ],
       "would_resolve": "Directory: add docs/upstream/oaif-2.0.0 to naming-exceptions.json directories[] for the same byte-fidelity reason. Prose: the phrase is inside an upstream byte-identical document that cannot be edited without breaking its recorded sha256, so it needs a scoped exemption in the terminology gate rather than a wording change.",
       "owner_boundary": "Both fixes touch files this agent does not own (docs/upstream/** and the gate module). Proposed, not applied."
     },
@@ -1000,6 +1012,12 @@
       "path_line": "docs/governance/component-ownership-registry.json:11",
       "disposition": "UPDATE",
       "issue": "bound_revisions.oaif is 0ca442da3ea61d6a2673d86fd63c2f3dbef164bb, which is 143 commits behind the frozen candidate and is neither band pin. Line 199 still lists only the 0.1.x manifest and pin as ZARC's authoritative OAIF paths, while line 214 already cites 932cdee7 for the specification listing, so the record mixes two revisions without naming both.",
+      "evidence": [
+        "docs/governance/component-ownership-registry.json:11 -> \"oaif\": \"0ca442da3ea61d6a2673d86fd63c2f3dbef164bb\"",
+        "git -C ../OAIF rev-list --count 0ca442da..932cdee7 -> 143",
+        "component-ownership-registry.json:199 authoritative_owner.paths still names only docs/oaif-review-manifest.json and docs/oaif-review-pin.json for the DRAFT-based consumer capability",
+        "component-ownership-registry.json:214 evidence prose already cites 932cdee7d47ff94adbf844ca27daca90bb932a30, so line 11 and line 214 disagree inside one record"
+      ],
       "would_resolve": "Extend bound_revisions with an explicit oaif_review_candidate 932cdee7 field alongside the preserved historical binding, and add docs/oaif-2.0.0-candidate-pin.json plus docs/upstream/oaif-2.0.0/ to the authoritative paths at line 199, without deleting the band entries.",
       "owner_boundary": "component-ownership-registry.json is coordinator-owned. Proposed edit only."
     },
@@ -1010,6 +1028,12 @@
       "path_line": "docs/vendor-neutrality-assessment.md:39",
       "disposition": "UPDATE",
       "issue": "The project is misnamed 'Open Asset/Architecture Interchange Format'. The correct expansion is Open Automotive Interface Framework.",
+      "evidence": [
+        "ls docs/vendor-neutrality-assessment.md -> No such file or directory; git log --all --oneline -- docs/vendor-neutrality-assessment.md -> 0 commits, so the path has never existed in ZARC",
+        "read-only inspection of C:/workspace/ZARC-Studio/docs/vendor-neutrality-assessment.md:39 -> '1. **OAIF** (Open Asset/Architecture Interchange Format) interfaces are'",
+        "grep -ri 'Interchange Format' docs/ in this worktree -> 0 matches",
+        "not edited: zarc-labs/ZARC-Studio is owned by the parallel Studio agent under the task's file-ownership boundary"
+      ],
       "would_resolve": "Replace the parenthetical in that line. Confirmed to be the only occurrence in the Studio tree; the ReqIF expansion at docs/standards-applicability-matrix-phase-l.md:366 is a different standard and is correct.",
       "owner_boundary": "Studio file, Studio agent's work package. ZARC needs no equivalent edit: git grep in ZARC finds no 'Interchange Format' string anywhere in HEAD."
     },
@@ -1020,6 +1044,12 @@
       "path_line": ".github/workflows/verify-repository-inventory.yml:55-63",
       "disposition": "NOT_RUN",
       "issue": "The anti-tautology mode oaif_vendor --verify-upstream, which re-derives every recorded identity from upstream git objects, has no named CI leg. It is only reachable by invoking the module directly, so a fresh clone cannot demonstrate upstream identity agreement as a gate result.",
+      "evidence": [
+        "grep -rl 'verify-upstream' .github -> 0 files at HEAD b4d2c15c",
+        ".github/workflows/verify-repository-inventory.yml:55-63 -> the OAIF leg clones upstream and runs engineering verification migration-references; no vendor-identity leg appears there",
+        "src/engineering/tooling/verification/oaif_vendor.py:199 -> def verify_upstream(...), reachable only by invoking the module directly",
+        "the mode is what breaks the self-referential digest loop, so its absence from CI leaves the anti-tautology property unpoliced"
+      ],
       "would_resolve": "Add a step that clones OAIF with --no-checkout via .github/scripts/git-fetch.sh and runs python -m engineering.tooling.verification.oaif_vendor --verify-upstream --oaif-root <clone>. Any new workflow file additionally has to be declared in every inventory in the same PR, so this is a coordinator action.",
       "owner_boundary": ".github/workflows/** is outside this agent's ownership."
     },
@@ -1030,6 +1060,11 @@
       "path_line": "src/runtime/core/tests/test_numeric.h:5",
       "disposition": "PRESERVED_AUTHORIZED_PATH",
       "issue": "A fourth OAIF revision, 0741c52b534628dc2db5bd291031c0db177e5a1f, is pinned inside a runtime test header comment and is not named by either band record. The campaign therefore has four distinct OAIF revisions in circulation: 9040bd3f, 0ca442da, 0741c52b and 932cdee7.",
+      "evidence": [
+        "src/runtime/core/tests/test_numeric.h:5 -> '/* OAIF review reference: 0741c52b534628dc2db5bd291031c0db177e5a1f.'",
+        "git grep -n 0741c52b HEAD -> the single header occurrence, with no band record naming that revision",
+        "the other three revisions in circulation are 9040bd3f (historical pin), 0ca442da (RI-03) and 932cdee7 (frozen candidate)"
+      ],
       "would_resolve": "Leave the header pinned (it is revision-bound evidence) and rely on this register as the place that names all four. If a live claim is ever needed from that reference, it must be re-derived rather than re-pointed.",
       "owner_boundary": "src/runtime/core/** is outside this agent's ownership."
     },
@@ -1040,6 +1075,11 @@
       "path_line": "docs/governance/zero-legacy-migration-inventory.json:1037",
       "disposition": "PRESERVED_AUTHORIZED_PATH",
       "issue": "That dated record digests docs/standards/terminology.json at sha256 3a0452fbc782395dc36bcaba948991599d0d5222a8865b5ca9a79ebd1c4bc770 and reports 34 terms, 14 review words and 28 acronyms. MR-22 changes that file to 17 review words, so the recorded digest and count no longer describe the current tree.",
+      "evidence": [
+        "docs/governance/zero-legacy-migration-inventory.json:1035-1039 -> git_blob_sha1 d82ae6e8b0be9661ba59496c0a8114ec6ba49379, sha256 3a0452fbc782395dc36bcaba948991599d0d5222a8865b5ca9a79ebd1c4bc770, bytes 6313, 'measured: 34 terms, 14 review_words, 28 acronyms'",
+        "git hash-object docs/standards/terminology.json -> 62a62081aa06f90713214dca019f479642f7e4f7 with 6404 bytes after MR-22",
+        "the file is a dated record on the do-not-edit list, so the drift is recorded here instead of corrected there"
+      ],
       "would_resolve": "Nothing to change in the dated record: it correctly describes revision 7ab94793 and must stay byte-identical. The re-published review register will carry the new digest. This row exists so a later reader does not mistake the mismatch for drift.",
       "owner_boundary": "zero-legacy-migration-inventory* is mandated untouched."
     },
@@ -1050,20 +1090,29 @@
       "path_line": "simulation/os-profiles/freertos-mps2/README.md:10",
       "disposition": "NOT_APPLICABLE",
       "issue": "Two further tree/main URLs exist outside the campaign scope: a FreeRTOS upstream documentation URL at simulation/os-profiles/freertos-mps2/README.md:10, and a ZARC-owned architecture URL src/website/overview.py:188 that uses {REPO}/tree/main/docs/architecture/5.0.0.",
+      "evidence": [
+        "simulation/os-profiles/freertos-mps2/README.md:10 -> https://github.com/FreeRTOS/FreeRTOS/tree/main/FreeRTOS/Demo/CORTEX_MPS2_QEMU_IAR_GCC (third-party upstream doc, not an OAIF authority reference)",
+        "src/website/overview.py:188 -> '<a href=\\\"{REPO}/tree/main/docs/architecture/5.0.0\\\">' , a site template pointing at ZARC's own architecture page",
+        "grep -rn 'tree/main' README.md docs/guides/supplier-adoption.md docs/governance/oaif-200-candidate-migration-register-2026-12-19.md -> only narrative mentions and the pinned immutable form; 0 live OAIF branch links"
+      ],
       "would_resolve": "Neither is an OAIF reference. The campaign rule that no consumer depends on a floating branch applies to authority references; the website URL is a self-referential convenience link and belongs to the website surface owner if it is to be pinned at all. Recorded rather than edited because simulation/ and src/website/ are outside this agent's ownership.",
       "owner_boundary": "Out of scope files; recorded for the coordinator's awareness."
     },
     {
       "id": "RI-09",
-      "priority": "major",
+      "priority": "minor",
       "repository": "zarc-labs/ZARC",
       "path_line": "docs/oaif-2.0.0-candidate-pin.json:upstream_ci_evidence",
       "disposition": "PRESERVED_AUTHORIZED_PATH",
-      "issue": "The only CI evidence recorded for the candidate is run 50424937942, whose head_sha is 0ba23e3cd3ebc0c19d977a0f68136360b3fefd78 rather than the candidate commit 932cdee7. No CI result exists at the pinned revision itself.",
+      "issue": "The candidate pin originally carried a single CI row scoped to source_revision only, leaving no evidence about the revision actually pinned. Commit 02f8255c closed that by adding the upstream run at candidate_commit beside it. The remaining standing caution is not a gap but an interpretation limit: that run is upstream's own suite over its own tree. It is not ZARC acceptance, not an admission decision, and not evidence about the ZARC consumer surface.",
       "evidence": [
-        "gh api repos/zarc-labs/OAIF/actions/runs/50424937942 -> name 'OAIF candidate verification', status completed, conclusion success, head_sha 0ba23e3cd3ebc0c19d977a0f68136360b3fefd78"
+        "gh api repos/zarc-labs/OAIF/actions/runs/50425732087 -> name 'OAIF candidate verification', status completed, conclusion success, event push, head_sha 932cdee7d47ff94adbf844ca27daca90bb932a30 (re-verified in this session, so the run is bound to the candidate commit itself)",
+        "gh api repos/zarc-labs/OAIF/actions/runs/50425732087/jobs -> job 'Required consolidated verification verdict' conclusion success, 13 steps",
+        "gh api repos/zarc-labs/OAIF/actions/runs/50424937942 -> conclusion success but head_sha 0ba23e3cd3ebc0c19d977a0f68136360b3fefd78, the declared source revision rather than the candidate",
+        "docs/oaif-2.0.0-candidate-pin.json upstream_ci_evidence.at_candidate_commit tests_ran 87 and at_source_revision tests 83, each labelled with the revision it describes",
+        "git rev-parse HEAD:docs/oaif-2.0.0-candidate-pin.json -> 044e44c4bbe7cf2939311e502a8b5d1652a77964"
       ],
-      "would_resolve": "Nothing to fix in ZARC. The pin already states this limitation in its own scope field. Any claim of CI success at 932cdee7 would be false, so no such claim is made here.",
+      "would_resolve": "Nothing further to resolve on the evidence axis. The row stays on this register so a reader cannot convert an upstream suite pass at 932cdee7 into a ZARC consumer result, which is the confusion the two labelled rows exist to prevent.",
       "owner_boundary": "Upstream act."
     }
   ],
@@ -1075,7 +1124,8 @@
     "No gate value was flipped. Every authorization field is carried forward verbatim from docs/oaif-2.0.0-candidate-pin.json.",
     "A schema validation or a synthetic exchange is not real target interoperability, and no row in this register presents one as such.",
     "The RTM, the 5.0.0 requirement baseline and the 90 OAIF-REQ-C rows are untouched.",
-    "Milestone B is NOT_AUTHORIZED and no row in this register implies progress toward it."
+    "Milestone B is NOT_AUTHORIZED and no row in this register implies progress toward it.",
+    "Upstream CI success at the candidate commit (run 50425732087, 87 tests) is upstream's own suite over its own tree. This register does not read it as a ZARC consumer result, an admission, or an acceptance act."
   ],
   "related_registers": [
     "docs/oaif-2.0.0-candidate-pin.json",
@@ -1097,24 +1147,24 @@
   "counters": {
     "rows": 34,
     "by_disposition": {
-      "BLOCKED_PENDING_APPROVAL": 1,
-      "FAILED": 1,
       "MIGRATED_CANDIDATE": 6,
-      "NOT_APPLICABLE": 3,
-      "NOT_RUN": 3,
+      "VERIFIED": 2,
       "PRESERVED_AUTHORIZED_PATH": 12,
+      "NOT_APPLICABLE": 3,
+      "BLOCKED_PENDING_APPROVAL": 1,
       "RETIRE_AFTER_AUTHORIZATION": 1,
       "UPDATE": 5,
-      "VERIFIED": 2
+      "NOT_RUN": 3,
+      "FAILED": 1
     },
     "verification": {
-      "NOT_VERIFIED": 2,
-      "VERIFIED": 32
+      "VERIFIED": 32,
+      "NOT_VERIFIED": 2
     },
     "residual_issues_by_priority": {
       "blocker": 2,
-      "major": 3,
-      "minor": 4
+      "major": 2,
+      "minor": 5
     },
     "blocked_items": 6,
     "surfaces_required_by_brief_covered": 13,
@@ -1128,6 +1178,7 @@
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6
     },
-    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. Rows 34 = 34 surfaces; disposition vocabulary is exactly the 9 declared tokens with no row outside it."
+    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. Rows 34 = 34 surfaces; disposition vocabulary is exactly the 9 declared tokens with no row outside it.",
+    "residual_issues_with_evidence": 9
   }
 }
