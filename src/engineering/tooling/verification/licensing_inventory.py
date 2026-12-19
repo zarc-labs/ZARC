@@ -220,11 +220,16 @@ def annotation_findings(root, annotations, names=None):
     names = tracked_paths(root) if names is None else names
     findings = []
     for annotation in annotations:
-        matchers = [(_glob_to_regex(pattern), pattern) for pattern in annotation["patterns"]]
-        if not any(matcher.match(name) for matcher, _ in matchers for name in names):
+        # Deadness is per pattern, not per entry. Reporting it per entry let one live
+        # pattern mask its siblings: at the tip the seven entries hold 1518 patterns, so
+        # a retired glob inside a still-used block would have been invisible, which is the
+        # case this function exists to catch.
+        dead = [pattern for pattern in annotation["patterns"]
+                if not any(_glob_to_regex(pattern).match(name) for name in names)]
+        if dead:
             findings.append("%s: annotation entry %d pattern(s) %s match no tracked file"
                             % (REUSE_FILE, annotation["entry"],
-                               ", ".join(repr(pattern) for _, pattern in matchers)))
+                               ", ".join(repr(pattern) for pattern in dead)))
         for pattern in annotation["excludes"]:
             if not any(_glob_to_regex(pattern).match(name) for name in names):
                 findings.append("%s: excluded pattern %r in annotation entry %d matches nothing"
