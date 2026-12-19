@@ -13,13 +13,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "engineering"))
-
-from tooling.verification import oaif_candidate_authority as authority  # noqa: E402
+from engineering.tooling.verification import oaif_candidate_authority as authority
 
 CANDIDATE_COMMIT = "932cdee7d47ff94adbf844ca27daca90bb932a30"
 CANDIDATE_TREE = "69285762bd0720a38ba51d8f2b89a501153d3cf2"
