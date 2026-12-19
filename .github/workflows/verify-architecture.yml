@@ -60,37 +60,50 @@ jobs:
       # docs/governance/ at that revision), and the generated command map gave all ten suites exactly
       # one executor. Consequence: a pull request that re-breaks the consumer-pin vocabulary - the B9 /
       # ZL-LEG-07 class owner decision D1 reconciled - lands green, because the guards that refuse it
-      # run afterwards. Measured locally the ten modules cost ~99 s and need nothing beyond
-      # setup-python: the inventory module shells out only to `git` read subcommands against this
-      # repository and treats an unresolvable object as absent. They join an already admitted, already
-      # called gate instead of forming a new one because a fifth called workflow would take the
-      # pre-merge budget from 55 to 65 declared minutes, past PREMERGE_MAX_TOTAL_TIMEOUT = 60.
+      # run afterwards. They join an already admitted, already called gate instead of forming a new one
+      # because a fifth called workflow would take the pre-merge budget from 55 to 65 declared minutes,
+      # past PREMERGE_MAX_TOTAL_TIMEOUT = 60.
+      #
+      # Six of the ten run here; four cannot, and that is residual M36 rather than a choice. The
+      # suites below are the ones that pass with PyYAML withdrawn, measured in the profile this gate
+      # really runs in - the last step of this block re-derives the partition on every pull request.
+      # `canonical_anchors`, `contract_surface`, `read_dialect_differential` and `yaml_refusals` read
+      # controlled YAML sources through engineering.integration.oaif_candidate.source, which refuses
+      # with SourceToolUnavailable instead of substituting a parser; `yaml_refusals` states the
+      # principle itself in setUpClass ("that is a finding, not a pass"). Installing the reader here
+      # is not available either: HEAVY_GATE_EVIDENCE lists `pip install`, so a provisioning step would
+      # make this whole gate heavy and drop all 141 of its pre-merge tests to the post-merge run -
+      # measured at `8d48d99d`, a one-line pip install step reports heavy=['pip install']. The four
+      # therefore stay certified after merge, on `main`, until the estate decides how a fast-path gate
+      # may declare a Python-level dependency. `source_rules` is admissible but runs 17 of its 31
+      # tests here: it skips its 14 YAML cases with NOT_RUN rather than pretending.
+      #
+      # No text predicate can derive this: `source_rules` mentions yaml 52 times and calls parse_yaml
+      # 15 times yet is admissible, while `contract_surface` calls no parse_yaml in its own file and
+      # still fails 36 cases through the reader underneath it. Only execution classifies a suite.
+      #
       # One module per step is not padding: the map generator reads each executed line, and it read a
       # multi-module continuation as a discovery invocation, which silently reclassified 218 unrelated
       # suites as gated by this workflow. See the comment filter in collect_rules.
-      # native-review.yml), i.e. after merge on `main`. `git grep -l tests.test_oaif200 --
-      # .github/` returned empty at `7223e889` while the same pattern matched docs/governance/ at that
-      # line ending in a backslash continuation parses as `python3 -m unittest -v` with no module -
       - name: Assert the OAIF 2.0.0 consumer-pin record and its schema authority
         run: python3 -m unittest -v tests.test_oaif200_candidate_pin
-      - name: Assert the canonical anchor set the candidate contract is keyed on
-        run: python3 -m unittest -v tests.test_oaif200_canonical_anchors
-      - name: Assert the candidate contract surface against the frozen bytes
-        run: python3 -m unittest -v tests.test_oaif200_contract_surface
       - name: Assert the cross-repo OAIF revision inventory is current
         run: python3 -m unittest -v tests.test_oaif200_cross_repo_inventory
       - name: Assert format-token coverage across the candidate contract
         run: python3 -m unittest -v tests.test_oaif200_format_token_coverage
       - name: Exercise legacy token adjudication regressions
         run: python3 -m unittest -v tests.test_oaif200_legacy_token_adjudication
-      - name: Exercise the read-dialect differential against the candidate
-        run: python3 -m unittest -v tests.test_oaif200_read_dialect_differential
       - name: Assert the candidate representation digests and blob identities
         run: python3 -m unittest -v tests.test_oaif200_representation
       - name: Assert the OAIF 2.0.0 source rules over the tracked tree
         run: python3 -m unittest -v tests.test_oaif200_source_rules
-      - name: Assert the YAML refusal set for the candidate contract
-        run: python3 -m unittest -v tests.test_oaif200_yaml_refusals
+      - name: Assert this gate carries all and only the OAIF 2.0.0 guards it can execute
+        # Residual M34/M36: the derived guard. Probes every tests/test_oaif200_*.py in the tree in a
+        # child interpreter with PyYAML withdrawn, then requires the wired set to equal the admissible
+        # set. A newly admitted suite that needs no provisioning must join this block, or this step
+        # names it; a suite that stops running here is named too, rather than silently dropped from
+        # the fast path by an image change or an import added under a test.
+        run: python3 -m engineering.tooling.verification.aggregate_verification premerge-admissibility
       - name: Verify architecture package consistency
         run: python3 -m engineering architecture verify
       - name: Verify component delegation records
