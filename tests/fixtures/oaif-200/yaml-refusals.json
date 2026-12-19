@@ -1,0 +1,1784 @@
+{
+ "schema": "zarc.oaif200-yaml-refusal-set/1",
+ "title": "OAIF 2.0.0 read-dialect YAML refusal set",
+ "authority": {
+  "clause": "specification/core.md:24",
+  "commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+  "repository": "zarc-labs/OAIF",
+  "sentences": [
+   "YAML allows block and flow maps/sequences and quoted/plain strings; keys must be strings.",
+   "Only lowercase true/false/null and canonical integer tokens are implicitly interpreted; ambiguous plain numeric/date-like values should be quoted.",
+   "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+   "JSON rejects duplicate names and nonstandard constants.",
+   "UTF-8 only; invalid Unicode surrogate code points refused.",
+   "Non-integer JSON number tokens and YAML numeric decimal/exponent tokens are refused; exact quantities use strings.",
+   "Floats are semantic payload types, not structural JSON numbers.",
+   "Structural integer tokens are restricted to +/- (2^53-1).",
+   "The reference parser limits encoded source to 1 MiB, nesting to 48 levels and parsed nodes to 50,000; these are authoring tool limits, not vehicle runtime limits."
+  ],
+  "status": "FROZEN_REVIEW_CANDIDATE",
+  "tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2"
+ },
+ "companion": {
+  "note": "The JSON leg of the same clause is already carried by the frozen shared vector set. This set adds only constructs a JSON document cannot spell, so the negative inputs already pinned there are read from there rather than forked here.",
+  "path": "tests/fixtures/oaif-200/vectors.json",
+  "reused": {
+   "JSON_DUPLICATE_NAME": [
+    "R-01"
+   ],
+   "INTEGER_RANGE": [
+    "R-04"
+   ],
+   "MULTIPLE_DOCUMENTS": [
+    "R-08"
+   ],
+   "NON_INTEGER_TOKEN": [
+    "R-02",
+    "R-03"
+   ],
+   "NONSTANDARD_CONSTANT": [
+    "R-05",
+    "R-06"
+   ],
+   "SURROGATE": [
+    "R-07"
+   ]
+  },
+  "sha256": "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993"
+ },
+ "counts": {
+  "mandated_classes": 12,
+  "cases": 45,
+  "by_mandate": {
+   "MANDATED": 36,
+   "REFERENCE_LIMIT": 4,
+   "NOT_NAMED_BY_CLAUSE": 5
+  },
+  "by_outcome": {
+   "REFUSE": 35,
+   "ACCEPT": 10
+  },
+  "same_outcome_rows": 43,
+  "divergent_rows": 2,
+  "refusals_delegated_to_the_third_party_reader": 2,
+  "rows_with_a_refusal_code": 35,
+  "refusal_codes": {
+   "authoring-construct": 5,
+   "duplicate-member": 2,
+   "integer-range": 2,
+   "lone-surrogate": 2,
+   "malformed-source": 2,
+   "multiple-documents": 4,
+   "non-integer-number": 6,
+   "non-string-key": 2,
+   "noncanonical-integer": 2,
+   "nonstandard-constant": 5,
+   "resource-limit": 3
+  }
+ },
+ "generated_by": "hand-authored from the clause sentences at the pinned candidate revision; every digest is recomputed from input_text by each consuming suite, so no generator is needed to reproduce the bytes",
+ "mandated_classes": [
+  {
+   "id": "YAML_ALIAS",
+   "sentence": "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+   "statement": "A node reference by *name is refused rather than resolved."
+  },
+  {
+   "id": "YAML_ANCHOR",
+   "sentence": "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+   "statement": "A naming anchor is refused rather than silently consumed."
+  },
+  {
+   "id": "YAML_TAG",
+   "sentence": "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+   "statement": "An explicit !!or !-tag is refused; the reader resolves no foreign type."
+  },
+  {
+   "id": "YAML_DIRECTIVE",
+   "sentence": "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+   "statement": "%YAML and %TAG directives are refused."
+  },
+  {
+   "id": "YAML_DUPLICATE_KEY",
+   "sentence": "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+   "statement": "A repeated mapping key at any depth is refused, never last-write-wins."
+  },
+  {
+   "id": "MULTIPLE_DOCUMENTS",
+   "sentence": "The parser rejects aliases, anchors, explicit tags, directives, duplicate keys and multiple documents.",
+   "statement": "Exactly one document per source."
+  },
+  {
+   "id": "NON_INTEGER_TOKEN",
+   "sentence": "Non-integer JSON number tokens and YAML numeric decimal/exponent tokens are refused; exact quantities use strings.",
+   "statement": "A decimal, exponent or leading/trailing-dot numeric spelling is refused; the exact quantity must arrive quoted."
+  },
+  {
+   "id": "INTEGER_RANGE",
+   "sentence": "Structural integer tokens are restricted to +/- (2^53-1).",
+   "statement": "2^53-1 and -(2^53-1) are admitted; the next value out is refused."
+  },
+  {
+   "id": "INTEGER_CANONICAL_FORM",
+   "sentence": "Only lowercase true/false/null and canonical integer tokens are implicitly interpreted; ambiguous plain numeric/date-like values should be quoted.",
+   "statement": "-0, a leading-zero and an over-long digit run are not canonical integer tokens."
+  },
+  {
+   "id": "NONFINITE_TOKEN",
+   "sentence": "Floats are semantic payload types, not structural JSON numbers.",
+   "statement": "The YAML non-finite spellings .nan/.inf/.NaN/.INF/+.inf/-.inf are refused as non-integer structural tokens; the JSON leg (NaN/Infinity, 'JSON rejects duplicate names and nonstandard constants.') is reused from the frozen vector set, not restated here."
+  },
+  {
+   "id": "SURROGATE",
+   "sentence": "UTF-8 only; invalid Unicode surrogate code points refused.",
+   "statement": "A lone surrogate in the document text, or produced by a quoted escape, is refused."
+  },
+  {
+   "id": "NON_STRING_KEY",
+   "sentence": "YAML allows block and flow maps/sequences and quoted/plain strings; keys must be strings.",
+   "statement": "A key that resolves to an integer or a boolean is refused."
+  }
+ ],
+ "non_mandated_groups": [
+  {
+   "id": "REFERENCE_LIMIT",
+   "sentence": "The reference parser limits encoded source to 1 MiB, nesting to 48 levels and parsed nodes to 50,000; these are authoring tool limits, not vehicle runtime limits.",
+   "statement": "Measured, but recorded as an authoring-tool limit: the clause does not make these a consumer refusal class, so a pass here is not counted as dialect conformance."
+  },
+  {
+   "id": "NOT_NAMED_BY_CLAUSE",
+   "sentence": "",
+   "statement": "Constructs the two controlled readers do not treat alike and that core.md:24 neither mandates nor forbids in these words. Recorded so the agreement claim stays narrow."
+  }
+ ],
+ "provenance": {
+  "carried_from": "authored for the ZARC/Studio shared refusal set. ZARC commits these bytes with this suite; the pre-edit blob is held only on unmerged refs (zarc-labs/ZARC-Studio oa/studio-oaif200-yaml-fixture, b137c42b31d285976836a2cd3483638e684ec0e7), and no Studio-side reader suite is committed anywhere yet, so every \"studio\" outcome below is a recorded value that only the ZARC half is re-measured against at this revision",
+  "evidence_class": "CLAUSE_DERIVED",
+  "limits": "This set names inputs and expected outcomes. It is not an upstream anchor: OAIF publishes no YAML refusal vectors, and no row here was read from an upstream file. It is not conformance, not qualification and not product acceptance.",
+  "not_generated_by": "engineering.tooling.verification.oaif_candidate_vectors, whose output is byte-frozen and whose digest both repositories pin",
+  "revised_2026_12_19": "The needles in expect.zarc.message_contains were re-measured against the designated read-dialect authority (engineering.integration.oaif_candidate.source) after RI-15 landed on pre-main as 5bbdae18: that resolution made this module the one implementation of core.md:24 in ZARC and rewrote its refusal prose. No outcome, stage, mandate or class changed -- all 35 refusals still refuse at the same stage -- so this is a wording re-derivation, not a relaxation. Each refused row now also carries expect.zarc.refusal, the authority's own refusal code, and the suite asserts it plus the OAIF2-004 rule and core.md:24 clause the error carries, so the rows bind the dialect vocabulary instead of a sentence that a later edit may reword. Earlier needles are superseded here, not deleted silently: the set was authored at pre-edit blob be621a2996cfae86ba8b319c93bea6baec8ec2ad0c2de4dde2ba45d2c577c01d, whose Studio twin on the unmerged ref zarc-labs/ZARC-Studio oa/studio-oaif200-yaml-fixture must be re-derived against these bytes before that twin lands."
+ },
+ "cases": [
+  {
+   "id": "Y-ALIAS-01",
+   "class": "YAML_ALIAS",
+   "construct": "an alias resolving a previously declared anchor",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: &id 1\nb: *id\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "7cfa41a372b3bc655c83e6c8232ab4db57bf10e3a8fd012ba8a2c233ad9bf1e8"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
+     "message_contains": "anchors, aliases and explicit YAML tags"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INDICATOR_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the alias is resolved to 1",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 1\nb: 2\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "d02b8bb58aa82e872f709035f39b734b9f28dde0c3d305698a95d04aec594cfa"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-ANCHOR-01",
+   "class": "YAML_ANCHOR",
+   "construct": "a scalar naming anchor",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: &id 1\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "e10503c352221546562bd232ca3ed9334a11b1ebdf377fb7ebcfcae7cd518413"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
+     "message_contains": "anchors, aliases and explicit YAML tags"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INDICATOR_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the anchor is consumed and the value is 1",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 1\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "37b128c59f1f5097f73f82691cb519f1f568667faab5ced1b4ab979d36837eae"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-ANCHOR-02",
+   "class": "YAML_ANCHOR",
+   "construct": "a mapping naming anchor",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: &m\n  b: 1\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "faf15cf88b20d19bad94f8bab8b5f38c7bd21a5bc9e02738f81469a26bbd1a05"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
+     "message_contains": "anchors, aliases and explicit YAML tags"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INDICATOR_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the nested mapping is returned",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a:\n  b: 1\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "c76029912cb12904b602c2d13f946c25c3e0631967286146883900ef502194fa"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-TAG-01",
+   "class": "YAML_TAG",
+   "construct": "an explicit standard tag",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: !!str 1\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "5760f0b3f574d73fdaefdc34f2faf31071029c35d517ed69d5bed02378b3af3a"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
+     "message_contains": "anchors, aliases and explicit YAML tags"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INDICATOR_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.compose",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the scalar node carries the resolved tag; safe_load is not the control here because it refuses an unresolvable tag rather than the construct",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: '1'\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "ed25816addbb120d3b215a715847b275792c7afe1a5a136b817a439223892aeb"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-TAG-02",
+   "class": "YAML_TAG",
+   "construct": "an explicit local tag",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: !local x\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "32cf9cbe5494796785cb359961ac39d6f46acb64307f97f200e0963defd01880"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "authoring-construct",
+     "message_contains": "anchors, aliases and explicit YAML tags"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INDICATOR_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.compose",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the node is composed with tag '!local'",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: local\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "d8b2b6e640a17dddaef452697299b89944489be2969a24454ca5e6ab41de135a"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-DIRECTIVE-01",
+   "class": "YAML_DIRECTIVE",
+   "construct": "a %YAML version directive",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "%YAML 1.2\n---\na: 1\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "61da2417a89b3c4549b89e6590c00d31984c5807177e0ee3aa8f2c691f0e5ab1"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
+     "message_contains": "multiple documents and YAML directives"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "DIRECTIVE_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the directive is honoured and {'a': 1} is returned",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "---\na: 1\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "5a8370e6ce53158c1b87c4faa088fa4c16227221b38002dd0207123bf58748c6"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-DIRECTIVE-02",
+   "class": "YAML_DIRECTIVE",
+   "construct": "a %TAG handle directive",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "%TAG ! tag:example.com,2000:\n---\n!x foo\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "f5f313cae56753e3220b1847bc631e6e8d665ea268666dbaa240e044a0995ec7"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
+     "message_contains": "multiple documents and YAML directives"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "DIRECTIVE_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.compose",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the composed node takes the expanded tag; safe_load errors on the tag, so compose is the honest permissive leg",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "---\na: 1\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "5a8370e6ce53158c1b87c4faa088fa4c16227221b38002dd0207123bf58748c6"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-DUP-01",
+   "class": "YAML_DUPLICATE_KEY",
+   "construct": "a repeated key at the document root",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 1\na: 2\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "db2e99c8225d56560ecdf70a39e6d1e7623b17e52679454c71914b7341d31045"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "duplicate-member",
+     "message_contains": "duplicate member"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "KEY_DUPLICATE"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "last-write-wins yields {'a': 2}",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 1\nb: 2\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "d02b8bb58aa82e872f709035f39b734b9f28dde0c3d305698a95d04aec594cfa"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-DUP-02",
+   "class": "YAML_DUPLICATE_KEY",
+   "construct": "a repeated key one level down",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a:\n  b: 1\n  b: 2\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "06b72ac05db5cbb806a67d1e226befbdd5d9c1513cf9622da250ec8ac95ac6ad"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "duplicate-member",
+     "message_contains": "duplicate member"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "KEY_DUPLICATE"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the nested mapping collapses to {'b': 2}",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a:\n  b: 1\n  c: 2\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "4117bce2e19c5aab74a9a1d201f71d7c87dd48bc3e5162c48315e7551cb50bb5"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-MULTI-01",
+   "class": "MULTIPLE_DOCUMENTS",
+   "construct": "two documents after an explicit start",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 1\n---\nb: 2\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "5a6966b762fc6b18b02928a0f863c72bcb6f172ab33ec28ebcda905f748a0474"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
+     "message_contains": "multiple documents and YAML directives"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "MULTIPLE_DOCUMENTS_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load_all",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "two documents are yielded",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 1\nb: 2\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "d02b8bb58aa82e872f709035f39b734b9f28dde0c3d305698a95d04aec594cfa"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-MULTI-02",
+   "class": "MULTIPLE_DOCUMENTS",
+   "construct": "a document-end marker followed by a second document",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 1\n...\n---\nb: 2\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "aa7aaf27bc358e9fd7e93bafc9358ea8e26c8e6464b895c4a550df7c9e302105"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "multiple-documents",
+     "message_contains": "multiple documents and YAML directives"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "DOCUMENT_END_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load_all",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "two documents are yielded",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 1\nb: 2\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "d02b8bb58aa82e872f709035f39b734b9f28dde0c3d305698a95d04aec594cfa"
+    }
+   },
+   "divergence": {
+    "same_outcome": true,
+    "stage_note": "Studio refuses at the end marker, ZARC at the second document start; the outcome is identical, the attributed construct is not."
+   }
+  },
+  {
+   "id": "Y-FLOAT-01",
+   "class": "NON_INTEGER_TOKEN",
+   "construct": "a plain decimal scalar",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 1.5\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "5e6c48be30d9ba380fd78bf5307fce522a5f0c2ffff3dd3b74294a02fb6b9ab6"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "1.5 becomes a Python float",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"1.5\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "ea4b47d4ee92305640030ec76c4152fc85b3f38798cae2c9163e1aac1a0ba267"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-FLOAT-02",
+   "class": "NON_INTEGER_TOKEN",
+   "construct": "a trailing-zero decimal, which a float parse would fold",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 1.50\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "4d88473bcb00e6f208510ea451424c180b4b18f3d6c5a06e35e5973b6f1b36b0"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "1.50 becomes the float 1.5, i.e. the exact spelling is lost",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"1.50\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "10bcf8868f81d21cb1c130010629693c2096dd9bf1631b273021daec9047d23f"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-FLOAT-03",
+   "class": "NON_INTEGER_TOKEN",
+   "construct": "an exponent token",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 1e3\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "616d99cb2fd137624f610e760475d212ed26a18a211057a89be93206fc5d04d4"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "1e3 becomes 1000.0",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"1e3\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "ace9745c95b712fde7d69dcfd465a501bb47da999951560152f0af333e8b0ccd"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-FLOAT-04",
+   "class": "NON_INTEGER_TOKEN",
+   "construct": "a leading-dot decimal",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: .5\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "6871d05be474647252401d2c9aa09f7d27e95f555c593b4751e42ea458dc6075"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": ".5 becomes 0.5",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \".5\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "aeec181f20dcf9b42d18deee7b41bc73bd0d51b5fdee8cd64f96a62010c77e2e"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-FLOAT-05",
+   "class": "NON_INTEGER_TOKEN",
+   "construct": "a trailing-dot decimal",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 1.\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "419deec38fa210e657b5eb8c0ee4c9b11e313e83648e05709ee1904720dbcea0"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "1. becomes 1.0",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"1.\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "d096c8e5647ed074c775036646b1564a7806316fc2ae1cf3102c473f4ae359b2"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-NONFIN-01",
+   "class": "NONFINITE_TOKEN",
+   "construct": "the .nan token",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: .nan\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "6ce4d820b5b7ad7404d38f907582e301c0e5b5ca11a844ab8d650af997bce2d2"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "float('nan') is returned, which no canonical JSON form can carry",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \".nan\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "b8f9dfe384e2bbdd4b1521a4aab0de5e94b867beaa191ba2c64c87c7d505a3e6"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-NONFIN-02",
+   "class": "NONFINITE_TOKEN",
+   "construct": "the -.inf token",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: -.inf\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "7b05082822df998333b7c694f581d7248baff697f52bd1a389a1a7ca18742d0c"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "float('-inf') is returned",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"-.inf\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "79a7119598f5e926bd43d09f7d4c528ce9a1071a84e07a56bcfc4e42983887fd"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-NONFIN-03",
+   "class": "NONFINITE_TOKEN",
+   "construct": "the .NaN spelling",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: .NaN\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "cc18e9a31d98062b2dd78e4ea661ed33ef0fee7916632c768b80de1707005ff9"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "a NaN float is returned",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \".NaN\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "9e2676007c3c925bd05bd16b2d89c6f30144cf2cf2ff7df0ed052a423de29920"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-NONFIN-04",
+   "class": "NONFINITE_TOKEN",
+   "construct": "the .INF spelling",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: .INF\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "03580586cde3ff4c11a25836948c05fce9e89cb70c40135d69848ea3cd5779a8"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "an infinite float is returned",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \".INF\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "e03390b1dfc3d02a095307159c7ee6caa8a1f8d4f676169bd9d6f6cac53bc701"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-NONFIN-05",
+   "class": "NONFINITE_TOKEN",
+   "construct": "the +.inf spelling",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: +.inf\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "725c8974d19a971ce78773466df6fcec405e7b223187b2f36d4e6305bb30002e"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "nonstandard-constant",
+     "message_contains": "nonstandard constant"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "an infinite float is returned",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"+.inf\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "f0e41fcbb883e0ac83a156fc0f0543af23fdb01fd4ff8ce1459a083b109bd2f2"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-INT-01",
+   "class": "INTEGER_RANGE",
+   "construct": "the top accepted integer",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 9007199254740991\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "9bf90726a65952b63f982f6b14fe015a23f6976f95fb827e77c4a1a758310c94"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": 9007199254740991
+     }
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": 9007199254740991
+     }
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "an acceptance row; the control is that the next integer out is refused",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-INT-02",
+   "class": "INTEGER_RANGE",
+   "construct": "one past the top accepted integer",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 9007199254740992\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "d65957ca96846a4fe119165451ce131dfbd8add3daab778ea56769b23ac718a9"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "integer-range",
+     "message_contains": "exceeds +/- (2^53-1)"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INTEGER_BEYOND_SAFE_RANGE"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "an unbounded Python int is returned, so the two readers would diverge silently on the canonical form",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 9007199254740991\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "9bf90726a65952b63f982f6b14fe015a23f6976f95fb827e77c4a1a758310c94"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-INT-03",
+   "class": "INTEGER_RANGE",
+   "construct": "the bottom accepted integer",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: -9007199254740991\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "e5635241450e716e3012299f1a87166c51c04b81ed4e71cbc8503b20b4b5c27a"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": -9007199254740991
+     }
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": -9007199254740991
+     }
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "an acceptance row; its boundary partner is the negative refusal",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-INT-04",
+   "class": "INTEGER_RANGE",
+   "construct": "one past the bottom accepted integer",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: -9007199254740992\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "56c5b8f7ade160b8451ce0f16d4bf25bdef6ff5fcdf937b1652109c3af3f4236"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "integer-range",
+     "message_contains": "exceeds +/- (2^53-1)"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INTEGER_BEYOND_SAFE_RANGE"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "an unbounded negative Python int is returned",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: -9007199254740991\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "e5635241450e716e3012299f1a87166c51c04b81ed4e71cbc8503b20b4b5c27a"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-CANON-01",
+   "class": "INTEGER_CANONICAL_FORM",
+   "construct": "negative zero as a plain token",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: -0\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "65b44b1fd2a591280c9c856f10750a26ebe4948c57b7d6f555675619b726115e"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "noncanonical-integer",
+     "message_contains": "noncanonical integer token"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INTEGER_NEGATIVE_ZERO"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "-0 collapses to 0, which is exactly the silent normalization the canonical form cannot survive",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 0\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "573b37160ca14741bf05dc559c5b1874ba66bb2bf572c5efbccf8912a6321a87"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-CANON-02",
+   "class": "INTEGER_CANONICAL_FORM",
+   "construct": "a leading-zero token",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 007\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "6b45a6d5047d6a8acfc22e6122135e73f43d6438bc0208cee919e875b36d5104"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-integer-number",
+     "message_contains": "non-integer structural number"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NUMERIC_TOKEN_REFUSED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "007 becomes 7",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 7\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "fea0ef3402efde56fad2ea98210bb0c7ad04693028ca3979b9ae13f10486967f"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-CANON-03",
+   "class": "INTEGER_CANONICAL_FORM",
+   "construct": "a digit run beyond the token ceiling",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: 12345678901234567890\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "c883aaa7ac19de3d19092ea16ecab9626f36dc3e640be8017dbfb063941c18f3"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "noncanonical-integer",
+     "message_contains": "noncanonical integer token"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "INTEGER_NONCANONICAL"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "a 20-digit Python int is returned exactly",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 9007199254740991\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "9bf90726a65952b63f982f6b14fe015a23f6976f95fb827e77c4a1a758310c94"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-CANON-04",
+   "class": "INTEGER_CANONICAL_FORM",
+   "construct": "negative zero written quoted",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: \"-0\"\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "1972d102c5210670d0caaa4695a505dcae50e1b7b52649af5438d2acc23186a0"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": "-0"
+     }
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": "-0"
+     }
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "the quoting is the clause's own remedy ('exact quantities use strings'), so this row proves the refusal is about the token, not the value",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-SUR-01",
+   "class": "SURROGATE",
+   "construct": "a lone high surrogate in the document text",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "codepoints",
+    "codepoints": [
+     97,
+     58,
+     32,
+     55296,
+     10
+    ],
+    "digest_form": "compact JSON array of UTF-16 code units; no UTF-8 form exists",
+    "sha256": "5923b9067169fdf1c06db399ef74a925fd1d9a04baf03595807b9130636a5277"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "THIRD_PARTY_READER",
+     "refusal": "malformed-source",
+     "message_contains": "malformed YAML"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "LONE_SURROGATE_HIGH"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ERRORS",
+    "permissive_proof": "PyYAML's reader refuses it too, so the only permissive leg available is the standard-library JSON escape; that leg is measured by the frozen vector set entry R-07",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: b\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "52c9693cf3f219d51ba6af4362ee092c55fb5e6f96d6f9da13c8ede7eff8e71b"
+    }
+   },
+   "divergence": {
+    "same_outcome": true,
+    "stage_note": "ZARC's refusal is delegated to the installed third-party reader; Studio's is its own rule. A reader swap can move ZARC's outcome without any ZARC code changing."
+   }
+  },
+  {
+   "id": "Y-SUR-02",
+   "class": "SURROGATE",
+   "construct": "a quoted escape that resolves to a lone surrogate",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "a: \"\\ud800\"\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "062c3fb5ad87f301fb9ca14896fbe702cba673f71544f8bc0fc1ca3f6aa5699e"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "CHECK_TREE",
+     "refusal": "lone-surrogate",
+     "message_contains": "lone surrogate code point"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "ESCAPE_LONE_SURROGATE"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the permissive reader resolves the escape and hands back a string carrying the surrogate, which is precisely what cannot be encoded",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"\\u0041\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "25afecd1496a19d729a2855daf55d5b6c71779bc4974881806ca561189e4dd93"
+    }
+   },
+   "divergence": {
+    "same_outcome": true,
+    "stage_note": "ZARC refuses it as a malformed document through the third-party reader; Studio names the escape stage."
+   }
+  },
+  {
+   "id": "Y-SUR-03",
+   "class": "SURROGATE",
+   "construct": "a surrogate-pair escape spelling one astral character",
+   "mandate": "NOT_NAMED_BY_CLAUSE",
+   "input": {
+    "kind": "text",
+    "text": "a: \"\\ud800\\udc00\"\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "d85be0e926686e837fffcd65e93f5789e9c633f68a016b637ebddcf779f6e848"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "CHECK_TREE",
+     "refusal": "lone-surrogate",
+     "message_contains": "lone surrogate code point"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "ESCAPE_LONE_SURROGATE"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the permissive reader hands back the two un-recombined code units",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: \"\\U00010000\"\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "70110dfa0c453b6abad74b1e66b067d4378f9aa80997b9ca44ba5ba351abdb30"
+    }
+   },
+   "divergence": {
+    "same_outcome": true,
+    "stage_note": "SHARED OVER-REFUSAL, measured rather than assumed. The clause refuses INVALID surrogate code points; a high surrogate followed by a low one is the legal UTF-16 spelling of U+10000 and both YAML and JSON admit it that way. Neither controlled reader recombines the pair, so the same document is refused on both sides. The single 8-digit escape in the next row is the spelling both readers agree to accept."
+   }
+  },
+  {
+   "id": "Y-SUR-04",
+   "class": "SURROGATE",
+   "construct": "a non-BMP character written with one 8-digit escape",
+   "mandate": "NOT_NAMED_BY_CLAUSE",
+   "input": {
+    "kind": "text",
+    "text": "a: \"\\U00010000\"\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "70110dfa0c453b6abad74b1e66b067d4378f9aa80997b9ca44ba5ba351abdb30"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": "𐀀"
+     }
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": "𐀀"
+     }
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "the agreement control for Y-SUR-03: the same character, admitted by both",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-KEY-01",
+   "class": "NON_STRING_KEY",
+   "construct": "an integer mapping key",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "1: a\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "4ce9e5a8af232b6d2860548412ea661b559a41e6f8be66f92a4c1980b2df7023"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-string-key",
+     "message_contains": "mapping keys must be strings"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "KEY_NOT_STRING"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the key stays an int, which no JSON object can represent",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "\"1\": a\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "311ce7aac59433f0ffae6b389ba3d298aa9ee57f77073465f731a7e9a9fd36db"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-KEY-02",
+   "class": "NON_STRING_KEY",
+   "construct": "a boolean mapping key",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "true: a\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "8b4671ba7144fe0f8986b0acfc952bedff8e217022bbcb9f7bef83a837fc5743"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "non-string-key",
+     "message_contains": "mapping keys must be strings"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "KEY_NOT_STRING"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the key becomes Python True",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "\"true\": a\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "f9b141abad19c3b78e6674cc7c37ca3513bc115e51669224d007c24f441cf3a4"
+    }
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-ACC-01",
+   "class": "MULTIPLE_DOCUMENTS",
+   "construct": "one explicit document start",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "---\na: 1\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "5a8370e6ce53158c1b87c4faa088fa4c16227221b38002dd0207123bf58748c6"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": 1
+     }
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": 1
+     }
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "the clause rejects MULTIPLE documents; one document with an explicit start is still one document, so this is an acceptance row, not a gap",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-ACC-02",
+   "class": "NON_INTEGER_TOKEN",
+   "construct": "a flow mapping and a flow sequence",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "errors: {}\nlist: [1, 2]\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "a4998015a695e7473ba3aa8f4e0e08c1d90cb626fd8098240dd377c9cb571727"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "errors": {},
+      "list": [
+       1,
+       2
+      ]
+     }
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "value": {
+      "errors": {},
+      "list": [
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "'YAML allows block and flow maps/sequences' - a reader that refused flow would be narrower than the dialect, which is also a mismatch",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-ACC-03",
+   "class": "INTEGER_CANONICAL_FORM",
+   "construct": "the lowercase literals and an ambiguous plain value",
+   "mandate": "MANDATED",
+   "input": {
+    "kind": "text",
+    "text": "t: true\nf: false\nn: null\ntilde: ~\nletter: y\naffirmative: yes\nstamp: 2026-12-19\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "b8dc2de3a7782f5a87d42d6df774d5bd72e869423f3c0357f735cc49d4fa81ce"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "t": true,
+      "f": false,
+      "n": null,
+      "tilde": "~",
+      "letter": "y",
+      "affirmative": "yes",
+      "stamp": "2026-12-19"
+     }
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "value": {
+      "t": true,
+      "f": false,
+      "n": null,
+      "tilde": "~",
+      "letter": "y",
+      "affirmative": "yes",
+      "stamp": "2026-12-19"
+     }
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "'Only lowercase true/false/null and canonical integer tokens are implicitly interpreted' - the YAML 1.1 spellings must stay text on both sides",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-LIM-01",
+   "class": "REFERENCE_LIMIT",
+   "construct": "nesting at the admitted ceiling",
+   "mandate": "REFERENCE_LIMIT",
+   "input": {
+    "kind": "generated",
+    "spec": "nest:47",
+    "note": "47 levels of nested mappings over one document"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "check": "shape"
+    },
+    "studio": {
+     "outcome": "ACCEPT",
+     "check": "shape"
+    }
+   },
+   "control": {
+    "permissive_reader": "none",
+    "permissive_outcome": "N/A",
+    "permissive_proof": "the pair below is the refusal",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-LIM-02",
+   "class": "REFERENCE_LIMIT",
+   "construct": "one level past the ceiling",
+   "mandate": "REFERENCE_LIMIT",
+   "input": {
+    "kind": "generated",
+    "spec": "nest:48",
+    "note": "48 levels of nested mappings over one document"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "resource-limit",
+     "message_contains": "nesting exceeds 48 levels"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NESTING_LIMIT"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the permissive reader has no such ceiling",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-LIM-03",
+   "class": "REFERENCE_LIMIT",
+   "construct": "a parsed-node count past the ceiling",
+   "mandate": "REFERENCE_LIMIT",
+   "input": {
+    "kind": "generated",
+    "spec": "keys:60000",
+    "note": "60000 single-key entries, i.e. 120000 scalar nodes"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "OWN_RULE",
+     "refusal": "resource-limit",
+     "message_contains": "50000 parsed-node ceiling",
+     "check": "shape"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "NODE_LIMIT"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the document parses; only the bounded reader objects",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-LIM-04",
+   "class": "REFERENCE_LIMIT",
+   "construct": "an encoded source past 1 MiB",
+   "mandate": "REFERENCE_LIMIT",
+   "input": {
+    "kind": "generated",
+    "spec": "oversize:1MiB+1",
+    "note": "one mapping entry whose scalar pushes the source past MAX_BYTES"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "BYTE_INTAKE",
+     "refusal": "resource-limit",
+     "message_contains": "1048576-byte (1 MiB)"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "DOCUMENT_TOO_LARGE"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "the ceiling is the reader's, not the language's",
+    "minimal_difference": null
+   },
+   "divergence": null
+  },
+  {
+   "id": "Y-DIV-01",
+   "class": "NOT_NAMED_BY_CLAUSE",
+   "construct": "an explicit document-end marker on a single document",
+   "mandate": "NOT_NAMED_BY_CLAUSE",
+   "input": {
+    "kind": "text",
+    "text": "a: 1\n...\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "151d33dda24861a52df72fdee687c55ebf429218b3413b2ea3d10403c6b230c6"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": 1
+     }
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "DOCUMENT_END_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "one document, so the multiple-document rule is not what separates the sides",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: 1\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "37b128c59f1f5097f73f82691cb519f1f568667faab5ced1b4ab979d36837eae"
+    }
+   },
+   "divergence": {
+    "same_outcome": false,
+    "stage_note": "Studio is stricter than the clause names; ZARC accepts. Recorded as a width difference, not as a dialect violation either way."
+   }
+  },
+  {
+   "id": "Y-DIV-02",
+   "class": "NOT_NAMED_BY_CLAUSE",
+   "construct": "a literal block scalar",
+   "mandate": "NOT_NAMED_BY_CLAUSE",
+   "input": {
+    "kind": "text",
+    "text": "a: |\n  x\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "65fa76feea1797737005d7ed6f58d6416e11f66003b8f9c98c20bcdc48ca0649"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "ACCEPT",
+     "value": {
+      "a": "x\n"
+     }
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "BLOCK_SCALAR_NOT_SUPPORTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ACCEPTS",
+    "permissive_proof": "'YAML allows block and flow maps/sequences and quoted/plain strings' names no block scalar, so the clause is silent rather than violated",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a: x\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "0be29cbd84ce605bd6448f3a954e34080dc9e954b7818b4fe897dd648789a826"
+    }
+   },
+   "divergence": {
+    "same_outcome": false,
+    "stage_note": "ZARC admits a construct the sentence does not list; the frozen candidate examples use none, so no digest depends on it today."
+   }
+  },
+  {
+   "id": "Y-DIV-03",
+   "class": "NOT_NAMED_BY_CLAUSE",
+   "construct": "a tab used as indentation",
+   "mandate": "NOT_NAMED_BY_CLAUSE",
+   "input": {
+    "kind": "text",
+    "text": "a:\n\tb: 1\n",
+    "digest_form": "utf-8 bytes of text",
+    "sha256": "ec0f1f0a93fddb989d1de6059a369aa820b41d51c1cb6d32f1143e85e4c700c1"
+   },
+   "expect": {
+    "zarc": {
+     "outcome": "REFUSE",
+     "stage": "THIRD_PARTY_READER",
+     "refusal": "malformed-source",
+     "message_contains": "malformed YAML"
+    },
+    "studio": {
+     "outcome": "REFUSE",
+     "code": "TAB_CHARACTER_NOT_ADMITTED"
+    }
+   },
+   "control": {
+    "permissive_reader": "pyyaml.safe_load",
+    "permissive_outcome": "ERRORS",
+    "permissive_proof": "both controlled readers and the permissive reader refuse, so nothing silently diverges; only the attribution differs",
+    "minimal_difference": {
+     "kind": "text",
+     "text": "a:\n  b: 1\n",
+     "digest_form": "utf-8 bytes of text",
+     "sha256": "c76029912cb12904b602c2d13f946c25c3e0631967286146883900ef502194fa"
+    }
+   },
+   "divergence": {
+    "same_outcome": true,
+    "stage_note": "ZARC's refusal is the third-party reader's error text, not a rule ZARC authored."
+   }
+  }
+ ]
+}
