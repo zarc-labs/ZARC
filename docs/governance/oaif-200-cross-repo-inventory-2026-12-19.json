@@ -48,7 +48,7 @@
   "counts": {
     "BLOCKED_PENDING_APPROVAL": 0,
     "CANDIDATE_REPOINT": 14,
-    "HISTORICAL_IMMUTABLE": 33,
+    "HISTORICAL_IMMUTABLE": 34,
     "MIGRATED_CANDIDATE": 27,
     "PRESERVE_AUTHORIZED_PATH": 3,
     "RETIRE_AFTER_AUTHORIZATION": 2,
@@ -68,14 +68,15 @@
       "d5e841f8",
       "f235db18"
     ],
-    "files_naming_a_declared_prefix": 71,
+    "files_naming_a_declared_prefix": 72,
     "method": "the register's own: git ls-files, each declared 8-hex prefix searched as a byte substring of the file, and the register's own rule for 'named' (the full path, or its parent directory and basename inside one row)",
     "of_those_named_by_a_row": 32,
-    "of_those_named_by_no_row": 39,
+    "of_those_named_by_no_row": 40,
     "question": "RC-1 measured 58 tracked files naming one of the eleven declared prefixes at tip f59ae727 with 26 named by no row; the register's sweep_scope.coverage_claim_after_repair asserts that every tracked file naming an OAIF revision is named by a row",
     "unnamed_paths": [
       "NOTICE",
       "REUSE.toml",
+      "docs/governance/expert-review-remediation-2026-12-19.md",
       "docs/governance/oaif-2-0-0-candidate-pin.json",
       "docs/governance/oaif-2-0-0-migration-decision-2026-12-19.md",
       "docs/governance/oaif-200-authority-graph-2026-12-19.md",
@@ -120,9 +121,9 @@
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
       "RETIRED_LAYOUT": 25,
-      "REVISION_PREFIX": 75
+      "REVISION_PREFIX": 76
     },
-    "closed_by_this_inventory": 43,
+    "closed_by_this_inventory": 44,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
     "named_by_a_stale_reference_row": 36,
     "out_of_scope_classes_measured": [
@@ -148,10 +149,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 2881,
-    "row_count": 79,
+    "paths_read": 2882,
+    "row_count": 80,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 2881,
+    "tracked_paths": 2882,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
@@ -1838,6 +1839,28 @@
       "stale_reference_rows": [
         "SR-34"
       ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/expert-review-remediation-2026-12-19.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
     },
     {
       "basis": "rule",
