@@ -1,6 +1,6 @@
 # Phase R — Professional Documentation Review (ZARC Runtime)
 
-Historical review snapshot. Its findings are retained as originally recorded; the [executive summary](overview/executive-summary.md) now exists. See [integration status](verification/integration-status.md) for current status sources.
+Historical review snapshot. Its findings are retained as originally recorded; the [executive summary](../../overview/executive-summary.md) now exists. See [integration status](../../verification/integration-status.md) for current status sources.
 
 **Date:** 2026-12-12
 **Branch:** `phase-r/documentation-20261212`
