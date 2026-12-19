@@ -46,6 +46,8 @@ TOOLS = {
     "check_oaif_consumer_review": Tool("verification", "engineering.tooling.verification.check_oaif_consumer_review", True),
     "check_oaif_governed_history": Tool("verification", "engineering.tooling.verification.check_oaif_governed_history", True),
     "check_oaif_numeric": Tool("verification", "engineering.tooling.verification.check_oaif_numeric", True),
+    "check_oaif2_contract": Tool("verification", "engineering.tooling.verification.check_oaif2_contract", True),
+    "check_oaif2_pin": Tool("verification", "engineering.tooling.verification.check_oaif2_pin", True),
     "oaif_governed_history": Tool("verification", "engineering.tooling.verification.oaif_governed_history", False),
     "oaif_provider_graph_native": Tool("verification", "engineering.tooling.verification.oaif_provider_graph_native", False),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
