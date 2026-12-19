@@ -68,6 +68,16 @@ ZARC: `3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01` (4 occurrences, in
 are per-tool constants with no single source of truth, which is why a single repoint cannot migrate
 them.
 
+**D6 — the frozen artifacts are already drifting on the branch that froze them.** Measured
+2026-12-19 against OAIF `origin/main` at `7f8a8f6c`, comparing each of this pin's 26 artifact paths
+between `932cdee7…` and that tip using `git cat-file blob` on both: **2 changed, 0 deleted, 24
+byte-identical** — the two being `schemas/interface.schema.json` and `governance/baseline-2.0.0.json`.
+`932cdee7…` is an ancestor of that tip, so these are live edits after the freeze, not an unreachable
+reference. This is the direct justification for Decision 1: a consumer that followed `main` rather
+than the pinned revision would already be reading a different interface schema than the one whose
+semantic digests are recorded here. The measurement is revision-stamped rather than stated as
+"current main", because `origin/main` moved twice during this work.
+
 ## 3. Decision
 
 **Authority is one immutable revision per repo, anchored by content digests.**
