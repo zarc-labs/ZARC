@@ -35,6 +35,16 @@ jobs:
             bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" -C "$RUNNER_TEMP/audit-studio" fetch --no-tags origin main
           git -C "$RUNNER_TEMP/audit-studio" checkout --detach "$STUDIO_COMMIT"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin.sh" "$RUNNER_TEMP/audit-studio" https://github.com/zarc-labs/ZARC-Studio.git error
+      - name: Confirm the pinned Studio revision has a completed green consolidated verdict
+        # Reachability and lag say where the pin sits in Studio's history; they say nothing about
+        # the verdict recorded for it. This is the only consumer of the Studio Actions API in this
+        # repository, so the green claim is measured instead of asserted. Topology comes from the
+        # pinned tree that was just checked out, never from a workflow-name match. Enforcing mode:
+        # an unreadable API, an in-flight run or an empty run list all exit non-zero.
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin-green.py" \
+            --mode enforce --revision "$STUDIO_COMMIT" --studio-dir "$RUNNER_TEMP/audit-studio"
           mkdir -p "$RUNNER_TEMP/repository-inventory"
           python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"
           python3 -m engineering.tooling.verification.repository_inventory --root "$RUNNER_TEMP/audit-studio" --commit "$STUDIO_COMMIT" --output "$RUNNER_TEMP/repository-inventory/studio.json"

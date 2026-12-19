@@ -33,6 +33,14 @@ jobs:
         run: python3 -m unittest -v tests.test_architecture_trace_report
       - name: Exercise blanket allocation review regressions
         run: python3 -m unittest -v tests.test_allocation_review_gate
+      - name: Assert the revision-bound pins in the independence declaration
+        # Residual M14: this is the declaration class that turned two consolidated runs red
+        # (commits e94f6a1d and e939e901). A declaration document prints a SHA-256 and a git blob
+        # for the requirements manifest it describes; when the manifest is amended the document
+        # starts asserting an identity the revision does not have. Until now that was only caught
+        # by the full Python discovery leg, i.e. after merge. This module recomputes both digests
+        # from HEAD and needs no provisioning beyond setup-python, so it belongs on the fast path.
+        run: python3 -m unittest -v tests.test_independence_declaration_pin
       - name: Verify architecture package consistency
         run: python3 -m engineering architecture verify
       - name: Verify component delegation records

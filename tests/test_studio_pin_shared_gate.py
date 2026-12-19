@@ -6,19 +6,47 @@ merged into Studio main, and how far behind is it" rule with copy-pasted shell, 
 one of them drifted to a warn-only severity with different wording. The rule now
 lives once in .github/scripts/verify-studio-pin.sh, so the reachability condition
 and the lag tolerance cannot diverge between callers again.
+
+The second half of the file holds the green-verdict gate (residual M30). Reaching main and being
+recent are not the same thing as having been verified, and no consumer of the pin had ever
+queried the Actions API, so "pin only a revision with a green Studio verdict" was prose. These
+tests fix the outcome vocabulary of `.github/scripts/verify-studio-pin-green.py` — in-flight is
+not verified, an empty run list is not a pass, a short SHA is a measurement failure rather than a
+verdict — and hold the script's fan-out to the workflows that enforce the live pin.
 """
+from importlib import util as module_util
 from pathlib import Path
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 SCRIPT = ROOT / ".github" / "scripts" / "verify-studio-pin.sh"
+GREEN_SCRIPT = ROOT / ".github" / "scripts" / "verify-studio-pin-green.py"
 CALLERS = (
     "verify-offline-review-gates.yml",
     "verify-repository-inventory.yml",
     "verify-studio-journeys.yml",
     "verify-studio-paired-native.yml",
 )
+# The green verdict is only claimed for the live pin, so it is enforced wherever the reachability
+# check is enforced. verify-studio-journeys.yml audits a frozen historical baseline and warns by
+# design; requiring a green verdict there would assert that history re-verified itself.
+GREEN_CALLERS = (
+    "verify-offline-review-gates.yml",
+    "verify-repository-inventory.yml",
+    "verify-studio-paired-native.yml",
+)
+# Imported rather than re-derived: the exit codes are the gate contract, and a caller that maps an
+# outcome onto the wrong one would reintroduce the fail-open this script removes.
+_SPEC = module_util.spec_from_file_location("verify_studio_pin_green", GREEN_SCRIPT)
+GREEN = module_util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(GREEN)
+
+
+def run_of(run_id, status, conclusion, workflow="main-verification-pilot.yml", number=1):
+    return {"id": run_id, "run_number": number, "run_attempt": 1, "status": status,
+            "conclusion": conclusion, "path": ".github/workflows/" + workflow}
 
 
 class StudioPinSharedGateTests(unittest.TestCase):
@@ -73,6 +101,114 @@ class StudioPinSharedGateTests(unittest.TestCase):
         self.assertLess(content.index("rev-parse --is-shallow-repository"),
                         content.index('rev-list --count "$commit"..FETCH_HEAD'),
                         "the graft must be removed before the lag is counted")
+
+
+class StudioPinGreenGateTests(unittest.TestCase):
+    """The green claim is a measurement now, so its vocabulary is contractual."""
+
+    def test_every_error_severity_caller_also_checks_the_verdict(self):
+        for name in GREEN_CALLERS:
+            with self.subTest(workflow=name):
+                content = (WORKFLOWS / name).read_text(encoding="utf-8")
+                self.assertIn("verify-studio-pin-green.py", content)
+                self.assertIn("--mode enforce", content)
+        # The frozen-baseline caller stays warn-only and must not claim a green verdict for it.
+        journeys = (WORKFLOWS / "verify-studio-journeys.yml").read_text(encoding="utf-8")
+        self.assertNotIn("verify-studio-pin-green.py", journeys)
+
+    def test_the_checker_is_given_the_pinned_tree_not_a_name_guess(self):
+        # Topology has to come from the tree already checked out at the pin; matching a run on a
+        # workflow display name would let any workflow renamed "consolidated" satisfy the gate.
+        for name in GREEN_CALLERS:
+            with self.subTest(workflow=name):
+                line = " ".join((WORKFLOWS / name).read_text(encoding="utf-8").split())
+                self.assertIn("--studio-dir", line)
+                self.assertIn('--revision "$STUDIO_COMMIT"', line)
+
+    def test_short_and_blank_revisions_are_measurement_failures(self):
+        # Measured live: head_sha=ff791807 and a well-formed but absent 40-hex SHA both return an
+        # empty list, so a short pin must never reach the query stage.
+        for bad in ("ff791807", "", "  ", "z" * 40, "f" * 39, "f" * 41):
+            with self.subTest(revision=bad[:12] or "blank"):
+                with self.assertRaises(GREEN.MeasurementError):
+                    GREEN.normalize_revision(bad)
+        self.assertEqual(GREEN.normalize_revision("FF791807d560bf997780f740a1fa5927b6fa16d4"),
+                         "ff791807d560bf997780f740a1fa5927b6fa16d4")
+
+    def test_in_flight_and_unrun_are_distinguishable_from_green(self):
+        cases = (
+            ([run_of(1, "queued", None)], "IN_FLIGHT", GREEN.EXIT_IN_FLIGHT),
+            ([run_of(1, "in_progress", None)], "IN_FLIGHT", GREEN.EXIT_IN_FLIGHT),
+            ([run_of(1, "completed", "skipped")], "NO_VERDICT", GREEN.EXIT_NO_VERDICT),
+            ([run_of(1, "completed", "cancelled")], "NOT_GREEN", GREEN.EXIT_NOT_GREEN),
+            ([run_of(1, "completed", "failure")], "NOT_GREEN", GREEN.EXIT_NOT_GREEN),
+            ([], "NO_VERDICT", GREEN.EXIT_NO_VERDICT),
+            ([run_of(1, "completed", "success")], "GREEN_VERIFIED", GREEN.EXIT_GREEN),
+        )
+        for runs, expected, code in cases:
+            with self.subTest(status=runs[-1]["status"] if runs else "empty"):
+                result = GREEN.classify(GREEN.select_entry_runs(runs, "main-verification-pilot.yml"))
+                self.assertEqual(result["result"], expected)
+                self.assertEqual(GREEN.EXIT_BY_RESULT[expected], code)
+        # Five outcomes, five distinct exit codes: a report that cannot tell "not yet run" from
+        # "did not pass" is the fail-open this replaces.
+        self.assertEqual(len({GREEN.EXIT_BY_RESULT[name] for name in
+                              ("GREEN_VERIFIED", "NOT_GREEN", "NO_VERDICT", "IN_FLIGHT",
+                               "NOT_VERIFIED")}), 5)
+
+    def test_a_green_sibling_workflow_does_not_verify_the_consolidated_run(self):
+        # Real shape of the pin's run inventory: a dispatch `release-distribution` success and a
+        # CodeQL success sit beside the pilot. Only the entry workflow can satisfy the gate.
+        decoy = [run_of(1, "completed", "success", "release-distribution.yml"),
+                 run_of(2, "completed", "success", "codeql.yml")]
+        entry = GREEN.select_entry_runs(decoy, "main-verification-pilot.yml")
+        self.assertEqual(entry, [])
+        self.assertEqual(GREEN.classify(entry)["result"], "NO_VERDICT")
+
+    def test_a_newer_in_flight_run_supersedes_an_older_success(self):
+        runs = [run_of(7, "completed", "success", number=20),
+                run_of(8, "queued", None, number=21)]
+        result = GREEN.classify(GREEN.select_entry_runs(runs, "main-verification-pilot.yml"))
+        self.assertEqual(result["result"], "IN_FLIGHT")
+        self.assertEqual(result["superseded_green_run"], "7")
+
+    def test_unrecognised_payload_fields_fail_closed(self):
+        for status, conclusion in (("complete", "success"), ("completed", "sucess")):
+            with self.subTest(status=status, conclusion=conclusion):
+                runs = GREEN.select_entry_runs(
+                    [run_of(1, status, conclusion)], "main-verification-pilot.yml")
+                self.assertEqual(GREEN.classify(runs)["result"], "NOT_VERIFIED")
+
+    def test_path_identity_is_matched_across_qualified_refs(self):
+        # A workflow_dispatch run reports `file@refs/heads/main`; a push run reports the bare path.
+        for path in ("main-verification-pilot.yml",
+                     "main-verification-pilot.yml@refs/heads/main"):
+            with self.subTest(path=path):
+                runs = GREEN.select_entry_runs(
+                    [run_of(1, "completed", "success", path)], "main-verification-pilot.yml")
+                self.assertEqual(len(runs), 1)
+
+    def test_the_pin_authority_is_read_only(self):
+        # Nothing here may move a pin. The script exposes no write path, and it names the two pin
+        # surfaces it deliberately does not audit, so a reader cannot mistake a pass for "every
+        # recorded Studio revision is green".
+        text = GREEN_SCRIPT.read_text(encoding="utf-8")
+        for forbidden in ("write_text(", "open(...\"w\"", "studio_commit\"] ="):
+            self.assertNotIn(forbidden, text)
+        self.assertIn("frozen_baselines", text)
+        self.assertIn("bound_revisions", text)
+        self.assertIn("NOT_APPROVED", text)
+
+    def test_topology_refuses_to_guess_when_the_entry_point_is_ambiguous(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "workflows"
+            directory.mkdir()
+            for name in ("a.yml", "b.yml"):
+                (directory / name).write_text(
+                    "name: %s\non:\n  push:\n    branches: [main]\njobs:\n  x:\n    runs-on: "
+                    "ubuntu\n" % name, encoding="utf-8")
+            with self.assertRaises(GREEN.MeasurementError):
+                GREEN.resolve_consolidated_entry(directory)
 
 
 if __name__ == "__main__":
