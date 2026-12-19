@@ -186,19 +186,28 @@ does not touch.
    superseded by the 2.0.0 clean sheet, in a new dated record, not by editing that file.
 5. **Owner decision**: whether the registry's `bound_revisions.oaif` moves to `932cdee7`
    (SR-13).
-6. **Terminology inventory**: measured on this branch with
-   `python -m engineering publication check-terminology --enforce`. `avoid` findings: 0.
-   `review` findings: 2 — both pre-existing `RETAIN_HISTORICAL_QUOTATION` dispositions on
-   the inherited `Assurance Gate` phrase inside
-   `docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip:2640` and
-   `docs/governance/master-task-register.csv:2638`, which `gating_finding()` exempts and
-   which this branch does not touch. None of the 34 mapped terms in
-   `docs/standards/terminology.json` occurs in any file this branch changed, so the run's
-   non-zero exit comes from the extraction error, not from this branch's prose:
-   `pdftotext` returns exit status 99 on `docs/requirements/5.0.0/software-requirements.pdf`,
-   which is `incomplete extraction` and lives in a path this branch must not modify. The
-   same exit status 1 and the same error reproduce at the base revision `4acf8985`, so this
-   is a pre-existing condition and is reported here rather than presented as fixed.
+6. **Terminology inventory**: measured twice, not asserted. At `origin/pre-main` the command
+   `PYTHONPATH=src python -m engineering publication check-terminology --enforce` exits non-zero
+   with `avoid: 0` and `review: 2`. Both findings name a legacy two-word approval term as it is
+   written in `docs/governance/audit-snapshots/2026-12-16-consolidated-jira-task-register.zip:2640`
+   and `docs/governance/master-task-register.csv:2638`. Those rows are **not** exempted by
+   `gating_finding()`: `review` is itself one of the three conditions listed in
+   `enforcement.fails_on`, so the integration base is red here on its own account. It is reported
+   as a pre-existing condition and this branch neither fixes nor exempts it. The same non-zero exit
+   has a second, independent cause, `incomplete extraction`: `pdftotext` returns exit status 99 on
+   `docs/requirements/5.0.0/software-requirements.pdf` (`coverage.extraction_errors: 1`,
+   `coverage.complete: false`), in a path this branch must not modify.
+
+   An earlier draft of this record claimed those two findings were exempt, that no mapped term in
+   `docs/standards/terminology.json` occurred in any file this branch changed, and that the
+   non-zero exit came only from the extraction error. **All three claims measured false.** This
+   branch's own prose used the legacy approval term once, which raised the gating count to 3
+   against the baseline of 2, because `enforcement.historical_quotation_rule` retains only the
+   exact pinned checklist summary and every other occurrence of a mapped term gates. That sentence
+   is what this paragraph replaces. The term is deliberately not restated anywhere in this record:
+   writing it again would add a gating finding of its own, and the cited paths and line numbers
+   identify it exactly. `context-review`, `acronym-review`, `predicate-review` and
+   `identifier-review` dispositions are retained in the report for later reading and do not gate.
    Contextual candidates rose from 57460 to 57508 dispositions because these records discuss
    `evidence`, `admission`, `conformance` and `assurance` about the retired trees; they
    remain `UNRESOLVED` with `reviewer: none recorded`, which is the correct state for
