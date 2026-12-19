@@ -9,12 +9,19 @@ owner authorised resolving it, and this module is the part of the resolution tha
 to stay true afterwards: it is the list ``tests/test_oaif200_read_dialect_differential.py``
 feeds vectors to, and the expectation that discovery agrees with it.
 
+A third self-implemented reader landed while that resolution was in flight (PR #1535,
+``engineering.oaif2``, merged as ``fe96f42c``). RI-15's premise said "two, soon three"; the
+three have arrived, and the census is written so that the number is measured rather than
+recited.
+
 Two separate questions are kept apart deliberately.
 
 *Who implements the dialect themselves?* :func:`discover` answers that from the
 filesystem, by looking for the syntactic fingerprints of the clause's numeric and
-structural refusals. Exactly one module may, and it is :data:`AUTHORITY_MODULE`. A
-second one appearing is the regression RI-15 describes, so it is a test failure.
+structural refusals. Exactly one module may do it unannounced, and it is
+:data:`AUTHORITY_MODULE`; any other discovered module has to be an accountable registered
+reader or :func:`classification_gap` reports it. A new self-implemented reader appearing
+with neither is the regression RI-15 describes, so it is a test failure.
 
 *Who offers the dialect to callers?* :data:`READERS` answers that, and it is a
 declared list because readers are reached through differently named entry points. A
@@ -25,17 +32,45 @@ Designation basis for :data:`AUTHORITY_MODULE`, clause by clause against
 ``docs/upstream/oaif-2.0.0/specification/core.md:24``:
 
 * the clause admits two source forms ("restricted YAML 1.2-style JSON-compatible
-  subset or RFC 8259 JSON"); the authority reads both, the other reader read neither;
+  subset or RFC 8259 JSON"); the authority reads both, the campaign-side reader read
+  neither;
 * the clause enumerates six parser rejections ("aliases, anchors, explicit tags,
   directives, duplicate keys and multiple documents"); the authority enforces all six,
-  the other enforced only duplicate names, and could not have seen the other five;
+  the campaign-side reader enforced only duplicate names, and could not have seen the
+  other five;
 * the clause sets three resource ceilings ("1 MiB, nesting to 48 levels and parsed
-  nodes to 50,000"); the authority enforces all three, the other enforced none;
+  nodes to 50,000"); the authority enforces all three, the campaign-side reader enforced
+  none;
 * the clause interprets only "canonical integer tokens", which refuses ``-0``; the
-  authority refused it, the other silently coerced it to ``0``.
+  authority refused it, the campaign-side reader silently coerced it to ``0``.
 
 So the designation follows from coverage of the clause, not from which module was
 written first or which one the campaign owns.
+
+Why a second self-implemented reader is allowed to stay
+-------------------------------------------------------
+
+``engineering.oaif2`` arrived from PR #1535 after RI-15 was authorised, and it is a
+self-implemented reader the fingerprint scan finds. It is *not* folded into the authority,
+and that is a technical decision rather than a preference:
+
+* the campaign needs one dialect to import, and it has one;
+* ``oaif2`` exists to re-derive the format independently. Its own
+  ``crosscheck.py`` states the reason - agreement is "evidence about the format, not
+  evidence that ZARC can import upstream's code", which is how a producer's digest claim
+  gets checked "without trusting the producer or the reference". Routing its read path
+  through the authority would delete the property that makes the cross-check evidence and
+  turn the second opinion into an echo;
+* it is standard-library only by that design, while the authority reaches the admitted YAML
+  subset through ``pyyaml``, which the authority's own docstring records as hash-pinned in
+  the CI tooling lock and absent on plain installs (it raises ``SourceToolUnavailable``).
+  A verification path that must run without a third-party YAML library cannot delegate.
+
+So the honest outcome is the one RI-15's authorisation named: the authority is designated
+for consumers, ``oaif2`` is a declared independent reader, and the differential matrix in
+``tests/test_oaif200_read_dialect_differential.py`` is what keeps the two honest.
+:data:`DECLARED_DIVERGENCES` is where the two readings of the subset that are *not* yet
+agreed are recorded, measured fresh on every run rather than remembered.
 """
 from __future__ import annotations
 
