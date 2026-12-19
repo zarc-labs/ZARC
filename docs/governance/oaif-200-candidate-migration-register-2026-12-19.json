@@ -11,7 +11,7 @@
   ],
   "measured": "2026-12-19",
   "measured_timestamp_utc": "2026-12-19T04:14:52Z",
-  "authoring": "Hand-authored from direct measurement of the ZARC worktree C:/workspace/wt/mzarc at branch master/oaif-200-authority. Every count was produced by git ls-files, git grep, git rev-parse, git ls-remote, gh api or a gate invocation run in the same session; the command is recorded on the row it supports. No generator produces this file.",
+  "authoring": "Hand-authored from direct measurement of the ZARC working copy at branch master/oaif-200-authority. Every count was produced by git ls-files, git grep, git rev-parse, git ls-remote, gh api or a gate invocation run in the same session; the command is recorded on the row it supports. No generator produces this file.",
   "bound_revisions": {
     "zarc": {
       "repository": "zarc-labs/ZARC",
@@ -808,6 +808,51 @@
       ],
       "scope": "The vendoring commit 594e1f57 introduced 32 gating terminology findings and the pre-existing tree contributed none. Both classes are now resolved in-tree: the naming rows through docs/standards/naming-exceptions.json, the inherited phrase through a blob-bound retention in the gate. What remains unproven is only the final tip's own CI verdict, which is the arbiter; the local run still reports a pdftotext extraction error that CI cannot reproduce because the job installs poppler-utils.",
       "prerequisite": "RI-01 and RI-02 applied; the consolidated verdict at the pushed tip is the remaining confirmation."
+    },
+    {
+      "id": "MR-35",
+      "surface": "Cross-repo OAIF 2.0.0 shared vector set",
+      "repository": "zarc-labs/ZARC",
+      "paths": [
+        "tests/fixtures/oaif-200/vectors.json",
+        "src/engineering/tooling/verification/oaif_candidate_vectors.py",
+        "tests/test_oaif_200_shared_vectors.py"
+      ],
+      "disposition": "MIGRATED_CANDIDATE",
+      "verification": "VERIFIED",
+      "evidence": [
+        "python -m engineering.tooling.verification.oaif_candidate_vectors --check -> status PASS, problems [], digest 18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4, vectors 22, executed 22",
+        "sha256 of tests/fixtures/oaif-200/vectors.json is 18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4 over 26571 bytes; the Studio copy of the same fixture reports the identical digest and byte count, so the two consumers agree on one artifact rather than two translations of it",
+        "python -m unittest tests.test_oaif_200_shared_vectors -> Ran 15 tests, OK",
+        "classes: canonical 6, read_refusal 8, read_acceptance 1, structural 5, truthfulness 2; evidence classes: INDEPENDENT_UPSTREAM_ANCHOR 1 (C-01 only), RULE_DERIVED 19, STEWARD_TRANSCRIPTION 2",
+        "C-01 is anchored upstream rather than self-referential: examples/temperature.binding.json contract.sha256 = aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03 equals document_digest of the parsed examples/temperature.json, while digest of the stored file bytes = d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6, which is the indentation and trailing-newline artefact the specification excludes from the contract digest",
+        "11 rules carry verbatim quotations that the suite locates at the exact specification line each rule cites, and a deliberately moved quotation makes --check FAIL with 'differs from the pinned authority' instead of passing silently",
+        "the five structural vectors embed a projection of the vendored interface schema, and the suite asserts keyword-by-keyword that the projection equals that schema and names its delegations, so it cannot quietly become a second hand-maintained schema",
+        "no absolute or cross-repo host path occurs in the published fixture: grep -c workspace tests/fixtures/oaif-200/vectors.json -> 0",
+        "Studio's independent schema-subset validator satisfies 5 of 5 structural vectors against this projection"
+      ],
+      "scope": "Wave 3 candidate evidence for ZARC and Studio conformance to the frozen OAIF 2.0.0 canonicalisation and read-dialect rules.",
+      "prerequisite": "None for candidate scope. Qualification of a real target remains outside this set; the truthfulness rows record that two of the 22 vectors are steward transcriptions, not independent agreement."
+    },
+    {
+      "id": "MR-36",
+      "surface": "Strict candidate read path in the OAIF authority module",
+      "repository": "zarc-labs/ZARC",
+      "paths": [
+        "src/engineering/tooling/verification/oaif_candidate_authority.py"
+      ],
+      "disposition": "MIGRATED_CANDIDATE",
+      "verification": "VERIFIED",
+      "evidence": [
+        "loads() parses only the admitted dialect: duplicate member names, float tokens, non-standard constants, integers beyond +/- (2**53-1) and unpaired surrogate code points raise RuleRefusal tagged with the clause core.md:24 that forbids them",
+        "control proving the strictness is doing work, not the input being already clean: json.loads on a document with a repeated member yields the last value, and json.loads accepts NaN, while loads refuses both",
+        "boundary pair measured: 9007199254740991 is accepted and -9007199254740992 is refused",
+        "strict-parse of all 32 JSON files in the vendored candidate subset -> 32 accepted, 0 refused, so the authority material itself satisfies the reader it governs",
+        "schema() and digest() route through this reader, and the 15-test suite plus the OAIF band remain green",
+        "surface() reports status AVAILABLE with counts schema 13, specification 10, example 41 and disposition CANDIDATE_NOT_AUTHORIZED"
+      ],
+      "scope": "Replaces reliance on stdlib json as the read path for candidate authority material in ZARC.",
+      "prerequisite": "None for candidate scope. The reader refuses more than stdlib json does, so any consumer that previously relied on permissive parsing must be re-checked against it."
     }
   ],
   "unimplemented_and_blocked": [
@@ -1045,7 +1090,7 @@
       "issue": "The project is misnamed 'Open Asset/Architecture Interchange Format'. The correct expansion is Open Automotive Interface Framework.",
       "evidence": [
         "ls docs/vendor-neutrality-assessment.md -> No such file or directory; git log --all --oneline -- docs/vendor-neutrality-assessment.md -> 0 commits, so the path has never existed in ZARC",
-        "read-only inspection of C:/workspace/ZARC-Studio/docs/vendor-neutrality-assessment.md:39 -> '1. **OAIF** (Open Asset/Architecture Interchange Format) interfaces are'",
+        "read-only inspection of docs/vendor-neutrality-assessment.md:39 in ZARC-Studio -> '1. **OAIF** (Open Asset/Architecture Interchange Format) interfaces are'",
         "grep -ri 'Interchange Format' docs/ in this worktree -> 0 matches",
         "not edited: zarc-labs/ZARC-Studio is owned by the parallel Studio agent under the task's file-ownership boundary"
       ],
@@ -1160,9 +1205,9 @@
     "Rows whose verification is NOT_VERIFIED are listed with their reason and must not be summarized as outcomes."
   ],
   "counters": {
-    "rows": 34,
+    "rows": 36,
     "by_disposition": {
-      "MIGRATED_CANDIDATE": 7,
+      "MIGRATED_CANDIDATE": 9,
       "VERIFIED": 2,
       "PRESERVED_AUTHORIZED_PATH": 12,
       "NOT_APPLICABLE": 3,
@@ -1172,7 +1217,7 @@
       "NOT_RUN": 3
     },
     "verification": {
-      "VERIFIED": 32,
+      "VERIFIED": 34,
       "NOT_VERIFIED": 2
     },
     "residual_issues_by_priority": {
@@ -1192,7 +1237,7 @@
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6
     },
-    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. Rows 34 = 34 surfaces; disposition vocabulary is exactly the 9 declared tokens with no row outside it.",
+    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. Rows 36 = 36 surfaces; disposition vocabulary is exactly the 9 declared tokens with no row outside it.",
     "residual_issues_with_evidence": 9,
     "gating_findings_open_at_final_tip": 0
   }

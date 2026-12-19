@@ -6,7 +6,7 @@ Companion prose for [`oaif-200-candidate-migration-register-2026-12-19.json`](oa
 | --- | --- |
 | Record class | Measured inventory and disposition record — not an approval, review disposition, verification verdict or release claim |
 | Provenance | `DELEGATED_AGENT_AUTHORITY_PIN_2026-12-19`, `DELEGATED_AGENT_MEASURED_REGISTER_2026-12-19` |
-| Measured | 2026-12-19, ZARC worktree `C:/workspace/wt/mzarc`, branch `master/oaif-200-authority` |
+| Measured | 2026-12-19, ZARC working copy, branch `master/oaif-200-authority` |
 | Candidate status | `FROZEN_REVIEW_CANDIDATE` |
 | Milestone A (build + verify candidate) | `PASS`, scope-bounded — see below |
 | Milestone B (retire authority, retarget pins, publish, accept) | `NOT_AUTHORIZED` |
@@ -21,7 +21,7 @@ Milestone A is recorded as `PASS` **with an explicit scope field**, not as a sco
 
 1. the integrity of 71 vendored files totalling 301,724 bytes against the upstream-published record `governance/baseline-2.0.0.json` at candidate commit `932cdee7d47ff94adbf844ca27daca90bb932a30`;
 2. that the pinned revision, tree, format token and gate-snapshot identities are reproducible from upstream git objects rather than from a copy of ZARC's own files;
-3. a per-path disposition record for 34 surfaces spanning both OAIF bands.
+3. a per-path disposition record for 36 surfaces spanning both OAIF bands.
 
 It establishes nothing about admission, qualification, behaviour, cutover or interoperability. `python -m engineering.tooling.verification.oaif_vendor --check` prints `acceptance: NOT RUN` on every code path, and this register keeps that bound rather than paraphrasing it.
 
@@ -72,12 +72,12 @@ Exactly one token per row, drawn from nine. A separate `verification` axis (`VER
 
 ## Rows by disposition
 
-34 rows, all carrying at least one `path:line`, command or run-id reference.
+36 rows, all carrying at least one `path:line`, command or run-id reference.
 
 | Disposition | Rows |
 | --- | --- |
 | `PRESERVED_AUTHORIZED_PATH` | 12 |
-| `MIGRATED_CANDIDATE` | 7 |
+| `MIGRATED_CANDIDATE` | 9 |
 | `UPDATE` | 5 |
 | `NOT_RUN` | 3 |
 | `NOT_APPLICABLE` | 3 |
@@ -85,9 +85,22 @@ Exactly one token per row, drawn from nine. A separate `verification` axis (`VER
 | `BLOCKED_PENDING_APPROVAL` | 1 |
 | `RETIRE_AFTER_AUTHORIZATION` | 1 |
 
-Verification axis: 32 `VERIFIED`, 2 `NOT_VERIFIED` (`MR-21` the misnamed vendor file, which lives in ZARC-Studio and is outside this agent's ownership; `MR-32` the Studio consumer migration, deliberately not spoken for from ZARC).
+Verification axis: 34 `VERIFIED`, 2 `NOT_VERIFIED` (`MR-21` the misnamed vendor file, which lives in ZARC-Studio and is outside this agent's ownership; `MR-32` the Studio consumer migration, deliberately not spoken for from ZARC).
 
 All 13 coverage areas named in the migration brief are covered.
+
+## The shared vector set (`MR-35`) and the strict read path (`MR-36`)
+
+`tests/fixtures/oaif-200/vectors.json` is the cross-repo half of the agreement: 22 vectors, 26,571 bytes, `sha256 18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4`, classes canonical 6 / read_refusal 8 / read_acceptance 1 / structural 5 / truthfulness 2. ZARC generates it and Studio copies it byte-for-byte, so the two consumers test against one artifact rather than two translations of it — measured: the Studio copy reports the same digest and the same byte count.
+
+Two properties make the set worth more than a passing test run:
+
+- **The expectations are not ZARC's opinion of the rules.** 11 rules carry verbatim quotations that the suite locates at the exact specification line each rule cites, and a deliberately moved quotation makes `--check` report `differs from the pinned authority` instead of passing silently. One vector, `C-01`, is an `INDEPENDENT_UPSTREAM_ANCHOR`: the digest it expects is the one OAIF itself publishes in `examples/temperature.binding.json` (`aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03`), which ZARC's canonicaliser reproduces from the vendored `examples/temperature.json` bytes. Two are `STEWARD_TRANSCRIPTION`, recorded as agreement rather than independent evidence, and the truthfulness class exists so that distinction is inside the artifact instead of in prose.
+- **A pass is not the absence of a check.** `docs/upstream/oaif-2.0.0` holds 32 JSON files; all 32 parse under the strict reader, so the authority material itself satisfies the dialect it governs. The stdlib control is in the suite because without it the test cannot distinguish a strict reader from a permissive one handed already-clean input: `json.loads` resolves a repeated member to the last value and accepts `NaN`, while `oaif_candidate_authority.loads` refuses both, attributed to `specification/core.md:24`, and the integer boundary is judged on both sides (`9007199254740991` accepted, `-9007199254740992` refused).
+
+`MR-36` replaces reliance on `json.loads` for candidate authority material in this module: `schema()` and `digest()` route through the strict reader, so a vendored schema written in a forbidden dialect cannot load. Both rows are `MIGRATED_CANDIDATE` / `VERIFIED` for development and integration scope only; the set is compatibility evidence for a frozen candidate and qualifies no target.
+
+Measured at this tip: `--check` → `PASS`, `problems []`, `vectors 22`, `executed 22`; `python -m unittest tests.test_oaif_200_shared_vectors` → **Ran 15 tests, OK**; no host path appears in the published fixture.
 
 ## Upstream counts, quoted verbatim
 
