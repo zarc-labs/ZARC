@@ -100,6 +100,49 @@ Their reconciliation is **NOT done**. It is **NOT claimed by this document**. No
 which surface supersedes which, which pin is authoritative, or whether both persist. That decision
 is the subject of `ZL-LEG-07` (§3) and remains open.
 
+### 1.4.1 Dated correction, 2026-12-19T09:45Z — the split described above has closed
+
+Nothing in §1.4 is rewritten. It is kept as the state at its measurement, and that state was
+accurate: PR #1535 was open, and `git cat-file -e origin/pre-main:docs/governance/oaif-2-0-0-candidate-pin.json`
+returned exit 128 when it was written.
+
+Measured at `f59ae7277c2eebd45e4fe47b7fa6826c22af6a24`, re-read as `refs/heads/pre-main` with
+`git ls-remote --heads` rather than inferred from a local ref:
+
+| Revision | `docs/oaif-2.0.0-candidate-pin.json` | `docs/governance/oaif-2-0-0-candidate-pin.json` |
+|---|---|---|
+| `fe96f42c^1` — `pre-main` immediately before PR #1535 merged | present | **absent** |
+| `fe96f42c` — that merge, 2026-12-19T08:26:01Z | present | **present** |
+| `f59ae727` — the tip, which is the merge of PR #1545 | present | **present** |
+
+**Both pins are now tracked in one branch.** The condition moved from "split across a PR boundary"
+to "unreconciled inside `pre-main`", so `ZL-LEG-07` is a live state on the integration branch rather
+than a prospective one.
+
+Neither file names the other: `git grep -c 'oaif-2-0-0-candidate-pin' docs/oaif-2.0.0-candidate-pin.json`
+is 0, and the reverse test against `docs/governance/oaif-2-0-0-candidate-pin.json` is 0. Their readers
+are disjoint. The `docs/` pin (`oaif.consumer-review-pin/2`, `status FROZEN_REVIEW_CANDIDATE`, added by
+`594e1f57`) is read by `src/engineering/integration/oaif_candidate/pin.py` and `checkout.py`,
+`src/engineering/tooling/verification/oaif_vendor.py`,
+`src/engineering/tooling/publication/check_terminology.py`, `tests/test_oaif_candidate_authority.py`,
+`tests/test_oaif_vendor_subset.py` and `README.md`. The `docs/governance/` pin
+(`zarc.oaif-candidate-pin/1`, `status CANDIDATE_NOT_AUTHORIZED`, added by `1ca5c4b3`, header
+"Single source of truth for the frozen OAIF 2.0.0 review-candidate reference consumed by ZARC and
+cited by ZARC-Studio") is read by `src/engineering/integration/oaif_consumer/consumer.py` and
+`pin_resolution.py`, `src/engineering/oaif2/authority.py`,
+`src/engineering/tooling/verification/oaif_revision_authority.py` and `tests/test_oaif2_canonical_core.py`.
+`src/engineering/integration/oaif_candidate/pin.py` is absent at `fe96f42c` and reached `pre-main`
+through `f59ae727`.
+
+**This section still decides nothing.** Which pin is authoritative, whether the other becomes a
+derived restatement or is retired, and whether `ZL-LEG-07` closes as an owner decision or as a code
+change are all open. `docs/oaif-2.0.0-candidate-pin.json` carries `reviewer: null`,
+`review_date: null` and `formal_approval: NOT_RECORDED`; nothing here records a reviewer, an approver,
+a review date or an acceptance.
+
+Recorded by `DELEGATED_AGENT_EXECUTED_2026-12-19`. Cross-references RC-6 of
+`docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` and campaign residual **B9**.
+
 ---
 
 ## 2. Branches that are fully superseded — with the proof
