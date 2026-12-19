@@ -225,7 +225,8 @@ class InheritedVendorRetentionTests(unittest.TestCase):
         (self.root / self.MANIFEST).write_text(json.dumps(document), encoding="utf-8")
 
     def _scan(self):
-        with patch.object(terminology, "VENDOR_MANIFESTS", (self.MANIFEST,)):
+        with patch.object(terminology, "VENDOR_INDEXES",
+                          {self.MANIFEST: terminology.VENDOR_MANIFEST_SCHEMA}):
             return terminology.scan(self.root)
 
     def _findings(self, report, term):
@@ -278,7 +279,9 @@ class InheritedVendorRetentionTests(unittest.TestCase):
         rel = "docs/upstream/oaif-2.0.0/bindings/README.md"
         with contextlib.ExitStack() as stack:
             stack.enter_context(patch.object(
-                terminology, "VENDOR_MANIFESTS", ("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",)))
+                terminology, "VENDOR_INDEXES",
+                {"docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json":
+                    terminology.VENDOR_MANIFEST_SCHEMA}))
             source = stack.enter_context(terminology.Revision(root, "HEAD"))
             mapped = terminology.vendored_bytes(source)
             self.assertIn(rel, mapped)
@@ -290,6 +293,131 @@ class InheritedVendorRetentionTests(unittest.TestCase):
         self.assertFalse(terminology.gating_finding(retained))
         self.assertTrue(terminology.gating_finding(dict(retained, source_blob="")))
         self.assertTrue(terminology.gating_finding(dict(retained, action="avoid")))
+
+
+class InheritedVendorPathRetentionTests(unittest.TestCase):
+    """A vendored filename ZARC may not rename is retained, but only while byte-pinned."""
+
+    MIRROR = "docs/upstream/fake-1.0.0"
+    MANIFEST = MIRROR + "/VENDOR-MANIFEST.json"
+    # An underscore in the stem is what valid_filename rejects.
+    VENDORED = "inherited_case.yaml"
+    AUTHORED = "authored_case.yaml"
+
+    def setUp(self):
+        self.holder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.holder.cleanup)
+        self.root = Path(self.holder.name)
+        (self.root / Path(POLICY).parent).mkdir(parents=True)
+        (self.root / POLICY).write_text(Path(POLICY).read_text(encoding="utf-8"), encoding="utf-8")
+        (self.root / self.MIRROR).mkdir(parents=True)
+        body = "value: 1\n"
+        # One violating name the vendor index lists, one it does not.
+        (self.root / self.MIRROR / self.VENDORED).write_text(body, encoding="utf-8", newline="\n")
+        (self.root / "src").mkdir()
+        (self.root / "src" / self.AUTHORED).write_text(body, encoding="utf-8", newline="\n")
+        self._write_manifest()
+        commit_all(self.root)
+
+    def _blob(self, data):
+        return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+    def _write_manifest(self, listed=None, blob=None):
+        document = {"schema": terminology.VENDOR_MANIFEST_SCHEMA, "files": [{
+            "path": self.VENDORED if listed is None else listed,
+            "git_blob": blob or self._blob(
+                (self.root / self.MIRROR / self.VENDORED).read_bytes())}]}
+        (self.root / self.MANIFEST).write_text(json.dumps(document), encoding="utf-8")
+
+    def _scan(self):
+        with patch.object(terminology, "VENDOR_INDEXES",
+                          {self.MANIFEST: terminology.VENDOR_MANIFEST_SCHEMA}):
+            return terminology.scan(self.root)
+
+    def _name_finding(self, report, rel):
+        matches = [f for f in report["findings"]
+                   if f["term"] == "filename convention" and f["path"] == rel]
+        self.assertEqual(len(matches), 1, rel)
+        return matches[0]
+
+    def test_a_byte_pinned_vendored_name_is_retained_and_does_not_gate(self):
+        report = self._scan()
+        vendored = self._name_finding(report, self.MIRROR + "/" + self.VENDORED)
+        self.assertEqual(vendored["disposition"], "RETAIN_INHERITED_VENDOR_PATH")
+        self.assertEqual(vendored["source_blob"], self._blob(
+            (self.root / self.MIRROR / self.VENDORED).read_bytes()))
+        self.assertFalse(terminology.gating_finding(vendored))
+        # Retained is not deleted: the finding is still counted and still reported.
+        self.assertEqual(report["counts"]["avoid"],
+                         sum(1 for f in report["findings"] if f["action"] == "avoid"))
+
+    def test_the_same_name_without_an_index_entry_still_gates(self):
+        # The exemption is derived from the vendor index, never from the directory, so an
+        # identically malformed ZARC-authored path outside the index keeps gating.
+        report = self._scan()
+        authored = self._name_finding(report, "src/" + self.AUTHORED)
+        self.assertNotIn("disposition", authored)
+        self.assertTrue(terminology.gating_finding(authored))
+
+    def test_editing_the_vendored_bytes_restores_the_gate(self):
+        target = self.root / self.MIRROR / self.VENDORED
+        target.write_text("value: 2\n", encoding="utf-8", newline="\n")
+        commit_all(self.root)
+        report = self._scan()
+        finding = self._name_finding(report, self.MIRROR + "/" + self.VENDORED)
+        self.assertNotIn("disposition", finding)
+        self.assertTrue(terminology.gating_finding(finding))
+
+    def test_an_index_that_stops_listing_the_path_restores_the_gate(self):
+        # De-vendoring must not leave a stale retention behind.
+        self._write_manifest(listed="renamed_away.yaml")
+        commit_all(self.root)
+        report = self._scan()
+        finding = self._name_finding(report, self.MIRROR + "/" + self.VENDORED)
+        self.assertNotIn("disposition", finding)
+        self.assertTrue(terminology.gating_finding(finding))
+
+    def test_an_index_restating_a_different_blob_restores_the_gate(self):
+        self._write_manifest(blob=self._blob(b"someone else's bytes\n"))
+        commit_all(self.root)
+        report = self._scan()
+        finding = self._name_finding(report, self.MIRROR + "/" + self.VENDORED)
+        self.assertNotIn("disposition", finding)
+        self.assertTrue(terminology.gating_finding(finding))
+
+    def test_the_retention_is_blob_bound_and_only_applies_to_the_avoid_action(self):
+        retained = {"path": self.MIRROR + "/" + self.VENDORED, "action": "avoid",
+                    "term": "filename convention",
+                    "disposition": "RETAIN_INHERITED_VENDOR_PATH", "source_blob": "a" * 40}
+        self.assertFalse(terminology.gating_finding(retained))
+        self.assertTrue(terminology.gating_finding(dict(retained, source_blob="")))
+        # The byte disposition and the path disposition are distinct tokens; neither can be
+        # replayed under the other's action to switch a gate off.
+        self.assertTrue(terminology.gating_finding(dict(retained, action="review")))
+        self.assertTrue(terminology.gating_finding(
+            dict(retained, disposition="RETAIN_INHERITED_VENDOR_BYTES")))
+
+    def test_the_candidate_vendor_index_is_read_from_real_bytes(self):
+        root = Path(__file__).resolve().parents[1]
+        with terminology.Revision(root, "HEAD") as source:
+            mapped = terminology.vendored_bytes(source)
+            register = terminology.load_exceptions(root)
+            tracked = subprocess.run(["git", "-C", str(root), "ls-files"],
+                                     check=True, capture_output=True, text=True).stdout.split()
+            violating = [rel for rel in tracked
+                         if not terminology.valid_filename(rel, register)]
+            self.assertTrue(violating)
+            for rel in violating:
+                # Every violating tracked path must be one an index lists at the blob that
+                # path currently carries; anything else is a live gate, not a retained name.
+                self.assertIn(rel, mapped, rel)
+                self.assertEqual(mapped[rel], source.read(rel)[0], rel)
+            # The candidate vectors are covered through their own index schema, and the
+            # vendor root is not a directory the tool was told to ignore.
+            candidate = [rel for rel in violating
+                         if rel.startswith("src/engineering/integration/oaif_candidate/")]
+            self.assertTrue(candidate)
+            self.assertNotIn("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json", mapped)
 
 
 if __name__ == "__main__":
