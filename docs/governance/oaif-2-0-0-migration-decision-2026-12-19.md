@@ -130,6 +130,16 @@ them.
 - The 26 artifact digests and 13 semantic digests in the authority pin were produced by hashing the
   verified clean checkout bytes, and `python -m oaif baseline-verify` at that revision reports 113
   files, `FROZEN_REVIEW_CANDIDATE`, `release_eligibility: BLOCKED`.
+- **Independent re-verification against git, not the export.** Every digest was re-derived from the
+  OAIF object DB via `git cat-file blob <rev>:<path>` rather than from the working export that
+  generated them: 26/26 artifact SHA-256 and size match, and 13/13 semantic digests reproduce through
+  upstream's own `contract.digest(contract.parse_yaml(...))` over git-fetched bytes. This matters
+  because the generating export is not itself a git repository, so an export that was stale or
+  tampered would otherwise have gone unnoticed. The first generation of the pin failed this check:
+  `os.path.join` emitted Windows separators, making all 13 `examples/` artifact and digest keys
+  unresolvable repository paths that no consumer could fetch. That defect is fixed in a follow-up
+  commit and the generator now refuses non-POSIX paths, but it is recorded here because it is exactly
+  the failure mode §2 D1 describes — a pin whose contents were never resolved against upstream.
 
 ## 7. Residual risk and owner-deferred items
 
