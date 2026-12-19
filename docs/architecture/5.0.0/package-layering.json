@@ -80,6 +80,11 @@
       "note": "",
       "role": "downward"
     },
+    "tooling->oaif2": {
+      "count": 3,
+      "note": "",
+      "role": "downward"
+    },
     "tooling->pipeline": {
       "count": 9,
       "note": "",
@@ -101,7 +106,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "70c02552",
+  "measured_at_revision": "67af0dfc",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
@@ -186,6 +191,7 @@
   "packages": [
     "integration",
     "local_exchange",
+    "oaif2",
     "pipeline",
     "platform",
     "services",
