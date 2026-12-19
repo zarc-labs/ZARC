@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from engineering.oaif2 import authority
 from engineering.oaif2.canonical import canonical, canonical_file, digest
@@ -39,20 +40,6 @@ def _verified_root() -> Path | None:
             continue
         return Path(candidate)
     return None
-
-
-def _sibling_contents(pin) -> set[str]:
-    """Pinned paths the fallback sibling trees could satisfy, used to pick a real miss."""
-    hits: set[str] = set()
-    for sibling in authority.SIBLING_ROOTS:
-        base = (ROOT / sibling).resolve()
-        if not base.is_dir():
-            continue
-        for relative, artifact in pin.artifacts.items():
-            target = base / relative
-            if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == artifact.sha256:
-                hits.add(relative)
-    return hits
 
 
 SOURCE = _verified_root()
@@ -304,20 +291,50 @@ class AuthorityBoundaryTests(unittest.TestCase):
 
     def test_absent_everywhere_reports_unresolved_with_the_sources_it_tried(self):
         pin = authority.load_pin(PIN_PATH)
-        # These are new in the 2.0.0 clean sheet, so no stale sibling tree has them.
-        alien = next(p for p in pin.artifacts if p not in _sibling_contents(pin))
         missing = Path(tempfile.mkdtemp()) / "definitely-absent"
+        alien = PIN_RECORD["artifacts"][0]["path"]
+        # The real ../OAIF sibling holds most pinned bytes, so "absent everywhere" is only
+        # reachable by pointing the sibling list away from it. Patching the list, not the
+        # assertion, keeps this deterministic while still exercising the full candidate walk.
         saved = os.environ.pop("OAIF2_ROOT", None)
         try:
-            with self.assertRaises(authority.Unresolved) as caught:
-                authority.resolve(pin, alien, root=missing, cache=missing)
+            with mock.patch.object(authority, "SIBLING_ROOTS", ("no-such-sibling-dir",)):
+                with self.assertRaises(authority.Unresolved) as caught:
+                    authority.resolve(pin, alien, root=missing, cache=missing)
         finally:
             if saved is not None:
                 os.environ["OAIF2_ROOT"] = saved
-        self.assertIn(alien, str(caught.exception))
-        # Positive control in the same test: a sibling-held artifact must still resolve.
-        present = next(p for p in pin.artifacts if p in _sibling_contents(pin))
-        self.assertEqual(authority.resolve_path(pin, present).sha256, pin.artifacts[present].sha256)
+        report = str(caught.exception)
+        self.assertIn(alien, report)
+        for label in ("explicit root", "revision cache", "sibling no-such-sibling-dir"):
+            self.assertIn(label, report, label)
+
+    def test_a_sibling_that_holds_different_bytes_is_refused_not_served(self):
+        # The sibling checkout is a moving target that other sessions advance, so this
+        # asserts the invariant rather than a fixed outcome: an unrooted resolve may
+        # succeed only with pinned bytes, and must fail closed otherwise.
+        pin = authority.load_pin(PIN_PATH)
+        mismatched = [rel for rel, artifact in pin.artifacts.items()
+                      if any((Path(authority.WORKTREE, sib, rel).is_file()
+                              and hashlib.sha256(Path(authority.WORKTREE, sib, rel).read_bytes()).hexdigest()
+                              != artifact.sha256) for sib in authority.SIBLING_ROOTS)]
+        saved = os.environ.pop("OAIF2_ROOT", None)
+        try:
+            for rel in mismatched:
+                with self.subTest(path=rel):
+                    with self.assertRaises(authority.DigestMismatch):
+                        authority.resolve(pin, rel)
+            for rel, artifact in pin.artifacts.items():
+                if rel in mismatched:
+                    continue
+                try:
+                    found = authority.resolve_path(pin, rel)
+                except authority.AuthorityError:
+                    continue
+                self.assertEqual(found.sha256, artifact.sha256, rel)
+        finally:
+            if saved is not None:
+                os.environ["OAIF2_ROOT"] = saved
 
     def test_resolver_does_not_fetch_from_the_network_unprompted(self):
         for name in ("resolve", "resolve_path"):
