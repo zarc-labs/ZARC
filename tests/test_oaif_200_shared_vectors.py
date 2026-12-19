@@ -60,7 +60,7 @@ class PublishedSetTests(unittest.TestCase):
         self.assertTrue(claimed)
         for vector in claimed:
             with self.subTest(vector=vector["id"]):
-                self.assertEqual(list(vectors.A.loads(vector["input_text"])),
+                self.assertEqual(list(authority.loads(vector["input_text"])),
                                  vector["expect"]["key_order"])
 
     def test_a_citation_that_moves_is_caught_rather_than_quietly_passing(self):
