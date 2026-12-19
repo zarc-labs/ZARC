@@ -29,6 +29,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -256,6 +257,88 @@ class CrossRepoInventoryCurrency(unittest.TestCase):
                       self.document["retired_layout"]["declared_instruments"])
         self.assertIn("RETIRED_LAYOUT_ASSERTION",
                       self.document["retired_layout"]["declared_instruments"])
+
+    # --- the subject block (RC-5 made checkable) ----------------------------------------
+
+    def test_subject_state_is_read_from_the_register_block_not_from_prose(self) -> None:
+        """The remote-state revisions live in a keyed block whose repository is a field."""
+        self.assertEqual(len(inv.SUBJECT_STATE_POINTERS), 3)
+        published = self.document["revision_set"]["derived_subject_state"]
+        self.assertEqual([e["pointer"] for e in published],
+                         [f"subject.{dotted}" for dotted, _ in inv.SUBJECT_STATE_POINTERS])
+        entries = self.document["revision_set"]["entries"]
+        sourced = {p: e for p, e in entries.items() if "subject." in e["source"]}
+        self.assertTrue(sourced, "no revision token came from the subject block")
+        for entry in sourced.values():
+            self.assertEqual(entry["resolves_in"], inv.OAIF, entry["full"][:8])
+            self.assertEqual(entry["object_kind"], "commit", entry["full"][:8])
+        # These are OAIF objects, so this repository's object store cannot decide them; the
+        # attribution is published as a field and measured by --verify-checkout against a real OAIF
+        # checkout rather than asserted from here. A ZARC attribution would be a different claim.
+        self.assertNotIn(inv.ZARC, {e["resolves_in"] for e in sourced.values()})
+        # The frozen commit is the one token this campaign has always named; the two remote-state
+        # heads are what the block adds, and each carries the dated-measurement identity.
+        identities = {e["identity"] for e in sourced.values()}
+        self.assertTrue(any("origin/main" in i for i in identities), identities)
+        self.assertTrue(any("origin/pre-main" in i for i in identities), identities)
+
+    def test_subject_state_refuses_a_block_that_stops_naming_oaif(self) -> None:
+        """The attribution is data, so changing the field must change the verdict, not the prose."""
+        real = inv.load_json
+
+        def lying(root, rel):
+            document = real(root, rel)
+            if rel == inv.SOURCE_REGISTER and isinstance(document.get("subject"), dict):
+                document["subject"]["repository"] = "zarc-labs/ZARC"
+            return document
+
+        with mock.patch.object(inv, "load_json", lying):
+            with self.assertRaises(inv.Refused) as caught:
+                inv.build(REPO)
+        self.assertIn("subject.repository", str(caught.exception))
+
+    def test_subject_state_refuses_a_lag_that_is_not_a_count(self) -> None:
+        """'105 commits ahead' is only checkable while the register states it as a number."""
+        real = inv.load_json
+
+        def softened(root, rel):
+            document = real(root, rel)
+            if rel == inv.SOURCE_REGISTER and isinstance(document.get("subject"), dict):
+                document["subject"].setdefault("remote_state_measured", {})["origin_main_ahead_by"] = \
+                    "about a hundred"
+            return document
+
+        with mock.patch.object(inv, "load_json", softened):
+            with self.assertRaises(inv.Refused) as caught:
+                inv.build(REPO)
+        self.assertIn("origin_main_ahead_by", str(caught.exception))
+
+    def test_an_authority_that_will_not_parse_refuses_instead_of_crashing(self) -> None:
+        """A gate that crashes cannot distinguish itself from one that failed."""
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            (root / "docs" / "governance").mkdir(parents=True)
+            rel = "docs/governance/truncated.json"
+            (root / rel).write_text('{"subject": {"repos', encoding="utf-8")
+            with self.assertRaises(inv.Refused) as caught:
+                inv.load_json(root, rel)
+            self.assertIn("not valid JSON", str(caught.exception))
+
+    def test_one_write_leaves_a_tree_that_check_calls_current(self) -> None:
+        """The record cites its own tokens, so --write must reach the fixed point itself."""
+        committed = INVENTORY.read_text(encoding="utf-8")
+        result = subprocess.run([sys.executable, "-m", MODULE, "--write"], cwd=str(REPO),
+                                stdin=subprocess.DEVNULL, capture_output=True, env=RUN_ENV)
+        try:
+            self.assertEqual(result.returncode, 0, result.stderr.decode()[:400])
+            self.assertIn(b"fixed point", result.stdout)
+            self.assertEqual(INVENTORY.read_text(encoding="utf-8"), committed,
+                             "--write changed an already-current record")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = inv.check(REPO)
+            self.assertEqual(code, 0, out.getvalue()[:400])
+        finally:
+            INVENTORY.write_text(committed, encoding="utf-8")
 
     # --- what the record is not --------------------------------------------------------
 
