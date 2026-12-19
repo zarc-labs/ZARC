@@ -49,11 +49,48 @@ jobs:
         # TRACKED_PATH_WITHOUT_ROW, 8 RECORDED_DIGEST_STALE and 7 RECORDED_SHAPE_STALE - every row one of
         # that PR's own files - while the pre-merge subset reported success. The gate that detects this
         # exists (tests/test_review_register_currency.py, 23 tests) but was reachable only through
-        # full-python-campaign.sh, which the estate runs from native-review.yml inside the consolidated
         # run - i.e. after merge, on `main`. Nothing in `.github/workflows/` ever invoked
         # `review-register` itself. This module needs no provisioning beyond setup-python and measures
         # ~40 s, so the fast path can carry it.
         run: python3 -m unittest -v tests.test_review_register_currency
+      # Residual M34: the OAIF 2.0.0 contract suites were reachable only through the aggregate
+      # campaign's own discovery leg, which the estate runs from native-review.yml inside the
+      # consolidated run - i.e. after merge, on `main`. At `7223e889` no file under .github/ named any
+      # tests.test_oaif200 module (positive control: the same pattern matched files under
+      # docs/governance/ at that revision), and the generated command map gave all ten suites exactly
+      # one executor. Consequence: a pull request that re-breaks the consumer-pin vocabulary - the B9 /
+      # ZL-LEG-07 class owner decision D1 reconciled - lands green, because the guards that refuse it
+      # run afterwards. Measured locally the ten modules cost ~99 s and need nothing beyond
+      # setup-python: the inventory module shells out only to `git` read subcommands against this
+      # repository and treats an unresolvable object as absent. They join an already admitted, already
+      # called gate instead of forming a new one because a fifth called workflow would take the
+      # pre-merge budget from 55 to 65 declared minutes, past PREMERGE_MAX_TOTAL_TIMEOUT = 60.
+      # One module per step is not padding: the map generator reads each executed line, and it read a
+      # multi-module continuation as a discovery invocation, which silently reclassified 218 unrelated
+      # suites as gated by this workflow. See the comment filter in collect_rules.
+      # native-review.yml), i.e. after merge on `main`. `git grep -l tests.test_oaif200 --
+      # .github/` returned empty at `7223e889` while the same pattern matched docs/governance/ at that
+      # line ending in a backslash continuation parses as `python3 -m unittest -v` with no module -
+      - name: Assert the OAIF 2.0.0 consumer-pin record and its schema authority
+        run: python3 -m unittest -v tests.test_oaif200_candidate_pin
+      - name: Assert the canonical anchor set the candidate contract is keyed on
+        run: python3 -m unittest -v tests.test_oaif200_canonical_anchors
+      - name: Assert the candidate contract surface against the frozen bytes
+        run: python3 -m unittest -v tests.test_oaif200_contract_surface
+      - name: Assert the cross-repo OAIF revision inventory is current
+        run: python3 -m unittest -v tests.test_oaif200_cross_repo_inventory
+      - name: Assert format-token coverage across the candidate contract
+        run: python3 -m unittest -v tests.test_oaif200_format_token_coverage
+      - name: Exercise legacy token adjudication regressions
+        run: python3 -m unittest -v tests.test_oaif200_legacy_token_adjudication
+      - name: Exercise the read-dialect differential against the candidate
+        run: python3 -m unittest -v tests.test_oaif200_read_dialect_differential
+      - name: Assert the candidate representation digests and blob identities
+        run: python3 -m unittest -v tests.test_oaif200_representation
+      - name: Assert the OAIF 2.0.0 source rules over the tracked tree
+        run: python3 -m unittest -v tests.test_oaif200_source_rules
+      - name: Assert the YAML refusal set for the candidate contract
+        run: python3 -m unittest -v tests.test_oaif200_yaml_refusals
       - name: Verify architecture package consistency
         run: python3 -m engineering architecture verify
       - name: Verify component delegation records
@@ -69,7 +106,7 @@ jobs:
         run: |
           {
             echo "## Architecture gate"
-            echo "Scope: requirements register, allocation traceability, component delegation records, architecture package consistency and the aggregate gate inventory."
+            echo "Scope: requirements register, allocation traceability, component delegation records, architecture package consistency, the aggregate gate inventory, the every-file review register and the OAIF 2.0.0 candidate contract records."
             echo "Allocation provenance and blanket review sign-off: see docs/architecture/5.0.0/traceability/traceability-report.md and 'python3 -m engineering architecture verify-allocation-review' (RED until every blanket-allocated requirement is dispositioned)."
             echo "Delegated component behaviour (CMP-004 to Zephyr) is not demonstrated on a target: HARDWARE_DEMONSTRATION NOT RUN."
             echo "Independent review, physical validation and product acceptance: NOT RUN."

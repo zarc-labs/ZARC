@@ -75,6 +75,13 @@ DECLARATION_CLASS_SUITES = ("tests.test_independence_declaration_pin",)
 # merge, on `main`. Nothing in `.github/workflows/` invoked `review-register` at all.
 REGISTER_CURRENCY_CLASS_SUITES = ("tests.test_review_register_currency",)
 
+# Residual M34: the OAIF 2.0.0 candidate contract suites. The denominator is NOT a hand-maintained
+# list, because a fourth vocabulary entering this file is exactly the drift B9 / ZL-LEG-07 describes.
+# It is derived from the generated command map, so any tests/test_oaif200_*.py module the estate
+# admits must also be reachable from a pre-merge gate, or this assertion goes red and forces the
+# decision. See test_oaif200_contract_suites_run_on_the_pre_merge_fast_path.
+OAIF200_SUITE_PREFIX = "tests/test_oaif200_"
+
 # A gate is deferred when its defining workflow file is not in the tree. The set is
 # measured from the tree, never remembered by hand: a hand-written tuple went empty in the
 # 2026-12 restoration and the test that looped over it kept passing while asserting nothing
@@ -564,6 +571,51 @@ class AggregateVerificationTests(unittest.TestCase):
                                                                          PREMERGE_FILE).values())
                      if any(suite in (copy / filename).read_text(encoding="utf-8")
                             for suite in REGISTER_CURRENCY_CLASS_SUITES)}
+            self.assertEqual(names, set(),
+                             "the reachability scan matches something other than the call site")
+
+    def test_oaif200_contract_suites_run_on_the_pre_merge_fast_path(self):
+        # Residual M34. The OAIF 2.0.0 contract guards used to be reachable only through
+        # full-python-campaign.sh, i.e. after merge, so a pull request could re-break the consumer-pin
+        # vocabulary that owner decision D1 reconciled and still land green. The denominator comes from
+        # the generated command map rather than a list kept here, so a newly admitted oaif200 suite
+        # cannot join the tree unnoticed - and an empty denominator is a measurement failure, not a pass.
+        suites = {key[:-3].replace("/", ".") for key in
+                  json.loads((ROOT / "docs" / "verification" /
+                              "test-command-map.json").read_text(encoding="utf-8"))["suites"]
+                  if key.startswith(OAIF200_SUITE_PREFIX) and key.endswith(".py")}
+        self.assertGreaterEqual(len(suites), 10,
+                                "the command map names fewer oaif200 suites than the estate admits: "
+                                "%s" % sorted(suites))
+        called = set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())
+        self.assertTrue(called, "the pre-merge subset declares no gate calls")
+        for suite in sorted(suites):
+            with self.subTest(suite=suite):
+                named = {filename for filename in called
+                         if suite in (WORKFLOWS / filename).read_text(encoding="utf-8")}
+                self.assertTrue(named,
+                                "%s is asserted only by the aggregate campaign, so its refusals are "
+                                "certified after merge rather than before" % suite)
+        # Non-vacuity: deleting the call sites must make the same scan report the suites absent, so the
+        # assertion above cannot be satisfied by prose that merely mentions a module name.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            host = {filename for filename in called
+                    if any(suite in (WORKFLOWS / filename).read_text(encoding="utf-8")
+                           for suite in suites)}
+            self.assertTrue(host, "no called workflow names any oaif200 suite, so there is nothing to strip")
+            for filename in host:
+                path = copy / filename
+                text = path.read_text(encoding="utf-8")
+                stripped = "\n".join(line for line in text.splitlines()
+                                     if not any(suite in line for suite in suites))
+                self.assertLess(len(stripped), len(text), filename)
+                path.write_text(stripped + "\n", encoding="utf-8")
+            names = {filename for filename in set(consolidated_call_jobs(directory,
+                                                                         PREMERGE_FILE).values())
+                     if any(suite in (copy / filename).read_text(encoding="utf-8")
+                            for suite in suites)}
             self.assertEqual(names, set(),
                              "the reachability scan matches something other than the call site")
 

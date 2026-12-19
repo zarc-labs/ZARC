@@ -59,6 +59,27 @@ class TestCommandMapTests(unittest.TestCase):
                          len([p for p in (ROOT / "tests").rglob("test_*.py")
                               if not gen.SKIP_PARTS.intersection(p.parts)]))
 
+    def test_a_comment_never_registers_a_ci_command(self):
+        # Residual M35, found 2026-12-19 while wiring the OAIF 2.0.0 suites onto the pre-merge fast
+        # path. An explanatory `#` line inside a step's comment block was parsed as an invocation: the
+        # workflow gained a real discovery rule and 218 suites moved out of `aggregate_only` into
+        # "gated by this file" - a false claim written into a generated governance artifact, caught
+        # only because the totals were compared against the intended change. Every source language the
+        # map parses (YAML, shell, CMake, Python) spells comments with a leading `#`, so a comment line
+        # must register nothing at all while the executed line below it still does.
+        sources = {
+            ".github/workflows/x.yml":
+                "      # the aggregate campaign runs python3 -m unittest discover -s tests -t .\n"
+                "      # it also covers pytest tests/platform and a glob over tests/*/test_*.py\n"
+                "      - name: real step\n"
+                "        run: python3 -m unittest -v tests.test_real_module\n",
+        }
+        discoveries, named = gen.collect_rules(ROOT, sources)
+        self.assertEqual(discoveries, [], "a comment line registered a discovery rule: %s" % discoveries)
+        self.assertEqual(set(named), {"tests/test_real_module.py"},
+                         "a comment line registered a suite, or the filter skipped the real step: "
+                         "%s" % sorted(named))
+
     def test_discovery_rules_are_all_attributable_to_a_file(self):
         sources = gen.ci_sources(ROOT)
         for rule in self.data["discovery_rules"]:
