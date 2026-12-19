@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Rerunnable OAIF format-token census and adjudication gate.
 
 A format token is a string of the shape ``<ns>oaif[.<family>]/<version>`` where

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Cross-repo documentation reference resolver for the OAIF 2.0.0 sweep.
 
 Reports two defect classes over tracked Markdown/JSON/MJS/PY sources:
