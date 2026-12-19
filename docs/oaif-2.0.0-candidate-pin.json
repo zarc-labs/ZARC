@@ -1,0 +1,87 @@
+{
+  "authority": {
+    "duplicate_canonical_contract_model_in_ZARC": false,
+    "human_authoring_review_visualization": "zarc-labs/ZARC-Studio",
+    "interface_semantics": "zarc-labs/OAIF at candidate_commit",
+    "product_engineering_requirements_traceability_evidence_runtime": "zarc-labs/ZARC"
+  },
+  "authorization": {
+    "consumer_cutover": "NOT_AUTHORIZED",
+    "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE",
+    "external_binding_qualification": "NOT_RUN",
+    "global_binding_completion": "BLOCKED",
+    "hardware_and_runtime_qualification": "NOT_RUN",
+    "independent_review": "NOT_RUN",
+    "normative_admission": "NOT_APPROVED",
+    "production_qualification": "NOT_RUN",
+    "release_authorization": "NOT_GRANTED",
+    "rights_clearance": "NOT_RECORDED"
+  },
+  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+  "candidate_repository": "https://github.com/zarc-labs/OAIF",
+  "candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+  "candidate_version": "2.0.0",
+  "formal_approval": "NOT_RECORDED",
+  "gate_snapshot_git_blob": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+  "gate_snapshot_path": "governance/release-gates.json",
+  "gate_snapshot_sha256": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+  "gate_snapshot_size": 729,
+  "license": {
+    "note": "The 0.1.0-candidate.1 tree carried its own MIT LICENSE blob; that grant does not extend to this revision.",
+    "source": "OAIF LICENSE at candidate_commit",
+    "spdx": "Apache-2.0"
+  },
+  "manifest_format": "oaif.baseline/2.0.0",
+  "manifest_git_blob": "ad65c4ef7df670c08f7ab5108cbb8a327aa10b77",
+  "manifest_path": "governance/baseline-2.0.0.json",
+  "manifest_sha256": "b2ada6b42b9b5d77d7ca4e1b919dffaea48518635058063d446e2a7e8a9de051",
+  "manifest_size": 18756,
+  "meaning": "Development and integration only. ZARC contract authority is unchanged; no production pin, tag or artifact is retargeted by this record.",
+  "milestone": "A",
+  "provenance": [
+    "DELEGATED_AGENT_AUTHORITY_PIN_2026-12-19"
+  ],
+  "review_date": null,
+  "reviewer": null,
+  "schema": "oaif.consumer-review-pin/2",
+  "status": "FROZEN_REVIEW_CANDIDATE",
+  "title": "OAIF 2.0.0 frozen review candidate - ZARC consumer pin (Milestone A, not authorized for production use)",
+  "upstream_ci_evidence": {
+    "at_candidate_commit": {
+      "conclusion": "success",
+      "job": "Required consolidated verification verdict",
+      "observed": "2026-12-19",
+      "run_id": 50425732087,
+      "scope": "Read from the upstream run log at candidate_commit 932cdee7 on 2026-12-19. This records that upstream's own suite passed at the frozen revision. It is not ZARC acceptance, not an admission decision, and not evidence about the ZARC consumer surface.",
+      "tests_ran": 87
+    },
+    "at_source_revision": {
+      "run_id": 50424937942,
+      "scope": "Recorded by upstream at source_revision, NOT at candidate_commit.",
+      "tests": 83
+    }
+  },
+  "upstream_counts": {
+    "catalog_entries": 103,
+    "executable_slices": 48,
+    "fully_qualified": 0,
+    "model_slices": 8,
+    "native_slices": 25,
+    "planned_not_tested": 55,
+    "wire_slices": 15
+  },
+  "upstream_declared_source_revision": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+  "vendor_exclude_reason": "Upstream reference implementation and its private unit tests are not vendored, so ZARC cannot inherit a duplicated validator or depend on the upstream authoring framework at runtime.",
+  "vendor_excludes": [
+    "oaif/",
+    "tests/"
+  ],
+  "vendor_prefixes": [
+    "schemas/",
+    "specification/",
+    "examples/",
+    "bindings/",
+    "governance/"
+  ],
+  "vendor_root": "docs/upstream/oaif-2.0.0"
+}

@@ -1,0 +1,20 @@
+{
+  "format": "oaif.release-gates/2",
+  "candidate_version": "2.0.0",
+  "status": "FROZEN_REVIEW_CANDIDATE",
+  "gates": {
+    "owner_design_direction": "RECORDED",
+    "normative_admission": "NOT_APPROVED",
+    "rights_clearance": "NOT_RECORDED",
+    "independent_review": "NOT_RUN",
+    "independent_implementations": "NOT_RUN",
+    "external_binding_qualification": "NOT_RUN",
+    "hardware_and_runtime_qualification": "NOT_RUN",
+    "production_qualification": "NOT_RUN",
+    "release_authorization": "NOT_GRANTED",
+    "consumer_cutover": "NOT_AUTHORIZED",
+    "binding_reference_slice_campaign": "LOCAL_PASS",
+    "global_binding_completion": "BLOCKED",
+    "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE"
+  }
+}

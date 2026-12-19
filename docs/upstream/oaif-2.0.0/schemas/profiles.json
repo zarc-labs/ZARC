@@ -1,0 +1,118 @@
+{
+  "format": "oaif.profiles/2",
+  "core": "implicit",
+  "profiles": {
+    "embedded": {
+      "required_facets": [
+        "resource"
+      ]
+    },
+    "realtime": {
+      "required_facets": [
+        "timing",
+        "resource"
+      ]
+    },
+    "safety": {
+      "required_facets": [
+        "safety",
+        "timing",
+        "trust"
+      ]
+    },
+    "secure": {
+      "required_facets": [
+        "trust"
+      ]
+    },
+    "stateful": {
+      "required_facets": [
+        "state"
+      ]
+    },
+    "stateless": {
+      "required_facets": [
+        "state"
+      ]
+    },
+    "asynchronous": {
+      "required_facets": [
+        "delivery"
+      ]
+    },
+    "streaming": {
+      "required_facets": [
+        "delivery"
+      ]
+    },
+    "distributed": {
+      "required_facets": [
+        "distribution",
+        "delivery",
+        "trust"
+      ]
+    },
+    "adaptive": {
+      "required_facets": [
+        "adaptation",
+        "distribution",
+        "trust"
+      ]
+    },
+    "ai": {
+      "required_facets": [
+        "ai",
+        "resource"
+      ]
+    },
+    "agent": {
+      "required_facets": [
+        "agent",
+        "trust"
+      ]
+    },
+    "robotics": {
+      "required_facets": [
+        "robotics",
+        "timing"
+      ]
+    },
+    "hpc": {
+      "required_facets": [
+        "compute",
+        "resource"
+      ]
+    },
+    "accelerated": {
+      "required_facets": [
+        "compute",
+        "resource"
+      ]
+    },
+    "iot": {
+      "required_facets": [
+        "distribution",
+        "resource",
+        "delivery"
+      ]
+    },
+    "cloud": {
+      "required_facets": [
+        "distribution",
+        "delivery",
+        "trust"
+      ]
+    },
+    "simulation": {
+      "required_facets": [
+        "simulation",
+        "timing"
+      ]
+    },
+    "diagnostics": {
+      "required_facets": [
+        "diagnostics"
+      ]
+    }
+  }
+}

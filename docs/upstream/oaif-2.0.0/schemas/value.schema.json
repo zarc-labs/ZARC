@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/2/value.schema.json",
+  "title": "OAIF review value document",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.value/2.0.0"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])"
+    },
+    "member": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])"
+    },
+    "value": {}
+  },
+  "required": [
+    "format",
+    "value"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "required": [
+        "member"
+      ]
+    }
+  ],
+  "additionalProperties": false
+}

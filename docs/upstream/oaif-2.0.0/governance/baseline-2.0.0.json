@@ -1,0 +1,583 @@
+{
+  "format": "oaif.baseline/2.0.0",
+  "status": "FROZEN_REVIEW_CANDIDATE",
+  "source_revision": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+  "prior_ci_run": 50424937942,
+  "prior_ci_tests": 83,
+  "counts": {
+    "catalog_entries": 103,
+    "executable_slices": 48,
+    "wire_slices": 15,
+    "model_slices": 8,
+    "native_slices": 25,
+    "planned_not_tested": 55,
+    "fully_qualified": 0
+  },
+  "files": [
+    {
+      "path": ".github/workflows/verify.yml",
+      "sha256": "0057d8587896d99d3a819fb2ba9b5aa8c5077417749172b053872a3ea3e11219",
+      "size": 3725
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "c876de662f1d7a05dd8f15757b5f72218909efb5e3bfb205eb2d775208400df9",
+      "size": 55
+    },
+    {
+      "path": "CODEOWNERS",
+      "sha256": "30f5eeb2f3205b8974a674f333cf87d2b96db2197fef14a629fe97c5e2bbabf3",
+      "size": 107
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "sha256": "d30681a95fcc682473432c3a87b00b1c6e556545fa3b9194feaac7642d5b8afd",
+      "size": 5989
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "bdb531f6a6c2189d128cbe54a4ed456a8aae8661e02bd33d32ca885ba08eb9c6",
+      "size": 580
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "3ec5c4673d4e3d0589adce31b9c63c11b3eef435443956b49c8b3ffa3a860b2a",
+      "size": 11349
+    },
+    {
+      "path": "README.md",
+      "sha256": "92f1c31da78f93522aae40959a4586ed0c31a45bb03db355b53a1f3d0947197c",
+      "size": 6462
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "0b4464e6e29b06de04f6caf67b060ff74faaeb889dcfc5faf62393f3d5767d0d",
+      "size": 559
+    },
+    {
+      "path": "SUPPORT.md",
+      "sha256": "fc9df827c2db2bffe102e4ecfddf025ad0cd6331eb2884bba03c53a3f4aa6144",
+      "size": 515
+    },
+    {
+      "path": "bindings/README.md",
+      "sha256": "553d1b829dcb641237f2a8a86cacf18848630a51c6c3ad8f627ace3980126215",
+      "size": 24525
+    },
+    {
+      "path": "bindings/catalog.json",
+      "sha256": "65203407ade295c0c2b6905bb4b753ba94d5f824bb07168877c3e8eb684d1a26",
+      "size": 58600
+    },
+    {
+      "path": "examples/README.md",
+      "sha256": "ba0823a9c24c05c9449f4aa8d5868d7071c1747d2065124dca7d0f2ae8c6c08a",
+      "size": 2197
+    },
+    {
+      "path": "examples/adaptive_provider.yaml",
+      "sha256": "00da766ad24cdf4a1a9a35c3e9a57a35a41fd44817729b77094e9725ca85af43",
+      "size": 907
+    },
+    {
+      "path": "examples/agent_catalog.yaml",
+      "sha256": "d9587cb3a548453c7b2807f0ef87125d7d7bd52bf36fa3b0feb39cf3fa695b2d",
+      "size": 671
+    },
+    {
+      "path": "examples/ai_perception.yaml",
+      "sha256": "bf36c7b0b5ff58611ddb3f829783d06cad35142bb1e6a982ae91dda77a3c7ed0",
+      "size": 1482
+    },
+    {
+      "path": "examples/bindings/fmi-modelDescription.xml",
+      "sha256": "8a974e8c10fa3d72dd2fda786d64970d5288374ca40058059a8fc0803e65c121",
+      "size": 492
+    },
+    {
+      "path": "examples/bindings/models/asyncapi_event_u32.json",
+      "sha256": "99fbd39f41b985a8313f60bfe575393250d005a1acfa12116d314f5fa8799422",
+      "size": 705
+    },
+    {
+      "path": "examples/bindings/models/asyncapi_event_u32.plan.json",
+      "sha256": "902d03af3ad72c2e3b4814d408a738ac49bb5fdda827b1c5d232e84b49b7c275",
+      "size": 374
+    },
+    {
+      "path": "examples/bindings/models/dbc_signal_u32.dbc",
+      "sha256": "c2b54305ffbbc15b8391e6bb81019c70fae18aafeed2fde942bcb9704f7896f8",
+      "size": 154
+    },
+    {
+      "path": "examples/bindings/models/dbc_signal_u32.plan.json",
+      "sha256": "9fc7ff390a8fd4bdafb1fae95e0aca5f213015c78f8af16e1e788f161a9ce796",
+      "size": 403
+    },
+    {
+      "path": "examples/bindings/models/ifex_event_u32.plan.json",
+      "sha256": "280bcf80cfbd1e3ef33a66a3957ee6fdc9a4d24715d1a8b226d61e385624c1a9",
+      "size": 406
+    },
+    {
+      "path": "examples/bindings/models/ifex_event_u32.yaml",
+      "sha256": "c8d05307f8a067ff395d0f5c381ee0832e12b38fd1770dbfad3a45afb346989e",
+      "size": 231
+    },
+    {
+      "path": "examples/bindings/models/omg_idl_property_u32.idl",
+      "sha256": "08f84189e7aef3c1014dd24d4f0ed35274428fc345c42d2122d296a6fa410eaf",
+      "size": 98
+    },
+    {
+      "path": "examples/bindings/models/omg_idl_property_u32.plan.json",
+      "sha256": "f7225ba3ac6b721f16e884c7e00a11079d87db117de828c9a176f5f79f5e80b7",
+      "size": 399
+    },
+    {
+      "path": "examples/bindings/models/vss_sensor_u32.plan.json",
+      "sha256": "bd6ffea66508874e5ac4ed909d97f34ff7176b19cf6248177824de0925df9b4b",
+      "size": 393
+    },
+    {
+      "path": "examples/bindings/models/vss_sensor_u32.vspec",
+      "sha256": "0880964468884d96267439701cbf6505ded0fea6b96daa569c541d429fe94174",
+      "size": 335
+    },
+    {
+      "path": "examples/bindings/models/wit_property_u32.plan.json",
+      "sha256": "edfa50b5899d32004ae59154adfa58296eb045f4276b3f1b615e2ec41c450310",
+      "size": 405
+    },
+    {
+      "path": "examples/bindings/models/wit_property_u32.wit",
+      "sha256": "ec624f790a568f9ce28e6f148a92443b1c5795da308f81601c6d2628366ab4b5",
+      "size": 135
+    },
+    {
+      "path": "examples/bindings/models/wot_property_u32.json",
+      "sha256": "2f58d387f216a5b849e51379fd91a9f189ab20cdfb6396591e494c2c614fe517",
+      "size": 726
+    },
+    {
+      "path": "examples/bindings/models/wot_property_u32.plan.json",
+      "sha256": "97c28aa1c47697e7a1d427774197f0b044f41f51e15fbca88afdb9ddc3084a20",
+      "size": 384
+    },
+    {
+      "path": "examples/bindings/models/yang_leaf_u32.plan.json",
+      "sha256": "e378ef5203db07108bdf89262ae260597788d301809dce50054a354389575d12",
+      "size": 396
+    },
+    {
+      "path": "examples/bindings/models/yang_leaf_u32.yang",
+      "sha256": "f3583a5a9e66cdc2a531af5182384eaf94cece217445db27b89fe32e8c2c3dee",
+      "size": 221
+    },
+    {
+      "path": "examples/bindings/observation.avsc",
+      "sha256": "cac226985886a7d50f783d4fa57d44eef8f10a3f315eb8597787e940e272ebc2",
+      "size": 160
+    },
+    {
+      "path": "examples/bindings/observation.fbs",
+      "sha256": "dfafc75e64b929c931d975358ef665c217621a0ae70c8cf7181af7f3a1c4768a",
+      "size": 188
+    },
+    {
+      "path": "examples/bindings/observation.proto",
+      "sha256": "5cb721026336a74477f8df257a2989cebd2f5baffe136d992eaa6f1ab2348c31",
+      "size": 177
+    },
+    {
+      "path": "examples/bindings/observation.protobuf.plan.json",
+      "sha256": "8d2297f0ed57614d65bcb6352656fdd2694498eff74dddc74d4187bdc69b276a",
+      "size": 395
+    },
+    {
+      "path": "examples/bindings/observation.yaml",
+      "sha256": "9fe270733040f62ebea071fb1410dfd2c19bdefd1c098090ea5a3d9fa073628c",
+      "size": 278
+    },
+    {
+      "path": "examples/compositions/mixed_system.json",
+      "sha256": "262964950013e5c7e121d1e1b117ca63d4d90db726587934d1a0b538dc7ce335",
+      "size": 1913
+    },
+    {
+      "path": "examples/embedded_speed.yaml",
+      "sha256": "f59f6ade19374ee44c69f218acf0c2716158c62ba30887e1f5c8bf06bfb8edce",
+      "size": 766
+    },
+    {
+      "path": "examples/external_observation.yaml",
+      "sha256": "021f286d11db72d91e6662cf21be4cb118d0019931ab3caa730287bb4f82b5a5",
+      "size": 632
+    },
+    {
+      "path": "examples/fleet_events.yaml",
+      "sha256": "bd003ff9ace77772e1a34c331a400f0f6a0dc2572dccfd5cf896a7456bb684fb",
+      "size": 911
+    },
+    {
+      "path": "examples/iot_offline.yaml",
+      "sha256": "ed1d8ec286d1334f44351d9d14936542578330440c732c3107e81994381151f5",
+      "size": 659
+    },
+    {
+      "path": "examples/robot_observation.yaml",
+      "sha256": "3b61069d10234a3e0e42fc8cecf47a9466ec673185711f20cf402ee03834c611",
+      "size": 1339
+    },
+    {
+      "path": "examples/safety_observation.yaml",
+      "sha256": "d77f42f7d6dd16545706e9fdc8cd550c75e509835e028db232fb4c00d46ceee4",
+      "size": 963
+    },
+    {
+      "path": "examples/simulator.yaml",
+      "sha256": "5f2f3c3f65c3f0f4577ecd2f19a7fd668ef902a52af80bfdd8eb0ac90cc1d18a",
+      "size": 1357
+    },
+    {
+      "path": "examples/stateful_config.yaml",
+      "sha256": "afca63bd0c86692e4cce19079de3d2dc83d3ec1367a5730d60b6b1e70bc9363d",
+      "size": 909
+    },
+    {
+      "path": "examples/structured_data.yaml",
+      "sha256": "e2cd88aeaafb4811c3ea4d892f73fa70db965a8794568e1f89d26a68cc8a58d4",
+      "size": 1103
+    },
+    {
+      "path": "examples/temperature.binding.json",
+      "sha256": "775940d1d46d0bc40220ae0af0e81f0fa4d3cac765f311115b496387c6fe58a5",
+      "size": 621
+    },
+    {
+      "path": "examples/temperature.json",
+      "sha256": "d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6",
+      "size": 347
+    },
+    {
+      "path": "examples/temperature.yaml",
+      "sha256": "6787bc93697407a0c5f26ce85456c10ae6e3e355a114e05b26bf270cb764c974",
+      "size": 246
+    },
+    {
+      "path": "examples/values/structured.json",
+      "sha256": "1a8072eddd170105d29b116de41bebd9299c47da6dd4a77491b5f9fc59908533",
+      "size": 269
+    },
+    {
+      "path": "examples/values/temperature.json",
+      "sha256": "17d1137d2c0e3afbffba6ca2d8cb35aa4190730c40aa29ea6ce868c9e8e84f6b",
+      "size": 85
+    },
+    {
+      "path": "governance/README.md",
+      "sha256": "2b5e501454a41f5431020b24184e45cc03b46ba3c4e620a0e41baa7b8622d30f",
+      "size": 1880
+    },
+    {
+      "path": "governance/design-freeze.md",
+      "sha256": "dcffa9c92429bbc81622f302b6cb45614d1706d95704ba2ef8a3627e4644bed7",
+      "size": 3749
+    },
+    {
+      "path": "governance/release-gates.json",
+      "sha256": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+      "size": 729
+    },
+    {
+      "path": "governance/verification.md",
+      "sha256": "a62a4a77b42a9138568b8360fdb5324279f2197bb131d8d5ee561a9c0d027536",
+      "size": 12504
+    },
+    {
+      "path": "oaif/__init__.py",
+      "sha256": "4af9767c9ec5b3433c94b98f8bd4933028a2205fa79d16a32091c97f20b09c87",
+      "size": 93
+    },
+    {
+      "path": "oaif/__main__.py",
+      "sha256": "2722af8bc6f9f8278ab64edf89d0f26e8c18ddcdd505d95cc0b31e89d3f89134",
+      "size": 8447
+    },
+    {
+      "path": "oaif/baseline.py",
+      "sha256": "79614beb0cf465a5fadb716df960f768626980137ea7e6f53caf5a177650e11d",
+      "size": 2155
+    },
+    {
+      "path": "oaif/catalog.py",
+      "sha256": "4d44a8ab79be7b3b4d6161048afda1508bd1e9ef37826f5dbe57b83db758bf20",
+      "size": 1883
+    },
+    {
+      "path": "oaif/composition.py",
+      "sha256": "e79746cda7892e89adb25010751f09130f2e40988e5af751e51e720acd92f490",
+      "size": 2516
+    },
+    {
+      "path": "oaif/contract.py",
+      "sha256": "fcb8da00cfe353f6f39c5dbc475a1c587f342434bf6ae3ccfa8ba175b6040976",
+      "size": 21420
+    },
+    {
+      "path": "oaif/dds_types.py",
+      "sha256": "5ab80ed231e28b25461e5d0493b8e821aaa550b6d9714b3008b69c1a8236913b",
+      "size": 568
+    },
+    {
+      "path": "oaif/models.py",
+      "sha256": "6b955e90aa5b56339ad31568e0d1f0767061bf51db7e4b5bd2ae2b3ae475662d",
+      "size": 8602
+    },
+    {
+      "path": "oaif/native.py",
+      "sha256": "b4aa02d44c6673abbf3c802b37d62a9bb5f136ae98d285d60fb9da7f440ebd1e",
+      "size": 50282
+    },
+    {
+      "path": "oaif/payload.py",
+      "sha256": "726364afb4f1251e010b30bbb0d9ce3740926f4c62a010711750d8d41257c52d",
+      "size": 1453
+    },
+    {
+      "path": "oaif/qualification.py",
+      "sha256": "70a0456e69f255e4ff4ab3796ef393396129c2a353274d1f392d696937dd264e",
+      "size": 4508
+    },
+    {
+      "path": "oaif/value.py",
+      "sha256": "90fbb819d94b750fdb351d8316378fbafb4eb0238ef5bb0fa22dc1dcccaf5071",
+      "size": 6255
+    },
+    {
+      "path": "oaif/wire.py",
+      "sha256": "1088f44bea0fb77c9e09857115fd2c212a3b4c3a076fd1e801cdf671d1bec94b",
+      "size": 11055
+    },
+    {
+      "path": "requirements-verification.txt",
+      "sha256": "9e586481647865d0b3d1cc774dfb50b1c47073ae187206c650c6a9ee532877ac",
+      "size": 1337
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "8ea00db88bcde87df8f330e4fa13b196dd9983f8f328d7be7d86fb149fb03e34",
+      "size": 233
+    },
+    {
+      "path": "schemas/README.md",
+      "sha256": "57b0c94996240e5bd894d51f92514d2fc8b8dd54c82a730898c0d4e612000a9b",
+      "size": 1866
+    },
+    {
+      "path": "schemas/baseline.schema.json",
+      "sha256": "f707b0b141a9d903308ed475bcda53b97a9212ee6105e70dfc6a1e2b78da6092",
+      "size": 2676
+    },
+    {
+      "path": "schemas/binding-catalog.schema.json",
+      "sha256": "bbdf885daa1523ed8b837bd7a37a7ff4d25383c4ea64bfeda7331bd1f8a86f2e",
+      "size": 7005
+    },
+    {
+      "path": "schemas/binding.schema.json",
+      "sha256": "53d172a22f23d5d204d20e23abd6ff859d596665e9885a8d8b4ceb568ce8fd5e",
+      "size": 3670
+    },
+    {
+      "path": "schemas/composition.schema.json",
+      "sha256": "29e3229c6ad79635dfcd9b516cca764ef35716d34a36c358a658e35eb622a26e",
+      "size": 3406
+    },
+    {
+      "path": "schemas/interface.schema.json",
+      "sha256": "7726c5039d35c3719054b2d72ae51bdb6ee7932cda558705fae5f7abdc61dd88",
+      "size": 38583
+    },
+    {
+      "path": "schemas/model-plan.schema.json",
+      "sha256": "81d75aa55de319e75787244a38f336ef076f89084989c414fd1717c97db5ce60",
+      "size": 1837
+    },
+    {
+      "path": "schemas/native-plan.schema.json",
+      "sha256": "eac8e6a748bb88fe07dab9e1721621eda50cc6de06471dcde141565213c61882",
+      "size": 2317
+    },
+    {
+      "path": "schemas/profiles.json",
+      "sha256": "4ef1977d9e456655863d94625ed0f4411188cfe87e0352ef289a68a60301c984",
+      "size": 1886
+    },
+    {
+      "path": "schemas/qualification.schema.json",
+      "sha256": "25e860fe1b93b020b03fcedd648785cec68cdedfc422478d8c5af3cf8f20ae8b",
+      "size": 5880
+    },
+    {
+      "path": "schemas/review-payload.schema.json",
+      "sha256": "4f1a8dff058e98beb7e99af5fc2dedeed2de0f54b1d11bfd1aaa59268f014d81",
+      "size": 1947
+    },
+    {
+      "path": "schemas/value.schema.json",
+      "sha256": "11d3bef41a096daf8b1a66dab3cd19cacf88f79e73182d0230ae662dc9b0d483",
+      "size": 795
+    },
+    {
+      "path": "schemas/wire-plan.schema.json",
+      "sha256": "6fa34bd11df638e615f7d6dcb6c869478cded46b235cd929aea190ff5f974c0e",
+      "size": 1977
+    },
+    {
+      "path": "specification/architecture.md",
+      "sha256": "a4adaf1f0b07ff707717c92b0d568b219676aadc8287478fc5daa3c0754a1179",
+      "size": 6910
+    },
+    {
+      "path": "specification/assurance.md",
+      "sha256": "62f5e5abefc07afa898c58f61784502267fa349faa926e4346848eee7012719d",
+      "size": 5802
+    },
+    {
+      "path": "specification/core.md",
+      "sha256": "e322a83c6c6ca7da4f10f94f64160278b6b87a58cebf2a119484381db9acce9b",
+      "size": 13991
+    },
+    {
+      "path": "specification/engineering-guide.md",
+      "sha256": "2ab64da0c73aa55db4f236f4b1db9191126d6ab062bfae406dd1b050742254c9",
+      "size": 7120
+    },
+    {
+      "path": "specification/future-interoperability.md",
+      "sha256": "928bef27af260015ac05990c04675943f091129f7f7a80766530b021018aca82",
+      "size": 10545
+    },
+    {
+      "path": "specification/interoperability.md",
+      "sha256": "fd9d55e190e3857e5c0527dd259f2eb60b88ab86fdcb6aad1f8f3fd68af7f868",
+      "size": 9396
+    },
+    {
+      "path": "specification/profiles.md",
+      "sha256": "793a97b808af1d598f4113ede877a687827af79e090ac50b994a401ced908917",
+      "size": 8890
+    },
+    {
+      "path": "specification/references.md",
+      "sha256": "63a5f94dfd2cb84bf11ab7c7b5b3fed4c4f1764c92a3c541cfb7e983b03fd5d2",
+      "size": 5215
+    },
+    {
+      "path": "specification/requirements.md",
+      "sha256": "a35d17a5ad9450e8e91b26eda2b9b67ad2ff16c201fe04aa73db72e68d99dd6c",
+      "size": 10458
+    },
+    {
+      "path": "specification/review-values.md",
+      "sha256": "8d0f3fd6f974829d39422185edb413fa0786c48f4ca7119b47a9a16b195cfda4",
+      "size": 3977
+    },
+    {
+      "path": "tests/peers/arrow_observation.c",
+      "sha256": "4d5c6abd073316b996b12435cce061dbd8340b5fce857617b1002e23ad6be795",
+      "size": 1114
+    },
+    {
+      "path": "tests/peers/automotive_abi.c",
+      "sha256": "6b4525156826c21b6de56f5d96fa595430b19216cb86dc136d71af181ef61012",
+      "size": 1706
+    },
+    {
+      "path": "tests/peers/fmi_observation.c",
+      "sha256": "4bf72248f1ae4651021cca7ac286322af4d0bccf250ae9a29b4e723219526690",
+      "size": 3390
+    },
+    {
+      "path": "tests/peers/mpi_observation.py",
+      "sha256": "f2897c067ba499221ca9be36ca50eaf9085ee08fc400a6394f20c0d3beba1419",
+      "size": 302
+    },
+    {
+      "path": "tests/peers/observation.c",
+      "sha256": "5654a54089e6bac8192c54cd82270e9d04840d386617e286b1ea01b9a694e624",
+      "size": 258
+    },
+    {
+      "path": "tests/peers/observation.mjs",
+      "sha256": "ed9e26b4e07083f3fe42179f261e99df43ad6cd52568d4347b1fcdcaed3ae195",
+      "size": 9442
+    },
+    {
+      "path": "tests/peers/onnx_observation.c",
+      "sha256": "ea8b74ca0c04eaadafa830bf50d5a08b653acb2874b8f03605377ef9a38ab204",
+      "size": 3960
+    },
+    {
+      "path": "tests/test_baseline.py",
+      "sha256": "f5bdd095c8cb6de7caee064b3708419939e3105919a37904b2f43f3cfa815510",
+      "size": 1213
+    },
+    {
+      "path": "tests/test_binding_catalog.py",
+      "sha256": "d1aae4594e909b46af5e659314c0b42abe100a8fa4c3c8593f3dbce3913fde0e",
+      "size": 2221
+    },
+    {
+      "path": "tests/test_contract.py",
+      "sha256": "031007b2b412a9f9df669d85d33dd659cb7ae43f0b8db7212fd6a9374cea760a",
+      "size": 8877
+    },
+    {
+      "path": "tests/test_future_interoperability.py",
+      "sha256": "6a51379e57aa92a12f90af02c8f98a2b82f4258987fa058db8852c4fad559c4f",
+      "size": 5799
+    },
+    {
+      "path": "tests/test_model_bindings.py",
+      "sha256": "3d7dfc94b89affd0a4fc82082309c55c0f6730c34ef495fa755b5fb9c74b30ad",
+      "size": 3789
+    },
+    {
+      "path": "tests/test_native_additional.py",
+      "sha256": "18c4415e10fd5c01e9eebfe4fd23d89b83545694231cc845a98565d72ed00928",
+      "size": 2620
+    },
+    {
+      "path": "tests/test_native_bindings.py",
+      "sha256": "02fc4561028857b64da9294cbae55271a31eb401e81a827ba42a74d243136a58",
+      "size": 4378
+    },
+    {
+      "path": "tests/test_native_stack_bindings.py",
+      "sha256": "6f6bb8557731912b9dff53cb8963c13388b95bafdaee69777ef11cae1bf54132",
+      "size": 3732
+    },
+    {
+      "path": "tests/test_payload.py",
+      "sha256": "5ce6b6be58b49856140ad7b2791bb412c84c32c9fe6805ebf3d4f55277542033",
+      "size": 2688
+    },
+    {
+      "path": "tests/test_qualification.py",
+      "sha256": "ba6daa003e2dc2f26a15e1eea5d6fb1b42554284831704c9553fead0516a8c3f",
+      "size": 3624
+    },
+    {
+      "path": "tests/test_value.py",
+      "sha256": "2cdbfb953cd637ad78a651e56ab782da37abe0f4917ea541e26e386149d81883",
+      "size": 3043
+    },
+    {
+      "path": "tests/test_wire_interop.py",
+      "sha256": "c17c33c1a77b8e4a7557b31fe0190bf6b25420a772a82e3027ca373ef1a0621e",
+      "size": 15013
+    }
+  ]
+}

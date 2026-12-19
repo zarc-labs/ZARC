@@ -1,0 +1,13 @@
+{
+  "format": "oaif.model-plan/2.0.0",
+  "profile": "omg_idl_property_u32",
+  "profile_version": "1.0.0",
+  "contract": {
+    "id": "org.example.wire_observation",
+    "version": "1.0.0",
+    "sha256": "4964737d97b5caaec665d6aae0b31da6e8339c22a0d124573c8409649ed23225"
+  },
+  "member": "count",
+  "technology": "OMG IDL readonly unsigned long attribute",
+  "scope": "ONE_MEMBER_MODEL_REVIEW_ONLY"
+}

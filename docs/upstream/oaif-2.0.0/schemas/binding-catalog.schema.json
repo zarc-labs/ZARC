@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/2/binding-catalog.schema.json",
+  "title": "Global candidate binding evaluation catalog",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.binding-catalog/2.0.0"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$",
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "layer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "regions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^https://",
+            "maxLength": 4096
+          },
+          "state": {
+            "enum": [
+              "EXECUTABLE_SLICE",
+              "PLANNED_NOT_TESTED"
+            ]
+          },
+          "profile": {
+            "enum": [
+              null,
+              "json_u32",
+              "xml_u32",
+              "cbor_u32",
+              "protobuf_u32",
+              "msgpack_u32",
+              "can_payload_u32_le",
+              "modbus_read_u32",
+              "http_openapi_u32",
+              "cloudevents_u32",
+              "tcp_u32_be",
+              "udp_u32_be",
+              "websocket_json_u32",
+              "avro_long_u32",
+              "mqtt_publish_u32",
+              "coap_read_u32",
+              "vss_sensor_u32",
+              "ifex_event_u32",
+              "wot_property_u32",
+              "asyncapi_event_u32",
+              "dbc_signal_u32",
+              "omg_idl_property_u32",
+              "yang_leaf_u32",
+              "wit_property_u32",
+              "c_abi_u32",
+              "hdf5_u32",
+              "dlpack_cpu_u32",
+              "mpi_openmpi_u32",
+              "mcp_resource_u32",
+              "onnx_cpu_identity_u32",
+              "canfd_linux_abi_u32",
+              "canxl_linux_abi_u32",
+              "ethernet_local_abi_u32",
+              "flatbuffers_table_u32",
+              "arrow_c_data_u32",
+              "fmi3_cs_u32",
+              "parquet_column_u32",
+              "grpc_unary_u32",
+              "zenoh_keyexpr_u32",
+              "opcua_variable_u32",
+              "graphql_scalar_u32",
+              "mdf_channel_u32",              "dds_rtps_u32",
+              "capnp_canonical_u32",
+              "quic_datagram_u32",
+              "ocpp_j_data_u32",
+              "canopen_sdo_u32",
+              "uds_isotp_u32",
+              "doip_uds_tcp_u32"
+            ]
+          },
+          "profile_version": {
+            "enum": [
+              null,
+              "1.0.0"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "qualification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "exercise_kind": {
+            "enum": [
+              null,
+              "WIRE",
+              "MODEL",
+              "NATIVE"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "layer",
+          "regions",
+          "reference",
+          "state",
+          "profile",
+          "profile_version",
+          "scope",
+          "qualification",
+          "exercise_kind"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "EXECUTABLE_SLICE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "profile": {
+                  "enum": [
+                    "json_u32",
+                    "xml_u32",
+                    "cbor_u32",
+                    "protobuf_u32",
+                    "msgpack_u32",
+                    "can_payload_u32_le",
+                    "modbus_read_u32",
+                    "http_openapi_u32",
+                    "cloudevents_u32",
+                    "tcp_u32_be",
+                    "udp_u32_be",
+                    "websocket_json_u32",
+                    "avro_long_u32",
+                    "mqtt_publish_u32",
+                    "coap_read_u32",
+                    "vss_sensor_u32",
+                    "ifex_event_u32",
+                    "wot_property_u32",
+                    "asyncapi_event_u32",
+                    "dbc_signal_u32",
+                    "omg_idl_property_u32",
+                    "yang_leaf_u32",
+                    "wit_property_u32",
+                    "c_abi_u32",
+                    "hdf5_u32",
+                    "dlpack_cpu_u32",
+                    "mpi_openmpi_u32",
+                    "mcp_resource_u32",
+                    "onnx_cpu_identity_u32",
+                    "canfd_linux_abi_u32",
+                    "canxl_linux_abi_u32",
+                    "ethernet_local_abi_u32",
+                    "flatbuffers_table_u32",
+                    "arrow_c_data_u32",
+                    "fmi3_cs_u32",
+                    "parquet_column_u32",
+                    "grpc_unary_u32",
+                    "zenoh_keyexpr_u32",
+                    "opcua_variable_u32",
+                    "graphql_scalar_u32",
+                    "mdf_channel_u32",                    "dds_rtps_u32",
+                    "capnp_canonical_u32",
+                    "quic_datagram_u32",
+                    "ocpp_j_data_u32",
+                    "canopen_sdo_u32",
+                    "uds_isotp_u32",
+                    "doip_uds_tcp_u32"
+                  ]
+                },
+                "profile_version": {
+                  "const": "1.0.0"
+                },
+                "exercise_kind": {
+                  "enum": [
+                    "WIRE",
+                    "MODEL",
+                    "NATIVE"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "profile": {
+                  "type": "null"
+                },
+                "profile_version": {
+                  "type": "null"
+                },
+                "exercise_kind": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "format",
+    "scope",
+    "entries"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,4 @@
+{
+  "type": "long",
+  "doc": "OAIF synthetic observation profile: non-negative values from 0 to 4294967295. External UInt32 bound, not an Avro logical type."
+}
