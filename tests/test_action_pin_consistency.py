@@ -76,6 +76,22 @@ class ActionPinConsistencyTests(unittest.TestCase):
                          for _, ref in self.refs if not is_reusable_workflow(ref)})
         self.assertEqual(owners, ["actions"])
 
+    def test_the_admitted_owner_is_scoped_to_one_repository_and_file(self):
+        # The admission above must not be reusable as a general opening for org-owned calls:
+        # every non-actions reference has to be the profile repository itself, from the file
+        # that was granted the exemption.
+        org = [(name, "/".join(ref.split("@")[0].split("/")[:2]))
+               for name, ref in self.refs if not ref.split("@")[0].startswith("actions/")]
+        self.assertEqual(org, [("shared-free-quality-review.yml", "zarc-labs/.github")])
+
+    def test_the_admitted_call_carries_no_input_or_secret_surface(self):
+        # A reusable workflow call inherits secrets only if the caller passes them. Nothing is
+        # passed, so the org-side review cannot be handed a credential by a later edit here
+        # without failing this assertion alongside test_workflow_actions.
+        text = (WORKFLOWS / "shared-free-quality-review.yml").read_text(encoding="utf-8")
+        self.assertNotIn("with:", text)
+        self.assertNotIn("secrets", text)
+
     def test_reusable_workflow_calls_are_pinned_org_owned_and_narrow(self):
         # Deliberately allowlisted: `.github/workflows/shared-free-quality-review.yml`
         # delegates to the organisation-owned advisory review in zarc-labs/.github. The
@@ -83,6 +99,21 @@ class ActionPinConsistencyTests(unittest.TestCase):
         # revision per referenced repository, a repository inside the zarc-labs org, and a
         # path inside that repository's own `.github/workflows/` directory - so this cannot
         # be used to run arbitrary external YAML or to float to a moving branch.
+        #
+        # 2026-12-18 deliberate record for this admission, entered with the adoption of the
+        # organisation-owned advisory review (PR #1493, owner-authorised the same day).
+        # Measured basis at the act: the pinned revision
+        # c274b6b43efcc26043f8bc4026ad30e547c53c19 is an ancestor of zarc-labs/.github `main`
+        # (01c4d647926e58850015604d4ac96a7f6fc44f86, reached by merged PR #12), and that
+        # branch's copy of shared-free-quality-review.yml is byte-identical to the pinned one
+        # (both 5190 bytes, sha256 3a31db82a7bc...), so the pin names published default-branch
+        # content rather than a stranded branch tip. The workflow it reaches declares
+        # `permissions: contents: read`, references only actions/checkout at a full SHA, and
+        # executes no code from the reviewed repository. Residual risk, recorded rather than
+        # accepted away: the organisation profile repository is maintained by the same agent
+        # identity as this one, so the call is first-party trust and not independent
+        # assessment. It is inert to the consolidated verdict, which
+        # tests/test_workflow_actions.py asserts structurally rather than by prose.
         reusable = [(name, ref) for name, ref in self.refs if is_reusable_workflow(ref)]
         unpinned = sorted({ref for _, ref in reusable if not SHA_PIN.match(ref)})
         self.assertEqual(unpinned, [], f"unpinned reusable workflow calls: {unpinned}")

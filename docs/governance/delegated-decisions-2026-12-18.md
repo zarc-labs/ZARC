@@ -265,6 +265,26 @@ back with the corrected surface.
 promotion of `pre-main` to `main` was performed. `origin/main` and
 `origin/pre-main` are identical at `963d1cf8` (measured) and were left so.
 
+**Dated correction (2026-12-18, later the same day).** The paragraph above is a point-in-time
+measurement taken while `main` and `pre-main` were both at `963d1cf8`, and the release act
+executed later that day supersedes it. Measured on the remote after the act: `pre-main` was
+fast-forward-promoted to `main` at `30db685b5337e01063f9bcd12db84e5e2d01eb66` (server-side ref
+update with `force=false`, no merge commit, so `pre-main` survived), the unsigned annotated tag
+object `f71a559f178c2609c7400c80824e4b560c476496` names that commit, and GitHub Release
+`488611360` — `draft: false`, `prerelease: false`, published 2026-12-18T23:51:49Z — carries 8
+assets built by the certified run `50404401190` at that revision. The Studio pin statement above
+is historical in the same way: #1499 moved `.github/zarc-studio-pin.json` from `1686bafd` to
+`ff791807d560bf997780f740a1fa5927b6fa16d4`, which was Studio `main` at the act (lag 14 of
+`max_commits_behind_main: 50` against Studio `main 539d1196`). The OAIF statement is not:
+`docs/oaif-review-pin.json` still names `9040bd3f0000dbefe908f42ac562205a54b2f9c0` at
+`candidate_version: 0.1.0-candidate.1` with `status: REVIEW_ONLY` and `normative_admission: false`
+at the tagged revision, and re-pointing it is an open programme item rather than a completed one.
+The section 6 owner decisions — the disposition of the rescue-pinned unreachable commits and the
+`integration` layer / requirements-baseline freeze — remain open, and a tag is a
+configuration-management identity rather than an approval: signing, independent review and product
+acceptance are all still NOT RUN and hardware remains NOT_QUALIFIED. The measured identities are
+recorded in `docs/governance/release-1.0.0-baseline-2026-12-18.md` section 9.
+
 ## 6. Estate hygiene dispositions
 
 **Recorded, not executed.**

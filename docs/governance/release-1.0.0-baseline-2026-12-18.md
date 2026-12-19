@@ -291,3 +291,298 @@ accept, freeze or sign anything: the gate exists to detect unrecorded drift in t
 frozen baseline, and the drift here is recorded above with its measured before and
 after identities. If a later commit touches `docs/requirements/5.0.0` without a dated
 entry here, the gate must go red again.
+
+## 9. Dated addendum - the publication act, 2026-12-18
+
+Provenance: `DELEGATED_AGENT_RELEASE_ACT_2026-12-18`. The owner authorised the act on
+2026-12-18 with "Drisya, code owner, is approving everything and continue and do all the
+needfull to prepare for release 1.0.0" and directed its unsigned form with "publish the
+release unsigned with signing marked NOT RUN". That is a delegated owner decision recorded
+by the agent estate. It is not a code review, not an independent assessment, and not a
+product acceptance. No reviewer, no review date and no approval disposition is asserted
+here, and none was added to any register.
+
+### 9.1 The certified revision and the promotion
+
+| Item | Measured value |
+| --- | --- |
+| Revision tagged | `30db685b5337e01063f9bcd12db84e5e2d01eb66` |
+| Route to it | merged PRs onto `pre-main`, then `main` fast-forwarded to the same commit |
+| `compare/main...pre-main` before the promotion | `ahead=139 behind=0 status=ahead`, so the promotion is lossless |
+| Promotion mechanism | server-side `PATCH git/refs/heads/main` with `force=false`, then `git ls-remote --heads` re-read |
+| Consolidated verdict for the tagged commit | run `50404401190` - **success**, 93 jobs, every job `success`, including `Required consolidated verification verdict` (completed 2026-12-18T23:48:10Z) |
+| Verdict on the `main` push of the same commit | run `50413326666` - **dispatched**, not yet concluded at the time of writing |
+| Cross-repository pin at the act | `.github/zarc-studio-pin.json` `studio_commit ff791807d560bf997780f740a1fa5927b6fa16d4`, lag 14 against tolerance 50, ancestor of Studio `main 539d1196a5d22b25d22a75361821060807714752` |
+
+Two measurements carry different weights and are kept apart deliberately. The tag rests on
+run `50404401190`, which concluded **success** at exactly this commit, so the published
+identity is backed by a completed measurement and not by a pending one. Run `50413326666`
+is the same revision certified on the default branch; it is named as dispatched here and
+its outcome is reported separately once it concludes.
+
+### 9.2 The tag
+
+| Item | Measured value |
+| --- | --- |
+| Name | `v1.0.0` |
+| Tag object (annotated) | `f71a559f178c2609c7400c80824e4b560c476496` |
+| `v1.0.0^{commit}` | `30db685b5337e01063f9bcd12db84e5e2d01eb66` |
+| Signature | **NOT RUN** - annotated and unsigned; `git tag -v v1.0.0` reports `error: no signature found` |
+| Tagger | `ZARC Labs Agent <52220055+NewtonRedRing@users.noreply.github.com>`, set with `GIT_COMMITTER_NAME`/`GIT_COMMITTER_EMAIL` so the tag names the acting agent rather than the host's human identity |
+| Message provenance | `DELEGATED_AGENT_RELEASE_ACT_2026-12-18`, with the non-claim list and the `NOT RUN` signing statement in the tag body |
+| Remote read-back | `git ls-remote --tags origin` returns `f71a559f… refs/tags/v1.0.0` and `30db685b… refs/tags/v1.0.0^{}` |
+
+No commit was authored between certification and tagging: the tag names the certified commit
+itself, and a correction to this act will add a new tag rather than move this one.
+
+### 9.3 The GitHub Release and its assets
+
+Release id `488611360`, url <https://github.com/zarc-labs/ZARC/releases/tag/v1.0.0>,
+`draft: false`, `prerelease: false`, target `30db685b…`. The notes restate section 4 and
+section 5 rather than introducing a new claim, and every byte attached was produced by run
+`50404401190` on this revision - nothing was built on a workstation and nothing was rebuilt
+for publication.
+
+| Asset | Bytes | SHA-256 |
+| --- | --- | --- |
+| `zarc_engineering-1.0.0-py3-none-any.whl` | 1384790 | `7d8f1401f86c0514ff3ec8be45bc7da3ec69bc076d3ac9b1ca797576539387c9` |
+| `zarc_engineering-1.0.0.tar.gz` | 1485909 | `e305572e52ab938d6738c0d3afe38ea0a6d13ce906dcb6397716f9e4c39dd638` |
+| `certified-distribution.zip` | 5650588 | `8c1c0a2f30c2723e74363a95fa7b30af7b2f81931af562ccb64e34e18d608dd0` |
+| `dependency-sbom.zip` | 29934 | `d05a38a4c12f2dc307e823c6569995820bf6be8ccd45527153765feccb1d41ee` |
+| `portable-sdk-release-ubuntu-24.04.zip` | 4809 | `980c29ab1424124f7fcfc5c6f552538f7aff7429f8864dcfe9aa9a8a95237eff` |
+| `portable-sdk-release-windows-2025.zip` | 4587 | `77faa159fe9c667470b29d57e2d8545423490acbf052cd8d99f6fda444c89c5d` |
+| `BUILD_SHA` | 41 | `797097e39fd7e53ebf84330db2623b4e78d8e7b3043c2e28fa9985e537b8de39` |
+| `RELEASE-SHA256SUMS.txt` | 589 | `ea320e403bedabac780b816c8d0477d50f2b86ce81f3f0bcd8a343bf5e39ec62` |
+
+The loose wheel and source distribution match the digests that run `50404401190` recorded in
+`provenance/build-provenance.json` byte for byte, and each `portable-sdk-release-*` bundle
+carries a `revision.txt` naming `30db685b…`.
+
+**Reproducibility, as measured rather than as assumed.** The wheel is byte-identical across
+the two independent builds of this revision, which is exactly the comparison CI performs in
+`Compare the repeated build byte for byte`. The two source distributions are **not**
+byte-identical (`e305572e…` at 1485909 bytes against `59d28845…` at 1485961 bytes), because a
+tar member records the filesystem mtime of the file it was packed from, which is the checkout
+time and not a property of the revision; `ReproducibleArtifactTests` compares the sdist on
+content instead. Both digests are published unchanged rather than reconciled into one.
+
+**Artifacts remain unauthenticated.** `provenance/signature-status.json` in the attached
+bundle states `signed: false` with the reason that the build job generates an ephemeral SSH
+key and discards it, so `provenance/SHA256SUMS.sig` attests to nothing a consumer can pin.
+`build-provenance.json` states `publication.published: false, registry: null`: nothing was
+uploaded to a package index or an image registry. Signing is therefore recorded as
+`NOT RUN`, not as `NOT_REQUIRED`, and the workspace signing material remains flagged,
+uncommitted and untouched pending an owner disposition.
+
+### 9.4 What this addendum supersedes in this record
+
+- Section 5's first bullet says that at the revision it is written at, no `1.0.0` tag, GitHub
+  Release, wheel, installer, deployment package or binary exists. That was the measured state
+  when it was authored and it is retained as authored; from `f71a559f…` onward a tag, a
+  Release and CI-built wheel and sdist do exist, and 9.2 and 9.3 are their identities. Every
+  other non-claim in section 5 is unaffected and still holds.
+- Section 8.4 records that `git ls-remote --tags origin` returns nothing in all three code
+  repositories and that the Releases endpoint is empty for each. Re-measured on 2026-12-18:
+  ZARC-Studio carries `v1.0.0` (tag object `cd41a66e719867bf0ab287bfec2d82cb34292615`, commit
+  `ff791807d560bf997780f740a1fa5927b6fa16d4`, release `488400521`, 8 assets), OAIF carries
+  `v1.0.0` (tag object `3ddcf0054d429db7dd034725ee8e94c7d607147b`, commit
+  `234a1cda7b0d42c626701588124e78bac6c4bc66`, release `488208468`, 7 assets), and ZARC now
+  carries the tag in 9.2. `archive/*` rescue refs remain in place; the non-`archive` tags are
+  exactly one `v1.0.0` per repository.
+- Section 6 steps 1 to 4 are executed by this addendum. Step 2 was verified rather than
+  assumed: the Studio pin was measured as an ancestor of Studio `main` at lag 14 inside the
+  declared tolerance of 50, so no pin refresh was needed for this act. Steps 5 and 6 - the
+  disposition of the 98 rescue-pinned unreachable commits, and whether the `integration`
+  layer declaration and the requirements baseline freeze proceed - remain owner decisions and
+  are not answered here.
+
+### 9.5 What the act still does not claim
+
+Publication changes nothing about assurance. Product acceptance remains `NOT RUN` and
+conformance remains `C0`. There is no independent review and no reviewer disposition. No
+conformity, certification or industry recognition is asserted, including ASPICE, ISO 26262,
+ISO/SAE 21434 and SOTIF. Hardware remains unqualified; runtime evidence in this tree is
+synthetic, fixture, simulated or host-reference only, and a skipped test is not a passed
+test. Standalone wheel installation remains unsupported because the tools read controlled
+schemas and fixtures from a full checkout. OAIF `normative_admission` remains `false` with
+all eight admission decisions `NOT RECORDED`, production qualification stays
+`NOT QUALIFIED / NOT AUTHORIZED FOR PRODUCTION RELEASE`, and the estate
+`synchronized_release_group` stays `NOT_FORMED`. The requirements baseline is still
+`PENDING` and unaccepted: `v1.0.0` names the `zarc-engineering` product version and does not
+rename or re-version the `5.0.0` requirements revision, and it is not the retired
+`requirements-v1.0.0` baseline, which remains cited by commit and tree only.
+
+### 9.6 The revisions this tag does not name, and why
+
+An earlier candidate for this release was `pre-main 824d7930`, proved by dispatch
+`50382388449`. That run ended **cancelled**, so it certifies nothing, and the revision itself
+was separately shown to be red: three inventories in `aggregate_verification.py` refused the
+adopted advisory-review wrapper because nothing declared it. zarc-labs/ZARC#1507 classified the
+wrapper (manual-only, exempt from the gate-wrapper loop, with the owner admission and its
+residual risk recorded in §10 of
+[ci-workflow-duplication-audit-2026-12-18.md](ci-workflow-duplication-audit-2026-12-18.md)),
+and the tree tagged here carries that repair plus #1508, #1510 and #1509.
+
+The revision before it, `8ba95df3`, was reached by a consolidated dispatch (`50390581454`) that
+ended with six failed jobs out of ninety completed. Four causes were measured before that run was
+cancelled as superseded:
+
+| Job | First `##[error]` | Cause | Closed by |
+| --- | --- | --- | --- |
+| `native-review / Full Python discovery on provisioned host` | `test_published_map_equals_a_fresh_derivation` — `\| 125 \|` published vs `\| 126 \|` derived | the generated command map was not re-derived when the adopted workflow landed | #1508 |
+| `smoke-test / smoke` | same assertion | same single cause | #1508 |
+| `verify-studio-paired-native / studio-native` | `Pinned Studio revision ff791807… is not reachable from Studio main 48a9c8ad…` | the script measured an `actions/checkout` `fetch-depth: 1` tree, where the pinned commit carries a graft | #1509 |
+| `verify-offline-review-gates / verify-cross-repo-duplication` | same rule, rendered as `2968 commits behind` | same graft: `rev-list --count` counted the shallow window, not the drift. A complete clone of the same two revisions gives **12** | #1509 |
+| `verify-studio-journeys / synchronized / clock` | `ERROR: update failed for projects: acpica, hal_ethos_u` | `west update` fetch failure against upstream Zephyr repositories, at 21:35:42Z | #1512 |
+| `verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint` | `ERROR: update failed for project cmsis_6` at 553 s inside `docker/dockerfile:119` | same class, 21:31Z, different project | #1512 |
+
+**A draft of this section stated the last row as an upstream flake that a rerun cleared. The
+rerun disproved that, and the correction is recorded here rather than silently dropped.** The
+single-workflow rerun `50394356475`, dispatched on `pre-main` at `6ea56cbc`, got *past* the image
+build — `west update` succeeded, so the fetch failure did not reproduce under isolation — and then
+failed at the following step, which had never executed before:
+
+```
+/home/runner/work/_temp/<uuid>.sh: line 12:
+/lab/out/workspace-evidence/host-packages.tsv: No such file or directory
+```
+
+That is a defect in this repository, not in the network. The step handed its container a recipe as
+a single-quoted `bash -c '...'` argument, and an apostrophe in a comment inside that argument
+(`dpkg's`) closed it early: the container received `mkdir`, `cd`, the recorder and `ls`, and every
+line after the apostrophe ran as **host** shell, where `/lab/out` is not a path. A second
+apostrophe two lines later (`repo's`) reopened the quoting, so the block stayed quote-balanced
+overall and a parity check on quote counts finds nothing — the fault is the host/container quote
+boundary. Reproduced locally against a stubbed `docker`: the container is shown the truncated
+payload and the host prints the same line-12 error. Fixed in #1511 by feeding the recipe on stdin
+through a quoted heredoc, which no apostrophe can close, and by making the step fail when
+`host-packages.tsv` is absent or thin, so the inventory that step exists to capture cannot go
+missing without a red job.
+
+`ea670def`'s predecessor `21a56f8d` was then certified by candidate `50394881456`, which ended
+**`cancelled` with `Required consolidated verification verdict` = `failure`** after six failed
+jobs: the lab-image step above (still unfixed at that revision) and five `west update` fetch
+failures — `cmsis_6` in `verify-wp04-native-ecu / native-cases`, `percepio` in
+`verify-renode / lab-peripherals`, `edtt` and `cmsis-dsp` in the two
+`verify-renode-peripherals` legs, and `verify-vhl-target-boot / native` — four minutes apart on
+four different projects, while `git ls-remote --heads
+https://github.com/zephyrproject-rtos/<project> main` answers for each of them from the maintainer
+machine in under a second and the manifest at `413b789de` already carries `repo-path: CMSIS_6`.
+Six projects failing across two runs, with the project differing every time, is shared-fetch
+throttling under a ninety-job fan-out rather than a broken manifest. #1512 moved the recipe into
+one `.github/scripts/west-update.sh` with a capped retry (three passes, last failure always
+printed, every caller's `verify-dependency-source.sh`, `git diff --quiet HEAD --`,
+`west forall -c 'git diff --quiet HEAD --'` and `west manifest --freeze` assertions untouched),
+and re-pointed the twelve workflow call sites and both Dockerfile steps at it.
+
+`ea670def` — the merged result of #1507 through #1512 — was then dispatched as candidate `e`
+(`50399050395`) and is **not** the revision this tag names. Of its 92 jobs, 89 concluded `success`
+and exactly one concluded `failure`:
+
+| Job | First `##[error]` | Cause | Closed by |
+| --- | --- | --- | --- |
+| `verify-simulator-readiness / vss` | `fatal: unable to access 'https://github.com/COVESA/vehicle_signal_specification.git/': SSL connection timeout`, exit 128 | a bare `git ls-remote`/`git clone` of an upstream repository, with no transport retry, inside a ten-minute job whose sibling `curl` calls carried `--retry 3` | #1513 |
+
+Two legs (`verify-studio-recordings / synthetic-soak`, `verify-renode / p01-hpc`) were still
+running when that run was cancelled as superseded; both then concluded `cancelled` and the job
+`Required consolidated verification verdict` concluded `failure`, the run concluding `cancelled` at
+22:50:37Z. Its failure was therefore measured, not assumed, and no fast-forward of `main` was
+attempted on its strength. This is the same external-fetch class that #1512 absorbed for
+`west update`: six red legs across runs `50390581454`, `50394881456` and `50399050395`, on six
+different upstream projects, none of which was unreachable from the maintainer machine.
+
+zarc-labs/ZARC#1513 closes the class rather than the instance. `.github/scripts/git-fetch.sh` now
+carries every remaining CI fetch of an external repository — the pinned VSS catalog clone and its
+two tag lookups, the pinned Buildroot and Renode source clones, the pinned Studio and OAIF trees
+read by the inventory and native-browser legs, and the `git fetch` inside
+`.github/scripts/verify-studio-pin.sh` — with a capped number of attempts and a per-attempt
+`timeout` ceiling so a stalled socket cannot silently consume the job budget, and it passes
+`git ls-remote --exit-code`'s exit 2 straight through because an absent ref is a result about the
+upstream rather than a network fault. The `--unshallow` fetch stays bare on purpose: a refusal to
+deepen a grafted tree is already reported as a lower-bound warning. Nothing was loosened — each
+call site keeps its `verify-dependency-source.sh`, pinned `rev-parse HEAD` and ref-count
+assertions, and the shared-provisioning test now fails if an unguarded external fetch returns to
+`.github/workflows`, `.github/scripts` or the container build; it was proved to fail against the
+pre-fix workflow file and to pass against the fixed one.
+
+The tagged revision `30db685b5337e01063f9bcd12db84e5e2d01eb66` is the merge of #1513 into
+`pre-main`. It is certified by `50404401190`, `Consolidated main verification`, dispatched on the
+dedicated ref `verify/main-candidate-2026-12-18f` at this exact revision: 93 jobs, all `success`,
+verdict job `success`, run conclusion `success`. Two isolated re-measurements of the packaging
+gate are recorded separately so the corrected lab-image step has its own measurement:
+`50399211033` (`Verify distribution packaging`, dispatched on candidate `e`'s ref at `ea670def`)
+concluded **success**, and `50404401190` re-measures the same gate at the tagged revision inside
+its own consolidated fan-out.
+
+### 9.7 How the attached bytes bind the revision
+
+The digests in 9.3 are the platform's own; what follows is the independent confirmation of them, and two preparation-time readings that were wrong in ways a reader could repeat.
+
+Two statements made during preparation are corrected here rather than dropped. First, the working draft of the tag message carried the
+provenance token `DELEGATED_AGENT_RELEASE_2026-12-18`; the **published** tag object carries
+`DELEGATED_AGENT_RELEASE_ACT_2026-12-18`, and the published value governs. Second, an
+unfiltered `gh api git/refs/tags` listing truncated in a pipe was read earlier in this programme
+as "no `v1.0.0` tag exists". That was a measurement failure, not a negative result: the
+`archive/…` rescue refs flooded the page. A `ls-remote --tags` filtered to `refs/tags/v*` at the
+same moment returns the tag above. A record that quotes a ref listing must show that the listing
+was capable of printing the ref it denies.
+
+The eight assets, as bound, measured from
+`GET /repos/zarc-labs/ZARC/releases/488611360/assets` (`assets | length` = 8, every entry
+`state: uploaded`). Each SHA-256 in 9.3 is the platform `digest` field for the uploaded bytes, and
+each was recomputed independently from a fresh download of the same asset; all eight agree.
+`BUILD_SHA` is the single line `30db685b5337e01063f9bcd12db84e5e2d01eb66`, so the attached bytes
+name the revision, and `RELEASE-SHA256SUMS.txt` carries digests over six of the eight entries
+(all of them except itself and `BUILD_SHA`).
+
+The run produced 63 artifacts; the release attaches the six named above plus the two distribution
+files and the two identity files. `container-image-evidence` (numbered `17274242475` among the
+run's 63 uploads, 507,946
+bytes) is deliberately not attached — the container step is host-reference evidence, not a
+distribution item, and §5 says so. The attached distribution files are not a separate build:
+inside `certified-distribution.zip` (10 members) `provenance/SHA256SUMS` names
+`build/dist/zarc_engineering-1.0.0-py3-none-any.whl` = `7d8f1401…` and
+`build/dist/zarc_engineering-1.0.0.tar.gz` = `e305572e…`, which are exactly the digests of the
+attached `zarc_engineering-1.0.0-py3-none-any.whl` and `zarc_engineering-1.0.0.tar.gz`, so the
+release binds that bundle from the inside rather than beside it.
+
+### 9.8 Review state of the tree this act tagged
+
+The every-file review register shipped at this revision
+(`docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json`, `source_commit
+abba6cd959e1761ce8340cbf1f001eb3377af99e`) reports `approval: PENDING`,
+`semantic_review_complete: false`, `metadata_only: 2691` and `content_accessed: 4` across its 2695
+rows; it omits its own path by design, which is why `review-register --check` reads 2695 rows
+against the 2696 paths the tag commit tracks and still returns zero findings. The release act
+changes none of that: a tag and a release page are not a review.
+
+### 9.9 Deployed surfaces after the act
+
+- ZARC engineering portal: `Publish verified engineering portal` run `50413795195`, event
+  `workflow_dispatch` on `main` at 23:53:11Z, concluded **success** at 23:56:45Z. Section 8.4
+  recorded three distinct `releases/tag/requirements-v…` targets on the deployed pages, each 404.
+  Re-read after that publish: `https://zarc-labs.github.io/ZARC/` (40,949 bytes) and the two
+  internal HTML pages it links (`engineering-studio.html`, `de/index.html`) contain no
+  `releases/tag/…` occurrence at all, only `https://github.com/zarc-labs/ZARC/releases`, which
+  resolves. The dead tag links are therefore gone from the pages sampled, and the crawl is stated
+  rather than implied: three pages, every internal non-asset link in the index.
+- Studio information site: published inside the Studio consolidated pilot, which is green at
+  `539d1196a5d22b25d22a75361821060807714752` (run `50396034255`).
+- OAIF status site: `https://zarc-labs.github.io/OAIF/` still serves, and `status.json` reads back
+  the anchor refreshed by OAIF PR #206. But the publisher is gone from that repository's default
+  branch: `compare b3d62678...8af4edc2` lists `.github/workflows/publish-status-site.yml` among the
+  files **removed** by OAIF PR #203, and the tree at `8af4edc2aaf531e87776a5a41fa8abbafacbea2f`
+  carries `.github/workflows/verify.yml` alone. The page is therefore static-until-republished from
+  this revision onward, which is an OAIF decision to make, not a ZARC claim to assert. The same
+  removal took this estate's shared advisory caller with it, recorded in zarc-labs/.github#11.
+
+### 9.10 How to re-measure this act
+
+```bash
+git ls-remote --heads origin main pre-main
+git ls-remote --tags origin | grep -v 'refs/tags/archive/'
+gh api repos/zarc-labs/ZARC/git/ref/tags/v1.0.0 --jq '"\(.object.type) \(.object.sha)"'
+gh api repos/zarc-labs/ZARC/releases --jq '.[] | {id, tag_name, draft, prerelease,
+  assets: [.assets[] | {name, size, digest}]}'
+gh api repos/zarc-labs/ZARC/actions/runs/50404401190 --jq '{status, conclusion, head_sha}'
+```

@@ -45,6 +45,18 @@ precedence = "override"
 SPDX-FileCopyrightText = "2010-2023 Three.js Authors"
 SPDX-License-Identifier = "MIT"
 
+# Verbatim upstream copies of the OAIF 2.0.0 frozen review candidate, retained for
+# offline interface-authority reference. ZARC asserts no authorship of these bytes;
+# their integrity is fixed by docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json.
+# Upstream records normative admission as NOT_APPROVED, rights clearance as
+# NOT_RECORDED and consumer cutover as NOT_AUTHORIZED, so this copy is review-only
+# material pending the LC-01 provenance screening and is not a redistribution grant.
+[[annotations]]
+path = ["docs/upstream/oaif-2.0.0/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream states no explicit copyright line at 932cdee7)"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Newly authored first-party licensing policy and its regression test.
 # Retain aggregate MIT annotations on legacy material until artifact-level review.
 [[annotations]]
@@ -1544,6 +1556,24 @@ SPDX-License-Identifier = "Apache-2.0"
 # Newly authored scoped migration integration note.
 [[annotations]]
 path = ["docs/governance/apache-header-integration-2026-12-16.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 ZARC contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Newly authored OAIF 2.0.0 governance records added 2026-12-19. These are original
+# ZARC-side records, not imported material; the two Markdown files also state the
+# identifier in their first line. JSON carries no comment header, so the two JSON
+# records declare it here. This annotation states licensing only; it asserts no
+# review, approval or qualification of the records' content, and it does not touch
+# the preserved REVIEW_ONLY pin pair docs/oaif-review-pin.json and
+# docs/oaif-review-manifest.json, which stay under the existing aggregate.
+[[annotations]]
+path = [
+  "docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md",
+  "docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md",
+  "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json",
+  "docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json",
+]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 ZARC contributors"
 SPDX-License-Identifier = "Apache-2.0"

@@ -206,22 +206,22 @@
     {
       "id": "CMP-X20",
       "capability": "OAIF normative specifications",
-      "authoritative_owner": {"repository": "zarc-labs/OAIF", "paths": ["specifications/"]},
+      "authoritative_owner": {"repository": "zarc-labs/OAIF", "paths": ["specification/"]},
       "consumers": ["ZARC consumer integration (DRAFT-based)", "conformance work"],
-      "approved_exceptions": ["all 20 specification documents remain DRAFT pending OAIF #16 admission"],
+      "approved_exceptions": ["the 10 candidate specification documents remain review-only pending OAIF #16 admission"],
       "disposition": "DEFINED",
       "responsible_issues": ["OAIF #16", "OAIF #60"],
-      "evidence": "specifications/ listing verified at OAIF 0ca442da: 21 tracked entries, 20 draft-*.md plus README.md"
+      "evidence": "specification/ listing verified by git ls-tree at OAIF 932cdee7d47ff94adbf844ca27daca90bb932a30: 10 tracked Markdown documents (architecture, assurance, core, engineering-guide, future-interoperability, interoperability, profiles, references, requirements, review-values). The specifications/ tree verified at 0ca442da (21 entries) was retired by the 2.0.0 clean sheet; ZARC's reviewed consumer pin remains the revision-scoped record in docs/oaif-review-pin.json"
     },
     {
       "id": "CMP-X21",
       "capability": "OAIF conformance framework and test vectors",
-      "authoritative_owner": {"repository": "zarc-labs/OAIF", "paths": ["conformance/", "test-vectors/"]},
+      "authoritative_owner": {"repository": "zarc-labs/OAIF", "paths": ["bindings/", "schemas/", "tests/"]},
       "consumers": ["consumer-side conformance checks"],
-      "approved_exceptions": ["framework build-out tracked under OAIF #58/#59 (open)"],
+      "approved_exceptions": ["framework build-out tracked under OAIF #58/#59 (open)", "the 2.0.0 candidate publishes a binding catalog, its schemas and its own tests; it carries no standalone conformance framework or checked-in test-vector suite"],
       "disposition": "DEFINED",
       "responsible_issues": ["OAIF #58", "OAIF #59"],
-      "evidence": "directories verified at OAIF 0ca442da"
+      "evidence": "inventories verified by git ls-tree at OAIF 932cdee7d47ff94adbf844ca27daca90bb932a30: bindings/ 2, schemas/ 13, tests/ 19 tracked entries. The conformance/ and test-vectors/ directories verified at 0ca442da no longer exist at that revision"
     },
     {
       "id": "CMP-X22",

@@ -239,8 +239,7 @@ CONSOLIDATED_FILE = "main-verification.yml"
 VERDICT_JOB_NAME = "Required consolidated verification verdict"
 VERDICT_JOB_ID = "required-verdict"
 MANUAL_ONLY_WORKFLOWS = {
-    "publish-engineering-portal.yml", "shared-free-quality-review.yml",
-    "verify-free-quota-gate.yml",
+    "publish-engineering-portal.yml", "shared-free-quality-review.yml", "verify-free-quota-gate.yml",
     "verify-hosting-capacity.yml", "verify-outreach-review.yml",
     "verify-physical-readiness-inventory.yml", "verify-profiling-capture-integration.yml",
 }
@@ -249,9 +248,9 @@ MANUAL_ONLY_WORKFLOWS = {
 # `verify-offline-review-gates.yml`, so their shape is constrained below. Two are not
 # wrappers and are excluded by name: `publish-engineering-portal.yml` publishes, and
 # `shared-free-quality-review.yml` delegates to an organisation-owned reusable workflow
-# that reports advisory findings and can gate nothing. Neither may be called from the
-# consolidated graph; admitting either would let an external page publish or an upstream
-# edit decide this repository's verdict.
+# that `_calls` cannot resolve as a local gate and that reports advisory findings and can
+# gate nothing. Neither may be called from the consolidated graph; admitting either would
+# let an external page publish or an upstream edit decide this repository's verdict.
 OFFLINE_GATE_WRAPPERS = MANUAL_ONLY_WORKFLOWS - {
     "publish-engineering-portal.yml", "shared-free-quality-review.yml",
 }

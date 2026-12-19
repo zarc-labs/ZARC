@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - name: Run P01 host regressions independently of emulator provisioning
@@ -94,10 +94,10 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - name: Install build tools
@@ -118,7 +118,7 @@ jobs:
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
-          west update
+          bash "$GITHUB_WORKSPACE/.github/scripts/west-update.sh"
           # Authority: this requirements file ships inside the Zephyr checkout whose
           # revision this step pins and SHA-verifies via verify-dependency-source.sh,
           # so the installed versions come from that reviewed revision and are not a
@@ -296,7 +296,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -307,7 +307,7 @@ jobs:
         with:
           name: p01-runtime-evidence
           path: build
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - name: Provision isolated virtual Linux and Renode tools
@@ -324,7 +324,8 @@ jobs:
           tar xf renode.tar.gz -C renode --strip-components=1
           "$RUNNER_TEMP/p01-venv/bin/pip" install -r renode/tests/requirements.txt
           echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
-          git clone --depth 1 --branch 2025.11.3 https://github.com/buildroot/buildroot.git "$RUNNER_TEMP/buildroot"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=600 GIT_FETCH_RETRY_DELAY=15 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --depth 1 --branch 2025.11.3 https://github.com/buildroot/buildroot.git "$RUNNER_TEMP/buildroot"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" "$RUNNER_TEMP/buildroot" ffbffaea9f3fa08a5bdbad772441ee8e0e506401
       - name: Build actual ARM64 Linux HPC application
         run: bash simulation/renode/build-p01-hpc.sh "$RUNNER_TEMP/buildroot"
@@ -410,7 +411,8 @@ jobs:
           set -euxo pipefail
           sudo apt-get update
           sudo apt-get install -y bubblewrap
-          git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/native-studio"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=300 GIT_FETCH_RETRY_DELAY=10 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/native-studio"
           git -C "$RUNNER_TEMP/native-studio" checkout --detach 3dbe794982599fc3d6eacae5e38b927e3cbe7677
           mkdir -p "$RUNNER_TEMP/studio-browser-evidence"
           python3 -B - <<'PY'
@@ -543,10 +545,10 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - name: Install build tools
@@ -566,7 +568,7 @@ jobs:
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
-          west update
+          bash "$GITHUB_WORKSPACE/.github/scripts/west-update.sh"
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
           bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"

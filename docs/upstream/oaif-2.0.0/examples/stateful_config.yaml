@@ -1,0 +1,50 @@
+format: oaif/2.0.0
+id: org.example.configuration
+version: 1.0.0
+description: Synthetic logical configuration preview; no real control.
+types:
+  Mode:
+    kind: enum
+    values:
+      standard: 0
+      demo: 1
+members:
+  set_mode:
+    kind: operation
+    input: Mode
+    output: bool
+    execution: sync
+    effect: logical_write
+    errors: {}
+  current:
+    kind: property
+    type: Mode
+    access: read
+profiles:
+- stateful
+- secure
+facets:
+  trust:
+    identity: mutual
+    policy_ref: example-policy:review-only
+    integrity: true
+    confidentiality: true
+    audit: true
+    revocation: required
+  state:
+    mode: stateful
+    states:
+    - ready
+    - configured
+    initial: ready
+    system_events:
+    - reset
+    transitions:
+    - from: ready
+      trigger: set_mode
+      to: configured
+    - from: configured
+      trigger: reset
+      to: ready
+    persistence: volatile
+    recovery: reset

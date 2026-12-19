@@ -174,10 +174,53 @@ plan. Recorded here so §5 and §7 above read as they were written at the time:
   claim about semantic duplication of *source*, which is gated elsewhere and recorded in
   [`docs/governance/duplication-semantic-dispositions-2026-12-18.md`](duplication-semantic-dispositions-2026-12-18.md).
 
-<!-- pull-request-references -->
+## 10. Addendum, 2026-12-18 (later that day): the shared advisory review adoption and what it broke
+
+Written by a delegated agent after §1-§9 had been merged. It corrects one §6 row and records a
+supply-chain admission; both are append-only corrections, so §6 is left standing as measured.
+
+**What happened.** The same day the estate adopted the organisation-owned advisory source review
+in `zarc-labs/.github` (ZARC [#1493], Studio #787, OAIF #185) by adding a 12-line
+`.github/workflows/shared-free-quality-review.yml` to each repository. The wrapper's single job is
+`uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19`.
+It cannot be replaced by dispatching the org workflow directly: that review checks out the
+repository in whose context it runs, so a plain `workflow_dispatch` on `zarc-labs/.github` would
+analyse the profile repository and nothing else. Only a call from the reviewed repository's own
+context makes the advisory leg see this tree.
+
+**The §6 row "third-party action owners: `actions/` only" is superseded for ZARC and Studio by that
+adoption, and was never true of OAIF, which has no owner-allowlist gate.** Measured at `824d7930`
+(`pre-main`), the adoption broke three ZARC machine-checked inventories, and each was repaired by
+classifying the file rather than by relaxing the inventory:
+
+| gate | measured failure at `824d7930` | repair |
+|---|---|---|
+| `tests/test_action_pin_consistency.py::test_only_actions_org_is_referenced` | `['actions', 'zarc-labs'] != ['actions']` | owner set extended to `["actions", "zarc-labs"]` with this record as the deliberate basis; two new assertions scope the admission to one repository, one file, no `with:`/`secrets:` surface |
+| `tests/test_aggregate_verification.py` (consolidated graph) | `ValueError: reusable entry point unavailable: shared-free-quality-review.yml`, then `ValueError: unsupported or conditional reusable workflow call` | the file joins `MANUAL_ONLY_WORKFLOWS` (so the graph does not require a call site) and joins the wrapper-loop exemption beside `publish-engineering-portal.yml`, because its delegation target is an org workflow that `_calls()` cannot resolve as a local gate |
+| `tests/test_workflow_actions.py::test_the_isolated_set_is_what_l_13_measured` | `'ZARC-DISPATCH-ONLY:' not found` | the file carries both L-13 markers and joins the pinned isolated list |
+
+**Why classification and not pilot wiring.** Reaching the advisory review from
+`main-verification.yml` would make an organisation-owned, non-approving check an admitted leg of
+`Required consolidated verification verdict`, so an upstream edit or a runner-tool absence could
+turn consolidated verification red for a surface that records no approval. Studio took the same
+decision by name, not by pattern: `tests/ci-main-consolidation.test.mjs` keeps an
+`advisoryOnly` set and asserts the traded guarantees (no `workflow_call`, dispatch-only, read-only
+permissions, exactly one pinned delegation, nothing granted, nothing published). ZARC now asserts
+the equivalent shape in `test_the_advisory_delegation_stays_inert_and_pinned`, so the exemption is
+checked rather than assumed in either repository.
+
+**Residual risk, recorded not accepted away.** `zarc-labs/.github` is maintained by the same agent
+identity as these three repositories, so the admitted call is first-party trust and not independent
+assessment; the pinned revision is reachable from the org `main` and byte-identical to that branch's
+copy (both 5190 bytes, `sha256 3a31db82a7bc…`), measured 2026-12-18 against `01c4d647`, so the pin
+is not a stranded branch tip; and the review's own report text states it "is not a test, acceptance
+or release decision", which is why it gates nothing here.
+
+
 [#1483]: https://github.com/zarc-labs/ZARC/pull/1483
 [#1484]: https://github.com/zarc-labs/ZARC/pull/1484
 [#1485]: https://github.com/zarc-labs/ZARC/pull/1485
 [#1486]: https://github.com/zarc-labs/ZARC/pull/1486
 [#1487]: https://github.com/zarc-labs/ZARC/pull/1487
 [#1488]: https://github.com/zarc-labs/ZARC/pull/1488
+[#1493]: https://github.com/zarc-labs/ZARC/pull/1493

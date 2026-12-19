@@ -1,0 +1,105 @@
+{
+  "schema": "zarc-labs.scoped-engineering-review/1",
+  "record_class": "Drift correction cross-reference. Nothing in this record silently rewrites, edits or supersedes the original findings of the record it references. The referenced snapshot remains byte-identical and remains valid evidence for the revision it names.",
+  "date": "2026-12-19",
+  "task_key": "ZL-ALL-OAIF-PARITY-DRIFT",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-19",
+  "review_attribution": "No reviewer, approver or review date is recorded; none was supplied. AI-assisted review is not an independent approval. Nothing here has been independently reviewed, approved, audited, certified, qualified or found compliant.",
+  "references": {
+    "original": "docs/governance/audit-snapshots/2026-12-16-oaif-pin-parity-review.json",
+    "original_disposition": "UNCHANGED — not edited. Dated records are immutable historical evidence in this repository.",
+    "original_scope_quoted": "Artifact identity review, not behavioral qualification",
+    "original_verification_quoted": "Exact blob identity comparison PASS; behavioral compatibility NOT RUN",
+    "related": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json (SR-22)"
+  },
+  "reason_for_new_record": "The 2026-12-16 snapshot compares three paths by Git blob identity and reports them equal. Two of the identities it depends on have since moved and one of the paths it names no longer exists in OAIF. Correcting the snapshot in place would destroy a dated record of what was true on 2026-12-16, so this separate record states the drift instead.",
+  "revisions_now": {
+    "zarc": "4acf89859f2972c096fc9a5a772660f6811e62e6",
+    "oaif_origin_main": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "oaif_origin_main_scope": "Point-in-time observation taken earlier on 2026-12-19, when OAIF main did equal the frozen commit. It is not a current value: see remeasurement_later_same_day. Kept rather than edited so the earlier measurement stays readable.",
+    "oaif_candidate_version_now": "2.0.0",
+    "note": "OAIF 2.0.0 is a FROZEN_REVIEW_CANDIDATE and is not authorized for consumer use. Naming it here records identity only; it does not admit it normatively or authorize a cutover."
+  },
+  "remeasurement_later_same_day": {
+    "measured_utc": "2026-12-19T04:22:04Z",
+    "method": "git ls-remote --heads against the OAIF remote, the commit-compare API for the frozen commit against main, and git rev-parse <rev>:<path> blob comparison against the OAIF object store for the 44 paths in the vendored candidate set",
+    "oaif_origin_main": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+    "oaif_origin_pre_main": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+    "frozen_vs_main": "932cdee7 is an ancestor of main; main is 105 ahead and 0 behind",
+    "vendored_paths": {
+      "total": 44,
+      "byte_identical_freeze_to_main": 28,
+      "blob_differs": 16,
+      "absent_at_either": 0,
+      "differing_set": "five of the JSON Schemas under schemas/ plus schemas/README.md, eight examples/bindings/models/*.plan.json, and examples/bindings/observation.protobuf.plan.json"
+    },
+    "whole_tree": "19 paths added and 39 modified between the frozen commit and main, with no deletions",
+    "release_gates": {
+      "blob_at_frozen_commit": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+      "blob_at_current_main": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+      "identical": true,
+      "gates_at_current_main": "normative_admission NOT_APPROVED, consumer_cutover NOT_AUTHORIZED, release_authorization NOT_GRANTED, rights_clearance NOT_RECORDED, independent_review NOT_RUN, independent_implementations NOT_RUN, external_binding_qualification NOT_RUN, hardware_and_runtime_qualification NOT_RUN, production_qualification NOT_RUN, global_binding_completion BLOCKED, design_baseline_freeze OWNER_DIRECTED_CANDIDATE_FREEZE",
+      "reading": "OAIF moved 105 commits without touching the gate file. The blocking state in not_claimed holds at the current tip, not only at the freeze."
+    },
+    "effect_on_this_record": "None of the drift rows below change: each compares a dated identity against the frozen commit, which is immutable. What changes is the meaning of the oaif_origin_main value above and of any live document that treats a branch name as a pin. docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md §2.1 and inventory rows SR-41 and subject.remote_state_measured carry the same measurement.",
+    "durable_rule": "Record remote branch state with the time it was read. A branch tip is not an identity; it moved off the frozen commit on the same day this record was written."
+  },
+  "drift": [
+    {
+      "field": "oaif_current_revision",
+      "recorded_2026_12_16": "1312fb79818a106117817c417e26739ad7a5cd56",
+      "measured_2026_12_19": "origin/main == 932cdee7d47ff94adbf844ca27daca90bb932a30",
+      "relationship": "1312fb79 is an ancestor of 932cdee7, 274 commits behind (git merge-base --is-ancestor -> true; git rev-list --count -> 274)",
+      "class": "SUPERSEDED_BUT_NOT_DANGLING",
+      "effect_on_original_finding": "None retroactively. The snapshot described the current revision as of 2026-12-16, and that was accurate then."
+    },
+    {
+      "field": "paths[2]",
+      "recorded_2026_12_16": "candidates/0.1.0-candidate.1/delivery.json",
+      "measured_2026_12_19": "resolves at candidate_revision 9040bd3f (blob d7fc54c0f0013a63def86912b30d84865991aadb, confirmed); the candidates/ tree has 0 tracked entries at 932cdee7",
+      "class": "PATH_RETIRED_AT_CURRENT_REVISION",
+      "effect_on_original_finding": "The comparison is no longer reproducible against OAIF current. It remains reproducible against the pinned candidate revision 9040bd3f, which the snapshot also names, so the original evidence stands on its own stated terms."
+    },
+    {
+      "field": "candidate_manifest_blob",
+      "recorded_2026_12_16": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+      "measured_2026_12_19": "present in the OAIF object store and equals candidates/0.1.0-candidate.1/manifest.json at 9040bd3f; absent from the 2.0.0 tree at 932cdee7",
+      "class": "PATH_RETIRED_AT_CURRENT_REVISION",
+      "effect_on_original_finding": "Blob identity unchanged; the path that carried it no longer exists at OAIF current."
+    },
+    {
+      "field": "delivery_blob and comparison claim",
+      "recorded_2026_12_16": "d7fc54c0f0013a63def86912b30d84865991aadb, asserted equal across interfaces/schemas/engineering-exchange/delivery.json (ZARC), contracts/zarc-interfaces/engineering-exchange/delivery.json (Studio) and candidates/0.1.0-candidate.1/delivery.json (OAIF)",
+      "measured_2026_12_19_zarc_side": "ZARC interfaces/schemas/engineering-exchange/delivery.json is now e6876a652e92ff645422fe2dd63818316463c881 at 4acf8985; it was d7fc54c0 at the snapshot's own source_revision 900dcc86918e9da982c268d644dbd57f36843e6e (git rev-parse confirms)",
+      "class": "ZARC_SIDE_MOVED",
+      "effect_on_original_finding": "The three-way blob equality the snapshot recorded no longer holds at the current ZARC tip, because the ZARC-side file changed after the snapshot was taken. This is expected drift on a moving trunk and does not invalidate the 2026-12-16 observation at the revision it pinned.",
+      "not_measured": "The Studio-side path contracts/zarc-interfaces/engineering-exchange/delivery.json was NOT re-measured for this record. It is reported as NOT_RUN rather than assumed unchanged."
+    },
+    {
+      "field": "consumer_pin_blob",
+      "recorded_2026_12_16": "6e7f20c8372576f258b36fcc7b3c06a9eac0ddab",
+      "measured_2026_12_19": "docs/oaif-review-pin.json is now e2a2c49d74f71eb7d6d91f9e0b386648b7fa2829 at 4acf8985; it was 6e7f20c8 at 900dcc86, matching the snapshot",
+      "class": "ZARC_SIDE_MOVED",
+      "effect_on_original_finding": "The pin record's bytes changed after the snapshot. Its candidate_commit value is unchanged at 9040bd3f, so the authorized REVIEW_ONLY pin itself was not moved by that change.",
+      "pin_still_declares": {
+        "candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+        "candidate_version": "0.1.0-candidate.1",
+        "status": "REVIEW_ONLY",
+        "normative_admission": false
+      }
+    }
+  ],
+  "invariant_that_still_holds": {
+    "statement": "The consumer pin and the pinned candidate still agree with each other.",
+    "measured": "docs/oaif-review-pin.json candidate_commit 9040bd3f equals the snapshot's candidate_revision 9040bd3f. docs/oaif-review-pin.json manifest_git_blob 65bb2960d48e5007ce56d38935f23841f5069805 equals the blob of ZARC docs/oaif-review-manifest.json at 4acf8985 (git rev-parse HEAD:docs/oaif-review-manifest.json -> 65bb2960), and that object is absent from the OAIF object store, confirming it identifies the local ZARC copy rather than an OAIF-side manifest."
+  },
+  "not_claimed": [
+    "No migration was performed.",
+    "No pin was changed. docs/oaif-review-pin.json and docs/oaif-review-manifest.json are byte-identical to the committed state at 4acf8985.",
+    "No normative admission of OAIF 2.0.0 is asserted; OAIF release-gates.json records normative_admission NOT_APPROVED and consumer_cutover NOT_AUTHORIZED.",
+    "No behavioral compatibility was executed; the OAIF consumer surface against 2.0.0 is NOT_RUN and in fact does not execute — see docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md.",
+    "No recipient acceptance or product acceptance is recorded. Product acceptance remains NOT RUN and conformance C0."
+  ],
+  "verification": "Identity and ancestry measurements re-run with git against the ZARC repository at 4acf8985 and the OAIF object store at 932cdee7 on 2026-12-19. Behavioral compatibility NOT RUN.",
+  "remaining": "The register owner republishes the revision-bound review register centrally as the last commit of the integration. No owner disposition is recorded here; none was supplied."
+}

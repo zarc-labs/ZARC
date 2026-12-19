@@ -1,0 +1,375 @@
+# OAIF 2.0.0 frozen review candidate — measured compatibility matrix
+
+Record id: `OAIF200-COMPAT-MATRIX-2026-12-19`
+Machine-readable authority for every value below: [`oaif-200-compatibility-matrix-2026-12-19.json`](oaif-200-compatibility-matrix-2026-12-19.json). This page is prose over that record; where the two disagree the JSON is the record and this page is the defect.
+
+Provenance: `DELEGATED_AGENT_MEASURED_MATRIX_2026-12-19`.
+
+## What this is, and what it is not
+
+This is a **measured** statement of how far ZARC and ZARC-Studio agree with each other and with the
+frozen OAIF 2.0.0 review candidate, row by row, with each row carrying the command or artifact that
+produced it.
+
+It is **not** an approval, a qualification, an acceptance record or an independent review. `reviewer`,
+`approver` and `review_date` are absent by design rather than left blank in hope. No row asserts that any
+real target — vehicle, ECU, runtime, transport or tool — interoperates.
+
+The reason is upstream's own gate state, carried verbatim from the byte-verified copy of
+`governance/release-gates.json` at the candidate revision:
+
+| gate | state |
+|---|---|
+| `normative_admission` | `NOT_APPROVED` |
+| `release_authorization` | `NOT_GRANTED` |
+| `consumer_cutover` | `NOT_AUTHORIZED` |
+| `independent_review` | `NOT_RUN` |
+| `independent_implementations` | `NOT_RUN` |
+| `rights_clearance` | `NOT_RECORDED` |
+| `global_binding_completion` | `BLOCKED` |
+
+Because of those states, everything in this campaign is **Milestone A**: the candidate development and
+integration path is built and verified against exact pins. Retiring a previous authority, changing a
+production pin, publishing a tag or declaring acceptance is **Milestone B** and was not executed, and no
+wording in this record should be read as having done it.
+
+## Revisions this was measured at
+
+| | revision |
+|---|---|
+| ZARC, measured head | `4ca59672` |
+| ZARC, campaign head after the repairs below | `5d14ff9a` (`70c02552` → `ebfab285` → `552a2fa5` → `11cf75c9` → `53237ffd` → `7f5f840d` → `ceda9bd1` → `5d14ff9a`) |
+| ZARC `pre-main`, live value | `9978ac1ada7d2382af59927d1862c59a805bac77` |
+| ZARC `pre-main`, superseded values | `39e60daa…` (PR #1536), then `b088e8d2` (PR #1541) |
+| ZARC `main` | `708d578848f4400a84c175481a7f8ed420773a37` |
+| Studio, measured head | `ecf6d4fa` (PR [#812](https://github.com/zarc-labs/ZARC-Studio/pull/812)) |
+| Studio `pre-main` | `a6d432e3f6b2849454545d2a354f6462785af352` |
+| Studio `main` | `539d1196a5d22b25d22a75361821060807714752` |
+| OAIF candidate commit | `932cdee7d47ff94adbf844ca27daca90bb932a30` |
+| OAIF candidate tree | `69285762bd0720a38ba51d8f2b89a501153d3cf2` |
+
+Toolchain: Python 3.14.10, Node v26.13.0, git 2.56.0.windows.4, win32 x64.
+
+Two rows in that table are claims about **remote** state, so they were re-read rather than carried:
+`git ls-remote --heads origin` gave `pre-main 9978ac1a` and `main 708d5788`, and
+`gh api repos/zarc-labs/OAIF/git/commits/932cdee7…` gave tree `69285762…` unchanged. All three superseded
+`pre-main` values (`39e60daa`, `b088e8d2`, `9978ac1a`) and `main` are ancestors of `5d14ff9a`, so the branch
+carries every one of them and PR #1540 merges against the live base instead of rebasing a head that already
+produced a verdict.
+
+**A measured correction, because an earlier sentence here was wrong.** This page first said the commit
+publishing it "changes no measured surface". That held for the publish commit and stopped holding
+immediately afterwards: the pre-merge verdict at `016412a4` was red on `tests.test_package_layering`, and
+the repair touched a module this matrix measures plus the committed architecture census. The rows below
+therefore describe `70c02552`. What did *not* move is the shared artifact —
+`sha256 7df67c78…638993` re-verified by `--check` at the new head — so no digest row needed
+re-derivation. `D-21` carries the episode rather than reporting only an unqualified agreement, and
+register rows `MR-35`, `MR-37` and `RI-14` carry it as well.
+
+**The same sentence, true the second time because the diff says so.** Commits that publish this record after
+`7f5f840d` genuinely do change no measured surface — but that is established per publication rather than
+declared once: `git diff --name-only 7f5f840d..5d14ff9a` lists exactly four paths, all under
+`docs/governance/`, and filtering any later publish diff for `src/`, `tests/`, `docs/architecture/`,
+`docs/upstream/` or `.github/` returns nothing. Every such commit is a governance record plus the
+revision-bound review register republish, and nothing else. Then every gate was re-run at `5d14ff9a` and
+reproduced the recorded values: vectors `--check`
+`PASS` / `problems []` at digest `7df67c78…638993` and 26,571 bytes, `package-layering --check` and
+`--verify-reproducible` both `PASS` at 20 edges over 7 packages, command map current at 576 suites / 52 rules,
+`master_rtm --check` `CURRENT` for 10 artifacts, vendored subset 71/71 files and 301,724 bytes with
+`failures []`, `verify-assessment-pins` `PASS` at 3,957 pins with 0 identity failures, 28 tests `OK` across
+both OAIF candidate suites, 23 `OK` for register currency, `review_register --check` 2,789 rows /
+`findings []`. Cross-repo byte identity was re-proven at both current heads rather than trusted from an
+earlier run: git blob `e97b5d640c5d23572e0eaf16bdd3bf986bb2e743` in both repositories. A claim about a
+commit's blast radius is a claim about a diff; the first version of it here was wrong because nobody read the
+diff of the commits that followed.
+
+## Legend
+
+Six status tokens, deliberately not two. A binary pass/fail matrix would have to record the untested rows
+as passes, which is exactly the failure mode this campaign is meant to avoid.
+
+- **`AGREE_MEASURED`** — both consumers ran against the same published expectation and agreed.
+- **`DISAGREE_MEASURED`** — a divergence was produced and measured, not inferred.
+- **`SINGLE_SIDE_MEASURED`** — established on one consumer; the other was not run for that row.
+- **`NOT_RUN`** — no attempt. Never a pass. The row states why.
+- **`CARRIED_VERBATIM`** — an upstream state copied through; it reports upstream's position, not ours.
+- **`AGREEMENT_NOT_INDEPENDENT`** — both sides transcribe the same upstream record, so their agreement is
+  bookkeeping, not corroboration.
+
+## The shared artifact that makes the agreement non-trivial
+
+`tests/fixtures/oaif-200/vectors.json` — 22 vectors, 26,571 bytes,
+`sha256 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993` — is carried **byte-identical**
+in both repositories and re-derived by two independent implementations. ZARC generates it with
+`oaif_candidate_vectors.py`; Studio re-derives it through `tools/oaif-200-rule.mjs`, written against the
+same two upstream clauses without sharing a line of ZARC's code.
+
+One vector is an **independent upstream anchor** rather than something this campaign computed: `C-01`
+reproduces the digest OAIF itself published in `examples/temperature.binding.json`
+(`aa8a6ea7aef95749…`). The stored example file's own digest is different (`d58c990d989590b8…`) because
+those bytes are indented and LF-terminated — which is also the boundary that makes the rule testable at
+all. The other 19 vectors are `RULE_DERIVED` and 2 are `STEWARD_TRANSCRIPTION`.
+
+Class split: 6 canonical, 8 read-refusal, 1 read-acceptance, 5 structural, 2 truthfulness. Evidence-class
+split: 1 independent anchor, 19 rule-derived, 2 steward-transcription.
+
+Studio additionally pins the set's two **superseded** digests (`4fe2614d…` before the amendment,
+`18c62bca…` before the C-05 repair) as values that must not validate, so a stale copy cannot pass by
+accident.
+
+## Rows
+
+| id | surface | token |
+|---|---|---|
+| D-01 | canonicalization — keys sorted by code point | `AGREE_MEASURED` |
+| D-02 | canonicalization — code-unit comparator divergence | `DISAGREE_MEASURED` |
+| D-03 | canonicalization — digest excludes the final LF | `AGREE_MEASURED` |
+| D-04 | canonicalization — array order, raw non-ASCII, compact separators | `AGREE_MEASURED` |
+| D-05 | read dialect — duplicate member names refused | `AGREE_MEASURED` |
+| D-06 | read dialect — non-integer and out-of-range numbers refused, boundary admitted | `AGREE_MEASURED` |
+| D-07 | read dialect — NaN / Infinity refused | `AGREE_MEASURED` |
+| D-08 | read dialect — lone surrogates refused before re-encoding | `AGREE_MEASURED` |
+| D-09 | read dialect — multi-document, aliases, anchors, tags, directives | `NOT_RUN` |
+| D-10 | structural validation against the interface schema | `AGREE_MEASURED` |
+| D-11 | no duplicate semantic authority | `AGREE_MEASURED` |
+| D-12 | release-gate positions | `CARRIED_VERBATIM` |
+| D-13 | gate-map transcription in consumer records | `AGREEMENT_NOT_INDEPENDENT` |
+| D-14 | pin completeness against the upstream gate map | `DISAGREE_MEASURED` |
+| D-15 | format token coverage | `AGREE_MEASURED` |
+| D-16 | legacy 1.x token residue | `SINGLE_SIDE_MEASURED` |
+| D-17 | catalog truthfulness | `NOT_RUN` |
+| D-18 | cross-repo integration lock | `SINGLE_SIDE_MEASURED` |
+| D-19 | ZARC 5.0.0 requirement trace | `SINGLE_SIDE_MEASURED` |
+| D-20 | Studio local-first authoring workflow | `SINGLE_SIDE_MEASURED` |
+| D-21 | dependency direction and cycles | `AGREE_MEASURED` |
+| D-22 | offline conversion and review path | `SINGLE_SIDE_MEASURED` |
+
+11 / 2 / 5 / 2 / 1 / 1 across the six tokens.
+
+## The two disagreements are the useful part
+
+**D-02 is a real divergence inside shipped code, found by the other repository's suite.** Studio carries
+eight canonicalisers that sort by UTF-16 **code unit** while `core.md:26` requires **code point**. The
+control is measured rather than argued: on a non-ASCII key the code-unit comparator yields
+`28c95d1bbb220922` and the code-point comparator yields `871954531859c757`. The new rule module matches
+the clause; the eight legacy sites still reproduce the published negative.
+
+They were deliberately **not** rewritten. Several feed digests pinned elsewhere, so consolidating them
+changes evidence that other records depend on — an owner decision that has not been made. To keep the
+residual from rotting quietly, `tests/zarc-oaif-200-vectors.test.mjs` asserts that **none of the eight
+sites imports the new module**, so neither a silent partial migration nor a silent widening of the
+problem can pass unnoticed. Tracked as `RI-11`.
+
+**D-14 is a gap in our own record, measured as a set difference.** ZARC's consumer pin carries
+**10 of upstream's 13** gates: **0** value mismatches, **0** invented keys, and **3** upstream gates
+absent — `owner_design_direction` (`RECORDED`), `independent_implementations` (`NOT_RUN`),
+`binding_reference_slice_campaign` (`LOCAL_PASS`). Two of those three carry a *positive* upstream state,
+so omitting them can read as if they were unmet. Tracked as `RI-10`.
+
+## Where the matrix refuses to claim credit
+
+- **D-09 `NOT_RUN`, with a dated correction.** The row first read "the YAML half of the read dialect was
+  never exercised, because ZARC's candidate path reads no YAML and Studio has no parser." That was true of
+  this branch's module and false of the repository after PR #1541 merged underneath it:
+  `integration/oaif_candidate/source.py` defines `parse_yaml` and `_parse_yaml_events`. The token is still
+  `NOT_RUN`, now for an accurate reason — ZARC's YAML path carries **one positive assertion**
+  (`parse_yaml("a: 1")`, `tests/test_oaif200_canonical_anchors.py:236`) and **no refusal assertion at all**;
+  all eight refusals in that suite go through `parse_json` or `check_tree` — while Studio still has no YAML
+  dependency. "No parser" and "a parser whose refusals are untested" are different gaps, and conflating them
+  is how a row like this quietly becomes a pass. Tracked as `RI-12`, with the duplicate reader as `RI-15`.
+- **D-13 `AGREEMENT_NOT_INDEPENDENT`.** Studio's gate record and ZARC's reference suite agree, and that
+  agreement is worth nothing as corroboration, because both transcribe the same upstream file.
+- **D-15.** Both repositories exercise the **same 3 of 10** 2.0.0 `format` tokens
+  (`oaif/2.0.0`, `oaif.binding-catalog/2.0.0`, `oaif.release-gates/2`). The other seven —
+  `oaif.baseline/2.0.0`, `oaif.binding/2.0.0`, `oaif.composition/2.0.0`, `oaif.model-plan/2.0.0`,
+  `oaif.profiles/2`, `oaif.value/2.0.0`, `oaif.wire-plan/2.0.0` — are read as vendored bytes and never
+  through a consumer code path.
+- **D-17.** Upstream counts are representative, not certification: 103 catalog entries, 48 executable
+  reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
+  qualified**. This campaign changed no qualification state and relabels no reference exercise, schema
+  pass, simulated exchange or generated review as interoperability.
+- **D-21 `AGREE_MEASURED` is green at a repaired head, not first time.** The pre-merge run at `016412a4`
+  was red on `tests.test_package_layering`: *"count drift on tooling->local_exchange: documented 27,
+  measured 29"*, and both extra edges were this campaign's. One was a phantom —
+  `oaif_candidate_vectors.py` imported `engineering.local_exchange.serialization` and never used it — so an
+  architecture gate caught a dead import that no behavioural test would have surfaced. Deleting it gave
+  27 vs 28; the remaining edge is the real delegation recorded as `RI-14`, so the census was refreshed with
+  `package-layering --update`, which is the fix the gate itself prescribes. At `70c02552`: `--check` PASS,
+  `--verify-reproducible` PASS, `tests.test_package_layering` 39 tests OK.
+- **Electron is not assumed.** Studio's platform decision is recorded as deferred at `package.json:47`,
+  so no row claims an admitted desktop runtime.
+
+## Verification actually observed
+
+Every run below was re-read from the remote on 2026-12-19 rather than carried from an earlier note, and each
+row's `head_sha` was matched against the full 40-hex commit it claims to verify:
+
+| repository | run | workflow | result |
+|---|---|---|---|
+| ZARC | [50443471190](https://github.com/zarc-labs/ZARC/actions/runs/50443471190) | Pre-merge verification subset | `completed` / `success` at `2b0614dc` |
+| Studio | [50443352612](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50443352612) | Consolidated main verification | `completed` / `success` at `c7d4e485` |
+| Studio | [50451600338](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50451600338) | Foundation checks | `completed` / `success` at `ecf6d4fa` |
+| Studio | [50452283189](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50452283189) | Foundation checks | `completed` / `success` at `2eeda4bf` |
+| ZARC | [50453278132](https://github.com/zarc-labs/ZARC/actions/runs/50453278132) | Pre-merge verification subset | `completed` / `success` at `7f5f840d` |
+| ZARC | [50453578941](https://github.com/zarc-labs/ZARC/actions/runs/50453578941) | Pre-merge verification subset | `completed` / `success` at `5d14ff9a` |
+| OAIF | [50425732087](https://github.com/zarc-labs/OAIF/actions/runs/50425732087) | OAIF candidate verification | `completed` / `success` at `932cdee7` |
+
+The newest ZARC row's head is not the head this record was authored at, and now neither is the one before it.
+`pre-main` moved twice during review — PR #1541 then PR #1538, both from a parallel band of the same
+programme — and the branch merged forward each time (`ebfab285`, `53237ffd`) rather than rebasing a published
+head that carried a verdict, with the review register republished after each merge. `7f5f840d` is the head
+with everything on it; `5d14ff9a` adds only this record and the register republish, which is the four-path
+diff measured above. PR #1540 was re-read as `MERGEABLE` against base `9978ac1a` at that tip.
+
+**What that green actually covers, read out of the job log rather than inferred from its colour.** The
+description below was measured on run `50453278132` and applies unchanged to `50453578941`, whose only
+additional commits are the four governance paths above. Six
+jobs: `verify-architecture`, `verify-clause-review`, `verify-package-layering` (including *"Generated
+import census against the documented model"* — the gate whose red produced the phantom-import fix),
+`verify-requirement-review`, and the derived verdict job. The architecture job ran five unittest
+invocations — 8, 39, 35, 3 and 15 tests, all `OK`. The whole thing took 29 seconds, which looks like a
+skip until you open it. It is a **subset by its own declaration** ("Nothing is verified about product
+behaviour here; `NOT RUN` is the standing value"): neither `test_oaif_200_shared_vectors` nor
+`test_review_register_currency` is in it, and `master_rtm --check`, `generate_test_command_map --check`,
+`pipeline verify-assessment-pins` and the vendored-subset verification are consolidated post-merge gates.
+They were run locally at this head; the consolidated verdict arrives when the branch lands. "CI is green"
+without naming which gates CI reached would overstate this.
+
+**A platform fact that changed how a verdict must be read.** The push of `70c02552` produced *no run at
+all*: `actions/runs?head_sha=<40-hex>` came back empty and the PR's `statusCheckRollup` was blank, while the
+same workflow ran four other PR heads in that window. The PR was `CONFLICTING`. After the forward merge, the
+run appeared within seconds of the push. So a PR that stops receiving verdicts can look merely idle, and
+"no red" is not evidence — an absent check and a passing check are different states, and the only safe
+reading is to query runs by the exact 40-hex head.
+
+**A second platform fact, from trying to re-verify the pinned OAIF tree.** `gh api
+repos/zarc-labs/OAIF/git/commits/932cdee7… --jq .commit.tree.sha` returns `null` — not because the tree
+changed, but because GitHub's `git/commits` response puts the tree object at the **top level** (`.tree.sha`)
+while `.commit` carries git's own commit metadata. Read the wrong path and a valid pin looks unverifiable,
+which is how a real revision can be reported as missing. The same class of error as an empty `--jq` read in a
+waiter: a null from a wrong path is a failed measurement, never a finding. Queried as `.tree.sha`, the pinned
+candidate tree is `69285762…`, unchanged.
+
+Two of the Studio rows matter for PR #812, and neither existed when this record was
+first written. Studio runs no per-PR CI and its consolidated pilot fires on `push: [main]` or
+`workflow_dispatch` only, so the number of workflow runs observed at `ecf6d4fa` was **zero** — measured,
+not assumed: `actions/runs?head_sha=ecf6d4fa3a19867521c41e976f78671539fc7c97` returned
+`total_count 0`, as did the same query by branch. Run `50443352612` is green at `c7d4e485`, which is not
+this head, so it verifies Studio's *pre-campaign* tip and says nothing about the vectors PR.
+
+`Foundation checks` was dispatched deliberately instead of the consolidated pilot: it declares
+`permissions: contents: read` and publishes nothing, while the pilot's jobs hold `pages: write` —
+dispatching that at a candidate ref would republish the live site from unmerged bytes, which is a
+Milestone B act. Its `node_test_suite` step is the real `npm test`, so the new suite ran in CI: the job
+log contains `ok 804 - the pre-existing code-unit canonicalisers stay a named residual and are not
+silently migrated`, plus the byte-identity, refusal and live-control subtests by title. Grepping that
+log for the *filename* returns 0 matches, which is a reporter shape — TAP prints subtest titles, never
+file names — and would be the wrong way to conclude the file was skipped.
+
+Neither consumer repository runs CI on a `pre-main` push, so the two older rows speak for the merged trees
+only because each merged commit's **tree object** was measured identical to the verified head
+(ZARC `2b11a187…` == `39e60daa` tree; Studio `b5097d1b…` == `a6d432e3` tree) — not because CI observed
+the merge. The OAIF row records that upstream's own verdict exists at the pinned revision; it confers no
+admission on either consumer.
+
+A verdict for each new head in this campaign is dispatched at push time and must be reported when it
+concludes. No row above cites an in-flight run as verification.
+
+## Limits a reader should carry forward
+
+1. Every measurement is from **one Windows host**, one Python, one Node. No second OS, no clean clone
+   with the sibling checkout provably absent, no hardware or runtime path.
+2. `engineering pipeline verify-assessment-pins` **PASS**es at this head — 3,957 pins reproduced against
+   the bases they declare, 0 identity failures, 0 non-validating pins — **and simultaneously** reports
+   1,727 pins across 350 records differing from this tip as `CONTENT_CHANGED_AT_HEAD`. Green means no pin
+   was silently refreshed. It does not mean the ledger is current.
+3. 18 (ZARC) and 17 (Studio) distinct pre-2.0.0 `format` tokens are still referenced by tracked files.
+   These belong to the authorized existing paths that Milestone A preserves; they were not individually
+   adjudicated here and are tracked as `RI-13`.
+4. **The independence has a precise extent.** ZARC's canonicalisation is a delegation:
+   `oaif_candidate_authority.canonical_bytes()` calls
+   `engineering.local_exchange.serialization.canonical_bytes()`, a repository-wide helper that predates
+   the 2.0.0 band. That helper was checked against `core.md:26` and satisfies it — code-point ordering via
+   Python's `str` comparison, compact separators, `ensure_ascii=False`, `allow_nan=False`, no trailing LF —
+   so the agreement is genuine. But the `AGREE_MEASURED` in D-01 is independence **between the two
+   repositories and their suites**, not between two purpose-written rule modules. Studio wrote one; ZARC
+   reused its existing canonicaliser rather than instantiating a second, which is the behaviour rule 1
+   asks for and the coupling `RI-11`'s counterpart would eventually regret. Recorded as `RI-14`.
+5. The C-05 defect in ZARC's own published artifact — an ordering claim whose shipped input text was
+   already sorted, making the claim unfalsifiable — was found by **Studio's** suite, not ZARC's. The
+   repair made the claim demonstrable and added an invariant to `--check` plus a test, rather than
+   deleting the vector.
+
+6. **Nothing gates the currency of this page.** Both records sit under `docs/governance/`, outside the
+   `REPORT_GLOB` of `engineering.tooling.verification.check_verification_commit_pins`
+   (`docs/verification/**/*.md`), so no gate demands these digests and revision claims be re-pinned when
+   they go stale. Their accuracy rests on the "re-measure before quoting" prerequisite written into the
+   register rows and on the dated corrections above — which is why every superseded claim here was corrected
+   in place with its date instead of being quietly rewritten. The concurrently landed
+   `oaif-2.0.0-candidate-consumption-2026-12-19.md` says the same about itself, in its own opening section.
+
+7. **One row is about to stop being true of the repository, and no row here moved because of it.** Open PR
+   #1535 (head `67af0dfc`, not merged) adds `src/engineering/oaif2/{canonical.py,yaml_subset.py,crosscheck.py}`
+   — a third canonicalisation implementation and a second YAML parser. Read at that ref, its suite already
+   asserts what `D-09` records as absent: `test_oaif2_canonical_core.py:154` refuses YAML decimal and
+   exponent tokens, and `:229` proves the no-trailing-LF rule through `parse_yaml`
+   (`digest(parse_yaml(b"a: 1")) == digest(parse_yaml(b"a: 1\n"))`). So if it lands, `D-09`'s *reason* changes
+   again — ZARC's half becomes "a YAML path whose refusals are asserted", Studio's stays "no parser" — while
+   the token stays `NOT_RUN`, because an agreement row needs both sides. `canonical.py:81` sorts with
+   `sorted(value)` over Python `str` keys, so its ordering is code-point and satisfies `core.md:26`; the
+   concern is not that it is wrong, it is that three implementations agree by docstring rather than by one
+   test. Carried as `RI-16`, and deliberately kept out of the rows until it merges.
+
+8. **The frozen candidate is no longer upstream's head, which validates the pin and stales the prose.**
+   Re-read at close: OAIF `main` == `pre-main` == `33e3f914`, `ahead_by 124` / `behind_by 0` over
+   `932cdee7`, the candidate still reachable with tree `69285762…` unchanged, and the movement is real work
+   (PR #234, `feat/oaif-2-0-0-wave3f`: PTPv2, EtherNet/IP, PROFINET native slices). Because the pin binds a
+   commit-and-tree hash pair instead of a branch name, none of those commits can reach ZARC's consumed bytes —
+   `oaif_vendor --check` still reports 71/71 files / 301,724 bytes / `failures []` and vectors `--check` still
+   reports `PASS` / `problems []`. What does change is any sentence of the form "the candidate is current":
+   the upstream census quoted in `D-17` (103 entries, 48 executable slices, 55 planned, 0 independently fully
+   qualified) is a statement about `932cdee7` and was deliberately **not** re-derived at `33e3f914`, because a
+   compatibility matrix pinned to one revision must not silently borrow numbers from another. Carried as
+   `RI-17`.
+
+## Integration: what the verified heads became
+
+Both PRs are merged into `pre-main`, and the merges introduced no content of their own — which is the
+proof that this matrix describes the merged tree rather than a branch that once passed checks:
+
+| Repository | Merged at | Merge commit | Tree identity |
+|---|---|---|---|
+| ZARC #1540 | 2026-12-19 06:42:12Z | `e62c8d30d002f141681a4275049038650dce1da0` | equals `fd2f4651`'s tree `bd5a9a9c…`; `git diff --stat fd2f4651 e62c8d30` empty |
+| ZARC-Studio #812 | 2026-12-19 06:46:22Z | `78ff41f24b73148a6c97484b6d91f7c6b952b3dc` | equals `2eeda4bf`'s tree `a0579325…`; `git diff --stat 2eeda4bf 78ff41f2` empty |
+
+Both used `--delete-branch=false`, so the reviewed heads remain reachable by name after the merge. The
+gates were then re-run **at the merged ZARC tip itself**, checked out rather than inferred from the
+identical tree: vectors `PASS` / 22 / `problems []`; vendored subset `PASS` / 71 of 71 files / 301,724
+bytes / `failures []` — and its own `acceptance` field still reads `NOT RUN` with the note *"Integrity
+only. No admission, qualification or cutover is asserted."*; package-layering `PASS: 20 edges over 7
+packages`; test-command-map current at 576 suites / 52 rules; master RTM `CURRENT: 10 artifacts`; review
+register 0 findings; `test_oaif_200_shared_vectors` + `test_oaif200_canonical_anchors` +
+`test_review_register_currency` → **Ran 51 tests, OK**. The shared artifact was re-compared across the
+two *merged* tips: blob `e97b5d64…`, 26,571 bytes, `7df67c78…638993` in both.
+
+Studio's coverage was read out of the job log, and the first read was a **measurement failure** worth
+recording beside the platform facts: `gh api …/actions/jobs/<id>/logs` returned 0 bytes while stderr was
+being discarded — indistinguishable from "the tests never ran". The response was being *refused* for
+containing terminal escape sequences; with `--allow-escape-sequences` the log is 19,856 lines. In it the
+vector suite runs by name — `ok 794` *the shared vector set in Studio is byte-identical to the steward
+publication*, `ok 801` *the strict reader refuses all eight refusal vectors under the clause that forbids
+them*, `ok 806` *the catalog truthfulness vector is reported NOT_RUN, never skipped and never faked* —
+3,075 `ok` lines, **0 `not ok`**, TAP summaries `2,254 tests / 2,221 pass / 0 fail / 33 skipped` and
+`821 tests / 813 pass / 0 fail / 8 skipped`. Every skip states a reason and the visible ones are
+`Playwright unavailable`, an optional dependency; none is in a file this change added.
+
+**This act has a verification gap, stated rather than omitted.** A push to `pre-main` produces no CI
+verdict in either repository, so these record edits are checked pre-merge only; the merged tree's status
+rests on the measurements above taken directly at it. That is the same asymmetry accepted before the
+merge, restated where a post-merge reader will find it.
+
+## Non-claims
+
+No authorized cutover occurred or is claimed. No OAIF gate was altered, bypassed, self-certified or
+synthesized. No tag, release or production artifact was published. No determinism, hardware conformance
+or target interoperability is claimed. Candidate paths were exercised on synthetic fixtures only.

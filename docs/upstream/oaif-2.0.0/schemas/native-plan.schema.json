@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/2/native-plan.schema.json",
+  "title": "OAIF exact single-member candidate native plan",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.native-plan/2.0.0"
+    },
+    "profile": {
+      "enum": [
+        "c_abi_u32",
+        "hdf5_u32",
+        "dlpack_cpu_u32",
+        "mpi_openmpi_u32",
+        "mcp_resource_u32",
+        "canfd_linux_abi_u32",
+        "canxl_linux_abi_u32",
+        "ethernet_local_abi_u32",
+        "flatbuffers_table_u32",
+        "arrow_c_data_u32",
+        "fmi3_cs_u32",
+        "onnx_cpu_identity_u32",
+        "parquet_column_u32",
+        "grpc_unary_u32",
+        "zenoh_keyexpr_u32",
+        "opcua_variable_u32",
+        "graphql_scalar_u32",
+        "mdf_channel_u32",        "dds_rtps_u32",
+        "capnp_canonical_u32",
+        "quic_datagram_u32",
+        "ocpp_j_data_u32",
+        "canopen_sdo_u32",
+        "uds_isotp_u32",
+        "doip_uds_tcp_u32"
+      ]
+    },
+    "profile_version": {
+      "const": "1.0.0"
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "member": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+      "maxLength": 80
+    },
+    "technology": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "scope": {
+      "const": "ONE_MEMBER_NATIVE_REVIEW_ONLY"
+    }
+  },
+  "required": [
+    "format",
+    "profile",
+    "profile_version",
+    "contract",
+    "member",
+    "technology",
+    "scope"
+  ],
+  "additionalProperties": false
+}

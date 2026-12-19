@@ -60,7 +60,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           # The discover start directory is tests/simulation, which the repository's
           # checkout-history gate requires to fetch full history (evidence-claims
@@ -78,7 +78,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_free_quota_gate.py -v
@@ -106,7 +106,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_freeze_readiness_gate.py -v
@@ -131,7 +131,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_hosting_capacity.py -v
@@ -143,7 +143,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       # The committed master traceability matrix must match the registers at
@@ -165,7 +165,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       # The reconcile logic must hold, then the committed candidate record must pass it
@@ -184,7 +184,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_outreach_gate.py -v
@@ -196,7 +196,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_physical_sourcing_inventory.py -v
@@ -208,7 +208,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest -v tests.platform.test_profiling_trace tests.platform.test_profiling_comparison tests.platform.test_profiling_capture_comparison_integration
@@ -226,7 +226,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_source_quality_screening.py -v
@@ -254,7 +254,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_verification_commit_pins.py -v
@@ -273,7 +273,7 @@ jobs:
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Resolve ZARC-Studio pin from .github/zarc-studio-pin.json
@@ -288,7 +288,7 @@ jobs:
             echo "STUDIO_MAX_BEHIND=$max_behind"
           } >> "$GITHUB_ENV"
       - name: Checkout reviewed Studio verification implementation
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: zarc-labs/ZARC-Studio
           ref: ${{ steps.studio-pin.outputs.commit }}

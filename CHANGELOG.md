@@ -10,7 +10,170 @@ authoritative history is the repository commit and release history.
 
 ## [Unreleased]
 
-No changes are recorded beyond the 1.0.0 release below.
+Post-1.0.0 maintenance on `pre-main`: a dependency wave and the runtime guards and generated
+prose it stranded, now followed through at every site that restates a pin.
+
+### Added
+
+- OAIF 2.0.0 truth-alignment records, dated 2026-12-19. ZARC's documentation, ownership
+  registry and CI references still described the retired OAIF `0.1.0` candidate tree; these
+  records make them describe OAIF **2.0.0 as a non-authorized review candidate** without
+  promoting any authority, acceptance or cutover claim. No version was bumped and no code
+  changed.
+  - `docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md` — the measured 2.0.0
+    layout (`specification/` 10, `schemas/` 13, `tests/` 19, `bindings/` 2 at
+    `932cdee7d47ff94adbf844ca27daca90bb932a30`), the five retired trees at zero entries, and
+    the OAIF gate state quoted verbatim (`normative_admission NOT_APPROVED`,
+    `consumer_cutover NOT_AUTHORIZED`).
+  - `docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md` — **the flagship finding.**
+    ZARC's live OAIF consumer adapter cannot recognize a 2.0.0 checkout:
+    `src/engineering/integration/oaif_consumer/contracts.py:107` (measured at `39e60daa`) gates a
+    checkout's validity on both `schemas/` **and** `specifications/` (plural), while 2.0.0 ships
+    `specification/` (singular), so `resolve_oaif_root()` returns `None` and the contract surface
+    is never exercised against the candidate. Classified **FAIL-OPEN** on the predicate: three
+    distinct checkout states collapsed into one label, so a green job could not tell "2.0.0 works"
+    from "2.0.0 was never looked at", and no artifact accounted for the coverage the collapse left
+    as a gap. The twelve skips are **named, not silent** — class-level guards whose reason text
+    already read `NOT_RUN … not evidence of compatibility`; the first draft of this record said
+    "silently inert over all 12 tests", which is corrected in that document and in PR #1541 rather
+    than quietly rewritten. Repaired by PR #1541, merged at `b088e8d2`.
+  - `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` — controlled
+    inventory of 41 stale OAIF reference sites with `path:line`, what each asserts and its
+    disposition (`CANDIDATE_REPOINT` 20, `HISTORICAL_IMMUTABLE` 13, `MIGRATED_CANDIDATE` 6,
+    `PRESERVE_AUTHORIZED_PATH` 2; 5 rows carry a `BLOCKED_PENDING_APPROVAL` status naming the
+    decision they wait on, 1 a `VERIFIED` status, 35 none). `sweep_scope` declares the coverage
+    rather than asserting it: **2700** tracked paths at `4acf8985` were read as bytes and searched
+    for **11** OAIF revision prefixes; **30** name a revision, **21** were named by the first pass,
+    **9** (SR-33 to SR-41) were added by the coverage repair and **0** remain unnamed, and what was
+    **not** swept is listed too (untracked/ignored files, the generated `build/` tree, object
+    content inside the 2026-12-16 Jira archive). Records six pre-2.0.0 revisions still cited in
+    tracked content (`9040bd3f`, `3ccaa7a4`, `0741c52b`, `0ca442da`, `f235db18`, `1312fb79`) plus
+    `d5e841f8`. Three sites the commissioning brief did
+    not list were found: a fourth `0741c52b` pin at
+    `src/engineering/simulation/oaif_review.py:13`, `d5e841f8` at
+    `structural-migration-status-2026-12-17.md:16`, and four still-`TO DO` rows
+    (`3540`–`3543`) in the generated `master-task-register.csv` that direct owners to review
+    retired `candidates/0.1.0-candidate.1` files — alongside 17, 55, 18 and 2 mentions of the
+    other four trees that have zero entries at `932cdee7`.
+  - `docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json` — the 2026-12-16
+    pin-parity snapshot carries digests that have since moved. Dated records are immutable
+    evidence, so nothing was edited in place: this new record cross-references the original and
+    states the drift. Measured — `1312fb79` is an ancestor of `932cdee7` and 274 commits behind;
+    `candidates/0.1.0-candidate.1/delivery.json` is absent at `932cdee7`; ZARC's
+    `interfaces/schemas/engineering-exchange/delivery.json` moved `d7fc54c0` → `e6876a65`;
+    `docs/oaif-review-pin.json` moved `6e7f20c8` → `e2a2c49d`. The Studio side was **not**
+    re-measured and is reported `NOT_RUN` rather than assumed unchanged.
+- `verify-repository-inventory.yml` now records which OAIF revision its migration-reference
+  step describes into the job summary, and fails if the frozen candidate commit no longer
+  resolves in the clone. The workflow had no OAIF pin file to detach against (unlike the Studio
+  steps) and consumed `--no-checkout`, so nothing previously named the candidate. The
+  `git-fetch.sh clone --no-checkout https://github.com/zarc-labs/OAIF.git` line asserted by
+  `tests/test_dependency_shared_provisioning.py:128` is byte-unchanged.
+- `docs/governance/prog-e/e01-contract-authority.md` gains the identity of the candidate being
+  consumed (§8 and its header) while its conclusion stands unchanged: **ZARC contract authority
+  is NOT retired**, and the §3 rule-6 precondition still does not hold.
+
+`docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` were deliberately left
+byte-identical: they record the existing authorized `REVIEW_ONLY` pin, and changing them *is*
+the cutover decision, which remains `NOT_AUTHORIZED`. The dead
+`tree/main/candidates/0.1.0-candidate.1` links in `README.md` (lines 30 and 61) and
+`docs/guides/supplier-adoption.md` (line 15), and the `CMP-X20`/`CMP-X21` rows of
+`docs/governance/component-ownership-registry.json`, are repaired by open PR #1533 and were
+not duplicated here; the version-identity gap and the `bound_revisions.oaif` inconsistency that
+PR #1533 leaves behind are itemized in the candidate-consumption record.
+- ZARC can now reproduce OAIF's declared canonical form for the frozen 2.0.0 review
+  candidate from committed bytes, without an OAIF checkout on the machine:
+  `src/engineering/integration/oaif_candidate/` carries a bounded strict reader
+  (`source.py`), the canonical representation re-exported from ZARC's single
+  canonicalization implementation (`representation.py`, so no second digest helper
+  exists on this path), and `vectors/oaif200-anchor-set.json`, 31 upstream authority
+  digests recorded at `932cdee7` across six declared candidate formats.
+  `tests/test_oaif200_canonical_anchors.py` reproduces all 31 from
+  `docs/upstream/oaif-2.0.0/` and refuses to skip. It is a determinism and byte-identity
+  proof only: OAIF's own gates at the pinned revision still read `normative_admission
+  NOT_APPROVED` and `consumer_cutover NOT_AUTHORIZED`, and product acceptance remains
+  NOT RUN.
+
+### Changed
+
+- The OAIF consumer checkout classifier now measures the layout instead of failing open on a
+  skip (PR #1541, merged at `b088e8d2`). `_oaif_checkout_status()` in
+  `src/engineering/integration/oaif_consumer/contracts.py` returns four states — `legacy`,
+  `oaif200`, `incomplete`, `absent` — and **only `legacy` resolves**: a 2.0.0 tree is named
+  `oaif200` and refused with the reason upstream records (`consumer_cutover NOT_AUTHORIZED`),
+  pointing at `engineering.integration.oaif_candidate` as the candidate path. `describe_checkout()`
+  reports which retired paths are absent and how much of the legacy surface survives, so an
+  incomplete checkout can no longer be mistaken for a compatible one. Retiring the legacy layout
+  or repointing `docs/oaif-review-pin.json` is not this change's call: those files,
+  `docs/upstream/**`, `docs/requirements/**` and `.github/workflows/verify.yml` are zero-diff in
+  #1541. `tests/test_e02_oaif_contract_surface.py` grows 15 → 28 tests with `skipped` still 12 by
+  design, because the added tests are the ones that always run; the skip reasons now name the
+  checkout that was found, the retired surface, and the accounting class that holds the gaps.
+- Nine dependency bumps merged between `30db685b` (the revision `v1.0.0` names) and
+  `d3f39bec`: `tomli` 2.3.0 → 2.5.0 (#1515), `coverage` 7.6.12 → 7.16.2 (#1517),
+  `protobuf` 6.33.6 → 7.37.0 (#1519), `lxml` 6.1.1 → 6.2.1 (#1521), `cryptography`
+  50.0.0 → 51.0.1 (#1514) and `pygments` 2.19.2 → 2.20.0 (#1522) in the pinned
+  verification locks, plus `actions/deploy-pages` 4.0.5 → 5.0.1 (#1516),
+  `actions/setup-python` 5.6.0 → 7.1.0 (#1518) and `actions/checkout` 4.2.2 → 7.0.1
+  (#1520) across the workflows. No lock install was widened or relaxed: every pinned
+  install still runs `--require-hashes --only-binary=:all:`.
+- PR #1527 followed the `cryptography` bump through the code that named the old runtime.
+  Five sites compared `cryptography.__version__` against `"50.0.0"` —
+  `src/engineering/platform/signed_update_review.py` and the four suites
+  `tests/platform/test_campaign_journal.py`, `tests/platform/test_signed_campaign.py`,
+  `tests/platform/test_signed_update_review.py`,
+  `tests/test_b08_update_lifecycle_campaign.py`. With 51.0.1 installed those four suites
+  reached `skipTest` in `setUp`, so they stopped producing evidence while the job stayed
+  green, and the product guard raised the same `ValueError` that
+  `tests/platform/test_admission_regression.py` expects from malformed declarations, so
+  those assertions passed for the wrong reason. All five now name 51.0.1, and two gates
+  (`CryptographyGuardVersionTests`, `GeneratedVersionClaimTests`) fail if a pin and the
+  prose or guard that restates it drift apart.
+- The generated map's coverage sentence went the same way: `generate_test_command_map.py`
+  had `coverage==7.6.12` hard-coded into `docs/verification/test-command-map.md`, which
+  #1517 made a false claim in a generated artifact. It reads the pin out of
+  `verification-requirements.txt` at render time, and
+  `src/engineering/tooling/quality/coverage-floor.json` now points at that lock instead of
+  repeating a version.
+- `docs/guides/python-tooling.md` recorded "the lock pins `coverage==7.6.12`" as a present
+  fact; it states 7.16.2 with the date the number moved. The observation that no workflow
+  installs that lock is unchanged and still measured true.
+- The protobuf bump (#1519) is now carried through every site that restates it. Three guards
+  and three documents named 6.33.6 while the native lock named 7.37.0:
+  `src/engineering/simulation/communication_ipc.py`, `src/engineering/simulation/service_ipc.py`,
+  `src/runtime/core/tests/test_native_observation_peer.py` and the three `simulation/vehicle/`
+  pages. The bump also wrote one digest per published upstream file — the sdist, the
+  `py3-none-any` wheel and six `cp310-abi3` platform wheels — and the campaign provisioning
+  step rejected that shape. Consolidated run `50418283091` measured both halves of the break:
+  `provision-full-python-campaign.sh` aborted with `Unexpected native verification pin format`
+  before pip ran, and `native_protobuf_peer` aborted with `Pinned upstream peer version
+  required`. The script now accepts one or more `--hash=sha256:` entries per pin line, which is
+  the shape `engineering.tooling.dependencies.check_campaign_pins` already admits
+  (`test_multiple_hash_entries_accepted`) and the shape the admitted-digest comparison further
+  down the same script assumes. Enforcement is unchanged: a pin line still needs at least one
+  sha256 digest and the candidate lock must remain a subset of the admitted digests.
+- `native_protobuf_peer` is what the version move depends on and what it repairs: the suite
+  byte-compares 5,000 records in each direction between the native codec and the upstream
+  Python peer, so at 7.37.0 it produces the wire comparison #1526 asked for instead of refusing
+  the installed version. In
+  the same run `tests.simulation.test_observation_native.NativeObservationTests`
+  `test_protobuf_cross_language` had already passed at 7.37.0, and the job that installed the
+  lock reported `protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64`.
+- `ProtobufPinCoherenceTests` in `tests/test_dependency_campaign_pins.py` fails when the native
+  lock, a runtime guard, a vehicle document or the provisioning pin format drift apart. Run
+  against `a61031c2313bfc63e99f3bc577e2e2f18b2b5600` it reports seven failing subtests; on this
+  tree all three tests pass.
+- The `verify-vhl-target-boot` native job capped its provisioning step at six minutes inside a
+  ten-minute job, which made the capped retry in `.github/scripts/west-update.sh` unreachable: one
+  warm `west update` pass measured 4m25s (run `50413326666`, job `155545981367`, whole job 5m37s),
+  so a first-attempt failure plus the declared 20s delay could not finish before the cap. Two
+  consecutive runs then died on that cap and on nothing else — `50418283091` (job `155562179685`)
+  and `50424481199` (job `155584194510`), each with `The action 'Provision pinned native build
+  environment' has timed out after 6 minutes` as the only `##[error]` line in the job log. The step
+  now allows 20 minutes and the job 30, in line with the 20–60 minute budgets the sibling jobs that
+  call the same script already carry. No pin, assertion, identity check or verdict step changed;
+  the restore key embeds this file's hash, so the first run after the change is the cold-cache path
+  the new budget is sized for.
 
 ## [1.0.0] - 2026-12-18
 
@@ -32,6 +195,68 @@ against it by `tests/test_release_version_consistency.py`. The historical
 - The revision that repository-consistency gates run green against on the
   default branch, with results published by the CI workflows in
   `.github/workflows/`.
+- One operator-dispatched advisory quality caller,
+  `.github/workflows/shared-free-quality-review.yml`, delegating to
+  `zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19`.
+  It declares no automatic trigger, is named in no `uses:` anywhere in this repository, asks for
+  `permissions: contents: read`, and the job it delegates to counts findings without failing them,
+  so it can neither pass nor fail the consolidated verdict. That inertness is asserted rather than
+  narrated: `tests/test_workflow_actions.py` pins the file into the isolated set, requires both
+  `ZARC-DISPATCH-ONLY:` and `ZARC-DISPATCH-EXECUTES:` declaration markers, and runs
+  `test_the_advisory_delegation_stays_inert_and_pinned`; `tests/test_action_pin_consistency.py`
+  classifies a reusable-workflow call apart from an action and constrains it to one full
+  revision of one organisation repository; `MANUAL_ONLY_WORKFLOWS` in
+  `src/engineering/tooling/verification/aggregate_verification.py` exempts it from verdict
+  reachability and `tests/test_aggregate_verification.py` asserts the exemption carries no
+  offline gate. Adoption, the five inventories it initially broke, and the measured basis are
+  recorded in §10 of
+  [docs/governance/ci-workflow-duplication-audit-2026-12-18.md](docs/governance/ci-workflow-duplication-audit-2026-12-18.md).
+  The delegation is first-party trust, not independent assessment: the organisation profile
+  repository is maintained under the same identity as this one.
+- One cross-repository Studio pin check, `.github/scripts/verify-studio-pin.sh`, shared by the
+  four workflows that bind work to `ZARC-Studio` and read from
+  `.github/zarc-studio-pin.json`. The script removes any checkout graft before measuring, so the
+  reachability rule and the drift count describe the revision relation rather than the shallow
+  window; `tests/test_studio_pin_shared_gate.py` asserts the four callers, the absence of
+  inline re-implementations, the explicit per-caller severity, and that the deepening happens
+  before both measurements.
+- The lab-image evidence step hands its container recipe on stdin through a quoted heredoc. It
+  previously passed it as a single-quoted `bash -c` argument, and an apostrophe in a comment
+  inside that argument closed it early: the container received the first lines and the
+  `dpkg-query` redirect ran on the runner host, where `/lab/out` does not exist, which failed
+  `verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint` in run
+  50394356475 and again in run 50394881456. The step now also refuses the build when
+  `host-packages.tsv` is absent or thin, so the inventory it exists to produce cannot silently go
+  missing. `tests/test_distribution_packaging.ContainerEvidenceStepTests` asserts the heredoc
+  form, that no workflow hands a container an inline quoted script, and the new assertion.
+
+- One `west update` recipe, `.github/scripts/west-update.sh`, used by all twelve workflow call
+  sites and both lab-image build steps that previously ran a bare `west update`. The wrapper adds
+  a capped retry (three passes, resumable per project) and always prints the last failure, because
+  a ninety-job fan-out was measured failing four jobs in run 50394881456 and two more in run
+  50390581454 on differing upstream projects (`cmsis_6`, `percepio`, `edtt`, `cmsis-dsp`, `acpica`,
+  `hal_ethos_u`) whose repositories answer `git ls-remote` from the maintainer machine within a
+  second. Nothing downstream was loosened: every caller keeps its `verify-dependency-source.sh`,
+  `git diff --quiet HEAD --`, `west forall -c 'git diff --quiet HEAD --'` and
+  `west manifest --freeze` assertions. `tests/test_dependency_shared_provisioning.py` and
+  `tests/test_gate_restoration.py` fail if a bare `west update` returns to CI.
+
+- One external fetch recipe, `.github/scripts/git-fetch.sh`, used by every remaining CI fetch of a
+  repository outside this one: the pinned COVESA VSS catalog clone and its two tag lookups, the
+  pinned Buildroot and Renode source clones, the pinned Studio and OAIF trees read by the inventory
+  job, and the Studio pin check's own `git fetch`. The same class that #1512 absorbed for
+  `west update` took `verify-simulator-readiness / vss` in run 50399050395: `SSL connection
+  timeout` on a `git ls-remote` of the VSS repository, exit 128, five minutes into a ten-minute
+  job, while the `curl` calls in that same step carried `--retry 3` and its `git` calls carried
+  nothing. The wrapper retries only the transport, caps the attempts, and puts a per-attempt
+  `timeout` ceiling around each one so a stalled socket cannot silently consume the job budget;
+  `git ls-remote --exit-code` returning 2 is passed straight through because an absent ref is a
+  result about the upstream, not a network fault. The unshallow fetch in `verify-studio-pin.sh`
+  stays bare on purpose - a refusal to deepen a grafted tree is an answer that script already
+  reports as a lower-bound warning, and re-asking cannot make it deepen-able. Nothing downstream was
+  loosened: every call site keeps its `verify-dependency-source.sh`, pinned `rev-parse HEAD` and
+  ref-count assertions, and `tests/test_dependency_shared_provisioning.py` fails if an unguarded
+  fetch returns anywhere in `.github/workflows`, `.github/scripts` or the container build.
 
 ### What 1.0.0 does not claim
 

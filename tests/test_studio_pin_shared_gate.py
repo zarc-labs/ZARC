@@ -54,6 +54,26 @@ class StudioPinSharedGateTests(unittest.TestCase):
             if name != "verify-studio-journeys.yml":
                 self.assertEqual(severities[name], "error", name)
 
+    def test_the_lag_is_measured_on_an_ungrafted_tree(self):
+        # 2026-12-18: three of the four callers check Studio out with actions/checkout, whose
+        # default fetch-depth is 1. On such a tree the pinned commit carries a graft, so the
+        # merge-base test and rev-list --count describe the shallow window instead of the
+        # relation: measured against a grafted clone of the live pin, the old script printed
+        # "not reachable from Studio main 48a9c8ad" while a complete clone reports the pin as
+        # an ancestor 12 commits back, and the consolidated run reported the same relation as
+        # "2968 commits behind". The script therefore deepens before measuring and says so out
+        # loud if it cannot, rather than emitting a confident wrong number.
+        content = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("rev-parse --is-shallow-repository", content)
+        self.assertIn("--unshallow", content)
+        self.assertIn("could not be unshallowed", content)
+        self.assertLess(content.index("rev-parse --is-shallow-repository"),
+                        content.index('merge-base --is-ancestor "$commit" FETCH_HEAD'),
+                        "the graft must be removed before the reachability test runs")
+        self.assertLess(content.index("rev-parse --is-shallow-repository"),
+                        content.index('rev-list --count "$commit"..FETCH_HEAD'),
+                        "the graft must be removed before the lag is counted")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -830,5 +830,61 @@ class GateDetectsBreachesTests(unittest.TestCase):
                          "the installed-root assertion would not report the leak")
 
 
+class ContainerEvidenceStepTests(unittest.TestCase):
+    """The container recipe must stay inside the container (2026-12-18 defect).
+
+    The lab-image step that records the workspace inventories ran the ``dpkg-query``
+    redirect on the runner host instead of inside the image, so the job died with
+    ``/home/runner/work/_temp/<uuid>.sh: line 12:
+    /lab/out/workspace-evidence/host-packages.tsv: No such file or directory`` —
+    measured in run 50394356475 (single-workflow rerun at pre-main ``6ea56cbc``) and
+    in the consolidated candidate 50394881456 at ``21a56f8d``, job 155484332288.
+
+    Cause, reproduced locally against a stubbed ``docker`` binary: the step passed the
+    recipe as a single-quoted ``bash -c '...'`` argument, and an apostrophe in the
+    comment inside that argument ("dpkg's") closed it early. The container received
+    only the lines up to the apostrophe; the remaining lines became host shell. Because
+    a second apostrophe ("repo's") reopened the quoting, the payload stayed
+    quote-balanced overall, so a parity check finds nothing — the defect is the
+    host/container quote boundary, not an odd quote count. The same reproduction shows
+    the fixed form handing the whole recipe to the container and writing nothing on the
+    host.
+    """
+
+    INLINE_PAYLOAD = re.compile(r"docker run[^\n]*-c '")
+
+    def test_no_step_hands_the_container_an_inline_quoted_script(self):
+        offenders = []
+        for workflow in sorted(WORKFLOWS.glob("*.yml")):
+            if self.INLINE_PAYLOAD.search(workflow.read_text(encoding="utf-8")):
+                offenders.append(workflow.name)
+        self.assertEqual(
+            offenders, [],
+            "these workflows hand the container a multi-line recipe as a single-quoted -c "
+            "argument, where one apostrophe in the payload moves the rest of it onto the "
+            "runner host; feed the script on stdin with a quoted heredoc instead")
+
+    def test_the_evidence_step_feeds_the_container_on_stdin(self):
+        text = PACKAGING_WORKFLOW.read_text(encoding="utf-8")
+        # Membership is tested inside an expression, not with assertIn: a failure there
+        # renders the whole workflow file into the job log.
+        self.assertTrue("-euo pipefail -s" in text,
+                        "the container recipe must reach bash through stdin")
+        self.assertTrue("<<'CONTAINER'" in text,
+                        "the heredoc must be quoted so ${binary:Package} reaches dpkg")
+        self.assertTrue("docker run --rm -i" in text,
+                        "without -i the container cannot read the script from stdin")
+
+    def test_the_step_proves_the_host_inventory_was_recorded_in_the_image(self):
+        # Absent this, a recipe that stops reaching the container loses the file silently:
+        # the 2026-12-18 defect produced no host-packages.tsv at all and the step still
+        # reached the checkout-row assertions.
+        text = PACKAGING_WORKFLOW.read_text(encoding="utf-8")
+        self.assertTrue("host-packages.tsv is absent" in text,
+                        "the step must fail when the dpkg query did not run in the image")
+        self.assertTrue("dpkg rows" in text,
+                        "the host inventory must be counted, not just created")
+
+
 if __name__ == "__main__":
     unittest.main()

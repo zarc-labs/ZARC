@@ -47,10 +47,10 @@ jobs:
       REPEAT_DIST: ${{ github.workspace }}/build/dist-repeat
       BUILD_PROVENANCE: ${{ github.workspace }}/build/provenance/build-provenance.json
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       # Reproducible builds (M-20): without a fixed timestamp a wheel embeds the
@@ -397,7 +397,7 @@ jobs:
       build: ${{ steps.scope.outputs.build }}
       reason: ${{ steps.scope.outputs.reason }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -438,7 +438,7 @@ jobs:
     env:
       IMAGE: zarc-lab:ci
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Record the build host and disk budget
@@ -489,23 +489,25 @@ jobs:
       # west workspace, so it is where the workspace inventory is real. Running the
       # repository's own recorder inside it produces the native SBOM with actual
       # checkout rows, which the boundary job cannot produce.
+      # The container recipe is fed to bash on stdin through a quoted heredoc, never as a
+      # single-quoted `-c` argument. Measured at run 50394356475: an apostrophe in the comment
+      # above closed such an argument early, so the container received only the first lines and
+      # the dpkg-query redirect ran on the runner host, where /lab/out does not exist, and the
+      # job died there. A quoted heredoc also needs no backslash escapes for the dpkg format
+      # fields, which are dpkg query syntax rather than shell expansion.
       - name: Record the workspace dependency inventories inside the image
         run: |
           set -euo pipefail
-          docker run --rm -v "$PWD/build/lab-out:/lab/out" --entrypoint bash "$IMAGE" -euo pipefail -c '
-            mkdir -p /lab/out/workspace-evidence
-            cd "${ZEPHYR_WORKSPACE:?}"
-            bash /lab/repo/simulation/renode/record-workspace.sh /lab/out/workspace-evidence
-            ls -l /lab/out/workspace-evidence
-            # The dollar signs are escaped because this heredoc string reaches a container bash
-            # started with -u, and dpkg's query format is not a shell expansion: unescaped, the
-            # shell aborts on the first one. The repo's own recorder uses single quotes for the
-            # same reason (.github/scripts/install-native-host-tools.sh), which is not available
-            # here because the whole command is already inside one single-quoted argument.
-            dpkg-query -W -f "\${binary:Package}\t\${Version}\t\${Architecture}\t\${db:Status-Status}\n" \
-              > /lab/out/workspace-evidence/host-packages.tsv
-            wc -l < /lab/out/workspace-evidence/west-checkouts.tsv
-          ' 2>&1 | tee build/workspace-evidence.log
+          docker run --rm -i -v "$PWD/build/lab-out:/lab/out" --entrypoint bash "$IMAGE" \
+            -euo pipefail -s <<'CONTAINER' 2>&1 | tee build/workspace-evidence.log
+          mkdir -p /lab/out/workspace-evidence
+          cd "${ZEPHYR_WORKSPACE:?}"
+          bash /lab/repo/simulation/renode/record-workspace.sh /lab/out/workspace-evidence
+          ls -l /lab/out/workspace-evidence
+          dpkg-query -W -f '${binary:Package}\t${Version}\t${Architecture}\t${db:Status-Status}\n' \
+            > /lab/out/workspace-evidence/host-packages.tsv
+          wc -l < /lab/out/workspace-evidence/west-checkouts.tsv
+          CONTAINER
           python3 - <<'PY'
           import json
           import pathlib
@@ -522,8 +524,19 @@ jobs:
               raise SystemExit(f"only {len(rows)} west checkout rows; the workspace looks incomplete")
           if not git_components:
               raise SystemExit("the container native SBOM carries no workspace components")
+          # The host package inventory is the file the 2026-12-18 quoting defect lost: if the
+          # recipe stops reaching the container, this row is missing rather than silently absent.
+          host_file = base / "host-packages.tsv"
+          if not host_file.exists():
+              raise SystemExit("host-packages.tsv is absent, so the dpkg query did not run "
+                               "inside the container image")
+          host_rows = [line for line in host_file.read_text(encoding="utf-8").splitlines()
+                       if line.strip()]
+          if len(host_rows) < 20:
+              raise SystemExit(f"only {len(host_rows)} dpkg rows; the container package "
+                               "inventory looks incomplete")
           print(f"workspace checkouts: {len(rows)} rows, {len(git_components)} SBOM components, "
-                f"{len(native['components'])} components total")
+                f"{len(native['components'])} components total, {len(host_rows)} dpkg rows")
           PY
       - name: Retain the container smoke evidence
         if: always()
@@ -574,10 +587,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.10'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -673,10 +686,10 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025]
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - name: Record actual runner and test relocated release SDK

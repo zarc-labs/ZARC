@@ -1,0 +1,30 @@
+{
+  "@context": "https://www.w3.org/2022/wot/td/v1.1",
+  "id": "urn:oaif:org.example.wire_observation",
+  "title": "OAIF synthetic observation",
+  "securityDefinitions": {
+    "synthetic_nosec": {
+      "scheme": "nosec"
+    }
+  },
+  "security": [
+    "synthetic_nosec"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "description": "Synthetic non-actuating scalar observation for candidate wire interoperability.",
+      "readOnly": true,
+      "observable": false,
+      "forms": [
+        {
+          "href": "https://example.invalid/oaif/count",
+          "contentType": "application/json",
+          "op": "readproperty"
+        }
+      ]
+    }
+  }
+}

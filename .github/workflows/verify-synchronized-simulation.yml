@@ -12,14 +12,14 @@ jobs:
     # and no step in this job declares its own timeout, so nothing is truncated.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Verify virtual SDK preflight and synchronized evidence regressions
         run: |
           python3 -B -m unittest tests.simulation.test_clock_sdk_preflight -v
           python3 -B -m unittest tests.simulation.test_synchronized_data tests.simulation.test_synchronized_campaign -v
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - name: Install build tools
@@ -35,7 +35,7 @@ jobs:
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
-          west update
+          bash "$GITHUB_WORKSPACE/.github/scripts/west-update.sh"
           # Authority: this requirements file ships inside the Zephyr checkout whose
           # revision this step pins and SHA-verifies via verify-dependency-source.sh,
           # so the installed versions come from that reviewed revision and are not a
@@ -66,7 +66,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           sha256sum build/lockstep-data-firmware/zephyr/zephyr.elf > build/lockstep-evidence/data-elf.sha256
           sha256sum build/lockstep-firmware/zephyr/zephyr.elf > build/lockstep-evidence/elf.sha256
-          git clone --depth 1 --branch v1.17.1 https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=180 GIT_FETCH_RETRY_DELAY=10 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --depth 1 --branch v1.17.1 https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"
           bash .github/scripts/verify-dependency-source.sh "$RUNNER_TEMP/renode-src" e91f8232b77f0b73d8f0804da6d2b231be4af046
           test "$(git -C "$RUNNER_TEMP/renode-src" rev-parse HEAD)" = e91f8232b77f0b73d8f0804da6d2b231be4af046
           mkdir -p "$RUNNER_TEMP/lockstep-silkit"

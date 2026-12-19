@@ -660,7 +660,32 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_oaif200_canonical_anchors.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_200_cross_product_e2e.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_200_shared_vectors.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_candidate_authority.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_oaif_consumer_review.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_vendor_subset.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -3332,7 +3357,22 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
     ],
+    "tests/test_oaif200_canonical_anchors.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_200_cross_product_e2e.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_200_shared_vectors.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_candidate_authority.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_oaif_consumer_review.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_vendor_subset.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_offline_gate_selection_parity.py": [
@@ -3575,13 +3615,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 126,
+    "ci_source_files": 128,
     "discovery_rules": 52,
-    "suites": 571,
-    "suites_only_in_aggregate_campaign": 205,
-    "suites_under_tests": 525,
+    "suites": 576,
+    "suites_only_in_aggregate_campaign": 210,
+    "suites_under_tests": 530,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 225
+    "suites_with_one_executor": 230
   },
   "uncovered_unexempt": []
 }

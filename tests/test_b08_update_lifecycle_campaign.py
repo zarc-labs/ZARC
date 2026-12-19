@@ -140,7 +140,7 @@ class CoordinatedUpdateLifecycleCampaignTests(unittest.TestCase):
 class CampaignCheckpointRefusalTests(unittest.TestCase):
     def setUp(self):
         import cryptography
-        if cryptography.__version__ != "50.0.0":
+        if cryptography.__version__ != "51.0.1":
             self.skipTest("required cryptography version unavailable")
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key = Ed25519PrivateKey.generate()

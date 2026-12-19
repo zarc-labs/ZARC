@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 571 |
-| of those, under `tests/` | 525 |
+| `test_*.py` files in the tree | 576 |
+| of those, under `tests/` | 530 |
 | discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 225 |
-| suites whose only command is the aggregate Python campaign | 205 |
+| suites reached by exactly one command | 230 |
+| suites whose only command is the aggregate Python campaign | 210 |
 | suites with no CI command | 1 |
-| CI source files parsed | 126 |
+| CI source files parsed | 128 |
 
 ## How discovery is rooted
 
@@ -159,7 +159,12 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_native_sdk_surface.py` | 1 | 1 | 0 |
 | `tests/test_native_source_anchors.py` | 1 | 1 | 0 |
 | `tests/test_need_review.py` | 1 | 1 | 0 |
+| `tests/test_oaif200_canonical_anchors.py` | 1 | 0 | 1 |
+| `tests/test_oaif_200_cross_product_e2e.py` | 1 | 0 | 1 |
+| `tests/test_oaif_200_shared_vectors.py` | 1 | 0 | 1 |
+| `tests/test_oaif_candidate_authority.py` | 1 | 0 | 1 |
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
+| `tests/test_oaif_vendor_subset.py` | 1 | 0 | 1 |
 | `tests/test_offline_gate_selection_parity.py` | 1 | 0 | 1 |
 | `tests/test_outreach_gate.py` | 1 | 1 | 0 |
 | `tests/test_owner_decisions.py` | 1 | 1 | 0 |
@@ -302,7 +307,7 @@ per-suite executor list is in `test-command-map.json`.
   the only executor for the count shown above, so its prerequisites bound how much of the
   inventory produces evidence in a given run.
 - Coverage is out of scope: `pyproject.toml` declares `[tool.coverage.run]` and
-  `.github/dependencies/verification-requirements.txt` pins `coverage==7.6.12`, but no workflow
+  `.github/dependencies/verification-requirements.txt` pins `coverage==7.16.2`, but no workflow
   invokes it — `grep -rnE -- '-m coverage|pytest-cov|--cov ' .github/` and
   `grep -rnE 'coverage (run|report|combine|html)' .github/` both match nothing. The one
   `--coverage` occurrence in `verify-native-core.yml` is the C `gcov` compiler flag, not a

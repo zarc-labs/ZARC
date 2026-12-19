@@ -1,0 +1,39 @@
+format: oaif/2.0.0
+id: org.example.bench_wheel_speed
+version: 1.0.0
+description: Synthetic bench wheel-speed samples; no actual vehicle control.
+members:
+  speed:
+    kind: stream
+    type: uint16
+    unit: km/h
+    range:
+    - '0'
+    - '400'
+profiles:
+- embedded
+- realtime
+- streaming
+facets:
+  resource:
+    max_payload_bytes: 16
+    max_memory_bytes: 4096
+    max_concurrency: 1
+    allocation: static
+  timing:
+    class: hard
+    clock:
+      id: local_mono
+      kind: monotonic
+    deadline_ns: '5000000'
+    freshness_ns: '20000000'
+    jitter_ns: '1000000'
+    period_ns: '10000000'
+    on_miss: discard
+  delivery:
+    reliability: best_effort
+    ordering: per_source
+    queue_depth: 8
+    history: 1
+    overflow: drop_oldest
+    deduplication: none

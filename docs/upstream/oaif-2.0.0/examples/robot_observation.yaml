@@ -1,0 +1,70 @@
+format: oaif/2.0.0
+id: org.example.robot_pose
+version: 1.0.0
+description: Synthetic robot pose observation, not an actuation interface.
+types:
+  Metres:
+    kind: scalar
+    base: float32
+    unit: m
+    range:
+    - '-10'
+    - '10'
+  Pose:
+    kind: record
+    fields:
+      x:
+        type: Metres
+        required: true
+      y:
+        type: Metres
+        required: true
+      z:
+        type: Metres
+        required: true
+members:
+  pose:
+    kind: stream
+    type: Pose
+profiles:
+- robotics
+- realtime
+- streaming
+- secure
+facets:
+  robotics:
+    frames:
+    - world
+    - base
+    reference_frame: world
+    convention: right-handed Cartesian metres
+    time_semantics: Sample production clock
+  timing:
+    class: firm
+    clock:
+      id: local_mono
+      kind: monotonic
+    deadline_ns: '5000000'
+    freshness_ns: '20000000'
+    jitter_ns: '1000000'
+    period_ns: '10000000'
+    on_miss: discard
+  resource:
+    max_payload_bytes: 65536
+    max_memory_bytes: 262144
+    max_concurrency: 4
+    allocation: bounded
+  delivery:
+    reliability: best_effort
+    ordering: per_source
+    queue_depth: 8
+    history: 1
+    overflow: drop_oldest
+    deduplication: none
+  trust:
+    identity: mutual
+    policy_ref: example-policy:review-only
+    integrity: true
+    confidentiality: true
+    audit: true
+    revocation: required

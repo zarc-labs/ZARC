@@ -43,6 +43,12 @@ STATEFUL_CONTRACTS = {
 }
 
 # Per-contract file references resolved relative to the OAIF checkout root.
+# These paths belong to the 0.1.0-candidate.1 DRAFT layout. None of them exists at the
+# OAIF 2.0.0 candidate revision, which replaced specifications/ with specification/,
+# dropped test-vectors/, registry/, conformance/ and candidates/0.1.0-candidate.1, and
+# moved the contract examples into examples/. The map is retained because the DRAFT
+# surface is still this module's authority; the 2.0.0 path is the separate quarantined
+# candidate package and is not a replacement for it.
 SURFACE_FILES = {
     OBSERVATION_CONTRACT: {
         "specification": "specifications/draft-observation-profile.md",
@@ -63,6 +69,24 @@ STATEFUL_SPECIFICATION = "specifications/draft-stateful-profile.md"
 STATEFUL_VECTORS = "test-vectors/draft-stateful-v1.json"
 REGISTRY = "registry/draft-interfaces.json"
 CANDIDATE_DIRECTORY = "candidates/0.1.0-candidate.1"
+
+# Surfaces this DRAFT consumer reads that the OAIF 2.0.0 candidate no longer ships.
+# Recorded rather than assumed: a checkout can be present and correct and still carry
+# none of these paths, and reporting that as "absent" hid the real distinction.
+RETIRED_LEGACY_SURFACE = (
+    CANDIDATE_DIRECTORY, "specifications", "conformance", "test-vectors", "registry")
+# OAIF 2.0.0 ships specification/ (singular) and retired specifications/. The predicate
+# below used to demand the plural form, so a correct 2.0.0 checkout classified as
+# incomplete and the distinction between "different release" and "broken checkout" was
+# lost.
+CANDIDATE_SPECIFICATION_DIRECTORY = "specification"
+LEGACY_SPECIFICATION_DIRECTORY = "specifications"
+# Cutover of this module onto the 2.0.0 surface is an open, unauthorized work item; the
+# reason strings name it so a refusal reads as a tracked gap and not as an accident.
+CONSUMER_CUTOVER_ISSUE = (
+    "OAIF issue #60 (prepare consumer adapters and immutable digest pins without changing "
+    "current authority)")
+CANDIDATE_CONSUMER_PACKAGE = "engineering.integration.oaif_candidate"
 
 
 def repository_root() -> Path:
@@ -101,12 +125,69 @@ def sha256_object(value) -> str:
 
 
 def _oaif_checkout_status(candidate: Path) -> str:
-    """Classify a candidate path: ``valid``, ``incomplete`` or ``absent``."""
+    """Classify a candidate path by the layout it actually carries.
+
+    ``legacy`` is the 0.1.0-candidate.1 DRAFT layout this module reads, ``oaif200`` is
+    the 2.0.0 candidate layout whose specification directory is singular, ``incomplete``
+    is an existing directory in neither layout and ``absent`` is no directory at all.
+
+    The two live layouts were previously collapsed into a single ``incomplete`` verdict
+    behind a ``valid``/``incomplete`` binary, which made a correct 2.0.0 checkout
+    indistinguishable from a broken one and hid the retirement of the DRAFT surface
+    behind a generic "checkout unavailable" reason.
+    """
     if not candidate.is_dir():
         return "absent"
-    if (candidate / "schemas").is_dir() and (candidate / "specifications").is_dir():
-        return "valid"
+    # schemas/ is required by both live layouts; without it the directory matches neither.
+    if not (candidate / "schemas").is_dir():
+        return "incomplete"
+    if (candidate / LEGACY_SPECIFICATION_DIRECTORY).is_dir():
+        return "legacy"
+    if (candidate / CANDIDATE_SPECIFICATION_DIRECTORY).is_dir():
+        return "oaif200"
     return "incomplete"
+
+
+def describe_checkout(candidate) -> dict:
+    """Report a checkout's layout and how much of the legacy surface survives in it.
+
+    Counts are measured from the filesystem, never asserted, so a caller can tell a
+    correct-but-retired checkout apart from a damaged one and from no checkout at all.
+    """
+    candidate = Path(candidate)
+    status = _oaif_checkout_status(candidate)
+    legacy = candidate / LEGACY_SPECIFICATION_DIRECTORY
+    candidate_spec = candidate / CANDIDATE_SPECIFICATION_DIRECTORY
+    return {
+        "path": str(candidate),
+        "present": candidate.is_dir(),
+        "status": status,
+        # Only the legacy layout carries the surface this module reads. A 2.0.0 checkout
+        # is deliberately not treated as resolvable: cutover is NOT_AUTHORIZED.
+        "resolves_for_draft_surface": status == "legacy",
+        "retired_paths": [name for name in RETIRED_LEGACY_SURFACE
+                          if (candidate / name).exists()],
+        "legacy_specification_count": (len(list(legacy.glob("draft-*.md")))
+                                       if legacy.is_dir() else 0),
+        "candidate_specification_count": (len(list(candidate_spec.glob("*.md")))
+                                          if candidate_spec.is_dir() else 0),
+    }
+
+
+def _retirement_reason(candidate: Path, origin: str, source) -> str:
+    """State plainly that a 2.0.0 checkout does not carry the retired DRAFT surface."""
+    return (f"OAIF checkout at {candidate} is an OAIF 2.0.0 candidate checkout "
+            f"(schemas/ and {CANDIDATE_SPECIFICATION_DIRECTORY}/) and does not carry the "
+            f"retired DRAFT surface this module reads ({', '.join(RETIRED_LEGACY_SURFACE)}); "
+            f"consumer cutover is NOT_AUTHORIZED at that revision and is tracked by "
+            f"{CONSUMER_CUTOVER_ISSUE}; the candidate consumer path is "
+            f"{CANDIDATE_CONSUMER_PACKAGE} (resolved from {origin}='{source}')")
+
+
+def _incomplete_reason(candidate: Path, origin: str, source) -> str:
+    return (f"OAIF checkout at {candidate} lacks schemas/ and either "
+            f"{LEGACY_SPECIFICATION_DIRECTORY}/ or {CANDIDATE_SPECIFICATION_DIRECTORY}/ "
+            f"(resolved from {origin}='{source}')")
 
 
 def resolve_oaif_root(root=None):
@@ -115,10 +196,14 @@ def resolve_oaif_root(root=None):
     Precedence: an explicit ``root`` argument, then ``OAIF_ROOT`` from the
     environment, then the default candidates ``../OAIF`` and ``../../OAIF``
     relative to the repository root. For explicit and environment sources the
-    named location must itself be a valid checkout (no fall-through). For the
-    default candidates the first *valid* checkout wins; an existing but
-    incomplete directory does not mask a later valid candidate. A missing or
-    invalid checkout yields ``(None, reason)``.
+    named location must itself be a checkout this module can read (no
+    fall-through). For the default candidates the first *legacy* checkout wins;
+    an existing but incomplete directory does not mask a later legacy candidate.
+
+    Only the legacy DRAFT layout satisfies this module, because only that layout
+    carries the surface it reads. A 2.0.0 candidate checkout is reported as a
+    retired surface with its own reason, never as an absent checkout and never as
+    a valid one. A missing or invalid checkout yields ``(None, reason)``.
     """
     if root is not None:
         source, origin = str(root), "explicit"
@@ -134,27 +219,35 @@ def resolve_oaif_root(root=None):
             candidate = repository_root() / candidate
         candidate = candidate.resolve()
         status = _oaif_checkout_status(candidate)
-        if status == "valid":
+        if status == "legacy":
             return candidate, None
         if status == "absent":
             return None, (f"OAIF checkout absent at {candidate} "
                           f"(resolved from {origin}='{source}')")
-        return None, (f"OAIF checkout at {candidate} lacks schemas/ or specifications/ "
-                      f"(resolved from {origin}='{source}')")
-    # Default: try each candidate in order; the first valid checkout wins.
+        if status == "oaif200":
+            return None, _retirement_reason(candidate, origin, source)
+        return None, _incomplete_reason(candidate, origin, source)
+    # Default: try each candidate in order; the first legacy checkout wins.
     resolved_base = repository_root()
     candidates = [ (resolved_base / rel).resolve() for rel in DEFAULT_OAIF_ROOT_CANDIDATES ]
+    first_candidate_checkout = None
     first_incomplete = None
     for candidate in candidates:
         status = _oaif_checkout_status(candidate)
-        if status == "valid":
+        if status == "legacy":
             return candidate, None
+        if status == "oaif200" and first_candidate_checkout is None:
+            first_candidate_checkout = candidate
         if status == "incomplete" and first_incomplete is None:
             first_incomplete = candidate
     listing = ", ".join(str(c) for c in candidates)
+    if first_candidate_checkout is not None:
+        return None, _retirement_reason(first_candidate_checkout, "default", listing)
     if first_incomplete is not None:
-        return None, (f"OAIF checkout at {first_incomplete} lacks schemas/ or specifications/ "
-                      f"(resolved from default: no valid candidate among ({listing}))")
+        return None, (f"OAIF checkout at {first_incomplete} lacks schemas/ and either "
+                      f"{LEGACY_SPECIFICATION_DIRECTORY}/ or "
+                      f"{CANDIDATE_SPECIFICATION_DIRECTORY}/ "
+                      f"(resolved from default: no legacy candidate among ({listing}))")
     return None, (f"OAIF checkout absent (resolved from default: no candidate "
                   f"directory exists among ({listing}))")
 
@@ -331,6 +424,10 @@ __all__ = [
     "ENVELOPE_CONTRACT",
     "NEGOTIATED_ADMISSION_CONTRACT",
     "STATEFUL_CONTRACTS",
+    "RETIRED_LEGACY_SURFACE",
+    "CONSUMER_CUTOVER_ISSUE",
+    "CANDIDATE_CONSUMER_PACKAGE",
+    "describe_checkout",
     "resolve_oaif_root",
     "load_surface",
     "candidate_comparison",

@@ -10,7 +10,7 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -29,8 +29,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest tests.test_repository_inventory -v
-          git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/audit-studio"
-          git -C "$RUNNER_TEMP/audit-studio" fetch --no-tags origin main
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=5 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/audit-studio"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=5 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" -C "$RUNNER_TEMP/audit-studio" fetch --no-tags origin main
           git -C "$RUNNER_TEMP/audit-studio" checkout --detach "$STUDIO_COMMIT"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin.sh" "$RUNNER_TEMP/audit-studio" https://github.com/zarc-labs/ZARC-Studio.git error
           mkdir -p "$RUNNER_TEMP/repository-inventory"
@@ -53,7 +55,30 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest tests.test_migration_references -v
-          git clone --no-checkout https://github.com/zarc-labs/OAIF.git "$RUNNER_TEMP/migration-oaif"
+          GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=120 GIT_FETCH_RETRY_DELAY=5 \
+            bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --no-checkout https://github.com/zarc-labs/OAIF.git "$RUNNER_TEMP/migration-oaif"
+          # Record which OAIF revision this gate describes. The clone above is
+          # --no-checkout: it fetches the full object store but produces no worktree,
+          # so no OAIF revision is "consumed" as files. The revisions actually resolved
+          # are the ones recorded per leg in docs/governance/zero-legacy-migration-inventory.json,
+          # which is migration-references' INVENTORY input (migration_references.py:10).
+          # Unlike the Studio steps above, there is no OAIF pin file to detach against,
+          # so the candidate identity is stated here and written to the job summary.
+          # OAIF 2.0.0 is a review candidate only: this records identity, it authorizes
+          # nothing and cut over nothing. The frozen candidate is a permanent ancestor of
+          # OAIF main, so the existence check below fails only if that commit were really
+          # gone, which is the answer we want rather than a silent pass.
+          OAIF_FROZEN_CANDIDATE=932cdee7d47ff94adbf844ca27daca90bb932a30
+          git -C "$RUNNER_TEMP/migration-oaif" cat-file -e "${OAIF_FROZEN_CANDIDATE}^{commit}"
+          {
+            echo "### OAIF revision consumed by this gate"
+            echo ""
+            echo "- frozen review candidate: \`$OAIF_FROZEN_CANDIDATE\` (OAIF 2.0.0)"
+            echo "- candidate authorization: NOT_AUTHORIZED (review only; no normative admission, no cutover)"
+            echo "- worktree checked out: none (\`--no-checkout\` clone, object store only)"
+            echo "- revisions resolved by the step below: those recorded per leg in \`docs/governance/zero-legacy-migration-inventory.json\`"
+            echo "- stale-reference disposition register: \`docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json\`"
+          } >> "$GITHUB_STEP_SUMMARY"
           python3 -m engineering verification migration-references \
             --studio-root "$RUNNER_TEMP/audit-studio" \
             --oaif-root "$RUNNER_TEMP/migration-oaif" \
