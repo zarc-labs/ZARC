@@ -96,6 +96,8 @@ The owner authorised taking every recommended decision on their behalf. Each row
 | Z-13 | **Not instantiated, and not instrumented either.** `12-safety.md:64` scopes TARA to a *selected* security profile, and `approval.json` records `selected_scope: null`, `signer: null`, `status: PENDING` | The blocker is recorded precisely instead of generically, with the field that names it | Does not fabricate a profile selection, an item boundary or a risk value. `approval.json` is §30 baseline state that the 2026-12-18 delegation explicitly cannot change |
 | Z-10 | **Excluded.** Hardware and target work is outside the authorised scope | Unchanged; `physical-hil-conformance-campaign.md` remains the turnkey instrument for the L6/L7 layers | Does not assert any physical result or conformance level above C0 |
 
+The promotion-route decision is recorded separately in `docs/governance/delegated-decisions-2026-12-19.md` under provenance `DELEGATED_AGENT_OWNER_2026-12-19`. That record adopts the measured legacy branch protection as-is, edits no ruleset, and hands back promoting `main` until a consolidated verdict has concluded for the tip being moved — the same gate this section's Z-02 closure depends on, so the two records are complementary rather than competing.
+
 ## 4. Closed without code because the premise did not survive measurement
 
 | Finding | Reviewer's claim | Measured state |
