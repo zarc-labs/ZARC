@@ -185,6 +185,17 @@ authorized cutover" — verbatim in meaning.
 would cite a revision its own binding block does not name. Registered as SR-13. Needs a
 single owner decision applied to line 11 and both evidence strings together.
 
+*Resolved 2026-12-19T17:36Z without moving line 11, and recorded in the stale-reference inventory under
+`sr13_status_recheck_2026-12-19`. `bf8f435e` added `bound_revisions.oaif_2_0_0_frozen_review_candidate`
+= `932cdee7` beside the retained historical anchor, with a verification clause stating that line 11 is
+the 2026-12-18 anchor and **not** the revision ZARC currently consumes, so the binding block now names
+the revision its own CMP rows measure. `66a579d5` repointed README.md:30 and README.md:61 from a
+`/tree/main/specification` URL to `/tree/932cdee7d47ff94adbf844ca27daca90bb932a30/specification`;
+re-measured on this branch, `grep -c 'OAIF/tree/main' README.md` returns 0 and exactly those two lines
+carry a pinned `OAIF/tree/` form. Neither commit changes the authorization state: OAIF
+`governance/release-gates.json` at `932cdee7` still reads `gates.consumer_cutover` = `NOT_AUTHORIZED`
+and `gates.normative_admission` = `NOT_APPROVED`.*
+
 #1533 also leaves `docs/oaif-review-pin.json` alone, which matches §4 above. No conflict
 between the two branches' scopes was found beyond the four rows above, which this branch
 does not touch.
@@ -227,7 +238,10 @@ does not touch.
 4. **Owner decision**: close `zero-legacy-migration-inventory-2026-12-18.md` ODR-2 as
    superseded by the 2.0.0 clean sheet, in a new dated record, not by editing that file.
 5. **Owner decision**: whether the registry's `bound_revisions.oaif` moves to `932cdee7`
-   (SR-13).
+   (SR-13). *Answered in a different form on 2026-12-19 by `bf8f435e`, which named the candidate as a
+   second band instead of moving the historical anchor, so the contradiction is gone without an
+   implicit repoint. Which band the registry treats as authoritative remains an owner disposition, and
+   so does the cutover itself.*
 6. **Terminology inventory**: measured twice, not asserted. At `origin/pre-main` the command
    `PYTHONPATH=src python -m engineering publication check-terminology --enforce` exits non-zero
    with `avoid: 0` and `review: 2`. Both findings name a legacy two-word approval term as it is

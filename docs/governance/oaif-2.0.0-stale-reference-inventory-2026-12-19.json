@@ -586,5 +586,26 @@
     "Any disposition that belongs on the 26 files. Naming them is not adjudicating them."
    ],
    "honesty": "AI-assisted engineering by a delegated agent identity. This block is a dated measurement of a record in this repository, not an independent review, an admission, an authorisation, a cutover or an acceptance, and it records no reviewer, approver or review date. RC-2 and RC-5 name limits of what could be recovered, not proof that a step was skipped."
+  },
+  "sr13_status_recheck_2026-12-19": {
+    "measured_utc": "2026-12-19T17:36:22Z",
+    "recorded_by": "DELEGATED_AGENT_REMEDIATION_2026-12-19 review-driven remediation",
+    "nothing_above_is_rewritten": "The SR-13 row, its disposition and its status string are kept verbatim as the 2026-12-19T04:22:04Z record, together with summary_counts. This block is a dated sibling that answers the not_rechecked item 'The rows' own factual assertions were not re-read against current bytes' for one row.",
+    "row_under_test": "SR-13 (docs/governance/component-ownership-registry.json:11), status BLOCKED_PENDING_APPROVAL.",
+    "premise_that_no_longer_holds": "The row says the registry 'would cite a revision its own binding block does not name'. Measured at main e437bab0321f2870d4a754097e2be3ea70c1ce5f the binding block does name it: bound_revisions.oaif_2_0_0_frozen_review_candidate is 932cdee7d47ff94adbf844ca27daca90bb932a30 on line 12, bound_revisions.oaif remains 0ca442da3ea61d6a2673d86fd63c2f3dbef164bb on line 11, and the verification clause states in terms that line 11 is the 2026-12-18 historical anchor, is deliberately retained, and is 'NOT a statement of the OAIF revision ZARC currently consumes'. The split the row describes is therefore closed by naming both bands rather than by repointing line 11.",
+    "resolved_by": [
+      {
+        "commit": "bf8f435e8ff59b899a5bc2cd2025eff6964d034c",
+        "subject": "fix(gov): name the OAIF 2.0.0 candidate band in the ownership registry (RI-03)"
+      },
+      {
+        "commit": "66a579d5",
+        "subject": "docs(governance): record the OAIF 2.0.0 candidate migration and pin consumer prose",
+        "measured_effect": "README.md:30 and README.md:61 both link https://github.com/zarc-labs/OAIF/tree/932cdee7d47ff94adbf844ca27daca90bb932a30/specification, so neither resolves through a floating branch any more. Re-measured with git show HEAD:README.md | grep -n 'OAIF/tree/': exactly those two lines, and no /tree/main/ form remains in the file."
+      }
+    ],
+    "remote_reverification": "Re-run of the row's own method against the OAIF remote rather than a local ref: gh api repos/zarc-labs/OAIF/commits/932cdee7... returns commit tree 69285762bd0720a38ba51d8f2b89a501153d3cf2; gh api 'repos/zarc-labs/OAIF/contents/specification?ref=932cdee7...' returns 10 entries; the same query at 0ca442da... returns 404, which is the positive control that the path query distinguishes the two revisions.",
+    "status_string_left_in_place_and_why": "The token BLOCKED_PENDING_APPROVAL appears 33 times across 9 tracked paths, including docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json (derived by src/engineering/tooling/verification/oaif200_cross_repo_inventory.py) and summary_counts in this file. Rewriting one occurrence would desynchronise that chain and would require recomputing the machine tally, so the sweep belongs to the register owner as one package. This block records the resolution instead of half-applying it; issue https://github.com/zarc-labs/ZARC/issues/1537 is closed against the two commits above, not against an edit to this row.",
+    "not_claimed": "This does not authorise a consumer cutover, does not change docs/oaif-review-pin.json or docs/oaif-2.0.0-candidate-pin.json, and does not make the candidate a normative specification: OAIF governance/release-gates.json at 932cdee7 still reads gates.consumer_cutover NOT_AUTHORIZED and gates.normative_admission NOT_APPROVED, re-measured at 2026-12-19T17:37Z with gh api and the raw accept header. Which revision the registry treats as authoritative remains an owner disposition; naming both bands removes the contradiction, it does not decide the question."
   }
 }
