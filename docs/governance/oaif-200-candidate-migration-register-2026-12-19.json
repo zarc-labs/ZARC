@@ -1581,7 +1581,7 @@
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6
     },
-    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. 38 surface rows and 15 residual issues after MR-38 merged the concurrently landed candidate band and RI-15 recorded the duplicated read dialect it exposed. Recomputed at 5d14ff9a; the tally is unchanged (38 surface rows, 15 residual issues, 2 blocker / 5 major / 8 minor) because the campaign-close commits touch records, not surfaces.",
+    "note": "Every number in this object is computed from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, never transcribed from prose; a prior revision of this note carried '38 surface rows and 15 residual issues, 2 blocker / 5 major / 8 minor', which this recomputation supersedes because RI-16 and RI-17 were added after it was written - the exact failure mode a derived counter is supposed to prevent, caught by re-running the derivation instead of re-reading the sentence. Current: 38 surface rows, 17 residual issues (2 blocker / 6 major / 9 minor), 6 unimplemented_and_blocked rows. 'blocked_items' counts unimplemented_and_blocked[], not residual issues - the two are different sets whose counts happen to be 6 and 17 here; they are not interchangeable and a reader must not add them. RI-16 describes an OPEN unmerged PR and RI-17 describes upstream movement; neither changed a surface row, which is why rows stayed 38.",
     "residual_issues_with_evidence": 9,
     "gating_findings_open_at_final_tip": 0
   }
