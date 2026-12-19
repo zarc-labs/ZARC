@@ -308,6 +308,18 @@ concludes. No row above cites an in-flight run as verification.
    in place with its date instead of being quietly rewritten. The concurrently landed
    `oaif-2.0.0-candidate-consumption-2026-12-19.md` says the same about itself, in its own opening section.
 
+7. **One row is about to stop being true of the repository, and no row here moved because of it.** Open PR
+   #1535 (head `67af0dfc`, not merged) adds `src/engineering/oaif2/{canonical.py,yaml_subset.py,crosscheck.py}`
+   — a third canonicalisation implementation and a second YAML parser. Read at that ref, its suite already
+   asserts what `D-09` records as absent: `test_oaif2_canonical_core.py:154` refuses YAML decimal and
+   exponent tokens, and `:229` proves the no-trailing-LF rule through `parse_yaml`
+   (`digest(parse_yaml(b"a: 1")) == digest(parse_yaml(b"a: 1\n"))`). So if it lands, `D-09`'s *reason* changes
+   again — ZARC's half becomes "a YAML path whose refusals are asserted", Studio's stays "no parser" — while
+   the token stays `NOT_RUN`, because an agreement row needs both sides. `canonical.py:81` sorts with
+   `sorted(value)` over Python `str` keys, so its ordering is code-point and satisfies `core.md:26`; the
+   concern is not that it is wrong, it is that three implementations agree by docstring rather than by one
+   test. Carried as `RI-16`, and deliberately kept out of the rows until it merges.
+
 ## Non-claims
 
 No authorized cutover occurred or is claimed. No OAIF gate was altered, bypassed, self-certified or

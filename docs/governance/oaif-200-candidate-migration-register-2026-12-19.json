@@ -1351,10 +1351,29 @@
         "grep of source.py shows the refusal machinery defined locally: def canonical_integer, def refuse_number, def unique_pairs, def _scan_json_depth, def parse_json, def parse_yaml, def _parse_yaml_events, def check_tree - none of them imported from the candidate authority",
         "neither suite references the other's fixture: tests/test_oaif200_canonical_anchors.py binds vectors/oaif200-anchor-set.json (31 upstream-file anchors) while tests/test_oaif_200_shared_vectors.py binds tests/fixtures/oaif-200/vectors.json (22 rule vectors) - so no test currently notices if the two readers disagree about what to refuse",
         "the two implementations also differ in kind, not just location: theirs bounds nesting depth and file size and refuses -0 as a non-canonical integer token, claims this campaign's module does not make and therefore does not test",
-        "measured coexistence, not measured agreement: 28 tests OK together says both suites pass, which is weaker than one suite passing would say about one implementation being the authority"
+        "measured coexistence, not measured agreement: 28 tests OK together says both suites pass, which is weaker than one suite passing would say about one implementation being the authority",
+        "SCOPE EXTENSION 2026-12-19, recorded while still in flight: open PR #1535 would add a third implementation on the same clause (see RI-16), so the two-reader gap measured here is the current state, not the ceiling. RI-15 stays stated as measured - two readers at this tip - rather than pre-emptively widened to a branch that has not landed."
       ],
       "would_resolve": "An owner decision on which module is the read-dialect authority for the candidate band. Either the two collapse onto one reader, or the surviving split is documented with its reason and a cross-check that feeds the same refusal vectors to both readers so a divergence becomes a test failure instead of a silent difference. Nothing in this campaign may make that choice: it moves another session's landed code.",
       "owner_boundary": "Owner decision spanning two work packages that both reached main-adjacent state independently. Recording the duplication is in scope for a delegated agent; resolving it is not."
+    },
+    {
+      "id": "RI-16",
+      "priority": "major",
+      "repository": "zarc-labs/ZARC",
+      "path_line": "src/engineering/oaif2/canonical.py, src/engineering/oaif2/yaml_subset.py, src/engineering/oaif2/crosscheck.py, tests/test_oaif2_canonical_core.py (all at PR #1535 head 67af0dfc, which is OPEN and NOT landed)",
+      "disposition": "BLOCKED_PENDING_APPROVAL",
+      "issue": "A third canonicalisation implementation and a second YAML subset parser are in flight in the same repository, on an open pull request this campaign neither authored nor merged. RI-14 recorded one delegation and RI-15 recorded two read-dialect implementations; if #1535 lands without an owner decision on which module is the canonical authority, ZARC carries three canonicalisers whose agreement is asserted in three separate docstrings and enforced by no single test. This is recorded now, while it is still a preview, because the alternative is discovering it from a merge conflict.",
+      "evidence": [
+        "measured at ref 67af0dfc through the contents API, not from a checkout: canonical.py opens \"It is an OAIF-declared profile, explicitly not RFC 8785 compatible, so the encoder is written here instead of borrowing a generic JSON library's defaults\" - a standalone encoder, not a re-export of engineering.local_exchange.serialization, which is the delegation RI-14 and integration/oaif_candidate/representation.py both chose",
+        "its ordering is nonetheless correct: canonical.py:81 does `for position, key in enumerate(sorted(value))` over Python str keys, i.e. code-point order, satisfying core.md:26 for the reason D-02 says eight Studio sites do not",
+        "yaml_subset.py supplies parse_yaml and crosscheck.py recomputes the pinned OAIF contract digests \"from scratch with ZARC's own restricted parser and canonicalizer\", which is a genuine independent-derivation capability this campaign's fixture does not have and should not claim",
+        "and tests/test_oaif2_canonical_core.py exercises the YAML refusals that matrix row D-09 records as absent on both sides: :154 test_yaml_decimal_and_exponent_tokens_are_refused, :144 digest(parse_yaml(blob)) == contract.digest(contract.parse_yaml(blob)), :229 digest(parse_yaml(b'a: 1')) == digest(parse_yaml(b'a: 1\\n')) - the no-trailing-LF rule proven through a YAML path - with 15 assertRaises/InvalidContract sites in the file",
+        "file-level overlap with PR #1540 is confined to generated artifacts: package-layering.json, package-layering.md, the review-register snapshot, test-command-map.json and .md (comm -12 of the two gh pr view --json files listings). No src/ or tests/ path collides, so the collision is the regeneration duty, not a merge conflict to hand-resolve"
+      ],
+      "would_resolve": "An owner decision on canonical authority across three candidate implementations, and one cross-refusal test that feeds the same core.md:24 vectors to every surviving reader. Note what would NOT resolve it: crosscheck.py cross-verifies ZARC against UPSTREAM pinned digests, which is a different axis from cross-verifying ZARC's readers against each other - the latter is the gap RI-15 names and this row repeats.",
+      "owner_boundary": "The decision spans three work packages that reached candidate state independently. A delegated agent may read an open PR and record what it will change; it may not merge another session's branch, retitle its module, or retire it.",
+      "prerequisite": "Re-measure D-09, D-15, RI-14 and RI-15 against the tree after any merge of #1535. Do not treat this row as describing landed code - it describes 67af0dfc, which is OPEN."
     }
   ],
   "non_claims": [
@@ -1527,7 +1546,7 @@
     },
     "residual_issues_by_priority": {
       "blocker": 2,
-      "major": 5,
+      "major": 6,
       "minor": 8
     },
     "blocked_items": 6,
@@ -1537,7 +1556,7 @@
     "mutable_branch_urls_fixed": 3,
     "gating_findings_introduced_by_vendoring": 32,
     "gating_findings_introduced_by_this_change": 0,
-    "residual_issues_total": 15,
+    "residual_issues_total": 16,
     "unimplemented_and_blocked_rows": 6,
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6
