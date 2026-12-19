@@ -108,12 +108,25 @@ revisions that landed:
 Three CI-model facts govern how any of the above must be read, each re-verified at the tip named
 below rather than recalled:
 
-- **ZARC's required pre-merge check runs no tests.** `PREMERGE_GATES` at
-  `aggregate_verification.py:275` is four documentation/architecture jobs.
+- **ZARC's required pre-merge check runs ten unittest modules, 141 tests.** This corrects the
+  sentence this record carried from a draft — "the required pre-merge check runs no tests" — which
+  was false when written. `PREMERGE_GATES` at `aggregate_verification.py:275` is four gate *names*,
+  and `GATE_WORKFLOWS` resolves each to a workflow that executes real modules:
+  `verify-architecture.yml` lines 33, 35, 43, 56, 62, 64, 66 (seven modules);
+  `verify-clause-review.yml` line 29; `verify-requirement-review.yml` lines 22 and 27;
+  `verify-package-layering.yml` names no `unittest` module but runs a generated-import census and
+  an approval-state reconciliation as separate jobs. Measured at this tip, each module run
+  individually with `PYTHONPATH=src`: 8 + 35 + 3 + 23 + 15 + 41 + 3 + 6 + 4 + 3 = **141 tests, 0
+  failed, 0 skipped**. The seventh architecture module, `tests.test_review_register_currency`,
+  arrived with PR #1574 and is the reason the register cannot go stale on `pre-main` again.
 - **ZARC does gate pull requests, but only with that subset.**
   `premerge-verification.yml` has `pull_request: branches:[pre-main]` plus `workflow_dispatch`, so a
-  structural break is refused before it lands — and test health is not one of the things it refuses.
-  13 of ZARC's 59 workflow files mention `pull_request`; this is the one with a real PR trigger.
+  structural break is refused before it lands — including the record-integrity regressions above.
+  What it does not refuse is anything needing provisioning beyond `setup-python`: native builds,
+  Renode/SIL Kit, target images, installed-candidate checks, Studio journeys, and the dated
+  inventory legs are all deferred by the workflow's own header, and the subset is not the
+  consolidated verdict. 13 of ZARC's 59 workflow files mention `pull_request`; this is the one with a
+  real PR trigger.
 - **Studio has no PR trigger at all.** Its 3 mentioning files are prose or `workflow_call` inputs;
   `generated-surface-drift.yml` fires on `push:[pre-main]`, which is why that gate has a completed
   green run at `fbc8c8dc` without anyone dispatching it, and `main-verification-pilot.yml` fires on
@@ -195,6 +208,23 @@ and who may change each, are in the cutover plan.
    All four callers were repointed (3 workflows, 1 test) and the test's own assertions were moved to the
    new token so its non-vacuity survives the rename. Its `User-Agent` string is unchanged: it is request
    metadata, not a path. Verified green in the same checkout with the pin gate: 38 passed, 27 subtests.
+
+9. **`NOT_GATED` (residual M34, measured at `7223e889`)** — the OAIF-2.0.0 contract suites are
+   reachable only through the aggregate campaign, so a PR that re-breaks the pin vocabulary still
+   lands green. `git grep -l "tests.test_oaif200" HEAD -- .github/` returns **empty** (positive
+   control: the same pattern matches files under `docs/governance/` at the same revision), and the
+   regenerated command map lists one executor for each of them —
+   `.github/scripts/full-python-campaign.sh`, which reaches them by `python -m unittest discover -s
+   tests -t .` at line 101 and runs inside `native-review.yml`, i.e. after merge. **All ten** mapped
+   `test_oaif200_*` suites are in this state, read out of
+   `docs/verification/test-command-map.json` as committed at this tip: `candidate_pin` (41
+   tests), `cross_repo_inventory` (20), `canonical_anchors`, `contract_surface`,
+   `format_token_coverage`, `legacy_token_adjudication`, `read_dialect_differential`,
+   `representation`, `source_rules`, `yaml_refusals`. The cheap fix is #1574's shape — a module step
+   inside one of the four already-called gate workflows plus an anti-regression guard — and it is
+   **not** blocked by the pre-merge honesty rule, which only restricts adding a new *gate*. Adding
+   these as a new `PREMERGE_GATES` entry would violate that rule, because no admitted consolidated
+   gate owns them.
 
 ## 7. Explicit non-claims
 
