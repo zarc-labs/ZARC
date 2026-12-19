@@ -177,7 +177,9 @@ semantic digests are recorded here. The measurement is revision-stamped rather t
   `test_zero_legacy_inventory_consistency` fail. Rebind `to.revision` to a commit that carries this
   record, then re-publish the review register last.
 - Cross-repo duplication: `docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` are both
-  in the accounted 46-path baseline (`docs/governance/prog-e/duplication-cross-repo-baseline.json`),
+  in the accounted cross-repo duplication baseline (`docs/governance/prog-e/duplication-cross-repo-baseline.json`,
+  46 paths when this decision was written; 134 after the 2026-12-19 vendoring extension listed in its
+  `extension` object, whose `measured` field notes these two rows are in no cross-repository group at that revision),
   and the gate fails on a *new* cross-repo exact-blob group whose ZARC path is unlisted. Diverging
   existing entries is safe; a byte-identical new authority pin in both repos would trip it.
   Studio's consumer pin is therefore deliberately not a copy.
