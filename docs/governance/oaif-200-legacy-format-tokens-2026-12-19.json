@@ -1,0 +1,1229 @@
+{
+  "schema": "oaif-200-legacy-format-token-adjudication/1",
+  "id": "zarc.oaif-200-legacy-format-token-adjudication",
+  "title": "Per-token adjudication of pre-2.0.0 OAIF format tokens in ZARC and ZARC-Studio",
+  "record_class": "Adjudication register. For every format token that the census finds outside the vendored 2.0.0 band, it names the disposition, the owner and the evidence class. It is not an approval, a retirement authorisation, a verification result or a cutover claim. It changes no pin and retires no path.",
+  "provenance": "DELEGATED_AGENT_ADJUDICATED_2026-12-19",
+  "recorded": "2026-12-19",
+  "review_attribution": "No reviewer, approver or review date is recorded; none was supplied. AI-assisted adjudication is not an independent approval.",
+  "residual": "RI-13",
+  "measured_at": {
+    "zarc_revision": "18b44a6fca48ec803e55c916fe1676b3c93c3620",
+    "zarc_pre_main": "18b44a6fca48ec803e55c916fe1676b3c93c3620",
+    "studio_revision": "78ff41f24b73148a6c97484b6d91f7c6b952b3dc",
+    "studio_pre_main": "78ff41f24b73148a6c97484b6d91f7c6b952b3dc",
+    "oaif_frozen_candidate": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "oaif_candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+    "built_utc": "2026-12-19T08:45:33Z"
+  },
+  "method": {
+    "tool": "tools/oaif200_token_census.py",
+    "token_pattern": "\\b(?:[a-z][a-z0-9]*\\.)?oaif(?:\\.[A-Za-z0-9][A-Za-z0-9_-]*)?/[0-9]+(?:\\.[0-9]+)*\\b",
+    "population": "git ls-files in each repository, text suffixes only, __pycache__ excluded",
+    "band_definition": "A token is CURRENT_2_0_0 if it occurs in the byte-verified vendored subset docs/upstream/oaif-2.0.0/; otherwise it is outside the band and must be adjudicated.",
+    "correction_to_prior_probe": "MEASURED CORRECTION 2026-12-19. RI-13 and matrix row D-16 recorded '18 distinct non-2.0.0 tokens in ZARC and 17 in Studio'. Re-derived with the census above: 17 distinct pre-2.0.0 tokens in ZARC and 29 in Studio, plus two ZARC-authored tokens in the 2.x band. The Studio figure is the one that was materially wrong; no defensible path rule reproduces 17. Two further defects in the earlier number: it was measured with a pattern anchored on 'oaif' rather than on the optional dotted namespace, which reports draft.oaif.observation/1 with its namespace stripped, a name that exists nowhere, and it counted the vendored band as 10 tokens where the vendored tree measures 13.",
+    "measurement_controls": "The census refuses to conclude on fewer than 500 tracked files, and the builder refuses to emit a record for a token absent from the adjudication table, so a token cannot be added to either tree without appearing here."
+  },
+  "measured_baseline": {
+    "vendored_2_0_0_band_size": 13,
+    "vendored_2_0_0_band": [
+      "oaif.baseline/2.0.0",
+      "oaif.binding-catalog/2.0.0",
+      "oaif.binding/2.0.0",
+      "oaif.composition/2.0.0",
+      "oaif.model-plan/2.0.0",
+      "oaif.native-plan/2.0.0",
+      "oaif.profiles/2",
+      "oaif.qualification-report/2.0.0",
+      "oaif.release-gates/2",
+      "oaif.review-payload/2.0.0",
+      "oaif.value/2.0.0",
+      "oaif.wire-plan/2.0.0",
+      "oaif/2.0.0"
+    ],
+    "repositories": {
+      "zarc-labs/ZARC": {
+        "tracked_files": 2790,
+        "pre_2_0_0_distinct_tokens": 17,
+        "out_of_band_distinct_tokens": 19,
+        "consumer_authored_2x_tokens": [
+          "draft.oaif.observation/2",
+          "oaif.consumer-review-pin/2"
+        ],
+        "vendored_byte_verified": true
+      },
+      "zarc-labs/ZARC-Studio": {
+        "tracked_files": 2837,
+        "pre_2_0_0_distinct_tokens": 29,
+        "out_of_band_distinct_tokens": 29,
+        "consumer_authored_2x_tokens": [],
+        "vendored_byte_verified": false
+      }
+    },
+    "total_adjudicated_tokens": 37,
+    "disposition_tally": {
+      "RETIRE_AFTER_AUTHORIZATION": 27,
+      "HISTORICAL_AUTHORIZED": 4,
+      "INTENTIONAL_NEGATIVE_CONTROL": 2,
+      "CONSUMER_OWNED_RECORD_SCHEMA": 3,
+      "CURRENT_2_0_0": 1
+    }
+  },
+  "disposition_vocabulary": {
+    "note": "The commissioning brief supplied four classes. Two more were necessary: the measured population contains tokens that are neither current, historical, stale nor retireable, and forcing them into the four would have produced exactly the kind of false finding this register exists to remove. The names HISTORICAL_AUTHORIZED and RETIRE_AFTER_AUTHORIZATION are reused deliberately from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json so the two registers share vocabulary; PRESERVE_AUTHORIZED_PATH there and HISTORICAL_AUTHORIZED here overlap and are cross-referenced per token rather than merged.",
+    "CURRENT_2_0_0": "Still a live 2.0.0-band token. Keep.",
+    "HISTORICAL_AUTHORIZED": "Referenced only inside a dated register, an immutable evidence snapshot or a preserved authorized record. Keep, and the site must itself state that it is historical; the historical_marker field quotes where it says so.",
+    "STALE_FIX": "The text is wrong about the present and was corrected in this change.",
+    "RETIRE_AFTER_AUTHORIZATION": "Production path that Milestone A may not touch. Not edited here; listed for the owner.",
+    "INTENTIONAL_NEGATIVE_CONTROL": "The token is present because a test requires a stale value to be refused. Correcting it would delete a rejection case. Not residue.",
+    "CONSUMER_OWNED_RECORD_SCHEMA": "The token is ZARC's or Studio's own record-format identifier, not an OAIF contract revision. The 'pre-2.0.0 format token' framing is a category error for these; they are kept and are out of scope for OAIF migration in either milestone."
+  },
+  "tokens": [
+    {
+      "token": "oaif.candidate-vectors/1",
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "campaign tooling owner",
+      "reason": "Schema identifier of ZARC's own candidate-vector report (oaif_candidate_vectors.py:372) and of the shared vector fixture it validates (vectors.json:103). It names a ZARC record format, not an OAIF contract revision, so it is not migration residue and Milestone B retirement does not apply. Changing it desynchronises the byte-identical fixture.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 5,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1333",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:207",
+            "src/engineering/tooling/verification/oaif_candidate_vectors.py:372",
+            "tests/fixtures/oaif-200/vectors.json:103"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "tests/fixtures/oaif-200/vectors.json:103",
+            "tests/zarc-oaif-200-vectors.test.mjs:97"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.consumer-candidate-reference/1",
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio reference-record generator owner",
+      "reason": "Schema of Studio's generated docs/oaif-2.0.0-candidate-reference.json, asserted by tests/zarc-oaif-200-reference.test.mjs:143. Current-band and 2.0.0-scoped by its own content.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/oaif-2.0.0-candidate-reference.json:2",
+            "tests/zarc-oaif-200-reference.test.mjs:143"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.review-candidate/1",
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "interface-authority record owner",
+      "reason": "Schema of docs/oaif-review-manifest.json (0.1.0-candidate.1) AND a live acceptance predicate: Studio studio/oaif-consumer.mjs:362 requires document.schema === 'oaif.review-candidate/1' and tests/zarc-oaif-200-reference.test.mjs:300 asserts it. Retiring it is a cross-repo interface change, not a documentation fix.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "docs/oaif-review-manifest.json:2"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 5,
+          "distinct_files": 5,
+          "sites": [
+            "docs/oaif-review-manifest.json:2",
+            "studio/oaif-consumer.mjs:362",
+            "tests/e03-oaif-consumer.test.mjs:121",
+            "tests/xrepo-oaif-bindings.test.mjs:239",
+            "tests/zarc-oaif-200-reference.test.mjs:300"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.consumer-review-pin/2",
+      "disposition": "CURRENT_2_0_0",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "pin owner (AG8)",
+      "reason": "Schema of docs/oaif-2.0.0-candidate-pin.json - the current 2.0.0-band record. AG8 owns this file; reported, not edited.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:233",
+            "docs/oaif-2.0.0-candidate-pin.json:46"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.d03-numeric-semantics/1",
+      "disposition": "HISTORICAL_AUTHORIZED",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "zero-legacy register owner",
+      "reason": "Only site is docs/governance/zero-legacy-migration-inventory.json:1359, inside the description of a completed rename campaign (what moved), so it names a historical identifier.",
+      "historical_marker": "The sentence itself is in past tense inside a 'what_moves' field of a register stamped measured 2026-12-18T03:29:27Z.",
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/zero-legacy-migration-inventory.json:1359"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.codename-cutover-decision/1",
+      "disposition": "HISTORICAL_AUTHORIZED",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "zero-legacy register owner",
+      "reason": "Only site is docs/governance/zero-legacy-migration-inventory.json:1388, the schema of a nested dated decision record inside that revision-bound register.",
+      "historical_marker": "Same register: measured 2026-12-18T03:29:27Z, rebound_at recorded, title names it revision-bound.",
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/zero-legacy-migration-inventory.json:1388"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.consumer-review-pin/1",
+      "disposition": "HISTORICAL_AUTHORIZED",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "pin owner (AG8 for /2; master for /1)",
+      "reason": "Schema of docs/oaif-review-pin.json, which the stale-reference inventory registers as PRESERVE_AUTHORIZED_PATH; the record itself declares candidate_version 0.1.0-candidate.1 and status REVIEW_ONLY, and tests/test_interfaces_schema_package.py:84 asserts the value. The live 2.0.0 pin is the separate schema oaif.consumer-review-pin/2.",
+      "historical_marker": "docs/oaif-review-pin.json declares \"candidate_version\": \"0.1.0-candidate.1\" and \"status\": \"REVIEW_ONLY\" in the same object, so the file states which band it belongs to.",
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 6,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:354",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1333",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:207",
+            "docs/oaif-review-pin.json:2",
+            "tests/test_interfaces_schema_package.py:84"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/oaif-review-pin.json:2",
+            "tests/zarc-contract-package.test.mjs:319"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.consumption-pin-manifest/1",
+      "disposition": "HISTORICAL_AUTHORIZED",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "zero-legacy register owner",
+      "reason": "Only site is docs/governance/zero-legacy-migration-inventory.json:589, a revision-bound measured register.",
+      "historical_marker": "docs/governance/zero-legacy-migration-inventory.json carries measured 2026-12-18, measured_timestamp_utc 2026-12-18T03:29:27Z and record_class naming it a coordination inventory, not a current assertion.",
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/zero-legacy-migration-inventory.json:589"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.observation/2",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "test author (ZARC e02 suite)",
+      "reason": "Appears only inside tests/test_e02_oaif_consumer.py test_refusals, where an unsupported contract version must be refused. Correcting the version would delete a refusal case.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 4,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:209",
+            "tests/test_e02_oaif_consumer.py:106"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/1.0.0",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "OAIF_UPSTREAM_LEGACY_VERSION",
+      "owner": "shared-vector fixture owner",
+      "reason": "Deliberate stale token used as the negative control for the closed interface surface: tests/fixtures/oaif-200/vectors.json names it in the positive/negative input pair, src/engineering/tooling/verification/oaif_candidate_vectors.py S-02 asserts a stale format token is refused by the declared const, and tests/test_oaif_200_cross_product_e2e.py asserts the projection refuses it. The fixture is byte-identical across both repositories and must not be edited. The one prose site, docs/governance/release-1.0.0-baseline-2026-12-18.md:53, is dated and states the token was left untouched.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 8,
+          "distinct_files": 7,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:209",
+            "docs/governance/release-1.0.0-baseline-2026-12-18.md:53",
+            "src/engineering/tooling/verification/oaif_candidate_vectors.py:214",
+            "tests/fixtures/oaif-200/vectors.json:507",
+            "tests/fixtures/oaif-200/vectors.json:518",
+            "tests/test_oaif_200_cross_product_e2e.py:228"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "tests/fixtures/oaif-200/vectors.json:507",
+            "tests/fixtures/oaif-200/vectors.json:518"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.binary32-conversion/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:145 with its paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:145",
+            "tests/oaif-deep-consumer.test.mjs:30"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.clock-quality/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:39) and lifecycle.py:5. BLOCK-01 records that no compliant 2.0.0 expression of the semantic exists, so the token cannot be retired without losing the capability.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 7,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:961",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:963",
+            "docs/governance/prog-e/e02-track-report.md:56",
+            "docs/governance/prog-e/e02-zarc-oaif.md:67",
+            "src/engineering/integration/oaif_consumer/contracts.py:39",
+            "src/engineering/integration/oaif_consumer/lifecycle.py:5"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.compatibility/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:42) and negotiation.py in ZARC; admitted-contract list in Studio tools/xrepo-sdk-bindings.mjs:115,129.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 6,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/prog-e/e02-track-report.md:59",
+            "docs/governance/prog-e/e02-zarc-oaif.md:75",
+            "src/engineering/integration/oaif_consumer/contracts.py:42",
+            "src/engineering/integration/oaif_consumer/negotiation.py:6",
+            "src/engineering/integration/oaif_consumer/negotiation.py:156"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "tools/xrepo-sdk-bindings.mjs:115",
+            "tools/xrepo-sdk-bindings.mjs:129"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.d05-governed-communication/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:306 with its paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:306",
+            "tests/oaif-deep-consumer.test.mjs:43"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.d05-service-discovery/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:332 with its paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:332",
+            "tests/oaif-deep-consumer.test.mjs:46"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.diagnostic-correlation/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in ZARC src/engineering/simulation/oaif_review.py:93 and in Studio studio/oaif-consumer.mjs and lab/oaif-review-inspection.mjs. The 2.0.0 candidate has no equivalent contract.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 4,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/prog-e/e02-track-report.md:29",
+            "docs/governance/prog-e/e02-zarc-oaif.md:31",
+            "src/engineering/simulation/oaif_review.py:93",
+            "tests/simulation/test_oaif_review.py:65"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 15,
+          "distinct_files": 11,
+          "sites": [
+            "docs/governance/prog-e/E03-studio-oaif.md:87",
+            "docs/governance/prog-e/E03-track-report.md:27",
+            "lab/oaif-review-inspection.mjs:12",
+            "sdk/lab/oaif-review-inspection.mjs:12",
+            "studio/oaif-consumer.mjs:285",
+            "studio/oaif-consumer.mjs:315",
+            "studio/oaif-consumer.mjs:423",
+            "studio/oaif-review-panel.mjs:11",
+            "tests/e03-oaif-consumer.test.mjs:33",
+            "tests/e03-oaif-consumer.test.mjs:96",
+            "tests/oaif-review-inspection.test.mjs:16",
+            "tests/oaif-review-panel.test.mjs:47",
+            "tools/browser-smoke.mjs:76",
+            "tools/xrepo-sdk-bindings.mjs:112",
+            "tools/xrepo-sdk-bindings.mjs:126"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.envelope-json/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:158 with its paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:158",
+            "tests/oaif-deep-consumer.test.mjs:31"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.governed-service/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio studio/oaif-consumer.mjs:221 and in the admitted-contract projection in tools/xrepo-sdk-bindings.mjs.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 5,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/prog-e/E03-track-report.md:26",
+            "studio/oaif-consumer.mjs:221",
+            "tests/e03-oaif-consumer.test.mjs:77",
+            "tools/xrepo-sdk-bindings.mjs:113",
+            "tools/xrepo-sdk-bindings.mjs:127"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.negotiated-admission/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live identifier in oaif_consumer/contracts.py:34 and negotiation.py, asserted by tests/test_e02_oaif_contract_surface.py:338.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 5,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/prog-e/e02-track-report.md:60",
+            "docs/governance/prog-e/e02-zarc-oaif.md:77",
+            "src/engineering/integration/oaif_consumer/contracts.py:34",
+            "src/engineering/integration/oaif_consumer/negotiation.py:11",
+            "tests/test_e02_oaif_contract_surface.py:338"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:235",
+            "tests/oaif-deep-consumer.test.mjs:38"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.numeric-scaling/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:133 with its paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:133",
+            "tests/oaif-deep-consumer.test.mjs:29"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.observation-envelope-extension/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:189 with its paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:189",
+            "tests/oaif-deep-consumer.test.mjs:33",
+            "tests/oaif-deep-consumer.test.mjs:33"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.observation-envelope/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live contract identifier in oaif_consumer contracts.py/observation.py plus 12 e02 refusal and acceptance assertions. Load-bearing, not residue.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 19,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/prog-e/e02-track-report.md:54",
+            "docs/governance/prog-e/e02-zarc-oaif.md:61",
+            "src/engineering/integration/oaif_consumer/contracts.py:33",
+            "src/engineering/integration/oaif_consumer/observation.py:6",
+            "src/engineering/integration/oaif_consumer/observation.py:23",
+            "src/engineering/integration/oaif_consumer/observation.py:108",
+            "tests/test_e02_oaif_consumer.py:42",
+            "tests/test_e02_oaif_consumer.py:482",
+            "tests/test_e02_oaif_consumer.py:490",
+            "tests/test_e02_oaif_consumer.py:499",
+            "tests/test_e02_oaif_consumer.py:504",
+            "tests/test_e02_oaif_consumer.py:505",
+            "tests/test_e02_oaif_consumer.py:511",
+            "tests/test_e02_oaif_consumer.py:550",
+            "tests/test_e02_oaif_consumer.py:561",
+            "tests/test_e02_oaif_consumer.py:566",
+            "tests/test_e02_oaif_consumer.py:571",
+            "tests/test_e02_oaif_consumer.py:575",
+            "tests/test_e02_oaif_consumer.py:580"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 16,
+          "distinct_files": 6,
+          "sites": [
+            "docs/governance/prog-e/E03-track-report.md:24",
+            "studio/oaif-consumer.mjs:99",
+            "studio/oaif-consumer.mjs:147",
+            "tests/e03-oaif-consumer.test.mjs:22",
+            "tests/e03-oaif-consumer.test.mjs:49",
+            "tests/e03-oaif-consumer.test.mjs:115",
+            "tests/oaif-deep-consumer.test.mjs:18",
+            "tests/oaif-deep-consumer.test.mjs:31",
+            "tests/xrepo-oaif-bindings.test.mjs:94",
+            "tests/xrepo-oaif-bindings.test.mjs:257",
+            "tests/xrepo-oaif-bindings.test.mjs:257",
+            "tools/xrepo-sdk-bindings.mjs:110",
+            "tools/xrepo-sdk-bindings.mjs:124",
+            "tools/xrepo-sdk-bindings.mjs:151",
+            "tools/xrepo-sdk-bindings.mjs:161",
+            "tools/xrepo-sdk-bindings.mjs:327"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.observation-stream/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:172 with its paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:172",
+            "tests/oaif-deep-consumer.test.mjs:32",
+            "tests/oaif-deep-consumer.test.mjs:32"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.observation/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live contract identifier in src/engineering/integration/oaif_consumer/{contracts,observation}.py and in the e02 test surface. Register row for that package is PRESERVED_AUTHORIZED_PATH: removing the token edits a production path Milestone A may not touch.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 11,
+          "distinct_files": 9,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1327",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.md:145",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:198",
+            "docs/governance/prog-e/e02-track-report.md:53",
+            "docs/governance/prog-e/e02-zarc-oaif.md:60",
+            "src/engineering/integration/oaif_consumer/contracts.py:32",
+            "src/engineering/integration/oaif_consumer/observation.py:5",
+            "src/engineering/integration/oaif_consumer/observation.py:22",
+            "src/engineering/integration/oaif_consumer/observation.py:66",
+            "tests/test_e02_oaif_consumer.py:29"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 19,
+          "distinct_files": 6,
+          "sites": [
+            "docs/governance/prog-e/E03-track-report.md:24",
+            "evidence/xrepo-sdk-bindings-20261217.json:49",
+            "requirements/mission-inventory.json:17406",
+            "studio/oaif-consumer.mjs:55",
+            "studio/oaif-consumer.mjs:83",
+            "studio/oaif-consumer.mjs:146",
+            "tests/e03-oaif-consumer.test.mjs:17",
+            "tests/e03-oaif-consumer.test.mjs:41",
+            "tests/e03-oaif-consumer.test.mjs:70",
+            "tests/e03-oaif-consumer.test.mjs:114",
+            "tests/e03-oaif-consumer.test.mjs:263",
+            "tests/e03-oaif-consumer.test.mjs:289",
+            "tests/e03-oaif-consumer.test.mjs:291",
+            "tests/e03-oaif-consumer.test.mjs:305",
+            "tools/xrepo-sdk-bindings.mjs:109",
+            "tools/xrepo-sdk-bindings.mjs:119",
+            "tools/xrepo-sdk-bindings.mjs:132",
+            "tools/xrepo-sdk-bindings.mjs:397",
+            "tools/xrepo-sdk-bindings.mjs:458"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.record-sequence/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:40) and lifecycle.py:6.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 5,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/prog-e/e02-track-report.md:57",
+            "docs/governance/prog-e/e02-zarc-oaif.md:69",
+            "src/engineering/integration/oaif_consumer/contracts.py:40",
+            "src/engineering/integration/oaif_consumer/lifecycle.py:6"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.resource-measurement/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in ZARC src/engineering/simulation/{oaif_review.py:135,oaif_host_review.py:14} and in the Studio consumer and review panel.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 4,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/prog-e/e02-track-report.md:30",
+            "docs/governance/prog-e/e02-zarc-oaif.md:31",
+            "src/engineering/simulation/oaif_host_review.py:14",
+            "src/engineering/simulation/oaif_review.py:135"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 13,
+          "distinct_files": 10,
+          "sites": [
+            "docs/governance/prog-e/E03-studio-oaif.md:90",
+            "docs/governance/prog-e/E03-track-report.md:28",
+            "lab/oaif-review-inspection.mjs:12",
+            "sdk/lab/oaif-review-inspection.mjs:12",
+            "studio/oaif-consumer.mjs:128",
+            "studio/oaif-consumer.mjs:148",
+            "tests/e03-oaif-consumer.test.mjs:28",
+            "tests/e03-oaif-consumer.test.mjs:103",
+            "tests/oaif-review-inspection.test.mjs:8",
+            "tests/oaif-review-panel.test.mjs:8",
+            "tools/browser-smoke.mjs:46",
+            "tools/xrepo-sdk-bindings.mjs:111",
+            "tools/xrepo-sdk-bindings.mjs:125"
+          ]
+        }
+      }
+    },
+    {
+      "token": "draft.oaif.service-lifecycle/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:41) and lifecycle.py:6.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 5,
+          "distinct_files": 5,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/prog-e/e02-track-report.md:57",
+            "docs/governance/prog-e/e02-zarc-oaif.md:71",
+            "src/engineering/integration/oaif_consumer/contracts.py:41",
+            "src/engineering/integration/oaif_consumer/lifecycle.py:6"
+          ]
+        },
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 4,
+          "distinct_files": 3,
+          "sites": [
+            "studio/oaif-consumer.mjs:256",
+            "tests/e03-oaif-consumer.test.mjs:89",
+            "tools/xrepo-sdk-bindings.mjs:114",
+            "tools/xrepo-sdk-bindings.mjs:128"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.compatibility-matrix-review/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in studio/oaif-consumer.mjs:342, asserted by tests/e03-oaif-consumer.test.mjs:111 and named in E03-ownership.json:83.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 3,
+          "distinct_files": 3,
+          "sites": [
+            "docs/governance/prog-e/E03-ownership.json:83",
+            "studio/oaif-consumer.mjs:342",
+            "tests/e03-oaif-consumer.test.mjs:111"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.d06-negotiation-vectors/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:202 with paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:202",
+            "tests/oaif-deep-consumer.test.mjs:34"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.dependency-review/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "verification tooling owner",
+      "reason": "Live input-envelope format in src/engineering/tooling/verification/oaif_provider_graph.mjs:27 and oaif_provider_mapping.mjs:26. Production code path; Milestone A may not retarget it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 3,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1333",
+            "src/engineering/tooling/verification/oaif_provider_graph.mjs:27",
+            "src/engineering/tooling/verification/oaif_provider_mapping.mjs:26"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.dependency-vectors/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:255 with paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:255",
+            "tests/oaif-deep-consumer.test.mjs:39"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.draft-interface-registry/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in studio/oaif-consumer.mjs:196, asserted by tests/e03-oaif-consumer.test.mjs three times and named in docs/governance/prog-e/E03-ownership.json:75.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 5,
+          "distinct_files": 3,
+          "sites": [
+            "docs/governance/prog-e/E03-ownership.json:75",
+            "studio/oaif-consumer.mjs:196",
+            "tests/e03-oaif-consumer.test.mjs:68",
+            "tests/e03-oaif-consumer.test.mjs:230",
+            "tests/e03-oaif-consumer.test.mjs:273"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.floating-point-vectors/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:269 with paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:269",
+            "tests/oaif-deep-consumer.test.mjs:40"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.physical-quantity-vectors/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:280 with paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:280",
+            "tests/oaif-deep-consumer.test.mjs:41"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.portable-type-vectors/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:106 with paired test. Production review path.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:106",
+            "tests/oaif-deep-consumer.test.mjs:27"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.semantic-integration-vectors/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:291 with paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:291",
+            "tests/oaif-deep-consumer.test.mjs:42"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.structured-type-vectors/1",
+      "disposition": "RETIRE_AFTER_AUTHORIZATION",
+      "token_class": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:115 with paired test.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC-Studio": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "services/oaif-deep-consumer.mjs:115",
+            "tests/oaif-deep-consumer.test.mjs:28"
+          ]
+        }
+      }
+    }
+  ],
+  "stale_fixes_in_this_change": [
+    {
+      "site": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json row D-16 and .md counterpart",
+      "was": "'18 distinct non-2.0.0 tokens in ZARC and 17 in Studio'",
+      "now": "measured 17 pre-2.0.0 in ZARC and 29 in Studio, per-token dispositions in this register",
+      "why": "the count was not reproducible and the Studio figure was off by 12"
+    },
+    {
+      "site": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json row D-15 observable and known_limitation, and .md counterpart",
+      "was": "'the 10 format tokens present in the vendored 2.0.0 tree' and 'coverage ... is therefore 30%'",
+      "now": "13 tokens measured in the vendored subset; the 30% figure is recomputed against 13 by the D-15 owner, whose row content is reserved",
+      "why": "the band was enumerated from '\"format\":' keys only and missed three tokens that appear only as schema 'const' values"
+    },
+    {
+      "site": "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json residual RI-13 and .md counterpart",
+      "was": "residual open, 'the residue was not adjudicated token by token'",
+      "now": "adjudicated per token in this register; residual narrowed to the retirement list and the D-15 coverage denominator",
+      "why": "the adjudication the checklist item asked for now exists and is gated by tests/test_oaif200_legacy_token_adjudication.py"
+    }
+  ],
+  "retire_after_authorization_list_for_owner": [
+    {
+      "token": "draft.oaif.clock-quality/1",
+      "repositories": [
+        "zarc-labs/ZARC"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:39) and lifecycle.py:5. BLOCK-01 records that no compliant 2.0.0 expression of the semantic exists, so the token cannot be retired without losing the capability."
+    },
+    {
+      "token": "draft.oaif.compatibility/1",
+      "repositories": [
+        "zarc-labs/ZARC",
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:42) and negotiation.py in ZARC; admitted-contract list in Studio tools/xrepo-sdk-bindings.mjs:115,129."
+    },
+    {
+      "token": "draft.oaif.diagnostic-correlation/1",
+      "repositories": [
+        "zarc-labs/ZARC",
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in ZARC src/engineering/simulation/oaif_review.py:93 and in Studio studio/oaif-consumer.mjs and lab/oaif-review-inspection.mjs. The 2.0.0 candidate has no equivalent contract."
+    },
+    {
+      "token": "draft.oaif.negotiated-admission/1",
+      "repositories": [
+        "zarc-labs/ZARC",
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live identifier in oaif_consumer/contracts.py:34 and negotiation.py, asserted by tests/test_e02_oaif_contract_surface.py:338."
+    },
+    {
+      "token": "draft.oaif.observation-envelope/1",
+      "repositories": [
+        "zarc-labs/ZARC",
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live contract identifier in oaif_consumer contracts.py/observation.py plus 12 e02 refusal and acceptance assertions. Load-bearing, not residue."
+    },
+    {
+      "token": "draft.oaif.observation/1",
+      "repositories": [
+        "zarc-labs/ZARC",
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live contract identifier in src/engineering/integration/oaif_consumer/{contracts,observation}.py and in the e02 test surface. Register row for that package is PRESERVED_AUTHORIZED_PATH: removing the token edits a production path Milestone A may not touch."
+    },
+    {
+      "token": "draft.oaif.record-sequence/1",
+      "repositories": [
+        "zarc-labs/ZARC"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:40) and lifecycle.py:6."
+    },
+    {
+      "token": "draft.oaif.resource-measurement/1",
+      "repositories": [
+        "zarc-labs/ZARC",
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in ZARC src/engineering/simulation/{oaif_review.py:135,oaif_host_review.py:14} and in the Studio consumer and review panel."
+    },
+    {
+      "token": "draft.oaif.service-lifecycle/1",
+      "repositories": [
+        "zarc-labs/ZARC",
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in STATEFUL_CONTRACTS (contracts.py:41) and lifecycle.py:6."
+    },
+    {
+      "token": "oaif.dependency-review/1",
+      "repositories": [
+        "zarc-labs/ZARC"
+      ],
+      "owner": "verification tooling owner",
+      "reason": "Live input-envelope format in src/engineering/tooling/verification/oaif_provider_graph.mjs:27 and oaif_provider_mapping.mjs:26. Production code path; Milestone A may not retarget it."
+    },
+    {
+      "token": "draft.oaif.binary32-conversion/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:145 with its paired test."
+    },
+    {
+      "token": "draft.oaif.d05-governed-communication/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:306 with its paired test."
+    },
+    {
+      "token": "draft.oaif.d05-service-discovery/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:332 with its paired test."
+    },
+    {
+      "token": "draft.oaif.envelope-json/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:158 with its paired test."
+    },
+    {
+      "token": "draft.oaif.governed-service/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio studio/oaif-consumer.mjs:221 and in the admitted-contract projection in tools/xrepo-sdk-bindings.mjs."
+    },
+    {
+      "token": "draft.oaif.numeric-scaling/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:133 with its paired test."
+    },
+    {
+      "token": "draft.oaif.observation-envelope-extension/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:189 with its paired test."
+    },
+    {
+      "token": "draft.oaif.observation-stream/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "consumer-cutover (Milestone B)",
+      "reason": "Live in Studio services/oaif-deep-consumer.mjs:172 with its paired test."
+    },
+    {
+      "token": "oaif.compatibility-matrix-review/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in studio/oaif-consumer.mjs:342, asserted by tests/e03-oaif-consumer.test.mjs:111 and named in E03-ownership.json:83."
+    },
+    {
+      "token": "oaif.d06-negotiation-vectors/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:202 with paired test."
+    },
+    {
+      "token": "oaif.dependency-vectors/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:255 with paired test."
+    },
+    {
+      "token": "oaif.draft-interface-registry/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in studio/oaif-consumer.mjs:196, asserted by tests/e03-oaif-consumer.test.mjs three times and named in docs/governance/prog-e/E03-ownership.json:75."
+    },
+    {
+      "token": "oaif.floating-point-vectors/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:269 with paired test."
+    },
+    {
+      "token": "oaif.physical-quantity-vectors/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:280 with paired test."
+    },
+    {
+      "token": "oaif.portable-type-vectors/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:106 with paired test. Production review path."
+    },
+    {
+      "token": "oaif.semantic-integration-vectors/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:291 with paired test."
+    },
+    {
+      "token": "oaif.structured-type-vectors/1",
+      "repositories": [
+        "zarc-labs/ZARC-Studio"
+      ],
+      "owner": "Studio OAIF consumer owner",
+      "reason": "Live acceptance format in services/oaif-deep-consumer.mjs:115 with paired test."
+    }
+  ],
+  "do_not_edit": {
+    "note": "Sites this register deliberately leaves alone, with the boundary that protects them.",
+    "paths": [
+      "tests/fixtures/oaif-200/vectors.json (both repositories) - byte-identical cross-repo fixture, blob e97b5d640c5d23572e0eaf16bdd3bf986bb2e743",
+      "docs/upstream/oaif-2.0.0/** - vendored, byte-verified 71 files / 301,724 bytes excluding the manifest itself",
+      "docs/oaif-2.0.0-candidate-pin.json - AG8 owns the consumer pin; oaif.consumer-review-pin/2 reported, not edited",
+      "src/engineering/integration/oaif_consumer/** and src/engineering/simulation/oaif_*.py - AG5 owns src/ semantics",
+      "studio/oaif-consumer.mjs and services/oaif-deep-consumer.mjs - AG6 owns Studio canonicalisers",
+      "src/engineering/tooling/verification/oaif_candidate_vectors.py and tests/test_oaif_200_cross_product_e2e.py - AG9 owns the format-token coverage fixtures",
+      "docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json - master-owned, regenerated centrally; this change never writes it"
+    ]
+  },
+  "non_claims": [
+    "No token is retired, repointed or removed by this record.",
+    "No pin, tag, release or authority pointer changes.",
+    "Calling a token CONSUMER_OWNED_RECORD_SCHEMA is not a claim that the record format is well chosen.",
+    "The counts are a measured baseline for the next audit, not an assertion that no further legacy token may ever appear."
+  ]
+}
