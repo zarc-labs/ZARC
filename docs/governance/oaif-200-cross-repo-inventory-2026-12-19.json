@@ -126,7 +126,7 @@
     "out_of_scope_classes_measured": [
       {
         "class": "OAIF_WORD_ADJACENT_REVISION",
-        "paths_measured": 22,
+        "paths_measured": 21,
         "rule": "a 40-hex token sharing a line with the bare word OAIF, without the repository slug, that is in neither the declared floor nor the derived set",
         "sample_tokens": [
           "02936257888a27f75a6d627bcc8bb0e0a954880f",
@@ -142,7 +142,7 @@
           "07321cc701d9dd379d3b38e158a90968e2ac00ee",
           "0764c4b7d56ca18c21e7f4c5bdf40adee1765adf"
         ],
-        "tokens_measured": 419,
+        "tokens_measured": 417,
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
@@ -308,7 +308,7 @@
     ]
   },
   "revision_set": {
-    "count": 47,
+    "count": 49,
     "declared_adjacent": [
       {
         "full": "03d5b7f976e3328ef672dcadb142975cbab56c7e",
@@ -572,6 +572,23 @@
         "pointer": "supersedes.oaif_revision"
       }
     ],
+    "derived_subject_state": [
+      {
+        "identity": "OAIF frozen 2.0.0 review-candidate commit",
+        "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json",
+        "pointer": "subject.frozen_reference_commit"
+      },
+      {
+        "identity": "OAIF origin/main at the register's dated remote-state measurement",
+        "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json",
+        "pointer": "subject.remote_state_measured.origin_main"
+      },
+      {
+        "identity": "OAIF origin/pre-main at the register's dated remote-state measurement",
+        "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json",
+        "pointer": "subject.remote_state_measured.origin_pre_main"
+      }
+    ],
     "entries": {
       "03d5b7f9": {
         "full": "03d5b7f976e3328ef672dcadb142975cbab56c7e",
@@ -709,6 +726,14 @@
         "resolves_in": "zarc-labs/OAIF",
         "source": "declared adjacent token"
       },
+      "604c79d0": {
+        "full": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+        "identity": "OAIF origin/pre-main at the register's dated remote-state measurement",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
+      },
       "69285762": {
         "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
         "identity": "bound revision at bound_revisions.zarc_labs_OAIF_candidate_tree",
@@ -764,6 +789,14 @@
         "object_kind": "commit",
         "resolves_in": "zarc-labs/ZARC-Studio",
         "source": "derived from docs/governance/oaif-200-candidate-migration-register-2026-12-19.json bound_revisions.campaign_close_re_measured.zarc_studio.pre_main_after_merge"
+      },
+      "7f8a8f6c": {
+        "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+        "identity": "OAIF origin/main at the register's dated remote-state measurement",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
       },
       "8fa0ffbf": {
         "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
@@ -974,7 +1007,7 @@
       "fbac72b7",
       "ffae808d"
     ],
-    "oaif_revisions": 25,
+    "oaif_revisions": 27,
     "register_claims_adjudicated_not_oaif_revisions": [
       {
         "full": "b4def253042963a69392ce7fc6810441f5b57d59",
@@ -1020,10 +1053,12 @@
       "3ccaa7a4",
       "49a4276d",
       "5fd488ef",
+      "604c79d0",
       "706d8f5c",
       "711aa5ef",
       "7329f2f7",
       "73d355b2",
+      "7f8a8f6c",
       "8fa0ffbf",
       "9040bd3f",
       "932cdee7",
@@ -1639,6 +1674,22 @@
           "source": "declared floor"
         },
         {
+          "full": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "604c79d0",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
+        },
+        {
+          "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7f8a8f6c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
+        },
+        {
           "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
           "oaif_revision": true,
           "object_kind": "commit",
@@ -1934,6 +1985,14 @@
           "source": "declared floor"
         },
         {
+          "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7f8a8f6c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
+        },
+        {
           "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
           "oaif_revision": true,
           "object_kind": "commit",
@@ -1977,6 +2036,22 @@
           "prefix": "0ca442da",
           "resolves_in": "zarc-labs/OAIF",
           "source": "declared floor"
+        },
+        {
+          "full": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "604c79d0",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
+        },
+        {
+          "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7f8a8f6c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
         },
         {
           "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
@@ -2103,6 +2178,14 @@
           "source": "declared floor"
         },
         {
+          "full": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "604c79d0",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
+        },
+        {
           "full": "708d578848f4400a84c175481a7f8ed420773a37",
           "oaif_revision": false,
           "object_kind": "commit",
@@ -2118,6 +2201,14 @@
           "prefix": "73d355b2",
           "resolves_in": "zarc-labs/OAIF",
           "source": "declared adjacent token"
+        },
+        {
+          "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7f8a8f6c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
         },
         {
           "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
@@ -2502,6 +2593,14 @@
           "source": "declared adjacent token"
         },
         {
+          "full": "604c79d0ffca368a842f62b24a5a1dd2f1d7d646",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "604c79d0",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
+        },
+        {
           "full": "706d8f5c72bcad1e53f7dc3900a9f7071e8565ba",
           "oaif_revision": true,
           "object_kind": "commit",
@@ -2532,6 +2631,14 @@
           "prefix": "73d355b2",
           "resolves_in": "zarc-labs/OAIF",
           "source": "declared adjacent token"
+        },
+        {
+          "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7f8a8f6c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
         },
         {
           "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
@@ -3678,6 +3785,14 @@
           "prefix": "73d355b2",
           "resolves_in": "zarc-labs/OAIF",
           "source": "declared adjacent token"
+        },
+        {
+          "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7f8a8f6c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
         },
         {
           "full": "8fa0ffbf70929516c92861266d5f5f60a8729dfd",
