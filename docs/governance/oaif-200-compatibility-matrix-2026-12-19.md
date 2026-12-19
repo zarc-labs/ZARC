@@ -136,7 +136,7 @@ accident.
 | D-13 | gate-map transcription in consumer records | `AGREEMENT_NOT_INDEPENDENT` |
 | D-14 | pin completeness against the upstream gate map | `DISAGREE_MEASURED` |
 | D-15 | format token coverage | `SINGLE_SIDE_MEASURED` |
-| D-16 | legacy 1.x token residue | `AGREE_MEASURED` |
+| D-16 | legacy 1.x token residue | `SINGLE_SIDE_MEASURED` |
 | D-17 | catalog truthfulness | `NOT_RUN` |
 | D-18 | cross-repo integration lock | `SINGLE_SIDE_MEASURED` |
 | D-19 | ZARC 5.0.0 requirement trace | `SINGLE_SIDE_MEASURED` |
@@ -197,7 +197,7 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   coverage fraction against the measured denominator of 13 and the disposition of the three
   schema-only tokens are yours to write; this row records the corrections and the measurements,
   and nothing of your analysis.*
-- **D-16 `AGREE_MEASURED`, and `SINGLE_SIDE_MEASURED` was the wrong status.** This row recorded
+- **D-16 `SINGLE_SIDE_MEASURED`; the move to `AGREE_MEASURED` was not earned.** This row recorded
   "18 distinct non-2.0.0 tokens in ZARC and 17 in Studio" and "not individually adjudicated". Neither number
   reproduces. Re-measured with `tools/oaif200_token_census.py` over `git ls-files` in both trees: **17**
   distinct pre-2.0.0 format tokens in ZARC and **29** in Studio — 35 across both, 11 shared, 205 hit sites
@@ -217,6 +217,31 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   residue was a category error; and `oaif/1.0.0` and `draft.oaif.observation/2` survive *because* a test
   needs a stale value to refuse. `tests/test_oaif200_legacy_token_adjudication.py` fails if a token appears
   in either tree without a disposition, which is what stops the residue silently regrowing.
+  **Second pass, 2026-12-19, re-measured with the census as the tree carries it (`tools/oaif200_token_census.py`; moving it under `src/engineering/tooling/` is a separate tooling-layout change this record deliberately does not assume).** Two things in the paragraph above are now
+  themselves stale, and both are corrected rather than quietly rewritten. (i) The `AGREE_MEASURED`
+  status was claimed because "both trees are now measured and classified by one tool". They are not.
+  The census is a ZARC module; ZARC-Studio at `cba177eb` carries no legacy-token test and no
+  adjudication record — read over its 2998 tracked paths with
+  `gh api repos/zarc-labs/ZARC-Studio/git/trees/cba177eb?recursive=1`, its nearest names
+  (`lab/legacy-format-metadata.mjs`, `tests/agent06-legacy-formats.test.mjs`) inspect MDF/BLF/LDF/A2L/ASC
+  file headers and never touch an OAIF format token, and its only OAIF token asset is the D-15 coverage
+  record, which classifies exercise evidence rather than residue. The one genuinely shared artifact is
+  `tests/fixtures/oaif-200/format-tokens.json`, byte-identical across the trees and carrying
+  `oaif.candidate-format-tokens/1` on the same line on both sides — verified by reading the Studio blob —
+  but a shared fixture is not an independent Studio adjudication. Dispositions exist on one side only, so
+  the row reads `SINGLE_SIDE_MEASURED`; `AGREE_MEASURED` becomes available when Studio commits its own
+  adjudication. (ii) The ZARC figure **17** was measured on the pre-register tree and cannot reproduce
+  here: the census sweeps `docs/governance`, so this register and the corrected prose are themselves token
+  sites, and the act of recording the adjudication inflated the population it pins. Re-measured at this
+  tip over 2874 tracked files the ZARC population is **40** distinct out-of-band tokens, **38** of them
+  pre-2.0.0, with the same 2 consumer-authored 2.x; `--check` returns *40 adjudicated, 0 unadjudicated,
+  0 problems* at exit 0. The tally over 40 rows is **27** `RETIRE_AFTER_AUTHORIZATION`, **4**
+  `HISTORICAL_AUTHORIZED`, **5** `CONSUMER_OWNED_RECORD_SCHEMA`, **3** `INTENTIONAL_NEGATIVE_CONTROL`,
+  **1** `CURRENT_2_0_0`, **0** `STALE_FIX` — the second zero is the finding that still matters, because
+  no production token site asserts anything false about the present. The three additions
+  (`oaif.candidate-format-tokens/1`, `oaif.consumer-candidate-pin/1`, `oaif.release-gates/1`) are
+  pre-existing ZARC record schemas and one pin-refusal negative control the earlier denominator missed,
+  not new residue; the Studio figure **29** is left as published because Studio was not re-measured here.
 - **D-17.** Upstream counts are representative, not certification: 103 catalog entries, 48 executable
   reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
   qualified**. This campaign changed no qualification state and relabels no reference exercise, schema
