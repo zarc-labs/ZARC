@@ -536,7 +536,8 @@ name the revision, and `RELEASE-SHA256SUMS.txt` carries digests over six of the 
 (all of them except itself and `BUILD_SHA`).
 
 The run produced 63 artifacts; the release attaches the six named above plus the two distribution
-files and the two identity files. `container-image-evidence` (artifact `17274242475`, 507,946
+files and the two identity files. `container-image-evidence` (numbered `17274242475` among the
+run's 63 uploads, 507,946
 bytes) is deliberately not attached — the container step is host-reference evidence, not a
 distribution item, and §5 says so. The attached distribution files are not a separate build:
 inside `certified-distribution.zip` (10 members) `provenance/SHA256SUMS` names
