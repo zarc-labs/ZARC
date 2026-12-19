@@ -10,14 +10,14 @@
     "DELEGATED_AGENT_MEASURED_REGISTER_2026-12-19"
   ],
   "measured": "2026-12-19",
-  "measured_timestamp_utc": "2026-12-19T03:00:00Z",
+  "measured_timestamp_utc": "2026-12-19T04:14:52Z",
   "authoring": "Hand-authored from direct measurement of the ZARC worktree C:/workspace/wt/mzarc at branch master/oaif-200-authority. Every count was produced by git ls-files, git grep, git rev-parse, git ls-remote, gh api or a gate invocation run in the same session; the command is recorded on the row it supports. No generator produces this file.",
   "bound_revisions": {
     "zarc": {
       "repository": "zarc-labs/ZARC",
       "branch": "master/oaif-200-authority",
       "base_commit": "708d578848f4400a84c175481a7f8ed420773a37",
-      "head_at_measurement": "f23e7619748c9fcd10bf26949120e70f9d5fef9b",
+      "head_at_measurement": "b4d711940dba431efecfbd7847df64e33c32b0f6",
       "pre_main": "708d578848f4400a84c175481a7f8ed420773a37",
       "main": "4acf89859f2972c096fc9a5a772660f6811e62e6",
       "note": "The campaign base is ZARC pre-main 708d5788, not main. main is 4acf89859f2972c096fc9a5a772660f6811e62e6 and is 1 commit behind the base in this ref direction, so the base already carries landed campaign material that main does not. Nothing in this register retargets main, pre-main, a tag or a published artifact.",
@@ -801,7 +801,9 @@
         "src/engineering/tooling/publication/check_terminology.py:875 'failed = bool(report[\"errors\"]) or (args.enforce and any(gating_finding(f) ...))'",
         "GATING_ACTIONS is ('avoid', 'review') and context-review, predicate-review, identifier-review and acronym-review are retained without gating, so the 57954 UNRESOLVED lines in the job log are not the cause of the red",
         "re-run at 6f119314 -> counts avoid 0, review 4; the run printed 'INHERITED IMPORT docs/upstream/oaif-2.0.0/bindings/README.md:133 ... retained as upstream bytes 20c7a05afd212a11250561c725ddd09ae2c2ada6' plus the 2 historical quotation lines, and one remaining gating line at tests/test_terminology_inventory.py:283, which is this register's own test module reproducing the phrase it guards against",
-        "the naming route was chosen over renaming and the retention route over editing: 31 exception rows for the 30 filenames and the mirror directory, one blob-bound content retention for the inherited phrase"
+        "the naming route was chosen over renaming and the retention route over editing: 31 exception rows for the 30 filenames and the mirror directory, one blob-bound content retention for the inherited phrase",
+        "re-run at b4d711940dba431efecfbd7847df64e33c32b0f6 -> counts avoid 0, review 3, and the run printed exactly three retention lines (the two historical quotations plus the inherited import) and zero gating lines; the review-action count fell from 4 to 3 because that commit removed the retention suite's own single-line occurrence of the phrase",
+        "the local --enforce exit status is 1 on the pre-existing pdftotext exit-99 extraction failure at docs/requirements/5.0.0/software-requirements.pdf, which the terminology-check job cannot reproduce because it installs poppler-utils; the measurement above is the counts block and the printed gating lines, not that exit code"
       ],
       "scope": "The vendoring commit 594e1f57 introduced 32 gating terminology findings and the pre-existing tree contributed none. Both classes are now resolved in-tree: the naming rows through docs/standards/naming-exceptions.json, the inherited phrase through a blob-bound retention in the gate. What remains unproven is only the final tip's own CI verdict, which is the arbiter; the local run still reports a pdftotext extraction error that CI cannot reproduce because the job installs poppler-utils.",
       "prerequisite": "RI-01 and RI-02 applied; the consolidated verdict at the pushed tip is the remaining confirmation."
@@ -950,6 +952,7 @@
       "repository": "zarc-labs/ZARC",
       "path_line": "docs/upstream/oaif-2.0.0/ (30 files)",
       "disposition": "MIGRATED_CANDIDATE",
+      "applied": "Applied in commit 6f119314: docs/standards/naming-exceptions.json gained 30 files[] rows, each with requirement exact, owner 'repository maintainers' and a reason naming the pinned upstream integrity record as the authority that fixes the filename. Measured at b4d711940dba431efecfbd7847df64e33c32b0f6: the enforcement scan reports avoid 0 and prints no naming finding, so these 30 paths no longer gate.",
       "issue": "30 vendored filenames violate the tracked naming convention, so check-terminology --enforce reports 30 gating avoid findings on paths added by commit 594e1f57.",
       "evidence": [
         "git ls-files docs/upstream | wc -l -> 72",
@@ -1001,6 +1004,7 @@
       "repository": "zarc-labs/ZARC",
       "path_line": "docs/upstream/oaif-2.0.0 (directory) and docs/upstream/oaif-2.0.0/bindings/README.md:133",
       "disposition": "MIGRATED_CANDIDATE",
+      "applied": "Applied in commit 6f119314: the mirror directory gained a directories[] exception row, and the inherited prose occurrence is retained inside the gate by a content-bound rule -- a mapped review term in an imported file is retained only while its tracked blob equals the git_blob that file's own vendor index records, so editing the import voids the retention and gates again. Measured at b4d711940dba431efecfbd7847df64e33c32b0f6: review 3, all three retained, zero gating lines printed; tests.test_terminology_inventory runs 16 tests OK including the void-on-edit control.",
       "issue": "2 further gating findings from the vendored subset: the directory docs/upstream/oaif-2.0.0 violates the directory convention because of the embedded dot in the version segment, and the vendored upstream prose at bindings/README.md line 133 contains a mapped two-word policy phrase that arrives byte-for-byte from upstream.",
       "evidence": [
         "PYTHONPATH=src:. python -c \"...ct.valid_directory(Path('.'),'docs/upstream/oaif-2.0.0',register=ct.load_exceptions(Path('.')))\" -> False (embedded dot in the version segment)",
@@ -1188,6 +1192,7 @@
       "BLOCKED_PENDING_APPROVAL": 6
     },
     "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. Rows 34 = 34 surfaces; disposition vocabulary is exactly the 9 declared tokens with no row outside it.",
-    "residual_issues_with_evidence": 9
+    "residual_issues_with_evidence": 9,
+    "gating_findings_open_at_final_tip": 0
   }
 }
