@@ -86,7 +86,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "governance/baseline-2.0.0.json",
           "reason": null,
           "status": "PASS"
@@ -172,7 +172,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "bindings/catalog.json",
           "reason": null,
           "status": "PASS"
@@ -254,7 +254,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "examples/temperature.binding.json",
           "reason": null,
           "status": "PASS"
@@ -336,7 +336,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "examples/compositions/mixed_system.json",
           "reason": null,
           "status": "PASS"
@@ -460,7 +460,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "examples/bindings/models/asyncapi_event_u32.plan.json",
           "reason": null,
           "status": "PASS"
@@ -541,7 +541,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "schemas/profiles.json",
           "reason": null,
           "status": "PASS"
@@ -622,7 +622,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "governance/release-gates.json",
           "reason": null,
           "status": "PASS"
@@ -710,7 +710,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "examples/values/structured.json",
           "reason": null,
           "status": "PASS"
@@ -794,7 +794,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "examples/bindings/observation.protobuf.plan.json",
           "reason": null,
           "status": "PASS"
@@ -960,7 +960,7 @@
           "id": "X-VENDORED-PARSE-CANONICALIZE",
           "implementation": "engineering.integration.oaif_candidate.source.load_source + engineering.tooling.verification.oaif_candidate_authority.document_digest",
           "kind": "canonicalize",
-          "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+          "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds no vendored candidate tree, so the counterpart leg is NOT_RUN there. The published golden-vector interface subset Studio does hold is carried separately in Studio's record.",
           "path": "examples/temperature.json",
           "reason": null,
           "status": "PASS"

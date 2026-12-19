@@ -535,8 +535,10 @@ def build_record(fixture: dict) -> dict:
             "reason": None if vend["status"] == "PASS" else "vendored leg failed live: "
                       + json.dumps(vend["detail"], sort_keys=True),
             "evidence": vend["detail"],
-            "note": "ZARC reaches the vendored candidate bytes; Studio deliberately holds no "
-                    "candidate bytes (Milestone A), so the counterpart leg is NOT_RUN there.",
+            "note": "ZARC reaches the vendored candidate bytes; under Milestone A Studio holds "
+                    "no vendored candidate tree, so the counterpart leg is NOT_RUN there. "
+                    "The published golden-vector interface subset Studio does hold is carried "
+                    "separately in Studio's record.",
         }, {
             "id": "X-SYNTHETIC-PARSE-CANONICALIZE", "kind": "canonicalize",
             "basis": "synthetic-fixture", "path": FIXTURE_REL,
