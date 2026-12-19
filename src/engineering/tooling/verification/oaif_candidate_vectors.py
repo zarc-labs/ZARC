@@ -283,7 +283,7 @@ def build_document() -> dict:
         "id": "C-05", "class": "canonical", "rules": ["R-DIGEST"],
         "evidence_class": "RULE_DERIVED",
         "title": "the final LF delimits the file and is excluded from the digest",
-        "input": nested, "input_text": canon(nested) + "\n",
+        "input": nested, "input_text": source_text(nested) + "\n",
         "expect": {"digest": digest_of(canon(nested)), "key_order": list(nested),
                    "canonical_text": canon(nested)},
         "negative": {"sha256_of_the_lf_terminated_bytes": digest_of(canon(nested) + "\n")},
@@ -528,6 +528,15 @@ def check() -> dict:
             problems.append(f"{vector['id']}: {relative} identity differs from the manifest")
         if "file_sha256" in source and entry and entry["sha256"] != source["file_sha256"]:
             problems.append(f"{vector['id']}: {relative} file digest differs")
+    for vector in document["vectors"]:
+        expect = vector.get("expect") or {}
+        order = expect.get("key_order")
+        if order is None:
+            continue
+        text = vector.get("input_text")
+        if text is None or list(A.loads(text)) != order:
+            problems.append(f"{vector['id']}: expect.key_order is not the order its own "
+                            "input_text shows, so the claim is undemonstrable from the set")
     executed = execute(document)
     problems.extend(f"{row['id']}: {row['detail']}" for row in executed["failed"])
     return {"status": "PASS" if not problems else "FAIL",

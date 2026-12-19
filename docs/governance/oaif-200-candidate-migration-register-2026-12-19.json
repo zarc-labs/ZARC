@@ -823,18 +823,19 @@
       "disposition": "MIGRATED_CANDIDATE",
       "verification": "VERIFIED",
       "evidence": [
-        "python -m engineering.tooling.verification.oaif_candidate_vectors --check -> status PASS, problems [], digest 18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4, vectors 22, executed 22",
-        "sha256 of tests/fixtures/oaif-200/vectors.json is 18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4 over 26571 bytes; the Studio copy of the same fixture reports the identical digest and byte count, so the two consumers agree on one artifact rather than two translations of it",
-        "python -m unittest tests.test_oaif_200_shared_vectors -> Ran 15 tests, OK",
+        "python -m engineering.tooling.verification.oaif_candidate_vectors --check -> status PASS, problems [], digest 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993, vectors 22, executed 22",
+        "sha256 of tests/fixtures/oaif-200/vectors.json is 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 over 26571 bytes; the Studio copy of the same fixture reports the identical digest and byte count, so the two consumers agree on one artifact rather than two translations of it",
         "classes: canonical 6, read_refusal 8, read_acceptance 1, structural 5, truthfulness 2; evidence classes: INDEPENDENT_UPSTREAM_ANCHOR 1 (C-01 only), RULE_DERIVED 19, STEWARD_TRANSCRIPTION 2",
         "C-01 is anchored upstream rather than self-referential: examples/temperature.binding.json contract.sha256 = aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03 equals document_digest of the parsed examples/temperature.json, while digest of the stored file bytes = d58c990d989590b88517f155905f2dcec5145aaedcfff318c477b72dc8f742b6, which is the indentation and trailing-newline artefact the specification excludes from the contract digest",
         "11 rules carry verbatim quotations that the suite locates at the exact specification line each rule cites, and a deliberately moved quotation makes --check FAIL with 'differs from the pinned authority' instead of passing silently",
         "the five structural vectors embed a projection of the vendored interface schema, and the suite asserts keyword-by-keyword that the projection equals that schema and names its delegations, so it cannot quietly become a second hand-maintained schema",
         "no absolute or cross-repo host path occurs in the published fixture: grep -c workspace tests/fixtures/oaif-200/vectors.json -> 0",
-        "Studio's independent schema-subset validator satisfies 5 of 5 structural vectors against this projection"
+        "Studio's independent schema-subset validator satisfies 5 of 5 structural vectors against this projection",
+        "python -m unittest tests.test_oaif_200_shared_vectors -> Ran 16 tests, OK"
       ],
       "scope": "Wave 3 candidate evidence for ZARC and Studio conformance to the frozen OAIF 2.0.0 canonicalisation and read-dialect rules.",
-      "prerequisite": "None for candidate scope. Qualification of a real target remains outside this set; the truthfulness rows record that two of the 22 vectors are steward transcriptions, not independent agreement."
+      "prerequisite": "None for candidate scope. Qualification of a real target remains outside this set; the truthfulness rows record that two of the 22 vectors are steward transcriptions, not independent agreement.",
+      "correction_2026-12-19": "The set was republished after Studio's consumer run exposed a defect in this record's own C-05 vector: it asserted an authoring order of b then a while shipping input_text that was already sorted, so the ordering claim could not be reproduced from the artifact beside it. The set digest moved from 18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4 to 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 — still 26571 bytes, still 22 vectors with the same class and evidence-class counts, and C-05's expected digest 975ef0cd466d2828974f57463c62b5bd930494392c91c64fba569d35aadbf9bc unchanged, because that rule concerns the excluded trailing LF rather than the byte order of the input. oaif_candidate_vectors --check gained an invariant refusing any expect.key_order that a vector's own input_text cannot show: run before the regeneration it printed that problem with status FAIL, and after it reports status PASS with problems [], so the repair is gated rather than merely described. The fix makes the claim demonstrable instead of deleting it, and a suite-level test for the same invariant takes the module from 15 to 16 tests."
     },
     {
       "id": "MR-36",

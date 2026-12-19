@@ -20,7 +20,7 @@ from engineering.tooling.verification import oaif_candidate_vectors as vectors
 
 # The identity of the shared set. Studio carries the same literal in its own
 # reference document; if either copy drifts, one of the two suites goes red.
-SET_SHA256 = "18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4"
+SET_SHA256 = "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993"
 VECTOR_COUNT = 22
 
 
@@ -50,6 +50,18 @@ class PublishedSetTests(unittest.TestCase):
             number = int(rule["source"].rsplit(":", 1)[1])
             with self.subTest(source=rule["source"]):
                 self.assertIn(rule["quote"], vectors.line(number))
+
+    def test_an_expected_order_is_demonstrable_from_the_input_shipped_beside_it(self):
+        # C-05 originally recorded an authoring order while carrying already-sorted input
+        # text, so the claim could not be reproduced from the set itself. --check now
+        # refuses that shape; this is the same invariant at suite level.
+        claimed = [vector for vector in self.document["vectors"]
+                   if "key_order" in vector.get("expect", {})]
+        self.assertTrue(claimed)
+        for vector in claimed:
+            with self.subTest(vector=vector["id"]):
+                self.assertEqual(list(vectors.A.loads(vector["input_text"])),
+                                 vector["expect"]["key_order"])
 
     def test_a_citation_that_moves_is_caught_rather_than_quietly_passing(self):
         tampered = json.loads(json.dumps(self.document))

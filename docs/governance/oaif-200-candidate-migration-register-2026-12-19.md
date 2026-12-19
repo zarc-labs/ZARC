@@ -93,7 +93,7 @@ All 13 coverage areas named in the migration brief are covered.
 
 ## The shared vector set (`MR-35`) and the strict read path (`MR-36`)
 
-`tests/fixtures/oaif-200/vectors.json` is the cross-repo half of the agreement: 22 vectors, 26,571 bytes, `sha256 18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4`, classes canonical 6 / read_refusal 8 / read_acceptance 1 / structural 5 / truthfulness 2. ZARC generates it and Studio copies it byte-for-byte, so the two consumers test against one artifact rather than two translations of it — measured: the Studio copy reports the same digest and the same byte count.
+`tests/fixtures/oaif-200/vectors.json` is the cross-repo half of the agreement: 22 vectors, 26,571 bytes, `sha256 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993`, classes canonical 6 / read_refusal 8 / read_acceptance 1 / structural 5 / truthfulness 2. ZARC generates it and Studio copies it byte-for-byte, so the two consumers test against one artifact rather than two translations of it.
 
 Two properties make the set worth more than a passing test run:
 
@@ -102,7 +102,13 @@ Two properties make the set worth more than a passing test run:
 
 `MR-36` replaces reliance on `json.loads` for candidate authority material in this module: `schema()` and `digest()` route through the strict reader, so a vendored schema written in a forbidden dialect cannot load. Both rows are `MIGRATED_CANDIDATE` / `VERIFIED` for development and integration scope only; the set is compatibility evidence for a frozen candidate and qualifies no target.
 
-Measured at this tip: `--check` → `PASS`, `problems []`, `vectors 22`, `executed 22`; `python -m unittest tests.test_oaif_200_shared_vectors` → **Ran 15 tests, OK**; no host path appears in the published fixture.
+Measured at this tip: `--check` → `PASS`, `problems []`, `vectors 22`, `executed 22`; `python -m unittest tests.test_oaif_200_shared_vectors` → **Ran 16 tests, OK**; no host path appears in the published fixture.
+
+### The C-05 defect, and what found it
+
+Studio's consumer run found a flaw in the published set itself, not in Studio. `C-05` asserted an authoring order of `b` then `a` in `expect.key_order` while its `input_text` was the already-sorted canonical text — so the ordering claim could not be reproduced from the artifact it shipped beside, which is the kind of unfalsifiable expectation this campaign exists to avoid.
+
+The repair makes the claim demonstrable rather than deleting it: `C-05` now carries the unsorted source text, and `--check` gained an invariant that refuses any `expect.key_order` a vector's own `input_text` cannot show. Measured fail-then-pass, as the brief requires of a gate: run against the pre-repair fixture it printed `C-05: expect.key_order is not the order its own input_text shows, so the claim is undemonstrable from the set` with `status FAIL`, and after regeneration it reports `PASS` with `problems []`. The set digest moved from `18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4` to `7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993` at the same 26,571 bytes, and `C-05`'s expected digest `975ef0cd466d2828974f57463c62b5bd930494392c91c64fba569d35aadbf9bc` did not change, because that vector's rule is the excluded trailing LF rather than the order of its input bytes.
 
 ## Upstream counts, quoted verbatim
 
