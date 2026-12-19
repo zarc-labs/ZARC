@@ -675,6 +675,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_oaif200_cross_repo_inventory.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_oaif200_format_token_coverage.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -876,8 +881,8 @@
       "suites": 1
     },
     "tests/test_review_register_currency.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_site_verification.py": {
@@ -3412,6 +3417,9 @@
     "tests/test_oaif200_contract_surface.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_oaif200_cross_repo_inventory.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_oaif200_format_token_coverage.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3546,8 +3554,7 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_review_register_currency.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-architecture.yml (module)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_site_verification.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3691,11 +3698,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 585,
-    "suites_only_in_aggregate_campaign": 217,
-    "suites_under_tests": 539,
+    "suites": 586,
+    "suites_only_in_aggregate_campaign": 219,
+    "suites_under_tests": 540,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 237
+    "suites_with_one_executor": 239
   },
   "uncovered_unexempt": []
 }
