@@ -882,6 +882,30 @@
       ],
       "scope": "Presents measured agreement and measured divergence between the two consumers and the frozen candidate, with the command or artifact that produced each row. Candidate scope only: it records Milestone A state and asserts no admission, qualification or cutover.",
       "prerequisite": "Re-measure before quoting. Every row is bound to the two consumer heads and the candidate commit named in bound_revisions; if the shared set digest changes or either head moves, the affected rows are stale rather than conservative."
+    },
+    {
+      "id": "MR-38",
+      "surface": "Two independent OAIF-2.0.0 candidate bands in one repository, merged and proven to coexist",
+      "repository": "zarc-labs/ZARC",
+      "paths": [
+        "src/engineering/integration/oaif_candidate/representation.py",
+        "src/engineering/integration/oaif_candidate/source.py",
+        "src/engineering/integration/oaif_candidate/vectors/oaif200-anchor-set.json",
+        "tests/test_oaif200_canonical_anchors.py",
+        "src/engineering/tooling/verification/oaif_candidate_authority.py",
+        "src/engineering/tooling/verification/oaif_candidate_vectors.py"
+      ],
+      "disposition": "PRESERVED_AUTHORIZED_PATH",
+      "verification": "VERIFIED",
+      "evidence": [
+        "pre-main moved during this branch's review: b088e8d2 merged PR #1541, which carried a checkout-layout fix, a review-register re-publish and a second candidate band under engineering.integration.oaif_candidate. PR #1540 became CONFLICTING on two paths, both of them generated artifacts, and neither was hand-resolved: package-layering.json was regenerated from the merged tree with --update and confirmed by --check ('20 package edge(s) over 7 package(s)') and --verify-reproducible, and the review register was republished by the commit after the merge.",
+        "The two bands are complementary, not competing authorities. Mine is 22 synthetic rule vectors (sha256 7df67c78...638993) shared byte-identically with Studio and re-derived by two implementations; theirs is 31 rows anchoring real upstream files at origin_commit 932cdee7, each carrying path, format, version, load, bytes, canonical_digest and sha256_file, with a recipe string and schema zarc.oaif200-anchor-set/1. Merged tree: 28 tests OK across tests.test_oaif200_canonical_anchors and tests.test_oaif_200_shared_vectors together, and oaif_candidate_vectors --check still reports status PASS with problems [] - the shared fixture survived the merge unmodified.",
+        "Their representation.py states the rule-1 position in its own docstring and reaches the same conclusion as RI-14: OAIF's declared profile 'is byte-identical to the canonicalization ZARC already maintains in engineering.local_exchange.serialization, so this module re-exports it rather than creating a second implementation'. An agent working independently on the same clause chose delegation over duplication for the same reason, which makes RI-14's coupling a repository pattern rather than one module's shortcut - and makes the coupling more worth an owner decision, not less, because two bands' digests now depend on one helper.",
+        "One executor fact checked rather than assumed: both new suites resolve to '.github/scripts/full-python-campaign.sh (unittest-discover)' in the regenerated command map (576 suites, 52 discovery rules, current), and the map's single suites_with_no_executor entry is an existing exemption - uncovered_unexempt is an empty list, not a suppressed gap.",
+        "What the merge did invalidate is carried as RI-15 and as a dated correction to matrix row D-09: their source.py implements a second strict read dialect inside ZARC, and it parses YAML, so the reason this campaign gave for D-09 being NOT_RUN ('ZARC's candidate path reads no YAML') stopped being true of the repository at the merge, even though it stayed true of this branch's module."
+      ],
+      "scope": "Integrate a concurrently landed candidate band without hand-merging generated evidence, and state measured whether the two bands duplicate semantic authority or divide it.",
+      "prerequisite": "Re-derive the command map and the package-layering model after any merge into this branch; both are generated and both gate. Do not quote D-09's original reason without the correction recorded here."
     }
   ],
   "unimplemented_and_blocked": [
@@ -1115,13 +1139,14 @@
       "priority": "major",
       "repository": "zarc-labs/ZARC-Studio",
       "path_line": "docs/vendor-neutrality-assessment.md:39",
-      "disposition": "UPDATE",
+      "disposition": "MIGRATED_CANDIDATE",
       "issue": "The project is misnamed 'Open Asset/Architecture Interchange Format'. The correct expansion is Open Automotive Interface Framework.",
       "evidence": [
         "ls docs/vendor-neutrality-assessment.md -> No such file or directory; git log --all --oneline -- docs/vendor-neutrality-assessment.md -> 0 commits, so the path has never existed in ZARC",
         "read-only inspection of docs/vendor-neutrality-assessment.md:39 in ZARC-Studio -> '1. **OAIF** (Open Asset/Architecture Interchange Format) interfaces are'",
         "grep -ri 'Interchange Format' docs/ in this worktree -> 0 matches",
-        "not edited: zarc-labs/ZARC-Studio is owned by the parallel Studio agent under the task's file-ownership boundary"
+        "not edited: zarc-labs/ZARC-Studio is owned by the parallel Studio agent under the task's file-ownership boundary",
+        "APPLIED 2026-12-19, superseding the 'not edited' line above: Studio commit 2eeda4bf on PR #812 changed the parenthetical to the candidate's own title, verified by reading README.md:1 at the frozen revision 932cdee7 through the GitHub contents API rather than from a consumer's copy - 'OAIF - Open Automotive Interface Framework'. The same commit also states, in the candidate reference record, what authority_digest_anchors.file_count = 13 counts (upstream .schema.json files) against the two anchor entries beside it. Studio's reference suite still runs 10 tests, 0 failures, 0 skipped, and Foundation checks run 50452283189 concluded success at 2eeda4bf."
       ],
       "would_resolve": "Replace the parenthetical in that line. Confirmed to be the only occurrence in the Studio tree; the ReqIF expansion at docs/standards-applicability-matrix-phase-l.md:366 is a different standard and is correct.",
       "owner_boundary": "Studio file, Studio agent's work package. ZARC needs no equivalent edit: git grep in ZARC finds no 'Interchange Format' string anywhere in HEAD."
@@ -1271,10 +1296,27 @@
       "evidence": [
         "grep of the two call sites shows only canonical_bytes and sha256_object are borrowed; the strict read dialect, the refusal taxonomy and the clause tagging are local to the candidate module",
         "deleting the delegation would not be an improvement: it would duplicate a canonicaliser, which is what rule 1 forbids and what the pre-existing Studio code-unit divergence (RI-11) shows happens when copies drift",
-        "tests.test_package_layering records the tooling->local_exchange edge count in the committed model, so the coupling is visible to an architecture gate rather than incidental"
+        "tests.test_package_layering records the tooling->local_exchange edge count in the committed model, so the coupling is visible to an architecture gate rather than incidental",
+        "Independently corroborated after the merge: integration/oaif_candidate/representation.py, written by a different work package, re-exports engineering.local_exchange.serialization for the same clause and says so in its docstring. Two bands of candidate code now depend on that helper's behaviour, which raises the value of the owner decision rather than settling it."
       ],
       "would_resolve": "Either an owner decision to give the candidate band its own rule module - which Studio has done and which would make the two implementations genuinely symmetric - or a recorded acceptance of the coupling with the serialization helper's owners notified that OAIF candidate digests now depend on its behaviour.",
       "owner_boundary": "Owner decision. This campaign deliberately reuses the helper instead of instantiating a second canonicaliser, and says so here rather than claiming an independence it does not have."
+    },
+    {
+      "id": "RI-15",
+      "priority": "major",
+      "repository": "zarc-labs/ZARC",
+      "path_line": "src/engineering/tooling/verification/oaif_candidate_authority.py vs src/engineering/integration/oaif_candidate/source.py",
+      "disposition": "BLOCKED_PENDING_APPROVAL",
+      "issue": "ZARC now carries two implementations of the core.md:24 read dialect. This campaign's strict reader lives in tooling/verification/oaif_candidate_authority.py; the band merged from #1541 implements its own in integration/oaif_candidate/source.py - unique_pairs refusing duplicate member names, refuse_number and canonical_integer refusing non-integer and non-canonical tokens including -0, _scan_json_depth and check_tree bounding the tree, and a 1 MiB source ceiling. The canonicalisation is shared (both delegate to one helper, RI-14), so the duplication is specifically in the refusal taxonomy and the ceilings.",
+      "evidence": [
+        "grep of source.py shows the refusal machinery defined locally: def canonical_integer, def refuse_number, def unique_pairs, def _scan_json_depth, def parse_json, def parse_yaml, def _parse_yaml_events, def check_tree - none of them imported from the candidate authority",
+        "neither suite references the other's fixture: tests/test_oaif200_canonical_anchors.py binds vectors/oaif200-anchor-set.json (31 upstream-file anchors) while tests/test_oaif_200_shared_vectors.py binds tests/fixtures/oaif-200/vectors.json (22 rule vectors) - so no test currently notices if the two readers disagree about what to refuse",
+        "the two implementations also differ in kind, not just location: theirs bounds nesting depth and file size and refuses -0 as a non-canonical integer token, claims this campaign's module does not make and therefore does not test",
+        "measured coexistence, not measured agreement: 28 tests OK together says both suites pass, which is weaker than one suite passing would say about one implementation being the authority"
+      ],
+      "would_resolve": "An owner decision on which module is the read-dialect authority for the candidate band. Either the two collapse onto one reader, or the surviving split is documented with its reason and a cross-check that feeds the same refusal vectors to both readers so a divergence becomes a test failure instead of a silent difference. Nothing in this campaign may make that choice: it moves another session's landed code.",
+      "owner_boundary": "Owner decision spanning two work packages that both reached main-adjacent state independently. Recording the duplication is in scope for a delegated agent; resolving it is not."
     }
   ],
   "non_claims": [
@@ -1331,7 +1373,7 @@
         "Controlled requirements and signed baselines are immutable inputs to the cutover, not outputs of it: ZARC 5.0.0 requirements and software 1.0.0 stay as signed, and trace records are re-derived rather than edited to match new code.",
         "The 1.x band stays readable and reproducible after the cutover, so a withdrawn 2.0.0 change does not strand the material it replaced."
       ],
-      "conversion_path": "Offline and explicit. No silent fallback, no guessing, no dual authoring: a consumer either reads the admitted dialect or refuses with the clause named. Where a legacy document cannot be expressed in 2.0.0 semantics it is reported blocked, which is what commit ea493a0d changed Studio's retired-layout behaviour to do."
+      "conversion_path": "Offline and explicit. No silent fallback, no guessing, no dual authoring: a consumer either reads the admitted dialect or refuses with the clause named. Where a legacy document cannot be expressed in 2.0.0 semantics it is reported blocked, which is the behaviour Studio commit ea493a0d gave its retired-layout path."
     },
     "acceptance_checklist": [
       {
@@ -1430,11 +1472,11 @@
     "provenance": "DELEGATED_AGENT_CUTOVER_PLAN_2026-12-19"
   },
   "counters": {
-    "rows": 37,
+    "rows": 38,
     "by_disposition": {
       "MIGRATED_CANDIDATE": 10,
       "VERIFIED": 2,
-      "PRESERVED_AUTHORIZED_PATH": 12,
+      "PRESERVED_AUTHORIZED_PATH": 13,
       "NOT_APPLICABLE": 3,
       "BLOCKED_PENDING_APPROVAL": 1,
       "RETIRE_AFTER_AUTHORIZATION": 1,
@@ -1442,12 +1484,12 @@
       "NOT_RUN": 3
     },
     "verification": {
-      "VERIFIED": 35,
+      "VERIFIED": 36,
       "NOT_VERIFIED": 2
     },
     "residual_issues_by_priority": {
       "blocker": 2,
-      "major": 4,
+      "major": 5,
       "minor": 8
     },
     "blocked_items": 6,
@@ -1457,12 +1499,12 @@
     "mutable_branch_urls_fixed": 3,
     "gating_findings_introduced_by_vendoring": 32,
     "gating_findings_introduced_by_this_change": 0,
-    "residual_issues_total": 14,
+    "residual_issues_total": 15,
     "unimplemented_and_blocked_rows": 6,
     "unimplemented_by_disposition": {
       "BLOCKED_PENDING_APPROVAL": 6
     },
-    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. 37 surface rows and 14 residual issues after RI-14 recorded the canonicalisation coupling the pre-merge run exposed.",
+    "note": "Computed programmatically from surfaces[], unimplemented_and_blocked[] and residual_issues[] in this file, not transcribed from prose. 38 surface rows and 15 residual issues after MR-38 merged the concurrently landed candidate band and RI-15 recorded the duplicated read dialect it exposed.",
     "residual_issues_with_evidence": 9,
     "gating_findings_open_at_final_tip": 0
   }

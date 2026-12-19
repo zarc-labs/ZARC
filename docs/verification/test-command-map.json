@@ -3617,11 +3617,11 @@
   "totals": {
     "ci_source_files": 128,
     "discovery_rules": 52,
-    "suites": 575,
-    "suites_only_in_aggregate_campaign": 209,
-    "suites_under_tests": 529,
+    "suites": 576,
+    "suites_only_in_aggregate_campaign": 210,
+    "suites_under_tests": 530,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 229
+    "suites_with_one_executor": 230
   },
   "uncovered_unexempt": []
 }

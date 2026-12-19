@@ -38,6 +38,7 @@ wording in this record should be read as having done it.
 | | revision |
 |---|---|
 | ZARC, measured head | `4ca59672` |
+| ZARC, campaign head after the repairs below | `ebfab285` (through `70c02552`, then a forward merge of `pre-main`) |
 | ZARC `pre-main` | `39e60daa972110b24bd508d22c049742bec70bc7` |
 | ZARC `main` | `708d578848f4400a84c175481a7f8ed420773a37` |
 | Studio, measured head | `ecf6d4fa` (PR [#812](https://github.com/zarc-labs/ZARC-Studio/pull/812)) |
@@ -46,8 +47,16 @@ wording in this record should be read as having done it.
 | OAIF candidate commit | `932cdee7d47ff94adbf844ca27daca90bb932a30` |
 | OAIF candidate tree | `69285762bd0720a38ba51d8f2b89a501153d3cf2` |
 
-Toolchain: Python 3.14.10, Node v26.13.0, git 2.56.0.windows.4, win32 x64. The commit that publishes this
-record is later than both measured heads and changes no measured surface.
+Toolchain: Python 3.14.10, Node v26.13.0, git 2.56.0.windows.4, win32 x64.
+
+**A measured correction, because an earlier sentence here was wrong.** This page first said the commit
+publishing it "changes no measured surface". That held for the publish commit and stopped holding
+immediately afterwards: the pre-merge verdict at `016412a4` was red on `tests.test_package_layering`, and
+the repair touched a module this matrix measures plus the committed architecture census. The rows below
+therefore describe `70c02552`. What did *not* move is the shared artifact —
+`sha256 7df67c78…638993` re-verified by `--check` at the new head — so no digest row needed
+re-derivation. `D-21` carries the episode rather than reporting only an unqualified agreement, and
+register rows `MR-35`, `MR-37` and `RI-14` carry it as well.
 
 ## Legend
 
@@ -134,9 +143,15 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
 
 ## Where the matrix refuses to claim credit
 
-- **D-09 `NOT_RUN`.** The YAML half of the read dialect was never exercised. ZARC has pyyaml 6.0.3
-  installed and its candidate path reads no YAML; Studio has no YAML dependency and no parser. Both
-  reasons are in the row, and the row is not a pass. Tracked as `RI-12`.
+- **D-09 `NOT_RUN`, with a dated correction.** The row first read "the YAML half of the read dialect was
+  never exercised, because ZARC's candidate path reads no YAML and Studio has no parser." That was true of
+  this branch's module and false of the repository after PR #1541 merged underneath it:
+  `integration/oaif_candidate/source.py` defines `parse_yaml` and `_parse_yaml_events`. The token is still
+  `NOT_RUN`, now for an accurate reason — ZARC's YAML path carries **one positive assertion**
+  (`parse_yaml("a: 1")`, `tests/test_oaif200_canonical_anchors.py:236`) and **no refusal assertion at all**;
+  all eight refusals in that suite go through `parse_json` or `check_tree` — while Studio still has no YAML
+  dependency. "No parser" and "a parser whose refusals are untested" are different gaps, and conflating them
+  is how a row like this quietly becomes a pass. Tracked as `RI-12`, with the duplicate reader as `RI-15`.
 - **D-13 `AGREEMENT_NOT_INDEPENDENT`.** Studio's gate record and ZARC's reference suite agree, and that
   agreement is worth nothing as corroboration, because both transcribe the same upstream file.
 - **D-15.** Both repositories exercise the **same 3 of 10** 2.0.0 `format` tokens
@@ -148,6 +163,14 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
   qualified**. This campaign changed no qualification state and relabels no reference exercise, schema
   pass, simulated exchange or generated review as interoperability.
+- **D-21 `AGREE_MEASURED` is green at a repaired head, not first time.** The pre-merge run at `016412a4`
+  was red on `tests.test_package_layering`: *"count drift on tooling->local_exchange: documented 27,
+  measured 29"*, and both extra edges were this campaign's. One was a phantom —
+  `oaif_candidate_vectors.py` imported `engineering.local_exchange.serialization` and never used it — so an
+  architecture gate caught a dead import that no behavioural test would have surfaced. Deleting it gave
+  27 vs 28; the remaining edge is the real delegation recorded as `RI-14`, so the census was refreshed with
+  `package-layering --update`, which is the fix the gate itself prescribes. At `70c02552`: `--check` PASS,
+  `--verify-reproducible` PASS, `tests.test_package_layering` 39 tests OK.
 - **Electron is not assumed.** Studio's platform decision is recorded as deferred at `package.json:47`,
   so no row claims an admitted desktop runtime.
 
@@ -159,9 +182,27 @@ All three runs were re-read from the remote on 2026-12-19 rather than carried fr
 |---|---|---|---|
 | ZARC | [50443471190](https://github.com/zarc-labs/ZARC/actions/runs/50443471190) | Pre-merge verification subset | `completed` / `success` at `2b0614dc` |
 | Studio | [50443352612](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50443352612) | Consolidated main verification | `completed` / `success` at `c7d4e485` |
+| Studio | [50451600338](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50451600338) | Foundation checks | `completed` / `success` at `ecf6d4fa` |
+| Studio | [50452283189](https://github.com/zarc-labs/ZARC-Studio/actions/runs/50452283189) | Foundation checks | `completed` / `success` at `2eeda4bf` |
 | OAIF | [50425732087](https://github.com/zarc-labs/OAIF/actions/runs/50425732087) | OAIF candidate verification | `completed` / `success` at `932cdee7` |
 
-Neither consumer repository runs CI on a `pre-main` push, so those verdicts speak for the merged trees
+The middle Studio row is the one that matters for PR #812, and it did not exist when this record was
+first written. Studio runs no per-PR CI and its consolidated pilot fires on `push: [main]` or
+`workflow_dispatch` only, so the number of workflow runs observed at `ecf6d4fa` was **zero** — measured,
+not assumed: `actions/runs?head_sha=ecf6d4fa3a19867521c41e976f78671539fc7c97` returned
+`total_count 0`, as did the same query by branch. Run `50443352612` is green at `c7d4e485`, which is not
+this head, so it verifies Studio's *pre-campaign* tip and says nothing about the vectors PR.
+
+`Foundation checks` was dispatched deliberately instead of the consolidated pilot: it declares
+`permissions: contents: read` and publishes nothing, while the pilot's jobs hold `pages: write` —
+dispatching that at a candidate ref would republish the live site from unmerged bytes, which is a
+Milestone B act. Its `node_test_suite` step is the real `npm test`, so the new suite ran in CI: the job
+log contains `ok 804 - the pre-existing code-unit canonicalisers stay a named residual and are not
+silently migrated`, plus the byte-identity, refusal and live-control subtests by title. Grepping that
+log for the *filename* returns 0 matches, which is a reporter shape — TAP prints subtest titles, never
+file names — and would be the wrong way to conclude the file was skipped.
+
+Neither consumer repository runs CI on a `pre-main` push, so the two older rows speak for the merged trees
 only because each merged commit's **tree object** was measured identical to the verified head
 (ZARC `2b11a187…` == `39e60daa` tree; Studio `b5097d1b…` == `a6d432e3` tree) — not because CI observed
 the merge. The OAIF row records that upstream's own verdict exists at the pinned revision; it confers no

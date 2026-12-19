@@ -23,11 +23,12 @@
     "zarc_labs_ZARC_Studio_main": "539d1196a5d22b25d22a75361821060807714752",
     "zarc_labs_OAIF_candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
     "zarc_labs_OAIF_candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
-    "record_commit_note": "The measurements below were taken at the two consumer heads named above. The commit that publishes this record is later than them and changes no measured surface; it adds this file, its prose companion and the register rows that cite them."
+    "record_commit_note": "MEASURED CORRECTION 2026-12-19. This record previously stated that the commit publishing it \"changes no measured surface\". That was true of the publish commit alone and became false immediately after: the pre-merge verdict at 016412a4 was red on tests.test_package_layering, and the repair removed an unused import from a module this matrix measures and regenerated the committed architecture census. So the campaign head moved to 70c02552, which is what the rows below now describe. The vector fixture this matrix pins is unchanged by that repair - sha256 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 re-verified by --check at 70c02552 - so no digest row needed re-derivation, and D-21 carries the layering episode instead of reporting only an unqualified agreement. The head then moved twice more the same day: PR #1541 landed a second candidate band on pre-main (b088e8d2), and this branch merged it forward at ebfab285 instead of rebasing a published head that carries a verdict. Both conflicts were generated artifacts and were regenerated, not hand-resolved. D-09 carries the correction that merge forced; register row MR-38 and residual RI-15 carry the duplicate reader it left behind.",
+    "zarc_labs_ZARC_head_after_repairs": "ebfab285"
   },
   "pull_requests": {
     "zarc_labs_ZARC_Studio": "https://github.com/zarc-labs/ZARC-Studio/pull/812",
-    "zarc_labs_ZARC": "the pull request that carries this record against pre-main"
+    "zarc_labs_ZARC": "https://github.com/zarc-labs/ZARC/pull/1540"
   },
   "toolchain": {
     "python": "3.14.10",
@@ -196,7 +197,7 @@
       "observable": "YAML stream constructs and multi-document input are refused.",
       "clause": "specification/core.md:24",
       "status": "NOT_RUN",
-      "reason": "The candidate band consumes no YAML. ZARC has pyyaml 6.0.3 present in its environment but the 2.0.0 candidate path never reads a YAML document, so no refusal was exercised. Studio has no YAML dependency and no parser at all, so nothing was exercised there either. A browser-side parser is listed separately as an open gap. This row is not a pass.",
+      "reason": "The candidate band consumes no YAML. ZARC has pyyaml 6.0.3 present in its environment but the 2.0.0 candidate path never reads a YAML document, so no refusal was exercised. Studio has no YAML dependency and no parser at all, so nothing was exercised there either. A browser-side parser is listed separately as an open gap. This row is not a pass. DATED CORRECTION 2026-12-19, at merge head ebfab285. The reason first recorded here - that ZARC's candidate path reads no YAML - was true of this branch's module and became false of the repository: PR #1541 landed engineering.integration.oaif_candidate.source.py, which defines parse_yaml and _parse_yaml_events behind a guarded pyyaml import and is exercised by tests/test_oaif200_canonical_anchors.py. The token stays NOT_RUN and for a sharper reason than before: no refusal vector in this set is exercised through a YAML parser on either side, ZARC's YAML path is tested with positive documents, and Studio still has no YAML dependency or parser at all. Absence of a parser and presence of an unexercised parser are different gaps; the row now names both instead of claiming the first.",
       "residual": "RI-12"
     },
     {
@@ -289,7 +290,7 @@
       "surface": "dependency direction and cycles",
       "observable": "ZARC and Studio each depend on OAIF authority; neither consumer repo depends on the other for its authority; no floating pins, no secret cross-repo paths, no circular version ownership.",
       "status": "AGREE_MEASURED",
-      "evidence": "Studio's suite reads the shared fixture from its own tree, not from a sibling checkout path; the register's host-absolute paths were found and scrubbed to repository-relative form, and this record carries none. The vendored copy is pinned to a commit and tree object rather than a branch name. tools/architecture.py check reports the Studio graph publication consistent with no cycle, and ZARC's dependency graph is gated by tests/test_dependency_cycles.py and tests/test_package_layering.py."
+      "evidence": "Studio's suite reads the shared fixture from its own tree, not from a sibling checkout path; the register's host-absolute paths were found and scrubbed to repository-relative form, and this record carries none. The vendored copy is pinned to a commit and tree object rather than a branch name. tools/architecture.py check reports the Studio graph publication consistent with no cycle, and ZARC's dependency graph is gated by tests/test_dependency_cycles.py and tests/test_package_layering.py. Measured at 016412a4 this row was not green: tests.test_package_layering reported \"count drift on tooling->local_exchange: documented 27, measured 29\", and both edges were this campaign's. One was a phantom - oaif_candidate_vectors imported engineering.local_exchange.serialization and never used it - which an architecture gate caught and no behavioural test would have. Removing it left 27 vs 28; the remaining edge is the real delegation recorded as RI-14, so the committed census was refreshed with package-layering --update, the fix the gate prescribes. At 70c02552: --check PASS, --verify-reproducible PASS, tests.test_package_layering Ran 39 tests OK. The agreement token stands, but it stands at the repaired head and this row says so."
     },
     {
       "id": "D-22",
@@ -334,6 +335,36 @@
       "meaning": "Upstream's own verdict at the frozen candidate revision. Recorded so the pin's authority claim rests on an observed run, not on an assumption. It is not this campaign's verdict and confers no admission."
     },
     {
+      "repository": "zarc-labs/ZARC-Studio",
+      "run": "50451600338",
+      "url": "https://github.com/zarc-labs/ZARC-Studio/actions/runs/50451600338",
+      "workflow": "Foundation checks",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "ecf6d4fa3a19867521c41e976f78671539fc7c97",
+      "event": "workflow_dispatch",
+      "why_dispatched": "Studio has no pull_request trigger and its consolidated pilot fires on push to main or on dispatch only, so before this dispatch the exact number of workflow runs observed at PR #812's head was zero: gh api repos/zarc-labs/ZARC-Studio/actions/runs?head_sha=ecf6d4fa3a19867521c41e976f78671539fc7c97 returned total_count 0, as did the query by branch. The earlier consolidated run 50443352612 is green at c7d4e485, which is not this head, so it verifies Studio's pre-campaign tip and nothing about PR #812. Foundation checks was chosen over the consolidated pilot because it declares permissions: contents: read and publishes nothing, whereas the pilot's jobs hold pages: write - dispatching that at a candidate ref would republish the live site from unmerged bytes, which Milestone B reserves to an owner.",
+      "gate_detail": {
+        "jobs": "verify and standalone-regressions / regressions, both completed / success",
+        "node_test_suite": "npm test -> 2254 tests, 2221 pass, 0 fail, 33 skipped in the first TAP block and 821 / 813 / 0 / 8 in the second; gate reported 'node_test_suite: pass'",
+        "new_suite_executed": "Confirmed by subtest name in the job log, not by inference: 'ok 804 - the pre-existing code-unit canonicalisers stay a named residual and are not silently migrated', plus 'byte-identical to the steward publication', 'refuses all eight refusal vectors' and 'live control: JSON.parse cannot enforce'. The TAP reporter prints subtest titles and never file names, so grepping the log for 'zarc-oaif-200-vectors' returns 0 - a reporter shape, not evidence of a skipped file, and the trap it would set.",
+        "skips": "33 and 8 skips are pre-existing platform-conditional suites; none of the four titles above is a skip line."
+      },
+      "re_measured": "2026-12-19 via gh api on the remote after conclusion; head_sha matched exactly"
+    },
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "run": "50452283189",
+      "url": "https://github.com/zarc-labs/ZARC-Studio/actions/runs/50452283189",
+      "workflow": "Foundation checks",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "2eeda4bf91f2c79eece6e158ffc6648bb27c0d1d",
+      "event": "workflow_dispatch",
+      "note": "Second dispatch, at the head that also carries the naming corrections (vendor-neutral expansion and the file_count clarification in the candidate reference record). Recorded separately rather than folded into the ecf6d4fa row, because a verdict belongs to the commit it ran.",
+      "re_measured": "2026-12-19 via gh api on the remote after conclusion"
+    },
+    {
       "reasoning": "Neither consumer repository runs CI on a pre-main push (Studio's pilot triggers on push to main plus workflow_dispatch; ZARC's consolidated verdict likewise), so the green verdicts above are the arbiter for the merged trees only because each merged commit's tree object was measured identical to the verified head - not because CI observed the merge. A verdict for each new head in this campaign is dispatched and must be reported when it concludes; no row above cites an in-flight run as verification."
     }
   ],
@@ -362,7 +393,17 @@
       "drifted_pins": 1727,
       "drifted_records": 350,
       "drift_state": "CONTENT_CHANGED_AT_HEAD",
-      "meaning": "The gate reproduces every pin against the base that pin declares, so green means no pin was silently refreshed and no identity is broken - it does NOT mean the ledger is current against this tip. 1727 pins across 350 records differ from this head and are enumerated as current-but-unreviewed content."
+      "meaning": "The gate reproduces every pin against the base that pin declares, so green means no pin was silently refreshed and no identity is broken - it does NOT mean the ledger is current against this tip. 1727 pins across 350 records differ from this head and are enumerated as current-but-unreviewed content.",
+      "re_measured_at_70c02552": {
+        "verdict": "PASS",
+        "pins": 3957,
+        "identity_failures": 0,
+        "declared_non_validating_pins": 0,
+        "drifted_pins": 1727,
+        "drifted_records": 350,
+        "drift_state": "CONTENT_CHANGED_AT_HEAD",
+        "note": "Re-run after the layering repair. Every count is unchanged from 4ca59672, which is the expected result: the repair deleted a dead import and refreshed an architecture census, so it moves no assessment pin. Carried as a re-measurement rather than a reuse of the older number, because a durable record must cite a completed measurement at the revision it names."
+      }
     },
     "studio": [
       "git fetch origin && git checkout ecf6d4fa",
@@ -391,7 +432,9 @@
     "The Studio divergence in D-02 is a real, unfixed disagreement inside shipped code, deliberately left as an owner decision rather than repaired by a delegated agent.",
     "ZARC's own vector-set defect (C-05 recorded an authoring order while shipping already-sorted input text) was found by Studio's suite, not by ZARC's, which shows the suites were not symmetric in falsifiability before the repair.",
     "The compatibility matrix describes contract-level agreement. It does not describe product acceptance, and it is not evidence for any qualification gate.",
-    "ZARC's canonicalisation is a delegation to a repository-wide serialization helper, not a purpose-written rule module, so the cross-repo independence this matrix relies on is between repositories and their test suites rather than between two from-scratch implementations of core.md:26 (RI-14)."
+    "ZARC's canonicalisation is a delegation to a repository-wide serialization helper, not a purpose-written rule module, so the cross-repo independence this matrix relies on is between repositories and their test suites rather than between two from-scratch implementations of core.md:26 (RI-14).",
+    "Rows describe the campaign head 70c02552, not the first published revision: a pre-merge red in this campaign's own module changed both the code and the architecture census after this matrix was authored. See D-21 and register rows MR-35/MR-37 and RI-14.",
+    "Rows were re-measured at a merge head (ebfab285), not at the branch tip first published: PR #1541 landed a second OAIF-2.0.0 candidate band underneath this work. D-09 carries the correction that exposed, and register row MR-38 with residual RI-15 carries the duplicated read dialect it left behind."
   ],
   "non_claims": [
     "No authorized cutover occurred and none is claimed.",

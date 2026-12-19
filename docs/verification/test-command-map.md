@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 575 |
-| of those, under `tests/` | 529 |
+| `test_*.py` files in the tree | 576 |
+| of those, under `tests/` | 530 |
 | discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 229 |
-| suites whose only command is the aggregate Python campaign | 209 |
+| suites reached by exactly one command | 230 |
+| suites whose only command is the aggregate Python campaign | 210 |
 | suites with no CI command | 1 |
 | CI source files parsed | 128 |
 

@@ -72,7 +72,7 @@ Exactly one token per row, drawn from nine. A separate `verification` axis (`VER
 
 ## Rows by disposition
 
-37 rows, all carrying at least one `path:line`, command or run-id reference.
+38 rows, all carrying at least one `path:line`, command or run-id reference.
 
 | Disposition | Rows |
 | --- | --- |
@@ -136,6 +136,47 @@ The remaining edge is real and worth stating rather than hiding: the candidate a
 
 The fix the gate prescribes was then applied — `python -m engineering architecture package-layering --update` — which changed 4 lines in the committed model and 2 in its generated block, after which `--check` and `--verify-reproducible` both pass and `tests.test_package_layering` runs **39 tests OK** (the same 39 that failed four). Writing a second canonicaliser to avoid the coupling would have been the wrong instinct: duplicating a canonicaliser is what rule 1 forbids, and `RI-11` is a live demonstration of what happens when the copies drift.
 
+## A second candidate band landed underneath this one (`MR-38`)
+
+While PR #1540 was in review, `pre-main` moved: `b088e8d2` merged PR #1541, which carried a
+checkout-layout fix, its own review-register re-publish — and a **second** OAIF 2.0.0 candidate
+implementation at `src/engineering/integration/oaif_candidate/`. Two paths conflicted. Both are generated
+artifacts, so neither was hand-merged: `package-layering.json` was regenerated from the merged tree with
+`--update` and confirmed by `--check` (`20 package edge(s) over 7 package(s)`) and
+`--verify-reproducible`, and the review register was republished in the commit after the merge, per this
+repository's ordering. The branch was **merged forward, not rebased**, because its head is published and
+carries a verdict a force-push would strand.
+
+Measured in the merged tree, not assumed: 28 tests OK across `test_oaif200_canonical_anchors` and
+`test_oaif_200_shared_vectors` together; `oaif_candidate_vectors --check` still `PASS` with `problems []`
+at digest `7df67c78…638993`; command map regenerated to 576 suites / 52 discovery rules and reported
+current, with `uncovered_unexempt` an empty list rather than a suppressed gap.
+
+The two bands turn out to **divide** semantic authority rather than duplicate it. This campaign publishes
+22 synthetic rule vectors, byte-identical with Studio and re-derived by two implementations; #1541 publishes
+31 anchors over *real upstream files* at `origin_commit 932cdee7`, each carrying path, format, version,
+load, byte length, canonical digest and file digest. And `integration/oaif_candidate/representation.py`
+independently reached the same rule-1 judgement this campaign recorded as `RI-14`: it "re-exports"
+`engineering.local_exchange.serialization` "rather than creating a second implementation", because OAIF's
+declared profile is byte-identical to it. Two work packages, one conclusion, which makes the shared-helper
+coupling a repository pattern — and makes the owner decision about it more load-bearing, not less, since
+two bands' digests now hang on one helper.
+
+Two things the merge broke open, both recorded rather than smoothed over:
+
+- **`RI-15`**: ZARC now has two implementations of the `core.md:24` **read dialect** — this campaign's
+  strict reader in `tooling/verification/`, and theirs in `integration/oaif_candidate/source.py` with
+  `unique_pairs`, `refuse_number`, `canonical_integer`, depth scanning and `check_tree`. Canonicalisation
+  is shared; the refusal taxonomy is not, and theirs asserts ceilings and `-0` refusals this campaign
+  neither claims nor tests. No test feeds one refusal vector to both readers, so a divergence is currently
+  silent. Consolidating them moves another session's landed code, so it is an owner decision.
+- **`D-09` / `RI-12` said something the merge made false.** The row's reason was "ZARC's candidate path
+  reads no YAML". Their `source.py` defines `parse_yaml` and `_parse_yaml_events`. The token stays
+  `NOT_RUN` for a better reason: ZARC's YAML path has exactly one positive assertion
+  (`parse_yaml("a: 1")`, `tests/test_oaif200_canonical_anchors.py:236`) and **zero** refusal assertions —
+  all eight refusals there go through `parse_json` or `check_tree` — and Studio has no parser at all. The
+  correction is in the row, dated, at merge head `ebfab285`.
+
 ## Upstream counts, quoted verbatim
 
 Never re-labelled with ZARC vocabulary and never re-counted by a consumer: catalog entries **103**, executable slices **48** (wire 15, model 8, native 25), planned-not-tested **55**, fully qualified **0**.
@@ -171,6 +212,8 @@ Two further `tree/main` URLs exist but are out of campaign scope and recorded ra
 
 **Naming correction.** The brief located the misnamed project title at `docs/vendor-neutrality-assessment.md:39` in this repository. That path does not exist in ZARC — `git ls-files | grep -i neutrality` is empty, the file is absent from `origin/main`, and `git grep -il "Interchange Format" HEAD` returns nothing. The defect is real but lives in **ZARC-Studio** at `docs/vendor-neutrality-assessment.md:39`, reading `(Open Asset/Architecture Interchange Format)`; it is the only such occurrence there. It is recorded as proposed edit `RI-04` for the Studio owner. ZARC itself already uses the correct *Open Automotive Interface Framework* at `README.md:59` and `docs/guides/supplier-adoption.md:15`.
 
+**Applied 2026-12-19.** Studio commit `2eeda4bf` on PR #812 changed the parenthetical to the candidate's own title, which was read from the frozen revision itself — the contents API at `932cdee7` gives `README.md:1` as `# OAIF — Open Automotive Interface Framework` — rather than copied from another consumer. The same commit records, inside the candidate reference document, what `authority_digest_anchors.file_count = 13` counts: upstream `.schema.json` files, not the two anchor entries beside it.
+
 ## Blocking discovery: the vendored subset makes terminology CI red
 
 This was found by measurement, not assumed. A full `check-terminology --enforce` scan of the pre-change tree (`build/terminology-baseline-probe.json`, 2,010,167,525 bytes, 2,770 tracked files, 474,230 scanned lines) yields **34** findings with gating action, of which 2 are the exempted pinned historical checklist quotation — leaving **32 gating findings, and all 32 fall under `docs/upstream/oaif-2.0.0/`**. The pre-existing tree contributes **zero**.
@@ -201,7 +244,7 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 | `RI-01` | blocker | ZARC | `docs/upstream/oaif-2.0.0/` (30 files) | `MIGRATED_CANDIDATE` — 31 exception rows applied at `ed7b2ef0`; consolidated run `50443471190` concluded `success` at `2b0614dc`, whose tree equals the `pre-main` tip tree |
 | `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `MIGRATED_CANDIDATE` — directory exception plus blob-bound retention applied at `ed7b2ef0`; same green verdict and tree identity as `RI-01` |
 | `RI-03` | major | ZARC | `component-ownership-registry.json:11` | `UPDATE` — stale `oaif` binding `0ca442da`, 143 commits behind |
-| `RI-04` | major | ZARC-Studio | `docs/vendor-neutrality-assessment.md:39` | `UPDATE` — wrong project expansion |
+| `RI-04` | major | ZARC-Studio | `docs/vendor-neutrality-assessment.md:39` | `MIGRATED_CANDIDATE` — applied at Studio `2eeda4bf`; the expansion now matches the candidate's own `README.md:1`, read from the frozen revision |
 | `RI-05` | minor | ZARC | `verify-repository-inventory.yml:55-63` | `NOT_RUN` — no named leg for `--verify-upstream` |
 | `RI-06` | minor | ZARC | `src/runtime/core/tests/test_numeric.h:5` | `PRESERVED_AUTHORIZED_PATH` — a fourth revision `0741c52b` in circulation |
 | `RI-07` | minor | ZARC | `zero-legacy-migration-inventory.json:1037` | `PRESERVED_AUTHORIZED_PATH` — digests the pre-change terminology policy blob |
@@ -209,11 +252,12 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 | `RI-09` | minor | ZARC | `oaif-2.0.0-candidate-pin.json` | `PRESERVED_AUTHORIZED_PATH` — upstream CI run `50425732087` now covers the pinned commit; it attests to upstream only |
 | `RI-10` | major | ZARC | `oaif-2.0.0-candidate-pin.json:authorization` | `UPDATE` — carries 10 of 13 upstream gates; the 3 omissions include 2 positive states, so the pin can be misread |
 | `RI-11` | major | ZARC-Studio | `contracts/schema-subset.mjs:54` + 7 sites named in `tools/oaif-200-rule.mjs` | `BLOCKED_PENDING_APPROVAL` — code-unit vs code-point divergence measured (`28c95d1b` vs `87195453`); several sites feed pinned digests, so consolidation is an owner decision |
-| `RI-12` | minor | ZARC | `specification/core.md:24` (YAML leg) | `NOT_RUN` — no YAML refusal exercised in either consumer; ZARC reads no YAML in the candidate band, Studio has no parser |
+| `RI-12` | minor | ZARC | `specification/core.md:24` (YAML leg) | `NOT_RUN` — no YAML refusal exercised in either consumer. **Corrected at the merge head:** ZARC now has a YAML read path (`integration/oaif_candidate/source.py`, `parse_yaml` / `_parse_yaml_events`) exercised by exactly one positive assertion, `parse_yaml("a: 1")` at `tests/test_oaif200_canonical_anchors.py:236`, while all eight of its refusal assertions go through `parse_json` or `check_tree`. Studio still has no parser. "No parser" and "a parser whose refusals are unexercised" are different gaps, and the row names the second one now |
 | `RI-13` | minor | ZARC + Studio | tracked source trees | `PRESERVED_AUTHORIZED_PATH` — 18 (ZARC) and 17 (Studio) distinct pre-2.0.0 `format` tokens still referenced, not adjudicated per token |
-| `RI-14` | minor | ZARC | `oaif_candidate_authority.py:190,195` | `PRESERVED_AUTHORIZED_PATH` — canonicalisation delegates to `engineering.local_exchange.serialization` instead of implementing `core.md:26` locally; the helper satisfies the clause, but candidate digests now depend on it |
+| `RI-14` | minor | ZARC | `oaif_candidate_authority.py:190,195` | `PRESERVED_AUTHORIZED_PATH` — canonicalisation delegates to `engineering.local_exchange.serialization` instead of implementing `core.md:26` locally; the helper satisfies the clause, but candidate digests now depend on it. Corroborated after the merge: `integration/oaif_candidate/representation.py`, written by another work package, re-exports the same helper on the same reasoning |
+| `RI-15` | major | ZARC | `tooling/verification/oaif_candidate_authority.py` vs `integration/oaif_candidate/source.py` | `BLOCKED_PENDING_APPROVAL` — the merge left **two implementations of the `core.md:24` read dialect** in one repository. Canonicalisation is shared; the refusal taxonomy is not: theirs adds nesting/size ceilings and refuses `-0` as a non-canonical token, claims this campaign neither makes nor tests. No test feeds the same refusal vectors to both readers, so a divergence would be silent |
 
-Fourteen items: 2 blocker, 4 major, 8 minor.
+Fifteen items: 2 blocker, 5 major, 8 minor.
 
 `RI-09` closed as an evidence gap and reopened as an interpretation limit. The pin first carried only run `50424937942`, whose `head_sha` is `0ba23e3c` — the declared source revision, not the revision actually pinned. Commit `02f8255c` added run `50425732087` beside it, independently re-verified here as `conclusion success` with `head_sha 932cdee7d47ff94adbf844ca27daca90bb932a30` and 87 tests. What that pass cannot mean is anything about ZARC: it is upstream's own suite over upstream's own tree, and no `authorization` value in the pin moved when it was recorded.
 
