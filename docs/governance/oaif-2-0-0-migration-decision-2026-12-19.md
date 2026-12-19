@@ -169,7 +169,13 @@ semantic digests are recorded here. The measurement is revision-stamped rather t
 
 - **ZL-LEG-01** (authority transfer) stays `BLOCKED-ON-OWNER-ADMISSION`.
 - **ZL-LEG-07** was `NO-MIGRATION-DECISION-RECORDED`; this record is the decision it asked for, and
-  the inventory row still needs updating to reference it.
+  the inventory row still needs updating to reference it. That update cannot happen before this record
+  is on `pre-main`: `tests/test_migration_references.py` resolves every leg path at that leg's own
+  `revision`, and both `from.revision` and `to.revision` for ZL-LEG-07 are
+  `7ab94793ed9c9c8b043895d5a0d1e939f025a640`, where `git cat-file -e` reports this file absent. Adding
+  the citation from a feature branch therefore makes `test_migration_references` and
+  `test_zero_legacy_inventory_consistency` fail. Rebind `to.revision` to a commit that carries this
+  record, then re-publish the review register last.
 - Cross-repo duplication: `docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` are both
   in the accounted 46-path baseline (`docs/governance/prog-e/duplication-cross-repo-baseline.json`),
   and the gate fails on a *new* cross-repo exact-blob group whose ZARC path is unlisted. Diverging
