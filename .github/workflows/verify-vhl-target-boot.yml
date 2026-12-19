@@ -39,8 +39,13 @@ jobs:
   native:
     needs: host
     runs-on: ubuntu-latest
-    # Bounded initial budget for pinned provisioning, three builds and native campaigns.
-    timeout-minutes: 10
+    # Budget for pinned provisioning, three builds and native campaigns. Measured on the
+    # warm-cache path (run 50413326666, job 155545981367): provisioning 4m25s and every
+    # later step together 85s, so the job ended in 5m37s of the previous 10m limit. The
+    # limit was raised rather than left as-is because it was not reachable on a cold cache:
+    # the restore key includes this file, so any edit here — including the retry wrapper
+    # added for the upstream-fetch class — drops the cache for the next run.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -64,7 +69,13 @@ jobs:
             ~/.cache/pip
           key: vhl-dependencies-v1-${{ runner.os }}-${{ runner.arch }}-py312-413b789deb391d3a37d06b463288a5fe765ee57e-${{ hashFiles('simulation/renode/install-sdk.sh', '.github/workflows/verify-vhl-target-boot.yml') }}
       - name: Provision pinned native build environment
-        timeout-minutes: 6
+        # The six-minute cap made the retry policy in west-update.sh unreachable: a single
+        # west update pass measured 4m25s on the warm path, so a first-attempt failure plus
+        # the declared 20s delay could not finish inside the cap. Runs 50418283091 (job
+        # 155562179685) and 50424481199 (job 155584194510) were both killed by that cap
+        # mid-`west update`, not by a manifest or test failure. The cap now only bounds the
+        # three declared attempts; the identity assertions after it are unchanged.
+        timeout-minutes: 20
         env:
           ZARC_SDK_DOWNLOAD_CACHE: ${{ runner.temp }}/vhl-sdk-downloads
         run: |
