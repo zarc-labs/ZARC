@@ -29,9 +29,9 @@ Every figure below is marked with how it was obtained:
 ZARC's aggregate call graph is `main-verification.yml` → 47 direct `uses:` plus 3 further
 workflows reached through 7 intermediate callers, giving 50 unique files - exactly the
 platform limit. The mechanism is documented in-workflow at
-[`.github/workflows/verify-offline-review-gates.yml`](../.github/workflows/verify-offline-review-gates.yml)
+[`.github/workflows/verify-offline-review-gates.yml`](../../.github/workflows/verify-offline-review-gates.yml)
 l.45 and enforced by `consolidated_gate_inventory` plus
-[`tests/test_aggregate_verification.py`](../tests/test_aggregate_verification.py).
+[`tests/test_aggregate_verification.py`](../../tests/test_aggregate_verification.py).
 
 ## 2. Constraints that decide what may change (M)
 
