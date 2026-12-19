@@ -63,7 +63,7 @@ class TestCommandMapTests(unittest.TestCase):
         # Residual M35, found 2026-12-19 while wiring the OAIF 2.0.0 suites onto the pre-merge fast
         # path. An explanatory `#` line inside a step's comment block was parsed as an invocation: the
         # workflow gained a real discovery rule and 218 suites moved out of `aggregate_only` into
-        # "gated by this file" - a false claim written into a generated governance artifact, caught
+        # "gated by this file" - a false claim written into the generated map, caught
         # only because the totals were compared against the intended change. Every source language the
         # map parses (YAML, shell, CMake, Python) spells comments with a leading `#`, so a comment line
         # must register nothing at all while the executed line below it still does.
