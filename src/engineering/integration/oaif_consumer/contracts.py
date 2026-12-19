@@ -9,7 +9,12 @@ C:/workspace/OAIF); ``../../OAIF`` covers nested worktree layouts such as
 C:/workspace/<group>/<worktree>. The checkout is treated as strictly
 read-only: files are hashed and parsed, never written, branched or committed.
 When no candidate checkout is found the surface resolves to an explicit SKIP
-with a reason rather than raising, so callers can degrade gracefully.
+with a reason rather than raising. That SKIP is a refusal, not a degraded
+answer: it never stands in for verified content. Authority resolution is
+separate and pin-verified -- see ``resolve_pin_verified_root`` below and
+``pin_resolution``, which implements migration decision D3 (a sibling checkout
+is a cache that must pass digest verification against the candidate pin, and
+absent or mismatched content is an explicit unresolved failure).
 
 No network access occurs here. Every digest is computed locally from bytes on
 disk. The OAIF HEAD commit is resolved from the local ``.git`` metadata on a
@@ -21,6 +26,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+
+import engineering.integration.oaif_consumer.pin_resolution as pin_resolution
 
 OAIF_ROOT_ENVIRONMENT = "OAIF_ROOT"
 # Legacy single-candidate default, kept for API compatibility.
@@ -87,6 +94,14 @@ CONSUMER_CUTOVER_ISSUE = (
     "OAIF issue #60 (prepare consumer adapters and immutable digest pins without changing "
     "current authority)")
 CANDIDATE_CONSUMER_PACKAGE = "engineering.integration.oaif_candidate"
+
+# The 2.0.0 authority record and the pin-verified resolver (migration decision
+# D3). Kept here as a named re-export so callers have one place to look, while
+# the resolver itself lives in pin_resolution.py and this module's sibling-root
+# behaviour below is untouched. A sibling checkout is a cache that must pass
+# digest verification against that record; it is never an authority in itself.
+CANDIDATE_PIN_PATH = pin_resolution.CANDIDATE_PIN_PATH
+CANDIDATE_PIN_ENVIRONMENT = pin_resolution.CANDIDATE_PIN_ENVIRONMENT
 
 
 def repository_root() -> Path:
@@ -250,6 +265,29 @@ def resolve_oaif_root(root=None):
                       f"(resolved from default: no legacy candidate among ({listing}))")
     return None, (f"OAIF checkout absent (resolved from default: no candidate "
                   f"directory exists among ({listing}))")
+
+
+def resolve_pin_verified_root(root=None, pin_path=None):
+    """Resolve the OAIF authority from the candidate pin, digests verified.
+
+    Additive alongside ``resolve_oaif_root``, whose sibling-root behaviour is
+    unchanged. ``root`` is only ever a *cache*: it is served when every pinned
+    artifact in it hashes to the SHA-256 the authority record names. An absent
+    record, a malformed record or mismatched cache bytes return an explicit
+    named unresolved state and never fall back to unverified sibling content.
+
+    Delegates to ``pin_resolution.resolve_pin_verified_root``; see that module
+    for the state names and for what it deliberately does not verify.
+    """
+    return pin_resolution.resolve_pin_verified_root(root, pin_path)
+
+
+def describe_pin_authority(pin_path=None):
+    """Report the authority record itself, without reading any checkout.
+
+    Delegates to ``pin_resolution.describe_pin_authority``.
+    """
+    return pin_resolution.describe_pin_authority(pin_path)
 
 
 def _oaif_head_commit(root: Path):
@@ -427,8 +465,12 @@ __all__ = [
     "RETIRED_LEGACY_SURFACE",
     "CONSUMER_CUTOVER_ISSUE",
     "CANDIDATE_CONSUMER_PACKAGE",
+    "CANDIDATE_PIN_PATH",
+    "CANDIDATE_PIN_ENVIRONMENT",
     "describe_checkout",
     "resolve_oaif_root",
+    "resolve_pin_verified_root",
+    "describe_pin_authority",
     "load_surface",
     "candidate_comparison",
     "sha256_object",
