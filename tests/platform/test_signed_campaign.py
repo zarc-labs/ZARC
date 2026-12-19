@@ -17,7 +17,7 @@ from engineering.platform.signed_campaign import run_campaign
 class SignedCampaignTests(unittest.TestCase):
     def setUp(self):
         import cryptography
-        if cryptography.__version__ != "50.0.0":
+        if cryptography.__version__ != "51.0.1":
             self.skipTest("optional pinned cryptography runtime missing")
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         self.nodes = (UpdateNode("a", 1, 2), UpdateNode("b", 1, 2, ("a",)))

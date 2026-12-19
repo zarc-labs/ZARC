@@ -12,7 +12,10 @@ def verify_signed_update(payload, declaration_bytes, signature, trusted_public_k
     if not isinstance(trusted_public_key, bytes) or len(trusted_public_key) != 32:
         raise ValueError("invalid trusted key size")
     import cryptography
-    if cryptography.__version__ != "50.0.0":
+    # Must equal the cryptography pin in .github/dependencies/platform-verification-requirements.txt:
+    # a bump that leaves this literal behind turns four optional suites into silent skips rather than
+    # a failure. tests/test_dependency_campaign_pins.py compares the two.
+    if cryptography.__version__ != "51.0.1":
         raise ValueError("unsupported cryptography runtime version")
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey

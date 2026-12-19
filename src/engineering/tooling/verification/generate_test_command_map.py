@@ -212,6 +212,19 @@ def build_map(root: Path) -> dict:
     }
 
 
+def declared_coverage_pin() -> str:
+    """The version the verification lock actually pins, read at render time. The map states it,
+    so a hard-coded literal would turn every coverage bump into a false claim in a generated
+    artifact; tests/test_dependency_campaign_pins.py compares the two."""
+    lock = REPO_ROOT / ".github" / "dependencies" / "verification-requirements.txt"
+    if not lock.is_file():
+        return "unpinned"
+    for line in lock.read_text(encoding="utf-8").splitlines():
+        if line.startswith("coverage=="):
+            return line.split()[0].partition("==")[2]
+    return "unpinned"
+
+
 def render_markdown(data: dict) -> str:
     totals = data["totals"]
     lines = [
@@ -288,7 +301,9 @@ def render_markdown(data: dict) -> str:
         "  the only executor for the count shown above, so its prerequisites bound how much of the",
         "  inventory produces evidence in a given run.",
         "- Coverage is out of scope: `pyproject.toml` declares `[tool.coverage.run]` and",
-        "  `.github/dependencies/verification-requirements.txt` pins `coverage==7.6.12`, but no workflow",
+        "  `.github/dependencies/verification-requirements.txt` pins `coverage=="
+        + declared_coverage_pin()
+        + "`, but no workflow",
         "  invokes it — `grep -rnE -- '-m coverage|pytest-cov|--cov ' .github/` and",
         "  `grep -rnE 'coverage (run|report|combine|html)' .github/` both match nothing. The one",
         "  `--coverage` occurrence in `verify-native-core.yml` is the C `gcov` compiler flag, not a",
