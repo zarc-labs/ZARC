@@ -13,6 +13,21 @@ authoritative history is the repository commit and release history.
 Post-1.0.0 maintenance on `pre-main`: a dependency wave and the runtime guards and generated
 prose it stranded, now followed through at every site that restates a pin.
 
+### Added
+
+- ZARC can now reproduce OAIF's declared canonical form for the frozen 2.0.0 review
+  candidate from committed bytes, without an OAIF checkout on the machine:
+  `src/engineering/integration/oaif_candidate/` carries a bounded strict reader
+  (`source.py`), the canonical representation re-exported from ZARC's single
+  canonicalization implementation (`representation.py`, so no second digest helper
+  exists on this path), and `vectors/oaif200-anchor-set.json`, 31 upstream authority
+  digests recorded at `932cdee7` across six declared candidate formats.
+  `tests/test_oaif200_canonical_anchors.py` reproduces all 31 from
+  `docs/upstream/oaif-2.0.0/` and refuses to skip. It is a determinism and byte-identity
+  proof only: OAIF's own gates at the pinned revision still read `normative_admission
+  NOT_APPROVED` and `consumer_cutover NOT_AUTHORIZED`, and product acceptance remains
+  NOT RUN.
+
 ### Changed
 
 - Nine dependency bumps merged between `30db685b` (the revision `v1.0.0` names) and
