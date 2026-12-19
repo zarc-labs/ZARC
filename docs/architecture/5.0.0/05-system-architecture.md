@@ -25,8 +25,12 @@ The layering above is the intended direction for the target runtime, not a measu
 the Python packages in this repository. For the target: portable domain logic depends on
 contracts; contracts depend on the runtime; the runtime depends on Zephyr and board support.
 Profile services depend on the same contracts and never bypass the runtime. Tool-side components
-are offline and have no runtime dependency. That rule is checked where it is mechanically visible,
-as include direction in `src/runtime/` (ZARC-TEC-001, ZARC-PL-002).
+are offline and have no runtime dependency. That rule is design intent for include direction in
+`src/runtime/` (ZARC-TEC-001, ZARC-PL-002); it is **not** mechanically verified there. This
+sentence previously asserted the rule "is checked where it is mechanically visible", which
+contradicted [package-layering](package-layering.md) §3.1, "Claim boundary for the runtime include
+direction", which states that no gate in this checkout parses `#include` directives in
+`src/runtime/` or scores their direction. §3.1 is the accurate statement and is the one that stands.
 
 For `src/engineering/`, import direction is generated from the tree and gated rather than asserted
 here. Measured on the current baseline, several package pairs import each other (`services` and

@@ -57,9 +57,9 @@ The ZARC architecture is designed with standards awareness embedded in the requi
 | Standard | Edition | ZARC Scope | Support Level | Evidence |
 |---|---|---|---|---|
 | SAE J1939 | Current | CAN-based heavy vehicle protocol | Implemented | `verify-j1939-virtual.yml` |
-| ISO 11898 (CAN) | 2012+ | CAN/CAN FD frame handling | Implemented | `simulation/peripheral-models/canfd/` |
+| ISO 11898 (CAN) | 2012+ | CAN/CAN FD frame handling | Partially implemented | Native binding `src/runtime/core/bindings/canfd/`; the virtual-lab model `simulation/virtual-lab/models/peripherals/can.py` self-declares `MODEL_SCOPE = "behavioural-approximation, not protocol-conformant"` and `PROTOCOL_CONFORMANT = False`, and does not model CAN 2.0A bus-off recovery. The path this row previously cited, `simulation/peripheral-models/canfd/`, does not exist in this tree |
 | ISO 17458 (FlexRay) | 2013+ | FlexRay protocol simulation | Implemented | SIL Kit provider |
-| ISO 13400 (DoIP) | 2019+ | Diagnostic over IP | Feature branch | `feat/native-doip` |
+| ISO 13400 (DoIP) | 2019+ | Diagnostic over IP | Implemented on the default branch | `src/runtime/core/doip.c`, wired at `src/runtime/core/CMakeLists.txt:15`; the branch this row previously cited, `feat/native-doip`, is absent from the remote. The fixture/runtime version split recorded by #1586 is pinned, not resolved |
 | SOME/IP | R2020 | Ethernet service-oriented middleware | Design-intent | INT-026 ICD planned |
 | ISO 27145 (WWH-OBD) | N/A | Not in scope | Not addressed | — |
 
@@ -97,7 +97,7 @@ The ZARC architecture is designed with standards awareness embedded in the requi
 
 | Interface | Standard | Interoperability Level | Notes |
 |---|---|---|---|
-| CAN/CAN FD | ISO 11898 | Frame-level | Register-accurate emulation |
+| CAN/CAN FD | ISO 11898 | Frame-level | Native binding plus a behavioural-approximation model that self-declares `PROTOCOL_CONFORMANT = False` and uses error thresholds deliberately not equal to the CAN 2.0A values. This row previously claimed "register-accurate emulation", which the model's own declarations contradict |
 | FlexRay | ISO 17458 | Protocol-level | SIL Kit participant |
 | Ethernet | IEEE 802.3 | Not implemented | Middleware-level planned |
 | VSS signals | COVESA VSS | Mapped | INT-017 twin exchange |

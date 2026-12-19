@@ -73,10 +73,10 @@ The ZARC architecture defines a comprehensive E/E architecture through 30 compon
 
 | Channel | Model | Provider | Fidelity |
 |---|---|---|---|
-| CAN/CAN FD | `simulation/peripheral-models/canfd/` | Renode | Frame-level, FD support |
+| CAN/CAN FD | `src/runtime/core/bindings/canfd/`, `simulation/virtual-lab/models/peripherals/can.py` | Renode / native | Frame-level. The virtual-lab model self-declares `MODEL_SCOPE = "behavioural-approximation, not protocol-conformant"` and `PROTOCOL_CONFORMANT = False`, so this is frame-level without protocol conformance |
 | FlexRay | `simulation/providers/flexray/`, `silkit/` | SIL Kit | Protocol-level |
 | Ethernet | SOME/IP, DDS, MQTT bindings | CMP-011 | Middleware-level |
-| I2C/I3C | `simulation/peripheral-models/i2c/`, `i3c-qemu/` | Renode/QEMU | Register-level |
+| I2C/I3C | `simulation/renode/peripherals/i2c/`, `simulation/peripheral-models/i3c-qemu/` | Renode/QEMU | Register-level. The I2C path previously cited here, `simulation/peripheral-models/i2c/`, does not exist; the model lives under `simulation/renode/peripherals/` |
 | SPI | `simulation/peripheral-models/spi/`, `mspi-native/` | Renode | Register-level |
 | UART | `src/runtime/core/bindings/uart/` | Runtime | Byte-stream |
 | Host link | `src/runtime/core/bindings/native-app/` | Runtime | Broker-mediated |

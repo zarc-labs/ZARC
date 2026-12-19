@@ -12,7 +12,7 @@ The ZARC repository implements virtual communication adapters for multiple autom
 
 **Key findings:**
 
-- **CAN/CAN FD:** Full peripheral model implementation (`simulation/peripheral-models/canfd/`) with peer variant for bus topology. Frame-level emulation with FD support, register-level access, IRQ wiring
+- **CAN/CAN FD:** Native binding at `src/runtime/core/bindings/canfd/`. The virtual-lab peripheral model at `simulation/virtual-lab/models/peripherals/can.py` self-declares `MODEL_SCOPE = "behavioural-approximation, not protocol-conformant"` with `PROTOCOL_CONFORMANT = False`, does not model CAN 2.0A bus-off recovery, and uses error thresholds deliberately not equal to the CAN 2.0A values. This bullet previously claimed a "full peripheral model implementation" at `simulation/peripheral-models/canfd/`; that directory does not exist in this tree, so the claim is retracted and the peer-variant and IRQ-wiring assertions with it
 - **FlexRay:** SIL Kit-based provider (`simulation/providers/flexray/`, `simulation/providers/silkit/`) for protocol-level FlexRay simulation
 - **Ethernet:** Architecture defines SOME/IP, DDS, MQTT binding profiles (INT-026, CMP-011) — implementation is design-intent
 - **I2C/I3C:** Register-level peripheral models for sensor bus emulation

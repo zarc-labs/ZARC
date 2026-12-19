@@ -30,7 +30,7 @@ The ZARC repository implements a comprehensive virtual ECU infrastructure throug
 | QEMU (ARM) | System | Binary in Docker image | Firmware emulation | Cortex-M3 firmware execution |
 | QEMU (RISC-V) | System | Binary in Docker image | Firmware emulation | RISC-V32 firmware execution |
 | SIL Kit | 5.0.8 | Version pin + SHA verification | Co-simulation participant | FlexRay protocol, distributed simulation |
-| Lockstep | Internal | Source commit | Deterministic synchronized | Cycle-accurate lockstep execution |
+| Lockstep | Internal | Source commit | Deterministic synchronized | Interval-granular synchronized execution (ten 50 ms grants advancing the Renode clock), **not** cycle-accurate |
 | Native host | Host tools | Version pin in dependency files | Host-process execution | Engineering tooling, verification |
 
 ---
@@ -75,7 +75,7 @@ States: `REGISTERED → RESOLVING → STARTING → READY → QUIESCING → STOPP
 - Initial conditions and fault model declared
 
 ### 4.3 Lockstep Determinism
-- Cycle-accurate synchronized execution
+- Interval-granular synchronized execution: a coordinated SIL Kit 5.0.8 participant owns the ten 50 ms grants and each grant calls the pinned Renode external-control client API to check the emulator clock and advance only that interval, per `simulation/providers/lockstep/README.md`. This bullet previously read "Cycle-accurate synchronized execution", which `docs/verification/vhl-physical-replacement-review.md` item 5 contradicts: no WCET tool, trace analyzer or cycle-accurate counter export exists, and `elapsed_cycles` is self-reported and unvalidated
 - All participants complete declared step before acknowledging
 - Clock/reset/epoch exposed per synchronization contract
 
