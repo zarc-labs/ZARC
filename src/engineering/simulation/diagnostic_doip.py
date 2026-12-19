@@ -6,7 +6,10 @@ from time import monotonic_ns
 HEADER = struct.Struct('!BBHI')
 VERSION = 2
 MAX_PAYLOAD = 256
-# Selected fixture message types only.
+# Selected fixture message types only. 0x0000 and 0x8003 shape a stream for local
+# framing and are absent from enum zarc_doip_type, so the runtime rejects them on
+# read; the declared alive-check pair 0x0007/0x0008 has no fixture path.
+# tests/simulation/test_diagnostic_doip.py pins both directions of that split.
 SIZES = {0x0000: (1, 1), 0x0001: (0, 0), 0x0004: (32, 33),
          0x0005: (7, 7), 0x0006: (9, 9), 0x8001: (5, MAX_PAYLOAD),
          0x8002: (5, MAX_PAYLOAD), 0x8003: (5, MAX_PAYLOAD)}

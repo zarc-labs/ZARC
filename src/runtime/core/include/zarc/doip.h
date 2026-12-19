@@ -29,6 +29,9 @@ extern "C" {
 #define ZARC_DOIP_PAYLOAD_MAX 4093u
 #define ZARC_DOIP_VIN_LENGTH 17u
 
+/* Payload types the candidate accepts on read; not the ISO 13400 table. Generic
+ * header negative acknowledgement (0x0000) and diagnostic message NACK (0x8003)
+ * are outside it, so a peer sending either is rejected as invalid framing. */
 enum zarc_doip_type {
     ZARC_DOIP_VEHICLE_ID_REQUEST = 0x0001,
     ZARC_DOIP_VEHICLE_ID_RESPONSE = 0x0004,
@@ -52,7 +55,9 @@ enum zarc_doip_routing {
 #define ZARC_DOIP_ROUTING_REJECTED 0x05u
 #define ZARC_DOIP_ROUTING_UNSUPPORTED_TYPE 0x06u
 
-/* Diagnostic acknowledgement codes (selected subset). */
+/* Diagnostic acknowledgement codes (selected subset). TOO_LARGE is declared for the
+ * ISO 13400 table and never emitted: an oversized frame returns ZARC_INVALID before
+ * any negative acknowledgement is formed. */
 #define ZARC_DOIP_ACK_OK 0x00u
 #define ZARC_DOIP_ACK_INVALID_SOURCE 0x01u
 #define ZARC_DOIP_ACK_UNREACHABLE 0x02u
