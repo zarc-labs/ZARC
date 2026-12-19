@@ -307,11 +307,11 @@ identifier-review 28, acronym-review 1056`.
 Applying the tool's own `gating_finding()` to that report gives **0 gating findings**. All three
 `review`-action rows are carried by a disposition:
 
-| path:line | term | disposition | source_blob | gates |
+| path:line | mapped term (deliberately not restated) | disposition | source_blob | gates |
 |---|---|---|---|---|
-| `audit-snapshots/2026-12-16-consolidated-jira-task-register.zip:2640` | Assurance Gate | `RETAIN_HISTORICAL_QUOTATION` | `6e1fbe04debcd00299f6115f1cfc4e8a6e5a5216` | no |
-| `docs/governance/master-task-register.csv:2638` | Assurance Gate | `RETAIN_HISTORICAL_QUOTATION` | `6e1fbe04debcd00299f6115f1cfc4e8a6e5a5216` | no |
-| `docs/upstream/oaif-2.0.0/bindings/README.md:133` | Evidence Artifact | `RETAIN_INHERITED_VENDOR_BYTES` | `20c7a05afd212a11250561c725ddd09ae2c2ada6` | no |
+| `audit-snapshots/2026-12-16-consolidated-jira-task-register.zip:2640` | the approval bigram whose preferred form is `Quality Gate` | `RETAIN_HISTORICAL_QUOTATION` | `6e1fbe04debcd00299f6115f1cfc4e8a6e5a5216` | no |
+| `docs/governance/master-task-register.csv:2638` | the same approval bigram | `RETAIN_HISTORICAL_QUOTATION` | `6e1fbe04debcd00299f6115f1cfc4e8a6e5a5216` | no |
+| `docs/upstream/oaif-2.0.0/bindings/README.md:133` | an evidence bigram whose preferred form is `Test Evidence` or `Test Report` | `RETAIN_INHERITED_VENDOR_BYTES` | `20c7a05afd212a11250561c725ddd09ae2c2ada6` | no |
 
 The third row is new with the landed import and is exactly what
 `enforcement.inherited_vendor_rule` exists for: 71 mirrored paths retain a mapped term only while their
