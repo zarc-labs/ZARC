@@ -69,6 +69,17 @@ prose it stranded, now followed through at every site that restates a pin.
   lock, a runtime guard, a vehicle document or the provisioning pin format drift apart. Run
   against `a61031c2313bfc63e99f3bc577e2e2f18b2b5600` it reports seven failing subtests; on this
   tree all three tests pass.
+- The `verify-vhl-target-boot` native job capped its provisioning step at six minutes inside a
+  ten-minute job, which made the capped retry in `.github/scripts/west-update.sh` unreachable: one
+  warm `west update` pass measured 4m25s (run `50413326666`, job `155545981367`, whole job 5m37s),
+  so a first-attempt failure plus the declared 20s delay could not finish before the cap. Two
+  consecutive runs then died on that cap and on nothing else — `50418283091` (job `155562179685`)
+  and `50424481199` (job `155584194510`), each with `The action 'Provision pinned native build
+  environment' has timed out after 6 minutes` as the only `##[error]` line in the job log. The step
+  now allows 20 minutes and the job 30, in line with the 20–60 minute budgets the sibling jobs that
+  call the same script already carry. No pin, assertion, identity check or verdict step changed;
+  the restore key embeds this file's hash, so the first run after the change is the cold-cache path
+  the new budget is sized for.
 
 ## [1.0.0] - 2026-12-18
 
