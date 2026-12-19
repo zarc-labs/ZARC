@@ -309,6 +309,15 @@ jobs:
           echo "Studio tree confirmed at $STUDIO_COMMIT" >> "$GITHUB_STEP_SUMMARY"
       - name: Confirm the pinned Studio revision is still merged into its main branch
         run: bash "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin.sh" studio https://github.com/zarc-labs/ZARC-Studio.git error
+      - name: Confirm the pinned Studio revision has a completed green consolidated verdict
+        # The pin script proves the revision is reachable from Studio main; it cannot prove the
+        # revision was green. Studio is already checked out at exactly $STUDIO_COMMIT above, so the
+        # consolidated entry point is read from that tree and the verdict from the Actions API.
+        # Enforcing mode: a queued or in-progress run is not verification and exits non-zero.
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/.github/scripts/verify-studio-pin-green.py" \
+            --mode enforce --revision "$STUDIO_COMMIT" --studio-dir studio
       - name: Scan cross-repository duplication
         run: python3 -B -m engineering.tooling.verification.duplication_review --platform . --studio studio > duplication-report.json
       - name: Gate the duplication surface against the reviewed baseline

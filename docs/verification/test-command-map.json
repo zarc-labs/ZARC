@@ -571,8 +571,8 @@
       "suites": 1
     },
     "tests/test_independence_declaration_pin.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_independent_review_pack.py": {
@@ -3341,7 +3341,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_independence_declaration_pin.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_independent_review_pack.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3687,13 +3688,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 128,
+    "ci_source_files": 129,
     "discovery_rules": 52,
     "suites": 585,
-    "suites_only_in_aggregate_campaign": 219,
+    "suites_only_in_aggregate_campaign": 218,
     "suites_under_tests": 539,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 239
+    "suites_with_one_executor": 238
   },
   "uncovered_unexempt": []
 }
