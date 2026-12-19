@@ -680,6 +680,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_oaif200_read_dialect_differential.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_oaif200_representation.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3399,6 +3404,9 @@
     "tests/test_oaif200_format_token_coverage.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_oaif200_read_dialect_differential.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_oaif200_representation.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3665,11 +3673,11 @@
   "totals": {
     "ci_source_files": 128,
     "discovery_rules": 52,
-    "suites": 582,
-    "suites_only_in_aggregate_campaign": 216,
-    "suites_under_tests": 536,
+    "suites": 583,
+    "suites_only_in_aggregate_campaign": 217,
+    "suites_under_tests": 537,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 236
+    "suites_with_one_executor": 237
   },
   "uncovered_unexempt": []
 }

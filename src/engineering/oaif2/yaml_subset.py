@@ -49,12 +49,51 @@ DOUBLE_ESCAPES = {
 }
 
 
+#: The `specification/core.md:24` obligations this module's own wording refuses, named with
+#: the refusal codes of the designated read-dialect authority
+#: (`engineering.integration.oaif_candidate.source`). The package rederives the dialect on
+#: purpose, so it must not be routed through that module; carrying the same clause and code
+#: is what lets `tests/test_oaif200_read_dialect_differential.py` compare the two verdicts
+#: case for case instead of only comparing that both raised. Where the two disagree about
+#: which obligation an input violates, the difference is left visible and recorded as a
+#: declared divergence there; nothing here invents a code the authority does not use.
+DIALECT_CLAUSE = "core.md:24"
+SOURCE_REFUSAL_CODES = (
+    ("duplicate key", "duplicate-member"),
+    ("non-integer or non-finite numeric token", "non-integer-number"),
+    ("integer token exceeds interoperable range", "integer-range"),
+    ("noncanonical or oversized integer token", "noncanonical-integer"),
+    ("invalid Unicode surrogate", "lone-surrogate"),
+    ("mapping keys must be strings", "non-string-key"),
+    ("content before the document start marker", "multiple-documents"),
+    ("YAML directives are not supported", "authoring-construct"),
+    ("unsupported scalar indicator", "authoring-construct"),
+    ("exceeds the", "resource-limit"),
+    ("nesting", "resource-limit"),
+)
+
+
 class InvalidContract(ValueError):
-    """Expected invalid source, structure or proposed semantics."""
+    """Expected invalid source, structure or proposed semantics.
+
+    ``clause`` and ``refusal`` are empty unless the refusal is one of the read-dialect
+    obligations mapped in :data:`SOURCE_REFUSAL_CODES`; a structure or semantics refusal is
+    not a `core.md:24` refusal and must not borrow the citation.
+    """
+
+    clause = ""
+    refusal = ""
 
 
 def fail(where: str, message: str) -> None:
-    raise InvalidContract(f"{where}: {message}")
+    exc = InvalidContract(f"{where}: {message}")
+    if where == "source":
+        for needle, code in SOURCE_REFUSAL_CODES:
+            if needle in message:
+                exc.clause = DIALECT_CLAUSE
+                exc.refusal = code
+                break
+    raise exc
 
 
 def strict_int(token: str) -> int:

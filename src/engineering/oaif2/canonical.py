@@ -171,8 +171,51 @@ def parse_json(text: str) -> Any:
                       parse_float=no_number, parse_constant=no_number)
 
 
+def bound_encoded_source(text: str) -> None:
+    """The clause's first ceiling, measured on the encoded form it bounds.
+
+    ``surrogatepass`` because a parsed string may already hold an unpaired surrogate,
+    which the refusal below is not about: :func:`check_tree` rejects that separately, as
+    an invalid Unicode surrogate rather than as an oversized source.
+    """
+    if len(text.encode("utf-8", errors="surrogatepass")) > MAX_BYTES:
+        fail("source", f"source exceeds the {MAX_BYTES}-byte (1 MiB) ceiling")
+
+
+def read_json_source(text: str) -> Any:
+    """One RFC 8259 source under the whole `specification/core.md` section 2 read dialect.
+
+    This is the composition the clause describes, not a new policy: the encoded-source
+    ceiling, :func:`parse_json` under the structural refusals, then :func:`check_tree`.
+    It is offered in text form, and without the top-level-object rule
+    :func:`load_document` layers on, so the same string can be handed to this parser and
+    to the designated read-dialect authority
+    (`engineering.integration.oaif_candidate.source.read_json_source`) and the two verdicts
+    compared case for case by `tests/test_oaif200_read_dialect_differential.py`. That
+    comparison is the point: this package rederives the dialect from the specification on
+    purpose, so it is the second opinion, not a caller of the first.
+    """
+    bound_encoded_source(text)
+    value = parse_json(text)
+    check_tree(value)
+    return value
+
+
+def read_yaml_source(text: str) -> Any:
+    """The restricted YAML subset leg of the same `core.md` section 2 composition."""
+    bound_encoded_source(text)
+    value = parse_yaml(text)
+    check_tree(value)
+    return value
+
+
 def load_document(data: bytes, name: str) -> Any:
-    """Decode pinned bytes and parse them by the extension OAIF recognises."""
+    """Decode pinned bytes and parse them by the extension OAIF recognises.
+
+    The final check is a document-kind rule, not a read-dialect rule: `core.md` section 2
+    bounds the *source*, and "top-level document must be an object" comes from the contract
+    grammar. It stays out of `read_json_source`/`read_yaml_source` for that reason.
+    """
     if len(data) > MAX_BYTES:
         fail("source", "file exceeds 1 MiB")
     try:
@@ -181,18 +224,17 @@ def load_document(data: bytes, name: str) -> Any:
         fail("source", f"source must be valid UTF-8: {exc}")
     lowered = name.lower()
     if lowered.endswith(".json"):
-        value = parse_json(text)
+        value = read_json_source(text)
     elif lowered.endswith((".yaml", ".yml")):
-        value = parse_yaml(text)
+        value = read_yaml_source(text)
     else:
         fail("source", "expected .json, .yaml or .yml")
-    check_tree(value)
     if not isinstance(value, dict):
         fail("source", "top-level document must be an object")
     return value
 
 
 __all__ = ["InvalidContract", "INT_RX", "MAX_BYTES", "MAX_DEPTH", "MAX_NODES", "SAFE_INT",
-           "canonical", "canonical_file", "check_tree", "digest", "load_document",
-           "no_number", "parse_json", "parse_yaml", "scan_json_depth", "strict_int",
-           "unique_dict"]
+           "bound_encoded_source", "canonical", "canonical_file", "check_tree", "digest",
+           "load_document", "no_number", "parse_json", "parse_yaml", "read_json_source",
+           "read_yaml_source", "scan_json_depth", "strict_int", "unique_dict"]

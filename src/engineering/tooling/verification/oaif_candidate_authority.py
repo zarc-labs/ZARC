@@ -11,6 +11,22 @@ of the clone. Neither behaviour is acceptable for an authority source.
 This module reads the vendored, byte-verified subset instead: it works in a clean
 clone, needs no environment variable, and refuses loudly rather than skipping when
 the recorded digests do not hold.
+
+SCOPE, stated because "authority" is an overloaded word here. This module owns three
+things and deliberately does not own a fourth:
+
+1. the pinned vendored candidate subset - :func:`authority_root`, :func:`pin`,
+   :func:`surface`, :func:`digest`, :func:`schema`;
+2. the ``core.md:26`` canonical representation and digest - :func:`canonical_bytes`,
+   :func:`document_digest`, both delegated to ZARC's single canonicaliser;
+3. :class:`RuleRefusal`, the clause-carrying error type the cross-repo vector set of
+   ``tests/fixtures/oaif-200/vectors.json`` publishes its ``error_contains`` needles
+   against.
+
+It is NOT the implementation of the ``core.md:24`` read dialect. That designation
+belongs to ``engineering.integration.oaif_candidate.source``, and :func:`loads` reads
+through it, so RI-15's second dialect implementation is gone rather than merely
+documented. See ``tests/test_oaif200_read_dialect_differential.py``.
 """
 
 from __future__ import annotations
@@ -18,6 +34,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+# The read dialect is not implemented here; see the SCOPE note above and
+# ``loads`` below. core.md:24 has exactly one ZARC authority.
+from engineering.integration.oaif_candidate import source as read_dialect
 from engineering.local_exchange import serialization
 from engineering.tooling.verification import oaif_vendor
 
@@ -119,70 +138,48 @@ def schema(name: str) -> dict:
     }
 
 
-# The read path and the digest rule are declared once here, quoting the clauses that
-# impose them, so no consumer layer re-states a dialect of its own.
-MAX_SAFE_INTEGER = 2 ** 53 - 1
+READ_DIALECT_AUTHORITY = read_dialect.READ_DIALECT_AUTHORITY
+READ_DIALECT_CLAUSE = read_dialect.READ_DIALECT_CLAUSE
+CANONICALISATION_CLAUSE = read_dialect.CANONICALISATION_CLAUSE
 
 
 class RuleRefusal(ValueError):
-    """An input the candidate forbids, carrying the clause that forbids it."""
+    """An input the candidate forbids, carrying the clause that forbids it.
 
-    def __init__(self, clause: str, detail: str):
+    ``clause`` and ``refusal`` come from the designated read-dialect authority, so a
+    refusal recorded through this type names the same obligation the authority cites;
+    the two cannot drift apart because there is no second rule implementation left to
+    drift.
+    """
+
+    def __init__(self, clause: str, detail: str, refusal: str = "malformed-source"):
         super().__init__(f"{clause} {detail}")
         self.clause = clause
         self.detail = detail
-
-
-def _refuse_constant(token):
-    raise RuleRefusal("core.md:24", f"nonstandard constant {token!r}")
-
-
-def _refuse_number(token):
-    raise RuleRefusal("core.md:24", f"non-integer structural number {token!r}")
-
-
-def _unique_members(pairs):
-    seen = set()
-    for key, _ in pairs:
-        if key in seen:
-            raise RuleRefusal("core.md:24", f"duplicate member {key!r}")
-        seen.add(key)
-    return dict(pairs)
-
-
-def _check_scalars(value, path="document"):
-    if isinstance(value, bool):
-        return
-    if isinstance(value, int):
-        if abs(value) > MAX_SAFE_INTEGER:
-            raise RuleRefusal("core.md:24", f"{path}: integer {value} exceeds +/- (2^53-1)")
-        return
-    if isinstance(value, str):
-        try:
-            value.encode("utf-8", errors="strict")
-        except UnicodeEncodeError as exc:
-            raise RuleRefusal("core.md:24", f"{path}: lone surrogate code point") from exc
-        return
-    if isinstance(value, dict):
-        for key, item in value.items():
-            _check_scalars(item, f"{path}.{key}")
-    elif isinstance(value, list):
-        for index, item in enumerate(value):
-            _check_scalars(item, f"{path}[{index}]")
+        self.refusal = refusal
 
 
 def loads(text: str):
-    """Parse only the subset the frozen candidate admits, refusing the rest.
+    """Read a JSON source through the designated read-dialect authority.
 
     ``json.loads`` alone is not the candidate dialect: it accepts duplicate member
-    names as last-write-wins, accepts ``NaN``/``Infinity``, and keeps any integer
-    width, so a consumer built on it reports success for documents the authority
-    forbids. Failures are typed so a caller can attribute them to the clause.
+    names as last-write-wins, accepts ``NaN``/``Infinity``, coerces ``-0``, keeps any
+    integer width and bounds nothing, so a consumer built on it reports success for
+    documents the authority forbids. This function delegates every one of those
+    decisions to :mod:`engineering.integration.oaif_candidate.source`, which also
+    enforces the 1 MiB, 48-level and 50,000-node ceilings of ``core.md:24``; failures
+    are re-typed so a caller can attribute them to the clause.
+
+    This is the JSON source form only. The dialect of ``core.md:24`` also admits the
+    restricted YAML subset, which this module does not offer because the campaign's
+    vector set exercises the JSON leg; consumers that need YAML read it from the
+    authority directly. ``tests/test_oaif200_read_dialect_differential.py`` feeds both
+    forms to whichever readers claim them.
     """
-    parsed = json.loads(text, object_pairs_hook=_unique_members,
-                        parse_constant=_refuse_constant, parse_float=_refuse_number)
-    _check_scalars(parsed)
-    return parsed
+    try:
+        return read_dialect.read_json_source(text)
+    except read_dialect.SourceError as exc:
+        raise RuleRefusal(exc.clause, exc.detail, exc.refusal) from exc
 
 
 def canonical_bytes(value) -> bytes:
@@ -196,9 +193,9 @@ def document_digest(value) -> str:
 
 
 def __all__() -> list[str]:
-    return ["FORMAT_TOKEN", "CANDIDATE_VERSION", "STATUS", "DISPOSITION", "MAX_SAFE_INTEGER",
-            "RuleRefusal", "authority_root", "pin", "surface", "digest", "schema", "loads",
-            "canonical_bytes", "document_digest"]
+    return ["FORMAT_TOKEN", "CANDIDATE_VERSION", "STATUS", "DISPOSITION", "READ_DIALECT_AUTHORITY",
+            "READ_DIALECT_CLAUSE", "CANONICALISATION_CLAUSE", "RuleRefusal", "authority_root",
+            "pin", "surface", "digest", "schema", "loads", "canonical_bytes", "document_digest"]
 
 
 if __name__ == "__main__":  # pragma: no cover
