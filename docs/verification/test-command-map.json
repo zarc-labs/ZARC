@@ -881,8 +881,8 @@
       "suites": 1
     },
     "tests/test_review_register_currency.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_site_verification.py": {
@@ -3554,7 +3554,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_review_register_currency.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_site_verification.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3699,10 +3700,10 @@
     "ci_source_files": 129,
     "discovery_rules": 52,
     "suites": 586,
-    "suites_only_in_aggregate_campaign": 219,
+    "suites_only_in_aggregate_campaign": 218,
     "suites_under_tests": 540,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 239
+    "suites_with_one_executor": 238
   },
   "uncovered_unexempt": []
 }
