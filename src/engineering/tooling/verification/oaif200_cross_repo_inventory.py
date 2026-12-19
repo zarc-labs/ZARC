@@ -130,6 +130,10 @@ QUOTED_ROOT = re.compile(r"""["'`](?:(?:\.\./)?OAIF/|root\s*/\s*)?([A-Za-z][A-Za
 # this estate silently swept 0 files and would have reported "zero findings".
 MIN_TRACKED_PATHS = 1500
 MIN_ROWS = 40
+#: The published inventory cites the revision tokens it adjudicates, so its own bytes are one of
+#: the swept inputs. A write therefore converges rather than completing in one pass; this is the
+#: bound past which non-convergence is reported as a measurement failure instead of looping.
+MAX_WRITE_PASSES = 4
 
 # ---------------------------------------------------------------------------
 # Revision set: declared floor + additions derived from tracked authority records
@@ -197,6 +201,21 @@ DERIVED_POINTERS: tuple[tuple[str, str, str], ...] = (
     ("docs/governance/oaif-2-0-0-candidate-pin.json", "supersedes.oaif_revision",
      "OAIF revision the governance candidate pin records as superseded"),
 )
+#: Keyed revision fields inside the source register's `subject` block. Their repository comes from
+#: the sibling `subject.repository` field, which this derivation requires to read zarc-labs/OAIF, so
+#: the attribution is data and not a sentence. This is where RC-5 actually lives: the register
+#: records `origin_main = 7f8a8f6c1c0f5b8771669bcde989529844f79cf4` under a `zarc-labs/OAIF` subject
+#: and `origin_main_ahead_by: 105`, and a prior record turned that same pair of facts into the prose
+#: "ZARC origin/main, 105 commits ahead". Reading the block instead of the prose is what stops the
+#: next such sentence from being believed.
+SUBJECT_STATE_POINTERS: tuple[tuple[str, str], ...] = (
+    ("frozen_reference_commit", "OAIF frozen 2.0.0 review-candidate commit"),
+    ("remote_state_measured.origin_main",
+     "OAIF origin/main at the register's dated remote-state measurement"),
+    ("remote_state_measured.origin_pre_main",
+     "OAIF origin/pre-main at the register's dated remote-state measurement"),
+)
+
 #: A keyed bound-revision record: the field NAME states the repository, so the attribution is
 #: read from a structure rather than inferred from prose. This is the structural answer to
 #: RC-5 -- the reason a prior record could call an OAIF commit "ZARC origin/main" is that the
@@ -594,7 +613,18 @@ def tracked_files(root: Path) -> list[str]:
 
 
 def load_json(root: Path, rel: str):
-    return json.loads((root / rel).read_text(encoding="utf-8", errors="replace"))
+    """Parse a tracked authority document. An authority that will not parse is a refusal.
+
+    Found while demonstrating the digest class: the first version let json.JSONDecodeError escape,
+    so a truncated register produced a traceback whose exit code was an accident of the interpreter
+    rather than a verdict. A gate that crashes cannot distinguish itself from one that failed.
+    """
+    text = (root / rel).read_text(encoding="utf-8", errors="replace")
+    try:
+        return json.loads(text)
+    except ValueError as error:
+        raise Refused(f"authority document {rel} is not valid JSON ({error}); the derivation cannot "
+                      "conclude against a record it cannot read") from error
 
 
 def pointer(document, dotted: str):
@@ -683,6 +713,37 @@ def derive_bound_revisions(root: Path) -> list[dict]:
     return out
 
 
+def derive_subject_state(root: Path) -> list[dict]:
+    """Read the register's own `subject` block, whose repository is a field and not a sentence.
+
+    The block is what makes RC-5 checkable: it declares repository zarc-labs/OAIF, names the frozen
+    commit, and records the measured origin/main and origin/pre-main heads alongside how far ahead
+    they were. A claim about those revisions can now be tested against this structure. If the block
+    ever declares a repository other than OAIF, the derivation refuses rather than inheriting the
+    assumption.
+    """
+    subject = pointer(load_json(root, SOURCE_REGISTER), "subject")
+    if not isinstance(subject, dict):
+        raise Refused(f"{SOURCE_REGISTER} has no subject block; the remote-state revisions this "
+                      "campaign measures cannot be read from it")
+    declared = _repository_of_value(subject.get("repository"))
+    if declared != OAIF:
+        raise Refused(f"{SOURCE_REGISTER} subject.repository reads {subject.get('repository')!r}, "
+                      f"not {OAIF}; the OAIF remote-state derivation cannot conclude")
+    out = []
+    for dotted, identity in SUBJECT_STATE_POINTERS:
+        value = pointer(subject, dotted)
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}", value):
+            raise Refused(f"{SOURCE_REGISTER} subject.{dotted} is not a 40-hex id")
+        out.append({"full": value, "resolves_in": OAIF, "object_kind": "commit",
+                    "oaif_revision": True, "identity": identity,
+                    "source": f"derived from {SOURCE_REGISTER} subject.{dotted}"})
+    if not isinstance(pointer(subject, "remote_state_measured.origin_main_ahead_by"), int):
+        raise Refused(f"{SOURCE_REGISTER} no longer carries origin_main_ahead_by as a count; the "
+                      "prose that quotes it as '105 commits ahead' cannot be checked against it")
+    return out
+
+
 def revision_set(root: Path) -> dict:
     """Floor entries plus additions read from tracked authority records."""
     entries: dict[str, dict] = {}
@@ -713,6 +774,8 @@ def revision_set(root: Path) -> dict:
         add({"full": value, "oaif_revision": True, "identity": identity,
              "source": f"derived from {rel} {dotted}"})
     for derived in derive_bound_revisions(root):
+        add(derived)
+    for derived in derive_subject_state(root):
         add(derived)
     for entry in DECLARED_ADJACENT:
         add(dict(entry, source="declared adjacent token", identity=entry["note"]))
@@ -1199,6 +1262,9 @@ def build(root: Path) -> dict:
                                  for rel, dotted, ident in DERIVED_POINTERS],
             "derived_bound_revision_records": [
                 {"path": rel, "section": section} for rel, section in BOUND_REVISION_RECORDS],
+            "derived_subject_state": [
+                {"path": SOURCE_REGISTER, "pointer": f"subject.{dotted}", "identity": ident}
+                for dotted, ident in SUBJECT_STATE_POINTERS],
             "declared_adjacent": [dict(e) for e in DECLARED_ADJACENT],
             "entries": {p: {"full": e["full"], "identity": e["identity"], "source": e["source"],
                             "oaif_revision": e["oaif_revision"],
@@ -1369,18 +1435,31 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         return verify_checkout(root, Path(path), repository)
     try:
-        text = render(build(root))
+        if args.stdout_only:
+            print(render(build(root)), end="")
+            return 0
+        target = root / INVENTORY
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # The inventory is a row of itself: it cites every token it adjudicates, so a derivation
+        # whose token set grew sweeps its own previous bytes and disagrees with the record it just
+        # wrote. One pass is therefore not a fixed point, and a single --write left a tree that
+        # --check immediately called drift. Re-derive against the bytes just published and stop when
+        # they repeat; a record that never repeats is a measurement failure, not a slow write.
+        previous = None
+        for attempt in range(1, MAX_WRITE_PASSES + 1):
+            text = render(build(root))
+            target.write_text(text, encoding="utf-8", newline="\n")
+            if text == previous:
+                print(f"wrote {INVENTORY}: {json.loads(text)['denominator']['row_count']} rows "
+                      f"after {attempt} passes (fixed point)")
+                return 0
+            previous = text
+        print(f"MEASUREMENT FAILURE: the inventory did not reach a fixed point in "
+              f"{MAX_WRITE_PASSES} passes; its own bytes feed its derivation", file=sys.stderr)
+        return 2
     except Refused as error:
         print(f"MEASUREMENT FAILURE: {error}", file=sys.stderr)
         return 2
-    if args.stdout_only:
-        print(text, end="")
-        return 0
-    target = root / INVENTORY
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8", newline="\n")
-    print(f"wrote {INVENTORY}: {json.loads(text)['denominator']['row_count']} rows")
-    return 0
 
 
 if __name__ == "__main__":
