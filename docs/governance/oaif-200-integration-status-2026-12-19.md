@@ -1,0 +1,161 @@
+# OAIF 2.0.0 migration — integration status report
+
+Record class: `MILESTONE_A_STATUS`. Measured 2026-12-19 against live remote refs. Agent-authored;
+provenance `DELEGATED_AGENT_STATUS_2026-12-19`. **Not** a review, approval, qualification or
+acceptance record, and no reviewer is named because none was supplied.
+
+Milestone A means: the OAIF-native candidate development and integration path is built and
+verified, pinned to exact revisions, kept explicitly isolated from the authorized path, and has a
+tested cutover and rollback plan. It does **not** mean any production pin, tag or artifact moved.
+
+## 1. Estate state
+
+| Repo | `pre-main` | `main` | Open PRs | Merged today |
+| --- | --- | --- | --- | --- |
+| ZARC | `9bd75c22` | `708d5788` | 1 (this record's PR #1568) | 47 |
+| ZARC-Studio | `fbc8c8dc` | `539d1196` | 0 | 24 |
+| OAIF | `9fedd057` | `9fedd057` | 6 (255–260) | — |
+| .github | `70126824` | `70126824` | 0 | — |
+
+`main` did not move on either product repo. **No cutover occurred.** The merge counts span every
+concurrent session today, not one author.
+
+OAIF notes, because they bound the pins: the frozen candidate `932cdee7d47ff94adbf844ca27daca90bb932a30`
+still resolves to tree `69285762bd0720a38ba51d8f2b89a501153d3cf2`; `main` and `pre-main` are 216
+commits past it; and OAIF's only version tag is `v1.0.0` at `234a1cda`, an **ancestor** of the
+candidate. So 2.0.0 exists in no published release — which is what `FROZEN_REVIEW_CANDIDATE` means.
+
+## 2. What this session landed
+
+ZARC:
+
+- **#1562** (`3c297041`) — the candidate-pin validator was a dead check. `pin.py` demanded a schema
+  and status that appear nowhere in the estate, so `load_candidate_pin()` refused the repository's
+  own pin and all 17 tests errored in `setUpClass`: **the module's other expectations had never
+  executed once.** Correcting the two constants made the suite run, which exposed that the
+  expectations named fields the record has never carried at any revision since `594e1f57`. The
+  validator now checks the fields that exist, recomputes what is computable from committed bytes,
+  and lists the 5 claims it cannot reproduce as `unverified` rather than passing them.
+  `35 passed, 343 subtests`. Fail-closed behaviour was relocated, not relaxed: a pin that moves
+  toward approval is still refused, per field.
+- **#1565** (`ec95daa5`) — closed register rows RI-03 and RI-05. RI-03: the ownership registry's
+  bound revision is a **historical anchor that its own gate says it never rewrites**, so it was left
+  alone; the real falsity was an unnamed revision band, now added as
+  `bound_revisions.oaif_2_0_0_frozen_review_candidate`. RI-05: `verify_upstream` needs an object
+  store rather than a worktree, so the named CI step provisions one; non-vacuity measured four ways
+  (pass, zeroed blob, dead root, omitted root).
+- **#1568** — this record plus `oaif-200-cutover-rollback-plan-2026-12-19.md` and
+  `oaif-200-authority-graph-2026-12-19.md`. Three definition-of-done items that did not exist: a
+  cutover/rollback plan, an authority diagram, and a consolidated status report.
+
+ZARC-Studio:
+
+- **#830** (`f90f2224`) — the four `pre-main` reds left by the #825/#826 landing gap: a missing
+  browser-graph allowlist row, a code-unit gate firing on a literal inside a stale duplicate test
+  file, and stale-reference register drift.
+- **#832** (`0a8edbbf`) — a gate whose relieved site had vanished. #831 rewrote a negative control to
+  name its comparator, so `tests/oaif200-canonical-order.test.mjs`'s exact-site exemption went stale
+  and two legs went red **on `pre-main` itself**. The exemption list shrinks to one site and the
+  policing leg now demands the harder property: the file must be clean *without* relief. Measured
+  8/2 → 10/10, and non-vacuity proven by re-breaking the control (back to 8/2) then restoring it.
+- **#833** (`b4e4b712`) — the canonical ordering residual. `approvalDigest` sorted members and then
+  rebuilt the document through `Object.fromEntries`, so the engine re-asserted numeric key ordering
+  for integer-like member names and Studio digested the wrong bytes. Both sites now emit canonical
+  **text**. The OAIF-facing artifact reader used native `JSON.parse`, which cannot enforce
+  `core.md:24` (duplicate member is last-write-wins, no nesting bound); it now uses the strict
+  decoder, and `tests/oaif-deep-consumer.test.mjs` still reports all 7 consumption areas consumed
+  over 43 planned artifacts with `MISSING`, `DIGEST_MISMATCH` and `BYTE_COUNT_MISMATCH` each 0.
+- **#836** (`fbc8c8dc`) — Studio's peer for the YAML refusal set, landed as three additive files
+  (+2189/−0). The source branch also deleted a canonical-depth suite and regressed `safety-approval.mjs`;
+  those were refused, not merged.
+
+## 3. Verification state, stated honestly
+
+**Nothing at the current tips has a completed consolidated verdict.** Runs dispatched:
+
+| Run | Repo | Ref | State |
+| --- | --- | --- | --- |
+| `50480971871` | ZARC | `793ef67a` | in flight — superseded by later merges, so it cannot certify the tip |
+| `50485519211` | ZARC | `3c297041` | queued — superseded by `9bd75c22` |
+| `50480495161` | Studio | `2da64103` | **completed: failure** (2335 tests, 4 fails) — this is the evidence that motivated #830 |
+| `50486534716` | Studio | `b4e4b712` | **completed: failure** — one `not ok` in each of `verify` and `lab-browser`: `maturity: Publication drift: docs/maturity-ladder.json is stale; run python tools/maturity.py --generate`. #833 landed without the maturity regen; the gate that catches this class is #834's |
+| `50487711122` | Studio | `fbc8c8dc` | **completed: success** — the Generated-surface drift gate, which is exactly the property `50486534716` failed |
+| `50487740384` | Studio | `fbc8c8dc` | in flight — the consolidated verdict for the current tip |
+
+A queued or in-flight run is not verification. What *was* measured, locally, at the exact
+revisions that landed:
+
+- ZARC `pre-main` `9bd75c22` (detached): `test_oaif200_legacy_token_adjudication` +
+  `test_oaif200_format_token_coverage` + `test_oaif200_candidate_pin` → **69 passed, 343 subtests,
+  0 failed**; `oaif_format_tokens --check` → `"status": "PASS"`.
+- ZARC pin path: `VENDORED_PIN_VERIFIED_NOT_AUTHORIZED`, 0 blocking, 5 named unverified claims.
+- Studio `pre-main` `fbc8c8dc` (detached, clean, the current tip): `generated-surface-drift` 10/10,
+  `oaif200-yaml-refusals` 10/10, `oaif200-canonical-order` 10/10, `oaif200-stale-reference` 12/12,
+  `maturity-ladder` 5/5, `de-test-manifest` 5/5, `ci-main-consolidation` 4/4,
+  `oaif-deep-consumer` 16/16 — 0 failed, 0 skipped across all eight.
+- Studio `pre-main` `dbaf64a2` (the immediately prior tip): derived chain consistent 7/7 (473 suites,
+  3207 tests, register 46 rows / 0 unclassified).
+
+Two CI-model facts govern how any of the above must be read, both re-verified at the current tip:
+ZARC's required pre-merge check runs **no tests** (`PREMERGE_GATES` at
+`aggregate_verification.py:275` is four documentation/architecture jobs), and neither repo has
+`pull_request` CI (`main-verification.yml` triggers on `push:[main]` + `workflow_dispatch`). A
+merged PR is therefore not a verified branch; truth comes only from a consolidated run dispatched at
+the ref you intend to promote from.
+
+## 4. Superseded rather than merged
+
+- **ZARC #1561** — closed unmerged. The token register it re-derived landed through #1566/#1567/#1569
+  while it was still measuring, and its tip deletes `.github/scripts/verify-studio-pin-green.py`,
+  which is live at `9bd75c22`. 72 novel objects, none of them unlanded semantics. Branch retained on
+  the remote; the authoring agent's in-flight edits were also checkpointed to a rescue ref before it
+  finished, so no measurement depends on a branch name surviving.
+- **Studio `origin/oaif200/s3-chain-merged`** — flagged landable by a branch sweep at `b4e4b712`, then
+  superseded at `dbaf64a2` when #834 landed the same generated-surface drift gate. Re-measured rather
+  than trusted.
+- **OAIF** — a 19-ref content sweep found **nothing unlanded**; every candidate ref is byte-identical
+  to, or older than, content already on `pre-main`. Two local-only tips were published as rescue refs.
+- A ZARC per-blob sweep across every non-`pre-main` ref reached the same verdict: 0 unlanded blobs,
+  with the four rejected near-miss classes named in that report.
+
+## 5. Blocked pending approval — not implementation gaps
+
+Milestone B is blocked by state, not by unfinished code. From the candidate pin, verbatim:
+`normative_admission NOT_APPROVED`, `release_authorization NOT_GRANTED`,
+`consumer_cutover NOT_AUTHORIZED`, `formal_approval NOT_RECORDED`, `independent_review NOT_RUN`,
+`production_qualification NOT_RUN`, `hardware_and_runtime_qualification NOT_RUN`,
+`independent_implementations NOT_RUN`, `external_binding_qualification NOT_RUN`,
+`global_binding_completion BLOCKED`, `rights_clearance NOT_RECORDED`. The step-by-step consequences,
+and who may change each, are in the cutover plan.
+
+## 6. Residual list, prioritised
+
+1. **`MIGRATED_CANDIDATE`** — the whole OAIF 2.0.0 surface on both product repos: implemented,
+   pinned to exact revisions, verified against committed bytes, isolated from the authorized path.
+2. **`PRESERVED_AUTHORIZED_PATH`** — `docs/oaif-review-pin.json` (`REVIEW_ONLY`, 0.1.0-candidate.1) and
+   `src/engineering/integration/oaif_consumer/`. Untouched and still in force.
+3. **`BLOCKED_PENDING_APPROVAL`** — everything in §5.
+4. **`NOT_RUN`** — any target needing hardware, a real vehicle, an external peer, a second
+   independent implementation, or a runtime/host state unavailable here. Synthetic fixtures and local
+   simulation are what the candidate path is built from.
+5. **`VERIFIED` (open owner decision, not code-red)** — Studio's code-unit sweep treats
+   `compareCodeUnits` as a code-point escape hatch, so a line spelling `.sort(compareCodeUnits)`
+   escapes a detector whose purpose is to find code-unit ordering. Measured three such sites, all
+   deliberate negative controls, so nothing production-facing escapes today. Closing it changes gate
+   semantics and needs an owner decision; recorded in #832 rather than slipped into a currency fix.
+6. **`FAILED` then repaired** — Studio `50486534716` at `b4e4b712` is a completed failure, and it
+   **was** introduced here: #833 changed canonical-text emission without re-running
+   `python tools/maturity.py --generate`, so `docs/maturity-ladder.json` was stale. Attributed from the
+   single `not ok` in the log, not from the job colour. Repaired downstream by #834's drift gate, and
+   re-measured above at `fbc8c8dc`. ZARC's consolidated run at `793ef67a` is still in flight; nothing
+   is being claimed from it.
+
+## 7. Explicit non-claims
+
+- No cutover, retarget, tag or publication occurred. `main` is unmoved on both product repos.
+- No file in the frozen OAIF candidate was modified; the estate's pins bind to its exact revision.
+- Nothing here is evidence of real target interoperability, and no reference exercise, schema pass,
+  simulated exchange or agent-written review is presented as qualification.
+- No deterministic or hardware conformance claim is made, because no measured evidence exists.
+- Register and manifest digests were regenerated by their generators, never hand-merged; the review
+  register is the last commit on each branch because its rows are blob-pinned.
