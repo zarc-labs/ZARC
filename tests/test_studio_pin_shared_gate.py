@@ -247,10 +247,10 @@ class StudioPinGreenGateTests(unittest.TestCase):
                 GREEN.resolve_consolidated_entry(directory)
 
     def test_an_aggregating_entry_wins_over_a_second_push_trigger(self):
-        # 2026-12-19: a second push-triggered workflow that records no verdict made the entry point
+        # A second push-triggered workflow that records no verdict used to make the entry point
         # non-unique, and the resolver aborted. A pin whose verdict can never be certified is not a
-        # measurement of an unverified pin, it is a permanent block, so the entry is qualified by
-        # topology (calls children and aggregates all of them on `if: always()`) not by trigger count.
+        # measurement of an unverified pin, it is a permanent block, so an ambiguous trigger census
+        # is broken by topology (calls children and aggregates all of them on `if: always()`).
         with tempfile.TemporaryDirectory() as tmp:
             directory = self._topology(tmp, {"drift.yml": STANDALONE, "pilot.yml": AGGREGATOR})
             entry = GREEN.resolve_consolidated_entry(directory)
@@ -260,12 +260,26 @@ class StudioPinGreenGateTests(unittest.TestCase):
             self.assertEqual(entry["child_count"], 2)
             self.assertEqual(entry["topology"], "local-tree")
 
-    def test_a_push_trigger_without_a_verdict_job_never_qualifies(self):
+    def test_an_ambiguous_census_with_no_aggregating_entry_refuses(self):
+        # Tie-breaking adds a candidate rule, it does not remove the refusal: two push triggers and
+        # no aggregate among them is still an unresolvable entry point, and the message has to say
+        # that neither qualified rather than only listing both.
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = self._topology(tmp, {"drift.yml": STANDALONE,
+                                             "other.yml": STANDALONE.replace("drift", "other")})
+            with self.assertRaises(GREEN.MeasurementError) as caught:
+                GREEN.resolve_consolidated_entry(directory)
+            self.assertIn("of which none", str(caught.exception))
+
+    def test_a_unique_entry_that_calls_no_workflow_keeps_its_own_refusal(self):
+        # The tie-breaker must not swallow the pre-existing messages. A lone push trigger that calls
+        # nothing is not an aggregation, and reporting it as an ambiguity would send the reader to
+        # the wrong file.
         with tempfile.TemporaryDirectory() as tmp:
             directory = self._topology(tmp, {"drift.yml": STANDALONE})
             with self.assertRaises(GREEN.MeasurementError) as caught:
                 GREEN.resolve_consolidated_entry(directory)
-            self.assertIn("of which none", str(caught.exception))
+            self.assertIn("calls no workflow", str(caught.exception))
 
     def test_a_verdict_job_that_skips_a_called_child_does_not_qualify(self):
         # Half an aggregation is not an aggregate: a job that ignores one called child cannot be the
@@ -296,6 +310,37 @@ class StudioPinGreenGateTests(unittest.TestCase):
         for child in ("audit.yml", "package.yml"):
             (directory / child).write_text(CHILD % child, encoding="utf-8")
         return directory
+    def test_uses_forms_are_recognised_and_comments_register_nothing(self):
+        # The matcher this replaced used a character class of `[\w.-]`, which excludes `/`. It
+        # therefore matched no realistic reference at all, so `called` stayed empty and every
+        # push-triggered workflow in the pinned tree looked uncalled.
+        source = ("# uses: ./.github/workflows/commented.yml\n"
+                  "    uses: ./.github/workflows/a.yml\n"
+                  "    uses: owner/repo/.github/workflows/b.yml\n"
+                  "    uses: ./.github/workflows/c.yml@3d3c42e5aac5ba805825da76410c181273ba90b1\n"
+                  "    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n")
+        self.assertEqual(GREEN._uses_targets(source), {"a.yml", "b.yml", "c.yml"})
+
+    def test_a_called_push_triggered_child_is_not_a_second_entry_point(self):
+        # Studio's pilot calls the drift gate by the local path form and the drift gate carries a
+        # push trigger restricted to pre-main. With the dead matcher above, both read as
+        # push-triggered and uncalled, the entry point read as ambiguous, and three consolidated
+        # legs failed with a measurement failure instead of a verdict.
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "workflows"
+            directory.mkdir()
+            (directory / "main-verification-pilot.yml").write_text(
+                "name: pilot\non:\n  push:\n    branches: [main]\njobs:\n"
+                "  generated-surface-drift:\n    uses: ./.github/workflows/drift.yml\n"
+                "  required-verdict:\n    needs:\n      - generated-surface-drift\n"
+                "    if: always()\n    runs-on: ubuntu\n", encoding="utf-8")
+            (directory / "drift.yml").write_text(
+                "name: drift\non:\n  push:\n    branches: [pre-main]\njobs:\n  x:\n"
+                "    runs-on: ubuntu\n", encoding="utf-8")
+            entry = GREEN.resolve_consolidated_entry(directory)
+        self.assertEqual(entry["workflow_file"], "main-verification-pilot.yml")
+        self.assertEqual(entry["child_count"], 1)
+        self.assertEqual(entry["verdict_job"], "required-verdict")
 
 
 if __name__ == "__main__":

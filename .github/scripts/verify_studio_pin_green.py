@@ -130,8 +130,23 @@ def _on_block(source: str) -> str:
 
 
 def _uses_targets(source: str) -> set:
-    return {Path(match.group(1)).name for match in
-            re.finditer(r"uses:\s*(?:[\w.-]|\$\{|\})+/([A-Za-z0-9_.-]+\.ya?ml)", source)}
+    """File identities this workflow calls. A comment line registers nothing."""
+    targets = set()
+    for line in source.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        match = re.search(r"uses:\s*(\S+)", line)
+        if match is None:
+            continue
+        # Both local (`./.github/workflows/x.yml`) and cross-repository references end in the
+        # file identity. The character class this replaced excluded `/`, so it matched neither
+        # form and also missed every `owner/repo/...` path: `called` stayed empty, every
+        # push-triggered workflow looked uncalled, and the consolidated entry point read as
+        # ambiguous in a tree whose entry point was in fact unique.
+        name = match.group(1).split("@", 1)[0].rsplit("/", 1)[-1]
+        if re.fullmatch(r"[A-Za-z0-9_.-]+\.ya?ml", name):
+            targets.add(name)
+    return targets
 
 
 def resolve_consolidated_entry(workflow_dir: Path):
@@ -146,48 +161,56 @@ def resolve_consolidated_entry(workflow_dir: Path):
         called |= _uses_targets(source)
     roots = [name for name, source in sources.items()
              if re.search(r"^\s*push:", _on_block(source), re.M) and name not in called]
-    qualified = {}
-    for name in roots:
-        shape = _aggregate_verdict_job(sources[name])
-        if shape is not None:
-            qualified[name] = shape
-    if len(qualified) != 1:
-        raise MeasurementError(
-            "consolidated entry point is not unique: push-triggered uncalled workflows are %s, "
-            "of which %s carry a verdict job that needs every child they call on `if: always()`; "
-            "exactly one must, refusing to guess which one records the verdict"
-            % (", ".join(sorted(roots)) or "none",
-               ", ".join(sorted(qualified)) or "none"))
-    entry, (children, verdict) = next(iter(qualified.items()))
+    if len(roots) != 1:
+        # The trigger census is the primary rule and normally decides on its own. Topology is used
+        # only to break a tie, never to re-adjudicate a unique answer: requiring an entry to match
+        # an aggregation shape as well would turn a previously working resolution into a refusal
+        # whenever a pilot reformats its verdict job.
+        qualified = {}
+        for name in roots:
+            children, verdicts = _aggregate_shape(sources[name])
+            if children and len(verdicts) == 1:
+                qualified[name] = (children, verdicts[0])
+        if len(qualified) != 1:
+            raise MeasurementError(
+                "consolidated entry point is not unique: push-triggered uncalled workflows are %s, "
+                "of which %s carry a verdict job that needs every child they call on `if: always()`; "
+                "exactly one must, refusing to guess which one records the verdict"
+                % (", ".join(sorted(roots)) or "none",
+                   ", ".join(sorted(qualified)) or "none"))
+        roots = list(qualified)
+    entry = roots[0]
     source = sources[entry]
+    children, verdicts = _aggregate_shape(source)
+    if not children:
+        raise MeasurementError("consolidated entry %s calls no workflow" % entry)
+    if len(verdicts) != 1:
+        raise MeasurementError(
+            "verdict job of %s is not unique: candidates %s"
+            % (entry, ", ".join(sorted(verdicts)) or "none"))
     name = re.search(r"^name:[ \t]+(\S.*)$", source, re.M)
     return {"workflow_file": entry,
             "workflow_name": (name.group(1).strip().strip("'\"") if name else ""),
-            "verdict_job": verdict,
+            "verdict_job": verdicts[0],
             "child_count": len(children),
             "topology": "local-tree"}
 
 
-def _aggregate_verdict_job(source: str):
-    """(called children, verdict job) for a consolidated entry, or None if it is not one.
+def _aggregate_shape(source: str):
+    """(jobs calling a child workflow, jobs whose needs: covers them all on `if: always()`).
 
-    A workflow qualifies only by topology: it must call at least one child workflow, and it must
-    carry exactly one job whose `needs:` covers every called child and which runs on
-    `if: always()`. Returning None is a disqualification, never a pass, so a push-triggered
-    standalone check cannot be mistaken for the verdict and two aggregating entries cannot be
-    silently resolved in favour of whichever sorts first.
+    A verdict job must depend on every child the entry calls and run even when they fail, which is
+    what makes it the record of the whole run. Returning candidates rather than a single answer
+    keeps the two distinct refusals -- an entry that calls nothing, and an entry whose verdict is
+    ambiguous -- intact for the caller that has to report them.
     """
     jobs = re.findall(r"^  ([A-Za-z0-9_-]+):\n", source, re.M)
     children = [job for job in jobs
                 if re.search(r"^    uses: ", _job_block(source, job) or "", re.M)]
-    if not children:
-        return None
     verdicts = [job for job in jobs
                 if set(_job_needs(_job_block(source, job))) >= set(children)
                 and "    if: always()" in (_job_block(source, job) or "")]
-    if len(verdicts) != 1:
-        return None
-    return children, verdicts[0]
+    return children, verdicts
 
 
 def _job_block(source: str, job: str):
