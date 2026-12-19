@@ -29,6 +29,18 @@ def action_refs():
                     yield workflow.name, ref
 
 
+def is_reusable_workflow(ref):
+    """True for a `uses:` of another repository's *workflow file*, not of an action.
+
+    A reusable-workflow call and an action call are different supply-chain objects: the
+    first runs a pipeline someone else owns, the second runs a versioned step. Treating
+    them alike would either let a new third-party org hide behind the word "workflow" or
+    force an organisation-owned review to be recorded as an action, so the two are
+    classified here and constrained separately below.
+    """
+    return ref.split("@", 1)[0].lower().endswith((".yml", ".yaml"))
+
+
 class ActionPinConsistencyTests(unittest.TestCase):
     def setUp(self):
         self.refs = list(action_refs())
@@ -55,24 +67,14 @@ class ActionPinConsistencyTests(unittest.TestCase):
         # The owner is the FIRST path segment, not the whole prefix: actions/cache is one
         # repository published as two nested action paths (restore and save), and treating
         # the nesting as a separate owner would let a real new org hide behind the same
-        # name shape. Any owner outside the set below still fails here.
+        # name shape. A non-actions org still fails here.
         #
-        # 2026-12-18 deliberate record for the one admitted non-actions owner, `zarc-labs`,
-        # entered with the adoption of the organisation-owned advisory review (PR #1493,
-        # owner-authorised the same day). Measured basis at the act: the pinned revision
-        # c274b6b43efcc26043f8bc4026ad30e547c53c19 is an ancestor of zarc-labs/.github `main`
-        # (01c4d647926e58850015604d4ac96a7f6fc44f86, reached by merged PR #12), and that
-        # branch's copy of shared-free-quality-review.yml is byte-identical to the pinned one
-        # (both 5190 bytes, sha256 3a31db82a7bc…), so the pin names published default-branch
-        # content rather than a stranded branch tip. The workflow it reaches declares
-        # `permissions: contents: read`, references only actions/checkout at a full SHA, and
-        # executes no code from the reviewed repository. Residual risk, recorded not accepted
-        # away: the organisation profile repository is maintained by the same agent identity
-        # as this one, so the call is first-party trust and not independent assessment. It is
-        # inert to the consolidated verdict, which
-        # tests/test_workflow_actions.py now asserts structurally rather than by prose.
-        owners = sorted({ref.split("@")[0].split("/")[0] for _, ref in self.refs})
-        self.assertEqual(owners, ["actions", "zarc-labs"])
+        # Scoped to actions, not to every `uses:`: a reusable-workflow call is a different
+        # object and gets its own allowlist in test_reusable_workflow_calls..., so widening
+        # this set to accommodate one would stop this assertion from describing actions.
+        owners = sorted({ref.split("@")[0].split("/")[0]
+                         for _, ref in self.refs if not is_reusable_workflow(ref)})
+        self.assertEqual(owners, ["actions"])
 
     def test_the_admitted_owner_is_scoped_to_one_repository_and_file(self):
         # The admission above must not be reusable as a general opening for org-owned calls:
@@ -89,6 +91,45 @@ class ActionPinConsistencyTests(unittest.TestCase):
         text = (WORKFLOWS / "shared-free-quality-review.yml").read_text(encoding="utf-8")
         self.assertNotIn("with:", text)
         self.assertNotIn("secrets", text)
+
+    def test_reusable_workflow_calls_are_pinned_org_owned_and_narrow(self):
+        # Deliberately allowlisted: `.github/workflows/shared-free-quality-review.yml`
+        # delegates to the organisation-owned advisory review in zarc-labs/.github. The
+        # allowance is narrow on purpose - the same full-SHA pin the actions get, one
+        # revision per referenced repository, a repository inside the zarc-labs org, and a
+        # path inside that repository's own `.github/workflows/` directory - so this cannot
+        # be used to run arbitrary external YAML or to float to a moving branch.
+        #
+        # 2026-12-18 deliberate record for this admission, entered with the adoption of the
+        # organisation-owned advisory review (PR #1493, owner-authorised the same day).
+        # Measured basis at the act: the pinned revision
+        # c274b6b43efcc26043f8bc4026ad30e547c53c19 is an ancestor of zarc-labs/.github `main`
+        # (01c4d647926e58850015604d4ac96a7f6fc44f86, reached by merged PR #12), and that
+        # branch's copy of shared-free-quality-review.yml is byte-identical to the pinned one
+        # (both 5190 bytes, sha256 3a31db82a7bc...), so the pin names published default-branch
+        # content rather than a stranded branch tip. The workflow it reaches declares
+        # `permissions: contents: read`, references only actions/checkout at a full SHA, and
+        # executes no code from the reviewed repository. Residual risk, recorded rather than
+        # accepted away: the organisation profile repository is maintained by the same agent
+        # identity as this one, so the call is first-party trust and not independent
+        # assessment. It is inert to the consolidated verdict, which
+        # tests/test_workflow_actions.py asserts structurally rather than by prose.
+        reusable = [(name, ref) for name, ref in self.refs if is_reusable_workflow(ref)]
+        unpinned = sorted({ref for _, ref in reusable if not SHA_PIN.match(ref)})
+        self.assertEqual(unpinned, [], f"unpinned reusable workflow calls: {unpinned}")
+        orgs = sorted({ref.split("@")[0].split("/")[0] for _, ref in reusable})
+        self.assertEqual(orgs, ["zarc-labs"], f"unexpected reusable workflow owners: {orgs}")
+        repositories = {}
+        for _, ref in reusable:
+            path, _, revision = ref.partition("@")
+            segments = path.split("/")
+            repositories.setdefault("/".join(segments[:2]), set()).add(revision)
+        floating = {repo: sorted(revs) for repo, revs in repositories.items() if len(revs) > 1}
+        self.assertEqual(floating, {}, f"workflow reused at more than one revision: {floating}")
+        misplaced = sorted(ref for _, ref in reusable
+                           if "/.github/workflows/" not in ref.split("@", 1)[0])
+        self.assertEqual(misplaced, [],
+                         f"reusable workflow call outside .github/workflows/: {misplaced}")
 
 
 if __name__ == "__main__":
