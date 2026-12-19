@@ -291,6 +291,14 @@ conflict afterwards — and its `prerequisite` says plainly that no row may be q
 
 Four distinct OAIF revisions are in circulation across the estate — `9040bd3f` (historical pin), `0ca442da` (ownership registry binding), `0741c52b` (runtime test header) and `932cdee7` (frozen candidate). This register is the single place that names all four.
 
+## Integration, measured 2026-12-19 after the merges
+
+Milestone A's candidate path is **landed on the integration branch** in both repositories: ZARC #1540 → `pre-main e62c8d30d002f141681a4275049038650dce1da0` at 06:42:12Z, ZARC-Studio #812 → `pre-main 78ff41f24b73148a6c97484b6d91f7c6b952b3dc` at 06:46:22Z. Each merge commit has the **same tree as the head that was verified** (`git rev-parse <merge>^{tree}` equal, `git diff --stat` empty), which is what lets the 38 rows above describe the merged tree instead of a branch that merely once passed checks. Neither branch was deleted, so every reviewed head stays reachable by name.
+
+The gate battery was then re-run at the merged ZARC tip itself, and the shared vector set re-compared between the two *merged* tips — same blob, same bytes, same digest. Full measurements, the Studio job-log read-out and its `--allow-escape-sequences` measurement failure are in `integration` here and in `bound_revisions.integration_merged_2026_12_19` in the matrix.
+
+**Landing a candidate is not admitting one.** `release-gates.json` at the frozen revision still reads `normative_admission: NOT_APPROVED`, `release_authorization: NOT_GRANTED`, `consumer_cutover: NOT_AUTHORIZED`, and the boundary holds where it can be looked at: ZARC `main` is still `708d5788`, Studio `main` is still `539d1196`, both re-read with `git ls-remote`; no `2.0.0` tag exists in any repository; OAIF's local checkout is clean and this campaign created no commit, branch, gate, signature, manifest or tag there. Two PRs stay open estate-wide and neither is this campaign's to decide: ZARC #1535 (`RI-16`) and Studio #810.
+
 ## Reproducing the measurements
 
 ```bash
