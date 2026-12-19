@@ -13,13 +13,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "engineering"))
-
-from tooling.verification import oaif_candidate_authority as authority  # noqa: E402
+from engineering.tooling.verification import oaif_candidate_authority as authority
 
 CANDIDATE_COMMIT = "932cdee7d47ff94adbf844ca27daca90bb932a30"
 CANDIDATE_TREE = "69285762bd0720a38ba51d8f2b89a501153d3cf2"
@@ -50,6 +46,51 @@ EXPECTED_SCHEMAS = {
 # OAIF canonical form: compact UTF-8 JSON, keys by code point, no trailing LF in
 # the hashed bytes. examples/temperature is published in both YAML and JSON form.
 CANONICAL_TEMPERATURE_SHA256 = "aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03"
+
+# ---------------------------------------------------------------------------
+# Upstream's declared release-gate set, measured at the pinned revision.
+#
+# Source of truth for this block: the GitHub contents API on zarc-labs/OAIF with
+# ``?ref=932cdee7d47ff94adbf844ca27daca90bb932a30`` (the full 40-hex candidate
+# revision, never a branch), base64-decoded from ``.content`` for
+# ``governance/release-gates.json``. The returned object reported blob
+# ``e0e4919c5bcda977ced5cfa8e557b786a84294bf`` and size 729, matching GATES_BLOB
+# above, so these thirteen names and values are upstream's, not ZARC's summary of them.
+#
+# They are literals on purpose. The suite has no way to reach upstream and must not
+# need one: these values are the independent measurement that the vendored copy and
+# the consumer pin are each checked against. Deriving the expected set from
+# ``docs/oaif-2.0.0-candidate-pin.json`` instead would make the pin grade its own
+# homework, which is the exact tautology this file exists to refuse.
+# ---------------------------------------------------------------------------
+GATES_VENDORED_REL = "governance/release-gates.json"
+GATES_SIZE = 729
+GATES_FORMAT = "oaif.release-gates/2"
+GATES_CANDIDATE_VERSION = "2.0.0"
+GATES_RECORD_STATUS = "FROZEN_REVIEW_CANDIDATE"
+UPSTREAM_GATES = {
+    "owner_design_direction": "RECORDED",
+    "normative_admission": "NOT_APPROVED",
+    "rights_clearance": "NOT_RECORDED",
+    "independent_review": "NOT_RUN",
+    "independent_implementations": "NOT_RUN",
+    "external_binding_qualification": "NOT_RUN",
+    "hardware_and_runtime_qualification": "NOT_RUN",
+    "production_qualification": "NOT_RUN",
+    "release_authorization": "NOT_GRANTED",
+    "consumer_cutover": "NOT_AUTHORIZED",
+    "binding_reference_slice_campaign": "LOCAL_PASS",
+    "global_binding_completion": "BLOCKED",
+    "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE",
+}
+
+# The gate values that carry a positive upstream condition. Anything in a consumer
+# pin that is not one of upstream's own values is an invention, and the only reason
+# this list is written down is so a future edit cannot add a friendly one.
+UPSTREAM_POSITIVE_GATE_STATES = {
+    gate: value for gate, value in UPSTREAM_GATES.items()
+    if not value.startswith(("NOT_", "BLOCKED"))
+}
 
 
 def canonical(obj) -> str:
@@ -109,6 +150,144 @@ class OaifCandidateAuthorityTest(unittest.TestCase):
         self.assertEqual(authorization["rights_clearance"], "NOT_RECORDED")
         self.assertEqual(authorization["global_binding_completion"], "BLOCKED")
         self.assertEqual(authority.DISPOSITION, "CANDIDATE_NOT_AUTHORIZED")
+
+    # -- gate parity: the pin against upstream's declared set -----------------
+    #
+    # RI-10 was a *silent* defect: the consumer pin carried 10 of upstream's 13 gates,
+    # with every value it did carry correct. Nothing failed, because nothing compared
+    # the pin with the set upstream declares. These legs re-derive the comparison.
+    #
+    # Where the bytes come from, stated rather than left implicit: this suite reads the
+    # vendored byte-verified subset at ``docs/upstream/oaif-2.0.0/governance/release-gates.json``,
+    # because that copy does contain the file. A vendored copy is only authority if its
+    # identity is pinned by something it cannot rewrite, so the first leg checks those
+    # bytes against the literals measured at the revision (GATES_BLOB / GATES_SHA256 /
+    # GATES_SIZE above) BEFORE any pin field is consulted. Re-derivation straight from
+    # the upstream object store stays the job of ``python -m
+    # engineering.tooling.verification.oaif_vendor --verify-upstream --oaif-root <clone>``,
+    # which refuses rather than skips when no checkout resolves; nothing here is
+    # conditional on the environment, so nothing here can be green by absence.
+
+    def _vendored_gate_document(self):
+        raw = (authority.authority_root() / GATES_VENDORED_REL).read_bytes()
+        self.assertTrue(raw, "the vendored gate record is empty")
+        self.assertEqual(
+            hashlib.sha256(raw).hexdigest(), GATES_SHA256,
+            "the vendored gate record is not the upstream bytes at the pinned revision",
+        )
+        self.assertEqual(
+            hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest(), GATES_BLOB,
+            "the vendored gate record has a different git blob identity than upstream's",
+        )
+        self.assertEqual(len(raw), GATES_SIZE, "the vendored gate record size drifted")
+        document = json.loads(raw.decode("utf-8"))
+        self.assertEqual(document["format"], GATES_FORMAT)
+        self.assertEqual(document["candidate_version"], GATES_CANDIDATE_VERSION)
+        self.assertEqual(document["status"], GATES_RECORD_STATUS)
+        self.assertEqual(document["gates"], UPSTREAM_GATES, "the gate set upstream declares is not the recorded one")
+        return document["gates"]
+
+    def test_the_vendored_gate_record_agrees_with_upstream_before_any_pin_is_read(self):
+        # Positive control: the file the parity legs read is the object upstream published.
+        gates = self._vendored_gate_document()
+        self.assertEqual(len(gates), 13)
+        pinned = authority.pin()
+        self.assertEqual(pinned["gate_snapshot_path"], GATES_VENDORED_REL)
+        self.assertEqual(pinned["gate_snapshot_git_blob"], GATES_BLOB)
+        self.assertEqual(pinned["gate_snapshot_sha256"], GATES_SHA256)
+        self.assertEqual(pinned["gate_snapshot_size"], GATES_SIZE)
+
+    def test_the_pin_carries_every_declared_gate_and_invents_none(self):
+        gates = self._vendored_gate_document()
+        authorization = authority.pin()["authorization"]
+        omitted = sorted(set(gates) - set(authorization))
+        invented = sorted(set(authorization) - set(gates))
+        paraphrased = sorted(
+            f"{key}: pin={authorization[key]!r} upstream={gates[key]!r}"
+            for key in set(gates) & set(authorization) if authorization[key] != gates[key]
+        )
+        self.assertEqual(
+            (omitted, invented, paraphrased), ([], [], []),
+            "consumer pin disagrees with upstream's declared gates: "
+            f"omitted={omitted} invented={invented} paraphrased={paraphrased}",
+        )
+        self.assertEqual(authorization, gates, "the authorization block is not the verbatim gate set")
+        self.assertEqual(len(authorization), 13, "the authorization block does not carry all declared gates")
+
+    def test_the_pin_declares_its_own_completeness_and_that_declaration_is_remeasured(self):
+        # The completeness block is a claim; recompute it instead of accepting it.
+        gates = self._vendored_gate_document()
+        pinned = authority.pin()
+        claimed = pinned["authorization_completeness"]
+        authorization = pinned["authorization"]
+        self.assertEqual(claimed["declared_gate_count"], len(gates))
+        self.assertEqual(claimed["carried_gate_count"], len(authorization))
+        self.assertEqual(claimed["omitted_gate_count"], len(set(gates) - set(authorization)))
+        self.assertEqual(claimed["omitted_gate_count"], 0, "the pin still omits a declared gate")
+        self.assertTrue(claimed["key_names_are_upstream"])
+        self.assertTrue(claimed["values_are_verbatim"])
+        for field, want in (("git_blob", GATES_BLOB), ("sha256", GATES_SHA256), ("size", GATES_SIZE)):
+            self.assertEqual(claimed["source"][field], want, f"authorization_completeness.source.{field} is stale")
+        self.assertEqual(claimed["source"]["path"], GATES_VENDORED_REL)
+        self.assertEqual(claimed["source"]["candidate_commit"], pinned["candidate_commit"])
+        self.assertIn("932cdee7d47ff94adbf844ca27daca90bb932a30", claimed["read_via"])
+        vendored_prefix = "docs/upstream/oaif-2.0.0/"
+        self.assertTrue(claimed["read_from"].startswith(vendored_prefix),
+                        "the pin must name the vendored subset it read, not a mutable source")
+        self.assertTrue((authority.authority_root() / claimed["read_from"].removeprefix(vendored_prefix)).is_file(),
+                        "the named read source does not exist")
+
+    def test_completeness_added_no_readiness_and_broke_no_negatives(self):
+        # Closing an omission must not move a gate, add an approval, or soften cutover.
+        gates = self._vendored_gate_document()
+        pinned = authority.pin()
+        authorization = pinned["authorization"]
+        for key, value in authorization.items():
+            self.assertEqual(value, gates[key], f"{key} was rewritten while closing the omission")
+        for key in ("normative_admission", "release_authorization", "consumer_cutover", "rights_clearance",
+                    "independent_review", "independent_implementations", "external_binding_qualification",
+                    "hardware_and_runtime_qualification", "production_qualification"):
+            self.assertTrue(authorization[key].startswith("NOT_"), f"{authorization[key]} is not a negative state")
+        self.assertEqual(authorization["global_binding_completion"], "BLOCKED")
+        self.assertEqual(pinned["formal_approval"], "NOT_RECORDED")
+        self.assertIsNone(pinned["reviewer"])
+        self.assertIsNone(pinned["review_date"])
+        self.assertEqual(pinned["status"], GATES_RECORD_STATUS)
+        self.assertEqual(pinned["authority"]["duplicate_canonical_contract_model_in_ZARC"], False)
+        # Only upstream's own positive values may appear; anything else is invented here.
+        self.assertIn("owner_design_direction", authorization)
+        self.assertIn("binding_reference_slice_campaign", authorization)
+        self.assertTrue(authorization["binding_reference_slice_campaign"] in set(UPSTREAM_GATES.values()))
+        self.assertEqual(
+            {k: v for k, v in authorization.items() if not v.startswith(("NOT_", "BLOCKED"))},
+            UPSTREAM_POSITIVE_GATE_STATES,
+            "a positive gate state was introduced that upstream does not publish",
+        )
+
+    def test_the_pin_cannot_be_quoted_as_current_upstream_state(self):
+        # RI-10's companion risk: a faithful-but-stale record read as a live statement.
+        pinned = authority.pin()
+        self.assertIn("staleness", pinned, "the pin carries no staleness relationship to upstream")
+        stale = pinned["staleness"]
+        self.assertRegex(stale["measured_utc"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$",
+                         "staleness must be dated to the second in UTC")
+        self.assertRegex(stale["upstream_main_commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(stale["upstream_pre_main_commit"], r"^[0-9a-f]{40}$")
+        self.assertNotEqual(stale["upstream_main_commit"], pinned["candidate_commit"],
+                            "a pin that names the candidate as current upstream proves nothing")
+        self.assertIsInstance(stale["candidate_commits_behind_upstream_main"], int)
+        self.assertGreater(stale["candidate_commits_behind_upstream_main"], 0)
+        self.assertTrue(stale["candidate_is_ancestor_of_upstream_main"])
+        # The field that makes the count falsifiable, and the rule that bounds the claim.
+        self.assertIn("gh api", stale["method"])
+        self.assertIn(pinned["candidate_commit"], stale["point_in_time_observation"])
+        self.assertIn(pinned["candidate_commit"], stale["reading_rule"])
+        for token in ("must not be quoted", "current upstream"):
+            self.assertIn(token, stale["reading_rule"])
+        # Whatever the record asserts about today must be an identity it can prove.
+        if stale["gate_snapshot_unchanged_between_candidate_and_upstream_main"]:
+            self.assertEqual(stale["gate_snapshot_blob_at_upstream_main"], GATES_BLOB,
+                             "the gate blob claimed unchanged at main is not the pinned object")
 
     def test_canonical_digest_rule_is_reproducible_from_vendored_bytes(self):
         root = authority.authority_root()
