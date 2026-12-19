@@ -15,12 +15,16 @@ coverage D-09 needs was still absent.
 
 This suite closes the gap by measurement rather than restatement. Every input, expected
 outcome and per-row digest comes from ``tests/fixtures/oaif-200/yaml-refusals.json``.
-ZARC commits these bytes with this suite. The Studio twin is NOT yet landed: the
-identical pre-edit blob sits on the unmerged ref
-``zarc-labs/ZARC-Studio oa/studio-oaif200-yaml-fixture``, and no Studio-side reader
-suite is committed anywhere, so every ``studio`` outcome in the set is a recorded value
-that no test here re-measures; the Studio twin suite must re-derive them against these
-bytes. Three things are checked per ZARC row, not one:
+ZARC commits these bytes with this suite. DATED CORRECTION 2026-12-19: what this paragraph
+first said -- that the Studio twin was not landed and no Studio-side reader suite was
+committed anywhere -- is superseded. ``zarc-labs/ZARC-Studio`` now carries these same bytes
+and a reader suite of its own, merged into that repository's ``pre-main`` at
+``4b6dd83d14dd4134f9187b01c59136b6cfeb0240``, and that suite re-derives every ``studio``
+outcome against them with Studio's own engine. What does not change is this file's scope: no
+test here runs Studio's code, so the ``studio`` column is still measured by Studio's twin and
+not by this one, and matrix cell D-09 keeps its status token because a cross-repo
+reclassification is not evidence this suite produces. Three things are checked per ZARC row,
+not one:
 
 * the restricted reader refuses, and refuses at a named stage -- its own rule, the installed
   third-party reader, the structural tree walk, or the byte intake bound;
@@ -89,8 +93,9 @@ CLAUSE_LINE = 24
 CLAUSE_SOURCE = "specification/core.md:24"
 SINGLE_SIDE = "SINGLE_SIDE_MEASURED"
 
-# The identity of the shared set. Studio's twin must carry the same literals once it
-# lands; until then these pins bind only ZARC's own copy.
+# The identity of the shared set. Studio's twin suite now carries the same literals, so these
+# pins bind both copies: the set is one document read in two repositories, and a drift in either
+# fails the twin that no longer matches it.
 SET_SCHEMA = "zarc.oaif200-yaml-refusal-set/1"
 SET_SHA256 = "7055fc64d78d0d138015ebd3e6771a72139e36acf1f9abb6f26e8d8d5fa64e76"
 SET_BYTES = 53_909

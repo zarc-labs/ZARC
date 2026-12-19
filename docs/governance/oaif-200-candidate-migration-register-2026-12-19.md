@@ -489,6 +489,38 @@ PYTHONPATH=src:. python -m engineering.tooling.verification.oaif_vendor --check
 PYTHONPATH=src:. python -m engineering publication check-terminology --enforce --out build/terminology-audit.json
 ```
 
+## Dated correction 2026-12-19e: the Studio twin of the D-09 set has landed
+
+This section adds to the record. It rewrites nothing above: the `5b191342` account of the ZARC
+landing, the RI-15 re-pin and the `2026-12-19d` correction all stay as written, including their
+superseded statements, because they describe the estate at their own revisions.
+
+What changes: the Studio-side residue this register left open is closed. `zarc-labs/ZARC-Studio`
+merged PR #835 into its `pre-main` at `4b6dd83d14dd4134f9187b01c59136b6cfeb0240`, which lands
+
+* `tests/fixtures/oaif-200/yaml-refusals.json` at the bytes ZARC pins -- sha256
+  `7055fc64d78d0d138015ebd3e6771a72139e36acf1f9abb6f26e8d8d5fa64e76`, 53,909 bytes, 45 cases -- so
+  the cross-repo byte identity the set was authored for is now established rather than intended,
+* `tests/oaif200-yaml-refusals.test.mjs`, which re-derives the `studio` column of every row against
+  those bytes with Studio's own reader (`core/oaif200-yaml.mjs`, then `core/oaif200-canonical.mjs`),
+  and reports 37 refusals / 8 admissions, 36 refusals at the reader stage and 1 at the canonical
+  walk, 17 refusal codes exercised, and divergence from ZARC on exactly the two rows the set names
+  (`Y-DIV-01`, `Y-DIV-02`),
+* `docs/governance/oaif-200-studio-yaml-twin-2026-12-19.md`, Studio's dated record of that measurement.
+
+Three consequences are stated plainly. The rescue ref `oa/studio-oaif200-yaml-fixture` and its
+pre-edit blob `b137c42b31d285976836a2cd3483638e684ec0e7` are no longer the thing Studio's twin waits
+on; the claim that Studio ships no YAML parser and reads no suite is withdrawn; and the set's own
+`provenance` prose, which still carries the pre-landing wording, was deliberately not edited because
+those bytes are digest-pinned by both twins -- the fixture is a shared document, not a local note.
+
+What this does not do: `D-09` keeps `SINGLE_SIDE_MEASURED` in the compatibility matrix. No test in
+this repository runs Studio's engine, so the row still records one consumer's measurement plus the
+other repository's report, and calling that cross-repo agreement would be a claim ZARC has not
+verified. `RI-12` narrows to the set's clause-derived origin, the two third-party-reader refusals
+inside the 35, and the two pinned divergences. No reviewer, approver, acceptance or release
+disposition is recorded here or implied by this landing, and no completion gate moved.
+
 ## Deliberate non-claims
 
 * No file asserts OAIF 2.0.0 is supported, compatible, adopted, certified, qualified, compliant, interoperable or production-ready.
