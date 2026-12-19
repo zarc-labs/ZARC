@@ -242,6 +242,22 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   (`oaif.candidate-format-tokens/1`, `oaif.consumer-candidate-pin/1`, `oaif.release-gates/1`) are
   pre-existing ZARC record schemas and one pin-refusal negative control the earlier denominator missed,
   not new residue; the Studio figure **29** is left as published because Studio was not re-measured here.
+  **Third pass, 2026-12-19 14:2xZ, re-measured at pre-main `ec95daa5`.** The 40-token / 38-pre-2.0.0 figures
+  immediately above are superseded and are kept verbatim rather than rewritten, because they measured their own
+  tip truthfully. PR #1562 (commit `37e70ca6`) landed a pin-validator repair that adds the literal
+  `oaif.baseline/1.9.9` at `tests/test_oaif200_candidate_pin.py:286`, inside `BYTE_DERIVED_CLAIMS` — a probe that
+  forces the loader to judge `manifest_format` against the vendored bytes rather than against the record's own
+  prose. Because the census denominator is `git ls-files` over every text suffix *including* `tests`, that merge
+  raised the ZARC population to **41** distinct out-of-band tokens, **39** pre-2.0.0, over the same 2874 tracked
+  files, with the same 2 consumer-authored 2.x. The token is adjudicated `INTENTIONAL_NEGATIVE_CONTROL`, its row
+  names the single site, and the tally over 41 rows is **27** `RETIRE_AFTER_AUTHORIZATION`, **4**
+  `HISTORICAL_AUTHORIZED`, **5** `CONSUMER_OWNED_RECORD_SCHEMA`, **4** `INTENTIONAL_NEGATIVE_CONTROL`, **1**
+  `CURRENT_2_0_0`, **0** `STALE_FIX`. Two things this pass establishes rather than assumes: the movement is a
+  control string in a test, not new residue, and no production token site was edited; and the gate that caught it —
+  `tests/test_oaif200_legacy_token_adjudication.py`, red on the integration branch after the merge and before any CI
+  ran — is why row D-16 is a measurement rather than prose: ZARC's consolidated verdict fires on `main` pushes and
+  dispatch, not on every `pre-main` merge, so a derived denominator drifts silently unless a pre-merge check
+  recomputes it.
 - **D-17.** Upstream counts are representative, not certification: 103 catalog entries, 48 executable
   reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
   qualified**. This campaign changed no qualification state and relabels no reference exercise, schema
