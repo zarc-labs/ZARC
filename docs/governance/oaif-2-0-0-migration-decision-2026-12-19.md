@@ -91,6 +91,20 @@ them.
    live product authority. This migration adds an OAIF-2.0.0-shaped surface next to them; it does
    not subsume or replace them. Retiring them requires the documented gates and an explicit approved
    consumer-cutover decision (ZL-LEG-01).
+6. **The two parallel OAIF-facing surfaces are unified behind one authority rather than one deleting
+   the other** — the disposition ZL-LEG-07 records as missing. `src/engineering/integration/oaif_consumer/`
+   becomes the consumer path, re-anchored on the pin (D3). The review-projection family stays in place
+   but obtains contract bytes through the same pin-verified resolver instead of its own constants:
+   `simulation/oaif_review.py` (161 lines) holds all three private identifiers `OAIF_REVIEW_COMMIT`,
+   `OAIF_PROFILE_BLOB`, `OAIF_VALIDATOR_BLOB` at lines 13-15, while `oaif_host_review.py` (213 lines) and
+   `oaif_collection_review.py` (78 lines) carry **zero** hex literals of their own and import from it.
+   The projection side therefore already funnels through one chokepoint and needs one change, not three.
+   Those two reference contracts by draft-namespace identity strings such as
+   `draft.oaif.resource-measurement/1` (`oaif_host_review.py:14`) — the same `draft.oaif.*` namespace
+   Studio hand-restates. Neither hierarchy is deleted: the projection tools attest to historical review
+   bases at their own recorded revisions, and falsifying those revisions to achieve tidiness would
+   destroy the evidence they hold. What is removed is their independence from the authority record, so
+   a future re-pin has one place to land.
 
 ## 4. What this deliberately does not do
 
