@@ -66,6 +66,13 @@ TOOLS = {
     # re-derives docs/governance/oaif-200-format-token-coverage-2026-12-19.json from the vendored
     # authority. Guarded, so the flag says True.
     "oaif_format_tokens": Tool("verification", "engineering.tooling.verification.oaif_format_tokens", True),
+    # The RI-13 format-token census: a real command, because `--check` re-runs the adjudication
+    # gate over both trees and a bare run publishes the census JSON. Guarded, so the flag says True.
+    "oaif200_token_census": Tool("verification", "engineering.tooling.verification.oaif200_token_census", True),
+    # The RI-13 cross-repo reference sweep: a real command, because it resolves dead links and
+    # floating branch citations over two trees and returns 2 on a measurement failure. Guarded,
+    # so the flag says True.
+    "oaif200_reference_sweep": Tool("verification", "engineering.tooling.verification.oaif200_reference_sweep", True),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Rerunnable OAIF format-token census and adjudication gate.
 
 A format token is a string of the shape ``<ns>oaif[.<family>]/<version>`` where
@@ -22,8 +22,8 @@ Exit status:
   2  measurement failure - the census read too few files to be evidence
 
 Usage:
-  oaif200_token_census.py REPO [--json OUT]
-  oaif200_token_census.py --check REPO... --adjudication FILE
+  python -m engineering.tooling.verification.oaif200_token_census REPO [--json OUT]
+  python -m engineering.tooling.verification.oaif200_token_census --check REPO... --adjudication FILE
 """
 from __future__ import annotations
 

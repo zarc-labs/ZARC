@@ -17,7 +17,7 @@
     "built_utc": "2026-12-19T08:45:33Z"
   },
   "method": {
-    "tool": "tools/oaif200_token_census.py",
+    "tool": "engineering.tooling.verification.oaif200_token_census",
     "token_pattern": "\\b(?:[a-z][a-z0-9]*\\.)?oaif(?:\\.[A-Za-z0-9][A-Za-z0-9_-]*)?/[0-9]+(?:\\.[0-9]+)*\\b",
     "population": "git ls-files in each repository, text suffixes only, __pycache__ excluded",
     "band_definition": "A token is CURRENT_2_0_0 if it occurs in the byte-verified vendored subset docs/upstream/oaif-2.0.0/; otherwise it is outside the band and must be adjudicated.",
