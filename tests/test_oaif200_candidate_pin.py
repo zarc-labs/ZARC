@@ -33,10 +33,12 @@ qualification or consumer cutover. The candidate's gates at the pinned revision 
 ``normative_admission: NOT_APPROVED`` and ``consumer_cutover: NOT_AUTHORIZED``, and the
 assertions below fail if the pin ever says otherwise.
 """
+import ast
 import copy
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
@@ -47,6 +49,7 @@ from engineering.integration.oaif_candidate.checkout import ARTIFACT_SET_COUNT
 from engineering.integration.oaif_candidate.checkout import CANDIDATE_COMMIT
 from engineering.integration.oaif_candidate.checkout import VENDORED_ROOT
 from engineering.integration.oaif_candidate.checkout import artifact_set_entries
+from engineering.integration.oaif_candidate.checkout import vendor_manifest
 from engineering.integration.oaif_candidate.checkout import vector_index
 from engineering.integration.oaif_candidate.pin import (
     ARTIFACT_SET_AGGREGATE, ARTIFACT_SET_AGGREGATE_CONSTRUCTION, CANDIDATE_PIN_PATH,
@@ -55,9 +58,10 @@ from engineering.integration.oaif_candidate.pin import (
     POSITIVE_UPSTREAM_GATE_STATES, RECORDED_AUTHORIZATION, REFUSAL_VALUES, RELEASE_GATES_FORMAT,
     REQUIRED_GATE_DISPOSITIONS, REVIEW_PIN_CANDIDATE_COMMIT, REVIEW_PIN_CANDIDATE_VERSION,
     REVIEW_PIN_PATH, REVIEW_PIN_SCHEMA, REVIEW_PIN_STATUS, TOP_LEVEL_GRANT_KEYS, UNVERIFIED_CLAIMS,
-    VENDOR_EXCLUDES, VENDOR_PREFIXES, VENDOR_RELATIVE_ROOT, VENDOR_SUBSET_FILE_COUNT,
-    VENDOR_SUBSET_ROOT, compare_candidate_against_review_pin, load_candidate_pin, load_review_pin,
-    pin_consistency, vendored_pin_verification, verify_candidate_pin)
+    VENDOR_EXCLUDES, VENDOR_PREFIXES, VENDOR_RELATIVE_ROOT, VENDORED_MANIFEST,
+    VENDOR_SUBSET_FILE_COUNT, VENDOR_SUBSET_ROOT, compare_candidate_against_review_pin,
+    load_candidate_pin, load_review_pin, pin_consistency, vendored_pin_verification,
+    verify_candidate_pin)
 from engineering.integration.oaif_candidate.representation import (
     git_blob_sha1_file, sha256_file)
 
@@ -328,6 +332,65 @@ def _truncate(path):
 def _drop_subset_entry(manifest, path):
     manifest["files"] = [e for e in manifest["files"] if e["path"] != path]
     manifest["file_count"] = len(manifest["files"])
+
+
+def _code_literals(text):
+    """String constants and identifiers from a module's code, excluding docstrings.
+
+    Used by the schema census in PinSchemaAuthorityTests, which has to fail on a fourth *schema in
+    use*, not on prose explaining why the retired one was dropped - prose about the retirement is
+    exactly what the D1 reconciliation should leave behind. Textual comment-stripping cannot draw
+    that line honestly (an assignment's right-hand side ends in "=" just as a docstring's line
+    does), so this parses the module and takes every ``ast.Constant`` string plus every name,
+    skipping each node's docstring. A schema id that reaches a comparison or an assignment survives;
+    one that only appears in a comment or a triple-quoted explanation does not. pin.py carries the
+    retired pair in a comment for exactly that reason, so the census must not read comments.
+    """
+    tree = ast.parse(text)
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            out.append(node.value)
+        elif isinstance(node, ast.Name):
+            out.append(node.id)
+        elif isinstance(node, (ast.Attribute, ast.ClassDef, ast.FunctionDef)):
+            out.append(node.attr if isinstance(node, ast.Attribute) else node.name)
+    for node in tree.body + [n for n in ast.walk(tree)
+                             if isinstance(n, (ast.ClassDef, ast.FunctionDef))]:
+        body = getattr(node, "body", [])
+        if (body and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)):
+            # The docstring is reached as ``.value.value``: str() of an ast.Constant yields the node
+            # repr, not its text, so comparing the repr against the collected strings removes
+            # nothing and every docstring silently survives the census.
+            doc = body[0].value.value
+            while doc in out:
+                out.remove(doc)
+    return "\n".join(out)
+
+
+def _consumer_pin_schema_census(root):
+    """Every ``oaif.consumer-*-pin/N`` schema id that source code actually uses, with its sites."""
+    pattern = re.compile(r"oaif\.consumer-[a-z-]+-pin/\d+")
+    found = {}
+    for path in sorted((root / "src").rglob("*.py")) + sorted((root / "tests").rglob("*.py")):
+        for match in pattern.findall(_code_literals(path.read_text(encoding="utf-8"))):
+            found.setdefault(match, set()).add(path.relative_to(root).as_posix())
+    return found
+
+
+def _retired_vocabulary():
+    """The invented pair the loader used to assert, assembled at runtime rather than written out.
+
+    Holding either name as a literal would make this file the one place in the tree still naming a
+    schema and a status that no document carries - which is precisely what the census forbids. The
+    separator matters: the retired status read CANDIDATE_NOT_AUTHORIZED_FOR_CONSUMER_CUTOVER, so the
+    two halves are joined with an underscore. Dropping it would leave a token no file could ever
+    match and a guard that passes because it searches for nothing.
+    """
+    return ("oaif." + "-".join(("consumer", "candidate", "pin")) + "/1",
+            "_".join(("CANDIDATE_NOT_AUTHORIZED", "FOR_CONSUMER_CUTOVER")))
 
 
 # Byte-level refusals: ``tree`` says which committed directory the file lives in, ``path`` is its
@@ -605,6 +668,175 @@ class CandidateComparison200Tests(unittest.TestCase):
                 self.assertIn(required, paths)
         ids = {vector["id"] for vector in vector_index()["vectors"]}
         self.assertIn("org.example.wire_observation", ids)
+
+
+class AuthorityClaimsOnTheVendoredManifest(unittest.TestCase):
+    """Where the acceptance claims actually live, asserted against the committed bytes.
+
+    The DRAFT-era reading put a ``claims`` block and a ``zarc_authority`` block on the pin record
+    itself. The 2.0.0 candidate pin carries neither - it records upstream authority by quoting the
+    gate snapshot, which is why ``test_authority_dispositions_on_the_pin_stay_refused`` asserts
+    those names are absent from it. The ``claims`` block does exist, under almost exactly those
+    names, on ``vendor-manifest.json`` beside the pinned 44-file artifact set. That is where the
+    acceptance refusals live, so the coverage runs here against the document that carries them
+    instead of being deleted with the field it was originally written against.
+
+    Every assertion below is a refusal. Nothing here records, implies or requires product
+    acceptance, normative admission, independent review or consumer cutover; the guard is that the
+    committed bytes keep saying ``NOT RUN`` and ``False``, and that the verification path keeps
+    blocking when they stop saying so.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = vendor_manifest(VENDORED_ROOT / VENDORED_MANIFEST)
+
+    def test_vendored_manifest_claims_stay_refusals(self):
+        claims = self.manifest["claims"]
+        self.assertEqual(claims["product_acceptance"], "NOT RUN")
+        self.assertIs(claims["normative_admission"], False)
+        self.assertIs(claims["consumer_cutover_authorized"], False)
+        self.assertEqual(claims["independent_review"], "NOT_RUN")
+        self.assertTrue(claims["verbatim_upstream_bytes"])
+        self.assertEqual(self.manifest["aggregate_sha256"], ARTIFACT_SET_AGGREGATE)
+        self.assertEqual(self.manifest["origin_commit"], CANDIDATE_COMMIT)
+
+    def test_flipping_a_vendored_claim_blocks_verification(self):
+        # The claims are not decoration: vendored_pin_verification reads each one, so every one has
+        # to refuse when it drifts toward acceptance. Tampering happens on a copy of the committed
+        # bytes; the repository files are never rewritten.
+        work = Path(tempfile.mkdtemp(prefix="oaif200-claims-"))
+        try:
+            copy_root = work / VENDORED_ROOT.name
+            shutil.copytree(VENDORED_ROOT, copy_root)
+            manifest_path = copy_root / VENDORED_MANIFEST
+            original = manifest_path.read_bytes()
+            # Non-vacuity control, taken on the same copy the tampering is done to: if merely
+            # relocating the vendored tree were enough to block, every case below would "pass"
+            # without the loader reading a single claim.
+            control = vendored_pin_verification(root=copy_root)
+            self.assertEqual(control["breaches"], [],
+                             f"the untampered copy already blocks, so the tampering proves "
+                             f"nothing: {control['breaches']}")
+            self.assertEqual(control["verdict"], "VENDORED_PIN_VERIFIED_NOT_AUTHORIZED")
+            for key, poisoned in (("product_acceptance", "PASS"),
+                                  ("normative_admission", True),
+                                  ("consumer_cutover_authorized", True),
+                                  ("independent_review", "RUN")):
+                with self.subTest(claim=key):
+                    payload = json.loads(original)
+                    payload["claims"][key] = poisoned
+                    manifest_path.write_text(json.dumps(payload), encoding="utf-8")
+                    result = vendored_pin_verification(root=copy_root)
+                    self.assertEqual(result["verdict"], "VENDORED_PIN_BLOCKED")
+                    self.assertTrue(any(key in breach for breach in result["breaches"]),
+                                    f"no breach named {key!r}: {result['breaches']}")
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+class PinSchemaAuthorityTests(unittest.TestCase):
+    """One consumer pin schema per record, and no predicate written against an absent field.
+
+    This is the regression the B9 / ZL-LEG-07 finding actually needs. The defect was not that the
+    loader used the wrong string once; it was that the loader, the tests and the published record
+    had drifted into three vocabularies for one document, and every reader kept asserting its own.
+    Owner decision D1 settled it the other way round - the validator is corrected to the record, not
+    the record to the validator - so what has to be held in place is the reconciliation itself:
+    these tests fail if a fourth schema name appears in code, if the retired invented vocabulary
+    comes back, if a predicate is written against a field the record does not carry, or if a second
+    manually maintained authority is created for the same concern instead of being referenced.
+    """
+
+    # The two names that may be live: the review pin (/1, OAIF 0.1.0-candidate.1) and the candidate
+    # pin (/2, OAIF 2.0.0, the schema docs/oaif-2.0.0-candidate-pin.json actually carries). A third
+    # consumer-pin schema anywhere in src/ or tests/ means somebody invented another one rather than
+    # reading the record.
+    KNOWN_CONSUMER_PIN_SCHEMAS = ("oaif.consumer-review-pin/1", "oaif.consumer-review-pin/2")
+
+    def test_no_fourth_consumer_pin_schema_is_introduced(self):
+        root = Path(__file__).resolve().parents[1]
+        found = _consumer_pin_schema_census(root)
+        self.assertEqual(sorted(found), sorted(self.KNOWN_CONSUMER_PIN_SCHEMAS),
+                         f"consumer-pin schema names in this repository: {found}")
+        self.assertNotIn(_retired_vocabulary()[0], found)
+
+    def test_the_invented_vocabulary_is_retired_from_source(self):
+        root = Path(__file__).resolve().parents[1]
+        retired = _retired_vocabulary()
+        # Positive control, so the census cannot go vacuous by losing the tokens it looks for: this
+        # very file explains the retirement in prose, so the status token IS present in the raw text
+        # and must still name no code site. If the docstring stripping in _code_literals ever stops
+        # working, the assertion below is what turns that into a red suite rather than a silent one.
+        self.assertIn(retired[1], (root / "tests" / Path(__file__).name).read_text(encoding="utf-8"))
+        for token in retired:
+            # No self-exclusion: the retired pair is assembled at runtime by _retired_vocabulary, so
+            # this file names neither token in code either. Excluding the guard from its own census
+            # would be the same act of drift the B9 finding describes.
+            hits = [path.relative_to(root).as_posix() for path in
+                    list((root / "src").rglob("*.py")) + list((root / "tests").rglob("*.py"))
+                    if token in _code_literals(path.read_text(encoding="utf-8"))]
+            self.assertEqual(hits, [], f"{token} must name no module at all: {hits}")
+
+    def test_every_predicate_reads_a_field_the_record_carries(self):
+        # The root cause of the 17 errors and the six phantom baseline breaches: predicates written
+        # against fields the published document never had. Rather than trust a hand-maintained list
+        # of expected top-level keys (which would itself become a fourth vocabulary the day upstream
+        # adds a field), this derives the requirement from the code: every literal field name the pin
+        # module reads out of the record must exist in it. A future edit that guards on a new name
+        # fails here until the record genuinely carries it.
+        source = (Path(__file__).resolve().parents[1] / "src" / "engineering" /
+                  "integration" / "oaif_candidate" / "pin.py").read_text(encoding="utf-8")
+        read = set(re.findall(r"""pin\.get\(\s*["']([A-Za-z0-9_]+)["']""", source))
+        read |= set(re.findall(r"""_field\(pin,\s*\(\s*["']([A-Za-z0-9_]+)["']""", source))
+        # A read whose result is only used behind a presence/type check is defensive forward
+        # compatibility, not a claim that today's record carries the field. Detect it structurally:
+        # bind the name, then require its first use to sit inside an isinstance/in/`is not None`
+        # test. Anything read and acted on unconditionally must resolve against the real record.
+        guarded = set()
+        quote = """["']"""
+        binding = re.compile(r"^\s*(\w+) = pin\.get\(\s*" + quote + r"([A-Za-z0-9_]+)" +
+                             quote + r"\s*\)$", re.M)
+        for match in binding.finditer(source):
+            var, field = match.group(1), match.group(2)
+            uses = [line for line in source[match.end():].splitlines() if var in line]
+            if not uses:
+                continue
+            first = uses[0].strip()
+            if first.startswith("if") and ("isinstance(" + var in first or
+                                           var + " is not None" in first or
+                                           var + " in " in first):
+                guarded.add(field)
+        self.assertTrue(read, "no pin field reads were detected; the guard is not working")
+        self.assertTrue(read - guarded,
+                        "every detected field read is exempted as defensively guarded, so the "
+                        "guard cannot fail")
+        missing = sorted((read - guarded) - set(load_candidate_pin()))
+        self.assertEqual(missing, [],
+                         f"pin_consistency/vendored_pin_verification read fields the committed "
+                         f"candidate pin does not carry: {missing}")
+
+    def test_the_governance_pin_stays_a_distinct_referenced_concern(self):
+        # docs/governance/oaif-2-0-0-candidate-pin.json pins the same upstream revision under
+        # zarc.oaif-candidate-pin/1 for a different surface (the oaif2/authority and
+        # oaif_consumer/pin_resolution readers), and it is not this module's record to retire. What
+        # the estate rule forbids is a second *manually maintained authority for the same concern*:
+        # so this asserts the two stay separated by schema and by reader, and that neither is
+        # silently given the other's identity.
+        governance = json.loads((Path(__file__).resolve().parents[1] / "docs" / "governance" /
+                                 "oaif-2-0-0-candidate-pin.json").read_text(encoding="utf-8"))
+        self.assertEqual(governance["schema"], "zarc.oaif-candidate-pin/1")
+        self.assertEqual(governance["status"], "CANDIDATE_NOT_AUTHORIZED")
+        self.assertEqual(governance["upstream"]["revision"], CANDIDATE_COMMIT)
+        self.assertNotEqual(governance["schema"], load_candidate_pin()["schema"])
+        # Its gates refuse what ours refuses; the two records may not disagree about authority.
+        # Every gate the loader treats as a required refusal is declared here too, so the governance
+        # record cannot quietly drop one and leave the two apart on the question of authorisation.
+        gates = governance["authorization"]["gates"]
+        for gate, expected in sorted(REQUIRED_GATE_DISPOSITIONS.items()):
+            with self.subTest(gate=gate):
+                self.assertIn(gate, gates)
+                self.assertEqual(gates[gate], expected)
 
 
 class RecordedIdentity200Tests(unittest.TestCase):
