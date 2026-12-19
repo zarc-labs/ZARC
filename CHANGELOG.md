@@ -13,6 +13,60 @@ authoritative history is the repository commit and release history.
 Post-1.0.0 maintenance on `pre-main`: a dependency wave and the runtime guards and generated
 prose it stranded, now followed through at every site that restates a pin.
 
+### Added
+
+- OAIF 2.0.0 truth-alignment records, dated 2026-12-19. ZARC's documentation, ownership
+  registry and CI references still described the retired OAIF `0.1.0` candidate tree; these
+  records make them describe OAIF **2.0.0 as a non-authorized review candidate** without
+  promoting any authority, acceptance or cutover claim. No version was bumped and no code
+  changed.
+  - `docs/governance/oaif-2.0.0-candidate-consumption-2026-12-19.md` — the measured 2.0.0
+    layout (`specification/` 10, `schemas/` 13, `tests/` 19, `bindings/` 2 at
+    `932cdee7d47ff94adbf844ca27daca90bb932a30`), the five retired trees at zero entries, and
+    the OAIF gate state quoted verbatim (`normative_admission NOT_APPROVED`,
+    `consumer_cutover NOT_AUTHORIZED`).
+  - `docs/governance/oaif-2.0.0-consumer-fail-open-2026-12-19.md` — **the flagship finding.**
+    The OAIF consumer adapter is silently inert against 2.0.0:
+    `src/engineering/integration/oaif_consumer/contracts.py:107` requires both `schemas/` and
+    `specifications/` (plural), 2.0.0 ships `specification/` (singular), so `resolve_oaif_root()`
+    returns `None` and `tests/test_e02_oaif_contract_surface.py` reports `OK (skipped=12)` over
+    all 12 of its tests inside a green `Ran 64 tests`. Classified **FAIL-OPEN**. A skipped test
+    is not a passed test; the compatibility statement those twelve skips hide has never been
+    executed. Correction belongs to the code owner and is not made here.
+  - `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` — controlled
+    inventory of 31 stale OAIF reference sites with `path:line`, what each asserts and its
+    disposition (`CANDIDATE_REPOINT` 18, `HISTORICAL_IMMUTABLE` 10, `PRESERVE_AUTHORIZED_PATH`
+    2, `MIGRATED_CANDIDATE` 1). Records six pre-2.0.0 revisions still cited in tracked content
+    (`9040bd3f`, `3ccaa7a4`, `0741c52b`, `0ca442da`, `f235db18`, `1312fb79`) plus `d5e841f8`,
+    including a fourth `0741c52b` code site (`src/engineering/simulation/oaif_review.py:13`)
+    that the commissioning brief did not list.
+  - `docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json` — the 2026-12-16
+    pin-parity snapshot carries digests that have since moved. Dated records are immutable
+    evidence, so nothing was edited in place: this new record cross-references the original and
+    states the drift. Measured — `1312fb79` is an ancestor of `932cdee7` and 274 commits behind;
+    `candidates/0.1.0-candidate.1/delivery.json` is absent at `932cdee7`; ZARC's
+    `interfaces/schemas/engineering-exchange/delivery.json` moved `d7fc54c0` → `e6876a65`;
+    `docs/oaif-review-pin.json` moved `6e7f20c8` → `e2a2c49d`. The Studio side was **not**
+    re-measured and is reported `NOT_RUN` rather than assumed unchanged.
+- `verify-repository-inventory.yml` now records which OAIF revision its migration-reference
+  step describes into the job summary, and fails if the frozen candidate commit no longer
+  resolves in the clone. The workflow had no OAIF pin file to detach against (unlike the Studio
+  steps) and consumed `--no-checkout`, so nothing previously named the candidate. The
+  `git-fetch.sh clone --no-checkout https://github.com/zarc-labs/OAIF.git` line asserted by
+  `tests/test_dependency_shared_provisioning.py:128` is byte-unchanged.
+- `docs/governance/prog-e/e01-contract-authority.md` gains the identity of the candidate being
+  consumed (§8 and its header) while its conclusion stands unchanged: **ZARC contract authority
+  is NOT retired**, and the §3 rule-6 precondition still does not hold.
+
+`docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` were deliberately left
+byte-identical: they record the existing authorized `REVIEW_ONLY` pin, and changing them *is*
+the cutover decision, which remains `NOT_AUTHORIZED`. The dead
+`tree/main/candidates/0.1.0-candidate.1` links in `README.md` (lines 30 and 61) and
+`docs/guides/supplier-adoption.md` (line 15), and the `CMP-X20`/`CMP-X21` rows of
+`docs/governance/component-ownership-registry.json`, are repaired by open PR #1533 and were
+not duplicated here; the version-identity gap and the `bound_revisions.oaif` inconsistency
+that leaves behind are itemized in the candidate-consumption record.
+
 ### Changed
 
 - Nine dependency bumps merged between `30db685b` (the revision `v1.0.0` names) and
