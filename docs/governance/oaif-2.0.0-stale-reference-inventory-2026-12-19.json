@@ -330,6 +330,16 @@
       "stale_because": "Superseded by 932cdee7; the same value is cited as OAIF's own consumption-pin oaif_revision in zero-legacy-migration-inventory.json:586 and :621.",
       "disposition": "HISTORICAL_IMMUTABLE",
       "note": "Found by this register's search; not listed in the commissioning brief."
+    },
+    {
+      "id": "SR-32",
+      "path": "docs/governance/master-task-register.csv:3540-3543 and 92 further mentions",
+      "owner_scope": "docs/governance — generated register, not hand-edited",
+      "asserts": "Four actionable task rows are still status TO DO against OAIF paths that no longer exist: candidates/0.1.0-candidate.1/LICENSE (row 3540), README.md (3541), delivery.json (3542), manifest.json (3543), each pinned to blob identities valid only at the retired candidate revision and bound to ZARC revision 73d355b2482d28bbabbd282f162abfd85e93f979 with timestamp 2026-12-16T01:30:08+00:00. Counted across the whole register: 17 mentions of specifications/, 55 of conformance/, 18 of test-vectors/, 2 of registry/ — every one of those trees has zero tracked entries at 932cdee7.",
+      "stale_because": "These are live actionable TO-DO rows, not dated assertions. They direct a module owner to review files that do not exist in the OAIF 2.0.0 tree, so the work cannot be completed as written and a completion recorded against them would be unverifiable.",
+      "disposition": "CANDIDATE_REPOINT",
+      "status": "BLOCKED_PENDING_APPROVAL — the register is regenerated centrally by src/engineering/tooling/governance/bootstrap_master_task_register.py, so re-derivation against the 2.0.0 tree is the register owner's step, not a hand edit in this branch.",
+      "note": "Found by this register's search; not listed in the commissioning brief. The four candidate-file blobs named here (905f7892, c4706d2a, d7fc54c0, 1d8ac911) were confirmed present at 9040bd3f and absent by path at 932cdee7."
     }
   ],
   "revision_census": {
@@ -364,11 +374,11 @@
   },
   "summary_counts": {
     "note": "Recomputed from the references array after authoring, not asserted in advance. One further site (SR-09, README.md:61) carries an additional authority_sentence_disposition of PRESERVE_AUTHORIZED_PATH on the sentence it contains, while its own disposition is CANDIDATE_REPOINT.",
-    "total_registered": 31,
-    "CANDIDATE_REPOINT": 18,
+    "total_registered": 32,
+    "CANDIDATE_REPOINT": 19,
     "PRESERVE_AUTHORIZED_PATH": 2,
     "HISTORICAL_IMMUTABLE": 10,
     "MIGRATED_CANDIDATE": 1,
-    "blocked_pending_approval": 3
+    "blocked_pending_approval": 4
   }
 }

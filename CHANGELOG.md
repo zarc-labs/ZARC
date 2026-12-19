@@ -34,12 +34,17 @@ prose it stranded, now followed through at every site that restates a pin.
     is not a passed test; the compatibility statement those twelve skips hide has never been
     executed. Correction belongs to the code owner and is not made here.
   - `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` — controlled
-    inventory of 31 stale OAIF reference sites with `path:line`, what each asserts and its
-    disposition (`CANDIDATE_REPOINT` 18, `HISTORICAL_IMMUTABLE` 10, `PRESERVE_AUTHORIZED_PATH`
-    2, `MIGRATED_CANDIDATE` 1). Records six pre-2.0.0 revisions still cited in tracked content
-    (`9040bd3f`, `3ccaa7a4`, `0741c52b`, `0ca442da`, `f235db18`, `1312fb79`) plus `d5e841f8`,
-    including a fourth `0741c52b` code site (`src/engineering/simulation/oaif_review.py:13`)
-    that the commissioning brief did not list.
+    inventory of 32 stale OAIF reference sites with `path:line`, what each asserts and its
+    disposition (`CANDIDATE_REPOINT` 19, `HISTORICAL_IMMUTABLE` 10, `PRESERVE_AUTHORIZED_PATH`
+    2, `MIGRATED_CANDIDATE` 1; 4 blocked pending an owner or code-owner decision). Records six
+    pre-2.0.0 revisions still cited in tracked content (`9040bd3f`, `3ccaa7a4`, `0741c52b`,
+    `0ca442da`, `f235db18`, `1312fb79`) plus `d5e841f8`. Three sites the commissioning brief did
+    not list were found: a fourth `0741c52b` pin at
+    `src/engineering/simulation/oaif_review.py:13`, `d5e841f8` at
+    `structural-migration-status-2026-12-17.md:16`, and four still-`TO DO` rows
+    (`3540`–`3543`) in the generated `master-task-register.csv` that direct owners to review
+    retired `candidates/0.1.0-candidate.1` files — alongside 17, 55, 18 and 2 mentions of the
+    other four trees that have zero entries at `932cdee7`.
   - `docs/governance/audit-snapshots/2026-12-19-oaif-pin-parity-drift.json` — the 2026-12-16
     pin-parity snapshot carries digests that have since moved. Dated records are immutable
     evidence, so nothing was edited in place: this new record cross-references the original and
@@ -64,8 +69,8 @@ the cutover decision, which remains `NOT_AUTHORIZED`. The dead
 `tree/main/candidates/0.1.0-candidate.1` links in `README.md` (lines 30 and 61) and
 `docs/guides/supplier-adoption.md` (line 15), and the `CMP-X20`/`CMP-X21` rows of
 `docs/governance/component-ownership-registry.json`, are repaired by open PR #1533 and were
-not duplicated here; the version-identity gap and the `bound_revisions.oaif` inconsistency
-that leaves behind are itemized in the candidate-consumption record.
+not duplicated here; the version-identity gap and the `bound_revisions.oaif` inconsistency that
+PR #1533 leaves behind are itemized in the candidate-consumption record.
 
 ### Changed
 
