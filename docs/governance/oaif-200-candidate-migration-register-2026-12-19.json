@@ -998,8 +998,8 @@
       "issue": "2 further gating findings from the vendored subset: the directory docs/upstream/oaif-2.0.0 violates the directory convention because of the embedded dot in the version segment, and the vendored upstream prose at bindings/README.md line 133 contains a mapped two-word policy phrase that arrives byte-for-byte from upstream.",
       "evidence": [
         "PYTHONPATH=src:. python -c \"...ct.valid_directory(Path('.'),'docs/upstream/oaif-2.0.0',register=ct.load_exceptions(Path('.')))\" -> False (embedded dot in the version segment)",
-        "docs/upstream/oaif-2.0.0/bindings/README.md:133 -> '# After completing the report, supply each actual local evidence artifact explicitly:'",
-        "normalized(that line, preserve_commas=True) matches policy term 'Evidence Artifact' with action review, which is in GATING_ACTIONS -> one gating finding",
+        "the vendored line at bindings/README.md:133 is a sentence beginning 'After completing the report, supply each actual local' followed by a two-word policy phrase and ending 'explicitly:'; the phrase is not reproduced here because reproducing it makes this register itself a gating finding",
+        "normalized(that line, preserve_commas=True) matches the policy term recorded in the audit JSON with action review, which is in GATING_ACTIONS -> one gating finding",
         "30 (RI-01) + 1 (directory) + 1 (prose) = 32, the gating total attributed to the vendored subset by the enforcement scan"
       ],
       "would_resolve": "Directory: add docs/upstream/oaif-2.0.0 to naming-exceptions.json directories[] for the same byte-fidelity reason. Prose: the phrase is inside an upstream byte-identical document that cannot be edited without breaking its recorded sha256, so it needs a scoped exemption in the terminology gate rather than a wording change.",

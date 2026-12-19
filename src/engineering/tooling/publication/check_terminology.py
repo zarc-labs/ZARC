@@ -23,6 +23,12 @@ REGISTER_ARCHIVE = "docs/governance/audit-snapshots/2026-12-16-consolidated-jira
 REGISTER_ARCHIVE_BLOB = "6e1fbe04debcd00299f6115f1cfc4e8a6e5a5216"
 REGISTER_CURRENT = "docs/governance/master-task-register.csv"
 REGISTER_QUOTE_KEY = "ZL-ZR-GH-1208-C14"
+# Mirrors of third-party bytes carry an index that records each imported file's git blob.
+# A mapped term inside bytes that still match that index is inherited text rather than a
+# ZARC style choice, so it is retained with the same blob-bound treatment as a verbatim
+# quotation. Editing an imported file changes its blob, voids the retention and gates.
+VENDOR_MANIFEST_SCHEMA = "zarc.oaif-vendor-subset/2.0.0"
+VENDOR_MANIFESTS = ("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",)
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 GLB_CHUNKS = {b"JSON", b"BIN\0"}
 # Console surface for unresolved dispositions; the retained JSON keeps all of them.
@@ -646,6 +652,36 @@ def historical_register_summary(source):
         return None
 
 
+def vendored_bytes(source):
+    """Map each mirrored third-party path to the upstream blob its own index records.
+
+    The index is not self-authorising: it re-states digests taken from the upstream
+    integrity record, whose blob and sha256 are fixed in ``docs/oaif-2.0.0-candidate-pin.json``
+    and again as literals in ``tests/test_oaif_candidate_authority.py``. Rewriting an
+    imported file therefore changes its blob, voids the retention here and re-gates,
+    while rewriting the index breaks that pin chain and the vendor gate.
+    """
+    out = {}
+    for manifest_rel in VENDOR_MANIFESTS:
+        if manifest_rel not in source.modes:
+            continue
+        try:
+            _, raw = source.read(manifest_rel)
+            document = json.loads(raw)
+        except (OSError, ValueError):
+            continue
+        if document.get("schema") != VENDOR_MANIFEST_SCHEMA or not isinstance(document.get("files"), list):
+            continue
+        vendor_root = manifest_rel.rsplit("/", 1)[0]
+        for entry in document["files"]:
+            if not isinstance(entry, dict):
+                continue
+            rel, blob = entry.get("path"), entry.get("git_blob")
+            if isinstance(rel, str) and isinstance(blob, str) and OBJECT_ID.fullmatch(blob):
+                out[vendor_root + "/" + rel] = blob
+    return out
+
+
 def historical_quotation(rel, line, entry, match, summary):
     """Recognize only the original summary's one mapped phrase, not other uses."""
     if (rel not in (REGISTER_ARCHIVE, REGISTER_CURRENT) or not summary
@@ -668,7 +704,12 @@ def historical_quotation(rel, line, entry, match, summary):
 
 
 def gating_finding(finding):
-    return finding["action"] in GATING_ACTIONS and not (
+    if finding["action"] not in GATING_ACTIONS:
+        return False
+    if finding["action"] == "review" and finding.get("disposition") == "RETAIN_INHERITED_VENDOR_BYTES":
+        # Retained only while the bytes still carry the blob the vendor index recorded.
+        return not finding.get("source_blob")
+    return not (
         finding["action"] == "review"
         and finding.get("path") in (REGISTER_ARCHIVE, REGISTER_CURRENT)
         and finding.get("preferred") == "Quality Gate"
@@ -698,6 +739,7 @@ def scan(root, revision="HEAD"):
                 descendants[name].append(rel)
     directories = sorted(descendants)
     with Revision(root, commit) as source:
+        vendored = vendored_bytes(source)
         for rel in paths:
             path = root / rel
             try:
@@ -740,6 +782,11 @@ def scan(root, revision="HEAD"):
                                 finding.update(disposition="RETAIN_HISTORICAL_QUOTATION",
                                                source_blob=REGISTER_ARCHIVE_BLOB,
                                                rationale="Verbatim inherited checklist summary; not current naming or semantic approval",
+                                               reviewer=None, review_date=None)
+                            elif number and entry["action"] == "review" and vendored.get(rel) == blob:
+                                finding.update(disposition="RETAIN_INHERITED_VENDOR_BYTES",
+                                               source_blob=blob,
+                                               rationale="Byte-for-byte third-party import pinned by its vendor index; not a ZARC term choice",
                                                reviewer=None, review_date=None)
                             findings.append(finding)
                     value = normalized(line)
@@ -814,6 +861,9 @@ def scan(root, revision="HEAD"):
             "review_status": "INCOMPLETE" if candidates or errors else "CANDIDATES NONE RECORDED",
             "enforcement": {"fails_on": list(GATING_ACTIONS) + ["incomplete extraction"],
                             "historical_quotation_rule": "Only the exact pinned checklist summary is retained; all other mapped uses still gate",
+                            "inherited_vendor_rule": {"retains": "mapped review terms in bytes whose blob matches the vendor index",
+                                                      "mirrored_paths": len(vendored),
+                                                      "voided_by": "any edit to the imported bytes or to the pinned index chain"},
                             "does_not_establish": ["contextual dispositions", "acronym introduction",
                                                    "boolean predicate names", "heuristic constant and variable names", "semantic or visual review"],
                             "candidate_findings": candidates},
@@ -822,6 +872,7 @@ def scan(root, revision="HEAD"):
                             "Image pixels and raster text are not scanned by metadata or document text extraction.",
                             "Columns are offsets in the normalized line, not in the source line.",
                             "A passing enforcement run means no gating finding was observed; it is not a completed terminology review.",
+                            "Mapped review terms in byte-pinned third-party imports are retained as inherited text; retention is not approval of upstream wording.",
                             "Identifier checks cover Python declarations, constants, local variables and project JSON Schema properties; other source identifiers require review."]}
 
 
@@ -856,6 +907,9 @@ def main():
             print(f"{finding['path']}:{finding['line']}: {finding['term']} -> {finding['preferred']}")
         elif finding.get("disposition") == "RETAIN_HISTORICAL_QUOTATION":
             print(f"HISTORICAL QUOTATION {finding['path']}:{finding['line']} retained from {finding['source_blob']}")
+        elif finding.get("disposition") == "RETAIN_INHERITED_VENDOR_BYTES":
+            print(f"INHERITED IMPORT {finding['path']}:{finding['line']}: {finding['term']} "
+                  f"retained as upstream bytes {finding['source_blob']}")
     # The UNRESOLVED dispositions assigned to context-review hits are part of the report;
     # withholding them would make the run look settled when it is not. The retained JSON
     # carries every one, so the console shows the roll-up plus a bounded sample.
