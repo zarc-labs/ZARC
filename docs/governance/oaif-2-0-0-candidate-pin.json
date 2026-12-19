@@ -1,0 +1,242 @@
+{
+  "//": "Single source of truth for the frozen OAIF 2.0.0 review-candidate reference consumed by ZARC and cited by ZARC-Studio. Pin the immutable revision, never a branch URL: the OAIF 2.0.0 clean sheet retired the candidates/0.1.0-candidate.1 tree and admits no backwards compatibility with it, so a tree/main link is not a contract reference. authorization.gates is copied verbatim from upstream release-gates.json and a test re-reads it from the pinned revision; status stays CANDIDATE_NOT_AUTHORIZED because consumer_cutover is NOT_AUTHORIZED, and editing that field here is not a route to cutover.",
+  "schema": "zarc.oaif-candidate-pin/1",
+  "recorded": "2026-12-19",
+  "provenance": "DELEGATED_AGENT_MIGRATION_2026-12-19",
+  "upstream": {
+    "repository": "zarc-labs/OAIF",
+    "revision": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "revision_url": "https://github.com/zarc-labs/OAIF/tree/932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "kind": "freeze merge commit on OAIF main",
+    "freeze_pull_request": 213,
+    "parents": {
+      "first_mainline": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+      "second_pr_head": "49a4276d81e5dba1184b37d3e47157c99d182972"
+    },
+    "subject": "Freeze OAIF 2.0.0 controlled review baseline"
+  },
+  "candidate_version": "2.0.0",
+  "contract_format": "oaif/2.0.0",
+  "status": "CANDIDATE_NOT_AUTHORIZED",
+  "authorization": {
+    "gates": {
+      "owner_design_direction": "RECORDED",
+      "normative_admission": "NOT_APPROVED",
+      "rights_clearance": "NOT_RECORDED",
+      "independent_review": "NOT_RUN",
+      "independent_implementations": "NOT_RUN",
+      "external_binding_qualification": "NOT_RUN",
+      "hardware_and_runtime_qualification": "NOT_RUN",
+      "production_qualification": "NOT_RUN",
+      "release_authorization": "NOT_GRANTED",
+      "consumer_cutover": "NOT_AUTHORIZED",
+      "binding_reference_slice_campaign": "LOCAL_PASS",
+      "global_binding_completion": "BLOCKED",
+      "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE"
+    },
+    "statement": "Consumer use in ZARC or ZARC-Studio is not authorized by the upstream freeze. Paths activated by this pin are isolated development and integration candidates, not production authority. Retiring the previous product authority requires the documented gates, independent evidence, rights clearance and an explicit approved consumer-cutover decision."
+  },
+  "baseline_verify": {
+    "command": "python -m oaif baseline-verify",
+    "files_verified": 113,
+    "counts": {
+      "catalog_entries": 103,
+      "executable_slices": 48,
+      "wire_slices": 15,
+      "model_slices": 8,
+      "native_slices": 25,
+      "planned_not_tested": 55,
+      "fully_qualified": 0
+    },
+    "release_eligibility": "BLOCKED",
+    "manifest_source_revision": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78"
+  },
+  "verification": {
+    "freeze_revision_run": 50425732087,
+    "freeze_revision_tests": 87,
+    "freeze_revision_conclusion": "success",
+    "pr_head_run": 50425423535,
+    "note": "The freeze revision carries its own green CI run; the manifest prior_ci_run attests only to its source_revision, per the freeze record."
+  },
+  "canonical_identity": {
+    "representation": "oaif-declared-canonical-json",
+    "rfc8785_compatible": false,
+    "rules": [
+      "UTF-8",
+      "object keys sorted by Unicode code point",
+      "compact separators ',' and ':'",
+      "no ASCII escaping beyond JSON requirements",
+      "array order preserved",
+      "file bytes end with exactly one LF",
+      "digest is SHA-256 of the canonical bytes WITHOUT that LF"
+    ],
+    "surrogate_policy": "refuse",
+    "refused_structural_numbers": [
+      "non-integer JSON number tokens",
+      "YAML decimal and exponent numeric tokens"
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "schemas/interface.schema.json",
+      "sha256": "7726c5039d35c3719054b2d72ae51bdb6ee7932cda558705fae5f7abdc61dd88",
+      "size": 38583
+    },
+    {
+      "path": "schemas/profiles.json",
+      "sha256": "4ef1977d9e456655863d94625ed0f4411188cfe87e0352ef289a68a60301c984",
+      "size": 1886
+    },
+    {
+      "path": "schemas/value.schema.json",
+      "sha256": "11d3bef41a096daf8b1a66dab3cd19cacf88f79e73182d0230ae662dc9b0d483",
+      "size": 795
+    },
+    {
+      "path": "schemas/review-payload.schema.json",
+      "sha256": "4f1a8dff058e98beb7e99af5fc2dedeed2de0f54b1d11bfd1aaa59268f014d81",
+      "size": 1947
+    },
+    {
+      "path": "schemas/binding.schema.json",
+      "sha256": "53d172a22f23d5d204d20e23abd6ff859d596665e9885a8d8b4ceb568ce8fd5e",
+      "size": 3670
+    },
+    {
+      "path": "schemas/composition.schema.json",
+      "sha256": "29e3229c6ad79635dfcd9b516cca764ef35716d34a36c358a658e35eb622a26e",
+      "size": 3406
+    },
+    {
+      "path": "specification/core.md",
+      "sha256": "e322a83c6c6ca7da4f10f94f64160278b6b87a58cebf2a119484381db9acce9b",
+      "size": 13991
+    },
+    {
+      "path": "specification/profiles.md",
+      "sha256": "793a97b808af1d598f4113ede877a687827af79e090ac50b994a401ced908917",
+      "size": 8890
+    },
+    {
+      "path": "specification/architecture.md",
+      "sha256": "a4adaf1f0b07ff707717c92b0d568b219676aadc8287478fc5daa3c0754a1179",
+      "size": 6910
+    },
+    {
+      "path": "governance/release-gates.json",
+      "sha256": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+      "size": 729
+    },
+    {
+      "path": "governance/baseline-2.0.0.json",
+      "sha256": "b2ada6b42b9b5d77d7ca4e1b919dffaea48518635058063d446e2a7e8a9de051",
+      "size": 18756
+    },
+    {
+      "path": "examples\\adaptive_provider.yaml",
+      "sha256": "00da766ad24cdf4a1a9a35c3e9a57a35a41fd44817729b77094e9725ca85af43",
+      "size": 907
+    },
+    {
+      "path": "examples\\agent_catalog.yaml",
+      "sha256": "d9587cb3a548453c7b2807f0ef87125d7d7bd52bf36fa3b0feb39cf3fa695b2d",
+      "size": 671
+    },
+    {
+      "path": "examples\\ai_perception.yaml",
+      "sha256": "bf36c7b0b5ff58611ddb3f829783d06cad35142bb1e6a982ae91dda77a3c7ed0",
+      "size": 1482
+    },
+    {
+      "path": "examples\\embedded_speed.yaml",
+      "sha256": "f59f6ade19374ee44c69f218acf0c2716158c62ba30887e1f5c8bf06bfb8edce",
+      "size": 766
+    },
+    {
+      "path": "examples\\external_observation.yaml",
+      "sha256": "021f286d11db72d91e6662cf21be4cb118d0019931ab3caa730287bb4f82b5a5",
+      "size": 632
+    },
+    {
+      "path": "examples\\fleet_events.yaml",
+      "sha256": "bd003ff9ace77772e1a34c331a400f0f6a0dc2572dccfd5cf896a7456bb684fb",
+      "size": 911
+    },
+    {
+      "path": "examples\\iot_offline.yaml",
+      "sha256": "ed1d8ec286d1334f44351d9d14936542578330440c732c3107e81994381151f5",
+      "size": 659
+    },
+    {
+      "path": "examples\\robot_observation.yaml",
+      "sha256": "3b61069d10234a3e0e42fc8cecf47a9466ec673185711f20cf402ee03834c611",
+      "size": 1339
+    },
+    {
+      "path": "examples\\safety_observation.yaml",
+      "sha256": "d77f42f7d6dd16545706e9fdc8cd550c75e509835e028db232fb4c00d46ceee4",
+      "size": 963
+    },
+    {
+      "path": "examples\\simulator.yaml",
+      "sha256": "5f2f3c3f65c3f0f4577ecd2f19a7fd668ef902a52af80bfdd8eb0ac90cc1d18a",
+      "size": 1357
+    },
+    {
+      "path": "examples\\stateful_config.yaml",
+      "sha256": "afca63bd0c86692e4cce19079de3d2dc83d3ec1367a5730d60b6b1e70bc9363d",
+      "size": 909
+    },
+    {
+      "path": "examples\\structured_data.yaml",
+      "sha256": "e2cd88aeaafb4811c3ea4d892f73fa70db965a8794568e1f89d26a68cc8a58d4",
+      "size": 1103
+    },
+    {
+      "path": "examples\\temperature.yaml",
+      "sha256": "6787bc93697407a0c5f26ce85456c10ae6e3e355a114e05b26bf270cb764c974",
+      "size": 246
+    },
+    {
+      "path": "examples/values/temperature.json",
+      "sha256": "17d1137d2c0e3afbffba6ca2d8cb35aa4190730c40aa29ea6ce868c9e8e84f6b",
+      "size": 85
+    },
+    {
+      "path": "examples/values/structured.json",
+      "sha256": "1a8072eddd170105d29b116de41bebd9299c47da6dd4a77491b5f9fc59908533",
+      "size": 269
+    }
+  ],
+  "contract_digests": {
+    "examples\\adaptive_provider.yaml": "9d84ef1d0d7418faf2f0026f938236ada83ff08a385ab4f22dd63dd8470762b4",
+    "examples\\agent_catalog.yaml": "1341e6eef21db3c74463586f03fdf372c18947f1787a5178dc7359aa22adac66",
+    "examples\\ai_perception.yaml": "c3b60578bdddcf7da0d78b103b3d6fec3f0f99947e339de5d98f3a7cf5cb0dd4",
+    "examples\\embedded_speed.yaml": "b52e6c7563361118fbf346f2c8326c93e4cb4848a75152fe530dbae7aec8aefc",
+    "examples\\external_observation.yaml": "f5754a2cdfb2caf75f5eeeace854ac036549872101019ce6d9c361839a25498b",
+    "examples\\fleet_events.yaml": "997a402658ba4638b05189a1cb9d7af2a899a306e76a49fce9575d89b03dec14",
+    "examples\\iot_offline.yaml": "3cc736b8ab98c726d1609f4de62d0b73f1386f2d3eb0c0c72332ddbfec56c65d",
+    "examples\\robot_observation.yaml": "3bd714a6220d11819213f5b064b2c61e7536a2545529f71aaf83895869f23709",
+    "examples\\safety_observation.yaml": "da7a7eb6802e4b9a7361186c78b9770da54517ab76fa614ed3e92e0c34fb3649",
+    "examples\\simulator.yaml": "8d246962eff7947e599a64bc81fea9766bf73101daf45e2a98cda7c6fcc6ca9a",
+    "examples\\stateful_config.yaml": "3347eae922d5b173f3507db27cded670fb70e39ae27500cdf06d2d4b9158a6a1",
+    "examples\\structured_data.yaml": "7044d9989d2245357867628d2d27ba8e60e908d46bda30290adb78025d167848",
+    "examples\\temperature.yaml": "aa8a6ea7aef95749215713ea8e322f894f0a59082eae647356cb52f6d09fad03"
+  },
+  "supersedes": {
+    "oaif_revision": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+    "candidate_version": "0.1.0-candidate.1",
+    "manifest_path": "candidates/0.1.0-candidate.1/manifest.json",
+    "reason": "OAIF 2.0.0 is a clean sheet; the 0.1.0 candidate tree no longer exists upstream and no migration shim is admitted."
+  },
+  "consumers": {
+    "zarc": {
+      "pin_path": "docs/governance/oaif-2-0-0-candidate-pin.json",
+      "role": "cross-repo authority holder"
+    },
+    "zarc_studio": {
+      "pin_path": "docs/oaif-review-pin.json",
+      "role": "referenced consumer"
+    }
+  }
+}
