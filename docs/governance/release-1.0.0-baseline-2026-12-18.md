@@ -291,3 +291,134 @@ accept, freeze or sign anything: the gate exists to detect unrecorded drift in t
 frozen baseline, and the drift here is recorded above with its measured before and
 after identities. If a later commit touches `docs/requirements/5.0.0` without a dated
 entry here, the gate must go red again.
+
+## 9. Dated addendum - the publication act, 2026-12-18
+
+Provenance: `DELEGATED_AGENT_RELEASE_ACT_2026-12-18`. The owner authorised the act on
+2026-12-18 with "Drisya, code owner, is approving everything and continue and do all the
+needfull to prepare for release 1.0.0" and directed its unsigned form with "publish the
+release unsigned with signing marked NOT RUN". That is a delegated owner decision recorded
+by the agent estate. It is not a code review, not an independent assessment, and not a
+product acceptance. No reviewer, no review date and no approval disposition is asserted
+here, and none was added to any register.
+
+### 9.1 The certified revision and the promotion
+
+| Item | Measured value |
+| --- | --- |
+| Revision tagged | `30db685b5337e01063f9bcd12db84e5e2d01eb66` |
+| Route to it | merged PRs onto `pre-main`, then `main` fast-forwarded to the same commit |
+| `compare/main...pre-main` before the promotion | `ahead=139 behind=0 status=ahead`, so the promotion is lossless |
+| Promotion mechanism | server-side `PATCH git/refs/heads/main` with `force=false`, then `git ls-remote --heads` re-read |
+| Consolidated verdict for the tagged commit | run `50404401190` - **success**, 93 jobs, every job `success`, including `Required consolidated verification verdict` (completed 2026-12-18T23:48:10Z) |
+| Verdict on the `main` push of the same commit | run `50413326666` - **dispatched**, not yet concluded at the time of writing |
+| Cross-repository pin at the act | `.github/zarc-studio-pin.json` `studio_commit ff791807d560bf997780f740a1fa5927b6fa16d4`, lag 14 against tolerance 50, ancestor of Studio `main 539d1196a5d22b25d22a75361821060807714752` |
+
+Two measurements carry different weights and are kept apart deliberately. The tag rests on
+run `50404401190`, which concluded **success** at exactly this commit, so the published
+identity is backed by a completed measurement and not by a pending one. Run `50413326666`
+is the same revision certified on the default branch; it is named as dispatched here and
+its outcome is reported separately once it concludes.
+
+### 9.2 The tag
+
+| Item | Measured value |
+| --- | --- |
+| Name | `v1.0.0` |
+| Tag object (annotated) | `f71a559f178c2609c7400c80824e4b560c476496` |
+| `v1.0.0^{commit}` | `30db685b5337e01063f9bcd12db84e5e2d01eb66` |
+| Signature | **NOT RUN** - annotated and unsigned; `git tag -v v1.0.0` reports `error: no signature found` |
+| Tagger | `ZARC Labs Agent <52220055+NewtonRedRing@users.noreply.github.com>`, set with `GIT_COMMITTER_NAME`/`GIT_COMMITTER_EMAIL` so the tag names the acting agent rather than the host's human identity |
+| Message provenance | `DELEGATED_AGENT_RELEASE_ACT_2026-12-18`, with the non-claim list and the `NOT RUN` signing statement in the tag body |
+| Remote read-back | `git ls-remote --tags origin` returns `f71a559f… refs/tags/v1.0.0` and `30db685b… refs/tags/v1.0.0^{}` |
+
+No commit was authored between certification and tagging: the tag names the certified commit
+itself, and a correction to this act will add a new tag rather than move this one.
+
+### 9.3 The GitHub Release and its assets
+
+Release id `488611360`, url <https://github.com/zarc-labs/ZARC/releases/tag/v1.0.0>,
+`draft: false`, `prerelease: false`, target `30db685b…`. The notes restate section 4 and
+section 5 rather than introducing a new claim, and every byte attached was produced by run
+`50404401190` on this revision - nothing was built on a workstation and nothing was rebuilt
+for publication.
+
+| Asset | Bytes | SHA-256 |
+| --- | --- | --- |
+| `zarc_engineering-1.0.0-py3-none-any.whl` | 1384790 | `7d8f1401f86c0514ff3ec8be45bc7da3ec69bc076d3ac9b1ca797576539387c9` |
+| `zarc_engineering-1.0.0.tar.gz` | 1485909 | `e305572e52ab938d6738c0d3afe38ea0a6d13ce906dcb6397716f9e4c39dd638` |
+| `certified-distribution.zip` | 5650588 | `8c1c0a2f30c2723e74363a95fa7b30af7b2f81931af562ccb64e34e18d608dd0` |
+| `dependency-sbom.zip` | 29934 | `d05a38a4c12f2dc307e823c6569995820bf6be8ccd45527153765feccb1d41ee` |
+| `portable-sdk-release-ubuntu-24.04.zip` | 4809 | `980c29ab1424124f7fcfc5c6f552538f7aff7429f8864dcfe9aa9a8a95237eff` |
+| `portable-sdk-release-windows-2025.zip` | 4587 | `77faa159fe9c667470b29d57e2d8545423490acbf052cd8d99f6fda444c89c5d` |
+| `BUILD_SHA` | 41 | `797097e39fd7e53ebf84330db2623b4e78d8e7b3043c2e28fa9985e537b8de39` |
+| `RELEASE-SHA256SUMS.txt` | 589 | `ea320e403bedabac780b816c8d0477d50f2b86ce81f3f0bcd8a343bf5e39ec62` |
+
+The loose wheel and source distribution match the digests that run `50404401190` recorded in
+`provenance/build-provenance.json` byte for byte, and each `portable-sdk-release-*` bundle
+carries a `revision.txt` naming `30db685b…`.
+
+**Reproducibility, as measured rather than as assumed.** The wheel is byte-identical across
+the two independent builds of this revision, which is exactly the comparison CI performs in
+`Compare the repeated build byte for byte`. The two source distributions are **not**
+byte-identical (`e305572e…` at 1485909 bytes against `59d28845…` at 1485961 bytes), because a
+tar member records the filesystem mtime of the file it was packed from, which is the checkout
+time and not a property of the revision; `ReproducibleArtifactTests` compares the sdist on
+content instead. Both digests are published unchanged rather than reconciled into one.
+
+**Artifacts remain unauthenticated.** `provenance/signature-status.json` in the attached
+bundle states `signed: false` with the reason that the build job generates an ephemeral SSH
+key and discards it, so `provenance/SHA256SUMS.sig` attests to nothing a consumer can pin.
+`build-provenance.json` states `publication.published: false, registry: null`: nothing was
+uploaded to a package index or an image registry. Signing is therefore recorded as
+`NOT RUN`, not as `NOT_REQUIRED`, and the workspace signing material remains flagged,
+uncommitted and untouched pending an owner disposition.
+
+### 9.4 What this addendum supersedes in this record
+
+- Section 5's first bullet says that at the revision it is written at, no `1.0.0` tag, GitHub
+  Release, wheel, installer, deployment package or binary exists. That was the measured state
+  when it was authored and it is retained as authored; from `f71a559f…` onward a tag, a
+  Release and CI-built wheel and sdist do exist, and 9.2 and 9.3 are their identities. Every
+  other non-claim in section 5 is unaffected and still holds.
+- Section 8.4 records that `git ls-remote --tags origin` returns nothing in all three code
+  repositories and that the Releases endpoint is empty for each. Re-measured on 2026-12-18:
+  ZARC-Studio carries `v1.0.0` (tag object `cd41a66e719867bf0ab287bfec2d82cb34292615`, commit
+  `ff791807d560bf997780f740a1fa5927b6fa16d4`, release `488400521`, 8 assets), OAIF carries
+  `v1.0.0` (tag object `3ddcf0054d429db7dd034725ee8e94c7d607147b`, commit
+  `234a1cda7b0d42c626701588124e78bac6c4bc66`, release `488208468`, 7 assets), and ZARC now
+  carries the tag in 9.2. `archive/*` rescue refs remain in place; the non-`archive` tags are
+  exactly one `v1.0.0` per repository.
+- Section 6 steps 1 to 4 are executed by this addendum. Step 2 was verified rather than
+  assumed: the Studio pin was measured as an ancestor of Studio `main` at lag 14 inside the
+  declared tolerance of 50, so no pin refresh was needed for this act. Steps 5 and 6 - the
+  disposition of the 98 rescue-pinned unreachable commits, and whether the `integration`
+  layer declaration and the requirements baseline freeze proceed - remain owner decisions and
+  are not answered here.
+
+### 9.5 What the act still does not claim
+
+Publication changes nothing about assurance. Product acceptance remains `NOT RUN` and
+conformance remains `C0`. There is no independent review and no reviewer disposition. No
+conformity, certification or industry recognition is asserted, including ASPICE, ISO 26262,
+ISO/SAE 21434 and SOTIF. Hardware remains unqualified; runtime evidence in this tree is
+synthetic, fixture, simulated or host-reference only, and a skipped test is not a passed
+test. Standalone wheel installation remains unsupported because the tools read controlled
+schemas and fixtures from a full checkout. OAIF `normative_admission` remains `false` with
+all eight admission decisions `NOT RECORDED`, production qualification stays
+`NOT QUALIFIED / NOT AUTHORIZED FOR PRODUCTION RELEASE`, and the estate
+`synchronized_release_group` stays `NOT_FORMED`. The requirements baseline is still
+`PENDING` and unaccepted: `v1.0.0` names the `zarc-engineering` product version and does not
+rename or re-version the `5.0.0` requirements revision, and it is not the retired
+`requirements-v1.0.0` baseline, which remains cited by commit and tree only.
+
+### 9.6 How to re-measure this act
+
+```bash
+git ls-remote --heads origin main pre-main
+git ls-remote --tags origin | grep -v 'refs/tags/archive/'
+gh api repos/zarc-labs/ZARC/git/ref/tags/v1.0.0 --jq '"\(.object.type) \(.object.sha)"'
+gh api repos/zarc-labs/ZARC/releases --jq '.[] | {id, tag_name, draft, prerelease,
+  assets: [.assets[] | {name, size, digest}]}'
+gh api repos/zarc-labs/ZARC/actions/runs/50404401190 --jq '{status, conclusion, head_sha}'
+```
