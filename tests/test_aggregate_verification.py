@@ -16,6 +16,8 @@ from engineering.tooling.verification.aggregate_verification import (
     MANUAL_ONLY_WORKFLOWS,
     VERDICT_JOB_NAME,
     NESTED_GATE_WORKFLOWS,
+    OAIF200_MIN_SUITES,
+    OAIF200_STEP_RE,
     PREMERGE_FILE,
     PREMERGE_MAX_GATE_TIMEOUT,
     PREMERGE_MAX_TOTAL_TIMEOUT,
@@ -33,6 +35,7 @@ from engineering.tooling.verification.aggregate_verification import (
     _job_blocks,
     collect_promotion_surface,
     _READ_ONLY_PREFIXES,
+    _runnable_lines,
     _workflow_name,
     read_only_command,
     absent_gate_workflows,
@@ -40,7 +43,11 @@ from engineering.tooling.verification.aggregate_verification import (
     fetch_runs,
     heavy_gate_findings,
     manual_only_gate_workflows,
+    oaif200_suites,
+    premerge_admissibility_findings,
+    premerge_oaif200_steps,
     premerge_selection_findings,
+    probe_suite,
     promotion_audit,
     premerge_budget,
     push_triggered_gate_workflows,
@@ -74,6 +81,14 @@ DECLARATION_CLASS_SUITES = ("tests.test_independence_declaration_pin",)
 # reachable only through full-python-campaign.sh, which the estate calls from native-review.yml: after
 # merge, on `main`. Nothing in `.github/workflows/` invoked `review-register` at all.
 REGISTER_CURRENCY_CLASS_SUITES = ("tests.test_review_register_currency",)
+
+# Residuals M34 and M36: the OAIF 2.0.0 candidate contract guards. Nothing here restates which of them
+# belong on the fast path. The denominator is the tree (`oaif200_suites`), the wiring is read from
+# executed command lines of the gates the subset calls (`premerge_oaif200_steps`), and the partition
+# between them is established by running each suite in a child interpreter with PyYAML withdrawn
+# (`premerge_admissibility_findings`) - see test_oaif200_contract_guards_are_partitioned_by_execution.
+# A hand-maintained list of the admissible six is precisely the fourth-vocabulary drift that owner
+# decision D1 reconciled, and a comment or step name mentioning a module must not count as running it.
 
 # A gate is deferred when its defining workflow file is not in the tree. The set is
 # measured from the tree, never remembered by hand: a hand-written tuple went empty in the
@@ -566,6 +581,94 @@ class AggregateVerificationTests(unittest.TestCase):
                             for suite in REGISTER_CURRENCY_CLASS_SUITES)}
             self.assertEqual(names, set(),
                              "the reachability scan matches something other than the call site")
+
+    def test_oaif200_contract_guards_are_partitioned_by_execution(self):
+        # Residuals M34 and M36. Ten owner-decision guards exist; six of them run with nothing beyond
+        # setup-python, so M34 requires them to be asserted before merge. Four read controlled YAML
+        # sources through the candidate reader, which refuses rather than substituting a parser, and
+        # cannot be admitted without provisioning the gate - which the estate's own rule forbids: a
+        # `pip install` step makes `heavy_gate_findings` report `pip install` and would drop all 141
+        # pre-merge tests of this gate to after merge. So the partition must be measured, restated
+        # nowhere, and defended in both directions; a claim in a comment is what let M34 sit unnoticed.
+        suites = oaif200_suites(ROOT)
+        self.assertGreaterEqual(len(suites), OAIF200_MIN_SUITES, sorted(suites))
+        wired = premerge_oaif200_steps(ROOT)
+        self.assertTrue(wired, "no gate called by the subset executes any oaif200 suite")
+        self.assertTrue(wired <= suites,
+                        "the fast path runs a suite that is not in the tree: %s" % sorted(wired - suites))
+        # The probe that decides the partition must itself be on the fast path. A guard that lives only
+        # in a test file reached through the campaign is the exact defect M34 records, and the
+        # register-currency gate (M32) is the precedent for catching that here rather than on `main`.
+        marker = module.MODULE_DOTTED + " premerge-admissibility"
+        called = set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())
+        hosts = {filename for filename in called
+                 if any(marker in line for line in
+                        _runnable_lines((WORKFLOWS / filename).read_text(encoding="utf-8")))}
+        self.assertTrue(hosts, "the admissibility probe is executed by no pre-merge gate, so the "
+                               "partition would be certified only after merge")
+        # Both directions, on synthetic probe results, so the comparison is proved to refuse rather
+        # than merely observed to be quiet on the current tree.
+        admissible = {suite: (0, "PROBE ok", "") for suite in suites}
+        findings = premerge_admissibility_findings(ROOT, probes=admissible)
+        self.assertEqual(len(findings), len(suites - wired), findings)
+        for suite in sorted(suites - wired):
+            self.assertTrue(any(f.startswith(suite + " ") for f in findings),
+                            "an admissible suite is missing from the findings: " + suite)
+        gapped = {suite: (1, "PROBE tests=1 errors=1", "SourceToolUnavailable: pyyaml is not installed")
+                  for suite in suites}
+        findings = premerge_admissibility_findings(ROOT, probes=gapped)
+        self.assertEqual(len(findings), len(wired), findings)
+        for suite in sorted(wired):
+            self.assertTrue(any(f.startswith(suite + " ") for f in findings),
+                            "a wired suite that cannot run is missing from the findings: " + suite)
+        # An empty measurement is not a pass: every suite must be probed or the finding says so.
+        findings = premerge_admissibility_findings(ROOT, probes={})
+        self.assertEqual(len(findings), len(suites), findings)
+        self.assertTrue(all("was not probed" in f for f in findings), findings)
+
+    def test_a_comment_cannot_put_a_suite_on_the_pre_merge_fast_path(self):
+        # M35's class, applied to the wiring scan itself: this workflow carries prose naming
+        # tests.test_oaif200_* modules, and none of it may count as execution. Deleting the executed
+        # lines must empty the derived set even though the same words remain in the file as comments.
+        suites = oaif200_suites(ROOT)
+        wired = premerge_oaif200_steps(ROOT)
+        self.assertTrue(wired, "nothing is wired, so the strip proves nothing")
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / ".github" / "workflows"
+            shutil.copytree(WORKFLOWS, copy)
+            hosts = set()
+            for filename in sorted(set(consolidated_call_jobs(ROOT, PREMERGE_FILE).values())):
+                path = copy / filename
+                text = path.read_text(encoding="utf-8")
+                kept, dropped = [], 0
+                for line in text.splitlines():
+                    if OAIF200_STEP_RE.search(line) and not line.strip().startswith("#"):
+                        dropped += 1
+                        continue
+                    kept.append(line)
+                if dropped:
+                    hosts.add(filename)
+                    # The words stay behind as comments, which is what a prose-satisfiable scan would
+                    # still report; the un-wired yaml-dependent suites are named there already.
+                    kept.append("      # prose only: %s" % " ".join(sorted(suites)))
+                    path.write_text("\\n".join(kept) + "\\n", encoding="utf-8")
+            self.assertTrue(hosts, "no called gate names an oaif200 suite")
+            self.assertEqual(premerge_oaif200_steps(directory), set(),
+                             "the wiring scan matches something other than an executed command line")
+
+    def test_the_probe_reports_the_dependency_profile_it_claims(self):
+        # The block must actually withdraw the import, or every suite looks admissible. PyYAML is
+        # installed wherever this test runs, so a YAML-dependent suite reporting non-zero here is proof
+        # the child saw the withdrawn profile and not the ambient one; `yaml_refusals` is the sharpest
+        # case because it refuses in setUpClass rather than passing vacuously, and it collects 1 ms.
+        code, verdict, detail = probe_suite("tests.test_oaif200_yaml_refusals")
+        self.assertNotEqual(code, 0, "a YAML-dependent suite reported admissible: " + detail[-500:])
+        self.assertIn("yaml", (verdict + detail).lower())
+        # And a guard that genuinely needs nothing is admissible in that same profile.
+        code, verdict, detail = probe_suite("tests.test_oaif200_representation")
+        self.assertEqual(code, 0, detail[-500:])
+        self.assertTrue(verdict.startswith("PROBE tests.test_oaif200_representation tests="), verdict)
+        self.assertNotIn("tests=0", verdict, verdict)
 
     def test_consolidated_verdict_inventory_agrees_with_the_recorded_gates(self):
         # H-04: the needs list, the admitted uses set, the recorded inventory and the

@@ -1,11 +1,13 @@
 """Record the development workflow verdict for one exact main revision.
 
-This module is the single source of truth for three related things:
+This module is the single source of truth for four related things:
 
 * the admitted consolidated gate inventory (`EXPECTED` / `GATE_WORKFLOWS`), which must
   agree with `.github/workflows/main-verification.yml` (`verdict_inventory_findings`);
 * the cheap pre-merge subset that a `pre-main` pull request must satisfy
   (`PREMERGE_GATES` / `premerge_selection_findings`);
+* which OAIF 2.0.0 contract guards the subset can actually execute, measured in the
+  subset's own dependency profile (`premerge_admissibility_findings`);
 * whether a candidate revision may be promoted over the history already on `main`
   (`promotion_audit`), which is read-only and refuses rather than promotes.
 
@@ -13,12 +15,14 @@ It never pushes, merges, dispatches or promotes anything.
 """
 # SPDX-License-Identifier: Apache-2.0
 import argparse
+import importlib
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -552,6 +556,166 @@ def premerge_selection_findings(root):
     return findings
 
 
+# ---------------------------------------------------------------------------
+# Which OAIF 2.0.0 contract guards the fast path may carry (residuals M34, M36).
+#
+# `heavy_gate_findings` decides pre-merge admissibility from workflow text, and the OAIF 2.0.0
+# suites defeat it: the dependency is a Python import three frames below the test, so the workflow
+# says only `python3 -m unittest`. Measured at `8d48d99d`, run `50493444446`: `candidate_pin` took
+# 11 s and passed, `canonical_anchors` failed inside one second with
+# `SourceToolUnavailable: tool-unavailable: pyyaml is not installed`, and the eight later steps were
+# cancelled without ever running. A text predicate cannot derive the partition either way:
+# `source_rules` mentions pyyaml fifteen times and passes (it skips those cases with NOT_RUN), while
+# `contract_surface` never names it and fails 36 cases. So the partition is established by execution,
+# in a child interpreter whose import system has PyYAML withdrawn - the profile the fast path actually
+# runs in, whatever image it happens to be using.
+# ---------------------------------------------------------------------------
+
+OAIF200_SUITE_DIR = "tests"
+OAIF200_SUITE_GLOB = "test_oaif200_*.py"
+# A glob that returns nothing is a broken predicate, not a clean answer: ten suites were present at
+# `7223e889` and every one of them is an owner-decision guard (D1's consumer-pin vocabulary, D09's
+# YAML refusals). Raising here keeps "no findings" meaningful.
+OAIF200_MIN_SUITES = 10
+BLOCKED_IMPORTS = ("yaml",)
+PROBE_TIMEOUT_SECONDS = 1800
+OAIF200_STEP_RE = re.compile(r"tests\.test_oaif200_[a-z0-9_]+")
+# Not `__name__`: this module is routinely run as -m, where `__name__` is "__main__" and a child
+# built from it re-runs the parent's dispatcher instead of the probe.
+MODULE_DOTTED = "engineering.tooling.verification.aggregate_verification"
+
+
+def block_declared_imports():
+    """Make every module in BLOCKED_IMPORTS unimportable in this interpreter.
+
+    Used only in a child process. An in-process blocker cannot be undone without leaving the module
+    cached in `sys.modules`, which would let a later test see a half-blocked interpreter.
+    """
+    blocked = tuple(BLOCKED_IMPORTS)
+
+    class _Withdrawn:
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname in blocked or fullname.startswith(tuple(n + "." for n in blocked)):
+                raise ImportError("fast-path profile: %s is not installed" % fullname)
+            return None
+
+    sys.meta_path.insert(0, _Withdrawn())
+
+
+def probe_suite(module, timeout=PROBE_TIMEOUT_SECONDS):
+    """Run one suite in a child interpreter with the declared imports withdrawn.
+
+    Returns `(returncode, first_line_of_verdict, detail)`. `failfast` keeps a suite that cannot run
+    here cheap - the runner killed `canonical_anchors` in under a second for the same reason - and
+    cannot change the outcome for a suite that passes. A suite that collects no tests is a failed
+    measurement rather than a pass: `yaml_refusals` raises in `setUpClass` and reports `Ran 0 tests`.
+    """
+    command = [sys.executable, "-m", MODULE_DOTTED, "probe-one", module]
+    try:
+        proc = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, "probe-timeout", "no verdict within %d s" % timeout
+    output = (proc.stdout or "") + (proc.stderr or "")
+    verdict = next((line for line in output.splitlines() if line.startswith("PROBE ")), "")
+    return proc.returncode, verdict or "PROBE invalid: no verdict line", output
+
+
+def probe_one(module):
+    """Child entry point: withdraw the declared imports, then run one suite and report a verdict line.
+
+    Exit 0 means the suite passes in the fast path's dependency profile. The block is verified rather
+    than assumed, and the test count is reported so a vacuous run cannot read as admissible.
+    """
+    block_declared_imports()
+    try:
+        importlib.import_module(BLOCKED_IMPORTS[0])
+    except ImportError:
+        pass
+    else:
+        print("PROBE invalid: %s imported despite the block" % BLOCKED_IMPORTS[0])
+        return 2
+    result = unittest.TextTestRunner(verbosity=1, failfast=True).run(
+        unittest.defaultTestLoader.loadTestsFromNames([module]))
+    if result.testsRun == 0:
+        print("PROBE invalid: %s collected no tests" % module)
+        return 2
+    print("PROBE %s tests=%d failures=%d errors=%d skipped=%d"
+          % (module, result.testsRun, len(result.failures), len(result.errors),
+             len(result.skipped)))
+    return 0 if result.wasSuccessful() else 1
+
+
+def oaif200_suites(root="."):
+    """Every OAIF 2.0.0 contract suite in the tree, as dotted unittest module names.
+
+    The denominator is the tree itself, not the generated command map and not a list kept in a test:
+    a map is only as current as its last regeneration, and this module's own history is that the
+    artifact describing coverage was the thing that had drifted.
+    """
+    paths = sorted((Path(root) / OAIF200_SUITE_DIR).glob(OAIF200_SUITE_GLOB))
+    suites = {"%s.%s" % (OAIF200_SUITE_DIR, path.stem) for path in paths}
+    if len(suites) < OAIF200_MIN_SUITES:
+        raise ValueError("only %d OAIF 2.0.0 contract suites in the tree, fewer than the %d the "
+                         "estate admits: %s" % (len(suites), OAIF200_MIN_SUITES, sorted(suites)))
+    return suites
+
+
+def premerge_oaif200_steps(root="."):
+    """The oaif200 modules the pre-merge subset actually executes, from command lines only.
+
+    `_runnable_lines` drops comments and step names, so prose about a suite cannot put it on the
+    fast path here - the defect that made the command map claim 218 suites for one gate (M35).
+    """
+    directory = Path(root) / ".github" / "workflows"
+    found = set()
+    for filename in sorted(set(consolidated_call_jobs(root, PREMERGE_FILE).values())):
+        source = (directory / filename).read_text(encoding="utf-8")
+        for line in _runnable_lines(source):
+            found.update(OAIF200_STEP_RE.findall(line))
+    return found
+
+
+def probe_oaif200_suites(root="."):
+    """Probe every oaif200 contract suite in the tree; {suite: (returncode, verdict, detail)}."""
+    return {suite: probe_suite(suite) for suite in sorted(oaif200_suites(root))}
+
+
+def premerge_admissibility_findings(root=".", probes=None):
+    """Where the fast path's oaif200 wiring and the fast path's real dependency profile disagree.
+
+    Admissible means the suite passes with PyYAML withdrawn, i.e. with nothing beyond `setup-python`.
+    Exactly those suites must be wired; every other one must not be, because a step that cannot run
+    turns the required context red for a reason no pull request caused. An empty list is the claim
+    that the fast path carries all and only what it can carry.
+    """
+    findings = []
+    try:
+        suites = oaif200_suites(root)
+    except ValueError as error:
+        return [str(error)]
+    wired = premerge_oaif200_steps(root)
+    for suite in sorted(wired - suites):
+        findings.append("the fast path runs %s, which is not an oaif200 suite in the tree" % suite)
+    probes = probe_oaif200_suites(root) if probes is None else probes
+    for suite in sorted(suites):
+        probe = probes.get(suite)
+        if probe is None:
+            findings.append("%s was not probed, so its fast-path admissibility is unknown" % suite)
+            continue
+        code, verdict, detail = probe
+        admissible = code == 0
+        if admissible and suite not in wired:
+            findings.append("%s needs nothing beyond setup-python but is asserted only after merge "
+                            "(%s)" % (suite, verdict))
+        elif not admissible and suite in wired:
+            tail = next((line for line in detail.splitlines()
+                         if "SourceToolUnavailable" in line or "PyYAML" in line
+                         or "yaml" in line.lower()), verdict)
+            findings.append("%s is on the fast path but cannot run there (%s): %s"
+                            % (suite, verdict, tail.strip()[:200]))
+    return findings
+
+
 def consolidated_gate_inventory(root):
     """Verify all original jobs are reachable from one unconditional main caller.
 
@@ -975,6 +1139,36 @@ def check_promotion_main(argv=None):
     return 0 if report["verdict"] == "PASS" else 1
 
 
+def premerge_admissibility_main(argv=None):
+    """Print the fast path's OAIF 2.0.0 partition and refuse a wiring that does not match it.
+
+    The partition is measured in the interpreter and dependency profile this gate really runs in, so
+    the log is the evidence rather than a claim repeated from a comment. Exit 1 means the fast path is
+    either leaving a runnable contract guard to the post-merge run or carrying one it cannot execute.
+    """
+    parser = argparse.ArgumentParser(
+        prog="aggregate_verification premerge-admissibility",
+        description="Report which OAIF 2.0.0 contract guards run on the pre-merge fast path's "
+                    "dependency profile, and whether the workflow wiring matches that partition.")
+    parser.add_argument("--root", default=".")
+    args = parser.parse_args([] if argv is None else list(argv))
+    try:
+        probes = probe_oaif200_suites(args.root)
+    except ValueError as error:
+        print("FAIL: " + str(error))
+        return 1
+    wired = premerge_oaif200_steps(args.root)
+    for suite, (code, verdict, _detail) in probes.items():
+        print("%-44s %-58s wired=%s" % (suite, verdict, suite in wired), flush=True)
+    admissible = sum(1 for code, _v, _d in probes.values() if code == 0)
+    print("fast path: %d of %d OAIF 2.0.0 contract suites run with nothing beyond setup-python, "
+          "%d wired in the called gates" % (admissible, len(probes), len(wired)))
+    findings = premerge_admissibility_findings(args.root, probes=probes)
+    for finding in findings:
+        print("FAIL: " + finding)
+    return 1 if findings else 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -1030,4 +1224,8 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["check-promotion"]:
         raise SystemExit(check_promotion_main(sys.argv[2:]))
+    if sys.argv[1:2] == ["premerge-admissibility"]:
+        raise SystemExit(premerge_admissibility_main(sys.argv[2:]))
+    if sys.argv[1:2] == ["probe-one"]:
+        raise SystemExit(probe_one(sys.argv[2]))
     raise SystemExit(main())

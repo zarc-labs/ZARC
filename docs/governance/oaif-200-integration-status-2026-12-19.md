@@ -226,6 +226,72 @@ and who may change each, are in the cutover plan.
    these as a new `PREMERGE_GATES` entry would violate that rule, because no admitted consolidated
    gate owns them.
 
+   **Partly closed by #1578; M34 remains open for four of the ten, recorded as item 11 (M36).** Six of
+   the ten suites are now steps inside `verify-architecture.yml` — an already admitted consolidated gate
+   (`main-verification.yml:35`) that the subset already calls — so no gate was added and
+   `PREMERGE_GATES` is unchanged. The stated reason a new gate was not used is measured rather than
+   stylistic: `premerge_budget` reports 55 declared minutes against `PREMERGE_MAX_TOTAL_TIMEOUT = 60`, so
+   a fifth called workflow breaches the budget on arrival.
+
+   The first attempt wired all ten and CI refused it. At `8d48d99d`, run `50493444446`,
+   `Assert the canonical anchor set the candidate contract is keyed on` failed in under a second with
+   `engineering.integration.oaif_candidate.source.SourceToolUnavailable: tool-unavailable: pyyaml is not
+   installed; controlled YAML sources cannot be read and no substitute parser was applied`, and the eight
+   later steps were cancelled without running; `candidate_pin` had passed in 11 s. The gate passed
+   `heavy_gate_findings` while containing steps that could not execute, because that function reads
+   workflow text and the dependency is a Python import three frames below the test.
+
+   The partition is now established by execution rather than by claim. The last step of the block runs
+   `python3 -m engineering.tooling.verification.aggregate_verification premerge-admissibility`, which
+   probes every `tests/test_oaif200_*.py` in the tree in a child interpreter with PyYAML withdrawn —
+   the profile this gate really runs in — and refuses unless the wired set equals the admissible set.
+   Measured at `a79eaace`, after merging #1579: admissible `candidate_pin` (41),
+   `cross_repo_inventory` (25),
+   `format_token_coverage` (22), `legacy_token_adjudication` (12), `representation` (13), `source_rules`
+   (31, of which 14 skip with `NOT_RUN: pyyaml is not installed`); not admissible `canonical_anchors`,
+   `contract_surface`, `read_dialect_differential`, `yaml_refusals` (which collects no tests and refuses
+   in `setUpClass`: "PyYAML is absent, so every refusal below would be an import error wearing a test's
+   clothes; that is a finding, not a pass"). After the change the map lists two executors for each of the
+   six and one for each of the four, `discovery_rules` stays 52, `suites_only_in_aggregate_campaign`
+   218 → 212 and `suites_with_one_executor` 238 → 232; the gate's pre-merge surface becomes 275 tests
+   across 13 modules, ~60 s of measured local runtime for the six added suites. Re-measuring the probe
+   after merging #1579 is what caught that `cross_repo_inventory` had grown from 20 tests to 25 on the
+   sibling branch: the partition (six admissible, four not) held, the numbers did not.
+
+   Provisioning the reader inside the gate was measured and rejected, not assumed: `HEAVY_GATE_EVIDENCE`
+   lists `pip install`, so a one-line `python3 -m pip install pyyaml` step makes
+   `heavy_gate_findings(verify-architecture.yml)` return `['pip install']`, which `premerge_selection_findings`
+   reports as "pre-merge gate needs provisioning" and the subset then drops this gate — converting a
+   partial fix into the loss of all 141 pre-merge tests the gate already carried.
+10. **`FIXED-IN-CAMPAIGN` (residual M35, found while doing item 9)** — `generate_test_command_map`
+   scanned every line of every CI source with no comment filter, so an explanatory `#` line quoting the
+   campaign's discovery command registered a **real discovery rule** for that workflow. Measured effect
+   of one comment block: `discovery_rules` 52 → 53, `suites_only_in_aggregate_campaign` 218 → **0**,
+   `suites_with_one_executor` 238 → 20 — the generated artifact claimed a minutes-scale gate executes
+   218 suites it never runs, and `test_discovery_rules_are_all_attributable_to_a_file` stayed green
+   because the bogus rule was still attributable to a real file. `collect_rules` now skips comment-only
+   lines, matching the filter `aggregate_verification._runnable_lines` already applies to the
+   heavy-gate decision, and `test_a_comment_never_registers_a_ci_command` pins it. Boundary: this is a
+   comment filter, not a parser — a command inside a quoted string still registers.
+11. **`MECHANISM_GAP` (residual M36, found while doing item 9)** — the estate has no way to declare,
+   check or derive a pre-merge gate's **Python-level** dependencies, so pre-merge admissibility is only
+   discovered by the run failing. Three measured facts at `8d48d99d` / run `50493444446`:
+   `heavy_gate_findings` reads `_runnable_lines` of workflow text alone, so a step whose suite imports an
+   unavailable package passes the screen and dies at run time; a text predicate over the test file
+   mispredicts in both directions (`source_rules` mentions yaml 52 times and calls `parse_yaml` 15 times
+   yet is admissible because it skips with `NOT_RUN`, while `contract_surface` calls no `parse_yaml` in
+   its own file and still fails 36 cases through `src/engineering/integration/oaif_candidate/source.py:168`);
+   and the only way a workflow can obtain the reader — a `pip install` step — is itself the token the
+   screen refuses on, so using it forfeits the gate. Consequence: four OAIF 2.0.0 YAML guards
+   (`canonical_anchors`, `contract_surface`, `read_dialect_differential`, `yaml_refusals`, i.e. the D09
+   refusal class) are certified only after merge, so a pull request that re-breaks YAML refusal semantics
+   still lands green pre-merge. What #1578 changes is that the boundary is now machine-checked on every
+   pull request (`premerge-admissibility`, plus the guards in `tests/test_aggregate_verification.py`)
+   rather than living in a comment. What it does not change is the decision itself, which is owner-level:
+   admit a pinned pure-python dependency to the fast path and relax "nothing beyond `setup-python`", or
+   give those four guards a JSON-readable fixture so no YAML reader is needed, or accept post-merge-only
+   certification for the D09 class and state it as a scope limit of Milestone A.
+
 ## 7. Explicit non-claims
 
 - No cutover, retarget, tag or publication occurred. `main` is unmoved on both product repos.

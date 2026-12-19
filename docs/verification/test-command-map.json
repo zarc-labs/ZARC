@@ -661,8 +661,8 @@
       "suites": 1
     },
     "tests/test_oaif200_candidate_pin.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif200_canonical_anchors.py": {
@@ -676,18 +676,18 @@
       "suites": 1
     },
     "tests/test_oaif200_cross_repo_inventory.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif200_format_token_coverage.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif200_legacy_token_adjudication.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif200_read_dialect_differential.py": {
@@ -696,13 +696,13 @@
       "suites": 1
     },
     "tests/test_oaif200_representation.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif200_source_rules.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif200_yaml_refusals.py": {
@@ -3409,7 +3409,8 @@
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
     ],
     "tests/test_oaif200_candidate_pin.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_oaif200_canonical_anchors.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3418,22 +3419,27 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif200_cross_repo_inventory.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_oaif200_format_token_coverage.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_oaif200_legacy_token_adjudication.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_oaif200_read_dialect_differential.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif200_representation.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_oaif200_source_rules.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_oaif200_yaml_refusals.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3700,10 +3706,10 @@
     "ci_source_files": 129,
     "discovery_rules": 52,
     "suites": 586,
-    "suites_only_in_aggregate_campaign": 218,
+    "suites_only_in_aggregate_campaign": 212,
     "suites_under_tests": 540,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 238
+    "suites_with_one_executor": 232
   },
   "uncovered_unexempt": []
 }

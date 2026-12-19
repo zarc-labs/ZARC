@@ -114,6 +114,14 @@ def collect_rules(root: Path, sources: dict[str, str]) -> tuple[list[dict], dict
         cmake_base = src.rsplit("/", 1)[0] if src.endswith("CMakeLists.txt") else ""
         for line in text.splitlines():
             stripped = line.strip()
+            # A comment is not a command. Every scanned source language here - YAML workflow files,
+            # shell, CMake - spells comments with a leading `#`, and prose inside a step's comment
+            # block used to be parsed as an invocation: measured 2026-12-19, an explanatory comment in
+            # `verify-architecture.yml` quoting the campaign's discovery line registered a real
+            # discovery rule for that workflow and moved 218 suites out of `aggregate_only` in one
+            # generated artifact, i.e. the map claimed a gate executes suites it never runs.
+            if stripped.startswith("#"):
+                continue
             if "unittest" in stripped and "discover" in stripped:
                 found = DISCOVER_RE.search(stripped)
                 if found is None:
