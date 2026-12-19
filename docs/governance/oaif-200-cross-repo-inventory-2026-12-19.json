@@ -3,8 +3,8 @@
   "authority_digests": [
     {
       "algorithm": "sha256",
-      "bytes": 53807,
-      "digest": "sha256:c76e49a50104f3f38bd6f3cd74cd0f3a03240f1e16b677db395652b8df7c774e",
+      "bytes": 57518,
+      "digest": "sha256:86061fccd77c51e18e9940a9dea2fc684829d35286c238c4d122ec602e6b039e",
       "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json"
     },
     {
@@ -143,7 +143,7 @@
           "07321cc701d9dd379d3b38e158a90968e2ac00ee",
           "0764c4b7d56ca18c21e7f4c5bdf40adee1765adf"
         ],
-        "tokens_measured": 417,
+        "tokens_measured": 418,
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
@@ -2185,6 +2185,14 @@
           "prefix": "604c79d0",
           "resolves_in": "zarc-labs/OAIF",
           "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
+        },
+        {
+          "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+          "oaif_revision": false,
+          "object_kind": "tree",
+          "prefix": "69285762",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-200-compatibility-matrix-2026-12-19.json bound_revisions.zarc_labs_OAIF_candidate_tree"
         },
         {
           "full": "708d578848f4400a84c175481a7f8ed420773a37",
