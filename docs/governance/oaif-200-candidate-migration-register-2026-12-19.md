@@ -72,12 +72,12 @@ Exactly one token per row, drawn from nine. A separate `verification` axis (`VER
 
 ## Rows by disposition
 
-36 rows, all carrying at least one `path:line`, command or run-id reference.
+37 rows, all carrying at least one `path:line`, command or run-id reference.
 
 | Disposition | Rows |
 | --- | --- |
 | `PRESERVED_AUTHORIZED_PATH` | 12 |
-| `MIGRATED_CANDIDATE` | 9 |
+| `MIGRATED_CANDIDATE` | 10 |
 | `UPDATE` | 5 |
 | `NOT_RUN` | 3 |
 | `NOT_APPLICABLE` | 3 |
@@ -85,7 +85,7 @@ Exactly one token per row, drawn from nine. A separate `verification` axis (`VER
 | `BLOCKED_PENDING_APPROVAL` | 1 |
 | `RETIRE_AFTER_AUTHORIZATION` | 1 |
 
-Verification axis: 34 `VERIFIED`, 2 `NOT_VERIFIED` (`MR-21` the misnamed vendor file, which lives in ZARC-Studio and is outside this agent's ownership; `MR-32` the Studio consumer migration, deliberately not spoken for from ZARC).
+Verification axis: 35 `VERIFIED`, 2 `NOT_VERIFIED` (`MR-21` the misnamed vendor file, which lives in ZARC-Studio and is outside this agent's ownership; `MR-32` the Studio consumer migration, deliberately not spoken for from ZARC).
 
 `MR-32` carries a dated correction rather than a rewrite: it was measured against Studio `539d1196`, when that was both `main` and `pre-main`, and Studio's `pre-main` has since moved to `a6d432e3` with the OAIF 2.0.0 reference authority merged and consolidated run `50443352612` green at `c7d4e485`, whose tree is identical to the merged tip's. The original evidence lines stay because each was true at its bound revision, and the row's disposition is unchanged because this register still does not certify Studio's outcome — Studio's results belong to Studio's records and are re-measured in the compatibility matrix.
 
@@ -109,6 +109,18 @@ Measured at this tip: `--check` → `PASS`, `problems []`, `vectors 22`, `execut
 Studio's consumer run found a flaw in the published set itself, not in Studio. `C-05` asserted an authoring order of `b` then `a` in `expect.key_order` while its `input_text` was the already-sorted canonical text — so the ordering claim could not be reproduced from the artifact it shipped beside, which is the kind of unfalsifiable expectation this campaign exists to avoid.
 
 The repair makes the claim demonstrable rather than deleting it: `C-05` now carries the unsorted source text, and `--check` gained an invariant that refuses any `expect.key_order` a vector's own `input_text` cannot show. Measured fail-then-pass, as the brief requires of a gate: run against the pre-repair fixture it printed `C-05: expect.key_order is not the order its own input_text shows, so the claim is undemonstrable from the set` with `status FAIL`, and after regeneration it reports `PASS` with `problems []`. The set digest moved from `18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4` to `7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993` at the same 26,571 bytes, and `C-05`'s expected digest `975ef0cd466d2828974f57463c62b5bd930494392c91c64fba569d35aadbf9bc` did not change, because that vector's rule is the excluded trailing LF rather than the order of its input bytes.
+
+## The compatibility matrix (`MR-37`)
+
+The register says what was changed. [`oaif-200-compatibility-matrix-2026-12-19.json`](oaif-200-compatibility-matrix-2026-12-19.json) says what was **measured**, row by row, and its [prose companion](oaif-200-compatibility-matrix-2026-12-19.md) carries the same 22 dimensions with the commands that produced them. The JSON is the authority for values; the two were cross-checked mechanically (22 rows each, 0 status mismatches, 13 identity digests and revisions present in both) so they cannot drift silently.
+
+The matrix uses six status tokens rather than pass/fail for one reason: a binary matrix would have to record untested rows as passes. `NOT_RUN` rows name their reason, and `AGREEMENT_NOT_INDEPENDENT` exists because two consumers transcribing the same upstream file corroborate nothing.
+
+Three results from building it are worth stating here because they are not flattering:
+
+- **D-14: our own pin is incomplete.** `docs/oaif-2.0.0-candidate-pin.json` carries 10 of upstream's 13 gates; the omissions are `owner_design_direction` (`RECORDED`), `independent_implementations` (`NOT_RUN`) and `binding_reference_slice_campaign` (`LOCAL_PASS`). Two of those are positive states, so a reader of the pin alone can infer they are unmet. Recorded as `RI-10`.
+- **D-15: token coverage is 3 of 10 on both sides.** Measured identically over both trees, ZARC and Studio exercise `oaif/2.0.0`, `oaif.binding-catalog/2.0.0` and `oaif.release-gates/2`, and never the other seven tokens present in the vendored tree. The count also corrected a carried note in this campaign that said "3 of 11": the vendored 2.0.0 tree declares **10** distinct `format` tokens.
+- **D-19's gate is not what its colour suggests.** `engineering pipeline verify-assessment-pins` reports `PASS` at `4ca59672` — 3,957 pins reproduced against the bases they declare, 0 identity failures — and simultaneously 1,727 drifted pins across 350 records as `CONTENT_CHANGED_AT_HEAD`. Green means no pin was silently refreshed, not that the ledger is current, and the matrix records both halves.
 
 ## Upstream counts, quoted verbatim
 
@@ -172,8 +184,8 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 
 | ID | Priority | Repository | Location | Disposition |
 | --- | --- | --- | --- | --- |
-| `RI-01` | blocker | ZARC | `docs/upstream/oaif-2.0.0/` (30 files) | `MIGRATED_CANDIDATE` — 31 exception rows applied at `ed7b2ef0`, CI verdict pending |
-| `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `MIGRATED_CANDIDATE` — directory exception plus blob-bound retention applied at `ed7b2ef0`, CI verdict pending |
+| `RI-01` | blocker | ZARC | `docs/upstream/oaif-2.0.0/` (30 files) | `MIGRATED_CANDIDATE` — 31 exception rows applied at `ed7b2ef0`; consolidated run `50443471190` concluded `success` at `2b0614dc`, whose tree equals the `pre-main` tip tree |
+| `RI-02` | blocker | ZARC | vendored directory + `bindings/README.md:133` | `MIGRATED_CANDIDATE` — directory exception plus blob-bound retention applied at `ed7b2ef0`; same green verdict and tree identity as `RI-01` |
 | `RI-03` | major | ZARC | `component-ownership-registry.json:11` | `UPDATE` — stale `oaif` binding `0ca442da`, 143 commits behind |
 | `RI-04` | major | ZARC-Studio | `docs/vendor-neutrality-assessment.md:39` | `UPDATE` — wrong project expansion |
 | `RI-05` | minor | ZARC | `verify-repository-inventory.yml:55-63` | `NOT_RUN` — no named leg for `--verify-upstream` |
@@ -181,8 +193,12 @@ One correction to the brief's premise: `check-terminology --enforce` does **not*
 | `RI-07` | minor | ZARC | `zero-legacy-migration-inventory.json:1037` | `PRESERVED_AUTHORIZED_PATH` — digests the pre-change terminology policy blob |
 | `RI-08` | minor | ZARC | `simulation/…/README.md:10`, `src/website/overview.py:188` | `NOT_APPLICABLE` — non-OAIF floating URLs, out of scope |
 | `RI-09` | minor | ZARC | `oaif-2.0.0-candidate-pin.json` | `PRESERVED_AUTHORIZED_PATH` — upstream CI run `50425732087` now covers the pinned commit; it attests to upstream only |
+| `RI-10` | major | ZARC | `oaif-2.0.0-candidate-pin.json:authorization` | `UPDATE` — carries 10 of 13 upstream gates; the 3 omissions include 2 positive states, so the pin can be misread |
+| `RI-11` | major | ZARC-Studio | `contracts/schema-subset.mjs:54` + 7 sites named in `tools/oaif-200-rule.mjs` | `BLOCKED_PENDING_APPROVAL` — code-unit vs code-point divergence measured (`28c95d1b` vs `87195453`); several sites feed pinned digests, so consolidation is an owner decision |
+| `RI-12` | minor | ZARC | `specification/core.md:24` (YAML leg) | `NOT_RUN` — no YAML refusal exercised in either consumer; ZARC reads no YAML in the candidate band, Studio has no parser |
+| `RI-13` | minor | ZARC + Studio | tracked source trees | `PRESERVED_AUTHORIZED_PATH` — 18 (ZARC) and 17 (Studio) distinct pre-2.0.0 `format` tokens still referenced, not adjudicated per token |
 
-Nine items: 2 blocker, 2 major, 5 minor.
+Thirteen items: 2 blocker, 4 major, 7 minor.
 
 `RI-09` closed as an evidence gap and reopened as an interpretation limit. The pin first carried only run `50424937942`, whose `head_sha` is `0ba23e3c` — the declared source revision, not the revision actually pinned. Commit `02f8255c` added run `50425732087` beside it, independently re-verified here as `conclusion success` with `head_sha 932cdee7d47ff94adbf844ca27daca90bb932a30` and 87 tests. What that pass cannot mean is anything about ZARC: it is upstream's own suite over upstream's own tree, and no `authorization` value in the pin moved when it was recorded.
 

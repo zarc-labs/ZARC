@@ -1,0 +1,390 @@
+{
+  "schema": "zarc.oaif-200-compatibility-matrix/1",
+  "id": "OAIF200-COMPAT-MATRIX-2026-12-19",
+  "title": "OAIF 2.0.0 frozen review candidate - measured cross-repository compatibility matrix",
+  "record_class": "Measured compatibility matrix. It is not an approval, a qualification, an acceptance record or an independent review, and no row asserts that any real target interoperates.",
+  "provenance": [
+    "DELEGATED_AGENT_MEASURED_MATRIX_2026-12-19"
+  ],
+  "status_token_legend": {
+    "AGREE_MEASURED": "Both consumers were run against the same published expectation and produced the same result.",
+    "DISAGREE_MEASURED": "A divergence was produced and measured, not inferred.",
+    "SINGLE_SIDE_MEASURED": "Established on one consumer; the other was not run for this row.",
+    "NOT_RUN": "No attempt. Never read as a pass. The reason is stated in the row.",
+    "CARRIED_VERBATIM": "An upstream state copied through unchanged; it reports upstream's position, not this repository's.",
+    "AGREEMENT_NOT_INDEPENDENT": "Both sides transcribe the same upstream record, so their agreement is not independent evidence."
+  },
+  "bound_revisions": {
+    "zarc_labs_ZARC_head_measured_at": "4ca59672",
+    "zarc_labs_ZARC_pre_main": "39e60daa972110b24bd508d22c049742bec70bc7",
+    "zarc_labs_ZARC_main": "708d578848f4400a84c175481a7f8ed420773a37",
+    "zarc_labs_ZARC_Studio_head_measured_at": "ecf6d4fa",
+    "zarc_labs_ZARC_Studio_pre_main": "a6d432e3f6b2849454545d2a354f6462785af352",
+    "zarc_labs_ZARC_Studio_main": "539d1196a5d22b25d22a75361821060807714752",
+    "zarc_labs_OAIF_candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "zarc_labs_OAIF_candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+    "record_commit_note": "The measurements below were taken at the two consumer heads named above. The commit that publishes this record is later than them and changes no measured surface; it adds this file, its prose companion and the register rows that cite them."
+  },
+  "pull_requests": {
+    "zarc_labs_ZARC_Studio": "https://github.com/zarc-labs/ZARC-Studio/pull/812",
+    "zarc_labs_ZARC": "the pull request that carries this record against pre-main"
+  },
+  "toolchain": {
+    "python": "3.14.10",
+    "node": "v26.13.0",
+    "git": "2.56.0.windows.4",
+    "platform": "win32 x64",
+    "measurement_caveat": "Both consumers were measured on one Windows host. A second operating system, a clean clone with no sibling checkout present and any hardware or runtime path are NOT covered by this matrix; see not_run."
+  },
+  "upstream_authority": {
+    "repository": "zarc-labs/OAIF",
+    "candidate_version": "2.0.0",
+    "status": "FROZEN_REVIEW_CANDIDATE",
+    "release_gates_format": "oaif.release-gates/2",
+    "gate_count": 13,
+    "gates": {
+      "owner_design_direction": "RECORDED",
+      "normative_admission": "NOT_APPROVED",
+      "rights_clearance": "NOT_RECORDED",
+      "independent_review": "NOT_RUN",
+      "independent_implementations": "NOT_RUN",
+      "external_binding_qualification": "NOT_RUN",
+      "hardware_and_runtime_qualification": "NOT_RUN",
+      "production_qualification": "NOT_RUN",
+      "release_authorization": "NOT_GRANTED",
+      "consumer_cutover": "NOT_AUTHORIZED",
+      "binding_reference_slice_campaign": "LOCAL_PASS",
+      "global_binding_completion": "BLOCKED",
+      "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE"
+    },
+    "gates_measured_from": "docs/upstream/oaif-2.0.0/governance/release-gates.json, byte-verified against VENDOR-MANIFEST.json",
+    "upstream_counts": {
+      "catalog_entries": 103,
+      "executable_slices": 48,
+      "wire_slices": 15,
+      "model_slices": 8,
+      "native_slices": 25,
+      "planned_not_tested": 55,
+      "fully_qualified": 0
+    },
+    "counts_meaning": "The catalog is representative, not a universal certification: 55 planned or untested entries and zero independently fully qualified targets. No row of this matrix relabels a reference exercise, a schema pass, a simulated exchange or an AI-generated review as real target interoperability or qualification."
+  },
+  "vendored_subset": {
+    "path": "docs/upstream/oaif-2.0.0",
+    "manifest": "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
+    "files": 71,
+    "tracked_files_including_manifest": 72,
+    "total_bytes": 301724,
+    "per_file_verification": "71/71 entries match on both sha256 and size against the working tree (re-measured for this record, 0 problems)",
+    "manifest_agrees_with_pin": true,
+    "vendor_prefixes": ["schemas/", "specification/", "examples/", "bindings/", "governance/"],
+    "vendor_excludes": ["oaif/", "tests/"],
+    "exclude_reason": "Upstream's reference implementation and its private unit tests are not vendored, so ZARC cannot inherit a duplicated validator or depend on the upstream authoring framework at runtime.",
+    "studio_position": "Studio holds no upstream bytes by design under Milestone A; it consumes the shared vector set and the pinned revision identity only.",
+    "frozen_source_untouched": "The OAIF repository was read-only for this campaign. No commit, gate, signature, manifest or tag of OAIF was created or modified by it."
+  },
+  "shared_vector_set": {
+    "path": "tests/fixtures/oaif-200/vectors.json",
+    "carried_by": ["zarc-labs/ZARC", "zarc-labs/ZARC-Studio"],
+    "byte_identity": "measured equal on both sides by sha256sum and byte count",
+    "vectors": 22,
+    "bytes": 26571,
+    "sha256": "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993",
+    "superseded_digests": {
+      "pre-amendment": "4fe2614d97dc34435d376f8039ed7e58c706db2adf9cc20d6168980be6dce3ec",
+      "before_C-05_repair": "18c62bca9316eb3c56c891e8fc6837fbcf6ccf5c5376fc29c8322acc8d23aed4"
+    },
+    "superseded_digest_handling": "Studio's suite pins both earlier digests as values that must NOT validate as published, so a stale copy cannot pass by accident.",
+    "classes": {
+      "canonical": 6,
+      "read_refusal": 8,
+      "read_acceptance": 1,
+      "structural": 5,
+      "truthfulness": 2
+    },
+    "evidence_classes": {
+      "INDEPENDENT_UPSTREAM_ANCHOR": 1,
+      "RULE_DERIVED": 19,
+      "STEWARD_TRANSCRIPTION": 2
+    },
+    "independent_anchor": "C-01 reproduces the digest OAIF itself published in examples/temperature.binding.json (aa8a6ea7...) rather than a digest this campaign computed; the stored file's own digest (d58c990d...) is asserted different because the bytes are indented and LF-terminated.",
+    "generator": "PYTHONPATH=src python -m engineering.tooling.verification.oaif_candidate_vectors --write",
+    "self_check": "PYTHONPATH=src python -m engineering.tooling.verification.oaif_candidate_vectors --check -> status PASS, problems [], vectors 22"
+  },
+  "dimensions": [
+    {
+      "id": "D-01",
+      "surface": "canonicalization - key order",
+      "observable": "Object members sorted by Unicode code point, not by UTF-16 code unit.",
+      "clause": "specification/core.md:26",
+      "status": "AGREE_MEASURED",
+      "evidence": "Both consumers derive every canonical vector of the shared set from their own independent implementation and reproduce the same 22 expectations. ZARC: tests/test_oaif_200_shared_vectors.py (16 tests, Ran 16 / OK). Studio: tests/zarc-oaif-200-vectors.test.mjs (15 pass / 0 fail / 0 skipped / 0 todo)."
+    },
+    {
+      "id": "D-02",
+      "surface": "canonicalization - code-unit comparator divergence",
+      "observable": "The legacy Studio comparator and the code-point comparator disagree on a non-ASCII key.",
+      "clause": "specification/core.md:26",
+      "status": "DISAGREE_MEASURED",
+      "evidence": "Live control C-02: code-unit digest 28c95d1bbb220922 versus code-point digest 871954531859c757. Studio's suite shows the eight pre-existing code-unit canonicalisers reproduce the published negative value, i.e. the divergence is real in the shipped code and is not hypothetical.",
+      "residual": "RI-11"
+    },
+    {
+      "id": "D-03",
+      "surface": "canonicalization - digest boundary",
+      "observable": "SHA-256 is taken over the compact canonical bytes WITHOUT the file's final LF; the LF is a file delimiter only.",
+      "clause": "specification/core.md:26",
+      "status": "AGREE_MEASURED",
+      "evidence": "Asserted on both sides. ZARC additionally proves the negative: the digest of the stored example bytes differs from the published contract digest, so the rule cannot pass through an accidental indent-preserving implementation."
+    },
+    {
+      "id": "D-04",
+      "surface": "canonicalization - arrays, non-ASCII, separators",
+      "observable": "Array order preserved, raw non-ASCII emitted (no escaping), compact separators.",
+      "clause": "specification/core.md:26",
+      "status": "AGREE_MEASURED",
+      "evidence": "Vector class 'canonical' (6 vectors) executed through both implementations; Studio asserts key order, array order and raw non-ASCII follow the clause rather than the JavaScript defaults."
+    },
+    {
+      "id": "D-05",
+      "surface": "read dialect - duplicate member names",
+      "observable": "A document with two identical object keys is refused rather than last-write-wins.",
+      "clause": "specification/core.md:24",
+      "status": "AGREE_MEASURED",
+      "evidence": "Refusal vector C-03 class plus ZARC's permissive control: json.loads('{\"a\": 1, \"a\": 2}') == {'a': 2}, so a pass cannot be produced by handing a permissive reader already-clean input."
+    },
+    {
+      "id": "D-06",
+      "surface": "read dialect - non-integer and out-of-range numbers",
+      "observable": "Fractional tokens, exponent-form tokens, and integers outside +/- (2^53 - 1) are refused; the in-range boundary is admitted.",
+      "clause": "specification/core.md:24",
+      "status": "AGREE_MEASURED",
+      "evidence": "8 read_refusal vectors and 1 read_acceptance vector agree. ZARC names the clause per refusal and checks both boundary sides (9007199254740991 admitted, -9007199254740992 refused)."
+    },
+    {
+      "id": "D-07",
+      "surface": "read dialect - NaN / Infinity",
+      "observable": "Non-finite numeric tokens are refused.",
+      "clause": "specification/core.md:24",
+      "status": "AGREE_MEASURED",
+      "evidence": "ZARC's control asserts the stdlib still accepts NaN, so the refusal is attributed to the strict reader and not to a changed library; that control would itself fail loudly if Python started refusing. Studio refuses through its own strict parser.",
+      "known_limitation": "In Studio's refusal table two of the labels (R-05, R-06) map the non-finite vectors onto the duplicate-member handle rather than onto a distinct clause handle; the refusal happens, the naming is imprecise. Minor."
+    },
+    {
+      "id": "D-08",
+      "surface": "read dialect - lone surrogates",
+      "observable": "An unpaired surrogate escape is refused before it can be re-encoded.",
+      "clause": "specification/core.md:24",
+      "status": "AGREE_MEASURED",
+      "evidence": "ZARC asserts refusal of an escaped lone high surrogate and of a doubled lone surrogate, and admission of a legitimate non-ASCII scalar (U+00E9). Studio reproduces the same refusal through its strict parser."
+    },
+    {
+      "id": "D-09",
+      "surface": "read dialect - multiple documents, aliases, anchors, tags, directives",
+      "observable": "YAML stream constructs and multi-document input are refused.",
+      "clause": "specification/core.md:24",
+      "status": "NOT_RUN",
+      "reason": "The candidate band consumes no YAML. ZARC has pyyaml 6.0.3 present in its environment but the 2.0.0 candidate path never reads a YAML document, so no refusal was exercised. Studio has no YAML dependency and no parser at all, so nothing was exercised there either. A browser-side parser is listed separately as an open gap. This row is not a pass.",
+      "residual": "RI-12"
+    },
+    {
+      "id": "D-10",
+      "surface": "structural validation against the interface schema",
+      "observable": "required, additionalProperties:false and the property set are enforced, and the projection used by the vectors traces to the vendored schema keyword by keyword.",
+      "clause": "specification/core.md:26, schemas/interface.schema.json",
+      "status": "AGREE_MEASURED",
+      "evidence": "5 structural vectors. ZARC additionally walks every declared keyword of every projection property against schemas/interface.schema.json and asserts the projection's own source path, so the embedded projection is the authority and not a fork (rule 1's no-parallel-canonical-schema requirement). Its declared limits are asserted to be a subset of the schema's properties."
+    },
+    {
+      "id": "D-11",
+      "surface": "no duplicate semantic authority",
+      "observable": "One upstream semantic source; no hand-maintained second schema, no private dialect.",
+      "status": "AGREE_MEASURED",
+      "evidence": "ZARC's vendored subset is byte-verified (71/71) and is the only copy of upstream authority bytes in either repository; Studio carries 0 upstream bytes (asserted by its reference suite). The pin carries duplicate_canonical_contract_model_in_ZARC: false."
+    },
+    {
+      "id": "D-12",
+      "surface": "release-gate positions",
+      "observable": "normative_admission NOT_APPROVED, release_authorization NOT_GRANTED, consumer_cutover NOT_AUTHORIZED.",
+      "status": "CARRIED_VERBATIM",
+      "evidence": "Re-read from the byte-verified vendored copy for this record. These report upstream's position, not either consumer's. Consequence: the work in this campaign is Milestone A only; no production pin, tag, artifact or authority pointer is retargeted, and no cutover is asserted anywhere in either repository."
+    },
+    {
+      "id": "D-13",
+      "surface": "gate map transcription in the consumer records",
+      "observable": "Both consumers describe the same 13-gate map.",
+      "status": "AGREEMENT_NOT_INDEPENDENT",
+      "evidence": "Vector T-02: Studio's release_gates_record and the reference-suite gate map agree, but both transcribe zarc-labs/OAIF governance/release-gates.json at 932cdee7d47f. The agreement is therefore bookkeeping, not corroboration.",
+      "residual": "RI-10"
+    },
+    {
+      "id": "D-14",
+      "surface": "pin completeness against the upstream gate map",
+      "observable": "docs/oaif-2.0.0-candidate-pin.json authorization carries 10 of the 13 upstream gates.",
+      "status": "DISAGREE_MEASURED",
+      "evidence": "Set difference measured for this record: 0 value mismatches, 0 keys invented by the pin, 3 upstream gates absent - owner_design_direction (RECORDED), independent_implementations (NOT_RUN), binding_reference_slice_campaign (LOCAL_PASS). Two of the three omitted gates carry a positive upstream state, so the omission can read as if they were unmet; the record must be completed or the omission deliberately justified.",
+      "residual": "RI-10"
+    },
+    {
+      "id": "D-15",
+      "surface": "format token coverage",
+      "observable": "How many of the 10 format tokens present in the vendored 2.0.0 tree are exercised by consumer code.",
+      "status": "AGREE_MEASURED",
+      "evidence": "Token census over src, tests, .github and docs/governance (ZARC) and over contracts, tools, tests, services, lab, studio and docs/governance (Studio), excluding __pycache__: both repos exercise the same 3 of 10 - oaif/2.0.0, oaif.binding-catalog/2.0.0, oaif.release-gates/2. Neither exercises oaif.baseline/2.0.0, oaif.binding/2.0.0, oaif.composition/2.0.0, oaif.model-plan/2.0.0, oaif.profiles/2, oaif.value/2.0.0 or oaif.wire-plan/2.0.0.",
+      "known_limitation": "Coverage of the 2.0.0 token band is therefore 30% on both sides. The unexercised tokens are read only as vendored bytes, never through a consumer code path."
+    },
+    {
+      "id": "D-16",
+      "surface": "legacy 1.x token residue",
+      "observable": "Pre-2.0.0 format tokens still referenced by tracked files in both repositories.",
+      "status": "SINGLE_SIDE_MEASURED",
+      "evidence": "Census for this record: 18 distinct non-2.0.0 tokens in ZARC and 17 in Studio. These belong to the authorized existing paths, which Milestone A preserves rather than rewrites; they are not evidence of an incomplete migration on their own, and they were not individually adjudicated for this matrix.",
+      "residual": "RI-13"
+    },
+    {
+      "id": "D-17",
+      "surface": "catalog truthfulness",
+      "observable": "Whether a consumer could claim qualification from the catalog counts.",
+      "status": "NOT_RUN",
+      "evidence": "Vectors T-01 class: Studio holds no authority bytes by design under Milestone A, so its catalog-truthfulness vector is reported NOT_RUN with the searched paths named, never skipped and never faked. ZARC's cross-product suite exercises no real target.",
+      "non_claim": "fully_qualified is 0 upstream and this campaign changed no qualification state. Nothing here demonstrates interoperability with any real target, hardware, runtime or transport."
+    },
+    {
+      "id": "D-18",
+      "surface": "cross-repo integration lock",
+      "observable": ".github/zarc-studio-pin.json binds ZARC's four consumer workflows to a Studio revision.",
+      "status": "SINGLE_SIDE_MEASURED",
+      "evidence": "Unchanged by this campaign: the pin rule (ancestor plus lag within tolerance, a green Studio tip only) is an organization-level surface. The migration deliberately does not float a main-branch pin and does not retarget the lock, because doing so is part of the unauthorized cutover."
+    },
+    {
+      "id": "D-19",
+      "surface": "ZARC 5.0.0 requirement trace",
+      "observable": "The controlled requirement set and its trace records still validate after the candidate work.",
+      "status": "SINGLE_SIDE_MEASURED",
+      "evidence": "python -m engineering.tooling.evidence.master_rtm --check reports CURRENT: 10 master traceability artifacts match the registers on the ZARC branch, and generate_test_command_map --check reports 575 suites / 52 discovery rules current. No signed or controlled baseline, approval or trace record was rewritten to make the migration appear complete; controlled requirements 5.0.0 and software 1.0.0 are unchanged by these commits.",
+      "reproduction": "see reproduction block"
+    },
+    {
+      "id": "D-20",
+      "surface": "Studio local-first authoring workflow",
+      "observable": "No mandatory cloud account, AI model, vendor tool or programming language introduced by the candidate work.",
+      "status": "SINGLE_SIDE_MEASURED",
+      "evidence": "The new module imports only node:crypto and node:buffer and adds no dependency to package.json or package-lock.json; tests/architecture.test.mjs (15 pass, incl. ARC-002 deterministic classification) and tools/reuse_catalog.py ({\"classified_modules\": 307, \"components\": 137}) pass unchanged. No Studio-only canonical contract model was created: Studio consumes the shared vector set and its own schema subset.",
+      "runtime_note": "Electron is not assumed. package.json:47 records the platform decision as deferred, so no row of this matrix claims an admitted desktop runtime."
+    },
+    {
+      "id": "D-21",
+      "surface": "dependency direction and cycles",
+      "observable": "ZARC and Studio each depend on OAIF authority; neither consumer repo depends on the other for its authority; no floating pins, no secret cross-repo paths, no circular version ownership.",
+      "status": "AGREE_MEASURED",
+      "evidence": "Studio's suite reads the shared fixture from its own tree, not from a sibling checkout path; the register's host-absolute paths were found and scrubbed to repository-relative form, and this record carries none. The vendored copy is pinned to a commit and tree object rather than a branch name. tools/architecture.py check reports the Studio graph publication consistent with no cycle, and ZARC's dependency graph is gated by tests/test_dependency_cycles.py and tests/test_package_layering.py."
+    },
+    {
+      "id": "D-22",
+      "surface": "offline conversion and review path",
+      "observable": "An explicit offline path exists for the pre-2.0.0 material, with no silent guessing or indefinite dual authoring.",
+      "status": "SINGLE_SIDE_MEASURED",
+      "evidence": "ZARC's candidate band reads only from the pinned vendored subset and refuses a retired layout as blocked rather than reporting a skip. Studio's reference suite reports the retired candidate layout as blocked (commit ea493a0d). No historical OAIF compatibility layer was added; none of the directive's conditional approval for one was invoked.",
+      "non_claim": "This is a candidate path exercised on synthetic fixtures. It is not a fielded migration of any customer artifact."
+    }
+  ],
+  "ci_evidence": [
+    {
+      "repository": "zarc-labs/ZARC",
+      "run": "50443471190",
+      "url": "https://github.com/zarc-labs/ZARC/actions/runs/50443471190",
+      "workflow": "Pre-merge verification subset",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "2b0614dc6bf16d4b87ff8b0e1b70c0e79fe0b119",
+      "tree_identity_to_merged_tip": "2b11a187022600a27716d7e2942da6580096d678 == 39e60daa tree",
+      "re_measured": "2026-12-19 via gh api on the remote; status, conclusion and head_sha matched"
+    },
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "run": "50443352612",
+      "url": "https://github.com/zarc-labs/ZARC-Studio/actions/runs/50443352612",
+      "workflow": "Consolidated main verification",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c7d4e4855e0df4b4465f880066637ca712a19e82",
+      "tree_identity_to_merged_tip": "b5097d1b286fce032c327e430875e8f045771360 == a6d432e3 tree",
+      "re_measured": "2026-12-19 via gh api on the remote; status, conclusion and head_sha matched"
+    },
+    {
+      "repository": "zarc-labs/OAIF",
+      "run": "50425732087",
+      "url": "https://github.com/zarc-labs/OAIF/actions/runs/50425732087",
+      "workflow": "OAIF candidate verification",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+      "meaning": "Upstream's own verdict at the frozen candidate revision. Recorded so the pin's authority claim rests on an observed run, not on an assumption. It is not this campaign's verdict and confers no admission."
+    },
+    {
+      "reasoning": "Neither consumer repository runs CI on a pre-main push (Studio's pilot triggers on push to main plus workflow_dispatch; ZARC's consolidated verdict likewise), so the green verdicts above are the arbiter for the merged trees only because each merged commit's tree object was measured identical to the verified head - not because CI observed the merge. A verdict for each new head in this campaign is dispatched and must be reported when it concludes; no row above cites an in-flight run as verification."
+    }
+  ],
+  "reproduction": {
+    "zarc": [
+      "git fetch origin && git checkout 4ca59672",
+      "PYTHONPATH=src python -m unittest tests.test_oaif_200_shared_vectors -v",
+      "PYTHONPATH=src python -m engineering.tooling.verification.oaif_candidate_vectors --check",
+      "sha256sum tests/fixtures/oaif-200/vectors.json",
+      "PYTHONPATH=src python -m engineering pipeline verify-assessment-pins",
+      "PYTHONPATH=src python -m engineering.tooling.evidence.master_rtm --check",
+      "PYTHONPATH=src python -m engineering.tooling.verification.generate_test_command_map --check"
+    ],
+    "zarc_expected_output": [
+      "Ran 16 tests / OK",
+      "status PASS, problems [], vectors 22",
+      "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993",
+      "CURRENT: 10 master traceability artifacts match the registers",
+      "test-command-map current: 575 suites, 52 discovery rules"
+    ],
+    "verify_assessment_pins_measured_at_4ca59672": {
+      "verdict": "PASS",
+      "pins": 3957,
+      "identity_failures": 0,
+      "declared_non_validating_pins": 0,
+      "drifted_pins": 1727,
+      "drifted_records": 350,
+      "drift_state": "CONTENT_CHANGED_AT_HEAD",
+      "meaning": "The gate reproduces every pin against the base that pin declares, so green means no pin was silently refreshed and no identity is broken - it does NOT mean the ledger is current against this tip. 1727 pins across 350 records differ from this head and are enumerated as current-but-unreviewed content."
+    },
+    "studio": [
+      "git fetch origin && git checkout ecf6d4fa",
+      "node --test tests/zarc-oaif-200-vectors.test.mjs",
+      "node --test tests/architecture.test.mjs",
+      "sha256sum tests/fixtures/oaif-200/vectors.json",
+      "python tools/architecture.py check",
+      "python tools/reuse_catalog.py"
+    ],
+    "expected_shared_digest": "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993 (26571 bytes, 22 vectors)"
+  },
+  "summary_counts": {
+    "dimensions": 22,
+    "AGREE_MEASURED": 11,
+    "DISAGREE_MEASURED": 2,
+    "SINGLE_SIDE_MEASURED": 5,
+    "NOT_RUN": 2,
+    "CARRIED_VERBATIM": 1,
+    "AGREEMENT_NOT_INDEPENDENT": 1,
+    "arithmetic_check": "11+2+5+2+1+1 = 22, re-derived by counting the status field of every dimension row rather than by hand"
+  },
+  "known_limitations": [
+    "Every measurement was taken on one Windows host with one Python and one Node version; no second OS, clean-clone-without-sibling-checkout, or hardware/runtime path is covered.",
+    "The YAML half of the read dialect is unexercised in both repositories, so the 2.0.0 human-authoring side of the contract is untested here.",
+    "Three of the ten 2.0.0 format tokens are exercised; the remaining seven are read as bytes only.",
+    "The Studio divergence in D-02 is a real, unfixed disagreement inside shipped code, deliberately left as an owner decision rather than repaired by a delegated agent.",
+    "ZARC's own vector-set defect (C-05 recorded an authoring order while shipping already-sorted input text) was found by Studio's suite, not by ZARC's, which shows the suites were not symmetric in falsifiability before the repair.",
+    "The compatibility matrix describes contract-level agreement. It does not describe product acceptance, and it is not evidence for any qualification gate."
+  ],
+  "non_claims": [
+    "No authorized cutover occurred and none is claimed.",
+    "No OAIF gate was altered, bypassed, self-certified or synthesized.",
+    "No tag, release or production artifact was published by this campaign.",
+    "No real target interoperability, determinism or hardware conformance is claimed.",
+    "Milestone A candidate paths are exercised on synthetic fixtures only."
+  ]
+}
