@@ -10,6 +10,13 @@ from engineering.local_exchange.serialization import sha256_object
 from engineering.simulation.diagnostic_identity import reconcile_records
 from engineering.simulation.runtime_memory import summarize_runtime_memory
 
+# The three identifiers below are a historical attestation of the review base
+# this projection family measured. They are not the current authority and must
+# not be repointed: rewriting a recorded revision would falsify what these
+# projections measured. The single authority record that a future re-pin lands
+# on is named by
+# src/engineering/tooling/verification/oaif_revision_authority.py, which also
+# records this site in its attestation register.
 OAIF_REVIEW_COMMIT = "0741c52b534628dc2db5bd291031c0db177e5a1f"
 OAIF_PROFILE_BLOB = "31c43f17740bd1fe5c2b1bedcf580ba5083a9de5"
 OAIF_VALIDATOR_BLOB = "bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb"
