@@ -83,6 +83,43 @@ jobs:
             --studio-root "$RUNNER_TEMP/audit-studio" \
             --oaif-root "$RUNNER_TEMP/migration-oaif" \
             --out "$RUNNER_TEMP/repository-inventory/migration-references.json"
+      - name: Re-derive the vendored OAIF identities from upstream objects (anti-tautology)
+        # Register row RI-05: the --verify-upstream mode existed but no named leg ran it,
+        # so the anti-tautology half of the vendor gate was only reachable by invoking the
+        # module by hand. This leg closes that. It needs no OAIF worktree: verify_upstream
+        # reads the pinned revision through `git ls-tree` on the object store provisioned by
+        # the step above, so the existing --no-checkout clone is sufficient and is reused
+        # rather than re-fetched. It is fail-closed on every path, which is what makes it a
+        # verdict rather than a formality: a missing --oaif-root raises, an unreadable store
+        # exits 1 with "cannot list <commit>", a tampered vendor blob exits 1 naming the
+        # disagreeing path, and `set -euo pipefail` turns any of those into a red leg.
+        # Measured at pre-main 793ef67a against a --no-checkout clone of zarc-labs/OAIF:
+        # status PASS, upstream_paths 114, vendored_paths 71, failures [], exit 0; after
+        # zeroing one recorded blob id the same command reported status FAIL with
+        # "upstream blob id for bindings/README.md is 20c7a05a..., vendor manifest claims
+        # 0000..." and exit 1.
+        # Upstream authority here is the pinned revision's own objects, not a consumer copy,
+        # so a pin to a blob that does not exist upstream cannot pass. Identity only: this
+        # asserts no admission, approval, qualification or cutover, and the review-only pin
+        # docs/oaif-review-pin.json stays in force.
+        run: |
+          set -euo pipefail
+          OAIF_FROZEN_CANDIDATE=932cdee7d47ff94adbf844ca27daca90bb932a30
+          test -d "$RUNNER_TEMP/migration-oaif/.git"
+          git -C "$RUNNER_TEMP/migration-oaif" cat-file -e "${OAIF_FROZEN_CANDIDATE}^{commit}"
+          verdict="$(python3 -m engineering.tooling.verification.oaif_vendor \
+            --verify-upstream --oaif-root "$RUNNER_TEMP/migration-oaif")"
+          printf '%s\n' "$verdict"
+          {
+            echo "### oaif_vendor --verify-upstream (anti-tautology leg)"
+            echo ""
+            echo '```json'
+            printf '%s\n' "$verdict"
+            echo '```'
+            echo ""
+            echo "- upstream authority: real zarc-labs/OAIF objects at \`$OAIF_FROZEN_CANDIDATE\` from the \`--no-checkout\` store, not a consumer copy"
+            echo "- verdict: integrity only; no admission, approval, qualification or cutover is asserted"
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
