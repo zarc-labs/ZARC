@@ -51,9 +51,9 @@
       "suites": 46
     },
     "tests/platform": {
-      "aggregate_only": 75,
+      "aggregate_only": 80,
       "specialized": 7,
-      "suites": 82
+      "suites": 87
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2035,6 +2035,12 @@
     "tests/platform/test_admission_regression.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_advisory_output_provenance.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_advisory_provider_availability.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_arxml_inventory.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2080,10 +2086,19 @@
     "tests/platform/test_domain_lifecycle.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_drift_reporting_budget.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_guest_shutdown.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_independent_timing_capture.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_inference_benchmark_evidence.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_inference_clock_binding.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_inference_domain_scenarios.py": [
@@ -3739,11 +3754,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 595,
-    "suites_only_in_aggregate_campaign": 219,
-    "suites_under_tests": 549,
+    "suites": 600,
+    "suites_only_in_aggregate_campaign": 224,
+    "suites_under_tests": 554,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 239
+    "suites_with_one_executor": 244
   },
   "uncovered_unexempt": []
 }
