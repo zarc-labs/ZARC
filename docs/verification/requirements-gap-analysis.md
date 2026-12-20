@@ -7,7 +7,7 @@ Commit pin: 41cb1dcd5d9e98087794da64d51759a9ce619dcb
 
 - Controlled obligations: **382 requirements + 46 clauses = 428**
 - Stakeholder needs: **54**
-- Input digest: `sha256:e8f68ddc842cd4b7630b66f17ecde2f611b5e953faa6dc508f92ee05aaff5e6d`
+- Input digest: `sha256:6c61b685f0dd6e8d226bf8c29da3e16583f93193ba6ce2137e65d7f0f9b68f75`
 - Controlled verification state: reported as found, never promoted here.
 
 ## 1. Cross-reference integrity
@@ -45,18 +45,18 @@ obligation. It is not execution evidence and it is not acceptance.
 | Layer | Obligations | Share |
 | --- | --- | --- |
 | design | 428 | 100.0% |
-| source | 427 | 99.8% |
-| test | 412 | 96.3% |
+| source | 428 | 100.0% |
+| test | 417 | 97.4% |
 | workflow | 412 | 96.3% |
-| tri_artefact | 412 | 96.3% |
+| tri_artefact | 417 | 97.4% |
 
 ## 4. Assessment dispositions
 
 | Disposition | Count |
 | --- | --- |
 | EXTERNAL_GATE | 3 |
-| NOT_DEMONSTRATED | 108 |
-| PARTIAL | 312 |
+| NOT_DEMONSTRATED | 103 |
+| PARTIAL | 317 |
 | PHYSICAL_GATE | 5 |
 
 ## 5. Scope distribution

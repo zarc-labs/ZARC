@@ -42,8 +42,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 35,
-      "suites": 35
+      "specialized": 36,
+      "suites": 36
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -51,9 +51,9 @@
       "suites": 46
     },
     "tests/platform": {
-      "aggregate_only": 68,
+      "aggregate_only": 71,
       "specialized": 7,
-      "suites": 75
+      "suites": 78
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -1698,6 +1698,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_barrier_review.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_calibration_records.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -2055,6 +2059,9 @@
     "tests/platform/test_compatibility_matrix.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_compliance_kits.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_configuration_identity.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2151,6 +2158,9 @@
     "tests/platform/test_native_variant_pair.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_perception_traffic.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_physical_approval.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2211,6 +2221,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_runtime_contexts.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_security_events.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_signal_migration.py": [
@@ -3714,11 +3727,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 587,
-    "suites_only_in_aggregate_campaign": 212,
-    "suites_under_tests": 541,
+    "suites": 591,
+    "suites_only_in_aggregate_campaign": 215,
+    "suites_under_tests": 545,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 232
+    "suites_with_one_executor": 235
   },
   "uncovered_unexempt": []
 }
