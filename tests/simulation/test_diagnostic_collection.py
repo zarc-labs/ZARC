@@ -90,5 +90,86 @@ class DiagnosticCollectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_collection()
 
+
+class ControlBudgetTests(unittest.TestCase):
+    def setUp(self):
+        from engineering.simulation.diagnostic_collection import (
+            MAX_ALLOCATED_SPANS, MAX_CAPTURE_BYTES, MAX_RECORDS, MAX_SOURCES)
+        from engineering.simulation.diagnostic_identity import SCHEMA
+        self.allocation = {"trace": ["sensor", "gateway"]}
+        self.captures = {}
+        for source in self.allocation["trace"]:
+            record = dict(schema=SCHEMA, source=source, epoch="boot", monotonic_timestamp_ms=10,
+                          quality="VALID", correlation_id="trace", build_sha256="a"*64,
+                          configuration_sha256="b"*64, clock_synchronization="SYNCHRONIZED")
+            self.captures[source] = {"data": json.dumps(record).encode() + b"\n", "lost": 0}
+        self.budget = {"schema": "zarc.diagnostic-control-budget/1",
+                       "max_capture_bytes": 4096, "max_records": 16,
+                       "max_spans": 4, "max_sources": MAX_SOURCES}
+        self.limits = {"max_capture_bytes": MAX_CAPTURE_BYTES, "max_records": MAX_RECORDS,
+                       "max_spans": MAX_ALLOCATED_SPANS, "max_sources": MAX_SOURCES}
+
+    def evaluate(self, budget=None, captures=None, allocation=None):
+        from engineering.simulation.diagnostic_collection import evaluate_control_budget
+        return evaluate_control_budget(
+            self.captures if captures is None else captures,
+            self.allocation if allocation is None else allocation,
+            budget=self.budget if budget is None else budget)
+
+    def test_satisfied_budget_reports_measured_consumption(self):
+        report = self.evaluate()
+        self.assertTrue(report["budget_satisfied"])
+        self.assertEqual(report["exceeded"], [])
+        self.assertEqual(report["measured"]["sources"], 2)
+        self.assertEqual(report["measured"]["record_count"], 2)
+        self.assertEqual(report["measured"]["allocated_spans"], 2)
+        self.assertEqual(report["measured"]["aggregate_capture_bytes"],
+                         sum(len(c["data"]) for c in self.captures.values()))
+        self.assertEqual(report["hard_limits"], self.limits)
+        self.assertEqual(report["scope"], "FINITE_CALLER_RETAINED_CAPTURES_ONLY")
+        self.assertIn("NOT PERFORMED", report["raw_device_access"])
+        self.assertIn("NOT PERFORMED", report["arbitrary_memory_access"])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        self.assertEqual(report["budget"], self.budget)
+
+    def test_exceeded_budget_is_reported_not_claimed(self):
+        tightened = dict(self.budget, max_capture_bytes=1, max_records=1,
+                         max_spans=1, max_sources=1)
+        report = self.evaluate(budget=tightened)
+        self.assertFalse(report["budget_satisfied"])
+        self.assertEqual(report["exceeded"],
+                         ["max_capture_bytes", "max_records", "max_sources", "max_spans"])
+        # Same inputs still pass the repository hard limits; only the declared
+        # allocation is exceeded, so the report never promotes to acceptance.
+        self.assertTrue(all(self.limits[k] >= tightened[k] for k in self.limits))
+
+    def test_budget_cannot_exceed_repository_limits(self):
+        for key in self.limits:
+            with self.subTest(key=key):
+                with self.assertRaises(ValueError):
+                    self.evaluate(budget=dict(self.budget, **{key: self.limits[key] + 1}))
+        for bad in (dict(self.budget, schema="zarc.other/1"),
+                    {k: v for k, v in self.budget.items() if k != "max_spans"},
+                    dict(self.budget, max_records=True),
+                    dict(self.budget, max_records=0),
+                    dict(self.budget, max_capture_bytes=None)):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    self.evaluate(budget=bad)
+
+    def test_malformed_inputs_are_refused(self):
+        for captures in ({}, "not-a-dict", {"sensor": {"data": b"x"}},
+                         {"sensor": {"data": "text", "lost": 0}},
+                         {"bad source": {"data": b"x", "lost": 0}}):
+            with self.subTest(captures=captures):
+                with self.assertRaises(ValueError):
+                    self.evaluate(captures=captures)
+        for allocation in ({}, {"trace": ()}, {"trace": []},
+                           {"trace": ["sensor"] * 33}, "not-a-dict"):
+            with self.subTest(allocation=allocation):
+                with self.assertRaises(ValueError):
+                    self.evaluate(allocation=allocation)
+
+
 if __name__ == "__main__":
     unittest.main()
