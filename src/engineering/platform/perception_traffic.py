@@ -334,3 +334,106 @@ def allocate(streams, domains, budget, *, workload):
         return refusal("OVERCOMMITTED", oversubscribed)
     return "OK", PerceptionAllocation(workload, streams, domains, budget)
 
+
+# --- Approved supervision/control contract limb (second ZARC-ADOPT-023 obligation) ---
+#
+# Allocating traffic to processing paths bounds the budget; this layer bounds the
+# integration: a perception consumer may only receive perception output under an
+# approved supervision/control contract that names the consumer, the permitted
+# mode and the exact traffic classes in scope. The contract reference is a
+# declaration an owner pins, not an authenticated approval, and nothing here
+# enforces a bound at runtime.
+CONTRACT_SCHEMA = "zarc.perception-supervision-contract/1"
+INTEGRATION_SCHEMA = "zarc.perception-integration/1"
+CONTRACT_MODES = ("SUPERVISION", "CONTROL")
+CONTRACT_REFUSALS = ("CONTRACT_ABSENT", "CONSUMER_MISMATCH", "MODE_EXCEEDED",
+                     "SCOPE_EXCEEDED", "APPROVAL_UNBOUND")
+MAX_CONTRACTS = 64
+MAX_SCOPE = 256
+MAX_INTEGRATIONS = MAX_STREAMS
+
+
+@dataclass(frozen=True)
+class PerceptionContract:
+    """One approved supervision/control contract over named perception classes."""
+
+    contract_id: str
+    consumer: str
+    mode: str
+    scope: tuple
+    approval_record: str
+    approval_sha256: str
+
+    def __post_init__(self):
+        identity(self.contract_id)
+        identity(self.consumer)
+        if self.mode not in CONTRACT_MODES:
+            raise ValueError("contract mode must be supervision or control")
+        if type(self.scope) is not tuple or not 1 <= len(self.scope) <= MAX_SCOPE:
+            raise ValueError("bounded contract scope required")
+        for key in self.scope:
+            if type(key) is not tuple or len(key) != 3:
+                raise ValueError("scope entries are traffic classes")
+            modality, source_id, profile = key
+            if modality not in MODALITIES or profile not in CHARGE_MODEL:
+                raise ValueError("scope carries unapproved perception classes")
+            identity(source_id)
+        if len(set(self.scope)) != len(self.scope):
+            raise ValueError("duplicate contract scope entry")
+        identity(self.approval_record)
+        if type(self.approval_sha256) is not str or re.fullmatch(r"[0-9a-f]{64}",
+                                                                 self.approval_sha256) is None:
+            raise ValueError("contract approval must cite a pinned record digest")
+
+
+def contract_refusal(kind, detail):
+    """Report a contract refusal: a CONTRACT_REFUSALS token and its offenders."""
+    if kind not in CONTRACT_REFUSALS:
+        raise ValueError("unlisted contract refusal")
+    return kind, detail
+
+
+def admit_integration(contracts, request):
+    """Admit one perception integration under an approved contract, or refuse it.
+
+    `contracts` is a bounded tuple of PerceptionContract; `request` names the
+    consumer, the traffic class and the mode the consumer asks for. A request is
+    admitted only when exactly one contract covers the consumer, the requested
+    mode does not exceed the contract mode (a supervision contract never feeds
+    control), the class sits inside the contract scope and the contract cites a
+    pinned approval record. The admission is a declaration-level verdict: it
+    grants no runtime enforcement, authenticates no approver and accepts nothing.
+    """
+    if type(contracts) is not tuple or not 1 <= len(contracts) <= MAX_CONTRACTS:
+        raise ValueError("bounded contract inventory required")
+    for contract in contracts:
+        if type(contract) is not PerceptionContract:
+            raise ValueError("invalid perception contract")
+    if type(request) is not dict or set(request) != {"consumer", "class", "mode"}:
+        raise ValueError("invalid integration request")
+    consumer = identity(request["consumer"])
+    mode = request["mode"]
+    if mode not in CONTRACT_MODES:
+        raise ValueError("integration mode must be supervision or control")
+    key = _class_key(request["class"])
+    modality, source_id, profile = key
+    if modality not in MODALITIES or profile not in CHARGE_MODEL:
+        return contract_refusal("SCOPE_EXCEEDED", (key,))
+    covering = [c for c in contracts if c.consumer == consumer]
+    if not covering:
+        return contract_refusal("CONTRACT_ABSENT", (consumer,))
+    if len(covering) > 1:
+        # Ambiguous authority is never resolved by picking one contract.
+        return contract_refusal("CONSUMER_MISMATCH", tuple(sorted(c.contract_id for c in covering)))
+    contract = covering[0]
+    if mode == "CONTROL" and contract.mode != "CONTROL":
+        return contract_refusal("MODE_EXCEEDED", (contract.contract_id, contract.mode))
+    if key not in contract.scope:
+        return contract_refusal("SCOPE_EXCEEDED", (key,))
+    return "OK", {"schema": INTEGRATION_SCHEMA, "contract_id": contract.contract_id,
+                  "consumer": consumer, "mode": mode, "class": key,
+                  "approval_record": contract.approval_record,
+                  "approval_authentication": "NOT ASSERTED",
+                  "runtime_enforcement": "NOT ASSESSED",
+                  "acceptance": "NOT RUN"}
+

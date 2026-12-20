@@ -5,7 +5,8 @@ from copy import deepcopy
 from engineering.platform.isolation_budget import METRICS
 from engineering.platform.perception_traffic import (ADMITTED, MAX_BYTES, MAX_PATHS, MAX_STREAMS,
                                                     MODALITIES, PROFILES, REFUSALS,
-                                                    PerceptionAllocation, PerceptionStream, allocate)
+                                                    PerceptionAllocation, PerceptionContract,
+                                                    PerceptionStream, admit_integration, allocate)
 
 CORE = "perception-core"
 EDGE = "sensor-edge"
@@ -216,6 +217,85 @@ class PerceptionTrafficTests(unittest.TestCase):
         unsupported["capabilities"]["io_bytes"] = False
         with self.assertRaises(ValueError): self.model(budget=unsupported)
         with self.assertRaises(ValueError): self.model(workload="unallocated core")
+
+
+class PerceptionContractTests(unittest.TestCase):
+    """ZARC-ADOPT-023 second limb: perception integration is bounded by an
+    approved supervision/control contract naming consumer, mode and scope."""
+
+    def setUp(self):
+        self.camera_key = ("camera", "front-c0", "raw")
+        self.lidar_key = ("lidar", "top-l0", "raw")
+        self.supervision = PerceptionContract(
+            contract_id="CTR-SUPERVISION-01", consumer="perception-core", mode="SUPERVISION",
+            scope=(self.camera_key, self.lidar_key), approval_record="APPR-0001",
+            approval_sha256="a" * 64)
+        self.control = PerceptionContract(
+            contract_id="CTR-CONTROL-01", consumer="vehicle-control", mode="CONTROL",
+            scope=(self.camera_key,), approval_record="APPR-0002", approval_sha256="b" * 64)
+
+    def admit(self, contracts, consumer, klass, mode):
+        return admit_integration(contracts, {"consumer": consumer, "class": klass, "mode": mode})
+
+    def test_supervised_integration_is_admitted_under_contract(self):
+        status, detail = self.admit((self.supervision,), "perception-core", self.camera_key, "SUPERVISION")
+        self.assertEqual(status, "OK")
+        self.assertEqual(detail["contract_id"], "CTR-SUPERVISION-01")
+        self.assertEqual(detail["mode"], "SUPERVISION")
+        self.assertEqual(detail["approval_record"], "APPR-0001")
+        # An admission is a declaration-level verdict, never an acceptance.
+        self.assertEqual(detail["acceptance"], "NOT RUN")
+        self.assertEqual(detail["approval_authentication"], "NOT ASSERTED")
+        self.assertEqual(detail["runtime_enforcement"], "NOT ASSESSED")
+
+    def test_control_integration_needs_a_control_contract(self):
+        # A supervision contract never feeds control: the mode is capped.
+        status, detail = self.admit((self.supervision,), "perception-core", self.camera_key, "CONTROL")
+        self.assertEqual(status, "MODE_EXCEEDED")
+        self.assertEqual(detail, ("CTR-SUPERVISION-01", "SUPERVISION"))
+        # A dedicated control contract admits control integration in scope.
+        status, detail = self.admit((self.control,), "vehicle-control", self.camera_key, "CONTROL")
+        self.assertEqual(status, "OK")
+        self.assertEqual(detail["mode"], "CONTROL")
+
+    def test_out_of_scope_class_and_unknown_consumer_are_refused(self):
+        # The lidar class is outside the control contract's single-class scope.
+        status, _ = self.admit((self.control,), "vehicle-control", self.lidar_key, "CONTROL")
+        self.assertEqual(status, "SCOPE_EXCEEDED")
+        # A consumer with no contract is refused, never defaulted to allow.
+        status, detail = self.admit((self.supervision,), "infotainment", self.camera_key, "SUPERVISION")
+        self.assertEqual(status, "CONTRACT_ABSENT")
+        self.assertEqual(detail, ("infotainment",))
+
+    def test_ambiguous_consumer_contract_is_never_resolved_by_choice(self):
+        clash = PerceptionContract(
+            contract_id="CTR-SUPERVISION-02", consumer="perception-core", mode="SUPERVISION",
+            scope=(self.camera_key,), approval_record="APPR-0003", approval_sha256="c" * 64)
+        status, detail = self.admit((self.supervision, clash), "perception-core", self.camera_key, "SUPERVISION")
+        self.assertEqual(status, "CONSUMER_MISMATCH")
+        self.assertEqual(detail, ("CTR-SUPERVISION-01", "CTR-SUPERVISION-02"))
+
+    def test_contract_and_request_violations_raise_before_admission(self):
+        # An unapproved modality or profile is refused as out-of-scope, not raised.
+        status, _ = self.admit((self.supervision,), "perception-core", ("sonar", "s0", "raw"), "SUPERVISION")
+        self.assertEqual(status, "SCOPE_EXCEEDED")
+        # A contract without a pinned approval digest is a contract violation.
+        with self.assertRaises(ValueError):
+            PerceptionContract(contract_id="C", consumer="u", mode="SUPERVISION",
+                               scope=(self.camera_key,), approval_record="A", approval_sha256="short")
+        # A scope carrying an unapproved perception class is refused at construction.
+        with self.assertRaises(ValueError):
+            PerceptionContract(contract_id="C", consumer="u", mode="SUPERVISION",
+                               scope=(("sonar", "s0", "raw"),), approval_record="A", approval_sha256="a" * 64)
+        # An empty or unbounded contract inventory is a contract violation.
+        with self.assertRaises(ValueError):
+            admit_integration((), {"consumer": "u", "class": self.camera_key, "mode": "SUPERVISION"})
+        # A request naming an unknown mode is a contract violation.
+        with self.assertRaises(ValueError):
+            admit_integration((self.supervision,), {"consumer": "u", "class": self.camera_key, "mode": "MAYBE"})
+        # A request missing a field is a contract violation.
+        with self.assertRaises(ValueError):
+            admit_integration((self.supervision,), {"consumer": "u", "class": self.camera_key})
 
 
 if __name__ == "__main__":
