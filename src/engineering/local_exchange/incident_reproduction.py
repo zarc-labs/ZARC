@@ -121,11 +121,37 @@ def build_reproduction(record, authorization, *, authorized_policy_sha256):
     return {"body": body, "sha256": sha256_object(body)}
 
 
-def link_regression(package, disposition, *, expected_package_sha256):
+def _replay_binding(replay, expected_package_sha256, body):
+    """Bind a supplied synthetic replay report to this exact reproduction export.
+
+    The binding is by digest and stimulus identity only. Whoever executed the
+    replay is not authenticated here; the report stays an observation.
+    """
+    from .observation_replay import SCENARIO as REPLAY_SCHEMA
+    _fields(replay, ("body", "sha256"), "replay")
+    _require(_digest(replay["sha256"])
+             and sha256_object(replay["body"]) == replay["sha256"], "replay digest")
+    report = replay["body"]
+    _require(isinstance(report, dict) and report.get("schema") == REPLAY_SCHEMA
+             and report.get("acceptance") == "NOT RUN", "replay identity")
+    _require(report.get("reproduction_sha256") == expected_package_sha256,
+             "replay does not bind to the linked reproduction export")
+    outputs = report.get("outputs")
+    stimuli = body["stimuli"]
+    _require(isinstance(outputs, list) and len(outputs) == len(stimuli)
+             and [row.get("id") for row in outputs] == [s["id"] for s in stimuli]
+             and [row.get("generation") for row in outputs] == list(range(len(stimuli))),
+             "replay outputs do not cover the exported stimuli exactly")
+    return report
+
+
+def link_regression(package, disposition, *, expected_package_sha256, replay=None):
     """Link an exact reproduction export to a versioned scenario or an open reason.
 
     A test verdict is retained as a supplied observation, not product acceptance.
     The caller must separately authenticate test execution and scenario bytes.
+    A supplied synthetic replay report is digest-bound to this exact export and
+    its stimulus inventory; replay execution itself is never authenticated here.
     """
     _fields(package, ("body", "sha256"), "package")
     _require(_digest(expected_package_sha256) and package["sha256"] == expected_package_sha256
@@ -163,4 +189,11 @@ def link_regression(package, disposition, *, expected_package_sha256):
         "acceptance": "NOT RUN",
         "limitations": [LIMITATION, "Supplied scenario verdict is not independently verified."],
     }
+    if replay is not None:
+        report = _replay_binding(replay, expected_package_sha256, body)
+        result["replay_sha256"] = replay["sha256"]
+        result["replay_binding"] = "DIGEST_BOUND"
+        result["replay_scope"] = report.get("scope")
+        result["limitations"].append(
+            "Replay report is digest-bound to this export; its execution is not authenticated.")
     return {"body": result, "sha256": sha256_object(result)}
