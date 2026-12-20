@@ -476,8 +476,9 @@ def premerge_budget(root):
         minutes, chain = gate_timeout(root, filename)
         per_gate[filename] = {"minutes": minutes, "calls": chain}
         total += minutes
-    return {"total_minutes": total, "longest_chain_minutes": max(per_gate.values(),
-            key=lambda entry: entry["minutes"])["minutes"], "per_gate": per_gate}
+    return {"total_minutes": total, "longest_chain_minutes": max(
+                (entry["minutes"] for entry in per_gate.values()), default=0),
+            "per_gate": per_gate}
 
 
 def premerge_selection_findings(root):

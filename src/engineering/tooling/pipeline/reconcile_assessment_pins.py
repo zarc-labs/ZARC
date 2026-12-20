@@ -365,9 +365,11 @@ def summarize(report: dict) -> None:
     print("Recorded pins by identity state: " + json.dumps(pins["pin_states"], sort_keys=True)
           + f"; {pins['pins_still_matching_working_tree']} historical pins still match the working tree")
     cover = report["coverage"]
+    share = (f"{100 * cover['mapped_with_tracked_source'] / cover['register_total']:.1f}%"
+             if cover["register_total"] else "n/a: the controlled register carries no rows")
     print(f"Candidate mappings with tracked source: {cover['mapped_with_tracked_source']}/"
           f"{cover['register_total']} "
-          f"({100 * cover['mapped_with_tracked_source'] / cover['register_total']:.1f}%); the denominator is the "
+          f"({share}); the denominator is the "
           + cover["denominator"])
     print(f"Candidate mappings without any tracked source path: "
           f"{cover['mapped'] - cover['mapped_with_tracked_source']}; register entries with no mapping: "

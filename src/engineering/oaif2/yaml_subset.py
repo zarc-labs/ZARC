@@ -392,6 +392,10 @@ def _scalar_value(text: str, cursor: _Cursor, depth: int, number: int) -> object
     if head == "?":
         fail("source", f"line {number}: explicit keys are not supported")
     if head in "'\"":
+        # A lone pair of matching quotes is a complete empty quoted scalar, not an
+        # unterminated one; the flow-mapping reader accepts `{a: ""}` the same way.
+        if len(text) == 2 and text[1] == text[0]:
+            return _quoted_value(text, number)
         if len(text) < 2 or text[-1] != text[0] or text[1] == text[0]:
             fail("source", f"line {number}: unterminated quoted scalar")
         return _quoted_value(text, number)

@@ -610,15 +610,21 @@ def run_recipient_pipeline(package_dir: Path, recipient: RecipientEnvironment, *
     check("package_integrity", verification.get("verdict") == "PASS",
           f"integrity verdict {verification.get('verdict')}")
 
-    manifest_path = package_dir / "manifest.json"
-    manifest = load_json(manifest_path) if manifest_path.is_file() else {}
-    if not isinstance(manifest, dict):
-        manifest = {}
+    def load_package_document(path: Path) -> dict:
+        # A malformed supplier file is a refused package, not a crash: verify_package
+        # already recorded the integrity failure upstream, so an unreadable document
+        # degrades to {} here and the decision record stays REJECTED.
+        if not path.is_file():
+            return {}
+        try:
+            document = load_json(path)
+        except (OSError, ValueError, UnicodeDecodeError):
+            return {}
+        return document if isinstance(document, dict) else {}
 
-    conformance_path = package_dir / "artifacts" / "conformance.json"
-    conformance = load_json(conformance_path) if conformance_path.is_file() else {}
-    if not isinstance(conformance, dict):
-        conformance = {}
+    manifest = load_package_document(package_dir / "manifest.json")
+
+    conformance = load_package_document(package_dir / "artifacts" / "conformance.json")
     conformance_profiles = sorted(conformance.get("profiles", []))
     scope_profile = manifest.get("scope", {}).get("profile")
     disclosure = manifest.get("scope", {}).get("disclosure", "")
@@ -655,20 +661,16 @@ def run_recipient_pipeline(package_dir: Path, recipient: RecipientEnvironment, *
     }
 
     revalidation = []
-    impact_path = package_dir / "artifacts" / "impact.json"
-    if impact_path.is_file():
-        impact_document = load_json(impact_path)
-        if not isinstance(impact_document, dict):
-            impact_document = {}
-        for row in impact_document.get("requirements", []):
-            if row.get("status") in {"AFFECTED", "UNRESOLVED"}:
-                revalidation.append({
-                    "requirement_id": row["requirement_id"],
-                    "status": row["status"],
-                    "design_ids": sorted(row.get("design_ids", [])),
-                    "verification_ids": sorted(row.get("verification_ids", [])),
-                    "reasons": sorted(row.get("reasons", [])),
-                })
+    impact_document = load_package_document(package_dir / "artifacts" / "impact.json")
+    for row in impact_document.get("requirements", []):
+        if row.get("status") in {"AFFECTED", "UNRESOLVED"}:
+            revalidation.append({
+                "requirement_id": row["requirement_id"],
+                "status": row["status"],
+                "design_ids": sorted(row.get("design_ids", [])),
+                "verification_ids": sorted(row.get("verification_ids", [])),
+                "reasons": sorted(row.get("reasons", [])),
+            })
 
     return {
         "recipient_environment": recipient.environment_id,

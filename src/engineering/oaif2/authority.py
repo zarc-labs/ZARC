@@ -363,9 +363,19 @@ def resolve_path(
     """Digest-verified content for `relative`, plus the source that satisfied the pin."""
     target = Path(cache) if cache is not None else cache_dir(pin.revision)
     attempts: list[str] = []
+    tree = target / "tree"
+    if fetch and not tree.is_dir():
+        # The "git fetch" label is only truthful when the revision was actually
+        # fetched. A failed fetch is recorded as an attempt and resolution still
+        # falls through to the remaining sources, ending UNRESOLVED: a fetch
+        # failure is never an acceptance.
+        try:
+            fetch_revision(pin, target, runner=runner)
+        except (Unresolved, OSError) as exc:
+            attempts.append(f"git fetch: {exc}")
     ordered = sources(root, target)
     if fetch:
-        ordered = [("git fetch", target / "tree")] + ordered
+        ordered = [("git fetch", tree)] + ordered
     for label, base in ordered:
         found = _try_source(pin, relative, label, base, attempts)
         if found is not None:

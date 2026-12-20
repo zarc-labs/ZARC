@@ -120,6 +120,20 @@ class TwoEnvironmentWorkflowTests(unittest.TestCase):
         integrity = next(check for check in report["checks"] if check["check"] == "package_integrity")
         self.assertEqual(integrity["status"], "FAIL")
 
+    def test_corrupt_package_files_are_refused_not_raised(self):
+        # Malformed supplier JSON must degrade to a REJECTED decision record,
+        # not escape run_recipient_pipeline as a decode error.
+        corrupt = self.tmp / "corrupt-package"
+        shutil.copytree(self.supplier_result["package_dir"], corrupt)
+        (corrupt / "manifest.json").write_text("{corrupt json", encoding="utf-8")
+        (corrupt / "artifacts" / "impact.json").write_bytes(b"\xff\xfe\x00 not json")
+        report = run_recipient_pipeline(corrupt, RECIPIENT, decided_utc=CREATED)
+        self.assertEqual(report["verdict"], "FAIL")
+        self.assertEqual(report["decision"]["state"], "REJECTED")
+        self.assertEqual(report["revalidation_plan"], [])
+        integrity = next(check for check in report["checks"] if check["check"] == "package_integrity")
+        self.assertEqual(integrity["status"], "FAIL")
+
     def test_mismatched_supplier_environment_is_reported(self):
         wrong = SupplierEnvironment(
             environment_id="ENV-SUP-WRONG",

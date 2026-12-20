@@ -18,6 +18,7 @@ from unittest import mock
 
 from engineering.oaif2 import authority
 from engineering.oaif2.canonical import canonical, canonical_file, digest
+from engineering.oaif2.validate import validate
 from engineering.oaif2.yaml_subset import InvalidContract, parse_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -245,6 +246,19 @@ class RestrictedYamlTests(unittest.TestCase):
                 with self.assertRaises(InvalidContract):
                     parse_yaml(source)
 
+    def test_empty_quoted_scalars_are_complete_not_unterminated(self):
+        # plain_scalar's refusal advises "use null or quoted empty string", so a
+        # quoted empty string must parse in block position exactly as `{a: ""}`
+        # already does in the flow reader.
+        self.assertEqual(parse_yaml(b'key: ""\n'), {"key": ""})
+        self.assertEqual(parse_yaml(b"key: ''\n"), {"key": ""})
+        self.assertEqual(parse_yaml(b'- ""\n'), [""])
+        self.assertEqual(parse_yaml(b"- ''\n"), [""])
+        for refused in (b'key: "oops\n', b'key: ""x\n', b"key: ''x\n"):
+            with self.subTest(source=refused):
+                with self.assertRaises(InvalidContract):
+                    parse_yaml(refused)
+
     def test_pinned_examples_all_parse(self):
         if not SOURCE:
             self.skipTest("no byte-verified pinned source available")
@@ -252,6 +266,20 @@ class RestrictedYamlTests(unittest.TestCase):
         for relative in pin.contract_digests:
             with self.subTest(path=relative):
                 self.assertIsInstance(parse_yaml(authority.resolve(pin, relative, root=SOURCE)), dict)
+
+
+class ConstTypeDiscriminationTests(unittest.TestCase):
+    def test_boolean_never_satisfies_an_integer_const_or_enum(self):
+        # draft 2020-12 treats booleans and numbers as type-distinct, so Python's
+        # `True == 1` must not leak into const/enum comparison.
+        self.assertTrue(validate(True, {"const": 1}))
+        self.assertTrue(validate(1, {"const": True}))
+        self.assertTrue(validate(True, {"enum": [1, 2]}))
+        self.assertFalse(validate(1, {"const": 1}))
+        self.assertFalse(validate(True, {"const": True}))
+        self.assertFalse(validate(False, {"enum": [False, 0]}))
+        self.assertFalse(validate("x", {"const": "x"}))
+        self.assertFalse(validate("1", {"enum": [1, "1"]}))
 
 
 class AuthorityBoundaryTests(unittest.TestCase):
@@ -342,6 +370,48 @@ class AuthorityBoundaryTests(unittest.TestCase):
         for name in ("resolve", "resolve_path"):
             signature = inspect.signature(getattr(authority, name))
             self.assertIs(signature.parameters["fetch"].default, False, name)
+
+    def test_fetch_actually_fetches_the_pinned_revision_through_the_runner(self):
+        pin = authority.load_pin(PIN_PATH)
+        victim = PIN_RECORD["artifacts"][0]["path"]
+        # Hermetic: no sibling checkout or environment root may satisfy the pin,
+        # so the only fetch under test is the one resolve_path itself performs.
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(authority, "SIBLING_ROOTS", ()), \
+                mock.patch.dict(os.environ):
+            os.environ.pop(authority.ROOT_ENVIRONMENT, None)
+            calls: list[list[str]] = []
+
+            def runner(args, cwd=None, timeout=None):
+                calls.append([str(arg) for arg in args])
+                return mock.Mock(returncode=0, stderr="")
+
+            try:
+                authority.resolve_path(pin, victim, cache=tmp, fetch=True, runner=runner)
+                self.fail("a fake runner writes no tree; resolution must stay refused")
+            except authority.Unresolved:
+                pass
+        self.assertTrue(any("fetch" in call and REVISION in call for call in calls),
+                        f"fetch=True never fetched {REVISION[:8]}: {calls}")
+
+    def test_a_failed_fetch_is_never_an_acceptance(self):
+        pin = authority.load_pin(PIN_PATH)
+        victim = PIN_RECORD["artifacts"][0]["path"]
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(authority, "SIBLING_ROOTS", ()), \
+                mock.patch.dict(os.environ):
+            os.environ.pop(authority.ROOT_ENVIRONMENT, None)
+
+            def runner(args, cwd=None, timeout=None):
+                return mock.Mock(returncode=1, stderr="offline")
+
+            try:
+                resolved = authority.resolve_path(pin, victim, cache=tmp, fetch=True, runner=runner)
+            except authority.Unresolved as exc:
+                resolved = None
+                self.assertTrue(any("git fetch" in attempt for attempt in exc.attempts),
+                                exc.attempts)
+            self.assertIsNone(resolved, "a failed fetch must not resolve the pin")
 
     def test_fallback_to_a_sibling_checkout_never_yields_unverified_bytes(self):
         # C:/workspace/OAIF sits on a detached HEAD at a non-tip revision, so an
