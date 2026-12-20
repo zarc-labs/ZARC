@@ -11855,18 +11855,57 @@
       "requirement_id": "ZARC-ADOPT-023",
       "requirement": "ZARC shall allocate raw camera, radar and LiDAR data to suitable processing paths; limit ZARC perception integration to approved supervision/control contracts.",
       "acceptance_criteria": "Architecture and workload evidence show perception traffic does not violate allocated MCU budgets.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-019; scope P, gate G2; allocated owner: Platform Owner. Required evidence: Architecture and workload evidence show perception traffic does not violate allocated MCU budgets. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Revision-bound candidate review, not an acceptance run. src/engineering/platform/perception_traffic.py models raw camera, radar and lidar streams, routes them through declared paths and charges the real isolation-budget reserve per tick with whole-charge refusal, counted over-commit surfacing and per-path headroom reporting; over-budget traffic never partially enters the budget. tests/platform/test_perception_traffic.py (12 tests) passed at the reviewed revision. The second obligation limb - the approved supervision/control contract limiting perception integration - and integrated execution on target hardware remain open. No approval or acceptance inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; linked unit selectors passed in the merged candidate tree; acceptance not run; no approval or acceptance inferred",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-023",
+        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "source_paths": [
+          "src/engineering/services/host_isolation.py",
+          "src/engineering/platform/processor_domains.py",
+          "src/engineering/platform/isolation_budget.py",
+          "src/engineering/simulation/host_domain_observations.py",
+          "src/engineering/simulation/host_resources.py",
+          "src/engineering/platform/perception_traffic.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_perception_traffic.py"
+        ],
+        "workflow": null,
+        "scope": "Candidate mapping for ZARC-ADOPT-023 allocated to CMP-019; interfaces INT-015; gate G2; scope P; candidate perception-traffic allocation model bounds camera, radar and lidar streams through the isolation-budget reserve path with counted over-commit refusal; linked unit tests pass at the reviewed revision; the approved supervision/control contract limb, integrated execution on target and workload evidence remain open.",
+        "workflow_test_refs": [],
+        "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+        "reviewed_files": {
+          "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+          "src/engineering/services/host_isolation.py": "1617dd507b7b7dc0883af97e8211739a882b87ff90e354f6d49fb47e340b36a6",
+          "src/engineering/platform/processor_domains.py": "0aac0179d7c897f7913f970d62dc4a2a6aea0f1e6a35ec290fe0d106bb0669e1",
+          "src/engineering/platform/isolation_budget.py": "eb162fdce7ba29c1d4fb32c995ae5887aed1ef17b3cee367f5cb29c756367619",
+          "src/engineering/simulation/host_domain_observations.py": "92fdb80edbb3076906639155fcd5c6137eae2f285bc17851dc5c3429c72ef86c",
+          "src/engineering/simulation/host_resources.py": "dbb932661fb2ba1490ea7a94ecece8a5a4d9c55cb66c18e1e18890c596fda43e",
+          "src/engineering/platform/perception_traffic.py": "6ae76fe701ede2fd9b28f2e113a15896a7bde559fba4e5fca4bb252cfc808a5e",
+          "tests/platform/test_perception_traffic.py": "5c1163658ace12e529f35c948f7bb73b3411e585798278eb2dba7fed3056cade"
+        },
+        "retired_workflow": ".github/workflows/verify-renode-host.yml",
+        "unit_test_ids": [
+          "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_all_modality_allocation_at_exact_budget_passes",
+          "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_one_tick_over_any_metric_refuses_without_trace",
+          "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_unapproved_modality_and_profile_are_refused_as_unknown_class",
+          "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_path_without_budget_and_envelope_oversubscription_are_refused",
+          "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_window_advances_once_and_retires_frame_leases"
+        ]
+      },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/services/host_isolation.py": "1617dd507b7b7dc0883af97e8211739a882b87ff90e354f6d49fb47e340b36a6",
+        "src/engineering/platform/processor_domains.py": "0aac0179d7c897f7913f970d62dc4a2a6aea0f1e6a35ec290fe0d106bb0669e1",
+        "src/engineering/platform/isolation_budget.py": "eb162fdce7ba29c1d4fb32c995ae5887aed1ef17b3cee367f5cb29c756367619",
+        "src/engineering/simulation/host_domain_observations.py": "92fdb80edbb3076906639155fcd5c6137eae2f285bc17851dc5c3429c72ef86c",
+        "src/engineering/simulation/host_resources.py": "dbb932661fb2ba1490ea7a94ecece8a5a4d9c55cb66c18e1e18890c596fda43e",
+        "src/engineering/platform/perception_traffic.py": "6ae76fe701ede2fd9b28f2e113a15896a7bde559fba4e5fca4bb252cfc808a5e",
+        "tests/platform/test_perception_traffic.py": "5c1163658ace12e529f35c948f7bb73b3411e585798278eb2dba7fed3056cade"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -25189,18 +25228,44 @@
       "requirement_id": "ZARC-STD-059",
       "requirement": "The project shall identify accessibility, contributor cost and geographical participation barriers and document mitigations for each material barrier.",
       "acceptance_criteria": "Review public materials, asynchronous participation, working hours and small-supplier access with actual participants.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-028; scope D, gate D; allocated owner: Program Owner. Required evidence: Review public materials, asynchronous participation, working hours and small-supplier access with actual participants. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Revision-bound candidate review, not an acceptance run. src/engineering/services/barrier_review.py validates docs/governance/participation-barrier-review-candidate.json: every barrier kind (accessibility, contributor cost, geographical) identified, mitigations documented, ownerless rows refused, outcome-asserting tokens refused, and human_participant_review pinned NOT RUN because the review with actual participants has not occurred. tests/engineering_services/test_barrier_review.py (6 tests) passed at the reviewed revision. Participant review execution and acceptance remain open. No approval or acceptance inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; linked unit selectors passed in the merged candidate tree; acceptance not run; no approval or acceptance inferred",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+      "candidate_link": {
+        "requirement_id": "ZARC-STD-059",
+        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "source_paths": [
+          "src/engineering/services/barrier_review.py",
+          "docs/governance/participation-barrier-review-candidate.json"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_barrier_review.py"
+        ],
+        "workflow": null,
+        "scope": "Candidate mapping for ZARC-STD-059 allocated to CMP-028; gate D; scope D; candidate participation-barrier register validator with an authored candidate register identifying accessibility, contributor-cost and geographical barriers and mitigations; linked unit tests pass at the reviewed revision; the review with actual participants, outcome verification and acceptance remain open.",
+        "workflow_test_refs": [],
+        "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+        "reviewed_files": {
+          "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+          "src/engineering/services/barrier_review.py": "c0fdfc1c63b4bd2f534e7c5db3c9c00acd7fb4512f7f91b74d19455e3f34319b",
+          "docs/governance/participation-barrier-review-candidate.json": "c9b03e8ea339563f1ff8076d94bfe9569a2eb4937514049f64edd90580264c60",
+          "tests/engineering_services/test_barrier_review.py": "0e3cef67cbdb5c7af2fef2a48536c84f321d5ad7f0404d4153d7279526bd500d"
+        },
+        "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+        "unit_test_ids": [
+          "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_human_limb_stays_not_run_when_every_row_is_reviewed",
+          "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_outcome_claiming_tokens_and_unknown_kinds_refused",
+          "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_participant_and_claim_fields_cannot_manufacture_a_review",
+          "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_authored_register_identifies_every_named_kind"
+        ]
+      },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/services/barrier_review.py": "c0fdfc1c63b4bd2f534e7c5db3c9c00acd7fb4512f7f91b74d19455e3f34319b",
+        "docs/governance/participation-barrier-review-candidate.json": "c9b03e8ea339563f1ff8076d94bfe9569a2eb4937514049f64edd90580264c60",
+        "tests/engineering_services/test_barrier_review.py": "0e3cef67cbdb5c7af2fef2a48536c84f321d5ad7f0404d4153d7279526bd500d"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -26474,18 +26539,56 @@
       "requirement_id": "ZARC-GOV-003",
       "requirement": "ZARC shall provide regional compliance kits for the European Union, United States, China, India and Japan covering privacy, export control, homologation and localization obligations relevant to the declared scope.",
       "acceptance_criteria": "Each region has a reviewed kit mapping applicable clauses to requirements and evidence; gaps have an owner; the kit identifies the exact release and scope; no legal compliance claim is made beyond the reviewed scope.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-028; scope PORT, gate G5; allocated owner: Program Owner. Required evidence: Each region has a reviewed kit mapping applicable clauses to requirements and evidence; gaps have an owner; the kit identifies the exact release and scope; no legal compliance claim is made beyond the reviewed scope. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Revision-bound candidate review, not an acceptance run. src/engineering/platform/compliance_kits.py validates the five authored EU, US, CN, IN and JP kit records (docs/compliance/jurisdictional/*-regional-compliance-kit-candidate.json) as a portfolio: every named jurisdiction exactly once, accountable owner_role per row, release and scope identity required, and any compliance-asserting status token refused by name; records carry legal_compliance_claim NOT MADE and acceptance NOT RUN. tests/platform/test_compliance_kits.py (8 tests) passed at the reviewed revision. Clause-area mappings are ZARC-local labels awaiting accountable review, kit row owners are unassigned, and export-control clause areas map only to this obligation because no dedicated export-control requirement exists in the 5.0.0 register. No approval, acceptance or legal compliance claim is made.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; linked unit selectors passed in the merged candidate tree; acceptance not run; no approval or acceptance inferred",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+      "candidate_link": {
+        "requirement_id": "ZARC-GOV-003",
+        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "source_paths": [
+          "src/engineering/platform/compliance_kits.py",
+          "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json",
+          "docs/compliance/jurisdictional/us-regional-compliance-kit-candidate.json",
+          "docs/compliance/jurisdictional/cn-regional-compliance-kit-candidate.json",
+          "docs/compliance/jurisdictional/in-regional-compliance-kit-candidate.json",
+          "docs/compliance/jurisdictional/jp-regional-compliance-kit-candidate.json"
+        ],
+        "test_paths": [
+          "tests/platform/test_compliance_kits.py"
+        ],
+        "workflow": null,
+        "scope": "Candidate mapping for ZARC-GOV-003 allocated to CMP-028; gate G5; scope PORT; candidate jurisdictional compliance-kit validator with five authored EU, US, CN, IN and JP kit records covering privacy, export control, homologation and localization clause areas; linked unit tests pass at the reviewed revision; kits assert no legal compliance claim, clause mappings await accountable owner assignment and review, and acceptance remains open.",
+        "workflow_test_refs": [],
+        "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+        "reviewed_files": {
+          "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+          "src/engineering/platform/compliance_kits.py": "fcf4fe70ffce5ac9b1441ca1f9b8e4dc41915d93158287be4068e85ef75f3fb0",
+          "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json": "388260e08b7658b20736981e253a630e403148fac49f7170c706a89ee04c49e0",
+          "docs/compliance/jurisdictional/us-regional-compliance-kit-candidate.json": "df37d60e8d11201136fff58d4a0c3af7eeed401bb20658f551e9341a3c0328e8",
+          "docs/compliance/jurisdictional/cn-regional-compliance-kit-candidate.json": "cc2650f95671c8412f47b6e6bc85826b3a880ca4055e18402210a2bd522c8663",
+          "docs/compliance/jurisdictional/in-regional-compliance-kit-candidate.json": "790a862d3b35c4908435490b77e152d77cfacde1f23e73932f91eb553ec1ea40",
+          "docs/compliance/jurisdictional/jp-regional-compliance-kit-candidate.json": "42ff7f18648bb1c219032afeb30391b405de739da79ee0fd16abfda5ee9e9189",
+          "tests/platform/test_compliance_kits.py": "347fbc1a522120867258538cf860114eccc21c71978bfcf67ba835beb424f21a"
+        },
+        "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+        "unit_test_ids": [
+          "tests.platform.test_compliance_kits.ComplianceKitTests.test_all_five_authored_kits_validate_as_a_portfolio",
+          "tests.platform.test_compliance_kits.ComplianceKitTests.test_missing_and_duplicate_jurisdiction_refused",
+          "tests.platform.test_compliance_kits.ComplianceKitTests.test_compliance_asserting_status_refused_by_name",
+          "tests.platform.test_compliance_kits.ComplianceKitTests.test_ownerless_and_malformed_rows_refused"
+        ]
+      },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/platform/compliance_kits.py": "fcf4fe70ffce5ac9b1441ca1f9b8e4dc41915d93158287be4068e85ef75f3fb0",
+        "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json": "388260e08b7658b20736981e253a630e403148fac49f7170c706a89ee04c49e0",
+        "docs/compliance/jurisdictional/us-regional-compliance-kit-candidate.json": "df37d60e8d11201136fff58d4a0c3af7eeed401bb20658f551e9341a3c0328e8",
+        "docs/compliance/jurisdictional/cn-regional-compliance-kit-candidate.json": "cc2650f95671c8412f47b6e6bc85826b3a880ca4055e18402210a2bd522c8663",
+        "docs/compliance/jurisdictional/in-regional-compliance-kit-candidate.json": "790a862d3b35c4908435490b77e152d77cfacde1f23e73932f91eb553ec1ea40",
+        "docs/compliance/jurisdictional/jp-regional-compliance-kit-candidate.json": "42ff7f18648bb1c219032afeb30391b405de739da79ee0fd16abfda5ee9e9189",
+        "tests/platform/test_compliance_kits.py": "347fbc1a522120867258538cf860114eccc21c71978bfcf67ba835beb424f21a"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -28612,18 +28715,44 @@
       "requirement_id": "ZARC-ADP-001",
       "requirement": "ZARC shall run at least three paid pilots across vehicle, industrial and zonal or high-performance-compute segments with agreed scope, approved budget, named owner, measured outcomes and published results, including negative results.",
       "acceptance_criteria": "Each pilot has a signed scope, an approved budget, a named accountable owner, a baseline, measured outcomes and a published report; independent acceptance of the reported outcomes is recorded; negative or inconclusive results are retained; the report identifies the configuration and the evidence used.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-022; scope PORT, gate G5; allocated owner: Program Owner. Required evidence: Each pilot has a signed scope, an approved budget, a named accountable owner, a baseline, measured outcomes and a published report; independent acceptance of the reported outcomes is recorded; negative or inconclusive results are retained; the report identifies the configuration and the evidence used. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Revision-bound candidate review, not an acceptance run. src/engineering/local_exchange/prepared_pilot.py instruments the prepared-environment first-build and porting pilot measurement plan (phases, outcomes, retained failed attempts, baseline equivalence), and docs/governance/cr-010-commercial-pilot-direction.json records the three candidate pilot segments (vehicle, industrial, zonal or high-performance compute) with explicit UNALLOCATED slots and NOT RECORDED independent acceptance. tests/local_exchange/test_prepared_pilot.py (8 tests) passed at the reviewed revision. The obligation itself - three paid pilots with signed scope, approved budget, named accountable owner, measured outcomes and published reports including negative results - is commercial program work that no repository change can demonstrate. No approval or acceptance inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; linked unit selectors passed in the merged candidate tree; acceptance not run; no approval or acceptance inferred",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADP-001",
+        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "source_paths": [
+          "src/engineering/local_exchange/prepared_pilot.py",
+          "docs/governance/cr-010-commercial-pilot-direction.json"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_prepared_pilot.py"
+        ],
+        "workflow": null,
+        "scope": "Candidate mapping for ZARC-ADP-001 allocated to CMP-022; interfaces INT-018; gate G5; scope PORT; candidate prepared-environment first-build and porting pilot-measurement instrument plus the CR-010 commercial-pilot direction record naming the vehicle, industrial and zonal/HPC segments; linked unit tests pass at the reviewed revision; the three paid pilots themselves, signed scopes, approved budgets, named owners, measured outcomes and published reports remain open.",
+        "workflow_test_refs": [],
+        "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+        "reviewed_files": {
+          "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+          "src/engineering/local_exchange/prepared_pilot.py": "2dd332c941ca0287ee4d3ed8c8b704149249b468479b6ea547c5ba0f3be3283f",
+          "docs/governance/cr-010-commercial-pilot-direction.json": "76e25771a46f5588afd483d6ee81f985d6dcbc5fbc930150267f07f2c6764c09",
+          "tests/local_exchange/test_prepared_pilot.py": "4d949d8a1663e89367877ea4479980cae0c1b81d837c7e5dc9cea575104b77d9"
+        },
+        "retired_workflow": ".github/workflows/verify-engineering-services.yml",
+        "unit_test_ids": [
+          "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_exact_target_and_distinct_phase_labor",
+          "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_missed_first_build_and_retained_failed_attempt",
+          "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_failed_build_is_not_success",
+          "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_first_success_cannot_be_followed_by_more_attempts"
+        ]
+      },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/local_exchange/prepared_pilot.py": "2dd332c941ca0287ee4d3ed8c8b704149249b468479b6ea547c5ba0f3be3283f",
+        "docs/governance/cr-010-commercial-pilot-direction.json": "76e25771a46f5588afd483d6ee81f985d6dcbc5fbc930150267f07f2c6764c09",
+        "tests/local_exchange/test_prepared_pilot.py": "4d949d8a1663e89367877ea4479980cae0c1b81d837c7e5dc9cea575104b77d9"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -28769,16 +28898,42 @@
       "requirement_id": "ZARC-SEC-002",
       "requirement": "For each configuration with monitoring allocated by the approved cybersecurity risk assessment, ZARC shall provide a versioned, bounded security-event interface and accountable incident-review path, with approved event scope, data minimization, retention, loss reporting, and response authority. Monitoring shall not bypass existing control authority or impair independently allocated critical execution.",
       "acceptance_criteria": "Review the risk/control allocation and selected provider, event contract, retention and resource budgets. Execute benign normal, overload, unavailable-provider, and unauthorized-disclosure/response fixtures in an isolated environment. Reconcile generated, retained, dropped and refused event counts against the fixture, verify allocated timing and resource limits, and demonstrate that required evidence remains protected. Accountable security review records unresolved findings and selected response responsibilities.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The candidate inventory carries only a discovery-only record (associated workflow .github/workflows/verify-signed-records.yml retired); no versioned security-event interface, retention or incident-review implementation exists in this repository for CMP-016 via INT-012 (gate G4, scope P). Required evidence: Review the risk/control allocation and selected provider, event contract, retention and resource budgets. Execute benign normal, overload, unavailable-provider, and unauthorized-disclosure/response fixtures in an isolated environment. Reconcile generated, retained, dropped and refused event counts against the fixture, verify allocated timing and resource limits, and demonstrate that required evidence remains protected. Accountable security review records unresolved findings and selected response responsibilities. Absence of an implementation is recorded here as unassessed against execution, not as inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; register wave adoption tree 17c9dde35ba32e0feba777142bb64b9fdb1f8d7b",
-      "reviewed_base": "17c9dde35ba32e0feba777142bb64b9fdb1f8d7b",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Revision-bound candidate review, not an acceptance run. src/engineering/platform/security_events.py provides the versioned bounded security-event interface: explicit approved-class admission, capacity drop with latched pressure, retention sweep with counted expiry, fixed minimized record fields, digest-pinned event envelopes with tamper refusal, and an accountable acknowledgement ledger whose reviewer identity must be registered. tests/platform/test_security_events.py (11 tests) passed at the reviewed revision. The ten-class event taxonomy is the implementing agent's proposed scope, not a transcribed approval; overload, unavailable-provider and unauthorized-disclosure fixtures, allocated timing and resource-limit verification, native monitoring integration and accountable security review remain open. No approval or acceptance inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; linked unit selectors passed in the merged candidate tree; acceptance not run; no approval or acceptance inferred",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+      "candidate_link": {
+        "requirement_id": "ZARC-SEC-002",
+        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "source_paths": [
+          "src/engineering/platform/security_events.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_security_events.py"
+        ],
+        "workflow": null,
+        "scope": "Candidate mapping for ZARC-SEC-002 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate bounded, versioned security-event interface with retention, counted loss reporting and an accountable incident-review ledger; linked unit tests pass at the reviewed revision; the ten-class event taxonomy is a proposed scope pending accountable security-owner approval; overload, unavailable-provider and unauthorized-disclosure fixtures, allocated timing and resource budget verification, provider integration and acceptance remain open.",
+        "workflow_test_refs": [],
+        "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
+        "reviewed_files": {
+          "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+          "src/engineering/platform/security_events.py": "a681b80d3fc36dbf8d363f5933dd2b57b6e8b1ce75160a14816bdfe0eeee5382",
+          "tests/platform/test_security_events.py": "77bd766e2a202d3829439b8caf2a5906172745633ca4ada39a6ba21b2c9b81f9"
+        },
+        "retired_workflow": ".github/workflows/verify-signed-records.yml",
+        "unit_test_ids": [
+          "tests.platform.test_security_events.SecurityEventsTests.test_unknown_class_refuses_without_changing_accounting",
+          "tests.platform.test_security_events.SecurityEventsTests.test_capacity_drops_new_and_latches_pressure",
+          "tests.platform.test_security_events.SecurityEventsTests.test_retention_horizon_expires_counted_events",
+          "tests.platform.test_security_events.SecurityEventsTests.test_response_authority_and_incident_review_records",
+          "tests.platform.test_security_events.SecurityEventsTests.test_events_are_digest_pinned_and_tampering_is_refused"
+        ]
+      },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88",
-        "docs/requirements/5.0.0/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/platform/security_events.py": "a681b80d3fc36dbf8d363f5933dd2b57b6e8b1ce75160a14816bdfe0eeee5382",
+        "tests/platform/test_security_events.py": "77bd766e2a202d3829439b8caf2a5906172745633ca4ada39a6ba21b2c9b81f9"
       },
       "reviewed_allocation": {
         "kind": "requirement",

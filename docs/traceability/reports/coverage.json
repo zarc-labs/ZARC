@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:49e32a44a6da1f0570194fe9fd2c98b2241d63e64cf1af1d4902fcd190fa5403",
+  "input_digest": "sha256:d67a3975df1911b045eec3902e3d30313f6efd66beedc224c19ae2f44316a39f",
   "row_counts": {
     "BASELINE_REQUIREMENT": 382,
     "BASELINE_CLAUSE": 46,
@@ -49,32 +49,32 @@
     },
     {
       "name": "source_realization_traceability",
-      "numerator": 427,
+      "numerator": 428,
       "denominator": 428,
       "formula": "obligations with at least one candidate source path / controlled obligations",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 99.8,
+      "value": 100.0,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "unit_selector_traceability",
-      "numerator": 315,
+      "numerator": 320,
       "denominator": 382,
       "formula": "requirements with at least one explicit unit_test_ids selector (TR-11 census definition) / requirements",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 82.5,
+      "value": 83.8,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "test_path_traceability",
-      "numerator": 412,
+      "numerator": 417,
       "denominator": 428,
       "formula": "obligations with at least one candidate test path / controlled obligations (TR-05 census definition)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 96.3,
+      "value": 97.4,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
@@ -152,15 +152,15 @@
     "unlinked_requirement_denominators": {
       "unit_selector_gap": {
         "definition": "requirements without any explicit unit_test_ids selector (TR-11 census)",
-        "count": 67,
+        "count": 62,
         "denominator": 382
       },
       "test_path_gap": {
         "definition": "requirements whose candidate link carries no test_paths at all (TR-05 census)",
-        "count": 14,
+        "count": 9,
         "denominator": 382
       },
-      "resolution": "Both figures are correct for different questions. The 14-requirement figure counts requirements with no candidate test file linkage at all; the 67-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
+      "resolution": "Both figures are correct for different questions. The 9-requirement figure counts requirements with no candidate test file linkage at all; the 62-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
       "test_path_gap_subset_of_selector_gap": true
     },
     "native_ecu_fleet": {
@@ -180,12 +180,12 @@
         },
         "source_file": {
           "BASELINE_CLAUSE": 46,
-          "BASELINE_REQUIREMENT": 381,
+          "BASELINE_REQUIREMENT": 382,
           "CROSS_REPO_CANDIDATE": 0
         },
         "test_file": {
           "BASELINE_CLAUSE": 44,
-          "BASELINE_REQUIREMENT": 368,
+          "BASELINE_REQUIREMENT": 373,
           "CROSS_REPO_CANDIDATE": 0
         }
       },

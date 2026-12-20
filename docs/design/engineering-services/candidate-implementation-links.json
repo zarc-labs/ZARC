@@ -13102,22 +13102,34 @@
         "src/engineering/platform/processor_domains.py",
         "src/engineering/platform/isolation_budget.py",
         "src/engineering/simulation/host_domain_observations.py",
-        "src/engineering/simulation/host_resources.py"
+        "src/engineering/simulation/host_resources.py",
+        "src/engineering/platform/perception_traffic.py"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/platform/test_perception_traffic.py"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-023 allocated to CMP-019; interfaces INT-015; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-ADOPT-023 allocated to CMP-019; interfaces INT-015; gate G2; scope P; candidate perception-traffic allocation model bounds camera, radar and lidar streams through the isolation-budget reserve path with counted over-commit refusal; linked unit tests pass at the reviewed revision; the approved supervision/control contract limb, integrated execution on target and workload evidence remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
-        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
-        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
-        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
-        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/services/host_isolation.py": "1617dd507b7b7dc0883af97e8211739a882b87ff90e354f6d49fb47e340b36a6",
+        "src/engineering/platform/processor_domains.py": "0aac0179d7c897f7913f970d62dc4a2a6aea0f1e6a35ec290fe0d106bb0669e1",
+        "src/engineering/platform/isolation_budget.py": "eb162fdce7ba29c1d4fb32c995ae5887aed1ef17b3cee367f5cb29c756367619",
+        "src/engineering/simulation/host_domain_observations.py": "92fdb80edbb3076906639155fcd5c6137eae2f285bc17851dc5c3429c72ef86c",
+        "src/engineering/simulation/host_resources.py": "dbb932661fb2ba1490ea7a94ecece8a5a4d9c55cb66c18e1e18890c596fda43e",
+        "src/engineering/platform/perception_traffic.py": "6ae76fe701ede2fd9b28f2e113a15896a7bde559fba4e5fca4bb252cfc808a5e",
+        "tests/platform/test_perception_traffic.py": "5c1163658ace12e529f35c948f7bb73b3411e585798278eb2dba7fed3056cade"
       },
-      "retired_workflow": ".github/workflows/verify-renode-host.yml"
+      "retired_workflow": ".github/workflows/verify-renode-host.yml",
+      "unit_test_ids": [
+        "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_all_modality_allocation_at_exact_budget_passes",
+        "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_one_tick_over_any_metric_refuses_without_trace",
+        "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_unapproved_modality_and_profile_are_refused_as_unknown_class",
+        "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_path_without_budget_and_envelope_oversubscription_are_refused",
+        "tests.platform.test_perception_traffic.PerceptionTrafficTests.test_window_advances_once_and_retires_frame_leases"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-006",
@@ -15109,29 +15121,29 @@
       "requirement_id": "ZARC-STD-059",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "src/engineering/services/barrier_review.py",
+        "docs/governance/participation-barrier-review-candidate.json"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/engineering_services/test_barrier_review.py"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-059 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-STD-059 allocated to CMP-028; gate D; scope D; candidate participation-barrier register validator with an authored candidate register identifying accessibility, contributor-cost and geographical barriers and mitigations; linked unit tests pass at the reviewed revision; the review with actual participants, outcome verification and acceptance remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/services/barrier_review.py": "c0fdfc1c63b4bd2f534e7c5db3c9c00acd7fb4512f7f91b74d19455e3f34319b",
+        "docs/governance/participation-barrier-review-candidate.json": "c9b03e8ea339563f1ff8076d94bfe9569a2eb4937514049f64edd90580264c60",
+        "tests/engineering_services/test_barrier_review.py": "0e3cef67cbdb5c7af2fef2a48536c84f321d5ad7f0404d4153d7279526bd500d"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_human_limb_stays_not_run_when_every_row_is_reviewed",
+        "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_outcome_claiming_tokens_and_unknown_kinds_refused",
+        "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_participant_and_claim_fields_cannot_manufacture_a_review",
+        "tests.engineering_services.test_barrier_review.BarrierReviewTests.test_authored_register_identifies_every_named_kind"
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-001",
@@ -15337,29 +15349,37 @@
       "requirement_id": "ZARC-GOV-003",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "src/engineering/platform/compliance_kits.py",
+        "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json",
+        "docs/compliance/jurisdictional/us-regional-compliance-kit-candidate.json",
+        "docs/compliance/jurisdictional/cn-regional-compliance-kit-candidate.json",
+        "docs/compliance/jurisdictional/in-regional-compliance-kit-candidate.json",
+        "docs/compliance/jurisdictional/jp-regional-compliance-kit-candidate.json"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/platform/test_compliance_kits.py"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-GOV-003 allocated to CMP-028; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-GOV-003 allocated to CMP-028; gate G5; scope PORT; candidate jurisdictional compliance-kit validator with five authored EU, US, CN, IN and JP kit records covering privacy, export control, homologation and localization clause areas; linked unit tests pass at the reviewed revision; kits assert no legal compliance claim, clause mappings await accountable owner assignment and review, and acceptance remains open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/platform/compliance_kits.py": "fcf4fe70ffce5ac9b1441ca1f9b8e4dc41915d93158287be4068e85ef75f3fb0",
+        "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json": "388260e08b7658b20736981e253a630e403148fac49f7170c706a89ee04c49e0",
+        "docs/compliance/jurisdictional/us-regional-compliance-kit-candidate.json": "df37d60e8d11201136fff58d4a0c3af7eeed401bb20658f551e9341a3c0328e8",
+        "docs/compliance/jurisdictional/cn-regional-compliance-kit-candidate.json": "cc2650f95671c8412f47b6e6bc85826b3a880ca4055e18402210a2bd522c8663",
+        "docs/compliance/jurisdictional/in-regional-compliance-kit-candidate.json": "790a862d3b35c4908435490b77e152d77cfacde1f23e73932f91eb553ec1ea40",
+        "docs/compliance/jurisdictional/jp-regional-compliance-kit-candidate.json": "42ff7f18648bb1c219032afeb30391b405de739da79ee0fd16abfda5ee9e9189",
+        "tests/platform/test_compliance_kits.py": "347fbc1a522120867258538cf860114eccc21c71978bfcf67ba835beb424f21a"
       },
-      "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
+      "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
+      "unit_test_ids": [
+        "tests.platform.test_compliance_kits.ComplianceKitTests.test_all_five_authored_kits_validate_as_a_portfolio",
+        "tests.platform.test_compliance_kits.ComplianceKitTests.test_missing_and_duplicate_jurisdiction_refused",
+        "tests.platform.test_compliance_kits.ComplianceKitTests.test_compliance_asserting_status_refused_by_name",
+        "tests.platform.test_compliance_kits.ComplianceKitTests.test_ownerless_and_malformed_rows_refused"
+      ]
     },
     {
       "requirement_id": "ZARC-STD-008",
@@ -15823,28 +15843,29 @@
       "requirement_id": "ZARC-ADP-001",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/model_admission.py",
-        "src/engineering/platform/model_drift.py",
-        "src/engineering/platform/inference_runtime.py",
-        "src/engineering/platform/inference_provider.py",
-        "src/engineering/platform/inference_evaluation.py",
-        "src/engineering/platform/inference_input_quality.py"
+        "src/engineering/local_exchange/prepared_pilot.py",
+        "docs/governance/cr-010-commercial-pilot-direction.json"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/local_exchange/test_prepared_pilot.py"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADP-001 allocated to CMP-022; interfaces INT-018; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-ADP-001 allocated to CMP-022; interfaces INT-018; gate G5; scope PORT; candidate prepared-environment first-build and porting pilot-measurement instrument plus the CR-010 commercial-pilot direction record naming the vehicle, industrial and zonal/HPC segments; linked unit tests pass at the reviewed revision; the three paid pilots themselves, signed scopes, approved budgets, named owners, measured outcomes and published reports remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/platform/model_admission.py": "65a4849c2c63af53c68f44e4fbf0759353486420c18b5a69301edc2f031373d6",
-        "src/engineering/platform/model_drift.py": "3bb842b7f25c96bd0d6c9134f4f990d83acbdfdceb7a49190a073542bb6c3d42",
-        "src/engineering/platform/inference_runtime.py": "0db4d48acb9d620d12ad6b6c4d5f042441a0758953769c5ddeb8f51287e53a85",
-        "src/engineering/platform/inference_provider.py": "673b240b83bb85838b4de01d158eef14ed9439a595e2d6372afe059dd2150d92",
-        "src/engineering/platform/inference_evaluation.py": "aaa2faa0ce9058e68006c09ddf838aa8c16ea51dabafe36903f9013d333359c7",
-        "src/engineering/platform/inference_input_quality.py": "485155f0e011586d4947c087a46c32cfd308cc3724493a26742864fc692bd4c4"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/local_exchange/prepared_pilot.py": "2dd332c941ca0287ee4d3ed8c8b704149249b468479b6ea547c5ba0f3be3283f",
+        "docs/governance/cr-010-commercial-pilot-direction.json": "76e25771a46f5588afd483d6ee81f985d6dcbc5fbc930150267f07f2c6764c09",
+        "tests/local_exchange/test_prepared_pilot.py": "4d949d8a1663e89367877ea4479980cae0c1b81d837c7e5dc9cea575104b77d9"
       },
-      "retired_workflow": ".github/workflows/verify-engineering-services.yml"
+      "retired_workflow": ".github/workflows/verify-engineering-services.yml",
+      "unit_test_ids": [
+        "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_exact_target_and_distinct_phase_labor",
+        "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_missed_first_build_and_retained_failed_attempt",
+        "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_failed_build_is_not_success",
+        "tests.local_exchange.test_prepared_pilot.PreparedPilotTests.test_first_success_cannot_be_followed_by_more_attempts"
+      ]
     },
     {
       "requirement_id": "ZARC-SAF-002",
@@ -15868,16 +15889,29 @@
     {
       "requirement_id": "ZARC-SEC-002",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
+      "source_paths": [
+        "src/engineering/platform/security_events.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_security_events.py"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-SEC-002 allocated to CMP-016; interfaces INT-012; gate G4; scope P; no security-event interface, retention, or incident-review implementation exists in this repository; discovery-only record, TEST LINK OPEN; acceptance not demonstrated.",
+      "scope": "Candidate mapping for ZARC-SEC-002 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate bounded, versioned security-event interface with retention, counted loss reporting and an accountable incident-review ledger; linked unit tests pass at the reviewed revision; the ten-class event taxonomy is a proposed scope pending accountable security-owner approval; overload, unavailable-provider and unauthorized-disclosure fixtures, allocated timing and resource budget verification, provider integration and acceptance remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "956fcaf2962568ed9b91dbc11f5ce8beb75c7027",
+      "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/platform/security_events.py": "a681b80d3fc36dbf8d363f5933dd2b57b6e8b1ce75160a14816bdfe0eeee5382",
+        "tests/platform/test_security_events.py": "77bd766e2a202d3829439b8caf2a5906172745633ca4ada39a6ba21b2c9b81f9"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.platform.test_security_events.SecurityEventsTests.test_unknown_class_refuses_without_changing_accounting",
+        "tests.platform.test_security_events.SecurityEventsTests.test_capacity_drops_new_and_latches_pressure",
+        "tests.platform.test_security_events.SecurityEventsTests.test_retention_horizon_expires_counted_events",
+        "tests.platform.test_security_events.SecurityEventsTests.test_response_authority_and_incident_review_records",
+        "tests.platform.test_security_events.SecurityEventsTests.test_events_are_digest_pinned_and_tampering_is_refused"
+      ]
     }
   ]
 }

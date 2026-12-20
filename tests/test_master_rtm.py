@@ -258,9 +258,9 @@ class MasterRtmPointerTests(unittest.TestCase):
                 self.assertTrue((ROOT / path).exists(), path)
         counts = Counter(row["row_class"] for row in self.baseline
                          if row["source_file"] != "-")
-        self.assertEqual(counts["BASELINE_REQUIREMENT"], 381)
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 382)
         self.assertEqual(counts["BASELINE_CLAUSE"], 46)
-        self.assertEqual(sum(counts.values()), 427)
+        self.assertEqual(sum(counts.values()), 428)
 
     def test_test_file_pointers_mirror_the_mapping_register_exactly(self):
         expected = {}
@@ -277,9 +277,9 @@ class MasterRtmPointerTests(unittest.TestCase):
                 self.assertTrue((ROOT / path).exists(), path)
         counts = Counter(row["row_class"] for row in self.baseline
                          if row["test_file"] != "-")
-        self.assertEqual(counts["BASELINE_REQUIREMENT"], 368)
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 373)
         self.assertEqual(counts["BASELINE_CLAUSE"], 44)
-        self.assertEqual(sum(counts.values()), 412)
+        self.assertEqual(sum(counts.values()), 417)
 
     def test_cross_repo_rows_carry_no_in_tree_pointers(self):
         for row in self.rows:
@@ -353,9 +353,9 @@ class MasterRtmMetricTests(unittest.TestCase):
                 self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
-        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 315)
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 320)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 382)
-        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 412)
+        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 417)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 428)
         self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 0)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
@@ -369,8 +369,8 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        self.assertEqual(gap["unit_selector_gap"]["count"], 67)
-        self.assertEqual(gap["test_path_gap"]["count"], 14)
+        self.assertEqual(gap["unit_selector_gap"]["count"], 62)
+        self.assertEqual(gap["test_path_gap"]["count"], 9)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
 
@@ -388,10 +388,10 @@ class MasterRtmMetricTests(unittest.TestCase):
                          {"BASELINE_REQUIREMENT": 382, "BASELINE_CLAUSE": 0,
                           "CROSS_REPO_CANDIDATE": 0})
         self.assertEqual(entry["populated_rows_by_class"]["source_file"],
-                         {"BASELINE_REQUIREMENT": 381, "BASELINE_CLAUSE": 46,
+                         {"BASELINE_REQUIREMENT": 382, "BASELINE_CLAUSE": 46,
                           "CROSS_REPO_CANDIDATE": 0})
         self.assertEqual(entry["populated_rows_by_class"]["test_file"],
-                         {"BASELINE_REQUIREMENT": 368, "BASELINE_CLAUSE": 44,
+                         {"BASELINE_REQUIREMENT": 373, "BASELINE_CLAUSE": 44,
                           "CROSS_REPO_CANDIDATE": 0})
 
 
