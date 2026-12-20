@@ -154,10 +154,12 @@ class SecurityEventsTests(unittest.TestCase):
         model = self.model(retention=1, capacity=MAX_EVENTS)
         first = model.record("isolation_pressure", 0)[1]
         second = model.record("isolation_pressure", 4)[1]
+        third = model.record("isolation_pressure", 0)[1]
         model.set_reviewer("reviewer-1")
         self.assertEqual(model.ack(first, "TRIAGE"), ("OK", first))
-        self.assertEqual(model.sweep(4), 1)
+        self.assertEqual(model.sweep(4), 2)
         self.assertEqual(model.ack(first, "CLOSE"), ("CONFLICT", None))
+        self.assertEqual(model.ack(third, "CLOSE"), ("EXPIRED", None))
         self.assertEqual(model.report()["review"]["acknowledged"], 1)
         self.assertEqual(model.report()["review"]["retained_unacknowledged"], 1)
         self.assertEqual(model.ack(999, "CLOSE"), ("UNKNOWN_EVENT", None))
