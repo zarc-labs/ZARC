@@ -117,7 +117,7 @@ def validate_kit(kit):
         "row_count": len(rows),
         "categories_covered": sorted({category_of(row["clause_area"]) for row in rows}),
         "requirement_ids": sorted({value for row in rows for value in row["applicable_requirement_ids"]}),
-        "unreviewed_rows": len(rows) - declared,
+        "unreviewed_rows": sum(row["status"] == UNREVIEWED for row in rows),
         "declared_reviewed_rows": declared,
         # True only as a consequence of the checks above: the envelope had to carry a
         # well-formed release identifier and a non-empty scope. It is not a review finding.

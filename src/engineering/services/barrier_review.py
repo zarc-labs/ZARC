@@ -132,7 +132,7 @@ def validate_register(register):
         "material_barriers": sum(row["materiality"] == MATERIAL for row in rows),
         "mitigations_documented": len(rows),
         "declared_reviewed_rows": declared,
-        "unreviewed_rows": len(rows) - declared,
+        "unreviewed_rows": sum(row["review_status"] == UNREVIEWED for row in rows),
         "external_participant_count": len(participants),
         # The obligation's acceptance limb. Declared participants make the limb
         # addressable, not executed: only an attached accountable review could move it,
