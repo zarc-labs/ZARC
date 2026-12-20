@@ -439,6 +439,9 @@ class AuthorityBoundaryTests(unittest.TestCase):
         (scratch / victim).write_bytes(b"corrupted under a trusted label")
         for label in ("explicit root", "$OAIF2_ROOT"):
             with self.subTest(source=label):
+                # Record presence, restore unconditionally: when the variable was
+                # originally unset, the scratch dir must not leak into os.environ.
+                present = "OAIF2_ROOT" in os.environ
                 saved = os.environ.pop("OAIF2_ROOT", None)
                 try:
                     if label == "$OAIF2_ROOT":
@@ -449,7 +452,8 @@ class AuthorityBoundaryTests(unittest.TestCase):
                         with self.assertRaises(authority.DigestMismatch):
                             authority.resolve(pin, victim, root=scratch)
                 finally:
-                    if saved is not None:
+                    os.environ.pop("OAIF2_ROOT", None)
+                    if present:
                         os.environ["OAIF2_ROOT"] = saved
 
 

@@ -215,14 +215,14 @@ def section_overview(run, steps, doctor, renode, boot, session, vehicle, complet
         cards.append((str(len(grants)), "native session grants",
                       str(session.get("clock", "LOGICAL_GRANT_ONLY")).replace("_", " ").lower()))
     if vehicle:
-        cards.append((str(vehicle.get("grants", "?")), "vehicle grants",
+        cards.append((esc(str(vehicle.get("grants", "?"))), "vehicle grants",
                       f"{len(vehicle.get('admitted_grants') or [])} admitted"))
     if connected:
         good = sum(1 for row in connected if row.get("status") == "PASS")
         cards.append((f"{good}/{len(connected)}", "connected ECU cases",
                       "4 native ECUs, CAN FD + Ethernet"))
     if completion:
-        cards.append((str(completion.get("completion", "?")), "VHL criteria accepted",
+        cards.append((esc(str(completion.get("completion", "?"))), "VHL criteria accepted",
                       "independently admitted evidence only"))
     if doctor:
         cards.append((esc(doctor.get("zephyr_sdk_version", "?")), "Zephyr SDK",

@@ -341,6 +341,10 @@ def publication(path):
         if element.tag.endswith("}tbl"):
             rows = [[paragraph_text(cell) for cell in row.findall("w:tc", NAMESPACE)]
                     for row in element.findall("w:tr", NAMESPACE)]
+            # A zero-row table (legal OOXML) or a row without cells has no header
+            # to classify by; refuse explicitly instead of indexing rows[0].
+            require(rows and rows[0],
+                    f"{path.name}: a table with no rows or no cells cannot be classified")
             if rows[0] == ["Need", "Engineering problem to address"]:
                 require("needs" not in tables, "duplicate needs table")
                 tables["needs"] = [{"ID": key, "Need": value} for key, value in rows[1:]]

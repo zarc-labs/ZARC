@@ -10,7 +10,7 @@ from engineering.local_exchange.native_recipient_review import review_vehicle_de
 from engineering.local_exchange.serialization import load_json, sha256_file, sha256_object
 from engineering.simulation.provider import ROLES, VARIANTS
 
-PROFILES = Path("tests/fixtures/local-engineering/native-recipient-profiles.json")
+PROFILES = Path(__file__).resolve().parents[2] / "tests/fixtures/local-engineering/native-recipient-profiles.json"
 
 
 class NativeRecipientReviewTests(unittest.TestCase):

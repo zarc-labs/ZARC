@@ -81,6 +81,7 @@ jobs:
 
       - name: Report the baseline approval state
         run: |
+          set -o pipefail
           python3 -m engineering governance baseline-approval status | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Record smoke scope
