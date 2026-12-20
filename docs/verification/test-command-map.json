@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 81,
+      "aggregate_only": 82,
       "specialized": 7,
-      "suites": 88
+      "suites": 89
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2141,6 +2141,9 @@
     "tests/platform/test_intent_arbitration.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_interference_allocation.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_interoperability.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3785,11 +3788,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 605,
-    "suites_only_in_aggregate_campaign": 228,
-    "suites_under_tests": 559,
+    "suites": 606,
+    "suites_only_in_aggregate_campaign": 229,
+    "suites_under_tests": 560,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 248
+    "suites_with_one_executor": 249
   },
   "uncovered_unexempt": []
 }
