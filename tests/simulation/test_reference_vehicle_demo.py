@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 import unittest
+from engineering.simulation.closed_loop_scenario import SCHEMA
+from engineering.simulation.fault_case_matrix import (CONTAINMENT, PHASES,
+                                                     FaultCase, FaultCaseMatrix,
+                                                     sensor_unavailability_containment)
 from engineering.simulation.reference_vehicle_demo import build_demo, run_demo
 from engineering.simulation.reference_topology import fingerprint
 
@@ -57,6 +61,76 @@ class WholeVehicleTests(unittest.TestCase):
         self.assertGreater(self.outputs[2]["thermal"]["temp"],20)
         self.assertEqual(self.outputs[6]["observer"]["angle"],12)
         self.assertEqual(self.outputs[6]["observer"]["media"],2)
+
+
+class FaultCaseMatrixTests(unittest.TestCase):
+    """ZARC-ADOPT-050: benign startup/operation/shutdown fault allocation."""
+
+    def matrix(self):
+        return FaultCaseMatrix((
+            FaultCase("STARTUP", "readiness-unavailable", "UNAVAILABLE", True),
+            FaultCase("OPERATION", "sensor-unavailable", "ZERO_DRIVE", True),
+            FaultCase("OPERATION", "deadline-expiry", "TIMEOUT", True),
+            FaultCase("SHUTDOWN", "reclaim-unconfirmed", "REVIEW_REQUIRED", False),
+        ))
+
+    def test_allocates_a_benign_case_for_every_lifecycle_phase(self):
+        matrix = self.matrix()
+        phases = {case.phase for case in matrix.cases()}
+        self.assertEqual(phases, set(PHASES))
+        self.assertTrue(all(case.expected_outcome in CONTAINMENT for case in matrix.cases()))
+        # The allocation is a benign declaration, never an acceptance or a HIL run.
+
+    def test_a_phase_without_a_case_is_refused(self):
+        with self.assertRaises(ValueError):
+            FaultCaseMatrix((FaultCase("STARTUP", "a", "UNAVAILABLE", True),
+                             FaultCase("OPERATION", "b", "ZERO_DRIVE", True)))
+
+    def test_unbounded_expected_outcome_is_never_benign(self):
+        with self.assertRaises(ValueError):
+            FaultCase("OPERATION", "x", "LOSS_OF_CONTROL", True)
+        with self.assertRaises(ValueError):
+            FaultCase("OPERATION", "x", "ACCEPTED", True)
+
+    def test_verification_realises_only_exact_containment_matches(self):
+        matrix = self.matrix()
+        observations = {("STARTUP", "readiness-unavailable"): "UNAVAILABLE",
+                        ("OPERATION", "sensor-unavailable"): "ZERO_DRIVE",
+                        ("OPERATION", "deadline-expiry"): "TIMEOUT",
+                        ("SHUTDOWN", "reclaim-unconfirmed"): "REVIEW_REQUIRED"}
+        result = matrix.verify(observations)
+        self.assertEqual(result["result"], "REALIZED")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(result["hardware_in_the_loop"], "NOT RUN")
+
+    def test_missing_and_unexpected_observations_are_gaps_not_passes(self):
+        matrix = self.matrix()
+        # The shutdown case has no observation and the startup case is unbounded.
+        observations = {("OPERATION", "sensor-unavailable"): "ZERO_DRIVE",
+                        ("OPERATION", "deadline-expiry"): "TIMEOUT",
+                        ("STARTUP", "readiness-unavailable"): "UNBOUNDED"}
+        result = matrix.verify(observations)
+        self.assertEqual(result["result"], "GAP")
+        by_case = {(row["phase"], row["fault_id"]): row["status"] for row in result["cases"]}
+        self.assertEqual(by_case[("SHUTDOWN", "reclaim-unconfirmed")], "MISSING")
+        self.assertEqual(by_case[("STARTUP", "readiness-unavailable")], "UNBOUNDED")
+
+    def test_operation_case_is_grounded_in_the_functional_fixture(self):
+        # The allocated OPERATION sensor-unavailability expectation is realised by
+        # the real closed-loop functional fixture, not a synthetic observation map.
+        scenario = {"schema": SCHEMA, "seed": 42, "steps": 4,
+                    "initial_speed_mm_s": 1000, "targets_mm_s": [3000, 3000, 3000, 0],
+                    "sensor_unavailable_steps": [1]}
+        self.assertEqual(sensor_unavailability_containment(scenario), "ZERO_DRIVE")
+
+    def test_unexercised_sensor_fault_is_not_reported_as_containment(self):
+        # A scenario that never exercises the fault realises no containment, which
+        # is surfaced as NOT_DEMONSTRATED rather than passed as ZERO_DRIVE.
+        scenario = {"schema": SCHEMA, "seed": 42, "steps": 2,
+                    "initial_speed_mm_s": 1000, "targets_mm_s": [3000, 3000],
+                    "sensor_unavailable_steps": []}
+        self.assertEqual(sensor_unavailability_containment(scenario), "NOT_DEMONSTRATED")
+
 
 if __name__ == "__main__":
     unittest.main()
