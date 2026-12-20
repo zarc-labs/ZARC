@@ -10,7 +10,7 @@ from engineering.services.policy import gate
 from engineering.services.deployment import State,stage,activate,health
 from engineering.services.evidence import record,verify
 
-def fixture(): return load_json(Path("tests/fixtures/engineering-services/composition.json"))
+def fixture(): return load_json(Path(__file__).resolve().parents[2] / "tests/fixtures/engineering-services/composition.json")
 class CompositionTests(unittest.TestCase):
     def test_exact_budget_and_order(self):
         m=fixture();m["budgets"]={"ram_bytes":512,"flash_bytes":2048,"cpu_permille":200}

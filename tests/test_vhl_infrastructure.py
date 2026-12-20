@@ -250,13 +250,15 @@ class InventoryValidationTests(unittest.TestCase):
 class ScenarioSchemaTests(unittest.TestCase):
     def test_scenario_template_valid(self):
         scenario_path = Path("simulation/virtual-lab/scenarios/scn-func-001-body-switch-pwm.json")
-        if scenario_path.exists():
-            scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
-            self.assertIn("id", scenario)
-            self.assertIn("name", scenario)
-            self.assertIn("category", scenario)
-            self.assertIn("requirements", scenario)
-            self.assertRegex(scenario["id"], r"^SCN-[A-Z]+-\d{3}$")
+        # The scenario template is committed and in-repo invocations run from the
+        # repository root, so an absent file is a real failure, never a silent pass.
+        self.assertTrue(scenario_path.is_file(), f"scenario template is absent: {scenario_path}")
+        scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
+        self.assertIn("id", scenario)
+        self.assertIn("name", scenario)
+        self.assertIn("category", scenario)
+        self.assertIn("requirements", scenario)
+        self.assertRegex(scenario["id"], r"^SCN-[A-Z]+-\d{3}$")
 
 
 if __name__ == "__main__":

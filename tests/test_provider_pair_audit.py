@@ -60,7 +60,10 @@ class ProviderPairTest(unittest.TestCase):
     def test_actual_compiler_transitive_header(self):
         self.source.write_text('#include "common.h"\nint core(void) { return VALUE; }\n')
         self.header.write_text('#include "../private.h"\n')
-        subprocess.run(['cc', '-M', '-ffreestanding', '-MF', str(self.depfile), str(self.source)],
+        # The depfile format reserves backslash and a second colon, so the source
+        # is named relative to cwd and the strict parser can accept the record.
+        subprocess.run(['cc', '-M', '-ffreestanding', '-MF', str(self.depfile),
+                        self.source.relative_to(self.root).as_posix()],
                        check=True, cwd=self.root, timeout=10)
         result = self.audit()
         self.assertEqual(result['gate'], 'HOLD')
@@ -78,7 +81,8 @@ class ProviderPairTest(unittest.TestCase):
             subprocess.run(['cc', str(self.source), str(provider), '-o', str(executable)],
                            check=True, timeout=10)
             subprocess.run([str(executable)], check=True, timeout=10)
-            subprocess.run(['cc', '-M', '-ffreestanding', '-MF', str(self.depfile), str(self.source)],
+            subprocess.run(['cc', '-M', '-ffreestanding', '-MF', str(self.depfile),
+                            self.source.relative_to(self.root).as_posix()],
                            check=True, cwd=self.root, timeout=10)
             reports.append(self.audit(profile, 'HOST'))
         self.assertEqual(compare_pair(*reports)['gate'], 'PASS')

@@ -21,7 +21,7 @@ class BundleTests(unittest.TestCase):
             subprocess.run([sys.executable,"-m","engineering.local_exchange","demo",
                 "--out",str(root/"h0"),"--created","2026-01-01T00:00:00Z"],
                 check=True,stdout=subprocess.DEVNULL)
-            scenario=Path("simulation/vehicle/scenario.json")
+            scenario=Path(__file__).resolve().parents[2] / "simulation/vehicle/scenario.json"
             evidence=root/"captures"
             for variant,duty in VARIANTS.items():
                 target=evidence/variant
