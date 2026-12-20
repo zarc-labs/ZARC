@@ -71,3 +71,63 @@ def admit(id,version,operations,max_logical_bytes):
                 raise ValueError('selected contract not supported')
             return c
     raise ValueError('unsupported provider edition')
+
+
+# Independent bounded vocabularies: a corrupted or edited declaration table
+# fails conformance instead of redefining what is legal.
+ORDERING_VOCABULARY=frozenset((
+    'FIFO_BYTES_PER_CONNECTION','UNARY_CORRELATION','TOKEN_CORRELATION',
+    'SERVICE_FUTURE_CORRELATION','QUERY_CORRELATION','ORDERED_BYTES_PER_STREAM',
+    'ONE_RESPONSE_PER_REQUEST','ORDERED_MESSAGES_PER_CONNECTION'))
+DELIVERY_VOCABULARY=frozenset((
+    'ONE_REQUEST_RESPONSE_NO_RETRY','ONE_RPC_OUTCOME_OR_UNKNOWN',
+    'QOS1_MAY_DUPLICATE_PROVIDER_CACHE_NOT_DURABLE',
+    'RELIABLE_BOUNDED_HISTORY_NOT_EXACTLY_ONCE','REJECT_MULTIPLE_OR_MISSING_REPLIES',
+    'ONE_STREAM_OUTCOME_OR_UNKNOWN'))
+BACKPRESSURE_VOCABULARY=frozenset((
+    'FINITE_LISTENER_AND_FRAME_LIMIT','SINGLE_SERVER_CONCURRENT_RPC_AND_FRAME_LIMIT',
+    'FINITE_QOS1_ACK_AND_REPLY_WAIT','KEEP_LAST_8_RESOURCE_LIMIT_8',
+    'SINGLE_EXECUTOR_FINITE_SERVICE_AND_REPLY_WAIT','NONBLOCKING_PROVIDER_GUARD_AND_TIMEOUT',
+    'BOUNDED_STREAM_BYTES_AND_FOUR_TASKS','FINITE_SERVER_FRAME_AND_SOCKET_TIMEOUT',
+    'FOUR_CONNECTIONS_QUEUE_ONE_FRAME_LIMIT'))
+FAILURE_OUTCOMES=frozenset(outcome for _,outcome in FAILURES)
+
+
+def conformance():
+    """Per-binding capability/mapping conformance for every selected host provider.
+
+    Each published declaration is checked against the independent bounded
+    vocabularies, the complete failure inventory and the declared operation
+    coverage. A pass is DECLARED_CONFORMANT for the selected local host
+    fixture only: measured provider resource bounds and production transport
+    conformance are not established here.
+    """
+    records=[]
+    for c in contracts():
+        failures=dict(c.failure_mapping)
+        if len(failures)!=len(c.failure_mapping):
+            raise ValueError('duplicate failure mapping entry')
+        if set(failures)!={name for name,_ in FAILURES}:
+            raise ValueError('failure mapping does not cover the declared inventory')
+        if any(outcome not in FAILURE_OUTCOMES for outcome in failures.values()):
+            raise ValueError('failure target outside the bounded outcome vocabulary')
+        if c.ordering not in ORDERING_VOCABULARY:
+            raise ValueError('ordering declaration outside the bounded vocabulary')
+        if c.delivery not in DELIVERY_VOCABULARY:
+            raise ValueError('delivery declaration outside the bounded vocabulary')
+        if c.backpressure not in BACKPRESSURE_VOCABULARY:
+            raise ValueError('backpressure declaration outside the bounded vocabulary')
+        if c.operations!=tuple(sorted(OPERATIONS)):
+            raise ValueError('operation coverage does not match the declared inventory')
+        if not 1<=c.max_logical_bytes<=MAX_FRAME:
+            raise ValueError('declared frame size outside the bounded inventory')
+        if c.scope!='SELECTED_LOCAL_HOST_FIXTURE':
+            raise ValueError('undeclared conformance scope')
+        records.append({'id':c.id,'version':c.version,'ordering':c.ordering,
+                        'delivery':c.delivery,'backpressure':c.backpressure,
+                        'max_logical_bytes':c.max_logical_bytes,
+                        'failure_mapping':failures,'operations':list(c.operations),
+                        'scope':c.scope,'status':'DECLARED_CONFORMANT'})
+    return {'schema':'zarc.host-transport-conformance/1','contracts':records,
+            'measured_provider_resource_bounds':'NOT RUN',
+            'production_transport_conformance':'NOT RUN','acceptance':'NOT RUN'}
