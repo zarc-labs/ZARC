@@ -45,9 +45,70 @@ def date(value):
     return dt.date.fromisoformat(value)
 
 
-def evaluate(register, inventory, as_of, cadence_days=30):
+POLICY_FIELDS = {"schema", "id", "version", "upgrade_rules"}
+POLICY_RULES = {"patch", "minor", "major"}
+POLICY_VALUES = {"allowed", "review", "refused"}
+
+
+def policy_digest(policy):
+    return hashlib.sha256(json.dumps(policy, sort_keys=True, separators=(",", ":"),
+                                     ensure_ascii=True).encode("utf-8")).hexdigest()
+
+
+def validate_upgrade_policy(policy, upgrade_policy_sha256):
+    """Bind the caller-retained approved upgrade policy by digest."""
+    require(isinstance(policy, dict) and set(policy) == POLICY_FIELDS,
+            "invalid upgrade policy fields")
+    require(policy["schema"] == "zarc.upgrade-policy/1", "unsupported upgrade policy schema")
+    require(all(isinstance(policy[k], str) and policy[k].strip() for k in ("id", "version")),
+            "invalid upgrade policy identity")
+    rules = policy["upgrade_rules"]
+    require(isinstance(rules, dict) and set(rules) == POLICY_RULES,
+            "invalid upgrade rule set")
+    require(all(isinstance(v, str) and v in POLICY_VALUES for v in rules.values()),
+            "invalid upgrade rule value")
+    require(isinstance(upgrade_policy_sha256, str)
+            and re.fullmatch(r"[0-9a-f]{64}", upgrade_policy_sha256),
+            "invalid upgrade policy digest")
+    require(policy_digest(policy) == upgrade_policy_sha256,
+            "upgrade policy differs from retained digest")
+    return policy
+
+
+def _version_class(current, latest):
+    pattern = r"[0-9]+\.[0-9]+\.[0-9]+"
+    if not (isinstance(current, str) and re.fullmatch(pattern, current)
+            and isinstance(latest, str) and re.fullmatch(pattern, latest)):
+        return "undeclared"
+    old = tuple(int(part) for part in current.split("."))
+    new = tuple(int(part) for part in latest.split("."))
+    if new == old:
+        return "none"
+    if new < old:
+        return "regression"
+    if new[0] != old[0]:
+        return "major"
+    if new[1] != old[1]:
+        return "minor"
+    return "patch"
+
+
+def _policy_finding(item, policy):
+    klass = _version_class(item["version"], item["latest"])
+    rule = policy["upgrade_rules"].get(klass)
+    return {"class": klass, "rule": rule, "policy_id": policy["id"],
+            "policy_version": policy["version"],
+            "current": item["version"], "latest": item["latest"]}
+
+
+def evaluate(register, inventory, as_of, cadence_days=30,
+             upgrade_policy=None, upgrade_policy_sha256=None):
     require(type(cadence_days) is int and 1 <= cadence_days <= 90, "invalid cadence")
     require(isinstance(inventory, list), "inventory must be a list")
+    policy = None
+    if upgrade_policy is not None:
+        require(upgrade_policy_sha256 is not None, "upgrade policy requires its retained digest")
+        policy = validate_upgrade_policy(upgrade_policy, upgrade_policy_sha256)
     resolved = {}
     for item in inventory:
         require(isinstance(item, dict) and set(item) == FIELDS, "invalid inventory fields")
@@ -88,13 +149,30 @@ def evaluate(register, inventory, as_of, cadence_days=30):
                     reasons.append("attribution missing")
                 elif not reasons:
                     notices.append(f"{key} {baseline['name']} {item['version']}\n{item['notice'].strip()}")
-        report.append({"id": key, **baseline, "review": item,
-                       "status": "HOLD" if reasons else "REVIEW_INPUT_PRESENT", "reasons": reasons})
+        finding = _policy_finding(item, policy) if policy is not None and item is not None else None
+        if finding is not None:
+            if finding["class"] == "undeclared":
+                reasons.append("version class undeclarable under approved policy")
+            elif finding["class"] == "regression":
+                reasons.append("version regression not covered by approved policy")
+            elif finding["rule"] == "refused":
+                reasons.append("upgrade refused by approved policy " + policy["id"])
+            elif finding["rule"] == "review":
+                reasons.append("upgrade requires review under approved policy " + policy["id"])
+        row = {"id": key, **baseline, "review": item,
+               "status": "HOLD" if reasons else "REVIEW_INPUT_PRESENT", "reasons": reasons}
+        if policy is not None:
+            row["policy_finding"] = finding
+        report.append(row)
     hold = sum(row["status"] == "HOLD" for row in report)
-    return {"as_of": as_of.isoformat(), "cadence_days": cadence_days, "hold": hold,
-            "release_approved": False, "dependencies": report}, (
-                "DRAFT ATTRIBUTION — incomplete until independently reviewed\n\n" +
-                "\n\n".join(notices) + "\n")
+    result = {"as_of": as_of.isoformat(), "cadence_days": cadence_days, "hold": hold,
+              "release_approved": False, "dependencies": report}
+    if policy is not None:
+        result["upgrade_policy"] = {"id": policy["id"], "version": policy["version"],
+                                    "sha256": policy_digest(policy)}
+    return result, (
+        "DRAFT ATTRIBUTION — incomplete until independently reviewed\n\n" +
+        "\n\n".join(notices) + "\n")
 
 
 def write_record(path, content):
