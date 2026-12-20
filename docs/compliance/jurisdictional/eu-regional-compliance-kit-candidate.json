@@ -1,0 +1,67 @@
+{
+  "schema": "zarc.jurisdictional-kit/1",
+  "jurisdiction": "EU",
+  "release": "ZARC-requirements-5.0.0",
+  "scope": "Regional compliance kit candidate for the European Union. Scope is the declared ZARC engineering portfolio material and the pilot, reference-integration and distribution activities it supports, limited to the privacy, export control, homologation and localization obligation areas indexed below. No legal compliance position is asserted for this or any jurisdiction.",
+  "rows": [
+    {
+      "clause_area": "PRIVACY: data minimization obligations",
+      "ordinal": 1,
+      "topic": "Purpose-bounded engineering telemetry",
+      "applicable_requirement_ids": ["ZARC-ADOPT-029", "ZARC-OUT-011"],
+      "status": "NOT VERIFIED",
+      "owner_role": "Compliance owner to assign",
+      "evidence": "Not yet reconciled to reviewed legal input"
+    },
+    {
+      "clause_area": "PRIVACY: cross-border transfer of contributor and evidence records",
+      "ordinal": 2,
+      "topic": "Transfer and retention of review records",
+      "applicable_requirement_ids": ["ZARC-ADOPT-029", "ZARC-ASR-027"],
+      "status": "NOT VERIFIED",
+      "owner_role": "Compliance owner to assign",
+      "evidence": "Not yet reconciled to reviewed legal input"
+    },
+    {
+      "clause_area": "EXPORT_CONTROL: dual-use screening of toolchain and model artefacts",
+      "ordinal": 3,
+      "topic": "Screening before distribution",
+      "applicable_requirement_ids": ["ZARC-GOV-003", "ZARC-ADOPT-030"],
+      "status": "NOT VERIFIED",
+      "owner_role": "Compliance owner to assign",
+      "evidence": "Not yet reconciled to reviewed legal input"
+    },
+    {
+      "clause_area": "HOMOLOGATION: vehicle cybersecurity and update responsibility allocation",
+      "ordinal": 4,
+      "topic": "Regulated vehicle obligation split",
+      "applicable_requirement_ids": ["ZARC-ADOPT-027", "ZARC-ADOPT-030", "ZARC-TEC-007"],
+      "status": "NOT VERIFIED",
+      "owner_role": "Compliance owner to assign",
+      "evidence": "Not yet reconciled to reviewed legal input"
+    },
+    {
+      "clause_area": "LOCALIZATION: documentation language and terminology availability",
+      "ordinal": 5,
+      "topic": "Translated engineering documentation",
+      "applicable_requirement_ids": ["ZARC-ADOPT-041"],
+      "status": "NOT VERIFIED",
+      "owner_role": "Compliance owner to assign",
+      "evidence": "Not yet reconciled to reviewed legal input"
+    }
+  ],
+  "source": {
+    "authorship": "Internally authored ZARC candidate draft; not a reviewed legal instrument and not legal advice",
+    "basis_commit": "ece44ba183e62759431731e37d74c55e40087dba",
+    "requirement": "ZARC-GOV-003",
+    "external_legal_sources": [],
+    "clause_naming": "Clause areas name obligation topics in ZARC-local wording; no statute, directive, regulation or article number is cited, quoted or implied"
+  },
+  "limitations": [
+    "Candidate index only: every row is NOT VERIFIED, so the kit establishes no reviewed mapping, no gap closure and no compliance position.",
+    "No external legal source was read or cited in authoring this record; clause areas are ZARC-local labels awaiting a compliance owner's review.",
+    "Applicability of a clause area to the named release is NOT VERIFIED; the requirement mappings are planning hints, not legal conclusions.",
+    "Export control has no dedicated requirement in the 5.0.0 register: rows in that area map only to ZARC-GOV-003 and adjacent lawful-access requirements, which is a recorded gap, not a covered obligation."
+  ],
+  "acceptance": "NOT RUN"
+}

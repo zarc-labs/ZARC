@@ -1,0 +1,58 @@
+{
+  "schema": "zarc.participation-barrier-review/1",
+  "scope": "Participation barrier candidate register for ZARC-STD-059: identifies accessibility, contributor cost and geographical participation barriers and documents a mitigation per barrier. Identification limb only; the review with actual participants is NOT RUN.",
+  "rows": [
+    {
+      "id": "BRB-001",
+      "kind": "ACCESSIBILITY",
+      "materiality": "MATERIAL",
+      "mitigation": "Keep the contribution path text-first and offline-capable: documented local build and test commands, machine-readable outputs and no hosted account required for core creation, so screen-reader and low-bandwidth workflows can complete a contribution end to end.",
+      "owner_role": "Community owner to assign",
+      "review_status": "NOT RUN"
+    },
+    {
+      "id": "BRB-002",
+      "kind": "CONTRIBUTOR_COST",
+      "materiality": "MATERIAL",
+      "mitigation": "Publish the measured cost of first use and of exit against a matched incumbent task and keep the common core usable without paid hosted services, so participation cost is a declared number rather than an unknown.",
+      "owner_role": "Program owner to assign",
+      "review_status": "NOT RUN"
+    },
+    {
+      "id": "BRB-003",
+      "kind": "CONTRIBUTOR_COST",
+      "materiality": "MATERIAL",
+      "mitigation": "Accept donated or loaned hardware and record a host-free simulation path for each barrier-bearing workflow, so a contributor without a lab can reproduce the admitted verification before any pilot commitment.",
+      "owner_role": "Platform owner to assign",
+      "review_status": "NOT RUN"
+    },
+    {
+      "id": "BRB-004",
+      "kind": "GEOGRAPHIC",
+      "materiality": "MATERIAL",
+      "mitigation": "Run governance review asynchronously by default with rotating working-hour windows and a localized terminology identity, so participation does not depend on one region's business hours or English-only documentation.",
+      "owner_role": "Program owner to assign",
+      "review_status": "NOT RUN"
+    }
+  ],
+  "external_participants": [],
+  "remaining": [
+    "Recruit actual participants spanning at least three regions and at least one small supplier, and record dated session evidence with the findings each participant raised.",
+    "Review public materials, asynchronous participation, working hours and small-supplier access with those participants; only that session satisfies the acceptance criterion, not this register.",
+    "Assign a named accountable owner to each placeholder owner_role and record that owner's disposition of each barrier.",
+    "Publish negative and inconclusive participant findings alongside any positive ones, then re-issue this record as reviewed before any acceptance claim."
+  ],
+  "source": {
+    "authorship": "Internally authored ZARC candidate register; barrier classes and mitigations are this repository's own identification, not participant findings",
+    "basis_commit": "ece44ba183e62759431731e37d74c55e40087dba",
+    "requirement": "ZARC-STD-059",
+    "participant_sources": []
+  },
+  "limitations": [
+    "No participant session is recorded: external_participants is empty, so human_participant_review is NOT RUN and no acceptance is claimed.",
+    "Materiality is self-assessed here; the obligation's acceptance limb requires review with actual participants.",
+    "Mitigations describe documented practice drawn from existing requirements and owner direction; their effectiveness is NOT VERIFIED.",
+    "Barriers within each class are not exhaustively enumerated; the register covers the three named classes, not every instance of them."
+  ],
+  "acceptance": "NOT RUN"
+}
