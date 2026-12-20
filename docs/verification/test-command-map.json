@@ -51,9 +51,9 @@
       "suites": 46
     },
     "tests/platform": {
-      "aggregate_only": 71,
+      "aggregate_only": 75,
       "specialized": 7,
-      "suites": 78
+      "suites": 82
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2086,6 +2086,9 @@
     "tests/platform/test_independent_timing_capture.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_inference_domain_scenarios.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_inference_evaluation.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2138,6 +2141,15 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_model_drift.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_model_quantization_equivalence.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_model_resource_budget.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_model_revision_approval.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_native_conversion_arithmetic.py": [
@@ -3727,11 +3739,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 591,
-    "suites_only_in_aggregate_campaign": 215,
-    "suites_under_tests": 545,
+    "suites": 595,
+    "suites_only_in_aggregate_campaign": 219,
+    "suites_under_tests": 549,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 235
+    "suites_with_one_executor": 239
   },
   "uncovered_unexempt": []
 }
