@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 600 |
-| of those, under `tests/` | 554 |
+| `test_*.py` files in the tree | 605 |
+| of those, under `tests/` | 559 |
 | discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 244 |
-| suites whose only command is the aggregate Python campaign | 224 |
+| suites reached by exactly one command | 248 |
+| suites whose only command is the aggregate Python campaign | 228 |
 | suites with no CI command | 1 |
 | CI source files parsed | 129 |
 
@@ -36,12 +36,13 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `src/engineering` | 1 | 0 | 0 |
 | `src/runtime` | 3 | 1 | 0 |
 | `tests/engineering_services` | 36 | 36 | 0 |
-| `tests/local_exchange` | 46 | 46 | 0 |
-| `tests/platform` | 87 | 7 | 80 |
+| `tests/local_exchange` | 47 | 47 | 0 |
+| `tests/platform` | 88 | 7 | 81 |
 | `tests/simulation` | 179 | 179 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 1 | 0 |
+| `tests/test_advisory_drill.py` | 1 | 0 | 1 |
 | `tests/test_aggregate_verification.py` | 1 | 1 | 0 |
 | `tests/test_ai_assessment_review.py` | 1 | 0 | 1 |
 | `tests/test_allocation_candidate_generator.py` | 1 | 0 | 1 |
@@ -99,6 +100,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_component_ownership_registry_gate.py` | 1 | 0 | 1 |
 | `tests/test_configuration_snapshot.py` | 1 | 0 | 1 |
 | `tests/test_coverage_measurement_gate.py` | 1 | 0 | 1 |
+| `tests/test_data_subject_inventory.py` | 1 | 0 | 1 |
 | `tests/test_declaration_conformance_fixtures.py` | 1 | 0 | 1 |
 | `tests/test_deep_obligation_trace.py` | 1 | 1 | 0 |
 | `tests/test_dependency_advisories.py` | 1 | 0 | 1 |
@@ -223,6 +225,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_tooling_catalog_reachability.py` | 1 | 0 | 1 |
 | `tests/test_tooling_layout.py` | 1 | 1 | 0 |
 | `tests/test_unit_execution_record.py` | 1 | 1 | 0 |
+| `tests/test_update_authorization_binding.py` | 1 | 0 | 1 |
 | `tests/test_validation_plan.py` | 1 | 0 | 1 |
 | `tests/test_verdict_surface.py` | 1 | 0 | 1 |
 | `tests/test_verification_commit_pins.py` | 1 | 1 | 0 |
