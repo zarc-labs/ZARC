@@ -98,5 +98,42 @@ class WorkflowTests(unittest.TestCase):
         self.api.open("alice", "body")
         self.api.open("alice", "gateway")
 
+
+class ConformanceDeclarationTests(unittest.TestCase):
+    def test_description_publishes_versioned_registry_and_units(self):
+        described = w.description()
+        self.assertEqual(described["schema_registry"], [{
+            "schema": w.SCHEMA, "version": 1,
+            "fields": [{"name": "fixture_duty_command", "unit": "percent"},
+                       {"name": "duty_command_percent", "unit": "percent"}],
+            "unsupported_fields": list(w.UNSUPPORTED),
+            "conformance_scope": "FIXTURE_ONLY"}])
+        self.assertEqual(described["unsupported"], list(w.UNSUPPORTED))
+        self.assertEqual(described["conformance_claim_policy"],
+                         "PINNED_SCOPE_AND_EVIDENCE_REQUIRED")
+        self.assertEqual(described["standard_conformance"], "NOT ASSERTED")
+
+    def test_declaration_records_pinned_scope_and_evidence_without_asserting(self):
+        result = w.declare_conformance({"standard": "ASAM TDF", "scope": "fixture read projection"},
+                                       scope_sha256="a" * 64, evidence_sha256="b" * 64)
+        self.assertEqual(result["schema"], w.CONFORMANCE_DECLARATION_SCHEMA)
+        self.assertEqual(result["status"], "DECLARED_PENDING_INDEPENDENT_VALIDATION")
+        self.assertFalse(result["asserted"])
+        self.assertEqual(result["source_schema"], w.SCHEMA)
+        self.assertEqual(result["scope_sha256"], "a" * 64)
+        self.assertEqual(result["evidence_sha256"], "b" * 64)
+        self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_declaration_refuses_unpinned_or_malformed_claims(self):
+        claim = {"standard": "ASAM TDF", "scope": "fixture read projection"}
+        for scope, evidence in (("0" * 63, "b" * 64), (None, "b" * 64),
+                                ("a" * 64, "g" * 64), ("a" * 64, 1)):
+            with self.subTest(scope=scope, evidence=evidence), self.assertRaises(ValueError):
+                w.declare_conformance(claim, scope_sha256=scope, evidence_sha256=evidence)
+        for bad in (None, [], {"standard": "", "scope": "s"}, {"standard": "S", "scope": "  "},
+                    {"standard": "S"}, {"standard": "S", "scope": "s", "extra": 1}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                w.declare_conformance(bad, scope_sha256="a" * 64, evidence_sha256="b" * 64)
+
 if __name__ == "__main__":
     unittest.main()

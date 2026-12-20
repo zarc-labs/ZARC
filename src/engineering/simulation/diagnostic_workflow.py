@@ -13,11 +13,16 @@ from ._utilities import require
 from .provider import VARIANTS
 
 SCHEMA = "zarc.fixture-diagnostic-workflow/1"
+CONFORMANCE_DECLARATION_SCHEMA = "zarc.fixture-conformance-declaration/1"
 MAX_PAYLOAD = 128
 MAX_STEPS = 16
 # Private example identifier, valid only within the isolated test fixture.
 FIXTURE_DID = b"\xf2\xa0"
 READS = ("inventory", "observations", "events", "availability")
+UNSUPPORTED = ("live", "write", "clear", "reset", "routing", "calibration-change")
+# Every exported quantity carries an explicit unit declaration; nothing else
+# is exported as a measured value.
+FIELD_UNITS = (("fixture_duty_command", "percent"), ("duty_command_percent", "percent"))
 
 
 def segment(payload):
@@ -128,8 +133,43 @@ def description():
     """Machine-readable fixture description; deliberately not an ODX document."""
     return {"schema": SCHEMA, "operations": list(READS), "fixture_identifier": FIXTURE_DID.hex(),
             "fixture_identifier_scope": "BODY_RECORDED_ONLY", "unit": "percent",
-            "unsupported": ["live", "write", "clear", "reset", "routing", "calibration-change"],
+            "schema_registry": [{"schema": SCHEMA, "version": 1,
+                                 "fields": [{"name": name, "unit": unit}
+                                            for name, unit in FIELD_UNITS],
+                                 "unsupported_fields": list(UNSUPPORTED),
+                                 "conformance_scope": "FIXTURE_ONLY"}],
+            "unsupported": list(UNSUPPORTED),
+            "conformance_claim_policy": "PINNED_SCOPE_AND_EVIDENCE_REQUIRED",
             "standard_conformance": "NOT ASSERTED"}
+
+
+def _pinned_digest(value, field):
+    require(type(value) is str and len(value) == 64
+            and all(c in "0123456789abcdef" for c in value), f"invalid {field}")
+
+
+def declare_conformance(claim, *, scope_sha256, evidence_sha256):
+    """Record a standard-conformance claim only against pinned scope and evidence.
+
+    The declaration never asserts conformance: an independent selected
+    consumer validating the export (ASAM TDF, MDF or ODX where allocated)
+    remains a separate external step, and the returned record stays pending
+    that validation with ``asserted`` false.
+    """
+    require(type(claim) is dict and set(claim) == {"standard", "scope"},
+            "invalid conformance claim")
+    require(type(claim["standard"]) is str and 0 < len(claim["standard"].strip()) <= 120,
+            "invalid standard")
+    require(type(claim["scope"]) is str and 0 < len(claim["scope"].strip()) <= 1024,
+            "invalid scope")
+    _pinned_digest(scope_sha256, "scope pin")
+    _pinned_digest(evidence_sha256, "evidence pin")
+    return {"schema": CONFORMANCE_DECLARATION_SCHEMA,
+            "standard": claim["standard"].strip(), "scope": claim["scope"].strip(),
+            "scope_sha256": scope_sha256, "evidence_sha256": evidence_sha256,
+            "source_schema": SCHEMA,
+            "status": "DECLARED_PENDING_INDEPENDENT_VALIDATION",
+            "asserted": False, "acceptance": "NOT RUN"}
 
 
 def description_xml():
