@@ -198,6 +198,18 @@ def _matches(label: str, instance: Any) -> bool:
     return isinstance(instance, _PRIMITIVES[label])
 
 
+def _same_value(instance: Any, expected: Any) -> bool:
+    """Equality for const/enum with JSON Schema's type discrimination.
+
+    Python's `==` makes `True` satisfy `{"const": 1}`; draft 2020-12 treats
+    booleans and numbers as type-distinct, so a bool is never equal to a
+    non-bool and vice versa.
+    """
+    if isinstance(instance, bool) != isinstance(expected, bool):
+        return False
+    return instance == expected
+
+
 def _fail(errors: list[str], location: str, keyword: str, message: str) -> None:
     errors.append(f"{location}: {keyword}: {message}")
 
@@ -212,9 +224,9 @@ def _validate(instance: Any, schema: dict, root: dict, location: str, errors: li
             _fail(errors, location, "type",
                   f"expected {'|'.join(labels)}, got {_kind(instance)}")
             return
-    if "const" in schema and instance != schema["const"]:
+    if "const" in schema and not _same_value(instance, schema["const"]):
         _fail(errors, location, "const", f"expected {schema['const']!r}, got {_kind(instance)}")
-    if "enum" in schema and not any(instance == option for option in schema["enum"]):
+    if "enum" in schema and not any(_same_value(instance, option) for option in schema["enum"]):
         _fail(errors, location, "enum", f"{_literal(instance)} is not declared")
     if isinstance(instance, str):
         if "minLength" in schema and len(instance) < schema["minLength"]:
