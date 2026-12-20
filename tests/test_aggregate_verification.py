@@ -468,6 +468,23 @@ class AggregateVerificationTests(unittest.TestCase):
             self.assertTrue(any("needs provisioning" in finding or "pre-merge calls" in finding
                                 for finding in findings), findings)
 
+    def test_premerge_budget_survives_an_empty_gate_selection(self):
+        # A pre-merge workflow file with no consolidated `uses:` calls must not
+        # crash the budget measurement; the selection findings stay fail-closed.
+        with tempfile.TemporaryDirectory() as directory:
+            workflows = Path(directory) / ".github" / "workflows"
+            workflows.mkdir(parents=True)
+            (workflows / PREMERGE_FILE).write_text(
+                "name: Pre-merge verification subset\n"
+                "on:\n  pull_request:\n    branches: [pre-main]\n"
+                "jobs:\n  probe:\n    runs-on: ubuntu-latest\n"
+                "    steps:\n      - run: exit 0\n",
+                encoding="utf-8")
+            budget = premerge_budget(directory)
+            self.assertEqual(budget["total_minutes"], 0)
+            self.assertEqual(budget["longest_chain_minutes"], 0)
+            self.assertEqual(budget["per_gate"], {})
+
     def test_premerge_budget_is_measured_and_bounded(self):
         # "Minutes, not hours" has to be a number someone checks, or the subset quietly grows
         # into the consolidated run and the estate pays for it twice on every pull request.

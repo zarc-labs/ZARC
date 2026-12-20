@@ -183,6 +183,22 @@ class AssessmentReconciliationTests(unittest.TestCase):
         _, output = self.run_main(["--out", "build/recon"])
         self.assertIn("1/4 (25.0%)", output)
 
+    def test_empty_controlled_register_is_reported_never_divided(self):
+        # A header-only controlled register is a named n/a, not a ZeroDivisionError.
+        report = {"source_commit": "a" * 40,
+                  "review_bases": {"reviewed_base_diverging": 0,
+                                   "allocation_review_base_diverging": 0},
+                  "file_pins": {"pin_states": {}, "pins_still_matching_working_tree": 0},
+                  "coverage": {"register_total": 0, "mapped": 0,
+                               "mapped_with_tracked_source": 0, "unmapped": 0,
+                               "links_outside_register": 0, "assessments_outside_register": 0,
+                               "denominator": "controlled register rows in probe.csv"},
+                  "candidate_links_generated": [], "candidate_links_skipped": []}
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            tool.summarize(report)
+        self.assertIn("0/0 (n/a", buffer.getvalue())
+
     def test_generated_mappings_require_tracked_template_paths(self):
         generated, skipped = tool.build_candidate_links(
             [record("R1"), record("R2", component="CMP-999"), record("R3"), record("R4", component="CMP-002")],
