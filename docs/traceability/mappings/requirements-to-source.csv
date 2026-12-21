@@ -833,6 +833,7 @@ ZARC-SVC-013,src/engineering/services/host_isolation.py,CANDIDATE_SOURCE
 ZARC-SVC-013,src/runtime/core/include/zarc/core.h,CANDIDATE_SOURCE
 ZARC-SVC-013,src/runtime/core/src/core.c,CANDIDATE_SOURCE
 ZARC-SVC-014,src/engineering/services/calibration_records.py,CANDIDATE_SOURCE
+ZARC-SVC-014,src/engineering/services/engineering_client_access.py,CANDIDATE_SOURCE
 ZARC-SVC-015,src/engineering/simulation/diagnostic_events.py,CANDIDATE_SOURCE
 ZARC-SVC-015,src/runtime/core/include/zarc/diagnostic_event.h,CANDIDATE_SOURCE
 ZARC-SVC-015,src/runtime/core/include/zarc/diagnostic_history_codec.h,CANDIDATE_SOURCE

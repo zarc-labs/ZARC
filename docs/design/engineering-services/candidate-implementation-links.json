@@ -9348,18 +9348,29 @@
       "requirement_id": "ZARC-SVC-014",
       "design": "docs/design/calibration-records.md",
       "source_paths": [
-        "src/engineering/services/calibration_records.py"
+        "src/engineering/services/calibration_records.py",
+        "src/engineering/services/engineering_client_access.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_calibration_records.py"
+        "tests/engineering_services/test_calibration_records.py",
+        "tests/engineering_services/test_engineering_client_access_boundary.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected host typed calibration-record storage validates bounds, revision, lifecycle and external identity pins, preserving explicit recovery review. Native XCP/A2L and measurement authorization, actual product policy and independent peer verification remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected host typed calibration-record storage validates bounds, revision, lifecycle and external identity pins, preserving explicit recovery review, and the scoped engineering-client admission boundary refuses operations and fields outside the approved typed-data inventory, bounds calibration writes by declared range and unit, gates every admission on the allocated authority record and claims no live measurement, transport or executed acceptance. Native XCP/A2L and measurement authorization, actual product policy and independent peer verification remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
       "unit_test_ids": [
         "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_complete_record_restart_and_external_pin",
         "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_refused_values_revision_and_lifecycle",
         "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_interrupted_activation_before_and_after_replace",
-        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review"
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review",
+        "tests.engineering_services.test_engineering_client_access_boundary.TypedDataScopeTests.test_operation_outside_allocated_scope_is_refused",
+        "tests.engineering_services.test_engineering_client_access_boundary.TypedDataScopeTests.test_field_outside_the_approved_inventory_is_refused",
+        "tests.engineering_services.test_engineering_client_access_boundary.TypedDataScopeTests.test_read_and_measure_never_carry_a_value",
+        "tests.engineering_services.test_engineering_client_access_boundary.CalibrationBoundTests.test_declared_range_bounds_are_inclusive",
+        "tests.engineering_services.test_engineering_client_access_boundary.CalibrationBoundTests.test_integer_calibrate_value_is_type_enforced",
+        "tests.engineering_services.test_engineering_client_access_boundary.CalibrationBoundTests.test_boolean_field_requires_a_boolean_value",
+        "tests.engineering_services.test_engineering_client_access_boundary.AuthorityGateTests.test_unapproved_authority_refuses_before_value_validation",
+        "tests.engineering_services.test_engineering_client_access_boundary.DisclaimerBoundaryTests.test_every_outcome_carries_the_no_claim_tokens",
+        "tests.engineering_services.test_engineering_client_access_boundary.DisclaimerBoundaryTests.test_module_disclaims_transport_and_live_measurement"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": [
@@ -9368,6 +9379,13 @@
           "job": "gate",
           "test_path": "tests/engineering_services/test_calibration_records.py",
           "selector": "def test_complete_record_restart_and_external_pin(self):",
+          "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
+        },
+        {
+          "workflow": ".github/workflows/verify-engineering-services.yml",
+          "job": "gate",
+          "test_path": "tests/engineering_services/test_engineering_client_access_boundary.py",
+          "selector": "def test_unapproved_authority_refuses_before_value_validation(self):",
           "scope": "The dedicated verify-engineering-services.yml gate job discovers the tests/engineering_services subtree (L27), so this suite runs in blocking CI; wiring record only, not executed acceptance."
         }
       ]
