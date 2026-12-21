@@ -70,3 +70,61 @@ configuration site is flipped. Until then `dlt=false` stands in both files.
 Cross-references: OAIF's limb of this decision is in flight as PR #342 and is
 not restated here; ZARC-Studio's limb is outside this wave. Nothing in this
 section is an admission, qualification, enablement or support claim for DLT.
+
+---
+
+## 2. D-02 — XCP: the "0 test files" premise is false at this revision; reported, stopped
+
+The brief directed: implement the XCP tests; if XCP already has tests, report
+that and stop for this decision. Re-measured at `116b92cd`:
+
+- `grep -in xcp docs/requirements/5.0.0/requirements.csv` returns exactly one
+  mention: `ZARC-SVC-014` (line 230), "ZARC shall limit selected
+  measurement/calibration interfaces, including XCP/A2L, to approved typed data
+  and calibration operations within allocated authority". Premise TRUE.
+- `grep -ril xcp src/` returns exactly two files:
+  `src/engineering/services/engineering_client_access.py` and
+  `src/engineering/simulation/diagnostic_workflow.py`. Premise TRUE. Both name
+  XCP in disclaimers ("it is not an XCP/A2L transport"; "not XCP or CCP
+  transport"); neither implements a transport, so the "weakly coded" framing is
+  accurate as far as it goes.
+- `grep -ril xcp tests/` returns no file: **0 test files name XCP**. But the
+  premise's conclusion — that this is a test gap — does not follow, because
+  both XCP-named modules have suites:
+  - `tests/engineering_services/test_engineering_client_access.py` exercises
+    `EngineeringClientAccess` over five tests: scoped read/measure/calibrate
+    admission; refusal of unapproved operations, unapproved fields and foreign
+    clients (`OPERATION_NOT_APPROVED`, `FIELD_NOT_APPROVED`,
+    `CLIENT_MISMATCH`); value type/range refusal; and refusal of every
+    operation under an unapproved authority record. That is the
+    source-verifiable limb of `ZARC-SVC-014` — limitation of
+    measurement/calibration interfaces to approved typed data and calibration
+    operations within allocated authority — genuinely exercised. Executed at
+    this revision with the two sibling modules: `Ran 21 tests`, `OK
+    (skipped=4)`.
+  - `tests/simulation/test_diagnostic_workflow.py` exists and is traced to
+    `ZARC-ADOPT-018` and `ZARC-ADOPT-077`.
+  - `ZARC-SVC-014`'s candidate link already carries
+    `tests/engineering_services/test_calibration_records.py` with four unit
+    selectors; that suite executed green inside the same run.
+
+**Decision: reported and stopped, per the brief's own stop condition.** No new
+XCP test was written. A duplicate of genuine coverage would harden nothing,
+and the brief forbids manufacturing a test path that does not exercise the
+obligation.
+
+Finding recorded, not actioned: `test_engineering_client_access.py` is
+**untraced**. `grep -c test_engineering_client_access
+docs/traceability/mappings/requirements-to-tests.csv` returns `0`, and the file
+appears nowhere in `candidate-implementation-links.json`. It is an orphaned
+suite: real coverage of `ZARC-SVC-014`'s verifiable limb that the register does
+not cite. NEXT ACTION: bind it to `ZARC-SVC-014` in
+`candidate-implementation-links.json` and re-derive, as Wave 2 did for the four
+D-16 obligations; the binding changes no normative surface. This wave did not
+make that edit because the D-02 mandate is to stop once tests exist, and an
+orphan-suite sweep is a separate decision with its own census consequences.
+
+The XCP transport limb itself — an actual XCP/A2L transport, live measurement
+authorization, an authenticated independent engineering-client peer — remains
+open per `ZARC-SVC-014`'s assessment finding and is NOT_VERIFIABLE from
+source. This section claims no progress on it.
