@@ -216,6 +216,254 @@ copy (both 5190 bytes, `sha256 3a31db82a7bc…`), measured 2026-12-18 against `0
 is not a stranded branch tip; and the review's own report text states it "is not a test, acceptance
 or release decision", which is why it gates nothing here.
 
+## 11. Addendum, 2026-12-21: three days later - what moved, what closed, and one measurement trap
+
+Provenance: `DELEGATED_AGENT_CI_AUDIT_2026-12-21`.
+
+Written by a delegated agent under the directive "fix everything using parallel subagents",
+scoped to this record's surface. §1-§10 are left standing exactly as measured; every figure
+below names its own revision, and where a §1-§10 row is superseded the original is cited and
+left in place rather than edited - the pattern §10 itself uses.
+
+Revisions measured at 2026-12-21: ZARC `main` == `pre-main` == `cd1940d1`; ZARC-Studio `main`
+`6c5e8bd8`. OAIF and `.github` were read but not re-tipped in this session.
+
+### 11.1 §1's inventory counts are stale (M)
+
+| repository | §1 count | count at 2026-12-21 |
+|---|---|---|
+| ZARC | 57 | **59** |
+| ZARC-Studio | 23 | **27** |
+| OAIF | 3 | **8** |
+| `.github` | 0 | **1** |
+| total | 83 | **95** |
+
+Recounted by directory listing of `.github/workflows/*.yml` at the revisions above. §10 is
+already inconsistent with §1 on `.github` - it records the adoption of a wrapper file there -
+so §1 was the stale side, not §10. The file count is not by itself a duplication signal: §2's
+constraint set still holds, and ZARC still has exactly two automatically-triggered files.
+
+### 11.2 The called-graph cap still has zero headroom (M)
+
+`consolidated_gate_inventory` returns **50** entries at `cd1940d1`, against the cap asserted at
+`tests/test_aggregate_verification.py:169` (`assertLessEqual(len(...), 50)`). Headroom **0**.
+
+The accounting closes exactly: 59 files = 50 returned + 1 `CONSOLIDATED_FILE`
+(`main-verification.yml`) + 7 `MANUAL_ONLY_WORKFLOWS` + 1 `PREMERGE_FILE`
+(`premerge-verification.yml`), with nothing unaccounted. §4's reading is therefore confirmed
+rather than weakened. Note that the function returns `seen - {CONSOLIDATED_FILE}`, so the cap
+predicate's `len(seen) - 1` *is* the returned size: 50 passes `50 > 50` as false, and a 51st
+entry trips it. There is no off-by-one of one slot.
+
+Consequence: any added reusable workflow must displace one, and the only candidates are the
+seven `MANUAL_ONLY_WORKFLOWS` - six operator dispatch entry points plus the advisory wrapper.
+Freeing a slot that way trades a documented capability for headroom, which is why §5 kept them.
+
+### 11.3 §4's cost baseline has moved, and the growth is attributable (M)
+
+| | §4 baseline | 2026-12-21 |
+|---|---|---|
+| run | `50269921039` (attempt 1) | `50863584114` (attempt 2) |
+| revision | `0e288210` | `cd1940d1` |
+| conclusion | success | success |
+| wall clock | 66.8 min | **76.1 min** (+9.3) |
+| jobs | 84 | **93** |
+| Σ job-min | 214.0 | **261.9** (+47.9, +22.4%) |
+
+The +9.3 min of wall clock is **not** mostly compute. Decomposed against run creation
+(`17:57:16Z`): queue wait grew from +0.1 min to **+6.0 min** (+5.9), and the job span grew from
+66.8 min to 70.0 min (+3.2). The queue growth is the `cancel-in-progress: false` group
+serialising behind the predecessor run `50849835402`, whose `updated_at` is exactly the
+successor's first job start - the mechanism §4 documents as deliberate, now costing ~6 min of
+every verdict. That is a concurrency-policy cost, not a workflow-content cost, and §4's
+in-file justification for it (22 of the last 25 runs ended cancelled) still stands.
+
+Of the +47.9 job-min, **+35.8** is two newly-activated gates rather than growth in existing
+ones:
+
+| workflow | §4 baseline | 2026-12-21 | delta |
+|---|---|---|---|
+| `verify-renode-peripherals` | 0.1 | 28.3 | **+28.2** |
+| `verify-zephyr-runtime-virtual` | 0.1 | 7.7 | **+7.6** |
+| `verify-renode` | 65.3 | 71.9 | +6.6 |
+
+Ten jobs are new (41.8 job-min) and two were removed (0.3 job-min); the 82 same-name jobs net
+only **+6.4** job-min. The run got longer because **more verification was admitted**, not
+because existing verification got slower. One job is `skipped` and is excluded from all totals
+(see §11.6).
+
+### 11.4 §5's provisioning deferral is strengthened, not expired (M)
+
+§5 deferred caching `Provision pinned Zephyr and Renode` on two grounds: cost ("2,114 s across 8
+executions") and pin expense ("4 of the 7 files involved carry `reviewed_files` digest pins").
+Re-measured, the first ground has grown and the **second has broadened**, so the deferral holds
+more firmly than when written. An earlier draft of this addendum asserted the opposite - that the
+deferral's input had expired - and that assertion is **retracted here**.
+
+**Cost grew (M).** From step timings in the same two runs:
+
+| revision | executions | total |
+|---|---|---|
+| `0e288210` (§5's figure) | 8 | 35.2 min = 2,114 s - reproduces §5 exactly |
+| `cd1940d1` | **13** | **61.3 min** = 3,678 s |
+
+The step grew **+26.1 min**, which is **54% of the +47.9 job-min growth** and **23.4% of the
+whole run**. Thirteen executions is the count; an earlier reading of ten was wrong.
+
+**The pin obstacle is larger than §5 recorded (M).** `reviewed_files` in
+`docs/design/engineering-services/implementation-assessments.json` is a path-to-sha256 map and
+pins only some of the files carrying the step, which is what §5's "4 of the 7" approximated. But
+a **second** register exists: `docs/governance/automation-surface-pin-register.json`
+(schema `zarc.automation-surface-pin-register/1`, `pin_algorithm: sha256-file-bytes`) pins
+**all 50** reached workflows - exactly the cap quantified in §11.2. Verified file by file:
+`verify-renode.yml`, `verify-renode-peripherals.yml`, `verify-wp04-native-ecu.yml`,
+`verify-native-binding.yml`, `verify-native-core.yml`, `verify-simulator-readiness.yml`,
+`verify-synchronized-simulation.yml`, `verify-vehicle-demonstrator.yml` and
+`verify-vhl-target-boot.yml` are **all** in it. Every execution of the step therefore sits in a
+digest-pinned file, and
+`tests/test_automation_surface_pins.py::test_the_published_register_describes_this_checkout`
+asserts `result["findings"] == []`, which any byte change to a pinned workflow trips. §5's
+obstacle was real but partial; the actual obstacle is complete.
+
+**The saving is compute-only, and modest (attributed).** A warm-cache path already exists in
+exactly one ZARC workflow - `verify-vhl-target-boot.yml`, `actions/cache/restore` at l.64 and
+`actions/cache/save` at l.153, both pinned to
+`55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (v6.1.0) - so caching is not a new mechanism there.
+Its `/ native` job (`157041101199`, confirmed present in this run with both cache steps and both
+`success`) is the single warm data point: a read-only agent's log extraction put provision at
+83.2 s against a cold average of 282.6 s, i.e. **~2 min net per execution**, roughly 26 min of
+the 61.3. That figure is **attributed and was not re-derived in this session**; its caveat is
+that this workflow's provision body is narrower (no Renode tarball, no renode-test pip), so
+83.2 s is a lower bound. The workflow's own comment at l.42-43 cites 4m25s for a *different* run
+(`50413326666`), so that comment and this reading are not measurements of the same thing and
+should not be treated as contradicting each other.
+
+**Zero wall-clock effect (M).** Neither critical-path job runs the step. Parsing
+`verify-renode.yml`'s jobs: `p01-host` **no**, `sil` **yes**, `p01-hpc` **no**,
+`lab-peripherals` **yes** - and `verify-studio-recordings.yml`, which carries `synthetic-soak`,
+has no such step at all. The two jobs that set the verdict floor (§11.5: 60.8 and 47.3 min) are
+therefore untouched by this lever. This is compute-only, exactly the reasoning §5 already applied
+to `synthetic-soak`.
+
+**Verdict: the deferral stands.** What changed since §5 is the *size* of the prize and the
+*completeness* of the obstacle - both against acting - not the soundness of the decision. A real
+implementation would touch all 12 provisioning workflow files plus a 50-digest register refresh
+and the gate that consumes it, for a compute saving that shortens no gate.
+
+### 11.5 The verdict floor is still set by soak, so de-duplication cannot move it (M)
+
+`verify-studio-recordings / synthetic-soak` runs **60.8 min**, and **92 of the 93 jobs complete
+before it even starts** (baseline: 83 of 84). It is a fixed `--seconds 3600` window under
+`timeout-minutes: 75` (`.github/workflows/verify-studio-recordings.yml:63-83`). Removing every
+duplicate in the estate would not shorten the verdict by one minute; only §5's deferred soak
+trim would, and that trades away the soak evidence class rather than duplication.
+
+This is the durable reason the two directives are not the same task: **"avoid duplication"**
+and **"shorten the release gate"** have disjoint levers here. §11.3-§11.4 identify where compute
+went; §11.5 identifies what actually gates the wall clock.
+
+### 11.6 A measurement trap that inverted a headline figure (M)
+
+An intermediate reading of the §11.3 comparison reported Σ job-min as having **fallen** by
+~10%. It had risen by 22%. Cause: `verify-distribution-packaging / Build the local lab image and
+smoke-run its entrypoint` carries `conclusion: skipped` **along with placeholder timestamps**
+(`started_at` 19:12:36Z, `completed_at` 18:03:27Z) - a **negative** duration of **-69.2 min** -
+and was summed like any other job. One skipped row outweighed the entire real signal.
+
+Two durable rules for any future duration work against this API:
+
+1. **Exclude `conclusion: skipped` rows and clamp negative deltas**, then reconcile against a
+   figure the record already cites. The reconciliation is what caught it here: the baseline
+   step-minutes recomputed to 208.7 against §4's cited 208, which validated the pipeline and
+   isolated the error to the single skipped row.
+2. **A step-name grep run against job *names* returns zero and reads as "the step does not
+   exist".** `Provision pinned Zephyr and Renode` lives in `steps[].name`, and both
+   `gh run view --json jobs` and `gh api .../jobs` return `steps`. Note also the key-name split:
+   `gh run view --json` returns camelCase (`startedAt`), `gh api` returns snake_case
+   (`started_at`). Reading one file with the other's keys silently yields **zero rows**, not an
+   error - a baseline recomputed this way measured 0.0 job-min over 0 jobs before the split was
+   noticed.
+
+The trap reproduced independently. A second reader working from the same API summed the current
+run to **192.7** job-min instead of 261.9 and used the lower figure to challenge the higher one.
+The difference is exactly the -69.2 min row, so that challenge inverted a correct finding rather
+than correcting it; rule 1's reconciliation step is what separates the two readings.
+
+### 11.7 §7's queue, row by row (M unless marked)
+
+| §7 row | class as written | disposition at 2026-12-21 |
+|---|---|---|
+| `npm` cache timing study (Studio) | needs measurement | **discharged by §5/§8** - the timing pull was done the same day and removed the item; the row was never updated |
+| `playwright` 1.58.2 (node) vs `playwright==1.58.0` | small fix, unblock on go | **contradicted by §5**, which records it as "rejected - not fixable as stated" (PyPI offers only 1.58.0 in the 1.58 line). The row's count is also stale: `playwright@1.58.2` now appears in **7** node workflows, not 5; the python pin is unchanged at `standalone-python-regressions.yml:91` |
+| `tools/run-tests.mjs` l.7 wording | fixed | already closed by Studio #779 |
+| `runtime-bridge.yml` upload missing `retention-days` | small fix; `verify.yml` half byte-lock blocked | **half closed**: `runtime-bridge.yml` now declares it **3/3** at `6c5e8bd8`; `verify.yml` remains **0/2** and stays blocked by the source-trace blob lock (§6) |
+| hoist 3 repeats of `oaif-...-review.zip` | small fix | **closed by OAIF #181** (§5/§8 record it as fixed); the row still reads "small fix" |
+| `cancel-in-progress` on OAIF event-scoped groups | small fix | **contradicted by §5**, which records "rejected by census" (46 `pull_request` runs across 46 distinct head SHAs - no pile-up to cancel) |
+| `release-staging.yml` never produced a run | owner decision | **still open**, owner-only |
+| promote this campaign to `main` as one batch | blocked on pending `main` verdict at `37a06e21` | **stale** - `37a06e21`'s verdict landed long ago; `main` is now `cd1940d1` |
+
+Three of eight rows are discharged, two are stale, and two carry a class that contradicts §5's
+measured disposition. **§7 is the least reliable section of this record** and should be read
+through §5 and §8 before acting on any row.
+
+### 11.8 OAIF's owner-allowlist gap is blocked, not merely open (M)
+
+§10 states OAIF "has no owner-allowlist gate". That is accurate, but it must not be read as
+"OAIF has no pin gate": `tests/test_cli_surface.py:1301-1307` already asserts that every `uses:`
+reference is pinned to a 40-hex commit SHA. What is missing is the **owner allowlist** half.
+
+It cannot land as a small fix. `tests/test_cli_surface.py` is one of the **448** paths in
+`OAIF/governance/baseline-3.0.0.json`, whose `status` is `FROZEN_REVIEW_CANDIDATE`, and
+`tests/test_freeze_integrity.py:177` compares every recorded `sha256`/`size` against the
+committed blob. Editing the test therefore forces a re-freeze of the record, which is bound to a
+settled verdict. **Blocked on the freeze lifecycle, not on engineering effort.** Recorded here so
+it is not re-queued as a "small fix".
+
+### 11.9 §6's action-version asymmetry has closed (M)
+
+§6 recorded ZARC as sitting "three and two majors behind upstream ... across 130 call sites" -
+`actions/checkout@11bd7190` (v4.2.2) ×82 and `actions/setup-python@a26af69b` (v5.6.0) ×48 - and
+deferred the bump to a single supply-chain change verified by a consolidated verdict.
+
+That deferral has since been executed. Measured at `cd1940d1` and `6c5e8bd8`, **both repositories
+now carry identical full-SHA pins**:
+
+| action | ZARC | Studio | old ZARC pin |
+|---|---|---|---|
+| `actions/checkout` | `3d3c42e5…` ×**90** | `3d3c42e5…` ×28 | `11bd7190` (v4.2.2) - **0 hits remain** |
+| `actions/setup-python` | `6d4fd22b…` ×**51** | `6d4fd22b…` ×19 | `a26af69b` (v5.6.0) - **0 hits remain** |
+| `actions/upload-artifact` | `cf430e03…` ×59 | `cf430e03…` ×28 | - |
+
+So §6's deferral has been executed, and the asymmetry it recorded no longer exists. §6's
+reasoning is left standing as the basis on which the bump was deferred; this row records only
+that it was executed. The one §6 item still open is the Studio `verify.yml` `retention-days`
+pair, which remains byte-lock blocked.
+
+A second §6 item also no longer holds: Studio's automatic surface is larger than "no per-PR CI /
+main-only" implies. `generated-surface-drift.yml` triggers on `push: branches: [pre-main]`
+(lines 21-23), so Studio `pre-main` pushes **do** cost compute. Any estimate of the form "Studio
+pre-main is free" is false.
+
+### 11.10 Non-claims
+
+- Nothing here was verified by a build. Per the standing directive GitHub Actions is the builder.
+  Every figure in this addendum is a re-read of **completed** run data for runs that had already
+  terminated (`50269921039` success, `50863584114` success); no conclusion rests on a queued or
+  in-flight run.
+- The +9.3 min wall-clock figure is decomposed in §11.3 but **no fix is claimed to have landed**.
+  Nothing in this addendum was pushed, merged or promoted.
+- No reviewer, review-date, acceptance or release disposition is recorded here. The §7 rows that
+  are owner decisions remain owner decisions.
+- This addendum does not re-open §5's rejected proposals, and §11.4 concludes that the one
+  deferral it examined should **stand**. The retraction recorded in §11.4 is of this addendum's
+  own earlier draft, which had asserted the opposite; §1-§10 were never edited.
+- §11.4's ~2 min/execution saving figure is **attributed** to a read-only agent's log extraction
+  and was not re-derived in this session. Every other figure in that section - the 13 executions,
+  the 61.3 min, the 50-file pin register and the absence of the step on both critical-path jobs -
+  was measured directly here.
+- §11.1's counts describe file existence, not reachability. Reachability was not re-derived here
+  beyond the cap accounting in §11.2.
+
 
 [#1483]: https://github.com/zarc-labs/ZARC/pull/1483
 [#1484]: https://github.com/zarc-labs/ZARC/pull/1484
