@@ -30,14 +30,55 @@ def fixture():
             "cross_dependencies": [["optional", "root"]]}
 
 
+def allocation(recovery="b", **changes):
+    record = {"schema": "zarc.relocation-allocation/1", "state_transfer_sha256": "a" * 64,
+              "timing_budget_ms": 500, "recovery_controller": recovery,
+              "recovery_sha256": "b" * 64, "approval_reference": "approval-fixture",
+              "approval_sha256": "c" * 64}
+    return {**record, **changes}
+
+
 class ControllerPlacementTests(unittest.TestCase):
+    def test_move_requires_approved_relocation_allocation(self):
+        manifest = fixture()
+        original = deepcopy(manifest)
+        report = review_controller_moves(manifest, [
+            {"proposal_id": "unallocated", "component": "optional", "destination": "b"},
+            {"proposal_id": "badpin", "component": "optional", "destination": "b"},
+            {"proposal_id": "denied", "component": "root", "destination": "b"},
+            {"proposal_id": "valid", "component": "optional", "destination": "b"},
+        ], {"badpin": allocation(state_transfer_sha256="not-a-digest"),
+            "denied": allocation(), "valid": allocation()})
+        self.assertEqual(manifest, original)
+        self.assertEqual(report["placements"][0]["source_constraint"], "relocation_allocation.unallocated")
+        self.assertEqual(report["placements"][1]["source_constraint"], "relocation_allocation.badpin")
+        self.assertEqual(report["placements"][2]["source_constraint"], "allowed_placements.root")
+        entry = report["placements"][3]
+        self.assertEqual(entry["decision"], "VALID_CANDIDATE")
+        self.assertEqual(entry["relocation_allocation"]["state_transfer_sha256"], "a" * 64)
+        self.assertEqual(entry["relocation_allocation"]["timing_budget_ms"], 500)
+        self.assertEqual(entry["activation"], "NOT GRANTED")
+        self.assertEqual(entry["authority"], "CALLER_DECLARED_NOT_AUTHENTICATED")
+        self.assertFalse(report["deployment_authority"])
+
+    def test_allocation_recovery_controller_and_budget_bounds(self):
+        manifest = fixture()
+        for changes in ({"recovery_controller": "missing"}, {"timing_budget_ms": 0},
+                        {"timing_budget_ms": 60001}, {"approval_reference": ""},
+                        {"schema": "zarc.relocation-allocation/2"}):
+            report = review_controller_moves(manifest, [
+                {"proposal_id": "trial", "component": "optional", "destination": "b"}],
+                {"trial": allocation(**changes)})
+            self.assertEqual(report["placements"][0]["decision"], "REJECTED")
+            self.assertEqual(report["placements"][0]["source_constraint"], "relocation_allocation.trial")
+
     def test_move_preserves_baseline_and_global_owner(self):
         manifest = fixture()
         original = deepcopy(manifest)
         report = review_controller_moves(manifest, [
             {"proposal_id": "valid", "component": "optional", "destination": "b"},
             {"proposal_id": "denied", "component": "root", "destination": "b"},
-        ])
+        ], {"valid": allocation(), "denied": allocation()})
         self.assertEqual(manifest, original)
         self.assertEqual(report["admitted_configuration"], resolve_controller_placement(original))
         self.assertEqual(report["placements"][0]["decision"], "VALID_CANDIDATE")
@@ -55,7 +96,8 @@ class ControllerPlacementTests(unittest.TestCase):
             mutation(manifest)
             original = deepcopy(manifest)
             report = review_controller_moves(manifest, [
-                {"proposal_id": "trial", "component": "optional", "destination": "b"}])
+                {"proposal_id": "trial", "component": "optional", "destination": "b"}],
+                {"trial": allocation()})
             self.assertEqual(report["placements"][0]["decision"], "REJECTED")
             self.assertEqual(manifest, original)
 

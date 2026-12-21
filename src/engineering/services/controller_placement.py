@@ -10,6 +10,8 @@ from .composition import is_valid_identifier, resolve_service_configuration, sor
 MAX_CONTROLLERS = 32
 MAX_COMPONENTS = 256
 MAX_RESOURCES = 512
+RELOCATION_ALLOCATION_SCHEMA = "zarc.relocation-allocation/1"
+MAX_TIMING_BUDGET_MS = 60000
 
 
 class PlacementRejection(ValueError):
@@ -133,19 +135,63 @@ def resolve_controller_placement(topology):
             "physical_arbitration": "NOT RUN", "deployment_authority": False, "acceptance": "NOT RUN"}
 
 
-def review_controller_moves(topology, proposals):
-    """Trial optional component moves without applying them or altering policy."""
+def _relocation_allocation(proposal_id, allocations, baseline):
+    """Validate one approved relocation allocation before a move is reviewed.
+
+    The record pins the state-transfer plan, the timing budget, the recovery
+    controller and the authority approval reference by digest. The approval
+    reference is caller-declared, not authenticated, and this review never
+    activates a relocation.
+    """
+    constraint = f"relocation_allocation.{proposal_id}"
+    _require(isinstance(allocations, dict) and proposal_id in allocations,
+             constraint, "approved relocation allocation missing")
+    record = allocations[proposal_id]
+    _require(isinstance(record, dict) and set(record) == {
+        "schema", "state_transfer_sha256", "timing_budget_ms",
+        "recovery_controller", "recovery_sha256", "approval_reference", "approval_sha256"},
+        constraint, "invalid relocation allocation fields")
+    _require(record["schema"] == RELOCATION_ALLOCATION_SCHEMA,
+             constraint, "unsupported relocation allocation schema")
+    for field in ("state_transfer_sha256", "recovery_sha256", "approval_sha256"):
+        _require(isinstance(record[field], str)
+                 and re.fullmatch(r"[0-9a-f]{64}", record[field]) is not None,
+                 constraint, "relocation allocation digest pin required")
+    _require(type(record["timing_budget_ms"]) is int
+             and 1 <= record["timing_budget_ms"] <= MAX_TIMING_BUDGET_MS,
+             constraint, "invalid relocation timing budget")
+    _require(is_valid_identifier(record["recovery_controller"])
+             and record["recovery_controller"] in baseline["controllers"],
+             constraint, "unknown relocation recovery controller")
+    _require(isinstance(record["approval_reference"], str)
+             and 1 <= len(record["approval_reference"]) <= 128,
+             constraint, "invalid relocation approval reference")
+    return deepcopy(record)
+
+
+def review_controller_moves(topology, proposals, relocation_allocations):
+    """Trial optional component moves without applying them or altering policy.
+
+    Every proposal requires an approved relocation allocation (state-transfer
+    plan, timing budget, recovery allocation and authority approval record)
+    before it can be reviewed as a candidate. Activation is never granted by
+    this review: deployment_authority remains false and the allocation's
+    approval reference is caller-declared, not authenticated.
+    """
     baseline = deepcopy(topology)
     admitted = resolve_controller_placement(baseline)
     _require(isinstance(proposals, list) and 1 <= len(proposals) <= MAX_COMPONENTS,
              "proposals", "invalid proposal inventory")
     identities = [p.get("proposal_id") if isinstance(p, dict) else None for p in proposals]
     _require(_identifiers(identities, MAX_COMPONENTS), "proposals", "invalid or duplicate proposal identity")
+    _require(isinstance(relocation_allocations, dict),
+             "relocation_allocations", "invalid relocation allocation inventory")
     results = []
     for proposal in proposals:
         entry = {"proposal_id": proposal["proposal_id"], "decision": "REJECTED"}
         try:
             _fields(proposal, ("proposal_id", "component", "destination"), "proposal")
+            allocation = _relocation_allocation(proposal["proposal_id"], relocation_allocations, baseline)
             component, destination = proposal["component"], proposal["destination"]
             _require(is_valid_identifier(component) and component in admitted["components"],
                      "proposal.component", "unknown component")
@@ -166,7 +212,9 @@ def review_controller_moves(topology, proposals):
         except PlacementRejection as exc:
             entry.update(source_constraint=exc.constraint, reason=str(exc))
         else:
-            entry.update(decision="VALID_CANDIDATE", resolved_configuration=resolved)
+            entry.update(decision="VALID_CANDIDATE", resolved_configuration=resolved,
+                         relocation_allocation=allocation, activation="NOT GRANTED",
+                         authority="CALLER_DECLARED_NOT_AUTHENTICATED")
         results.append(entry)
     return {"schema": "zarc.controller-placement-review/1", "admitted_configuration": admitted,
             "placements": results, "deployment_authority": False, "acceptance": "NOT RUN"}

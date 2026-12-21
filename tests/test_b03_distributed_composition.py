@@ -117,6 +117,13 @@ def catalog_for(manifest):
     return catalog
 
 
+def relocation_allocation(recovery="ecu-center"):
+    return {"schema": "zarc.relocation-allocation/1", "state_transfer_sha256": "a" * 64,
+            "timing_budget_ms": 500, "recovery_controller": recovery,
+            "recovery_sha256": "b" * 64, "approval_reference": "approval-fixture",
+            "approval_sha256": "c" * 64}
+
+
 class DistributedCompositionTests(unittest.TestCase):
     def test_multi_ecu_placement_resolves_deterministically(self):
         placed = resolve_controller_placement(topology())
@@ -135,7 +142,8 @@ class DistributedCompositionTests(unittest.TestCase):
             {"proposal_id": "p1", "component": "log-relay", "destination": "ecu-front"},
             {"proposal_id": "p2", "component": "fusion", "destination": "ecu-front"},
             {"proposal_id": "p3", "component": "log-relay", "destination": "ecu-center"},
-        ])
+        ], {"p1": relocation_allocation(), "p2": relocation_allocation(),
+            "p3": relocation_allocation()})
         decisions = {entry["proposal_id"]: entry["decision"]
                      for entry in review["placements"]}
         self.assertEqual(decisions, {"p1": "VALID_CANDIDATE", "p2": "REJECTED",
