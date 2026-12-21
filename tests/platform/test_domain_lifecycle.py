@@ -73,6 +73,66 @@ class DomainLifecycleTests(unittest.TestCase):
                     model.transition("service", "unit", principal="service-owner",
                                      expected_generation=generation, target="on")
 
+    def test_guest_restart_records_without_causing_transition(self):
+        # ZARC-HOST-007: a guest restart never moves state by itself.
+        model = DomainLifecycle(self.rows)
+        before = model.snapshot("vm", "unit")
+        status, state = model.guest_restart("vm", "unit", principal="vm-owner",
+                                            expected_generation=1, restart_ref="restart-1")
+        self.assertEqual(status, "RECORDED")
+        self.assertEqual(state, before)
+        self.assertEqual(model.snapshot("vm", "unit"), before)
+        self.assertEqual(model.snapshot("vehicle", "unit"), model.snapshot("vehicle", "unit"))
+
+    def test_restart_on_non_guest_domain_is_unapproved(self):
+        model = DomainLifecycle(self.rows)
+        for domain in ("vehicle", "resource", "service"):
+            before = model.snapshot(domain, "unit")
+            status, state = model.guest_restart(domain, "unit", principal=domain + "-owner",
+                                                expected_generation=1, restart_ref="restart-1")
+            self.assertEqual(status, "UNAPPROVED_DOMAIN")
+            self.assertEqual(state, before)
+            self.assertEqual(model.snapshot(domain, "unit"), before)
+
+    def test_restart_caused_transition_requires_allocation_and_owner(self):
+        model = DomainLifecycle(self.rows)
+        model.guest_restart("vm", "unit", principal="vm-owner", expected_generation=1,
+                            restart_ref="restart-1")
+        # Allocated and owned edge: the restart enables one approved transition.
+        status, state = model.transition("vm", "unit", principal="vm-owner",
+                                         expected_generation=1, target="on", restart_caused=True)
+        self.assertEqual(status, "OK")
+        self.assertEqual(state.generation, 2)
+        # Without a restart recorded at this generation, no transition may
+        # claim a restart cause.
+        self.assertEqual(model.transition("vm", "unit", principal="vm-owner",
+                                          expected_generation=2, target="off",
+                                          restart_caused=True)[0], "UNAPPROVED_TRANSITION")
+        # With a restart recorded at the current generation, an unallocated
+        # target and a foreign principal are still refused.
+        model.guest_restart("vm", "unit", principal="vm-owner", expected_generation=2,
+                            restart_ref="restart-2")
+        self.assertEqual(model.transition("vm", "unit", principal="vm-owner",
+                                          expected_generation=2, target="boost",
+                                          restart_caused=True)[0], "INVALID_TRANSITION")
+        self.assertEqual(model.transition("vm", "unit", principal="service-owner",
+                                          expected_generation=2, target="off",
+                                          restart_caused=True)[0], "DENIED")
+        self.assertEqual(model.snapshot("vm", "unit").generation, 2)
+        with self.assertRaises(ValueError):
+            model.transition("vm", "unit", principal="vm-owner", expected_generation=2,
+                             target="off", restart_caused="yes")
+
+    def test_restart_generation_conflict_and_unknown_object(self):
+        model = DomainLifecycle(self.rows)
+        model.transition("vm", "unit", principal="vm-owner", expected_generation=1, target="on")
+        self.assertEqual(model.guest_restart("vm", "unit", principal="vm-owner",
+                                             expected_generation=1, restart_ref="r")[0], "CONFLICT")
+        self.assertEqual(model.guest_restart("vm", "other", principal="vm-owner",
+                                             expected_generation=1, restart_ref="r"), ("UNAVAILABLE", None))
+        with self.assertRaises(ValueError):
+            model.guest_restart("vm", "unit", principal="vm-owner", expected_generation=1, restart_ref="")
+
     def test_allocation_and_retained_snapshot_are_independent(self):
         model = DomainLifecycle(self.rows)
         before = model.snapshot("vehicle", "unit")
