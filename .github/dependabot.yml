@@ -47,6 +47,20 @@ updates:
     # pin is ever moved by hand.
     ignore:
       - dependency-name: "canmatrix"
+      # mpmath is transitive-only here and must not be proposed for an update.
+      # sympy==1.14.0 is pinned in inference-verification-requirements.txt and
+      # studio-mdf-verification-requirements.txt, and its own metadata declares
+      # mpmath<1.4,>=1.1.0. mpmath has no direct consumer in src/, tests/,
+      # simulation/, interfaces/ or tools/, so nothing in this repository reads
+      # its API. A Dependabot bump to mpmath 1.4.1 (8d004d06, reverted here)
+      # moved the pin past that ceiling while sympy stayed at 1.14.0, making
+      # both locks unresolvable with pip ResolutionImpossible and turning four
+      # verification jobs red. sympy 1.14.0 is the latest stable release; 1.15.0
+      # exists only as rc1/rc2/rc3, so no stable sympy admits mpmath>=1.4 and
+      # the ceiling cannot be lifted by bumping sympy. Ignoring mpmath prevents
+      # the recurrence; it does not weaken any check, because the hash-pinned
+      # locks still fail loudly if a pin is ever moved by hand.
+      - dependency-name: "mpmath"
     labels:
       - "dependencies"
     commit-message:
