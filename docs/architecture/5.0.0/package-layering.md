@@ -36,7 +36,7 @@ in the absolute module import graph fail the gate.
 | `services` | `local_exchange` | 32 | `mutual debt` |
 | `services` | `platform` | 6 | `mutual debt` |
 | `services` | `simulation` | 2 | `mutual debt` |
-| `simulation` | `local_exchange` | 38 | `mutual debt` |
+| `simulation` | `local_exchange` | 39 | `mutual debt` |
 | `simulation` | `platform` | 6 | `mutual debt` |
 | `simulation` | `services` | 7 | `mutual debt` |
 | `tooling` | `integration` | 2 | `downward` |
@@ -51,7 +51,7 @@ Acknowledged mutual pairs, recorded as debt rather than permission:
 
 - `local_exchange` <-> `platform`: 2 measured imports `local_exchange` -> `platform`, 17 measured imports `platform` -> `local_exchange` (acknowledged_debt).
 - `local_exchange` <-> `services`: 9 measured imports `local_exchange` -> `services`, 32 measured imports `services` -> `local_exchange` (acknowledged_debt).
-- `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 38 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
+- `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 39 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
 - `pipeline` <-> `tooling`: 3 measured imports `pipeline` -> `tooling`, 9 measured imports `tooling` -> `pipeline` (acknowledged_debt).
 - `platform` <-> `services`: 19 measured imports `platform` -> `services`, 6 measured imports `services` -> `platform` (acknowledged_debt).
 - `platform` <-> `simulation`: 4 measured imports `platform` -> `simulation`, 6 measured imports `simulation` -> `platform` (acknowledged_debt).

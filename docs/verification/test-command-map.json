@@ -57,8 +57,8 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 179,
-      "suites": 179
+      "specialized": 180,
+      "suites": 180
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -2717,6 +2717,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_network_protection_allocation.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_oaif_collection_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
@@ -3834,9 +3838,9 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 619,
+    "suites": 620,
     "suites_only_in_aggregate_campaign": 235,
-    "suites_under_tests": 573,
+    "suites_under_tests": 574,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 255
   },
