@@ -314,5 +314,71 @@ class ObservationReceiverTests(unittest.TestCase):
         self.assertEqual(view["origin"], "fixture")
         self.assertNotIn(view["origin"], ("runtime", "simulated", "demo"))
 
+
+class DeliveryProfileTests(unittest.TestCase):
+    """ZARC-TEC-013: sequence reuse, wrap boundary and unordered delivery."""
+
+    def setUp(self):
+        self.r = Receiver([Route("u", "U", "U", "json", 10, "unordered"),
+                           Route("o", "O", "O", "cbor", 10)])
+        self.r.advance(10)
+        self.r.open("u", 1, 1, clock("U"))
+        self.r.open("o", 1, 1, clock("O"))
+
+    def send(self, kind="snapshot", link="u", session=1, **fields):
+        producer, binding = ("U", "json") if link == "u" else ("O", "cbor")
+        return self.r.receive(link, session, kind, wire.encode(record(producer=producer, **fields), binding))
+
+    def test_unordered_profile_admits_reordered_identities(self):
+        self.assertEqual(self.send(), "ACCEPTED")
+        self.assertEqual(self.r.view("u")["delivery"], "unordered")
+        self.assertEqual(self.r.view("u")["sequence_claim"], "NOT CLAIMED")
+        # Out-of-order and reordered identities are admissible: the profile
+        # inherits no increasing-sequence claim and no timestamp ordering.
+        self.assertEqual(self.send("event", generation=5, tick=9), "ACCEPTED")
+        self.assertEqual(self.send("event", generation=2, tick=4), "ACCEPTED")
+        self.assertEqual(self.r.view("u")["generation"], 2)
+        # A benign re-send of an admitted identity is not a fresh sample.
+        self.assertEqual(self.send("event", generation=2, tick=4), "DUPLICATE")
+        with self.assertRaisesRegex(ReceiverError, "GENERATION_CONFLICT"):
+            self.send("event", generation=2, tick=4, value=999)
+        self.assertEqual(self.r.view("u")["status"], "SNAPSHOT_REQUIRED")
+        # Only the approved new epoch/session semantics retire the identity.
+        self.r.close("u", 1)
+        self.r.open("u", 2, 2, clock("U", sync=2))
+        self.assertEqual(self.send(session=2, epoch=2, generation=2, tick=4), "ACCEPTED")
+        self.assertEqual(self.r.view("u")["value"], 42)
+
+    def test_ordered_profile_keeps_sequence_claim_and_refuses_wrap(self):
+        self.assertEqual(self.r.view("o")["delivery"], "ordered")
+        self.assertEqual(self.r.view("o")["sequence_claim"], "INCREASING_GENERATION")
+        self.assertEqual(self.send(link="o", generation=wire.U32), "ACCEPTED")
+        # uint32 generation counter wrap: the lower identity is reused, never
+        # fresh, until approved epoch or session semantics were re-opened.
+        with self.assertRaisesRegex(ReceiverError, "GENERATION_WRAP"):
+            self.send("event", link="o", generation=0)
+        # The refusal never mutates retained state.
+        self.assertEqual(self.r.view("o")["generation"], wire.U32)
+        self.assertEqual(self.r.view("o")["status"], "AVAILABLE")
+        self.r.close("o", 1)
+        self.r.open("o", 2, 2, clock("O", sync=2))
+        self.assertEqual(self.send(link="o", session=2, epoch=2, generation=0), "ACCEPTED")
+        self.assertEqual(self.r.view("o")["generation"], 0)
+
+    def test_identity_window_protects_the_retained_sample(self):
+        self.assertEqual(self.send(), "ACCEPTED")
+        for generation in range(1, 70):
+            self.assertEqual(self.send("event", generation=generation, tick=10 + generation), "ACCEPTED")
+        # The bounded window evicted older identities but never the retained one.
+        self.assertEqual(self.r.view("u")["generation"], 69)
+        self.assertEqual(self.send("event", generation=69, tick=79), "DUPLICATE")
+        with self.assertRaisesRegex(ReceiverError, "GENERATION_CONFLICT"):
+            self.send("event", generation=69, tick=79, value=7)
+
+    def test_undeclared_delivery_profile_is_refused(self):
+        for bad in ("sorted", "", None, 3, "ORDERED"):
+            with self.subTest(bad=bad), self.assertRaises(ReceiverError):
+                Route("z", "Z", "Z", "json", 10, bad)
+
 if __name__ == "__main__":
     unittest.main()
