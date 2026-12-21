@@ -216,7 +216,7 @@ copy (both 5190 bytes, `sha256 3a31db82a7bc…`), measured 2026-12-18 against `0
 is not a stranded branch tip; and the review's own report text states it "is not a test, acceptance
 or release decision", which is why it gates nothing here.
 
-## 11. Addendum, 2026-12-21: three days later - what moved, what expired, and one measurement trap
+## 11. Addendum, 2026-12-21: three days later - what moved, what closed, and one measurement trap
 
 Provenance: `DELEGATED_AGENT_CI_AUDIT_2026-12-21`.
 
@@ -292,10 +292,15 @@ only **+6.4** job-min. The run got longer because **more verification was admitt
 because existing verification got slower. One job is `skipped` and is excluded from all totals
 (see §11.6).
 
-### 11.4 §5's provisioning deferral input has expired (M)
+### 11.4 §5's provisioning deferral is strengthened, not expired (M)
 
-§5 deferred caching `Provision pinned Zephyr and Renode` on the grounds of "2,114 s across 8
-executions". Re-measured from step timings in the same two runs:
+§5 deferred caching `Provision pinned Zephyr and Renode` on two grounds: cost ("2,114 s across 8
+executions") and pin expense ("4 of the 7 files involved carry `reviewed_files` digest pins").
+Re-measured, the first ground has grown and the **second has broadened**, so the deferral holds
+more firmly than when written. An earlier draft of this addendum asserted the opposite - that the
+deferral's input had expired - and that assertion is **retracted here**.
+
+**Cost grew (M).** From step timings in the same two runs:
 
 | revision | executions | total |
 |---|---|---|
@@ -303,10 +308,47 @@ executions". Re-measured from step timings in the same two runs:
 | `cd1940d1` | **13** | **61.3 min** = 3,678 s |
 
 The step grew **+26.1 min**, which is **54% of the +47.9 job-min growth** and **23.4% of the
-whole run**. §5's reasoning ("cheapest large compute lever, not the cheapest change") is still
-sound, but its input is not: the cost rose 74% while the item sat deferred. §5's blocking half -
-4 of the 7 files involved carrying `reviewed_files` digest pins - was re-scoped separately by a
-read-only agent and is reported where that scoping landed, not asserted here.
+whole run**. Thirteen executions is the count; an earlier reading of ten was wrong.
+
+**The pin obstacle is larger than §5 recorded (M).** `reviewed_files` in
+`docs/design/engineering-services/implementation-assessments.json` is a path-to-sha256 map and
+pins only some of the files carrying the step, which is what §5's "4 of the 7" approximated. But
+a **second** register exists: `docs/governance/automation-surface-pin-register.json`
+(schema `zarc.automation-surface-pin-register/1`, `pin_algorithm: sha256-file-bytes`) pins
+**all 50** reached workflows - exactly the cap quantified in §11.2. Verified file by file:
+`verify-renode.yml`, `verify-renode-peripherals.yml`, `verify-wp04-native-ecu.yml`,
+`verify-native-binding.yml`, `verify-native-core.yml`, `verify-simulator-readiness.yml`,
+`verify-synchronized-simulation.yml`, `verify-vehicle-demonstrator.yml` and
+`verify-vhl-target-boot.yml` are **all** in it. Every execution of the step therefore sits in a
+digest-pinned file, and
+`tests/test_automation_surface_pins.py::test_the_published_register_describes_this_checkout`
+asserts `result["findings"] == []`, which any byte change to a pinned workflow trips. §5's
+obstacle was real but partial; the actual obstacle is complete.
+
+**The saving is compute-only, and modest (attributed).** A warm-cache path already exists in
+exactly one ZARC workflow - `verify-vhl-target-boot.yml`, `actions/cache/restore` at l.64 and
+`actions/cache/save` at l.153, both pinned to
+`55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (v6.1.0) - so caching is not a new mechanism there.
+Its `/ native` job (`157041101199`, confirmed present in this run with both cache steps and both
+`success`) is the single warm data point: a read-only agent's log extraction put provision at
+83.2 s against a cold average of 282.6 s, i.e. **~2 min net per execution**, roughly 26 min of
+the 61.3. That figure is **attributed and was not re-derived in this session**; its caveat is
+that this workflow's provision body is narrower (no Renode tarball, no renode-test pip), so
+83.2 s is a lower bound. The workflow's own comment at l.42-43 cites 4m25s for a *different* run
+(`50413326666`), so that comment and this reading are not measurements of the same thing and
+should not be treated as contradicting each other.
+
+**Zero wall-clock effect (M).** Neither critical-path job runs the step. Parsing
+`verify-renode.yml`'s jobs: `p01-host` **no**, `sil` **yes**, `p01-hpc` **no**,
+`lab-peripherals` **yes** - and `verify-studio-recordings.yml`, which carries `synthetic-soak`,
+has no such step at all. The two jobs that set the verdict floor (§11.5: 60.8 and 47.3 min) are
+therefore untouched by this lever. This is compute-only, exactly the reasoning §5 already applied
+to `synthetic-soak`.
+
+**Verdict: the deferral stands.** What changed since §5 is the *size* of the prize and the
+*completeness* of the obstacle - both against acting - not the soundness of the decision. A real
+implementation would touch all 12 provisioning workflow files plus a 50-digest register refresh
+and the gate that consumes it, for a compute saving that shortens no gate.
 
 ### 11.5 The verdict floor is still set by soak, so de-duplication cannot move it (M)
 
@@ -338,7 +380,14 @@ Two durable rules for any future duration work against this API:
    exist".** `Provision pinned Zephyr and Renode` lives in `steps[].name`, and both
    `gh run view --json jobs` and `gh api .../jobs` return `steps`. Note also the key-name split:
    `gh run view --json` returns camelCase (`startedAt`), `gh api` returns snake_case
-   (`started_at`).
+   (`started_at`). Reading one file with the other's keys silently yields **zero rows**, not an
+   error - a baseline recomputed this way measured 0.0 job-min over 0 jobs before the split was
+   noticed.
+
+The trap reproduced independently. A second reader working from the same API summed the current
+run to **192.7** job-min instead of 261.9 and used the lower figure to challenge the higher one.
+The difference is exactly the -69.2 min row, so that challenge inverted a correct finding rather
+than correcting it; rule 1's reconciliation step is what separates the two readings.
 
 ### 11.7 §7's queue, row by row (M unless marked)
 
@@ -405,9 +454,13 @@ pre-main is free" is false.
   Nothing in this addendum was pushed, merged or promoted.
 - No reviewer, review-date, acceptance or release disposition is recorded here. The §7 rows that
   are owner decisions remain owner decisions.
-- This addendum does not re-open §5's rejected proposals. §11.4 establishes that one deferral's
-  *input* expired; it does not establish that the deferral should be reversed, and §11.5
-  independently shows that reversing it would not shorten the verdict.
+- This addendum does not re-open §5's rejected proposals, and §11.4 concludes that the one
+  deferral it examined should **stand**. The retraction recorded in §11.4 is of this addendum's
+  own earlier draft, which had asserted the opposite; §1-§10 were never edited.
+- §11.4's ~2 min/execution saving figure is **attributed** to a read-only agent's log extraction
+  and was not re-derived in this session. Every other figure in that section - the 13 executions,
+  the 61.3 min, the 50-file pin register and the absence of the step on both critical-path jobs -
+  was measured directly here.
 - §11.1's counts describe file existence, not reachability. Reachability was not re-derived here
   beyond the cap accounting in §11.2.
 
