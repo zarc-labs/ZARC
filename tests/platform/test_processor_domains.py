@@ -81,5 +81,70 @@ class ProcessorDomainTests(unittest.TestCase):
         self.assertNotEqual(self.make().manifest_sha256,
                             Composition('r2',(self.a,self.b,self.c),self.resources).manifest_sha256)
 
+    def failover_composition(self):
+        return Composition('r1',(self.a,self.b,self.c),self.resources,standbys=(('a','c'),))
+
+    def test_failover_transfers_ownership_and_leaves_state_non_actuating(self):
+        p=self.failover_composition()
+        a,b,c=self.boot(p,self.a),self.boot(p,self.b),self.boot(p,self.c)
+        self.assertTrue(p.available('c',c))
+        self.assertTrue(p.lose('a',a,trusted=True))
+        result=p.failover('a',trusted=True)
+        self.assertEqual(result['primary'],'a')
+        self.assertEqual(result['standby'],'c')
+        self.assertEqual(result['transferred_resources'],len(KINDS))
+        self.assertEqual(result['standby_state'],'NON_ACTUATING')
+        self.assertEqual(result['acceptance'],'NOT RUN')
+        self.assertFalse(p.available('c',c))
+        ownership={(row['kind'],row['id']):row['owner'] for row in p.report()['current_ownership']}
+        self.assertEqual(ownership[('dma','dma-a')],'c')
+        self.assertEqual(ownership[('dma','dma-c')],'c')
+        self.assertEqual(ownership[('dma','dma-b')],'b')
+        self.assertEqual(p.report()['failovers'],1)
+        c2=self.boot(p,self.c)
+        self.assertTrue(p.available('c',c2))
+        report=p.report()
+        report['current_ownership'].clear()
+        self.assertEqual(len(p.report()['current_ownership']),3*len(KINDS))
+
+    def test_failover_requires_trusted_declared_and_lost_primary(self):
+        p=self.failover_composition()
+        a,b,c=self.boot(p,self.a),self.boot(p,self.b),self.boot(p,self.c)
+        with self.assertRaises(ValueError):
+            p.failover('a',trusted=False)
+        with self.assertRaises(ValueError):
+            p.failover('b',trusted=True)
+        with self.assertRaises(ValueError):
+            p.failover('missing',trusted=True)
+        with self.assertRaises(ValueError):
+            p.failover('a',trusted=True)
+        self.assertTrue(p.lose('a',a,trusted=True))
+        p.failover('a',trusted=True)
+        with self.assertRaises(ValueError):
+            p.failover('a',trusted=True)
+        self.assertEqual(p.report()['failovers'],1)
+
+    def test_failover_allocation_validation(self):
+        for standbys in (
+            (('a','a'),), (('a','missing'),), (('missing','c'),),
+            (('a','c'),('a','b')), (('a','c'),('b','c')),
+            (('a','b'),('b','a')), (('a','b'),('b','c'),('c','a')),
+            [('a','c')], 'ac', (None,),
+        ):
+            with self.subTest(standbys=standbys):
+                with self.assertRaises(ValueError):
+                    Composition('r1',(self.a,self.b,self.c),self.resources,standbys=standbys)
+        chained=Composition('r1',(self.a,self.b,self.c),self.resources,
+                            standbys=(('a','b'),('b','c')))
+        self.assertEqual(chained.report()['failovers'],0)
+
+    def test_failover_without_declaration_is_refused(self):
+        p=self.make()
+        a=self.boot(p,self.a)
+        self.assertTrue(p.lose('a',a,trusted=True))
+        with self.assertRaises(ValueError):
+            p.failover('a',trusted=True)
+        self.assertEqual(p.report()['failovers'],0)
+
 if __name__ == "__main__":
     unittest.main()
