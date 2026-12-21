@@ -464,6 +464,67 @@ pre-main is free" is false.
 - §11.1's counts describe file existence, not reachability. Reachability was not re-derived here
   beyond the cap accounting in §11.2.
 
+## 12. Correction, 2026-12-21 (same day, later): §10's byte-identity clause is now false
+
+§10 recorded, as the reason the shared-workflow delegation is first-party trust rather than an
+independent assessment, that the pinned org revision "is reachable from the org `main` and
+byte-identical to that branch's copy (both 5190 bytes, `sha256 3a31db82a7bc…`)", measured
+2026-12-18 against `01c4d647`. Both halves were true when written. Only one half is true now, and
+the sentence above is left in place rather than edited, because it is a dated measurement.
+
+The org repository then changed the file. Org `main` moved to `bdde780`, whose only effect on this
+path is one `uses:` revision on line 17 of `.github/workflows/shared-free-quality-review.yml`:
+
+| side | measured |
+|---|---|
+| pinned revision (each wrapper's `uses:` line) | `c274b6b43efcc26043f8bc4026ad30e547c53c19` |
+| line 17 at the pinned revision | `actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683` (v4.2.2) |
+| line 17 at org `main` `bdde780` | `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1) |
+| bytes, both sides | 5190 and 5190 |
+| `sha256`, both sides | `3a31db82a7bc607e…` and `8732e3996ac77c4f…` |
+
+So the equal-length action SHAs keep the **size** clause intact while the **digest** clause is
+broken. Reachability still holds: `git merge-base --is-ancestor c274b6b4 bdde780` exits 0, so the
+pinned revision remains an ancestor of org `main` and §10's "not a stranded branch tip" conclusion
+stands. What no longer stands is the inference the sentence drew from byte-identity - that the
+reviewed bytes are the bytes on the branch. Consumers execute the pinned blob, not org `main`, so
+they still run v4.2.2; the v7.0.1 change is inert for them until the pin moves.
+
+Two consequences worth stating plainly:
+
+1. **§6's asymmetry has re-opened in a new form.** §11.9 measured that no consumer workflow pins
+   `11bd7190` any more - re-checked here as 0 files carrying that string in all three repositories'
+   `.github/workflows/`, against §11.9's own counts of 90 `3d3c42e5` call sites in ZARC and 28 in
+   Studio - and read that as the asymmetry closing. The org branch has now moved past the pinned
+   revision on exactly that action, so the *pin* is what is stale, not the consumers' own usage.
+2. **The next re-pin is a coordinated act, not a housekeeping edit.** Advancing the wrappers from
+   `c274b6b4` to a post-`bdde780` org revision changes the checkout action version inside a called
+   workflow for all three repositories at once. That is the release-engineering decision §11.9
+   left open; nothing here advances it.
+
+### 12.1 A measurement trap on this specific comparison
+
+The digest of a file at a revision is normally one command, but on this host
+`git show origin/main:.github/workflows/x.yml` reached git as `origin\main;.github\workflows\…`:
+MSYS converted both the `/` before `main` and the `:` separator into path characters. Git exited 128
+and the pipeline still printed `0`, because `wc -c` of empty stdin is a valid answer. The symptom is
+a byte count of `0` on a path that `git ls-tree -r --name-only` lists as a `100644` blob - which is
+not absence, it is a mangled spec. Fix: `MSYS_NO_PATHCONV=1`, or address the revision by its own SHA
+rather than a remote-tracking name. A `0`-byte read must never be reported as "the file is gone from
+org `main`"; the positive control here is that `git ls-tree` and `git show bdde780:<path>` both
+return the file.
+
+### 12.2 Non-claims for §12
+
+- Nothing in §12 was verified by a hosted run. Every figure is a direct read of committed blobs and
+  remote refs as measured on 2026-12-21; no queued or in-flight run is cited as evidence.
+- §10's sentence is not retracted, it is **superseded by a dated sibling**. The 2026-12-18 digest
+  was correct against `01c4d647`, and this section says so rather than rewriting it.
+- No reviewer, review-date, acceptance or release disposition is recorded here. Whether to advance
+  the shared-workflow pin remains an owner decision, and §12 does not decide it.
+- §12 does not claim the org change was wrong. It claims the durable record that justified admitting
+  the delegation now rests on a comparison that has drifted, and says which half survives.
+
 
 [#1483]: https://github.com/zarc-labs/ZARC/pull/1483
 [#1484]: https://github.com/zarc-labs/ZARC/pull/1484
