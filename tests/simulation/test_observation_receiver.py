@@ -5,7 +5,8 @@ import hashlib
 import json
 import unittest
 from engineering.simulation import typed_observation as wire
-from engineering.simulation.observation_receiver import Clock, Receiver, ReceiverError, Route, frame, receive_frame
+from engineering.simulation.observation_receiver import (Clock, ConsumerPolicy, Receiver,
+                                                         ReceiverError, Route, frame, receive_frame)
 
 
 def record(producer="A", epoch=1, generation=0, tick=10, quality=1, value=42, origin="fixture"):
@@ -379,6 +380,81 @@ class DeliveryProfileTests(unittest.TestCase):
         for bad in ("sorted", "", None, 3, "ORDERED"):
             with self.subTest(bad=bad), self.assertRaises(ReceiverError):
                 Route("z", "Z", "Z", "json", 10, bad)
+
+class ConsumerPolicyTests(unittest.TestCase):
+    """ZARC-TEC-012: allocated per-consumer response table and exact boundaries."""
+
+    def setUp(self):
+        self.r = Receiver([Route("a", "A", "A", "json", 10)])
+        self.r.advance(10)
+        self.r.open("a", 1, 1, clock())
+
+    def send(self, kind="snapshot", link="a", session=1, **fields):
+        return self.r.receive(link, session, kind, wire.encode(record(producer="A", **fields), "json"))
+
+    def test_declared_table_responses(self):
+        self.send()
+        policy = ConsumerPolicy("hmi", {"AVAILABLE": "ACCEPT_VALUE", "STALE": "UNAVAILABLE",
+                                        "TIME_UNCERTAIN": "DEGRADED_USE"})
+        result = self.r.consumer_response("a", policy)
+        self.assertEqual((result["status"], result["response"], result["value"]),
+                         ("AVAILABLE", "ACCEPT_VALUE", 42))
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.r.advance(21)
+        result = self.r.consumer_response("a", policy)
+        self.assertEqual((result["status"], result["response"], result["value"]),
+                         ("STALE", "UNAVAILABLE", None))
+
+    def test_undeclared_status_never_projects_a_value(self):
+        self.send()
+        self.r.advance(21)
+        policy = ConsumerPolicy("hmi", {"AVAILABLE": "ACCEPT_VALUE"})
+        result = self.r.consumer_response("a", policy)
+        self.assertEqual(result["status"], "STALE")
+        self.assertEqual(result["response"], "UNDECLARED_POLICY")
+        self.assertIsNone(result["value"])
+
+    def test_exact_age_and_value_boundaries(self):
+        self.send(tick=10)
+        self.r.advance(20)
+        # The exact allocated age bound is still valid; one tick over is stale.
+        self.assertEqual(self.r.view("a")["age_interval"], (10, 10))
+        self.assertEqual(self.r.view("a")["status"], "AVAILABLE")
+        self.r.advance(21)
+        self.assertEqual(self.r.view("a")["status"], "STALE")
+        # Exact declared value-domain boundaries admit, beyond them refuses.
+        self.r.close("a", 1)
+        self.r.open("a", 2, 2, clock(sync=2))
+        self.send(session=2, epoch=2, tick=21, value=-2**31)
+        self.assertEqual(self.r.view("a")["status"], "AVAILABLE")
+        self.assertEqual(self.r.view("a")["value"], -2**31)
+        self.send(session=2, epoch=2, generation=1, tick=21, value=2**31 - 1)
+        self.assertEqual(self.r.view("a")["value"], 2**31 - 1)
+        with self.assertRaises(wire.ObservationError):
+            self.send(session=2, epoch=2, generation=2, tick=21, value=2**31)
+
+    def test_future_timestamp_degrades_never_valid(self):
+        # Same-clock reference input with a future timestamp: the age interval
+        # touches the future, so the consumer is degraded or unavailable and
+        # never receives a valid result. (Clock regression refusal is covered
+        # by the existing advance() regression test.)
+        self.assertEqual(self.send(tick=30), "ACCEPTED")
+        self.assertEqual(self.r.view("a")["status"], "TIME_UNCERTAIN")
+        self.assertIsNone(self.r.view("a")["value"])
+        policy = ConsumerPolicy("hmi", {"TIME_UNCERTAIN": "UNAVAILABLE", "AVAILABLE": "ACCEPT_VALUE"})
+        result = self.r.consumer_response("a", policy)
+        self.assertEqual((result["response"], result["value"]), ("UNAVAILABLE", None))
+
+    def test_policy_shape_refusals(self):
+        for bad in ({"STALE": "ACCEPT_VALUE"}, {"NOPE": "UNAVAILABLE"}, {"AVAILABLE": "APPROVE"},
+                    {"AVAILABLE": "ACCEPT_VALUE", "STALE": "ACCEPT_VALUE"}, {}, 5, None):
+            with self.subTest(bad=bad), self.assertRaises(ReceiverError):
+                ConsumerPolicy("hmi", bad)
+        with self.assertRaises(ReceiverError):
+            ConsumerPolicy("", {"AVAILABLE": "ACCEPT_VALUE"})
+        with self.assertRaises(ReceiverError):
+            self.r.consumer_response("a", {"AVAILABLE": "ACCEPT_VALUE"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -22,6 +22,12 @@ SEQUENCE_CLAIMS = {"ordered": "INCREASING_GENERATION", "unordered": "NOT CLAIMED
 # sequence identity stays distinguishable from a fresh sample.
 MAX_RECENT_IDENTITIES = 64
 GENERATION_TOP = wire.U32
+# The view status vocabulary and the allocated per-consumer response
+# vocabulary. The response table itself is declared per consumer, never
+# inferred from the status alone (ZARC-TEC-012).
+CONSUMER_VIEW_STATUSES = ("LINK_DOWN", "UNSYNCHRONIZED", "SNAPSHOT_REQUIRED", "TIME_UNCERTAIN",
+                          "STALE", "UNKNOWN_QUALITY", "INVALID_QUALITY", "AVAILABLE")
+CONSUMER_RESPONSES = ("ACCEPT_VALUE", "DEGRADED_USE", "UNAVAILABLE")
 
 
 def _uint(value, upper=wire.U32, lower=0):
@@ -104,6 +110,35 @@ class _Link:
     last_accepted_snapshot: bool = False
     # Bounded admitted generation identities of the current epoch/session.
     recent: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class ConsumerPolicy:
+    """Allocated per-consumer response table (ZARC-TEC-012).
+
+    A consumer declares which view status maps to which allocated response.
+    A status the table does not declare receives no response at all, so an
+    invalid, missing, out-of-range or stale input can never be dressed up as
+    a valid result by an undeclared consumer. ACCEPT_VALUE is only ever
+    allocatable against AVAILABLE.
+    """
+    consumer: str
+    responses: object
+
+    def __post_init__(self):
+        _id(self.consumer)
+        if type(self.responses) not in (dict, tuple) or not self.responses:
+            raise ReceiverError("CONSUMER_POLICY")
+        table = {}
+        for status, response in self.responses.items():
+            if status not in CONSUMER_VIEW_STATUSES or response not in CONSUMER_RESPONSES:
+                raise ReceiverError("CONSUMER_POLICY")
+            if status in table:
+                raise ReceiverError("CONSUMER_POLICY")
+            if response == "ACCEPT_VALUE" and status != "AVAILABLE":
+                raise ReceiverError("CONSUMER_POLICY")
+            table[status] = response
+        object.__setattr__(self, "responses", tuple(sorted(table.items())))
 
 
 class Receiver:
@@ -371,6 +406,28 @@ class Receiver:
                 status, result["value"] = "AVAILABLE", record["value"]
         result["status"] = status
         return result
+
+    def consumer_response(self, link, policy):
+        """Project one view through the consumer's allocated response table.
+
+        An undeclared status receives UNDECLARED_POLICY and never a value;
+        only ACCEPT_VALUE against AVAILABLE carries the admitted value. The
+        response is declared policy for the selected benign consumer, not an
+        acceptance verdict.
+        """
+        if type(policy) is not ConsumerPolicy:
+            raise ReceiverError("CONSUMER_POLICY")
+        view = self.view(link)
+        status = view["status"]
+        response = dict(policy.responses).get(status)
+        if response is None:
+            return {"consumer": policy.consumer, "link": link, "status": status,
+                    "response": "UNDECLARED_POLICY", "value": None,
+                    "origin": view["origin"], "acceptance": "NOT RUN"}
+        value = view["value"] if response == "ACCEPT_VALUE" else None
+        return {"consumer": policy.consumer, "link": link, "status": status,
+                "response": response, "value": value, "origin": view["origin"],
+                "acceptance": "NOT RUN"}
 
 
 def frame(kind, payload):
