@@ -186,3 +186,28 @@ semantic digests are recorded here. The measurement is revision-stamped rather t
 - `tests/test_dependency_shared_provisioning.py:127-128` asserts the exact text of the OAIF clone
   step, so any workflow rewording breaks it; treated as pinned content.
 - Requirements 5.0.0 approval and the 90 RTM mirror rows are out of scope and stay open.
+
+## 8. Addendum, 2026-12-21: the master-RTM path cited in §4
+
+Append-only correction. The §4 bullet is left standing exactly as written on
+2026-12-19, including its path.
+
+That bullet cites the 90 `OAIF-REQ-C*` rows in `docs/traceability/master-rtm.csv`.
+The path is wrong, and it was already wrong on the date this record was written: it is
+not a citation that later went stale under a move. Measured 2026-12-21 against
+`a47c7b3d35bf0d994e8e7ca3cf392ce9650a7b92`, the `main` tip at 2026-12-19 23:55 +0100:
+`git cat-file -e a47c7b3d:docs/traceability/master-rtm.csv` fails with "path ... does not
+exist in", while the same command against `docs/traceability/reports/master-rtm.csv`
+resolves. The reports/ location was also verified to be the path carried here at
+2026-12-17 by `6ec5ed36`, two days before this record.
+
+The finding itself is unaffected and was re-derived independently rather than carried
+forward: at `a47c7b3d` the matrix under `reports/` holds 90 rows matching `OAIF-REQ-C`,
+and all 90 carry `CROSS_REPO_MIRROR_NO_ZARC_REVIEW`; the same two counts reproduce at the
+2026-12-21 tree. So §4's statement that those rows gain no evidence from this migration
+stands. The sibling record
+`docs/governance/oaif-2-0-0-migration-residue-2026-12-19.md` §4 already carries this path
+correction with its own positive control; this addendum exists so the decision document
+does not point a reader at a path that has never resolved.
+
+No machine record was re-pointed and no dated conclusion above was rewritten.
