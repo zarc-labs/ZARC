@@ -78,6 +78,61 @@ def _stream(capture, variant, live, idle_timeout, modes):
             raise ValueError(f"{role}: capture changed after validation")
         parse_capture(final, role, variant)
 
+TOPOLOGY_RECONCILIATION_SCHEMA = "zarc.multi-ecu-topology-reconciliation/1"
+MAX_TOPOLOGY_IDENTITIES = 64
+MAX_IDENTITY_LENGTH = 128
+
+
+def reconcile_topology(intended, rows):
+    """Reconcile observed node identities against the intended topology.
+
+    ``intended`` is the caller-supplied set of intended node identities (for
+    example the reference topology node identities or the provider ROLES) as
+    a list or tuple; ``rows`` is a materialized list/tuple of
+    zarc.multi-ecu-observation/1 records. The report names missing and
+    unexpected identities and classifies every intended identity from the
+    rows actually observed. This SIL fixture evidences only SIMULATED
+    (software-in-the-loop, unverified) and UNAVAILABLE identities: it
+    produces no measured physical observation and rejects stale captures by
+    failing the stream rather than yielding them, so those two classes are
+    declared and reported as not produced. Producer identity is not
+    authenticated and acceptance is not run here.
+    """
+    if (type(intended) not in (list, tuple)
+            or not 1 <= len(intended) <= MAX_TOPOLOGY_IDENTITIES
+            or any(type(role) is not str or not 0 < len(role) <= MAX_IDENTITY_LENGTH
+                   for role in intended)
+            or len(set(intended)) != len(intended)):
+        raise ValueError("invalid intended topology")
+    if type(rows) not in (list, tuple):
+        raise ValueError("invalid observation rows")
+    observed, environments = set(), set()
+    for row in rows:
+        if (type(row) is not dict or type(row.get("role")) is not str
+                or not 0 < len(row["role"]) <= MAX_IDENTITY_LENGTH):
+            raise ValueError("invalid observation row")
+        observed.add(row["role"])
+        if type(row.get("environment")) is str and row["environment"]:
+            environments.add(row["environment"])
+    intended_set = set(intended)
+    missing = sorted(intended_set - observed)
+    return {
+        "schema": TOPOLOGY_RECONCILIATION_SCHEMA,
+        "intended_identities": sorted(intended_set),
+        "observed_identities": sorted(observed),
+        "missing_identities": missing,
+        "unexpected_identities": sorted(observed - intended_set),
+        "identity_states": {role: ("SIMULATED" if role in observed else "UNAVAILABLE")
+                            for role in sorted(intended_set)},
+        "simulated_identities": sorted(intended_set & observed),
+        "unavailable_identities": missing,
+        "measured_observations": "NOT PRODUCED",
+        "stale_observations": "NOT PRODUCED",
+        "observation_environments": sorted(environments),
+        "producer_authentication": "NOT ASSERTED",
+        "acceptance": "NOT RUN",
+    }
+
 PAGE=r"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZARC multi-ECU laboratory</title><style>
