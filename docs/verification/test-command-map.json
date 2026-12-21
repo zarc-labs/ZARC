@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 85,
+      "aggregate_only": 86,
       "specialized": 7,
-      "suites": 92
+      "suites": 93
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2317,6 +2317,9 @@
     "tests/platform/test_signed_update_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_silicon_diagnostics.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_stage_integration.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3817,11 +3820,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 614,
-    "suites_only_in_aggregate_campaign": 232,
-    "suites_under_tests": 568,
+    "suites": 615,
+    "suites_only_in_aggregate_campaign": 233,
+    "suites_under_tests": 569,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 252
+    "suites_with_one_executor": 253
   },
   "uncovered_unexempt": []
 }
