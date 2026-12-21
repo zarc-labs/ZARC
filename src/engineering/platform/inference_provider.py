@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Digest-pinned declarative model admission and isolated advisory evaluation."""
 from copy import deepcopy
+import json
 import multiprocessing
 import platform
 import re
@@ -12,10 +13,32 @@ from .virtual_mobility import digest, evaluate_model
 SCHEMA = "zarc.linear-model-admission/1"
 RUNTIMES = ("python-reference", "pytorch-cpu", "pytorch-cuda")
 MAX_TIMEOUT_MS = 60000
+LIMITS_SCHEMA = "zarc.accelerator-limits/1"
+MAX_BUFFER_BUDGET_BYTES = 65536
 
 
 def _pin(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _limits(value):
+    """Validate the declared accelerator job/buffer/completion/concurrency limits.
+
+    This single-worker fixture honors exactly one job at a time; a declared
+    concurrency bound above one cannot be honored and is refused at admission.
+    """
+    if not isinstance(value, dict) or set(value) != {
+            "schema", "max_concurrent_jobs", "buffer_budget_bytes", "completion_timeout_ms"}:
+        raise ValueError("invalid accelerator limits fields")
+    if value["schema"] != LIMITS_SCHEMA:
+        raise ValueError("unsupported accelerator limits schema")
+    if type(value["max_concurrent_jobs"]) is not int or value["max_concurrent_jobs"] != 1:
+        raise ValueError("declared concurrency bound exceeds the single-worker fixture")
+    if type(value["buffer_budget_bytes"]) is not int or not 1 <= value["buffer_budget_bytes"] <= MAX_BUFFER_BUDGET_BYTES:
+        raise ValueError("invalid buffer budget")
+    if type(value["completion_timeout_ms"]) is not int or not 1 <= value["completion_timeout_ms"] <= MAX_TIMEOUT_MS:
+        raise ValueError("invalid completion timeout")
+    return deepcopy(value)
 
 
 def admit_model(model, manifest, *, expected_manifest_sha256):
@@ -122,22 +145,29 @@ class AdvisoryProvider:
 
     Startup and execution are bounded by the selected process deadline except
     OS startup/cleanup latency. No target real-time isolation claim is made.
+    Admission requires an explicit declared limits record; the buffer budget
+    bounds the serialized job payload and the completion timeout caps each
+    job. Reset withdraws the admitted provider and its current output.
     """
     def __init__(self):
         self._lock = threading.Lock()
         self._epoch = 0
         self._admitted = None
         self._output = None
+        self._limits = None
+        self._reset_count = 0
 
-    def start(self, model, manifest, *, expected_manifest_sha256):
+    def start(self, model, manifest, *, expected_manifest_sha256, limits):
         if not self._lock.acquire(blocking=False):
             raise ValueError("provider busy")
         try:
             candidate = admit_model(model, manifest, expected_manifest_sha256=expected_manifest_sha256)
+            declared = _limits(limits)
             if self._admitted is not None:
                 raise ValueError("stop existing provider before restart")
             self._epoch += 1
             self._admitted = candidate
+            self._limits = declared
             self._output = None
             return self._epoch
         finally:
@@ -148,7 +178,27 @@ class AdvisoryProvider:
             raise ValueError("provider busy")
         try:
             self._admitted = None
+            self._limits = None
             self._output = None
+        finally:
+            self._lock.release()
+
+    def reset(self):
+        """Withdraw the admitted provider and current output as a bounded reset.
+
+        The reset is a defined job outcome, not a physical accelerator reset;
+        re-admission requires an explicit start with a fresh limits record.
+        """
+        if not self._lock.acquire(blocking=False):
+            return self._refusal("BUSY")
+        try:
+            self._admitted = None
+            self._limits = None
+            self._output = None
+            self._reset_count += 1
+            return {"decision": "RESET", "provider_epoch": self._epoch,
+                    "reset_count": self._reset_count,
+                    "execution_authority": False, "acceptance": "NOT RUN"}
         finally:
             self._lock.release()
 
@@ -162,6 +212,11 @@ class AdvisoryProvider:
             if (type(timeout_ms) is not int or not 1 <= timeout_ms <= MAX_TIMEOUT_MS
                     or type(validity_ms) is not int or not 1 <= validity_ms <= MAX_TIMEOUT_MS):
                 raise ValueError("invalid timeout or validity window")
+            if timeout_ms > self._limits["completion_timeout_ms"]:
+                raise ValueError("completion timeout exceeds declared allocation")
+            payload_bytes = len(json.dumps(samples, separators=(",", ":")).encode())
+            if payload_bytes > self._limits["buffer_budget_bytes"]:
+                return self._refusal("BUFFER_BUDGET_EXCEEDED")
             model = self._admitted["model"]
             manifest = self._admitted["manifest"]
             reference = evaluate_model(model, samples)

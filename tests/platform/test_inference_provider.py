@@ -8,6 +8,12 @@ from engineering.platform.inference_provider import AdvisoryProvider, admit_mode
 from engineering.platform.virtual_mobility import digest
 
 
+def limits(**changes):
+    record = {"schema": "zarc.accelerator-limits/1", "max_concurrent_jobs": 1,
+              "buffer_budget_bytes": 4096, "completion_timeout_ms": 10000}
+    return {**record, **changes}
+
+
 class InferenceProviderTests(unittest.TestCase):
     def setUp(self):
         self.model = {"version": "fixture-1", "weights": [2, 3], "bias": 1}
@@ -21,11 +27,54 @@ class InferenceProviderTests(unittest.TestCase):
         self.provider = AdvisoryProvider()
 
     def start(self):
-        return self.provider.start(self.model, self.manifest, expected_manifest_sha256=digest(self.manifest))
+        return self.provider.start(self.model, self.manifest,
+                                   expected_manifest_sha256=digest(self.manifest),
+                                   limits=limits())
 
     def evaluate(self, **changes):
         args = dict(expected_samples_sha256=digest(self.samples), timeout_ms=10000, validity_ms=10000)
         return self.provider.evaluate(self.samples, **{**args, **changes})
+
+    def test_declared_limits_admission_and_enforcement(self):
+        for bad in ({"schema": "zarc.accelerator-limits/2"}, {"max_concurrent_jobs": 2},
+                    {"max_concurrent_jobs": 0}, {"buffer_budget_bytes": 0},
+                    {"buffer_budget_bytes": 65537}, {"completion_timeout_ms": 0},
+                    {"completion_timeout_ms": 60001}, {"buffer_budget_bytes": "4096"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.provider.start(self.model, self.manifest,
+                                    expected_manifest_sha256=digest(self.manifest),
+                                    limits=limits(**bad))
+        with self.assertRaises(TypeError):
+            self.provider.start(self.model, self.manifest,
+                                expected_manifest_sha256=digest(self.manifest))
+
+    def test_buffer_budget_and_completion_cap_refusals(self):
+        self.start()
+        self.provider.stop()
+        self.provider.start(self.model, self.manifest,
+                            expected_manifest_sha256=digest(self.manifest),
+                            limits=limits(buffer_budget_bytes=1))
+        self.assertEqual(self.evaluate()["reason"], "BUFFER_BUDGET_EXCEEDED")
+        self.provider.stop()
+        self.provider.start(self.model, self.manifest,
+                            expected_manifest_sha256=digest(self.manifest),
+                            limits=limits(completion_timeout_ms=100))
+        with self.assertRaisesRegex(ValueError, "completion timeout"):
+            self.evaluate(timeout_ms=10000)
+
+    def test_reset_reports_defined_outcome_and_withdraws_provider(self):
+        self.start()
+        self.assertEqual(self.evaluate()["decision"], "ADVISORY_EVALUATION")
+        result = self.provider.reset()
+        self.assertEqual(result["decision"], "RESET")
+        self.assertEqual(result["reset_count"], 1)
+        self.assertFalse(result["execution_authority"])
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(self.provider.observe()["reason"], "PROVIDER_UNAVAILABLE")
+        self.assertEqual(self.evaluate()["reason"], "PROVIDER_UNAVAILABLE")
+        self.assertEqual(self.provider.reset()["reset_count"], 2)
+        self.assertEqual(self.start(), 2)
+        self.assertEqual(self.provider.observe()["reason"], "NO_CURRENT_OUTPUT")
 
     def test_artifact_admission_refuses_incompatible_metadata(self):
         for changes in ({"input_width": 3}, {"precision": "float32"}, {"runtime_version": "wrong"},
