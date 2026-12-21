@@ -4,7 +4,7 @@ name: Shared free quality review
 # ZARC-DISPATCH-ONLY: deliberate on-demand advisory entry point (audit finding L-13). Nothing
 # in this repository calls this file and no trigger in it fires automatically: it is a
 # workflow_dispatch wrapper whose single job delegates to the reusable advisory review in
-# zarc-labs/.github at the pinned revision c274b6b43efcc26043f8bc4026ad30e547c53c19, so an
+# zarc-labs/.github at the pinned revision bdde780e70b84889f577b91e06fbb768715ab2cb, so an
 # operator can request that review against a chosen revision. It is declared rather than
 # deleted because that delegation is the only in-tree route from this repository to the
 # shared review, and the estate runs no pull_request CI by design.
@@ -16,6 +16,14 @@ name: Shared free quality review
 # credential surface, which tests.test_action_pin_consistency pins, so this file cannot hand
 # a secret to the organisation-side review; deleting it would remove no verification and
 # keeping it undeclared is exactly what L-13 objected to.
+#
+# 2026-12-21 pin advance, from c274b6b43efcc26043f8bc4026ad30e547c53c19. Measured diff of that
+# range on the reusable file is exactly one line: its checkout step moved from actions/checkout
+# v4.2.2 to v7.0.1; the remainder of the range is organisation documentation, not callable surface.
+# The structural assertions in tests.test_action_pin_consistency still hold at the new revision,
+# and the 2026-12-18 admission record in that module is left in its original wording as a dated
+# measurement - docs/governance/ci-workflow-duplication-audit-2026-12-18.md §12 states which half
+# of its basis has since drifted.
 on:
   workflow_dispatch:
 
@@ -24,4 +32,4 @@ permissions:
 
 jobs:
   quality:
-    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19
+    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@bdde780e70b84889f577b91e06fbb768715ab2cb
