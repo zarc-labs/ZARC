@@ -217,6 +217,61 @@ is not a stranded branch tip; and the review's own report text states it "is not
 or release decision", which is why it gates nothing here.
 
 
+## 11. Addendum, 2026-12-21: the org copy of the shared advisory review moved off the pinned bytes
+
+Written by a delegated agent. Append-only, so §10 is left byte-intact including its
+byte-identity sentence, which was true as measured on 2026-12-18 against `01c4d647`.
+
+**What changed on the org side.** `zarc-labs/.github` commit
+`d21f4b4b4efaef473720175a4326ba04e29d5e71` ("fix(workflows): align the shared advisory
+checkout pin with the estate", 2026-12-21 22:35 +0100, one file, +1/-1) moved
+`.github/workflows/shared-free-quality-review.yml` line 17 from
+`actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683` (v4.2.2) to
+`actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1). Read as remote state,
+not from a local ref: `git ls-remote origin refs/heads/main` returns
+`bdde780e70b84889f577b91e06fbb768715ab2cb`, and `git merge-base --is-ancestor d21f4b4
+origin/main` is true.
+
+**Which half of the §10 sentence no longer holds.** Re-measured 2026-12-21 by hashing the
+git blobs directly. Both copies are still 5190 bytes - the edit replaces one pin string with
+another of equal length - but the digests differ. The pinned `c274b6b4` copy is
+`sha256 3a31db82a7bc607eaca508a0f4f3532a0a46333df83c78ab4e7914dff5c8fc80`; the org `main`
+copy is `sha256 8732e3996ac77c4fcc506122345451c3c99e12934d6e505b589beb8e36f89ab3`. "Byte-identical
+to that branch's copy" is therefore false from 2026-12-21 onward, and must not be read as
+implying that a consumer run executes current org default-branch content.
+
+**The org change is inert to every consumer until each caller is re-pinned.** Each consumer
+repository carries its own same-named wrapper, and measured at each repository's own HEAD all
+three still delegate to the pinned revision
+`zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19`
+(ZARC `.github/workflows/shared-free-quality-review.yml:27`, ZARC-Studio, OAIF). GitHub runs the
+reusable workflow at the pinned SHA, so the bytes each wrapper executes remain §10's `3a31db82…`,
+not `8732e399…`. The org edit reaches a consumer run only when that pin moves.
+
+**Why the coordinated consumer re-pin was deliberately not performed in this wave.** Re-pinning
+the three wrappers edits three tracked blobs. ZARC's every-file review register is keyed to a
+git-blob identity over every tracked path, so the edit invalidates it and forces a re-publish as
+the final commit of its own change; OAIF's side is gated by its own revision-keyed governance
+baseline, which any edit trips and only an owner re-pin can move (not re-measured in this session,
+carried as the recorded reason). Folding that into a documentation-correctness wave would couple
+this record to two regeneration tranches that have their own sequencing. No gate resisted:
+`tests/test_action_pin_consistency.py` asserts pin *shape* for reusable calls (full SHA, an
+organisation-owned repository, a path inside that repository's own `.github/workflows/`), not
+identity with the org default branch, so nothing here needed weakening, and no existing check was
+relaxed, skipped or deleted. The same superseded byte-identity prose also sits in
+`tests/test_action_pin_consistency.py` at the 2026-12-18 admission comment; it is left for the
+owner because that file is itself tracked and register-pinned, and a test-source edit changes a
+blob the registers digest for no consumer-facing benefit. This addendum is the correction of record.
+
+**Still advisory, still gating nothing.** Unchanged, and machine-checked rather than asserted in
+prose: `src/engineering/tooling/verification/aggregate_verification.py` keeps
+`shared-free-quality-review.yml` in `MANUAL_ONLY_WORKFLOWS`, excludes it from
+`OFFLINE_GATE_WRAPPERS` by name, and records that it "reports advisory findings and can gate
+nothing" and may not be called from the consolidated graph. Nothing in this section is a review,
+approval, certification or compliance statement about the org workflow or about any consumer
+wrapper; it records pin drift and its blast radius, and no verdict is claimed for it.
+
+
 [#1483]: https://github.com/zarc-labs/ZARC/pull/1483
 [#1484]: https://github.com/zarc-labs/ZARC/pull/1484
 [#1485]: https://github.com/zarc-labs/ZARC/pull/1485
