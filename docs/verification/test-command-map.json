@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 87,
+      "aggregate_only": 88,
       "specialized": 7,
-      "suites": 94
+      "suites": 95
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2195,6 +2195,9 @@
     "tests/platform/test_lock_order.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_lockstep_configuration.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_memory_image_evidence.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3827,11 +3830,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 617,
-    "suites_only_in_aggregate_campaign": 234,
-    "suites_under_tests": 571,
+    "suites": 618,
+    "suites_only_in_aggregate_campaign": 235,
+    "suites_under_tests": 572,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 254
+    "suites_with_one_executor": 255
   },
   "uncovered_unexempt": []
 }
