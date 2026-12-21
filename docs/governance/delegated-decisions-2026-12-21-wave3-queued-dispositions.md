@@ -184,3 +184,73 @@ support claim.
 
 No requirement was added, no `src/` file was touched, and no assessment
 disposition was changed.
+
+---
+
+## 4. D-04 — SOME/IP-SD: a candidate for the next baseline revision, on a corrected premise
+
+**Disposition: CANDIDATE recorded for the next baseline revision; the
+normative addition is a hand-back. The frozen register is not amended.**
+
+The brief's premise — "the capability is real and tested, the specification is
+absent" — is **half false**. Measured at `116b92cd`:
+
+- `grep -in "some/ip-sd" docs/requirements/5.0.0/requirements.csv` returns no
+  match: the literal token **SOME/IP-SD has 0 mentions**. Premise TRUE.
+  Repo-wide the token appears exactly once, in
+  `docs/upstream/oaif-2.0.0/bindings/catalog.json:185`.
+- **But the specification is not absent.** `ZARC-CON-021` (requirements.csv
+  line 235) specifies the capability in substance: "ZARC shall report versioned
+  service instances, availability, subscription lifetime and restart behavior
+  in selected SOME/IP discovery", with acceptance covering "service appearance,
+  withdrawal, expiry, version mismatch and recovery without stale availability"
+  — the SD protocol's offer/find/subscribe/expiry semantics. Its assessment
+  record states "Discovery uses the selected SOME/IP SD parser" and
+  dispositions it PARTIAL, with subscription lifetime, SD reboot/session
+  identity, full service instances, an actual independent discovery peer and an
+  approved production stack recorded as open.
+- Tested, twice over: `tests/simulation/test_someip_discovery.py` is traced to
+  `ZARC-CON-021` (a CANDIDATE_TEST_PATH row, one UNIT_SELECTOR row and one
+  WORKFLOW_TEST_REF row in `requirements-to-tests.csv`), and
+  `tests/test_b05_someip_discovery.py` exists — its docstring names ZARC-CON-021
+  and it exercises the native discovery state candidate in
+  `src/runtime/core/src/someip_service.c` through the B05 ctypes harness.
+- `simulation/virtual-lab/verification/test_protocol_validation.py` does
+  **not** evidence SD conformance: its own MODEL_SCOPE paragraph states it is a
+  "behavioural-approximation, not protocol-conformant" suite kept under a
+  historical name and "NOT a protocol conformance suite"; its SOME/IP section
+  covers the stand-in models (`service_someip.py`, `someip_discovery.py`). The
+  brief's citation of this file as SD evidence does not hold.
+- `Fixture.fdepl` and `Fixture.fidl` exist at
+  `src/runtime/core/bindings/commonapi/` (the brief's paths omitted the
+  `src/runtime/core/` prefix).
+- The selected binding configuration does **not** enable SD:
+  `src/runtime/core/bindings/commonapi/vsomeip.json:29-31` carries
+  `"service-discovery": {"enable": "false"}`.
+
+What is genuinely absent, and therefore what the candidate records:
+
+1. The literal protocol name "SOME/IP-SD" appears nowhere in the controlled
+   register; the capability is specified descriptively under ZARC-CON-021
+   without naming the protocol.
+2. No requirement or profile selects an SD-enabled binding configuration; the
+   only selected SOME/IP binding configuration in the tree disables service
+   discovery.
+3. The native SD state candidate's contract test (`test_b05_someip_discovery.py`)
+   is untraced — and so is the whole B05 native family: all four
+   `tests/test_b05_*.py` files, plus the shared `b05_native_harness.py`, return
+   0 rows in `requirements-to-tests.csv` and appear nowhere in
+   `candidate-implementation-links.json`. This is a systematic tracing gap
+   outside this wave's mandate. NEXT ACTION: decide whether the B05 native
+   track is bound per-obligation (as `ZARC-CON-023` already binds
+   `src/runtime/core/tests/test_core.c`) or recorded as a work-package surface,
+   and bind or record it deliberately either way.
+
+CANDIDATE (hand-back): for the next baseline revision, an explicit SOME/IP-SD
+protocol-level selection — naming the protocol in register terminology and/or
+declaring an SD-enabled binding profile with protocol-conformance verification
+— would close gaps 1 and 2. It is recorded here and **not** added to the frozen
+register: the addition is a normative act whose consequence is a new baseline
+revision. `ZARC-CON-021` remains the controlling specification for discovery
+behaviour at this revision; nothing in this section re-dispositions it, and no
+traceability row was rewritten.
