@@ -525,6 +525,32 @@ return the file.
 - §12 does not claim the org change was wrong. It claims the durable record that justified admitting
   the delegation now rests on a comparison that has drifted, and says which half survives.
 
+## 13. Correction, 2026-12-21 (later still): §11.9's one open §6 item has closed
+
+§11.9 closed with: "The one §6 item still open is the Studio `verify.yml` `retention-days` pair,
+which remains byte-lock blocked." That is no longer open. Studio `main` carries the pair now.
+
+Measured at Studio `origin/main` (`c4e4355a`), `.github/workflows/verify.yml` is 6934 bytes and
+declares the key twice - line 43 and line 59, both `retention-days: 14` - introduced by Studio
+`3863f54c` ("ci: declare retention-days on the verify workflow upload steps"). So the file the item
+was deferred behind has been edited since §11.9 was written.
+
+§11.9's reasoning is left standing exactly as §11 left §6 standing: at the moment it was written, the
+pair was blocked. What changed is the block, not the analysis. Two things this section deliberately
+does **not** claim:
+
+- It does not re-derive whether Studio's 56 `source_trace` pins over `verify.yml` were re-pinned in
+  the same commit as the edit, which is the discipline that rule exists to enforce. That is the
+  landing session's record to make, and a hosted verdict on that repository is the place it is
+  attested, not here.
+- It does not close §6's supply-chain item for ZARC. §6's 130 call sites were bumped by the
+  coordinated change §11.9 recorded; this section only retires the one residual that §11.9 named.
+
+Read together with §12, the same doc now records both halves of the same day's lesson: a pinned
+shared-workflow digest can go stale underneath an unchanged byte count, and a byte-lock can be
+broken by the very edit it was blocking. Neither is a reason to weaken either record; both are
+reasons to re-measure a claim before repeating it.
+
 
 [#1483]: https://github.com/zarc-labs/ZARC/pull/1483
 [#1484]: https://github.com/zarc-labs/ZARC/pull/1484
