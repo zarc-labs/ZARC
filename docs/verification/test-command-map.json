@@ -42,8 +42,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 36,
-      "suites": 36
+      "specialized": 38,
+      "suites": 38
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 84,
+      "aggregate_only": 85,
       "specialized": 7,
-      "suites": 91
+      "suites": 92
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -1757,6 +1757,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_engineering_client_access.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_hardware_lifecycle.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -1786,6 +1790,10 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_persistent_block.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_placement_equivalence.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -2249,6 +2257,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_record_buffer.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_reference_ports.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_reset_admission.py": [
@@ -3794,11 +3805,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 608,
-    "suites_only_in_aggregate_campaign": 231,
-    "suites_under_tests": 562,
+    "suites": 611,
+    "suites_only_in_aggregate_campaign": 232,
+    "suites_under_tests": 565,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 251
+    "suites_with_one_executor": 252
   },
   "uncovered_unexempt": []
 }

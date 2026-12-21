@@ -1,6 +1,6 @@
 """Bounded read-only observation receiver and local stream fixture."""
 # SPDX-License-Identifier: Apache-2.0
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from copy import deepcopy
 from engineering.platform.reset_admission import assess_reset
 import re
@@ -11,6 +11,23 @@ from . import typed_observation as wire
 
 class ReceiverError(ValueError):
     """Invalid receiver configuration, state transition or stream frame."""
+
+
+# Declared delivery profiles. An unordered profile carries no increasing-sequence
+# claim, so the receiver must not report one for it and must not refuse a
+# reordered identity as a regression. See ZARC-TEC-013 acceptance criteria.
+DELIVERY_PROFILES = ("ordered", "unordered")
+SEQUENCE_CLAIMS = {"ordered": "INCREASING_GENERATION", "unordered": "NOT CLAIMED"}
+# Bounded per-link memory of admitted generation identities, so a reused
+# sequence identity stays distinguishable from a fresh sample.
+MAX_RECENT_IDENTITIES = 64
+GENERATION_TOP = wire.U32
+# The view status vocabulary and the allocated per-consumer response
+# vocabulary. The response table itself is declared per consumer, never
+# inferred from the status alone (ZARC-TEC-012).
+CONSUMER_VIEW_STATUSES = ("LINK_DOWN", "UNSYNCHRONIZED", "SNAPSHOT_REQUIRED", "TIME_UNCERTAIN",
+                          "STALE", "UNKNOWN_QUALITY", "INVALID_QUALITY", "AVAILABLE")
+CONSUMER_RESPONSES = ("ACCEPT_VALUE", "DEGRADED_USE", "UNAVAILABLE")
 
 
 def _uint(value, upper=wire.U32, lower=0):
@@ -32,6 +49,7 @@ class Route:
     producer_clock: str
     binding: str
     max_age: int
+    delivery: str = "ordered"
 
     def __post_init__(self):
         for value in (self.link, self.producer, self.producer_clock):
@@ -39,6 +57,8 @@ class Route:
         if self.binding not in ("json", "cbor", "protobuf"):
             raise ReceiverError("BINDING")
         _uint(self.max_age, lower=1)
+        if self.delivery not in DELIVERY_PROFILES:
+            raise ReceiverError("DELIVERY_PROFILE")
 
 
 @dataclass(frozen=True)
@@ -88,6 +108,37 @@ class _Link:
     arrival_age: tuple[int, int] | None = None
     reset_policy: dict | None = None
     last_accepted_snapshot: bool = False
+    # Bounded admitted generation identities of the current epoch/session.
+    recent: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class ConsumerPolicy:
+    """Allocated per-consumer response table (ZARC-TEC-012).
+
+    A consumer declares which view status maps to which allocated response.
+    A status the table does not declare receives no response at all, so an
+    invalid, missing, out-of-range or stale input can never be dressed up as
+    a valid result by an undeclared consumer. ACCEPT_VALUE is only ever
+    allocatable against AVAILABLE.
+    """
+    consumer: str
+    responses: object
+
+    def __post_init__(self):
+        _id(self.consumer)
+        if type(self.responses) not in (dict, tuple) or not self.responses:
+            raise ReceiverError("CONSUMER_POLICY")
+        table = {}
+        for status, response in self.responses.items():
+            if status not in CONSUMER_VIEW_STATUSES or response not in CONSUMER_RESPONSES:
+                raise ReceiverError("CONSUMER_POLICY")
+            if status in table:
+                raise ReceiverError("CONSUMER_POLICY")
+            if response == "ACCEPT_VALUE" and status != "AVAILABLE":
+                raise ReceiverError("CONSUMER_POLICY")
+            table[status] = response
+        object.__setattr__(self, "responses", tuple(sorted(table.items())))
 
 
 class Receiver:
@@ -144,6 +195,9 @@ class Receiver:
             state.last = None
             state.conflict_generation = None
         state.arrival_age = None
+        # A new approved session (and epoch where declared) is the only thing
+        # that retires previously admitted generation identities.
+        state.recent.clear()
         state.session, state.epoch, state.opened = session, epoch, True
         state.clock, state.needs_snapshot = clock, True
         if clock is not None:
@@ -220,8 +274,20 @@ class Receiver:
         last = state.last
         if state.conflict_generation is not None and record["generation"] <= state.conflict_generation:
             raise ReceiverError("GENERATION_CONFLICT")
-        if last is not None:
+        if state.route.delivery == "unordered":
+            # An unordered profile inherits no increasing-sequence claim, so a
+            # reordered identity is admissible and only a reused identity is
+            # refused. The bounded admitted identities carry that distinction.
+            outcome = self._reused_identity(state, record, kind)
+            if outcome is not None:
+                return outcome
+        elif last is not None:
             if record["generation"] < last["generation"]:
+                if last["generation"] == GENERATION_TOP:
+                    # uint32 generation counter wrap. The lower identity is a
+                    # reused sequence identity and never a fresh sample until the
+                    # approved epoch or session semantics were re-opened.
+                    raise ReceiverError("GENERATION_WRAP")
                 raise ReceiverError("OBSERVATION_REGRESSION")
             if record["generation"] == last["generation"]:
                 if record != last:
@@ -232,16 +298,59 @@ class Receiver:
                     return "DUPLICATE"
             if record["tick"] < last["tick"]:
                 raise ReceiverError("OBSERVATION_REGRESSION")
-        if kind == "event" and (state.needs_snapshot or last is None or record["generation"] != last["generation"] + 1):
+        if kind == "event" and (state.needs_snapshot or last is None
+                                or (state.route.delivery != "unordered"
+                                    and record["generation"] != last["generation"] + 1)):
             state.last, state.needs_snapshot = record, True
             state.arrival_age = None
+            self._remember(state, record)
             return "SNAPSHOT_REQUIRED"
         state.last = record
         state.last_accepted_snapshot = kind == "snapshot"
         state.needs_snapshot = False
         state.conflict_generation = None
         state.arrival_age = self._age(state, record)
+        self._remember(state, record)
         return "ACCEPTED"
+
+    def _reused_identity(self, state, record, kind):
+        """Classify a record against the admitted identities retained for this link.
+
+        Returns None when the generation identity is new and may be admitted,
+        "DUPLICATE" or "SNAPSHOT_REQUIRED" for a benign byte-identical re-send,
+        and refuses a reused identity that carries a different payload.
+        """
+        retained = state.recent.get(record["generation"])
+        if retained is None:
+            return None
+        if retained != record:
+            state.needs_snapshot = True
+            state.conflict_generation = record["generation"]
+            raise ReceiverError("GENERATION_CONFLICT")
+        if kind == "event":
+            # A benign re-send never refreshes the retained sample, and one
+            # re-sent while a fresh baseline is still missing stays unusable.
+            return "SNAPSHOT_REQUIRED" if state.needs_snapshot else "DUPLICATE"
+        return None
+
+    def _remember(self, state, record):
+        """Retain the admitted identity of an unordered profile, bounded.
+
+        The retained sample's identity is never evicted, so it can always be
+        told apart from a fresh sample.
+        """
+        if state.route.delivery != "unordered":
+            return
+        recent = state.recent
+        recent[record["generation"]] = record
+        if len(recent) <= MAX_RECENT_IDENTITIES:
+            return
+        retained = None if state.last is None else state.last["generation"]
+        for generation in list(recent):
+            if len(recent) <= MAX_RECENT_IDENTITIES:
+                break
+            if generation != retained:
+                del recent[generation]
 
     def _age(self, state, record):
         clock = state.clock
@@ -262,6 +371,12 @@ class Receiver:
         record = state.last
         result = {"link": link, "producer": state.route.producer, "session": state.session,
                   "epoch": state.epoch, "generation": None if record is None else record["generation"],
+                  # Declared delivery profile and the ordering claim it carries.
+                  # An unordered profile must not be read as an increasing
+                  # sequence, so the claim is stated explicitly rather than
+                  # inherited by the consumer.
+                  "delivery": state.route.delivery,
+                  "sequence_claim": SEQUENCE_CLAIMS[state.route.delivery],
                   # Admitted provenance class of the retained record; consumers
                   # must not read a fixture or demo value as a live capture.
                   "origin": None if record is None else record["origin"],
@@ -291,6 +406,28 @@ class Receiver:
                 status, result["value"] = "AVAILABLE", record["value"]
         result["status"] = status
         return result
+
+    def consumer_response(self, link, policy):
+        """Project one view through the consumer's allocated response table.
+
+        An undeclared status receives UNDECLARED_POLICY and never a value;
+        only ACCEPT_VALUE against AVAILABLE carries the admitted value. The
+        response is declared policy for the selected benign consumer, not an
+        acceptance verdict.
+        """
+        if type(policy) is not ConsumerPolicy:
+            raise ReceiverError("CONSUMER_POLICY")
+        view = self.view(link)
+        status = view["status"]
+        response = dict(policy.responses).get(status)
+        if response is None:
+            return {"consumer": policy.consumer, "link": link, "status": status,
+                    "response": "UNDECLARED_POLICY", "value": None,
+                    "origin": view["origin"], "acceptance": "NOT RUN"}
+        value = view["value"] if response == "ACCEPT_VALUE" else None
+        return {"consumer": policy.consumer, "link": link, "status": status,
+                "response": response, "value": value, "origin": view["origin"],
+                "acceptance": "NOT RUN"}
 
 
 def frame(kind, payload):
