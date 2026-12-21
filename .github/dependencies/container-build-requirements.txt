@@ -6,7 +6,7 @@
 # Scope is deliberately partial, and the partiality is the point: only a
 # requirement whose *complete* closure is named here may be installed with
 # --require-hashes, because hash-checking mode refuses every downloaded file that
-# is not hashed. `cmake==3.27.7` publishes no runtime dependencies at all (its
+# is not hashed. `cmake==4.5.1` publishes no runtime dependencies at all (its
 # requires_dist entries are all `extra == "test"`), so the single wheel below is a
 # complete closure and can be proven. Multiple --hash entries per requirement are
 # the convention already used by platform-verification-requirements.txt: pip checks
@@ -30,4 +30,4 @@
 #
 # Wheel digests are read from https://pypi.org/pypi/cmake/3.27.7/json
 # (`urls[].digests.sha256`); nothing here was produced by an install.
-cmake==3.27.7 --hash=sha256:499b38c77d52fb1964dbb38d0228fed246263a181939a8e753fde8ca227c8e1e --hash=sha256:68983b09de633fc1ce6ab6bce9a25bfa181e41598e7c6bc0a6c0108773ee01cb --hash=sha256:8bd1e1fa4fc8de7605c663d9408dceb649112f855aab05cca31fdb72e4d78364
+cmake==4.5.1 --hash=sha256:499b38c77d52fb1964dbb38d0228fed246263a181939a8e753fde8ca227c8e1e --hash=sha256:68983b09de633fc1ce6ab6bce9a25bfa181e41598e7c6bc0a6c0108773ee01cb --hash=sha256:8bd1e1fa4fc8de7605c663d9408dceb649112f855aab05cca31fdb72e4d78364

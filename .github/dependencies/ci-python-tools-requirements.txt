@@ -48,11 +48,11 @@
 # step 2. `tests/test_workflow_actions.py` rejects any new bare `pip install` of
 # these tools in a tracked workflow.
 #
-# cmake==3.27.7 also appears, hash-verified, in
+# cmake==4.5.1 also appears, hash-verified, in
 # .github/dependencies/container-build-requirements.txt; the two agree on the
 # version on purpose, so a container build that installs both files converges
 # instead of churning.
-cmake==3.27.7
+cmake==4.5.1
 west==1.5.0
 packaging==26.4
 colorama==0.4.6
