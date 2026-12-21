@@ -9,6 +9,38 @@ import unittest
 from engineering.simulation.service_ipc import LocalAdapter, serve, MAX_EVENTS, MAX_SUBSCRIPTIONS, MAX_FRAME, MAX_SERVICES, Registry, receive, GrpcAdapter, serve_grpc, grpc_dependencies
 
 
+class RegistryOutstandingWorkTests(unittest.TestCase):
+    """Registry-level outstanding-work reconciliation; no socket needed."""
+
+    def test_outstanding_work_invalidated_after_restart(self):
+        registry = Registry()
+        registry.run(dict(wire=1, epoch=1, op='register', service='s0', major=1, minor=0))
+        sub = registry.run(dict(wire=1, epoch=1, op='subscribe', service='s0', major=1, minor=0, ttl=5))['subscription']
+        registry.run(dict(wire=1, epoch=1, op='publish', service='s0', major=1, minor=0, value=1))
+        before = registry.outstanding_work()
+        self.assertEqual(before['subscriptions'], 1)
+        self.assertEqual(before['events'], 1)
+        self.assertEqual(before['restarts'], 0)
+        registry.run(dict(wire=1, epoch=1, op='reset'))
+        after = registry.outstanding_work()
+        self.assertEqual(after['restarts'], 1)
+        self.assertEqual(after['subscriptions'], 0)
+        self.assertEqual(after['events'], 0)
+        self.assertEqual(after['services'], 0)
+        # Pre-restart subscription is stale outstanding work, not mere expiry.
+        with self.assertRaises(ValueError) as context:
+            registry.run(dict(wire=1, epoch=2, op='poll', subscription=sub))
+        self.assertIn('STALE_OUTSTANDING_WORK', str(context.exception))
+        with self.assertRaises(ValueError) as context:
+            registry.run(dict(wire=1, epoch=2, op='unsubscribe', subscription=sub))
+        self.assertIn('STALE_OUTSTANDING_WORK', str(context.exception))
+        # A fresh subscription in the new epoch is unaffected by the stale id.
+        registry.run(dict(wire=1, epoch=2, op='register', service='s1', major=1, minor=0))
+        fresh = registry.run(dict(wire=1, epoch=2, op='subscribe', service='s1', major=1, minor=0, ttl=5))['subscription']
+        self.assertEqual(registry.run(dict(wire=1, epoch=2, op='poll', subscription=fresh))['events'], [])
+        self.assertEqual(registry.outstanding_work()['subscriptions'], 1)
+
+
 @unittest.skipUnless(hasattr(socket, 'AF_UNIX'), 'Unix sockets unavailable')
 class ServiceIPC(unittest.TestCase):
     def test_registry_bounds(self):

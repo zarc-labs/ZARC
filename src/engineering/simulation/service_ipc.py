@@ -94,9 +94,19 @@ class Registry:
         self.subscriptions = {}
         self.events = deque(maxlen=MAX_EVENTS)
         self.next_sub = 1
+        self.restarts = 0
+        # Subscription identities invalidated by a restart; completing them is
+        # stale outstanding work, not an ordinary expiry.
+        self._stale_subscriptions = set()
 
     def stamp(self):
         return vars(Stamp('fixture-logical-tick', self.epoch, self.tick, self.sequence))
+
+    def outstanding_work(self):
+        """Detached view of the work outstanding in the current epoch."""
+        return {"epoch": self.epoch, "restarts": self.restarts,
+                "services": len(self.services), "subscriptions": len(self.subscriptions),
+                "events": len(self.events), "sequence": self.sequence}
 
     def run(self, req):
         integer(req.get('wire'), 1, 1)
@@ -111,10 +121,12 @@ class Registry:
         elif op == 'reset':
             self.epoch = integer(self.epoch + 1, 1)
             self.tick = self.sequence = 0
+            self._stale_subscriptions.update(self.subscriptions)
             self.services.clear()
             self.subscriptions.clear()
             self.events.clear()
             self.next_sub = 1
+            self.restarts += 1
         elif op == 'register':
             service = name(req.get('service'))
             major, minor = integer(req.get('major'), 1, 255), integer(req.get('minor'), 0, 255)
@@ -129,6 +141,8 @@ class Registry:
             self.subscriptions = {k: v for k, v in self.subscriptions.items() if v[0] != service}
         elif op == 'discover':
             return {'services': [{'service': k, 'major': v[0], 'minor': v[1]} for k, v in sorted(self.services.items())], 'stamp': self.stamp()}
+        elif op == 'outstanding':
+            return {'outstanding': self.outstanding_work(), 'stamp': self.stamp()}
         elif op in ('call', 'subscribe', 'publish'):
             service = name(req.get('service'))
             version = (integer(req.get('major'), 1, 255), integer(req.get('minor'), 0, 255))
@@ -154,6 +168,8 @@ class Registry:
         elif op in ('poll', 'unsubscribe'):
             sub = integer(req.get('subscription'), 1)
             if sub not in self.subscriptions:
+                if sub in self._stale_subscriptions:
+                    raise ValueError('STALE_OUTSTANDING_WORK')
                 raise ValueError('unknown or expired subscription')
             service, cursor, expiry = self.subscriptions[sub]
             if op == 'unsubscribe':
