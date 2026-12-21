@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 82,
+      "aggregate_only": 83,
       "specialized": 7,
-      "suites": 89
+      "suites": 90
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2256,6 +2256,9 @@
     "tests/platform/test_record_buffer.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_reference_ports.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_reset_admission.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3796,11 +3799,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 608,
-    "suites_only_in_aggregate_campaign": 229,
-    "suites_under_tests": 562,
+    "suites": 609,
+    "suites_only_in_aggregate_campaign": 230,
+    "suites_under_tests": 563,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 249
+    "suites_with_one_executor": 250
   },
   "uncovered_unexempt": []
 }
