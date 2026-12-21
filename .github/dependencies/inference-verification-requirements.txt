@@ -4,16 +4,25 @@
 # --only-binary=:all:, so every install of this lock must pass --require-hashes
 # against that index.
 # This header deliberately never spells a package name in the double-equals pin form.
-# Measured 2026-12-21: twice now the version updater has rewritten this prose instead of
-# the pin below it -- merged PR #1615 ("bump torch from 2.13.0+cpu to 2.14.1") landed on
-# 45f37d8c as a one-line comment edit, and the regenerated PR #1623 is again a one-line
-# comment edit -- so the file is written where no earlier line can be taken for the
-# declaration. The re-lock itself remains open and is not mergeable as filed: the bare
-# version cannot match the
-# CPU-index artifact for torch 2.14.1 with the cpu local tag under that index-url, the
-# hashes it supplies are PyPI's CUDA wheels, and fourteen other tracked files still name
-# the pinned version, including tests/test_execution_evidence.py, which asserts the pin
-# string in the workflow text.
+# Measured 2026-12-21: the version updater rewrote this prose instead of the declaration
+# below it -- merged PR #1615 ("bump torch from 2.13.0+cpu to 2.14.1") landed on 45f37d8c as
+# a one-line comment edit and the pin stayed put -- so the file is written where no earlier
+# line can be taken for the declaration.
+# Correction, dated the same day. An earlier revision of this header also called the
+# regenerated PR #1623 "again a one-line comment edit". That was measured wrong and is
+# corrected here rather than silently rewritten: on that PR's current diff the declaration is
+# replaced and 24 digests are supplied, and each one matches a published digest of the bare
+# 2.14.1 release on the Python Package Index.
+# The PR is still not mergeable as filed, and the reasons are now measured more precisely. The
+# bare version it names resolves from the extra index to that release's default builds, which
+# are the GPU-bundled ones on Linux (the published CPython 3.12 x86_64 wheel is about 555 MB
+# and declares the NVIDIA runtime extras), not the cpu-local-tagged artifact this lock exists
+# to pin -- and the CPU index does publish a cpu-tagged 2.14.1 for CPython 3.12 on Linux
+# x86_64, so the shape of a correct re-lock is available. Separately, fourteen tracked files
+# outside this lock still name the pinned version, including
+# src/engineering/platform/production_ai_configuration.py's runtime tuple and
+# tests/test_execution_evidence.py, which asserts the pin string in the workflow text. The
+# bump therefore needs a coordinated re-lock and a version-migration wave, not this hunk.
 # Exception (2026-12-17 security remediation, re-pinned 2026-12-18): setuptools is
 # not published on the PyTorch CPU index above 78.1.0, so the consuming workflows
 # add --extra-index-url https://pypi.org/simple and the setuptools wheel resolves
