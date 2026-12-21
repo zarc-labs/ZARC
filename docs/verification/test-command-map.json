@@ -42,8 +42,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 36,
-      "suites": 36
+      "specialized": 37,
+      "suites": 37
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -1786,6 +1786,10 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_persistent_block.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_placement_equivalence.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -3788,9 +3792,9 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 606,
+    "suites": 607,
     "suites_only_in_aggregate_campaign": 229,
-    "suites_under_tests": 560,
+    "suites_under_tests": 561,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 249
   },
