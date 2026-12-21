@@ -1,4 +1,4 @@
-# CPU PyTorch inference runtime (torch==2.13.0+cpu) and its full transitive wheel
+# CPU PyTorch inference runtime (torch==2.14.1) and its full transitive wheel
 # closure, resolved for CPython 3.12 on Linux x86_64 (the ubuntu-latest CI hosts)
 # from https://download.pytorch.org/whl/cpu with --only-binary=:all:, so every
 # install of this lock must pass --require-hashes against that index.
