@@ -291,3 +291,52 @@ def inspect_evidence_package(package):
         "producer_authentication": "NOT VERIFIED",
         "acceptance": "NOT RUN",
     }
+
+
+REUSE_DECISION_SCHEMA = "zarc.evidence-reuse-decision/1"
+REUSE_ACTIONS = ("ACCEPT_REUSE", "REJECT_REUSE", "DEFER")
+REUSE_DECISION_FIELDS = {"schema", "package_id", "package_sha256",
+                         "recipient_organization", "action", "rationale"}
+
+
+def record_reuse_decision(package, decision, *, expected_package_sha256):
+    """Bind a recipient-organization reuse decision to one inspected package.
+
+    The decision must name the exact package identity and digest that the
+    caller expects; a package that is not scope-complete is never accepted for
+    reuse. An ACCEPT_REUSE action authorizes reuse within the recorded scope
+    only; independent review and reviewer independence remain outside this
+    software boundary.
+    """
+    inspection = inspect_evidence_package(package)
+    require(digest(expected_package_sha256), "invalid expected package digest")
+    require(inspection["package_sha256"] == expected_package_sha256,
+            "package pin mismatch")
+    require(inspection["state"] == "SCOPE_COMPLETE",
+            "evidence package scope incomplete")
+    require(isinstance(decision, dict) and set(decision) == REUSE_DECISION_FIELDS,
+            "invalid reuse decision fields")
+    require(decision["schema"] == REUSE_DECISION_SCHEMA,
+            "unsupported reuse decision schema")
+    require(decision["package_id"] == inspection["package_id"]
+            and decision["package_sha256"] == expected_package_sha256,
+            "decision does not bind the inspected package")
+    require(_scope_text(decision["recipient_organization"]),
+            "invalid recipient organization")
+    require(decision["action"] in REUSE_ACTIONS, "unsupported reuse action")
+    require(_scope_text(decision["rationale"]),
+            "explicit bounded rationale required")
+    return {
+        "schema": REUSE_DECISION_SCHEMA,
+        "evidence_id": {
+            "package_id": inspection["package_id"],
+            "package_sha256": expected_package_sha256,
+        },
+        "recipient_organization": decision["recipient_organization"],
+        "action": decision["action"],
+        "rationale": decision["rationale"],
+        "reuse_authorized": decision["action"] == "ACCEPT_REUSE",
+        "independent_review": "NOT VERIFIED",
+        "reviewer_independence": "NOT ESTABLISHED",
+        "acceptance": "NOT RUN",
+    }

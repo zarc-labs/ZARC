@@ -4,7 +4,8 @@ import copy
 import unittest
 
 from engineering.local_exchange.evidence_validity import (
-    assess_dependency_change, compare_reference, inspect_evidence_package)
+    assess_dependency_change, compare_reference, inspect_evidence_package,
+    record_reuse_decision)
 from engineering.local_exchange.one_to_many import FIXTURES
 from engineering.local_exchange.serialization import load_json, sha256_object
 
@@ -140,6 +141,75 @@ class EvidencePackageInspectionTests(unittest.TestCase):
         self.assertIn(("$declaration", "UNKNOWN_FIELDS"),
                       [(row["field"], row["reason"])
                        for row in unknown["missing_or_incompatible_fields"]])
+
+class EvidenceReuseDecisionTests(unittest.TestCase):
+    def package(self, **overrides):
+        base = {
+            "schema": "zarc.evidence-package/1", "package_id": "PKG-1",
+            "owner": "evidence-owner",
+            "declaration": {
+                "configuration_sha256": "a" * 64, "workload_sha256": "b" * 64,
+                "method_id": "method-x", "method_version": "3",
+                "assumptions": ["Synthetic workload only."],
+                "validity_boundaries": {"temperature": "bounded window"},
+                "invalidation_triggers": ["implementation.body"]},
+            "files": [{"path": "evidence/run-1.json", "sha256": "c" * 64}],
+        }
+        base.update(overrides)
+        return base
+
+    def decision(self, **overrides):
+        base = {"schema": "zarc.evidence-reuse-decision/1", "package_id": "PKG-1",
+                "package_sha256": "d" * 64, "recipient_organization": "recipient-org",
+                "action": "ACCEPT_REUSE", "rationale": "Synthetic reuse review."}
+        base.update(overrides)
+        return base
+
+    def test_recorded_decision_binds_package_and_evidence_id(self):
+        package = self.package()
+        pin = sha256_object(package)
+        decision = self.decision(package_sha256=pin)
+        result = record_reuse_decision(package, decision, expected_package_sha256=pin)
+        self.assertEqual(result["schema"], "zarc.evidence-reuse-decision/1")
+        self.assertEqual(result["evidence_id"], {"package_id": "PKG-1", "package_sha256": pin})
+        self.assertEqual(result["recipient_organization"], "recipient-org")
+        self.assertTrue(result["reuse_authorized"])
+        self.assertEqual(result["independent_review"], "NOT VERIFIED")
+        self.assertEqual(result["reviewer_independence"], "NOT ESTABLISHED")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_incomplete_package_refuses_decision(self):
+        package = self.package()
+        del package["declaration"]["invalidation_triggers"]
+        with self.assertRaises(ValueError):
+            record_reuse_decision(package, self.decision(),
+                                  expected_package_sha256=sha256_object(package))
+
+    def test_wrong_pin_and_mismatched_decision_refused(self):
+        package = self.package()
+        pin = sha256_object(package)
+        for bad in (self.decision(package_sha256="e" * 64),
+                    self.decision(package_id="PKG-2", package_sha256=pin),
+                    self.decision(action="APPROVE", package_sha256=pin),
+                    self.decision(rationale="", package_sha256=pin),
+                    self.decision(recipient_organization="", package_sha256=pin),
+                    {k: v for k, v in self.decision(package_sha256=pin).items() if k != "rationale"}):
+            with self.subTest(bad=str(bad)[:40]), self.assertRaises(ValueError):
+                record_reuse_decision(package, bad, expected_package_sha256=pin)
+        with self.assertRaises(ValueError):
+            record_reuse_decision(package, self.decision(package_sha256=pin),
+                                  expected_package_sha256="f" * 64)
+
+    def test_reject_and_defer_do_not_authorize(self):
+        package = self.package()
+        pin = sha256_object(package)
+        for action in ("REJECT_REUSE", "DEFER"):
+            with self.subTest(action=action):
+                result = record_reuse_decision(package, self.decision(action=action, package_sha256=pin),
+                                               expected_package_sha256=pin)
+                self.assertFalse(result["reuse_authorized"])
+                self.assertEqual(result["acceptance"], "NOT RUN")
+
 
 if __name__ == "__main__":
     unittest.main()
