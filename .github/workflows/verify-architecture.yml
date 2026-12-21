@@ -48,10 +48,15 @@ jobs:
         # a new script, and `review-register --check` at the resulting tip `9bd75c22` reported 1
         # TRACKED_PATH_WITHOUT_ROW, 8 RECORDED_DIGEST_STALE and 7 RECORDED_SHAPE_STALE - every row one of
         # that PR's own files - while the pre-merge subset reported success. The gate that detects this
-        # exists (tests/test_review_register_currency.py, 23 tests) but was reachable only through
+        # exists (tests/test_review_register_currency.py, 23 tests when this comment was written) but was
+        # reachable only through
         # run - i.e. after merge, on `main`. Nothing in `.github/workflows/` ever invoked
         # `review-register` itself. This module needs no provisioning beyond setup-python and measures
         # ~40 s, so the fast path can carry it.
+        # 2026-12-21, measured: the module is now 34 tests (PYTHONPATH=src python -m unittest
+        # tests.test_review_register_currency), because review_register.py gained a TREE revision binding
+        # so one commit can carry a change and its register instead of the register needing a final
+        # commit. The count above is a dated observation, not a gate input; nothing here asserts it.
         run: python3 -m unittest -v tests.test_review_register_currency
       - name: Assert the automation-surface pin register describes this tree
         # Z-08 option (b), owner-authorised 2026-12-19: `main-verification.yml` reaches 47
