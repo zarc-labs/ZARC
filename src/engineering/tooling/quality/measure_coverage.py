@@ -3,8 +3,8 @@
 
 This is the measured half of the coverage claim. Before it, no coverage tool
 was ever invoked: `[tool.coverage.run]` in `pyproject.toml` was read by nobody,
-and the only `--coverage` in the repository is the C compiler flag in
-`.github/scripts/generate_test_command_map.py`, which has nothing to do with
+and the only `--coverage` flag in the repository is the C `gcov` compiler flag
+in `.github/workflows/verify-native-core.yml`, which has nothing to do with
 Python.
 
 The gate is deliberately narrow and deliberately refuses instead of passing:
@@ -83,20 +83,24 @@ DATA_NAME = "python-coverage.dat"
 # The bounded set: fast, offline, pure-Python unittest modules that exercise the
 # engineering.tooling surface. The first draft of this list asserted that "every
 # one of them passed" and that "the tuple sums to roughly half a minute", measured
-# at the base revision. Both statements are wrong at this revision and are
-# corrected here rather than repeated:
+# at the base revision. Neither survives as written, and both are restated here
+# against what the tree says now rather than repeated:
 #
 # * the four base timings could not all be re-measured on this host, so the
 #   per-entry seconds below are carried forward as base-revision measurements
 #   except where marked; the four modules this change added were timed here.
-# * one selected module is red at this revision:
-#   `tests.test_generate_test_command_map`, because the four test modules added by
-#   this change are not yet in `docs/verification/test-command-map.md`. That file
-#   belongs to another track; regenerating it is an integration step, not
-#   something this branch may do. While it is red the whole gate refuses instead
-#   of averaging a partially executed suite.
-# * the slowest member is 35.8s, not under eight seconds, and the selection takes
-#   a couple of minutes rather than half one. CI on a runner is the authority.
+# * every selected module passes at this revision. That was not true when the list
+#   was written: `tests.test_generate_test_command_map` was then red, because the
+#   test modules this change added were not yet in
+#   `docs/verification/test-command-map.md`. That map has since been regenerated
+#   and is current (627 suites; `--check` on
+#   `engineering.tooling.verification.generate_test_command_map` exits clean), and
+#   the module now passes. The rule the redness illustrated still holds and is the
+#   reason to read the timings as a set: a red member makes the whole gate refuse
+#   rather than average a partially executed suite, so no number here came from a
+#   run where a selection failed.
+# * the slowest member is 35.8s, not under eight seconds, so the tuple is nowhere
+#   near half a minute. CI on a runner is the authority.
 # Adding a member is a review decision: it widens what the floor means.
 SELECTED_TESTS: tuple[str, ...] = (
     "tests.test_architecture_views",            # base 1.15s; not re-measured here
@@ -105,7 +109,7 @@ SELECTED_TESTS: tuple[str, ...] = (
     "tests.test_dependency_campaign_pins",      # base 1.03s; not re-measured here
     "tests.test_duplication_baseline_gate",     # base 0.49s; not re-measured here
     "tests.test_free_quota_gate",               # base 0.28s; not re-measured here
-    "tests.test_generate_test_command_map",     # 5.49s here; RED (stale command map)
+    "tests.test_generate_test_command_map",     # 5.49s here; passes (map is current)
     "tests.test_hosting_capacity",              # base 0.33s; not re-measured here
     "tests.test_interface_package_inventory",   # 35.79s here (new; slowest member)
     "tests.test_licensing_inventory",           # base 7.42s; not re-measured here
