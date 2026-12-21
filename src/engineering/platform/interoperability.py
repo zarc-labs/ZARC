@@ -273,3 +273,106 @@ def compatibility_matrix(*, runtime_versions, data_versions, peer_versions,
               "evidence_sha256": expected_sha256,
               "independent_peer": "NOT RUN", "acceptance": "NOT RUN"}
     return {"report": report, "sha256": _digest(report)}
+
+
+DECISION_CLASSIFICATIONS = ("BREAKING", "PATCH_UPGRADE", "API_UPGRADE")
+POLICY_AXES = ("runtime_versions", "data_versions", "peer_versions")
+COORDINATE_FIELDS = ("runtime_version", "data_version", "peer_version", "configuration")
+DECISION_FIELDS = frozenset({"decision_id", *COORDINATE_FIELDS, "dimension",
+                             "classification", "remediation", "rationale", "recorded_by"})
+DECISION_IDENTITY_FIELDS = frozenset({"decision_id", *COORDINATE_FIELDS, "recorded_by"})
+
+
+def _identity(value):
+    return type(value) is str and 0 < len(value) <= 128 and value == value.strip()
+
+
+def release_gate(matrix_report, decisions, *, policy=None, expected_decisions_sha256=None):
+    """Enforce a recorded remediation decision for every blocking finding.
+
+    The report comes from compatibility_matrix. Each FAIL or BLOCKED dimension
+    verdict must be covered by a complete, content-pinned decision record
+    naming its classification and remediation; uncovered findings block the
+    release verdict. Unrun dimensions are reported as coverage gaps, not as
+    decisions. A declared deprecation/LTS policy is reported per cell. Nothing
+    here approves a decision: approval, the actual upgrade pairs and the
+    policy content remain outside this candidate.
+    """
+    cells = matrix_report.get("cells") if type(matrix_report) is dict else None
+    if (type(cells) is not list or not cells
+            or any(type(c) is not dict or type(c.get("dimensions")) is not dict for c in cells)):
+        raise ValueError("invalid compatibility matrix report")
+    if type(decisions) is not tuple:
+        raise ValueError("invalid decision inventory")
+    if decisions or expected_decisions_sha256 is not None:
+        if not _pin(expected_decisions_sha256) or _digest(decisions) != expected_decisions_sha256:
+            raise ValueError("decision inventory identity mismatch")
+    coordinates = {tuple(c[f] for f in COORDINATE_FIELDS) for c in cells}
+    seen, covered, uncovered = set(), [], []
+    for entry in decisions:
+        if type(entry) is not dict or set(entry) != DECISION_FIELDS:
+            raise ValueError("invalid decision record")
+        if (not all(_identity(entry[f]) for f in DECISION_IDENTITY_FIELDS)
+                or entry["dimension"] not in DIMENSIONS
+                or entry["classification"] not in DECISION_CLASSIFICATIONS
+                or type(entry["remediation"]) is not str
+                or not 1 <= len(entry["remediation"].strip()) <= 512
+                or type(entry["rationale"]) is not str
+                or not 1 <= len(entry["rationale"].strip()) <= 512):
+            raise ValueError("invalid decision record")
+        coordinate = tuple(entry[f] for f in COORDINATE_FIELDS)
+        if coordinate not in coordinates:
+            raise ValueError("unknown decision coordinate")
+        item = (coordinate, entry["dimension"])
+        if item in seen:
+            raise ValueError("duplicate decision coordinate")
+        seen.add(item)
+    for cell in cells:
+        coordinate = tuple(cell[f] for f in COORDINATE_FIELDS)
+        for dimension in DIMENSIONS:
+            row = cell["dimensions"].get(dimension)
+            if type(row) is not dict or row.get("verdict") not in ("FAIL", "BLOCKED"):
+                continue
+            record = {"coordinate": dict(zip(COORDINATE_FIELDS, coordinate)),
+                      "dimension": dimension, "verdict": row["verdict"]}
+            (covered if (coordinate, dimension) in seen else uncovered).append(record)
+    deprecated, lts = set(), set()
+    if policy is not None:
+        if type(policy) is not dict or not set(policy) <= {"deprecated", "lts"}:
+            raise ValueError("invalid policy inventory")
+        for label, target in (("deprecated", deprecated), ("lts", lts)):
+            axes = policy.get(label, {})
+            if type(axes) is not dict or not set(axes) <= set(POLICY_AXES):
+                raise ValueError("invalid policy axes")
+            for versions in axes.values():
+                if type(versions) is not tuple or not all(_identity(v) for v in versions):
+                    raise ValueError("invalid policy versions")
+                target.update(versions)
+    deprecated_cells, lts_cells = [], []
+    for cell in cells:
+        coordinate = dict(zip(COORDINATE_FIELDS, tuple(cell[f] for f in COORDINATE_FIELDS)))
+        versions = {cell["runtime_version"], cell["data_version"], cell["peer_version"]}
+        if versions & deprecated:
+            deprecated_cells.append(coordinate)
+        if versions & lts:
+            lts_cells.append(coordinate)
+    unrun = sum(1 for cell in cells for dimension in DIMENSIONS
+                if cell["dimensions"].get(dimension, {}).get("verdict") == "NOT RUN")
+    return {
+        "schema": "zarc.version-release-gate/1",
+        "configuration": matrix_report.get("configuration"),
+        "matrix_sha256": _digest(matrix_report),
+        "decisions_sha256": expected_decisions_sha256,
+        "verdict": "RELEASE_BLOCKED" if uncovered else "NO_UNCOVERED_FINDINGS",
+        "covered_blocking_findings": covered,
+        "uncovered_blocking_findings": uncovered,
+        "unrun_dimensions": unrun,
+        "deprecation_policy": "DECLARED" if policy is not None else "NOT DECLARED",
+        "deprecated_versions": sorted(deprecated),
+        "lts_versions": sorted(lts),
+        "cells_on_deprecated_versions": deprecated_cells,
+        "cells_on_lts_versions": lts_cells,
+        "approval": "NOT VERIFIED",
+        "acceptance": "NOT RUN",
+        "independent_peer": "NOT RUN",
+    }

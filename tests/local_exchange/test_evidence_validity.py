@@ -71,6 +71,49 @@ class EvidenceValidityTests(unittest.TestCase):
         result = assess_dependency_change(self.baseline, active, self.checks)
         self.assertEqual(compare_reference(result, ["BODY"])["unnecessary_rechecks"], ["GATEWAY"])
 
+    def test_comparison_reports_uncertainty_and_unresolved_dependencies(self):
+        # A null semantic pin leaves an unresolved dependency behind.
+        active = copy.deepcopy(self.baseline)
+        active["dependencies"]["resource.body"]["semantic_sha256"] = None
+        result = assess_dependency_change(self.baseline, active, self.checks)
+        comparison = compare_reference(result, result["proposed_recheck"])
+        self.assertIn("uncertainty", comparison)
+        self.assertEqual(comparison["uncertainty"]["reference_authority"], "NOT VERIFIED")
+        self.assertEqual(comparison["unresolved_dependencies"], ["resource.body"])
+        self.assertEqual(comparison["uncertainty"]["unresolved_dependencies"], ["resource.body"])
+        self.assertEqual(comparison["uncertainty"]["checks_with_unknown_dependencies"], ["BODY"])
+        self.assertEqual(comparison["uncertainty"]["resolution"], "UNRESOLVED")
+        # A fully pinned change leaves no open dependency uncertainty.
+        pinned = copy.deepcopy(self.baseline)
+        pinned["dependencies"]["interface.gateway"]["semantic_sha256"] = "d" * 64
+        result = assess_dependency_change(self.baseline, pinned, self.checks)
+        comparison = compare_reference(result, result["proposed_recheck"])
+        self.assertEqual(comparison["unresolved_dependencies"], [])
+        self.assertEqual(comparison["uncertainty"]["checks_with_unknown_dependencies"], [])
+        self.assertEqual(comparison["uncertainty"]["resolution"], "NO_OPEN_DEPENDENCY_UNCERTAINTY")
+
+    def test_comparison_flags_mandatory_waiver_without_approval(self):
+        # BODY is mandatory; a proposed selection omitting it is a waiver that
+        # cannot pass without recorded approval.
+        result = assess_dependency_change(self.baseline, self.baseline, self.checks)
+        comparison = compare_reference(result, [])
+        self.assertEqual(comparison["mandatory_execution"], ["BODY"])
+        self.assertEqual(comparison["mandatory_waived_without_approval"], ["BODY"])
+        # The approved-reference AUTHORITY-CHANGE case omits mandatory BODY too.
+        case = next(c for c in self.cases if c["id"] == "AUTHORITY-CHANGE")
+        active = copy.deepcopy(self.baseline)
+        active["dependencies"][case["change"]]["semantic_sha256"] = "d" * 64
+        result = assess_dependency_change(self.baseline, active, self.checks)
+        comparison = compare_reference(result, case["expected"])
+        self.assertTrue(comparison["reference_matches"])
+        self.assertEqual(comparison["mandatory_waived_without_approval"], ["BODY"])
+        # When the mandatory check is proposed, no waiver is recorded.
+        changed = copy.deepcopy(self.baseline)
+        changed["dependencies"]["implementation.body"]["semantic_sha256"] = "d" * 64
+        result = assess_dependency_change(self.baseline, changed, self.checks)
+        comparison = compare_reference(result, result["proposed_recheck"])
+        self.assertEqual(comparison["mandatory_waived_without_approval"], [])
+
     def test_duplicate_checks_and_unbound_source_refused(self):
         with self.assertRaises(ValueError):
             assess_dependency_change(self.baseline, self.baseline, self.checks + self.checks[:1])

@@ -71,5 +71,110 @@ class CompatibilityMatrixTests(unittest.TestCase):
                          ["aggregate"], "PASS")
 
 
+class ReleaseGateTests(unittest.TestCase):
+    """Documented breaking-version decisions gate the release verdict."""
+
+    def matrix(self, verdicts=None):
+        from engineering.platform.interoperability import compatibility_matrix
+        dimensions = {d: dict(applicability="APPLICABLE",
+                              verdict=(verdicts or {}).get(d, "PASS"),
+                              evidence_id="a" * 64, reason="Fixture record")
+                      for d in DIMENSIONS}
+        evidence = (dict(runtime_version="r1", data_version="d1", peer_version="p1",
+                         configuration="selected", dimensions=dimensions),)
+        pin = hashlib.sha256(json.dumps(evidence, sort_keys=True,
+                                        separators=(",", ":")).encode()).hexdigest()
+        return compatibility_matrix(runtime_versions=("r1", "r2"), data_versions=("d1",),
+                                    peer_versions=("p1",), configuration="selected",
+                                    evidence=evidence, expected_sha256=pin)["report"]
+
+    def decision(self, dimension="binary", **changes):
+        record = dict(decision_id="DEC-1", runtime_version="r1", data_version="d1",
+                      peer_version="p1", configuration="selected", dimension=dimension,
+                      classification="BREAKING", remediation="Hold the r1 data pairing.",
+                      rationale="Binary dimension fails for the selected pairing.",
+                      recorded_by="release-owner")
+        record.update(changes)
+        return record
+
+    def pin(self, decisions):
+        return hashlib.sha256(json.dumps(decisions, sort_keys=True,
+                                         separators=(",", ":")).encode()).hexdigest()
+
+    def test_uncovered_blocking_finding_blocks_release(self):
+        from engineering.platform.interoperability import release_gate
+        report = self.matrix({"binary": "FAIL"})
+        gate = release_gate(report, ())
+        self.assertEqual(gate["verdict"], "RELEASE_BLOCKED")
+        self.assertEqual(gate["uncovered_blocking_findings"],
+                         [{"coordinate": {"runtime_version": "r1", "data_version": "d1",
+                                          "peer_version": "p1", "configuration": "selected"},
+                           "dimension": "binary", "verdict": "FAIL"}])
+        self.assertEqual(gate["approval"], "NOT VERIFIED")
+        self.assertEqual(gate["acceptance"], "NOT RUN")
+        # A BLOCKED dimension is equally uncovered.
+        blocked = self.matrix({"data_semantics": "BLOCKED"})
+        self.assertEqual(release_gate(blocked, ())["verdict"], "RELEASE_BLOCKED")
+
+    def test_recorded_decision_covers_blocking_finding(self):
+        from engineering.platform.interoperability import release_gate
+        report = self.matrix({"binary": "FAIL", "target_behavior": "BLOCKED"})
+        decisions = (self.decision("binary"),
+                     self.decision("target_behavior", decision_id="DEC-2",
+                                   classification="API_UPGRADE"))
+        gate = release_gate(report, decisions, expected_decisions_sha256=self.pin(decisions))
+        self.assertEqual(gate["verdict"], "NO_UNCOVERED_FINDINGS")
+        self.assertEqual(len(gate["covered_blocking_findings"]), 2)
+        self.assertEqual(gate["uncovered_blocking_findings"], [])
+        # Unrun dimensions are coverage gaps, not decisions.
+        self.assertEqual(gate["unrun_dimensions"], 5)
+        self.assertEqual(gate["deprecation_policy"], "NOT DECLARED")
+
+    def test_decision_record_validation(self):
+        from engineering.platform.interoperability import release_gate
+        report = self.matrix({"binary": "FAIL"})
+        for bad in (self.decision(classification="OTHER"),
+                    self.decision(dimension="unknown"),
+                    self.decision(runtime_version="r9"),
+                    self.decision(remediation=""),
+                    self.decision(rationale="  "),
+                    self.decision(recorded_by=""),
+                    self.decision(extra=1)):
+            with self.subTest(bad=str(bad)[:40]):
+                with self.assertRaises(ValueError):
+                    release_gate(report, (bad,), expected_decisions_sha256=self.pin((bad,)))
+        # Duplicate coordinate+dimension refused.
+        duplicate = (self.decision("binary"), self.decision("binary", decision_id="DEC-2"))
+        with self.assertRaises(ValueError):
+            release_gate(report, duplicate, expected_decisions_sha256=self.pin(duplicate))
+
+    def test_decision_inventory_pin_enforced(self):
+        from engineering.platform.interoperability import release_gate
+        report = self.matrix({"binary": "FAIL"})
+        decisions = (self.decision(),)
+        with self.assertRaises(ValueError):
+            release_gate(report, decisions)
+        with self.assertRaises(ValueError):
+            release_gate(report, decisions, expected_decisions_sha256="b" * 64)
+
+    def test_policy_designations_and_upgrade_pairs_reported(self):
+        from engineering.platform.interoperability import release_gate
+        report = self.matrix()
+        policy = {"deprecated": {"runtime_versions": ("r2",)},
+                  "lts": {"data_versions": ("d1",)}}
+        gate = release_gate(report, (), policy=policy)
+        self.assertEqual(gate["deprecation_policy"], "DECLARED")
+        self.assertEqual(gate["deprecated_versions"], ["r2"])
+        self.assertEqual(gate["lts_versions"], ["d1"])
+        self.assertEqual(gate["cells_on_deprecated_versions"],
+                         [{"runtime_version": "r2", "data_version": "d1",
+                           "peer_version": "p1", "configuration": "selected"}])
+        self.assertEqual(len(gate["cells_on_lts_versions"]), 2)
+        for bad in ({"deprecated": {"runtime_versions": ["r2"]}},
+                    {"unknown": {}}, {"lts": {"peer_versions": ("",)}}):
+            with self.subTest(policy=bad), self.assertRaises(ValueError):
+                release_gate(report, (), policy=bad)
+
+
 if __name__ == "__main__":
     unittest.main()
