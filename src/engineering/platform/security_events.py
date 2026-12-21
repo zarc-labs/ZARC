@@ -54,7 +54,8 @@ class SecurityEvents:
     """
 
     __slots__ = ("_scope", "_retention", "_capacity", "_rows", "_acks", "_next",
-                 "_recorded", "_dropped", "_expired", "_refused", "_pressure", "_reviewer")
+                 "_recorded", "_dropped", "_expired", "_refused", "_pressure", "_reviewer",
+                 "_provider")
 
     def __init__(self, approved_classes, retention, *, capacity=MAX_EVENTS):
         if not isinstance(approved_classes, (tuple, list)):
@@ -78,12 +79,27 @@ class SecurityEvents:
         self._recorded = self._dropped = self._expired = self._refused = 0
         self._pressure = False
         self._reviewer = None
+        self._provider = True
+
+    def set_provider(self, available):
+        """Declare the event provider's availability; an unavailable provider admits nothing.
+
+        The declaration is a fixture-facing availability statement for the selected
+        provider boundary, not provider authentication.
+        """
+        if type(available) is not bool:
+            raise ValueError("invalid provider availability")
+        self._provider = available
+        return available
 
     def record(self, class_token, epoch, *, detail=None):
         """Admit one event; an unknown class and an over-capacity event are refusals, not errors."""
         reason = _reason(detail)
         if not is_bounded(epoch):
             raise ValueError("invalid event position")
+        if not self._provider:
+            self._refused += 1
+            return "PROVIDER_UNAVAILABLE", None
         if type(class_token) is not str or class_token not in self._scope:
             self._refused += 1
             return "UNKNOWN_CLASS", None
@@ -125,6 +141,46 @@ class SecurityEvents:
     def events(self):
         """Retained event envelopes in strictly monotonic sequence order, detached from state."""
         return [deepcopy(row) for _, row in sorted(self._rows.items())]
+
+    def export(self, *, reviewer):
+        """Disclose retained envelopes only to the registered accountable reviewer.
+
+        The gate is an accountability statement, not an authenticated authority or
+        an enforced secret store; a refused disclosure is counted and returns no
+        envelope, so retained evidence is not disclosed to an unregistered reader.
+        """
+        if type(reviewer) is not str or self._reviewer is None or reviewer != self._reviewer:
+            self._refused += 1
+            return "UNAUTHORIZED_DISCLOSURE", None
+        return "OK", self.events()
+
+    def reconcile(self):
+        """Reconcile generated, retained, dropped, expired and refused event accounting.
+
+        Every admitted event is either retained or expired, pressure latches with
+        the first drop, the loss verdict follows the counters and every
+        acknowledgment references an admitted sequence. A DIVERGENT verdict means
+        the ledger accounting is inconsistent and the fixture must be re-run.
+        """
+        counts = {"recorded": self._recorded, "retained": len(self._rows),
+                  "dropped": self._dropped, "expired": self._expired, "refused": self._refused}
+        loss = self.report()["loss_report"]
+        checks = [
+            {"check": "generated_equals_retained_plus_expired",
+             "status": "PASS" if counts["recorded"] == counts["retained"] + counts["expired"]
+             else "FAIL"},
+            {"check": "pressure_latched_with_drops",
+             "status": "PASS" if self._pressure == (counts["dropped"] > 0) else "FAIL"},
+            {"check": "loss_report_verdict_consistent",
+             "status": "PASS" if loss["verdict"] == (
+                 "INCOMPLETE" if (counts["dropped"] or counts["expired"] or self._pressure)
+                 else "COMPLETE") else "FAIL"},
+            {"check": "acknowledgments_within_admitted_sequences",
+             "status": "PASS" if all(0 < seq < self._next for seq in self._acks) else "FAIL"},
+        ]
+        return {"schema": SCHEMA, "version": 1, "counts": counts, "checks": checks,
+                "verdict": "RECONCILED" if all(item["status"] == "PASS" for item in checks)
+                else "DIVERGENT", "acceptance": "NOT RUN"}
 
     def verify_events(self, rows):
         """Pin the schema tag and recompute every canonical digest, refusing a divergent row."""

@@ -213,6 +213,57 @@ class SecurityEventsTests(unittest.TestCase):
         self.assertIsNone(records[1]["reason"])
         self.assertNotIn("payload", records[0])
 
+    def test_reconcile_confirms_generated_retained_expired_accounting(self):
+        model = self.model(retention=2, capacity=MAX_EVENTS)
+        for index in range(6):
+            self.assertEqual(model.record("policy_violation", index)[0], "OK")
+        self.assertEqual(model.sweep(4), 3)
+        model.set_reviewer("reviewer-1")
+        sequence = model.events()[0]["record"]["sequence"]
+        self.assertEqual(model.ack(sequence, "TRIAGE")[0], "OK")
+        result = model.reconcile()
+        self.assertEqual(result["verdict"], "RECONCILED")
+        self.assertTrue(all(item["status"] == "PASS" for item in result["checks"]))
+        self.assertEqual(result["counts"], {"recorded": 6, "retained": 3, "dropped": 0,
+                                            "expired": 3, "refused": 0})
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        result["counts"]["recorded"] = 0
+        self.assertEqual(model.reconcile()["counts"]["recorded"], 6)
+
+    def test_unavailable_provider_refuses_admission_and_counts(self):
+        model = self.model(retention=UNBOUNDED, capacity=MAX_EVENTS)
+        self.assertEqual(model.record("policy_violation", 0)[0], "OK")
+        events = model.events()
+        self.assertIs(model.set_provider(False), False)
+        for token in ("policy_violation", "not_in_scope"):
+            with self.subTest(token=token):
+                self.assertEqual(model.record(token, 1), ("PROVIDER_UNAVAILABLE", None))
+        self.assertEqual(model.report()["counts"]["refused"], 2)
+        self.assertEqual(model.events(), events)
+        self.assertEqual(model.report()["counts"]["recorded"], 1)
+        self.assertIs(model.set_provider(True), True)
+        self.assertEqual(model.record("policy_violation", 2)[0], "OK")
+        for bad in ("yes", 1, None):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    model.set_provider(bad)
+
+    def test_unauthorized_disclosure_is_refused_and_authorized_export_is_detached(self):
+        model = self.model(retention=UNBOUNDED, capacity=MAX_EVENTS)
+        model.record("policy_violation", 1, detail="denied escalation")
+        self.assertEqual(model.export(reviewer=None), ("UNAUTHORIZED_DISCLOSURE", None))
+        self.assertEqual(model.report()["counts"]["refused"], 1)
+        model.set_reviewer("reviewer-1")
+        self.assertEqual(model.export(reviewer="other"), ("UNAUTHORIZED_DISCLOSURE", None))
+        self.assertEqual(model.report()["counts"]["refused"], 2)
+        status, rows = model.export(reviewer="reviewer-1")
+        self.assertEqual(status, "OK")
+        self.assertEqual(len(rows), 1)
+        rows[0]["record"]["reason"] = "mutated"
+        rows.clear()
+        self.assertEqual(model.events()[0]["record"]["reason"], "denied escalation")
+        self.assertEqual(model.report()["counts"]["refused"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
