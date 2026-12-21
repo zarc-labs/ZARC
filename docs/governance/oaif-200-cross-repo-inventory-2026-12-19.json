@@ -149,10 +149,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 2977,
+    "paths_read": 2978,
     "row_count": 80,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 2977,
+    "tracked_paths": 2978,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
