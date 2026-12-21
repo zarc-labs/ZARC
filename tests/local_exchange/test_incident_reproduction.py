@@ -4,6 +4,7 @@ import json
 import unittest
 
 from engineering.local_exchange.incident_reproduction import build_reproduction, link_regression
+from engineering.local_exchange.observation_replay import replay
 from engineering.local_exchange.serialization import sha256_object
 
 
@@ -126,6 +127,67 @@ class IncidentReproductionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             link_regression(package, {"status": "UNRESOLVED", "reason": "", "owner": "owner"},
                             expected_package_sha256=package["sha256"])
+
+    def integer_fixture(self):
+        record = {
+            "schema": "zarc.incident-observations/1", "incident_id": "INC-2",
+            "recorder": {"id": "REC-2", "version": "1", "record_ref": "R-2",
+                         "record_sha256": "a" * 64},
+            "clock": {"id": "clock-2", "ticks_per_second": 1000},
+            "observations": [
+                {"id": "sample", "tick": 10, "valid": True, "value": 20},
+                {"id": "invalid", "tick": 12, "valid": False, "value": None},
+                {"id": "private", "image": "not-approved"},
+            ],
+        }
+        policy = {
+            "schema": "zarc.incident-disclosure/1", "id": "DIS-2",
+            "purpose": "regression", "record_sha256": sha256_object(record),
+            "approved_stimuli": ["sample", "invalid"],
+            "model": {"id": "benign", "version": "1", "sha256": "b" * 64,
+                      "limitations": ["Synthetic model; no physical correlation."]},
+        }
+        package = build_reproduction(record, policy,
+                                     authorized_policy_sha256=sha256_object(policy))
+        report = replay(record, policy, authorized_policy_sha256=sha256_object(policy),
+                        binding="json", max_age=2)
+        return package, report
+
+    def test_replay_report_is_digest_bound_to_the_linked_export(self):
+        package, report = self.integer_fixture()
+        result = link_regression(package, self.scenario,
+                                 expected_package_sha256=package["sha256"], replay=report)
+        self.assertEqual(result["body"]["replay_sha256"], report["sha256"])
+        self.assertEqual(result["body"]["replay_binding"], "DIGEST_BOUND")
+        self.assertEqual(result["body"]["replay_scope"], "SYNTHETIC_HOST_LOGICAL_TIME")
+        self.assertEqual(result["body"]["acceptance"], "NOT RUN")
+        self.assertEqual(result["sha256"], sha256_object(result["body"]))
+        self.assertEqual(result, link_regression(package, self.scenario,
+                                                 expected_package_sha256=package["sha256"],
+                                                 replay=report))
+
+    def test_replay_binding_refusals(self):
+        package, report = self.integer_fixture()
+        # A replay bound to a different export cannot bind to this link.
+        foreign = dict(report["body"], reproduction_sha256="0" * 64)
+        with self.assertRaisesRegex(ValueError, "does not bind"):
+            link_regression(package, self.scenario,
+                            expected_package_sha256=package["sha256"],
+                            replay={"body": foreign, "sha256": sha256_object(foreign)})
+        with self.assertRaisesRegex(ValueError, "replay digest"):
+            link_regression(package, self.scenario,
+                            expected_package_sha256=package["sha256"],
+                            replay={"body": report["body"], "sha256": "0" * 64})
+        truncated = dict(report["body"], outputs=report["body"]["outputs"][:1])
+        with self.assertRaisesRegex(ValueError, "do not cover"):
+            link_regression(package, self.scenario,
+                            expected_package_sha256=package["sha256"],
+                            replay={"body": truncated, "sha256": sha256_object(truncated)})
+        # An unresolved link may still carry the bound replay observation.
+        unresolved = link_regression(package, {"status": "UNRESOLVED", "reason": "held",
+                                               "owner": "integrator"},
+                                     expected_package_sha256=package["sha256"], replay=report)
+        self.assertEqual(unresolved["body"]["replay_binding"], "DIGEST_BOUND")
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,6 +14,19 @@ MAX_CAPTURE_BYTES = MAX_RECORDS * MAX_LINE
 MAX_GROUP_SOURCES = 32
 MAX_ALLOCATED_SPANS = 16384
 MAX_TIME = 2**63 - 1
+MAX_SOURCES = 256
+
+CONTROL_BUDGET_SCHEMA = "zarc.diagnostic-control-budget/1"
+CONTROL_BUDGET_FIELDS = {"schema", "max_capture_bytes", "max_records",
+                         "max_spans", "max_sources"}
+CONTROL_BUDGET_LIMITS = {"max_capture_bytes": MAX_CAPTURE_BYTES,
+                         "max_records": MAX_RECORDS,
+                         "max_spans": MAX_ALLOCATED_SPANS,
+                         "max_sources": MAX_SOURCES}
+CONTROL_BUDGET_METRICS = (("max_capture_bytes", "aggregate_capture_bytes"),
+                          ("max_records", "record_count"),
+                          ("max_spans", "allocated_spans"),
+                          ("max_sources", "sources"))
 
 
 def integer(x, low, high):
@@ -120,6 +133,53 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
     result["clock_calibration_sha256"] = clocks_sha256
     result["clock_evidence"] = "CALLER_PINNED_CALIBRATION"
     return result
+
+
+def evaluate_control_budget(captures, allocation, *, budget):
+    """Measure allocated control-budget consumption of finite collection inputs.
+
+    The acceptance requires that allocated control budgets remain satisfied
+    without arbitrary memory or raw-device access. The budget is a
+    caller-declared ceiling (bounded by the repository's hard memory limits);
+    measured consumption is counted from the same finite caller-retained
+    captures collect accepts: aggregate capture bytes, record count, allocated
+    correlation spans and source count. Nothing is read from a device, and no
+    capture content is interpreted here — content-level refusal stays with
+    collect. Satisfied budgets are reported, not claimed as acceptance.
+    """
+    if (type(budget) is not dict or set(budget) != CONTROL_BUDGET_FIELDS or
+            budget["schema"] != CONTROL_BUDGET_SCHEMA or
+            not all(integer(budget[k], 1, CONTROL_BUDGET_LIMITS[k])
+                    for k in CONTROL_BUDGET_LIMITS)):
+        raise ValueError("invalid control budget declaration")
+    if (type(captures) is not dict or not 1 <= len(captures) <= MAX_SOURCES or
+            any(not is_valid_identifier(source) or type(capture) is not dict or
+                    set(capture) != {"data", "lost"} or
+                    type(capture["data"]) is not bytes
+                    for source, capture in captures.items())):
+        raise ValueError("invalid source captures")
+    if (type(allocation) is not dict or not 1 <= len(allocation) <= 4096 or
+            any(type(sources) is not list or not 1 <= len(sources) <= MAX_GROUP_SOURCES
+                for sources in allocation.values()) or
+            sum(map(len, allocation.values())) > MAX_ALLOCATED_SPANS):
+        raise ValueError("correlation allocation budget exceeded")
+    measured = {"sources": len(captures),
+                "aggregate_capture_bytes": sum(len(c["data"]) for c in captures.values()),
+                "record_count": sum(len(c["data"].splitlines()) for c in captures.values()),
+                "allocated_spans": sum(len(sources) for sources in allocation.values())}
+    exceeded = sorted(cap for cap, metric in CONTROL_BUDGET_METRICS
+                      if measured[metric] > budget[cap])
+    return {"schema": CONTROL_BUDGET_SCHEMA,
+            "scope": "FINITE_CALLER_RETAINED_CAPTURES_ONLY",
+            "budget": deepcopy(budget),
+            "measured": measured,
+            "hard_limits": deepcopy(CONTROL_BUDGET_LIMITS),
+            "exceeded": exceeded,
+            "budget_satisfied": not exceeded,
+            "raw_device_access": "NOT PERFORMED — finite caller-retained captures only",
+            "arbitrary_memory_access": "NOT PERFORMED — bounded byte counting only",
+            "collection_validation": "DELEGATED TO collect",
+            "acceptance": "NOT RUN"}
 
 
 def collect_evidence(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):

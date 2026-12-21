@@ -3,13 +3,16 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from engineering.tooling.dependencies.dependency_review import date, evaluate, main, parse_register, unique_object, write_record
+from engineering.tooling.dependencies.dependency_review import (
+    date, evaluate, main, parse_register, policy_digest, unique_object, write_record)
 
 
 REGISTER = "| DEP-001 | Example | Tool | MIT | Notice | None | Cited | Lead |"
 ITEM = dict(id="DEP-001", version="1", latest="1", owner="Lead", checked="2026-12-01",
             advisories="none-reported", support="supported", license="MIT", source="example.invalid",
             evidence_sha256="a" * 64, distribution="distributed", notice="Example attribution", change="unchanged")
+POLICY = {"schema": "zarc.upgrade-policy/1", "id": "UP-1", "version": "3",
+          "upgrade_rules": {"patch": "allowed", "minor": "review", "major": "refused"}}
 
 
 class DependencyReviewTests(unittest.TestCase):
@@ -51,6 +54,59 @@ class DependencyReviewTests(unittest.TestCase):
             parse_register(REGISTER + "\n" + REGISTER)
         with self.assertRaises(ValueError):
             json.loads('{"a":1,"a":2}', object_pairs_hook=unique_object)
+
+    def policy_eval(self, items, policy=POLICY, digest=None, day="2026-12-06"):
+        return evaluate(parse_register(REGISTER), items, date(day),
+                        upgrade_policy=policy,
+                        upgrade_policy_sha256=policy_digest(policy) if digest is None else digest)
+
+    def test_upgrade_policy_assessed_findings(self):
+        for latest, klass, rule, phrase in (
+                ("2.0.0", "major", "refused", "upgrade refused by approved policy UP-1"),
+                ("1.1.0", "minor", "review", "upgrade requires review under approved policy UP-1"),
+                ("1.0.1", "patch", "allowed", None)):
+            with self.subTest(latest=latest):
+                report, _ = self.policy_eval([{**ITEM, "version": "1.0.0", "latest": latest}])
+                row = report["dependencies"][0]
+                self.assertEqual(row["policy_finding"]["class"], klass)
+                self.assertEqual(row["policy_finding"]["rule"], rule)
+                self.assertEqual(report["hold"], 1)
+                self.assertFalse(report["release_approved"])
+                if phrase is None:
+                    self.assertNotIn("refused", " ".join(row["reasons"]))
+                    self.assertIn("update or change impact review required", row["reasons"])
+                else:
+                    self.assertIn(phrase, row["reasons"])
+        self.assertEqual(report["upgrade_policy"],
+                         {"id": "UP-1", "version": "3", "sha256": policy_digest(POLICY)})
+
+    def test_upgrade_policy_regression_and_undeclared_versions(self):
+        report, _ = self.policy_eval([{**ITEM, "version": "1.0.0", "latest": "0.9.0"}])
+        self.assertIn("version regression not covered by approved policy",
+                      report["dependencies"][0]["reasons"])
+        report, _ = self.policy_eval([{**ITEM, "version": "1", "latest": "2"}])
+        self.assertIn("version class undeclarable under approved policy",
+                      report["dependencies"][0]["reasons"])
+        report, _ = self.policy_eval([{**ITEM, "version": "1.0.0", "latest": "1.0.0"}])
+        self.assertEqual(report["dependencies"][0]["policy_finding"]["class"], "none")
+
+    def test_upgrade_policy_pin_and_shape_refused(self):
+        good = policy_digest(POLICY)
+        for kwargs in (dict(digest="0" * 64),
+                       dict(policy={**POLICY, "schema": "other"}),
+                       dict(policy={**POLICY, "upgrade_rules": {"patch": "allowed"}}),
+                       dict(policy={**POLICY, "upgrade_rules": {"patch": "allowed", "minor": "review",
+                                                                "major": "must"}}),
+                       dict(policy={**POLICY, "id": " "})):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.policy_eval([ITEM], **kwargs)
+        with self.assertRaises(ValueError):
+            evaluate(parse_register(REGISTER), [ITEM], date("2026-12-06"), upgrade_policy=POLICY)
+
+    def test_without_policy_report_shape_is_unchanged(self):
+        report, _ = self.evaluate([ITEM])
+        self.assertNotIn("upgrade_policy", report)
+        self.assertNotIn("policy_finding", report["dependencies"][0])
 
 
 class DependencyReviewSnapshotTests(unittest.TestCase):

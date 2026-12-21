@@ -4,7 +4,87 @@ import struct
 from time import monotonic
 import unittest
 
-from engineering.simulation.communication_uart import exchange, receive
+from engineering.simulation.communication_uart import (
+    ExclusivePort, PortConflictError, exchange, guarded_exchange, receive)
+
+
+class ExclusivePortTests(unittest.TestCase):
+    def test_exclusive_ownership_refuses_conflicting_claimant(self):
+        with ExclusivePort('uart-0', 'zephyr-uart-callback'):
+            with self.assertRaises(PortConflictError):
+                with ExclusivePort('uart-0', 'zephyr-uart-polling'):
+                    pass
+            # A distinct peripheral (for example an isolated console) may coexist.
+            with ExclusivePort('console-uart', 'zephyr-uart-callback'):
+                pass
+        # The claim is dropped on exit, so the peripheral is claimable again.
+        with ExclusivePort('uart-0', 'zephyr-uart-callback'):
+            pass
+
+    def test_callback_arbitration_admits_only_one_owner(self):
+        port = ExclusivePort('uart-0', 'zephyr-uart-callback')
+        with port:
+            port.register_callback(lambda frame: None)
+            with self.assertRaises(PortConflictError):
+                port.register_callback(lambda frame: None)
+            with self.assertRaises(ValueError):
+                port.register_callback('not-callable')
+            port.unregister_callback()
+            port.register_callback(lambda frame: None)
+        self.assertTrue(port.last_report['callback_dropped'])
+
+    def test_buffer_lifecycle_and_recovery(self):
+        clean = ExclusivePort('uart-0', 'zephyr-uart-callback')
+        with clean:
+            clean.allocate('rx')
+            clean.bind('rx')
+            clean.release_buffer('rx')
+            with self.assertRaises(ValueError):
+                clean.allocate('rx')
+            with self.assertRaises(ValueError):
+                clean.bind('tx')
+            with self.assertRaises(ValueError):
+                clean.release_buffer('tx')
+            with self.assertRaises(ValueError):
+                clean.release_buffer('rx')
+        self.assertEqual(clean.last_report['state'], 'RELEASED')
+        self.assertEqual(clean.last_report['buffer_lifecycle'], {'rx': 'RELEASED'})
+        self.assertEqual(clean.last_report['recovered_buffers'], [])
+
+        dirty = ExclusivePort('uart-0', 'zephyr-uart-callback')
+        with dirty:
+            dirty.allocate('rx')
+            dirty.bind('rx')
+            dirty.allocate('tx')
+            dirty.register_callback(lambda frame: None)
+        self.assertEqual(dirty.last_report['state'], 'RECOVERED')
+        self.assertEqual(dirty.last_report['recovered_buffers'], ['rx', 'tx'])
+        self.assertTrue(dirty.last_report['callback_dropped'])
+        self.assertEqual(dirty.last_report['buffer_lifecycle'],
+                         {'rx': 'RELEASED', 'tx': 'RELEASED'})
+        self.assertEqual(dirty.last_report['acceptance'], 'NOT RUN')
+        self.assertIn('NOT VERIFIED', dirty.last_report['driver_api_qualification'])
+        self.assertIn('NOT VERIFIED', dirty.last_report['physical_peripheral_ownership'])
+        # The claim was recovered, so the peripheral is immediately claimable.
+        with ExclusivePort('uart-0', 'zephyr-uart-callback'):
+            pass
+
+    def test_invalid_claims_are_refused(self):
+        for peripheral, api in (('', 'zephyr-uart-callback'), ('uart 0', 'zephyr-uart-callback'),
+                                ('u' * 65, 'zephyr-uart-callback'), (None, 'x'), ('uart-0', 7)):
+            with self.subTest(peripheral=peripheral, api=api):
+                with self.assertRaises(ValueError):
+                    ExclusivePort(peripheral, api)
+
+    @unittest.skipUnless(hasattr(os, 'openpty'), 'POSIX PTY required')
+    def test_guarded_exchange_runs_under_ownership(self):
+        outcome = guarded_exchange('uart-0', 'zephyr-uart-callback')
+        self.assertTrue(outcome['payload']['ok'])
+        self.assertEqual(outcome['release']['state'], 'RELEASED')
+        self.assertEqual(outcome['release']['peripheral'], 'uart-0')
+        # The guarded exchange dropped its claim, so the port is claimable again.
+        with ExclusivePort('uart-0', 'zephyr-uart-callback'):
+            pass
 
 
 @unittest.skipUnless(hasattr(os, 'openpty'), 'POSIX PTY required')

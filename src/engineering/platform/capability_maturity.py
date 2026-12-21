@@ -117,3 +117,114 @@ def reconcile_capabilities(plan, evidence, *, plan_sha256, evidence_sha256):
               "authority_verified": False, "publication_authority": False,
               "acceptance": "NOT RUN"}
     return {"record": report, "record_sha256": digest(report)}
+
+
+CLAIM_STATES = ("CANDIDATE", "SIMULATED", "PHYSICALLY_VALIDATED", "INDEPENDENTLY_QUALIFIED")
+STATE_RANK = {state: index + 1 for index, state in enumerate(CLAIM_STATES)}
+DEP_STATUSES = ("HOLD", "REVIEW_INPUT_PRESENT")
+
+
+def _reported_state(row):
+    """Highest gate state actually reported PASS, never an inherited claim."""
+    if row["open_required_gates"] or any(
+            gate["reported_verdict"] == "FAIL" for gate in row["gates"].values()):
+        return "HOLD"
+    state = "CANDIDATE"
+    for gate, label in (("simulation", "SIMULATED"),
+                        ("physical", "PHYSICALLY_VALIDATED"),
+                        ("independent", "INDEPENDENTLY_QUALIFIED")):
+        if row["gates"][gate]["reported_verdict"] == "PASS":
+            state = label
+    return state
+
+
+def build_release_support_statement(maturity, dependency_review, partner_claims):
+    """Reconcile exact-configuration maturity with dependency limitations and claims.
+
+    The statement separates candidate, simulated, physically validated and
+    independently qualified results per exact configuration, refuses any
+    partner claim that exceeds the reported state or names an unallocated
+    configuration, and carries held dependency limitations. It never grants
+    publication authority: an authorized release statement remains an owner
+    decision outside this module.
+    """
+    _fields(maturity, ("record", "record_sha256"))
+    _hex(maturity["record_sha256"])
+    report = maturity["record"]
+    _fields(report, ("schema", "release", "plan_sha256", "evidence_sha256", "rows",
+                     "result", "authority_verified", "publication_authority", "acceptance"))
+    if (report["schema"] != "zarc.capability-maturity-report/1"
+            or report["authority_verified"] is not False
+            or report["publication_authority"] is not False
+            or digest(report) != maturity["record_sha256"]):
+        raise ValueError("invalid or stale maturity report")
+    _name(report["release"])
+    _hex(report["plan_sha256"])
+    _hex(report["evidence_sha256"])
+    if type(report["rows"]) is not list or not report["rows"]:
+        raise ValueError("invalid maturity rows")
+    _fields(dependency_review, ("dependencies",))
+    if type(dependency_review["dependencies"]) is not list:
+        raise ValueError("invalid dependency inventory")
+    limitations = []
+    for row in dependency_review["dependencies"]:
+        _fields(row, ("id", "status"))
+        _name(row["id"])
+        if row["status"] not in DEP_STATUSES:
+            raise ValueError("invalid dependency review status")
+        if row["status"] == "HOLD":
+            limitations.append(row["id"])
+    if type(partner_claims) is not list:
+        raise ValueError("invalid partner claim inventory")
+    targets = {}
+    for row in report["rows"]:
+        _fields(row, ("identity", "required_gates", "gates", "open_required_gates",
+                      "reported_state", "authority_verified", "publication_authority",
+                      "acceptance"))
+        key = _identity(row["identity"])
+        if key in targets:
+            raise ValueError("duplicate maturity target")
+        targets[key] = {"identity": dict(row["identity"]),
+                        "reported_state": _reported_state(row),
+                        "open_required_gates": list(row["open_required_gates"])}
+    claims, refused = [], 0
+    for claim in partner_claims:
+        _fields(claim, ("partner", "identity", "claimed_state"))
+        _name(claim["partner"])
+        if claim["claimed_state"] not in STATE_RANK:
+            raise ValueError("invalid claimed state")
+        key = _identity(claim["identity"])
+        target = targets.get(key)
+        entry = {"partner": claim["partner"], "identity": dict(claim["identity"]),
+                 "claimed_state": claim["claimed_state"]}
+        if target is None:
+            entry["status"], entry["reason"] = "REFUSED", "unallocated configuration"
+        elif target["reported_state"] == "HOLD":
+            entry["status"], entry["reason"] = "REFUSED", "configuration held open"
+        elif STATE_RANK[claim["claimed_state"]] > STATE_RANK[target["reported_state"]]:
+            entry["status"], entry["reason"] = "REFUSED", "unsupported claim"
+        else:
+            entry["status"], entry["reason"] = "CONSISTENT", None
+        if entry["status"] == "REFUSED":
+            refused += 1
+        claims.append(entry)
+    held = any(target["reported_state"] == "HOLD" for target in targets.values())
+    return {
+        "schema": "zarc.release-support-statement/1",
+        "release": report["release"],
+        "plan_sha256": report["plan_sha256"],
+        "evidence_sha256": report["evidence_sha256"],
+        "maturity_record_sha256": maturity["record_sha256"],
+        "targets": [targets[key] for key in sorted(targets)],
+        "dependency_limitations": sorted(set(limitations)),
+        "claims": claims,
+        "refused_claims": refused,
+        "statement_state": "HOLD" if held or limitations or refused else "RECONCILED",
+        "evd002_partner_claim_consistency": "CHECKED",
+        "publication_authority": False, "authority_verified": False,
+        "acceptance": "NOT RUN",
+        "limitations": ["Reconciles reported gate states only; it is not an authorized "
+                        "release support statement and grants no publication authority.",
+                        "Dependency limitations are caller-supplied review statuses, "
+                        "not independently re-verified."],
+    }

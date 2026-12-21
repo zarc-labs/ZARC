@@ -69,3 +69,112 @@ def exchange():
     finally:
         os.close(slave)
         os.close(master)
+
+
+RELEASE_SCHEMA = 'zarc.uart-port-release/1'
+BUFFER_LIFECYCLE = ('UNALLOCATED', 'ALLOCATED', 'BOUND', 'RELEASED')
+
+
+class PortConflictError(RuntimeError):
+    """A second claimant conflicts with exclusive peripheral ownership."""
+
+
+def _label(value):
+    return (type(value) is str and 1 <= len(value) <= 64 and
+            value == value.strip() and not any(character.isspace() for character in value))
+
+
+class ExclusivePort:
+    """Exclusive ownership, callback arbitration and buffer lifecycle guard.
+
+    One live claim per peripheral: a second claimant raises PortConflictError,
+    so conflicting callback registrations cannot share a port. The selected
+    driver API is declared per claim and never qualified here — native driver
+    support remains a physical gate outside this fixture. Exiting the claim
+    verifies the buffer lifecycle: outstanding buffers and any registered
+    callback are recovered and released, and the recovery report is retained.
+    """
+
+    _claims = {}
+
+    def __init__(self, peripheral, driver_api):
+        if not _label(peripheral) or not _label(driver_api):
+            raise ValueError('invalid port claim labels')
+        self.peripheral = peripheral
+        self.driver_api = driver_api
+        self._buffers = {}
+        self._callback = None
+        self.last_report = None
+
+    def __enter__(self):
+        if self.peripheral in ExclusivePort._claims:
+            raise PortConflictError('exclusive peripheral ownership held by another claimant')
+        ExclusivePort._claims[self.peripheral] = self
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.last_report = self.release()
+        return False
+
+    def register_callback(self, callback):
+        if not callable(callback):
+            raise ValueError('callback must be callable')
+        if self._callback is not None:
+            raise PortConflictError('conflicting callback registration on an owned port')
+        self._callback = callback
+
+    def unregister_callback(self):
+        self._callback = None
+
+    def allocate(self, name):
+        if not _label(name):
+            raise ValueError('invalid buffer name')
+        if name in self._buffers:
+            raise ValueError('duplicate buffer allocation')
+        self._buffers[name] = 'ALLOCATED'
+        return name
+
+    def _transition(self, name, target):
+        if name not in self._buffers:
+            raise ValueError('buffer was never allocated')
+        if self._buffers[name] != target[0]:
+            raise ValueError('invalid buffer lifecycle transition')
+        self._buffers[name] = target[1]
+
+    def bind(self, name):
+        self._transition(name, ('ALLOCATED', 'BOUND'))
+
+    def release_buffer(self, name):
+        if name not in self._buffers:
+            raise ValueError('buffer was never allocated')
+        if self._buffers[name] not in ('ALLOCATED', 'BOUND'):
+            raise ValueError('invalid buffer lifecycle transition')
+        self._buffers[name] = 'RELEASED'
+
+    def release(self):
+        """Recover any outstanding buffers or callbacks and drop the claim."""
+        ExclusivePort._claims.pop(self.peripheral, None)
+        recovered = sorted(name for name, state in self._buffers.items() if state != 'RELEASED')
+        for name in recovered:
+            self._buffers[name] = 'RELEASED'
+        callback_dropped = self._callback is not None
+        self._callback = None
+        return {'schema': RELEASE_SCHEMA,
+                'peripheral': self.peripheral,
+                'driver_api': self.driver_api,
+                'driver_api_qualification': 'NOT VERIFIED — native driver support unproven',
+                'buffer_lifecycle': dict(self._buffers),
+                'recovered_buffers': recovered,
+                'callback_dropped': callback_dropped,
+                'state': 'RECOVERED' if recovered or callback_dropped else 'RELEASED',
+                'physical_peripheral_ownership': 'NOT VERIFIED — fixture claim only',
+                'console_separation': 'NOT EXERCISED — no console device in this fixture',
+                'acceptance': 'NOT RUN'}
+
+
+def guarded_exchange(peripheral, driver_api):
+    """Run the private-PTY exchange under an exclusive port claim."""
+    port = ExclusivePort(peripheral, driver_api)
+    with port:
+        payload = exchange()
+    return {'payload': payload, 'release': port.last_report}

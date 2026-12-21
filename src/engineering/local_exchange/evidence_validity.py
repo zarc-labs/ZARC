@@ -221,3 +221,73 @@ def assess_scoped_dependency_change(baseline, active, checks, scopes):
     report["proposed_recheck"] = [row["check_id"] for row in report["checks"]
                                   if row["state"] != "CANDIDATE_UNCHANGED"]
     return report
+
+
+# ZARC-ENG-005: evidence package integration above the declaration interface.
+PACKAGE_FIELDS = {"schema", "package_id", "owner", "declaration", "files"}
+PACKAGE_DECLARATION_CHECKS = {
+    "configuration_sha256": digest,
+    "workload_sha256": digest,
+    "method_id": identifier,
+    "method_version": identifier,
+    "assumptions": lambda v: isinstance(v, list) and 0 < len(v) <= 256
+    and all(_scope_text(x) for x in v) and len(set(v)) == len(v),
+    "validity_boundaries": lambda v: isinstance(v, dict) and 0 < len(v) <= 256
+    and all(identifier(k) and _scope_text(x) for k, x in v.items()),
+    "invalidation_triggers": lambda v: isinstance(v, list) and bool(v)
+    and all(identifier(x) for x in v) and len(set(v)) == len(v),
+}
+
+
+def inspect_evidence_package(package):
+    """Inspect a retained evidence package for complete declared scope.
+
+    The package carries its file inventory with retained digests plus the
+    configuration, workload, method version, assumptions, validity boundaries
+    and invalidation triggers the obligation requires. A rejection names every
+    missing or incompatible field together with the responsible owner. Package
+    bytes are caller-retained: producer authenticity is not established here
+    and this inspection never authorizes reuse.
+    """
+    require(isinstance(package, dict) and set(package) == PACKAGE_FIELDS,
+            "invalid evidence package")
+    require(package["schema"] == "zarc.evidence-package/1",
+            "unsupported evidence package schema")
+    require(identifier(package["package_id"]), "invalid package identity")
+    owner = package["owner"]
+    require(_scope_text(owner), "invalid responsible owner")
+    files = package["files"]
+    require(isinstance(files, list) and 0 < len(files) <= 4096,
+            "invalid package file inventory")
+    paths = set()
+    for entry in files:
+        require(isinstance(entry, dict) and set(entry) == {"path", "sha256"}
+                and _scope_text(entry["path"]) and digest(entry["sha256"]),
+                "invalid package file declaration")
+        require(entry["path"] not in paths, "duplicate package file path")
+        paths.add(entry["path"])
+    declaration = package["declaration"]
+    issues = []
+    if not isinstance(declaration, dict):
+        issues = [(field, "MISSING") for field in sorted(SCOPE_FIELDS)]
+    else:
+        if declaration.keys() - SCOPE_FIELDS:
+            issues.append(("$declaration", "UNKNOWN_FIELDS"))
+        for field in sorted(SCOPE_FIELDS):
+            if field not in declaration:
+                issues.append((field, "MISSING"))
+            elif not PACKAGE_DECLARATION_CHECKS[field](declaration[field]):
+                issues.append((field, "INCOMPATIBLE"))
+    return {
+        "schema": "zarc.evidence-package-inspection/1",
+        "package_id": package["package_id"],
+        "package_sha256": sha256_object(package),
+        "file_count": len(files),
+        "owner": owner,
+        "state": "REJECTED" if issues else "SCOPE_COMPLETE",
+        "missing_or_incompatible_fields": [
+            {"field": field, "reason": reason, "owner": owner} for field, reason in issues],
+        "reuse_authorized": False,
+        "producer_authentication": "NOT VERIFIED",
+        "acceptance": "NOT RUN",
+    }

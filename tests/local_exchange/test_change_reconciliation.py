@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
 import unittest
-from engineering.local_exchange.change_reconciliation import reconcile_changes
+from engineering.local_exchange.change_reconciliation import (
+    reconcile_changes, reconcile_repeated_change_set)
 from engineering.local_exchange.serialization import sha256_object
 
 
@@ -100,6 +101,74 @@ class ChangeReconciliationTests(unittest.TestCase):
         self.assertEqual(result, reconcile_changes(*args))
         result["left_proposal"]["edits"].clear()
         self.assertEqual(len(args[1]["edits"]), 2)
+
+
+class RepeatedChangeSetTests(unittest.TestCase):
+    def setUp(self):
+        self.baseline = {"battery.current": value(10), "charger.current": value(20)}
+        self.proposal = {"source": "SUP-A", "revision": "a3",
+                         "baseline_sha256": sha256_object(self.baseline),
+                         "edits": {"battery.current": value(12)}}
+        self.previous = {"schema": "zarc.accepted-configuration/1",
+                         "configuration": deepcopy(self.baseline),
+                         "configuration_sha256": sha256_object(self.baseline),
+                         "reference": "ACC-1"}
+
+    def test_repeat_application_compares_identities_and_preserves_previous(self):
+        before = deepcopy((self.baseline, self.proposal, self.previous))
+        result = reconcile_repeated_change_set(self.baseline, self.proposal, self.previous)
+        self.assertEqual((self.baseline, self.proposal, self.previous), before)
+        identities = result["resolved_identities"]
+        self.assertTrue(identities["repeat_application_match"])
+        self.assertEqual(identities["first_application"], identities["second_application"])
+        self.assertEqual(identities["first_application"],
+                         sha256_object(result["resolved_configuration"]))
+        self.assertEqual(result["modified_facts"],
+                         [{"key": "battery.current", "before": value(10), "after": value(12)}])
+        self.assertEqual(result["previous_acceptance"], self.previous)
+        self.assertTrue(result["previous_configuration_preserved"])
+        self.assertEqual(result["state"], "READY FOR REVIEW")
+        self.assertEqual(result["admission"], "NOT RUN")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(result["authority_authentication"], "NOT VERIFIED")
+
+    def test_delete_edit_is_idempotent_and_reported(self):
+        self.proposal["edits"] = {"charger.current": None}
+        result = reconcile_repeated_change_set(self.baseline, self.proposal, self.previous)
+        self.assertNotIn("charger.current", result["resolved_configuration"])
+        self.assertEqual(result["modified_facts"],
+                         [{"key": "charger.current", "before": value(20), "after": None}])
+        self.assertTrue(result["resolved_identities"]["repeat_application_match"])
+
+    def test_stale_or_unpinned_previous_acceptance_refused(self):
+        stale = dict(self.previous, configuration_sha256="0" * 64)
+        with self.assertRaises(ValueError):
+            reconcile_repeated_change_set(self.baseline, self.proposal, stale)
+        other = deepcopy(self.baseline)
+        other["charger.current"] = value(99)
+        shifted = {"schema": "zarc.accepted-configuration/1", "configuration": other,
+                   "configuration_sha256": sha256_object(other), "reference": "ACC-2"}
+        with self.assertRaises(ValueError):
+            reconcile_repeated_change_set(self.baseline, self.proposal, shifted)
+        for bad in (None, [], dict(self.previous, schema="other"),
+                    dict(self.previous, reference=" ")):
+            with self.assertRaises(ValueError):
+                reconcile_repeated_change_set(self.baseline, self.proposal, bad)
+
+    def test_stale_or_noop_proposal_refused(self):
+        with self.assertRaises(ValueError):
+            reconcile_repeated_change_set(self.baseline,
+                                          dict(self.proposal, baseline_sha256="0" * 64),
+                                          self.previous)
+        with self.assertRaises(ValueError):
+            reconcile_repeated_change_set(self.baseline,
+                                          dict(self.proposal,
+                                               edits={"battery.current": value(10)}),
+                                          self.previous)
+        with self.assertRaises(ValueError):
+            reconcile_repeated_change_set(self.baseline,
+                                          dict(self.proposal, source=" "),
+                                          self.previous)
 
 if __name__ == "__main__":
     unittest.main()

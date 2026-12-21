@@ -3,7 +3,8 @@
 import copy
 import unittest
 
-from engineering.local_exchange.evidence_validity import assess_dependency_change, compare_reference
+from engineering.local_exchange.evidence_validity import (
+    assess_dependency_change, compare_reference, inspect_evidence_package)
 from engineering.local_exchange.one_to_many import FIXTURES
 from engineering.local_exchange.serialization import load_json, sha256_object
 
@@ -78,6 +79,67 @@ class EvidenceValidityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess_dependency_change(self.baseline, self.baseline, checks)
 
+
+class EvidencePackageInspectionTests(unittest.TestCase):
+    def package(self, **overrides):
+        base = {
+            "schema": "zarc.evidence-package/1", "package_id": "PKG-1",
+            "owner": "evidence-owner",
+            "declaration": {
+                "configuration_sha256": "a" * 64, "workload_sha256": "b" * 64,
+                "method_id": "method-x", "method_version": "3",
+                "assumptions": ["Synthetic workload only."],
+                "validity_boundaries": {"temperature": "bounded window"},
+                "invalidation_triggers": ["implementation.body"]},
+            "files": [{"path": "evidence/run-1.json", "sha256": "c" * 64}],
+        }
+        base.update(overrides)
+        return base
+
+    def test_complete_package_is_inspected_without_authorizing_reuse(self):
+        package = self.package()
+        result = inspect_evidence_package(package)
+        self.assertEqual(result["state"], "SCOPE_COMPLETE")
+        self.assertEqual(result["missing_or_incompatible_fields"], [])
+        self.assertEqual(result["package_sha256"], sha256_object(package))
+        self.assertEqual(result["file_count"], 1)
+        self.assertFalse(result["reuse_authorized"])
+        self.assertEqual(result["producer_authentication"], "NOT VERIFIED")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_missing_or_incompatible_field_records_owner_and_field(self):
+        package = self.package()
+        del package["declaration"]["invalidation_triggers"]
+        package["declaration"]["assumptions"] = []
+        result = inspect_evidence_package(package)
+        self.assertEqual(result["state"], "REJECTED")
+        recorded = {row["field"]: row["reason"]
+                    for row in result["missing_or_incompatible_fields"]}
+        self.assertEqual(recorded["invalidation_triggers"], "MISSING")
+        self.assertEqual(recorded["assumptions"], "INCOMPATIBLE")
+        self.assertTrue(all(row["owner"] == "evidence-owner"
+                            for row in result["missing_or_incompatible_fields"]))
+        self.assertFalse(result["reuse_authorized"])
+
+    def test_malformed_packages_and_files_are_refused(self):
+        for bad in (self.package(schema="other"), self.package(package_id=" "),
+                    self.package(owner=""), self.package(files=[]),
+                    self.package(files=[{"path": "p", "sha256": "bad"}]),
+                    self.package(files=[{"path": "p", "sha256": "c" * 64}] * 2),
+                    ["not", "a", "package"]):
+            with self.subTest(bad=str(bad)[:40]), self.assertRaises(ValueError):
+                inspect_evidence_package(bad)
+        absent = inspect_evidence_package(self.package(declaration=None))
+        self.assertEqual(absent["state"], "REJECTED")
+        self.assertEqual({row["field"] for row in absent["missing_or_incompatible_fields"]},
+         {"configuration_sha256", "workload_sha256", "method_id", "method_version",
+          "assumptions", "validity_boundaries", "invalidation_triggers"})
+        unknown = inspect_evidence_package(
+            self.package(declaration=dict(self.package()["declaration"], extra=1)))
+        self.assertEqual(unknown["state"], "REJECTED")
+        self.assertIn(("$declaration", "UNKNOWN_FIELDS"),
+                      [(row["field"], row["reason"])
+                       for row in unknown["missing_or_incompatible_fields"]])
 
 if __name__ == "__main__":
     unittest.main()
