@@ -101,7 +101,7 @@ Evidence exchange between producers and recipients:
 - Package integrity
 
 ### Verification pipeline (`src/engineering/pipeline/`)
-Repository verification pipeline components, with compatibility entry points in `tools/`:
+Repository verification pipeline components, reached as `python -m engineering pipeline COMMAND`:
 - Test execution recording
 - Completion reconciliation
 - Implementation register generation

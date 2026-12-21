@@ -116,3 +116,27 @@ The ZARC architecture is designed with standards awareness embedded in the requi
 | L-004 | SUGGESTION | No AUTOSAR alignment assessment | Document the deliberate independence and any future alignment path |
 | L-005 | NOTE | VSS mapping is architecturally defined | INT-017 with declared schema evolution is correct approach |
 | L-006 | SUGGESTION | Tool qualification (ISO 26262 Part 8) not addressed | Assess CI tools for tool qualification if safety claims are pursued |
+
+---
+
+## 5. Addendum, 2026-12-21: the DoIP source path cited in §2.3
+
+Append-only correction; the §2.3 row is left exactly as written on 2026-12-12.
+
+The ISO 13400 row cites `src/runtime/core/doip.c`. That path does not resolve. It is
+not decay from a later move either: `git ls-tree 5691bd1b src/runtime/core/` — `main`
+at 2026-12-12 17:54 -0500, the revision in force when this matrix was written — lists
+no `doip.c` at that level, only the `src/` subdirectory, and
+`git ls-tree --name-only 5691bd1b src/runtime/core/src/ | grep doip` returns
+`src/runtime/core/src/doip.c`. The same path is the tracked one at 2026-12-21.
+
+The row's companion citation is confirmed correct and unchanged:
+`src/runtime/core/CMakeLists.txt:15` does list `src/doip.c`, so the wiring statement
+was always accurate and only the fully-qualified source path was mis-transcribed by one
+directory level. Header and test for the same unit are
+`src/runtime/core/include/zarc/doip.h` and `src/runtime/core/tests/test_doip.c`.
+
+This addendum corrects a path pointer only. It neither strengthens nor weakens the row's
+existing scope language: "Implemented on the default branch" remains a source-presence
+statement, the fixture/runtime version split recorded by #1586 stays pinned rather than
+resolved, and no conformance, qualification or compliance claim is made or implied here.
