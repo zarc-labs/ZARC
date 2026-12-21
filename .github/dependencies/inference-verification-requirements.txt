@@ -1,15 +1,19 @@
-# CPU PyTorch inference runtime (torch==2.13.0+cpu) and its full transitive wheel
-# closure, resolved for CPython 3.12 on Linux x86_64 (the ubuntu-latest CI hosts)
-# from https://download.pytorch.org/whl/cpu with --only-binary=:all:, so every
-# install of this lock must pass --require-hashes against that index.
-# Bump history, measured 2026-12-21: merged PR #1615 ("bump torch from 2.13.0+cpu to
-# 2.14.1") edited only this prose and left the pin below untouched, so the header
-# misdescribed the lock it opens from 45f37d8c until this line. Restored to the pinned
-# version. The re-lock is open as Dependabot PR #1623 and is not mergeable as filed:
-# `==2.14.1` cannot match
-# the CPU-index artifact torch-2.14.1+cpu under that --index-url, its hashes are PyPI's
-# CUDA wheels, and fourteen other tracked files still name 2.13.0+cpu, including
-# tests/test_execution_evidence.py, which asserts the pin string in the workflow text.
+# CPU PyTorch inference runtime (pinned below, torch 2.13.0 plus the cpu local tag) and
+# its full transitive wheel closure, resolved for CPython 3.12 on Linux x86_64 (the
+# ubuntu-latest CI hosts) from https://download.pytorch.org/whl/cpu with
+# --only-binary=:all:, so every install of this lock must pass --require-hashes
+# against that index.
+# This header deliberately never spells a package name in the double-equals pin form.
+# Measured 2026-12-21: twice now the version updater has rewritten this prose instead of
+# the pin below it -- merged PR #1615 ("bump torch from 2.13.0+cpu to 2.14.1") landed on
+# 45f37d8c as a one-line comment edit, and the regenerated PR #1623 is again a one-line
+# comment edit -- so the file is written where no earlier line can be taken for the
+# declaration. The re-lock itself remains open and is not mergeable as filed: the bare
+# version cannot match the
+# CPU-index artifact for torch 2.14.1 with the cpu local tag under that index-url, the
+# hashes it supplies are PyPI's CUDA wheels, and fourteen other tracked files still name
+# the pinned version, including tests/test_execution_evidence.py, which asserts the pin
+# string in the workflow text.
 # Exception (2026-12-17 security remediation, re-pinned 2026-12-18): setuptools is
 # not published on the PyTorch CPU index above 78.1.0, so the consuming workflows
 # add --extra-index-url https://pypi.org/simple and the setuptools wheel resolves
