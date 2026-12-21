@@ -48,7 +48,7 @@
   "counts": {
     "BLOCKED_PENDING_APPROVAL": 0,
     "CANDIDATE_REPOINT": 14,
-    "HISTORICAL_IMMUTABLE": 34,
+    "HISTORICAL_IMMUTABLE": 35,
     "MIGRATED_CANDIDATE": 27,
     "PRESERVE_AUTHORIZED_PATH": 3,
     "RETIRE_AFTER_AUTHORIZATION": 2,
@@ -121,9 +121,9 @@
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
       "RETIRED_LAYOUT": 25,
-      "REVISION_PREFIX": 76
+      "REVISION_PREFIX": 77
     },
-    "closed_by_this_inventory": 44,
+    "closed_by_this_inventory": 45,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
     "named_by_a_stale_reference_row": 36,
     "out_of_scope_classes_measured": [
@@ -149,10 +149,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 2980,
-    "row_count": 80,
+    "paths_read": 2981,
+    "row_count": 81,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 2980,
+    "tracked_paths": 2981,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
@@ -311,7 +311,7 @@
     ]
   },
   "revision_set": {
-    "count": 49,
+    "count": 50,
     "declared_adjacent": [
       {
         "full": "03d5b7f976e3328ef672dcadb142975cbab56c7e",
@@ -346,6 +346,12 @@
       {
         "full": "5fd488ef1a510f5e6ad80c6960e6c78e4d3a03e4",
         "note": "OAIF commit recorded against task ZL-OA-GH-56 in the immutable audit snapshot",
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF"
+      },
+      {
+        "full": "6724cbacfdce9e04fba6f257abe58d9b85117a29",
+        "note": "the OAIF `main` branch tip as measured 2026-12-21T15:45Z, recorded in docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md as the base of that record's OAIF block; a branch head, so it decays -- re-measure with `git ls-remote --heads origin main` rather than treating it as a pinned revision",
         "object_kind": "commit",
         "resolves_in": "zarc-labs/OAIF"
       },
@@ -737,6 +743,14 @@
         "resolves_in": "zarc-labs/OAIF",
         "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
       },
+      "6724cbac": {
+        "full": "6724cbacfdce9e04fba6f257abe58d9b85117a29",
+        "identity": "the OAIF `main` branch tip as measured 2026-12-21T15:45Z, recorded in docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md as the base of that record's OAIF block; a branch head, so it decays -- re-measure with `git ls-remote --heads origin main` rather than treating it as a pinned revision",
+        "oaif_revision": true,
+        "object_kind": "commit",
+        "resolves_in": "zarc-labs/OAIF",
+        "source": "declared adjacent token"
+      },
       "69285762": {
         "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
         "identity": "bound revision at bound_revisions.zarc_labs_OAIF_candidate_tree",
@@ -1010,7 +1024,7 @@
       "fbac72b7",
       "ffae808d"
     ],
-    "oaif_revisions": 27,
+    "oaif_revisions": 28,
     "register_claims_adjudicated_not_oaif_revisions": [
       {
         "full": "b4def253042963a69392ce7fc6810441f5b57d59",
@@ -1057,6 +1071,7 @@
       "49a4276d",
       "5fd488ef",
       "604c79d0",
+      "6724cbac",
       "706d8f5c",
       "711aa5ef",
       "7329f2f7",
@@ -1839,6 +1854,28 @@
       "stale_reference_rows": [
         "SR-34"
       ]
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "6724cbacfdce9e04fba6f257abe58d9b85117a29",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "6724cbac",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": []
     },
     {
       "basis": "rule",
@@ -2632,6 +2669,14 @@
           "prefix": "604c79d0",
           "resolves_in": "zarc-labs/OAIF",
           "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_pre_main"
+        },
+        {
+          "full": "6724cbacfdce9e04fba6f257abe58d9b85117a29",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "6724cbac",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
         },
         {
           "full": "706d8f5c72bcad1e53f7dc3900a9f7071e8565ba",
@@ -3840,6 +3885,14 @@
           "oaif_revision": true,
           "object_kind": "commit",
           "prefix": "5fd488ef",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "6724cbacfdce9e04fba6f257abe58d9b85117a29",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "6724cbac",
           "resolves_in": "zarc-labs/OAIF",
           "source": "declared adjacent token"
         },

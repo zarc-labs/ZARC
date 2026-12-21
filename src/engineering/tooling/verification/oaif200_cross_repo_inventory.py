@@ -293,6 +293,11 @@ DECLARED_ADJACENT: tuple[dict, ...] = (
      "note": "an OAIF blob identity inside the immutable 2026-12-16 task-register branch snapshot"},
     {"full": "5fd488ef1a510f5e6ad80c6960e6c78e4d3a03e4", "resolves_in": OAIF, "object_kind": "commit",
      "note": "OAIF commit recorded against task ZL-OA-GH-56 in the immutable audit snapshot"},
+    {"full": "6724cbacfdce9e04fba6f257abe58d9b85117a29", "resolves_in": OAIF, "object_kind": "commit",
+     "note": "the OAIF `main` branch tip as measured 2026-12-21T15:45Z, recorded in "
+             "docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md as the base of "
+             "that record's OAIF block; a branch head, so it decays -- re-measure with "
+             "`git ls-remote --heads origin main` rather than treating it as a pinned revision"},
     {"full": "69285762bd0720a38ba51d8f2b89a501153d3cf2", "resolves_in": OAIF, "object_kind": "tree",
      "note": "the candidate tree object at 932cdee7..., recorded as candidate_tree in "
              "docs/oaif-2.0.0-candidate-pin.json and re-measured in the compatibility matrix"},
