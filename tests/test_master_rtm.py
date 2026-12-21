@@ -258,14 +258,14 @@ class MasterRtmPointerTests(unittest.TestCase):
                 self.assertTrue((ROOT / path).exists(), path)
         counts = Counter(row["row_class"] for row in self.baseline
                          if row["source_file"] != "-")
-        # Census snapshot, re-measured 2026-12-21 under the D-14 citation
-        # decomposition (DELEGATED_AGENT_DECISIONS_2026-12-21). Nine obligations
-        # now record an admitted gap with no candidate source path instead of
-        # reusing the shared seven-file fallback; the mirroring invariant above
-        # is unchanged and still fails on any unexplained drift.
-        self.assertEqual(counts["BASELINE_REQUIREMENT"], 377)
+        # Census snapshot, re-measured 2026-12-21 under D-16
+        # (DELEGATED_AGENT_DECISIONS_2026-12-21). ZARC-HOST-010 was bound to its
+        # real native contract surface, correcting the Wave 2 measurement failure
+        # that had recorded it as a gap; the mirroring invariant above is
+        # unchanged and still fails on any unexplained drift.
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 378)
         self.assertEqual(counts["BASELINE_CLAUSE"], 42)
-        self.assertEqual(sum(counts.values()), 419)
+        self.assertEqual(sum(counts.values()), 420)
 
     def test_test_file_pointers_mirror_the_mapping_register_exactly(self):
         expected = {}
@@ -284,10 +284,12 @@ class MasterRtmPointerTests(unittest.TestCase):
                          if row["test_file"] != "-")
         # Re-measured 2026-12-21 under D-16: four previously untraced
         # obligations (ZARC-PL-014, ZARC-SAF-002, ZARC-STD-036, ZARC-STD-063)
-        # now bind a test that genuinely exercises them.
-        self.assertEqual(counts["BASELINE_REQUIREMENT"], 377)
+        # bind a test that genuinely exercises them, and ZARC-HOST-010 binds its
+        # proven native contract tests (DELEGATED_AGENT_DECISIONS_2026-12-21),
+        # correcting the Wave 2 measurement failure.
+        self.assertEqual(counts["BASELINE_REQUIREMENT"], 378)
         self.assertEqual(counts["BASELINE_CLAUSE"], 44)
-        self.assertEqual(sum(counts.values()), 421)
+        self.assertEqual(sum(counts.values()), 422)
 
     def test_cross_repo_rows_carry_no_in_tree_pointers(self):
         for row in self.rows:
@@ -362,9 +364,10 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
         # Re-measured 2026-12-21 under D-14/D-16; see the governance addendum.
+        # The ZARC-HOST-010 binding moves test_path_traceability 421 -> 422.
         self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 324)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 382)
-        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 421)
+        self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 422)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 428)
         self.assertEqual(self.by_name["unreviewed_blanket_allocations"]["numerator"], 0)
         self.assertEqual(self.by_name["cross_repo_mirror_coverage_studio"]["numerator"],
@@ -378,9 +381,10 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        # Re-measured 2026-12-21 under D-16.
+        # Re-measured 2026-12-21 under D-16: the ZARC-HOST-010 binding removes
+        # one requirement from the test-path gap (5 -> 4).
         self.assertEqual(gap["unit_selector_gap"]["count"], 58)
-        self.assertEqual(gap["test_path_gap"]["count"], 5)
+        self.assertEqual(gap["test_path_gap"]["count"], 4)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
 
@@ -397,12 +401,13 @@ class MasterRtmMetricTests(unittest.TestCase):
         self.assertEqual(entry["populated_rows_by_class"]["stakeholder_need_id"],
                          {"BASELINE_REQUIREMENT": 382, "BASELINE_CLAUSE": 0,
                           "CROSS_REPO_CANDIDATE": 0})
-        # Re-measured 2026-12-21 under D-14/D-16.
+        # Re-measured 2026-12-21 under D-14/D-16; the ZARC-HOST-010 binding
+        # moves both requirement counts 377 -> 378.
         self.assertEqual(entry["populated_rows_by_class"]["source_file"],
-                         {"BASELINE_REQUIREMENT": 377, "BASELINE_CLAUSE": 42,
+                         {"BASELINE_REQUIREMENT": 378, "BASELINE_CLAUSE": 42,
                           "CROSS_REPO_CANDIDATE": 0})
         self.assertEqual(entry["populated_rows_by_class"]["test_file"],
-                         {"BASELINE_REQUIREMENT": 377, "BASELINE_CLAUSE": 44,
+                         {"BASELINE_REQUIREMENT": 378, "BASELINE_CLAUSE": 44,
                           "CROSS_REPO_CANDIDATE": 0})
 
 

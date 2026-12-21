@@ -1355,6 +1355,8 @@ ZARC-HOST-009,UNIT_SELECTOR,tests.platform.test_vhal_release.VhalReleaseTests.te
 ZARC-HOST-009,UNIT_SELECTOR,tests.platform.test_vhal_release.VhalReleaseTests.test_reject_property_semantic_change,.github/workflows/native-review.yml
 ZARC-HOST-009,UNIT_SELECTOR,tests.platform.test_vhal_release.VhalReleaseTests.test_reject_enum_change_and_comment_spoofing,.github/workflows/native-review.yml
 ZARC-HOST-009,UNIT_SELECTOR,tests.platform.test_vhal_release.VhalReleaseTests.test_reject_missing_source,.github/workflows/native-review.yml
+ZARC-HOST-010,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_broker_quota.c,-
+ZARC-HOST-010,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_host_services.c,-
 ZARC-HOST-011,CANDIDATE_TEST_PATH,tests/platform/test_isolation_budget.py,.github/workflows/native-review.yml
 ZARC-HOST-011,CANDIDATE_TEST_PATH,tests/platform/test_processor_domains.py,.github/workflows/native-review.yml
 ZARC-HOST-011,UNIT_SELECTOR,tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension,.github/workflows/native-review.yml

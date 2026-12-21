@@ -12955,7 +12955,7 @@
       ],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-041 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared five-file local_exchange supplier set is withdrawn: it models studio project and supplier evidence exchange and carries no terminology. docs/standards/terminology.json is the controlled terminology register in this tree (terms with preferred form and action, acronyms and review_words), which is the language-independent terminology identity and glossary limb. OPEN LIMB: the acceptance criterion reviews selected Chinese and Korean glossary and quickstart translations and any further locale actually selected; no translation artifact, localized quickstart or translation process record exists in the tree, and a reviewed localized quickstart preserving technical meaning is an external human act. The translation and localization limb is NOT_VERIFIABLE from source.",
+      "scope": "Candidate mapping for ZARC-ADOPT-041 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared five-file local_exchange supplier set is withdrawn: it models studio project and supplier evidence exchange and carries no terminology. docs/standards/terminology.json is the controlled terminology register in this tree (terms with preferred form and action, acronyms and review_words), which is the language-independent terminology identity and glossary limb. OPEN LIMB: the acceptance criterion reviews selected Chinese and Korean glossary and quickstart translations and any further locale actually selected; no translation artifact, localized quickstart or translation process record exists in the tree, and a reviewed localized quickstart preserving technical meaning is an external human act. The translation and localization limb is NOT_VERIFIABLE from source. NO TEST PATH RECORDS THIS OBLIGATION (Wave 3 re-measurement, DELEGATED_AGENT_DECISIONS_2026-12-21): tests/test_terminology_inventory.py exercises the terminology inventory checker - scan binding to the committed tree, digest pinning, unresolved dispositions and register archive handling - not the acceptance limb of a reviewed localized quickstart preserving technical meaning, and no test path binds this obligation to an obligation-level acceptance case. Recorded as an admitted test-path gap, not as a manufactured pointer. NEXT ACTION: bind a test once a reviewed translation artifact exists to exercise; otherwise the acceptance case remains independent human review with no in-tree test.",
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
@@ -15686,14 +15686,28 @@
     {
       "requirement_id": "ZARC-HOST-010",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
+      "source_paths": [
+        "src/runtime/core/include/zarc/host_services.h",
+        "src/runtime/core/src/host_services.c",
+        "src/runtime/core/include/zarc/broker_quota.h",
+        "src/runtime/core/src/broker_quota.c"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_host_services.c",
+        "src/runtime/core/tests/test_broker_quota.c"
+      ],
       "workflow": null,
-      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: no module enforces reviewed identity delegation from authenticated principals to scoped service authority for the broker; zero src/ and tests/ files name this obligation and the principal-bearing modules (domain_lifecycle.py, intent_arbitration.py, physical_campaign.py) model domain and campaign state, not principal-to-capability delegation. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: implement broker principal-to-capability delegation with contract tests; requires src/, outside the authorised write set.",
+      "scope": "Candidate mapping for ZARC-HOST-010, corrected in Wave 3 (DELEGATED_AGENT_DECISIONS_2026-12-21). The Wave 2 ADMITTED GAP verdict on this record was a measurement failure: the decomposition searched the Python platform modules and recorded that zero src/ and tests/ files name the obligation, but the native C surface does. src/runtime/core/include/zarc/host_services.h names ZARC-HOST-010 and declares the reviewed delegation surface (struct zarc_delegation, zarc_delegation_table, zarc_delegation_grant, zarc_delegation_check, zarc_delegation_revoke); src/runtime/core/src/broker_quota.c implements zarc_broker_delegate with the one-shot-per-(principal, capability) grant rule. The bound tests are the obligation's contract tests over principal-to-capability mapping, which the acceptance criterion names: test_host_services.c::test_delegation covers grant refusal for principal 0, denial for an unreviewed principal, one-shot conflict on a repeat pair, scoped check and revoke-then-deny; test_broker_quota.c covers the broker delegate path. Both were compiled and executed with the host C compiler at the cited surface and passed (ZARC-HOST-SERVICES PASS, ZARC-BROKER-QUOTA PASS). tests/test_md_d1_runtime_hardening.py::DelegationRegrantTests additionally compiles and runs test_host_services.c inside the Python gate where a host C compiler exists and pins the MD-D1-08 re-grant guard dispositions; it corroborates execution and is not bound here. unit_test_ids stays absent: the bound tests are C contract tests with no Python unit selector, the convention ZARC-CON-023 uses for src/runtime/core/tests/test_core.c. The cited files are unchanged between the reviewed base 6b8cea80 and this revision, so the base and its pins remain valid. The assessment disposition remains NOT_DEMONSTRATED; re-reviewing it against this now-cited surface is an open next action, not asserted here. Independent review, physical principal authentication and a production broker stack remain NOT_VERIFIABLE from source.",
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/runtime/core/include/zarc/broker_quota.h": "8057261e8fb8e5630968d8fb64a7fbefe3d7e5bbe6b614144c3c29e7482ed3bb",
+        "src/runtime/core/include/zarc/host_services.h": "35ccb5eedd00e59c5ea581d4f0ffc98396d971f104977538483311d218e09cce",
+        "src/runtime/core/src/broker_quota.c": "ba3e24728e6a2c4a18569a25774b53aec5730252faa26d8b6c04f1ed98cf91a3",
+        "src/runtime/core/src/host_services.c": "f174f145b0ace09bd682b5d26e95ec6eba8c8cb8bf369d8443d70c22a61fd75b",
+        "src/runtime/core/tests/test_broker_quota.c": "90bd9d9c803d4257c16498738a5a110978ffc2301b382dcda960fba4a2a918fb",
+        "src/runtime/core/tests/test_host_services.c": "8a4839b994deb0f64fdf9e94e69e4f226e80264dca2413d4ffba3022b4e56eea"
       },
       "retired_workflow": ".github/workflows/verify-renode-host.yml"
     },

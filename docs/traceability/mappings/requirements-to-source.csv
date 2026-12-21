@@ -470,6 +470,10 @@ ZARC-HOST-008,src/engineering/platform/vhal_power.py,CANDIDATE_SOURCE
 ZARC-HOST-009,src/engineering/platform/vhal_backend.py,CANDIDATE_SOURCE
 ZARC-HOST-009,src/engineering/platform/vhal_power.py,CANDIDATE_SOURCE
 ZARC-HOST-009,src/engineering/tooling/simulation/verify_vhal_release.py,CANDIDATE_SOURCE
+ZARC-HOST-010,src/runtime/core/include/zarc/broker_quota.h,CANDIDATE_SOURCE
+ZARC-HOST-010,src/runtime/core/include/zarc/host_services.h,CANDIDATE_SOURCE
+ZARC-HOST-010,src/runtime/core/src/broker_quota.c,CANDIDATE_SOURCE
+ZARC-HOST-010,src/runtime/core/src/host_services.c,CANDIDATE_SOURCE
 ZARC-HOST-011,src/engineering/platform/isolation_budget.py,CANDIDATE_SOURCE
 ZARC-HOST-011,src/engineering/platform/processor_domains.py,CANDIDATE_SOURCE
 ZARC-HOST-011,src/engineering/services/host_isolation.py,CANDIDATE_SOURCE

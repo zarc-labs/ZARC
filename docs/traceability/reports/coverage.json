@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:f3090ecf76c1d27d5861ca7be8ba9d59d417e20a339d934eb0bb52ba089efac1",
+  "input_digest": "sha256:db85396ba89acc3962ca07c2ade6040a619d1d7b87239325f74de4414ed0dc92",
   "row_counts": {
     "BASELINE_REQUIREMENT": 382,
     "BASELINE_CLAUSE": 46,
@@ -49,12 +49,12 @@
     },
     {
       "name": "source_realization_traceability",
-      "numerator": 419,
+      "numerator": 420,
       "denominator": 428,
       "formula": "obligations with at least one candidate source path / controlled obligations",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 97.9,
+      "value": 98.1,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
@@ -69,12 +69,12 @@
     },
     {
       "name": "test_path_traceability",
-      "numerator": 421,
+      "numerator": 422,
       "denominator": 428,
       "formula": "obligations with at least one candidate test path / controlled obligations (TR-05 census definition)",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 98.4,
+      "value": 98.6,
       "baseline": "5.0.0 (DRAFT, approval PENDING)"
     },
     {
@@ -157,10 +157,10 @@
       },
       "test_path_gap": {
         "definition": "requirements whose candidate link carries no test_paths at all (TR-05 census)",
-        "count": 5,
+        "count": 4,
         "denominator": 382
       },
-      "resolution": "Both figures are correct for different questions. The 5-requirement figure counts requirements with no candidate test file linkage at all; the 58-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
+      "resolution": "Both figures are correct for different questions. The 4-requirement figure counts requirements with no candidate test file linkage at all; the 58-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
       "test_path_gap_subset_of_selector_gap": true
     },
     "native_ecu_fleet": {
@@ -180,12 +180,12 @@
         },
         "source_file": {
           "BASELINE_CLAUSE": 42,
-          "BASELINE_REQUIREMENT": 377,
+          "BASELINE_REQUIREMENT": 378,
           "CROSS_REPO_CANDIDATE": 0
         },
         "test_file": {
           "BASELINE_CLAUSE": 44,
-          "BASELINE_REQUIREMENT": 377,
+          "BASELINE_REQUIREMENT": 378,
           "CROSS_REPO_CANDIDATE": 0
         }
       },
