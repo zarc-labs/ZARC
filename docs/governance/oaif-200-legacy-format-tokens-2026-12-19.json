@@ -45,13 +45,15 @@
       "zarc-labs/ZARC": {
         "tracked_files": 2874,
         "pre_2_0_0_distinct_tokens": 39,
-        "out_of_band_distinct_tokens": 41,
+        "out_of_band_distinct_tokens": 42,
         "re_measured_2026_12_19": "MEASURED CORRECTION, second pass. This block shipped as tracked_files 2790, pre_2_0_0_distinct_tokens 17, out_of_band_distinct_tokens 19. Those numbers measured the pre-register tree and cannot survive the package that records them: the census population is git ls-files over every text suffix including docs/governance, and this register plus the corrected matrix and migration prose enumerate every token as literal text, so landing the adjudication made the register itself the largest token site in ZARC. Re-measured at this tip with the census the tree carries (tools/oaif200_token_census.py; the module relocation into src is a separate tooling-layout change this record does not assume) the population is 40 distinct out-of-band tokens, 38 of them pre-2.0.0 and the same 2 consumer-authored 2.x, and 37 of the 40 were already adjudicated - the three genuinely new ones are oaif.candidate-format-tokens/1, oaif.consumer-candidate-pin/1 and oaif.release-gates/1, each now carrying a row. The pre-2.0.0 count moved from 17 to 38 by governance-prose inflation, not by new residue: no token here was introduced by a production path.",
         "consumer_authored_2x_tokens": [
           "draft.oaif.observation/2",
-          "oaif.consumer-review-pin/2"
+          "oaif.consumer-review-pin/2",
+          "oaif.release-gates/3"
         ],
         "vendored_byte_verified": true,
+        "re_measured_2026_12_21": "MEASURED CORRECTION, fourth pass, 2026-12-21T16:4xZ. The 2026-12-19 third pass recorded 41 distinct out-of-band tokens over 2874 tracked files and that was true of its own tip. The 2026-12-21 virtual-simulation hand-back record then quoted the live OAIF format identifier oaif.release-gates/3 once, in prose, as the evidence that the OAIF release gates refuse an agent actor. The census derives its population from git ls-files over every text suffix, so that single citation raised the out-of-band denominator 41 to 42 and left the 39 pre-2.0.0 tokens untouched; the token is consumer-side evidence of an upstream record, so it joins the consumer-authored 2.x list rather than the pre-2.0.0 residue list. Re-measured at this tip with the same census module: 42 distinct out-of-band tokens, 39 pre-2.0.0, 3 consumer-authored 2.x, over 2981 tracked files. Row added above in the same change, per this register's own rule that every PR writing such a string adds its row in the same PR. Register drift, not new residue.",
         "re_measured_2026_12_19d": "MEASURED CORRECTION, third pass, 2026-12-19 14:2xZ. The second pass recorded 38 pre-2.0.0 and 40 out-of-band distinct tokens over 2874 tracked files, and that was true of its own tip. PR #1562 (commit 37e70ca6) then landed a pin-validator repair whose refusal probe adds the literal token oaif.baseline/1.9.9 to tests/test_oaif200_candidate_pin.py:286, and the census population is git ls-files over every text suffix including tests, so the merge raised the population by exactly one token in each class without any production path changing. Re-measured at ec95daa5 with src/engineering/tooling/verification/oaif200_token_census.py: 41 distinct out-of-band tokens, 39 of them pre-2.0.0, the same 2 consumer-authored 2.x, over the same 2874 tracked files; 40 of the 41 were adjudicated and the one genuinely new token now carries a row above. This is register drift caused by a merge, not new residue, and it is the reason RI-13's gate exists: the census denominator is derived from the tree, so every PR that writes a legacy-format string anywhere in a tracked file must add a row in the same PR."
       },
       "zarc-labs/ZARC-Studio": {
@@ -212,6 +214,23 @@
           "sites": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:233",
             "docs/oaif-2.0.0-candidate-pin.json:46"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.release-gates/3",
+      "disposition": "CURRENT_2_0_0",
+      "token_class": "OAIF_UPSTREAM_DRAFT_CONTRACT",
+      "owner": "OAIF release-gates record owner",
+      "reason": "Live OAIF-authored format identifier: zarc-labs/OAIF governance/release-gates.json:2 declares it on both `main` and `pre-main`, measured 2026-12-21, so it is the post-2.0.0 band, not the 2.0.0 band ZARC pins. ZARC authors no record in this format. Its single ZARC site is a dated citation of that upstream record inside docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md, filed as hand-back H-3 because the OAIF release gates refuse an agent actor; the citation exists to show which schema version refuses. Kept as cited evidence, not migrated, and not treated as residue: the disposition name says 2.0.0 band while the census rule it is checked against is a major version >= 2, which /3 satisfies.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md:158"
           ]
         }
       }
