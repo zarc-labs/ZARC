@@ -242,10 +242,12 @@ The options and their real costs:
    one pinned requirement, one workflow step, and a per-PR diff-scope rule.
    Buys undefined-name and unused-import detection immediately. Risk: none to
    existing behaviour. This is the smallest honest step.
-2. **Adopt `ruff`/`black` repo-wide.** Cost: a sweep over 470 files in
-   `src/engineering` and 526 in `tests`, which collides with every concurrent
-   branch in this programme and would swamp the review register's change
-   detection with formatting noise. Deferred deliberately.
+2. **Adopt `ruff`/`black` repo-wide.** Cost: a sweep over every Python file in
+   `src/engineering` and `tests` — count them with
+   `find <tree> -type f -name '*.py' | wc -l`, which measured 545 and 595 at
+   `cd1940d1` — colliding with every concurrent branch in this programme and
+   swamping the review register's change detection with formatting noise.
+   Deferred deliberately.
 3. **Adopt `mypy` gradually.** Cost: at 12%/10% annotation density, `mypy` on
    `src/engineering` is red by default; it needs a per-module allowlist and
    several weeks of annotation raising, which is a work package rather than a
