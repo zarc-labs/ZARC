@@ -5,7 +5,7 @@ import unittest
 from engineering.local_exchange.cases import load_case
 from engineering.local_exchange.change_impact import assess_impact
 from engineering.local_exchange.model import load_workspace
-from engineering.local_exchange.permissions import build_view, check_permission_case
+from engineering.local_exchange.permissions import ViewPermissionError, build_view, check_permission_case
 from engineering.local_exchange.trace import build_trace
 from tests.local_exchange.helpers import CASES, WORKSPACE
 
@@ -127,6 +127,64 @@ class PermissionTests(unittest.TestCase):
             self.case,
         )
         self.assertEqual(result["verdict"], "PASS", result["checks"])
+
+
+class ProtectedClassificationTests(unittest.TestCase):
+    """ZARC-ASR-029: protected secrets and device authority are excluded for every role."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.workspace = load_workspace(WORKSPACE)
+
+    def protected_workspace(self, protection, attribute="supplier_cost", subject="ITM-VCU-001"):
+        workspace = copy.deepcopy(self.workspace)
+        permissions = workspace.one("permissions")
+        permissions["protected_fields"] = [
+            {"subject_id": subject, "attribute": attribute, "protection": protection}
+        ]
+        return workspace
+
+    def test_protected_secret_is_denied_even_for_an_allowlisted_sensitivity(self):
+        workspace = self.protected_workspace("SECRET")
+        view, audit = build_view(workspace, "internal-review")
+        fields = {f"{fact['subject_id']}.{fact['attribute']}" for fact in view["facts"]}
+        self.assertNotIn("ITM-VCU-001.supplier_cost", fields)
+        self.assertEqual(view["denied_count"], 1)
+        self.assertEqual(view["denied_reason_codes"], ["PROTECTED_SECRET"])
+        self.assertEqual([item["reason"] for item in audit["denials"]], ["PROTECTED_SECRET"])
+        self.assertTrue(all(item["value_disclosed"] is False for item in audit["denials"]))
+        self.assertNotIn('"value":412.5', str(view) + str(audit))
+
+    def test_device_authority_is_excluded_for_every_role(self):
+        for role in ("internal-review", "supplier-export"):
+            with self.subTest(role=role):
+                workspace = self.protected_workspace("DEVICE_AUTHORITY")
+                view, audit = build_view(workspace, role)
+                self.assertEqual(view["denied_reason_codes"], ["DEVICE_AUTHORITY_EXCLUDED"])
+                fields = {f"{fact['subject_id']}.{fact['attribute']}" for fact in view["facts"]}
+                self.assertNotIn("ITM-VCU-001.supplier_cost", fields)
+                self.assertTrue(all(item["value_disclosed"] is False for item in audit["denials"]))
+
+    def test_unallowlisted_sensitivity_still_reports_its_own_reason(self):
+        workspace = self.protected_workspace("SECRET", attribute="not_a_field")
+        view, audit = build_view(workspace, "supplier-export")
+        self.assertEqual(view["denied_reason_codes"], ["SENSITIVITY_NOT_PERMITTED"])
+        self.assertEqual(view["denied_count"], 1)
+
+    def test_malformed_protection_entries_are_refused(self):
+        for entries in (
+            [{"subject_id": "ITM-VCU-001", "attribute": "supplier_cost", "protection": "PUBLIC"}],
+            [{"subject_id": "ITM-VCU-001", "attribute": "supplier_cost"}],
+            [{"subject_id": "ITM-VCU-001", "attribute": "supplier_cost", "protection": "SECRET",
+              "extra": 1}],
+            "SECRET",
+            [None],
+        ):
+            with self.subTest(entries=entries):
+                workspace = copy.deepcopy(self.workspace)
+                workspace.one("permissions")["protected_fields"] = entries
+                with self.assertRaises(ViewPermissionError):
+                    build_view(workspace, "internal-review")
 
 
 class TraceabilityTests(unittest.TestCase):
