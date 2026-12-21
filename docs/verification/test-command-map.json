@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 82,
+      "aggregate_only": 84,
       "specialized": 7,
-      "suites": 89
+      "suites": 91
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2245,6 +2245,9 @@
       ".github/workflows/verify-engineering-services.yml (module)",
       ".github/workflows/verify-offline-review-gates.yml (module)"
     ],
+    "tests/platform/test_reconstruction_inputs.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_record_buffer.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2295,6 +2298,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_supply_chain_statement.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_topology_placement.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_update_review.py": [
@@ -3788,11 +3794,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 606,
-    "suites_only_in_aggregate_campaign": 229,
-    "suites_under_tests": 560,
+    "suites": 608,
+    "suites_only_in_aggregate_campaign": 231,
+    "suites_under_tests": 562,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 249
+    "suites_with_one_executor": 251
   },
   "uncovered_unexempt": []
 }

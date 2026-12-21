@@ -15,6 +15,18 @@ SCHEMA_ID = "zarc.conformance/1.0.0"
 SUITE_ID = "zarc.declaration-structure-fixtures/1"
 LIMIT = 1024 * 1024
 CATEGORIES = {"positive", "negative", "boundary"}
+PROFILES = {
+    "zarc.conformance/1.0.0": {
+        "schema_id": "zarc.conformance/1.0.0",
+        "suite_id": "zarc.declaration-structure-fixtures/1",
+        "report_schema": "zarc.declaration-structure-fixture-report/1",
+    },
+    "zarc.exchange-package/1.0.0": {
+        "schema_id": "zarc.exchange-package/1.0.0",
+        "suite_id": "zarc.exchange-package-fixtures/1",
+        "report_schema": "zarc.exchange-package-fixture-report/1",
+    },
+}
 
 
 def _pairs(pairs):
@@ -53,17 +65,20 @@ def _reject_references(value):
             _reject_references(child)
 
 
-def run_suite(schema_path, suite_path, *, schema_sha256, suite_sha256):
+def run_suite(schema_path, suite_path, *, schema_sha256, suite_sha256, profile=SCHEMA_ID):
+    entry = PROFILES.get(profile)
+    if entry is None:
+        raise ValueError("unsupported conformance profile")
     schema = _read_pinned(schema_path, schema_sha256)
     suite = _read_pinned(suite_path, suite_sha256)
-    if (type(schema) is not dict or schema.get("$id") != SCHEMA_ID
+    if (type(schema) is not dict or schema.get("$id") != entry["schema_id"]
             or schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema"):
         raise ValueError("unsupported schema identity")
     _reject_references(schema)
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
     if (type(suite) is not dict or set(suite) != {"schema", "profile", "cases"}
-            or suite["schema"] != SUITE_ID or suite["profile"] != SCHEMA_ID):
+            or suite["schema"] != entry["suite_id"] or suite["profile"] != profile):
         raise ValueError("unsupported fixture inventory")
     cases = suite["cases"]
     if type(cases) is not list or not 1 <= len(cases) <= 128:
@@ -91,8 +106,8 @@ def run_suite(schema_path, suite_path, *, schema_sha256, suite_sha256):
                      "result": "PASS" if actual == case["expected_valid"] else "FAIL"})
     if categories != CATEGORIES:
         raise ValueError("missing positive, negative or boundary fixtures")
-    return {"schema": "zarc.declaration-structure-fixture-report/1",
-            "profile": SCHEMA_ID, "fixture_version": SUITE_ID,
+    return {"schema": entry["report_schema"],
+            "profile": profile, "fixture_version": entry["suite_id"],
             "schema_sha256": schema_sha256, "suite_sha256": suite_sha256,
             "rows": sorted(rows, key=lambda row: row["id"]),
             "result": "PASS" if all(row["result"] == "PASS" for row in rows) else "FAIL",
@@ -109,10 +124,12 @@ def main():
     parser.add_argument("--schema-sha256", required=True)
     parser.add_argument("--suite", required=True, type=Path)
     parser.add_argument("--suite-sha256", required=True)
+    parser.add_argument("--profile", default=SCHEMA_ID,
+                        choices=sorted(PROFILES))
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     result = run_suite(args.schema, args.suite, schema_sha256=args.schema_sha256,
-                       suite_sha256=args.suite_sha256)
+                       suite_sha256=args.suite_sha256, profile=args.profile)
     with args.out.open("x", encoding="utf-8") as handle:
         json.dump(result, handle, sort_keys=True, indent=2, allow_nan=False)
         handle.write("\n")

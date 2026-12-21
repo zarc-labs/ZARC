@@ -1,0 +1,559 @@
+{
+  "schema": "zarc.exchange-package-fixtures/1",
+  "profile": "zarc.exchange-package/1.0.0",
+  "cases": [
+    {
+      "id": "valid-package",
+      "category": "positive",
+      "expected_valid": true,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    },
+    {
+      "id": "valid-with-evidence",
+      "category": "positive",
+      "expected_valid": true,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [
+          {
+            "evidence_id": "EVD-1",
+            "artifact_id": "ART-1",
+            "result_state": "PASS",
+            "evidence_class": "SYNTHETIC_HOST",
+            "claimed": true
+          }
+        ],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    },
+    {
+      "id": "missing-integrity",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        }
+      }
+    },
+    {
+      "id": "lowercase-package-id",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "pkg-lower-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    },
+    {
+      "id": "unknown-artifact-role",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "mystery",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    },
+    {
+      "id": "malformed-digest",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "not-a-digest",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    },
+    {
+      "id": "empty-schema-registry",
+      "category": "boundary",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    },
+    {
+      "id": "empty-limitations",
+      "category": "boundary",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/manifest.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    },
+    {
+      "id": "multi-artifact-inventory",
+      "category": "boundary",
+      "expected_valid": true,
+      "input": {
+        "schema": "zarc.exchange-package/1.0.0",
+        "package_id": "PKG-FIXTURE-001",
+        "created_utc": "2026-12-20T00:00:00Z",
+        "generator": {
+          "name": "fixture-generator",
+          "version": "1.0.0"
+        },
+        "configuration_id": "CFG-FIXTURE-001",
+        "requirement_set": "5.0.0",
+        "scope": {
+          "profile": "H0",
+          "workspace_id": "WS-FIXTURE-001",
+          "disclosure": "synthetic fixture only",
+          "source_authority": "fixture"
+        },
+        "source_manifest_sha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        "schema_registry": [
+          {
+            "schema_id": "zarc.exchange-package/1.0.0",
+            "sha256": "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
+          }
+        ],
+        "artifacts": [
+          {
+            "artifact_id": "ART-1",
+            "path": "artifacts/part-1.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          },
+          {
+            "artifact_id": "ART-2",
+            "path": "artifacts/part-2.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          },
+          {
+            "artifact_id": "ART-3",
+            "path": "artifacts/part-3.json",
+            "role": "inventory",
+            "media_type": "application/json",
+            "sha256": "0123456701234567012345670123456701234567012345670123456701234567",
+            "bytes": 1024
+          }
+        ],
+        "conformance": {
+          "declaration_id": "CD-FIXTURE-001",
+          "level": "C0",
+          "declaration_artifact": "artifacts/declaration.json"
+        },
+        "evidence": [],
+        "decisions": [],
+        "open_items": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "exit": {
+          "native_workflow_preserved": true,
+          "source_modified": false,
+          "rollback": "none",
+          "dependencies": "none"
+        },
+        "integrity": {
+          "digest_algorithm": "sha256",
+          "canonicalisation": "RFC8785-like sorted-key UTF-8 compact JSON"
+        }
+      }
+    }
+  ]
+}

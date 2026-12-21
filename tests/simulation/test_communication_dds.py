@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
+import hashlib
 import os
 import subprocess
 import sys
 import unittest
 
-from engineering.simulation.communication_dds import validate
+from engineering.simulation.communication_dds import (
+    CONFIG, SDK, binding_profile, validate, validate_profile_declaration)
 
 
 class DDSTests(unittest.TestCase):
@@ -22,6 +24,57 @@ class DDSTests(unittest.TestCase):
                         'from engineering.simulation.communication_dds import exchange; '
                         'assert exchange()["sample"] == (1, 1, 42)'],
                        check=True, timeout=15)
+
+
+class BindingProfileTests(unittest.TestCase):
+    def test_declares_exact_binding_and_feature_boundary(self):
+        report = binding_profile()
+        self.assertEqual(report["schema"], "zarc.dds-binding-profile/1")
+        self.assertEqual(report["binding"], "CYCLONE_DDS")
+        self.assertEqual(report["sdk"], SDK)
+        self.assertEqual(report["domain"], 93)
+        self.assertEqual(report["configuration_sha256"],
+                         hashlib.sha256(CONFIG.encode("utf-8")).hexdigest())
+        self.assertEqual(report["admitted_profile"],
+                         "loopback-typed-sample-reliable-volatile")
+        for feature in ("typed-uint32-sample-admission",
+                        "reliable-volatile-bounded-qos", "unique-topic-per-run",
+                        "finite-match-and-receive-wait", "loopback-only-discovery"):
+            self.assertIn(feature, report["supported_features"])
+        for feature in ("version-mismatch-negotiation", "link-loss-and-recovery",
+                        "ethernet-edge-profile", "independent-protocol-peer",
+                        "physical-phy-evidence"):
+            self.assertIn(feature, report["unsupported_features"])
+            self.assertNotIn(feature, report["supported_features"])
+        self.assertEqual(report["independent_peer"], "NOT RUN")
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_validation_refuses_declarations_beyond_the_admitted_binding(self):
+        report = binding_profile()
+        self.assertEqual(validate_profile_declaration(report), report)
+        bad = dict(report, binding="OPEN_SIM")
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+        bad = dict(report, sdk="99.99.99")
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+        bad = dict(report, admitted_profile="ethernet-edge")
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+        bad = dict(report, supported_features=report["supported_features"]
+                   + ["ethernet-edge-profile"])
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+        bad = dict(report, unsupported_features=report["unsupported_features"][:-1])
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+        bad = dict(report, independent_peer="VERIFIED")
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+        bad = dict(report, schema="zarc.dds-binding-profile/2")
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+
 
 if __name__ == "__main__":
     unittest.main()
