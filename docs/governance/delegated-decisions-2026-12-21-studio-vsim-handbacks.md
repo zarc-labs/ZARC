@@ -30,9 +30,17 @@ estate, so each block names its own re-derive command.
 
 | Repository | Revision | Role |
 |---|---|---|
-| `zarc-labs/ZARC` | `ae50daa6587e758b3d9e6fbc29957009bf897c48` (`pre-main` == `main`) | measured base for §2 and §3 |
+| `zarc-labs/ZARC` | `ae50daa6587e758b3d9e6fbc29957009bf897c48` (`main` at measurement; `pre-main` was equal to it then) | measured base for §2 and §3 |
 | `zarc-labs/ZARC-Studio` | `main` `6a83ec581f91df54eefc2385f73f660208d8234f`, `pre-main` `d1122cf6993b7d794eb16e19d8fb92cd0ebb1943` | the landed wiring (§1) |
 | `zarc-labs/OAIF` | `main` `6724cbacfdce9e04fba6f257abe58d9b85117a29` | measured base for §4 |
+
+Every revision above is a **branch head at a timestamp**, not a pinned
+baseline. Two of them moved before this record was integrated: `pre-main`
+advanced past `ae50daa6587e` by the merge that carried this record, and the
+Studio `main`/`pre-main` pair advanced past the wiring lane. The OAIF row is a
+branch tip and is declared as such in `DECLARED_ADJACENT` in
+`src/engineering/tooling/verification/oaif200_cross_repo_inventory.py`, so the
+sweep gate names it a decaying head rather than a revision.
 
 Re-derive the revisions with `git ls-remote --heads origin main pre-main` in each
 repository. Do not transcribe a revision id into a durable record without
