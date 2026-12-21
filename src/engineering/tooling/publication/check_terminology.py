@@ -89,11 +89,30 @@ def resolve_commit(root, revision="HEAD"):
     return text
 
 
+def commit_tree(root, revision="HEAD"):
+    """Resolve a revision once and walk its committed tree once.
+
+    Returns ``(commit, paths, modes)`` for the exact commit, where ``paths`` is the
+    tracked-path list and ``modes`` maps each path to its committed mode bytes.
+
+    A single scan needs all three for exactly one commit, and the values cannot
+    differ per consumer because they are all pinned to that commit. Resolving and
+    walking per consumer was the redundancy: `scan` fired four `rev-parse` and
+    three `ls-tree` for the same commit. One `ls-tree --full-tree` also yields the
+    same path set the separate `--name-only` listing did, so nothing is lost here.
+    """
+    commit = resolve_commit(root, revision)
+    modes = {}
+    for entry in git(root, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0"):
+        if entry:
+            metadata, name = entry.split(b"\t", 1)
+            modes[name.decode("utf-8")] = metadata.split()[0]
+    return commit, sorted(set(modes) - {""}), modes
+
+
 def tracked_paths(root, commit="HEAD"):
     """Tracked paths at the requested revision, not at whatever the index holds now."""
-    resolved = resolve_commit(root, commit)
-    raw = git(root, "ls-tree", "-r", "-z", "--name-only", resolved)
-    return sorted(set(raw.decode("utf-8").split("\0")) - {""})
+    return commit_tree(root, commit)[1]
 
 
 class Revision:
@@ -103,14 +122,15 @@ class Revision:
     scanned lines are the same bytes even when the checkout has since changed.
     """
 
-    def __init__(self, root, revision="HEAD"):
+    def __init__(self, root, revision="HEAD", tree=None):
+        # `tree` is the (commit, paths, modes) triple a caller already measured with
+        # `commit_tree`, so a scan that lists the commit up front does not re-resolve
+        # and re-walk it for every Revision it opens. It is all three values or none,
+        # which is why it is shared as one object rather than as a bare commit id.
         self.root = Path(root)
-        self.commit = resolve_commit(self.root, revision)
-        self.modes = {}
-        for entry in git(self.root, "ls-tree", "-r", "-z", "--full-tree", self.commit).split(b"\0"):
-            if entry:
-                metadata, name = entry.split(b"\t", 1)
-                self.modes[name.decode("utf-8")] = metadata.split()[0]
+        if tree is None:
+            tree = commit_tree(self.root, revision)
+        self.commit, _, self.modes = tree
         self._process = subprocess.Popen(["git", "cat-file", "--batch"], cwd=self.root,
                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                          stderr=subprocess.DEVNULL)
@@ -738,8 +758,10 @@ def gating_finding(finding):
 
 def scan(root, revision="HEAD"):
     root = Path(root)
-    commit = resolve_commit(root, revision)
-    with Revision(root, commit) as source:
+    # One resolve and one tree walk for the whole scan; both Revisions below read
+    # the same committed tree, so they share this rather than re-measuring it.
+    commit, paths, modes = commit_tree(root, revision)
+    with Revision(root, tree=(commit, paths, modes)) as source:
         register, register_snapshot = naming_snapshot(root, source)
         _, policy_raw = source.read(POLICY)
         historic_summary = historical_register_summary(source)
@@ -747,7 +769,6 @@ def scan(root, revision="HEAD"):
     patterns = [(entry, phrase(entry["term"])) for entry in policy["terms"]]
     review = [(word, phrase(word)) for word in policy["review_words"]]
     files, findings, errors = [], [], []
-    paths = tracked_paths(root, commit)
     # One pass builds every directory's descendant list; the previous version
     # rescanned the whole population once per directory.
     descendants = defaultdict(list)
@@ -757,7 +778,7 @@ def scan(root, revision="HEAD"):
             if name != ".":
                 descendants[name].append(rel)
     directories = sorted(descendants)
-    with Revision(root, commit) as source:
+    with Revision(root, tree=(commit, paths, modes)) as source:
         vendored = vendored_bytes(source)
         for rel in paths:
             path = root / rel
