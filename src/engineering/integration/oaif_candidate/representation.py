@@ -9,8 +9,9 @@ to the canonicalization ZARC already maintains in
 ``engineering.local_exchange.serialization``, so this module re-exports it
 rather than creating a second implementation. The committed layering model
 admits the ``integration`` -> ``local_exchange`` edge as a downward dependency,
-which is what makes the reuse legal here; the note to the contrary in
-``oaif_consumer.contracts.sha256_object`` predates that admission.
+which is what makes the reuse legal here; the note to the contrary that once
+sat in ``oaif_consumer.contracts.sha256_object`` predates that admission and
+has since been replaced by the same re-export.
 
 The profile is a declared OAIF profile. It is not RFC 8785 and no RFC 8785
 conformance is claimed.
