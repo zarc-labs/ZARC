@@ -51,6 +51,16 @@ class BundleTests(unittest.TestCase):
             out=root/"bundle"
             digest=build(root/"h0/package",evidence,scenario,out)
             self.assertEqual(verify(out,digest)["verdict"],"PASS")
+            manifest=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
+            fidelity=manifest["fidelity"]
+            self.assertEqual(fidelity["measurable_differences"]["body_image_differs_between_variants"],True)
+            self.assertEqual(fidelity["measurable_differences"]["unchanged_image_hashes"],["sensor","gateway","observer"])
+            self.assertIn("replay_comparison",fidelity["measurable_differences"])
+            self.assertEqual(fidelity["unavailable_coverage"]["independent_tool_reproduction"],"NOT RUN")
+            self.assertEqual(fidelity["unavailable_coverage"]["physical_correlation"],"NOT RUN")
+            self.assertEqual(fidelity["unavailable_coverage"]["producer_authentication"],"NOT ASSERTED")
+            self.assertEqual(fidelity["preserved_identity"]["provider_version"]["renode"],"1.17.1")
+            self.assertEqual(fidelity["preserved_identity"]["scenario_sha256"],sha256_file(scenario))
             data = presentation(out, digest)
             self.assertEqual(data["mode"], "RECORDED_REPLAY")
             self.assertEqual(data["acceptance"], "NOT RUN")
