@@ -42,8 +42,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 38,
-      "suites": 38
+      "specialized": 39,
+      "suites": 39
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -1750,6 +1750,10 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_credential_lifecycle.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_data_disposition.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -3802,9 +3806,9 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 610,
+    "suites": 611,
     "suites_only_in_aggregate_campaign": 231,
-    "suites_under_tests": 564,
+    "suites_under_tests": 565,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 251
   },

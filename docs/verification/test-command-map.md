@@ -8,8 +8,8 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 610 |
-| of those, under `tests/` | 564 |
+| `test_*.py` files in the tree | 611 |
+| of those, under `tests/` | 565 |
 | discovery rules declared in CI sources | 52 |
 | suites reached by exactly one command | 251 |
 | suites whose only command is the aggregate Python campaign | 231 |
@@ -35,7 +35,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `simulation/virtual-lab` | 31 | 19 | 0 |
 | `src/engineering` | 1 | 0 | 0 |
 | `src/runtime` | 3 | 1 | 0 |
-| `tests/engineering_services` | 38 | 38 | 0 |
+| `tests/engineering_services` | 39 | 39 | 0 |
 | `tests/local_exchange` | 47 | 47 | 0 |
 | `tests/platform` | 91 | 7 | 84 |
 | `tests/simulation` | 179 | 179 | 0 |

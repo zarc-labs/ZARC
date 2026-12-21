@@ -111,7 +111,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "c9c2ea11",
+  "measured_at_revision": "5f1fd061",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
