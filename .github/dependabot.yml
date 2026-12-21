@@ -32,6 +32,21 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    # canmatrix is transitive-only here and must not be proposed for an update.
+    # asammdf==8.8.35, pinned in studio-mdf-verification-requirements.txt and
+    # hard-guarded in code by MDF_PACKAGE in
+    # src/engineering/local_exchange/studio_recording.py, requires
+    # canmatrix[arxml,dbc]==1.2 exactly. canmatrix has no direct consumer in
+    # src/, tests/, simulation/, interfaces/ or tools/, so nothing in this
+    # repository reads its API. Every lock in this directory is pip
+    # --require-hashes: a Dependabot bump to canmatrix 1.3.3 (which is what
+    # 672ed498 did, reverted by 5891fbb5 / PR #1617) makes the lock
+    # unresolvable with pip ResolutionImpossible and turns the two MDF
+    # verification jobs red. Ignoring it prevents the recurrence; it does not
+    # weaken any check, because the hash-pinned lock still fails loudly if the
+    # pin is ever moved by hand.
+    ignore:
+      - dependency-name: "canmatrix"
     labels:
       - "dependencies"
     commit-message:

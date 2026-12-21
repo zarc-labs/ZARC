@@ -12951,24 +12951,16 @@
       "requirement_id": "ZARC-ADOPT-041",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/local_exchange/engineering_studio.py",
-        "src/engineering/local_exchange/studio_project.py",
-        "src/engineering/local_exchange/studio_sessions.py",
-        "src/engineering/local_exchange/supplier_contract.py",
-        "src/engineering/local_exchange/supplier_evidence_review.py"
+        "docs/standards/terminology.json"
       ],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-041 allocated to CMP-024; interfaces INT-020; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-ADOPT-041 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared five-file local_exchange supplier set is withdrawn: it models studio project and supplier evidence exchange and carries no terminology. docs/standards/terminology.json is the controlled terminology register in this tree (terms with preferred form and action, acronyms and review_words), which is the language-independent terminology identity and glossary limb. OPEN LIMB: the acceptance criterion reviews selected Chinese and Korean glossary and quickstart translations and any further locale actually selected; no translation artifact, localized quickstart or translation process record exists in the tree, and a reviewed localized quickstart preserving technical meaning is an external human act. The translation and localization limb is NOT_VERIFIABLE from source.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
-        "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
-        "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
-        "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
-        "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/standards/terminology.json": "76f4ee2914e260b7afebd09483d43140b8bd52b41f0b0c6bf06024c45177417b"
       },
       "retired_workflow": ".github/workflows/verify-local-engineering.yml"
     },
@@ -13210,26 +13202,14 @@
     {
       "requirement_id": "ZARC-ADOPT-045",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/platform/platform_inventory.py",
-        "src/engineering/platform/dependency_inventory.py",
-        "src/engineering/platform/native_inventory_evidence.py",
-        "src/engineering/platform/physical_artifacts.py",
-        "src/engineering/platform/physical_campaign.py"
-      ],
+      "source_paths": [],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-045 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: the acceptance criterion is independent reproduction of at least 50 configured representative signal contracts across published reference kits, enumerating physically exercised versus simulated channels separately; that is an external reproduction act no source file can settle, and no reference-kit publication record exists in the tree. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: publish the low-voltage benign intelligent-edge and zonal reference kits and run independent reproduction; NOT_VERIFIABLE from source.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
-        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
-        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
-        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
-        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/verify-simulator-readiness.yml"
     },
@@ -13542,20 +13522,12 @@
     {
       "requirement_id": "ZARC-ADOPT-032",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
-      ],
+      "source_paths": [],
       "test_paths": [
         "tests/test_completion_inventory.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-ADOPT-032 allocated to CMP-028; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: no module performs an independent Automotive SPICE process gap assessment or maintains a process action register; the only SPICE occurrences in src/ are an allocation rule at gen_allocation_rules.py:209 and a bibliography entry in website/data.py, neither of which assesses a process, and no test names this obligation. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: stand up an independent process gap assessment record and an action register naming the agreed SPICE model, edition, process scope and accountable owner.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -13564,15 +13536,9 @@
           "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
         }
       ],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -13682,46 +13648,27 @@
     {
       "requirement_id": "ZARC-ADOPT-041.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/local_exchange/engineering_studio.py",
-        "src/engineering/local_exchange/studio_project.py",
-        "src/engineering/local_exchange/studio_sessions.py",
-        "src/engineering/local_exchange/supplier_contract.py",
-        "src/engineering/local_exchange/supplier_evidence_review.py"
-      ],
+      "source_paths": [],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-041.1 allocated to CMP-024; interfaces INT-020; scope D; candidate source exists; integrated execution not demonstrated.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: the obligation is settled by an independent bilingual review finding consistent requirement IDs, normative force and units across selected translations; no repository artifact can perform or evidence that review, and the tree holds no controlled-translation or semantic-discrepancy-resolution register. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: commission an independent bilingual review of the selected locales and record its findings; NOT_VERIFIABLE from source.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
-        "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
-        "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
-        "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
-        "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/verify-local-engineering.yml"
     },
     {
       "requirement_id": "ZARC-ADOPT-039.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
-      ],
+      "source_paths": [],
       "test_paths": [
         "tests/engineering_services/test_maintenance_turnaround.py",
         "tests/local_exchange/test_archive_retrieval.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-ADOPT-039.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: docs/governance/component-ownership-registry.json assigns component ownership but carries no succession, custody-transfer or recovery record (measured: zero matches for succession, transfer, custody or backup maintainer), and no src/ module restores a publication index, release identities, errata or test assets. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: author a custody and succession record naming a second organization that can restore the publication index, release identities, errata and test assets.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -13730,15 +13677,9 @@
           "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
         }
       ],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -14079,25 +14020,29 @@
       "requirement_id": "ZARC-PL-014",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/platform/platform_inventory.py",
-        "src/engineering/platform/dependency_inventory.py",
-        "src/engineering/platform/native_inventory_evidence.py",
-        "src/engineering/platform/physical_artifacts.py",
-        "src/engineering/platform/physical_campaign.py"
+        "src/engineering/platform/lockstep_configuration.py"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/platform/test_lockstep_configuration.py"
+      ],
+      "unit_test_ids": [
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_contradictory_vendor_assumption_refused",
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_invalid_mode_and_fields_refused",
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_lockstep_reconciles",
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_lockstep_requires_capable_cores",
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_lockstep_requires_even_topology",
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_split_lock_forbids_groups",
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_split_lock_reconciles",
+        "tests.platform.test_lockstep_configuration.LockstepConfigurationTests.test_vendor_status_claim_refused_and_report_honest"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-PL-014 allocated to CMP-030; interfaces INT-028; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-PL-014 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared four-file local_exchange set is withdrawn. src/engineering/platform/lockstep_configuration.py is the bounded lockstep/split-lock configuration reference that names ZARC-PL-014 in its own docstring: it explicitly configures a selected lockstep or split-lock core mode and reconciles declared vendor assumptions against the declared firmware topology. tests/platform/test_lockstep_configuration.py exercises both modes, the capable-core and even-topology preconditions, refusal of a contradictory vendor assumption, refusal of a split-lock group, and refusal of an unsupported vendor status claim. OPEN LIMB: the reference is synthetic, reads no real silicon and produces no vendor attestation; mode evidence and approved vendor diagnostic status on target hardware are external and the obligation's verification method includes HIL.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
-        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
-        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
-        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
-        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/platform/lockstep_configuration.py": "756e06278aad8e0dc876810927166fcec327ff1ddd249f9ded1efd42d9becd2e",
+        "tests/platform/test_lockstep_configuration.py": "16301afbba0f2faa56155f00f4cb0ddb886a57276bca1bc2ad96d3c501e34e54"
       },
       "retired_workflow": ".github/workflows/verify-simulator-readiness.yml"
     },
@@ -14930,19 +14875,16 @@
       "requirement_id": "ZARC-STD-004",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "CONTRIBUTING.md",
+        "LICENSING.md",
+        "GOVERNANCE.md",
+        "REUSE.toml"
       ],
       "test_paths": [
         "tests/traceability/test_publication_governance.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-STD-004 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "Candidate mapping for ZARC-STD-004 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. tests/traceability/test_publication_governance.py names ZARC-STD-004 in the ContributionPolicyTests docstring and exercises the published contributor and patent/grant policy surface: it asserts the controlled policy files exist, that CONTRIBUTING.md routes through LICENSING.md and states the Apache-2.0 grant route, and that LICENSING.md retains the patent-rights clearance statement and the notice-retention rule. OPEN LIMB: the obligation's acceptance criterion is that the host or qualified reviewer approves the disclosure and grant process and that an actual contribution and a license or patent conflict scenario are reviewed; no contribution, conflict scenario or reviewer approval record exists in the tree, so that limb is NOT_VERIFIABLE from source.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -14951,15 +14893,14 @@
           "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
         }
       ],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "CONTRIBUTING.md": "7a21fab1b75ba5e0feaaa33c7d4f2f82604180264c045113ad8307942bc4ac50",
+        "GOVERNANCE.md": "af2a6731ecbb2387a8e77948ee5bc17828dbcdd8a56d7c48a4d5fb0b1c83a20e",
+        "LICENSING.md": "95fed518968d41ccf4f7473699979f98c92bc0c3867088b2c31d4ebc92a31809",
+        "REUSE.toml": "6dc159deaa5ad8f2ec53b6289a82ccd2aa3f05924bcdabb9f9a53b6ccbaeaa0c",
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "tests/traceability/test_publication_governance.py": "de1ee9d755daf917acfd45fe6140496132cb8ad18849f14d6d15d5b09c69a795"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -14974,20 +14915,17 @@
       "requirement_id": "ZARC-STD-005",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "REUSE.toml",
+        "LICENSING.md",
+        "LICENSE-MIT",
+        "LICENSE"
       ],
       "test_paths": [
         "tests/test_apache_policy.py",
         "tests/traceability/test_publication_governance.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-STD-005 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "Candidate mapping for ZARC-STD-005 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. tests/traceability/test_publication_governance.py names ZARC-STD-005 in the ContributionPolicyTests docstring as 'separation of artifact grants' and exercises it: every SPDX identifier declared in REUSE.toml must have retained license text under LICENSES/, and the new Apache-2.0 and legacy MIT grants must remain distinct texts. REUSE.toml carries seven per-path annotation blocks assigning distinct identifiers and copyright lines to vendor third-party material, upstream OAIF material, policy documents and first-party source. OPEN LIMB: the five artifact classes the obligation names (specification, schemas, reference implementation, fixtures, conformance marks) are not individually separated by class; the mechanism separates by directory and provenance, and no conformance-mark register exists. External-team reproduction of the public kit within those terms is not evidenced.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -14996,15 +14934,15 @@
           "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
         }
       ],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "LICENSE": "fd9217b65849a891bc767c5733b0e7058d5141655077f3512c7631b0bbf76c74",
+        "LICENSE-MIT": "be7e9bbe60e4bdb9c0b6ff8aa076901ddbf10cdd109413df3eabd88fd93315a5",
+        "LICENSING.md": "95fed518968d41ccf4f7473699979f98c92bc0c3867088b2c31d4ebc92a31809",
+        "REUSE.toml": "6dc159deaa5ad8f2ec53b6289a82ccd2aa3f05924bcdabb9f9a53b6ccbaeaa0c",
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "tests/test_apache_policy.py": "cebceb48bb04453987566176d4c6291d3b587af7052e7b0805d907067d12d720",
+        "tests/traceability/test_publication_governance.py": "de1ee9d755daf917acfd45fe6140496132cb8ad18849f14d6d15d5b09c69a795"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -15093,27 +15031,33 @@
       "requirement_id": "ZARC-STD-036",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "src/engineering/platform/interoperability.py",
+        "docs/governance/cr-012-independent-interoperability-direction.json"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/platform/test_interoperability.py"
+      ],
+      "unit_test_ids": [
+        "tests.platform.test_interoperability.InteroperabilityTests.test_all_ecosystems_use_only_local_contract",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_ambiguous_mapping_refused",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_authority_and_timestamp_refusal",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_compatible_data_incompatible_runtime_distinct_evidence",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_aggregate_and_applicability",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_evidence_refuses_invalid_scope_identity_and_override",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_invalid_units_values_and_required_field",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_link_loss_recovery_and_version_refusal",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_optional_missing_is_explicit",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_unmapped_field_reports_loss"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-036 allocated to CMP-028; gate D; scope D; requires external gate or independent review.",
+      "scope": "Candidate mapping for ZARC-STD-036 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. CR-012 is the owner-direction record that names ZARC-STD-036 explicitly in its requirements array and selects progressive independent interoperability verification using separately authored implementations; src/engineering/platform/interoperability.py is the binding model CR-012 itself cites, carrying ecosystem, version, configuration, authority and per-field mappings across five interop dimensions. tests/platform/test_interoperability.py exercises the mapping, dimension-aggregate and evidence-refusal behaviour. OPEN LIMB: the module is explicitly 'no native peer claims' and the obligation requires at least TWO INDEPENDENTLY GOVERNED implementations; CR-012 records that separate authorship alone does not establish independent governance or third-party acceptance. Cross-implementation exchange between two independently governed ports is not demonstrated and stays open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/governance/cr-012-independent-interoperability-direction.json": "05ed83c8ef2299a4472148fc83ad6a0e4dbd6c68fd9b3cc937e33cdf52b360c6",
+        "src/engineering/platform/interoperability.py": "ae99c51f9c5306fd3dc2a48a2a4979b87bc5d6d290b9c93bab9e78b1ec9ecfd7",
+        "tests/platform/test_interoperability.py": "c52f8199b52d56a6548a168247e9f86d06d1718ff647b61ea9633a25d0bda136"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
@@ -15384,28 +15328,14 @@
     {
       "requirement_id": "ZARC-STD-008",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
-      ],
+      "source_paths": [],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-008 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: no evidence-backed submission package record exists for any standards organization or consortium; there is no src/ module, docs/ record or workflow that assembles an eligible route, sponsor, scope overlap, governance and IP record, test results and support. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: author a submission package register that separates submission from acceptance and names the eligible route, sponsor and IP records.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
@@ -15447,28 +15377,14 @@
     {
       "requirement_id": "ZARC-STD-062",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
-      ],
+      "source_paths": [],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-062 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: no register of consented commitments or verifiable deployments from distinct OEM, supplier and tooling or assessment participants exists; docs/guides/supplier-adoption.md is an integration guide addressed TO suppliers, not a record of commitments FROM them, and no src/ module models neutral ownership. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: publish consented commitments or verifiable deployments from distinct participants and identify coverage gaps.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
@@ -15476,27 +15392,23 @@
       "requirement_id": "ZARC-STD-063",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "src/engineering/services/conformance_appeals.py"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/engineering_services/test_conformance_appeals.py"
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_conformance_appeals.ConformanceAppealsTests.test_faulty_oracle_and_reassessment",
+        "tests.engineering_services.test_conformance_appeals.ConformanceAppealsTests.test_reject_unreviewed_reassessment_and_tamper"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-STD-063 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-STD-063 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. src/engineering/services/conformance_appeals.py is the immutable conformance observation / appeal / reassessment chain in this tree; it enforces a pinned head, scheme pins and externally allocated assessor and appellant sets, and it refuses a withdrawal that does not identify the current observation, so the appeal and withdrawal limbs have real in-repo machinery. tests/engineering_services/test_conformance_appeals.py exercises faulty-oracle reassessment and refusal of unreviewed reassessment and tampering. OPEN LIMB: the arrangement is with an EXTERNAL receiving body; written route eligibility and the jurisdiction of the maintenance authority are external facts, and the five states the obligation names (applicant, reviewed, accepted, published, withdrawn) are not all tracked separately here. No receiving-body agreement exists in the tree.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "src/engineering/services/conformance_appeals.py": "583596429cf3a5c247c720671f79d3ccb17cbf7729f851ecc1be2b1416305121",
+        "tests/engineering_services/test_conformance_appeals.py": "7883541580b5b325cb07d8f14a24fbad96470b1a955c7dd481a5cbfa8f8c8f3d"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
@@ -15504,19 +15416,14 @@
       "requirement_id": "ZARC-STD-064",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "src/engineering/tooling/publication/verify_publications.py",
+        "docs/compliance/openchain/iso-5230-2020-assessment-candidate.json"
       ],
       "test_paths": [
         "tests/simulation/test_simulation_evidence_claims.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-STD-064 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "Candidate mapping for ZARC-STD-064 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. src/engineering/tooling/publication/verify_publications.py compares active publication records and labels against controlled source data and carries each row's Applicability and Claim_scope through to the compared label, so a claim is bound to the source data it relies on; docs/compliance/openchain/iso-5230-2020-assessment-candidate.json is a conformity assessment candidate pinned to an exact standard edition (ISO 5230:2020). The record's existing test link is preserved: tests/simulation/test_simulation_evidence_claims.py asserts that a bound external claim passes, that a completion claim with resolution None fails, that an unregistered completion claim fails, and that completion claims are all bound — i.e. a claim is refused unless it carries its binding evidence. OPEN LIMB: no procurement-claim register enumerates every public standards, procurement or compliance claim, so the obligation's 'every public claim' scope is not evidenced; independent-reviewer tracing of each claim to the issuing body or actual deployment remains open.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -15525,15 +15432,12 @@
           "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
         }
       ],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/compliance/openchain/iso-5230-2020-assessment-candidate.json": "019756465b150c7a2427202eb0dfc49db8bdf7803d0589d0996f7049ce8476a9",
+        "src/engineering/tooling/publication/verify_publications.py": "b3ce44ac5b935bfbb6d91f69eb99a5f56672e0ae539f35ab8f7072b70a38bee8",
+        "tests/simulation/test_simulation_evidence_claims.py": "62e87c96b30c9047158f6c695a22aa84ea46ca0104d8f4fdad265028579a12c1"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -15547,20 +15451,15 @@
       "requirement_id": "ZARC-R3-GV-05.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
+        "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv",
+        "docs/requirements/5.0.0/manifest.json"
       ],
       "test_paths": [
         "tests/test_requirements_verifier.py",
         "tests/traceability/test_publication_governance.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-R3-GV-05.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "Candidate mapping for ZARC-R3-GV-05.1 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. tests/traceability/test_publication_governance.py names ZARC-R3-GV-05.1 in the ReleaseIdentityTests docstring as 'stable clause IDs, compatibility impact and migration path with an immutable release identity for each normative change' and exercises each limb: the 1.0.0-to-5.0.0 mapping is unique, resolves to live successor identities and carries a disposition per row (migration path); clause identities must be ordered children of live parents (stable clause ID); and the baseline manifest binds controlled files to git blob IDs and publications by sha256 (immutable release identity). OPEN LIMB: errata disposition is not asserted by any test here, and the errata handling in src/engineering/platform/hardware_lifecycle.py is a hardware component errata catalog, not a normative-change errata register.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -15569,15 +15468,13 @@
           "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
         }
       ],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/requirements/5.0.0/manifest.json": "055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d",
+        "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65",
+        "tests/test_requirements_verifier.py": "be1f66eca042f4ece4f7440a287ea337b84e31e4e821fa952e91a6b7271464bf",
+        "tests/traceability/test_publication_governance.py": "de1ee9d755daf917acfd45fe6140496132cb8ad18849f14d6d15d5b09c69a795"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -15591,21 +15488,13 @@
     {
       "requirement_id": "ZARC-R3-GV-06.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
-      ],
+      "source_paths": [],
       "test_paths": [
         "tests/local_exchange/test_registry.py",
         "tests/test_architecture_trace_report.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-R3-GV-06.1 allocated to CMP-028; scope H1; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: no module declares the exact peer, transport, configuration, schema, supported subset and required evidence gate per applicable requirement; the clause appears only in CLAUSE_BLANKET_OUT_OF_SCOPE at verify_allocation_review.py:119, and negotiate_with_peer at oaif_consumer/consumer.py:86 declares a peer contract for one integration surface rather than per applicable requirement. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: author a handoff declaration register binding peer, transport, configuration, schema, supported subset and evidence gate per requirement.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -15614,15 +15503,9 @@
           "scope": "Scheduled by the full Python discovery campaign at this exact revision; discovery is not an executed result."
         }
       ],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -15674,28 +15557,14 @@
     {
       "requirement_id": "ZARC-GOV-003.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/platform/physical_records.py",
-        "src/engineering/pipeline/generate_implementation_register.py",
-        "src/engineering/pipeline/reconcile_completion.py",
-        "src/engineering/platform/supply_chain_statement.py",
-        "src/engineering/platform/lifecycle_authority.py",
-        "src/engineering/platform/continuous_indicators.py",
-        "src/engineering/services/qualification_review.py"
-      ],
+      "source_paths": [],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-GOV-003.1 allocated to CMP-028; scope P; candidate source exists; integrated execution not demonstrated.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: src/engineering/platform/compliance_kits.py is the pointer already carried by the parent ZARC-GOV-003 and it models clause areas, not vehicle categories; the only other src/ mention of this clause is its listing in CLAUSE_BLANKET_OUT_OF_SCOPE at verify_allocation_review.py:116, which records that it is OUT of scope for blanket allocation rather than implementing it. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: author a dated jurisdiction and vehicle-category applicability register carrying document versions, responsible parties, exclusions and open decisions.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
-        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
-        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
-        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
-        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
-        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
@@ -15817,25 +15686,14 @@
     {
       "requirement_id": "ZARC-HOST-010",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [
-        "src/engineering/services/host_isolation.py",
-        "src/engineering/platform/processor_domains.py",
-        "src/engineering/platform/isolation_budget.py",
-        "src/engineering/simulation/host_domain_observations.py",
-        "src/engineering/simulation/host_resources.py"
-      ],
+      "source_paths": [],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-HOST-010 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "scope": "ADMITTED GAP (D-14 decomposition, DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. NO DEFENSIBLE REALIZATION POINTER EXISTS at this revision: no module enforces reviewed identity delegation from authenticated principals to scoped service authority for the broker; zero src/ and tests/ files name this obligation and the principal-bearing modules (domain_lifecycle.py, intent_arbitration.py, physical_campaign.py) model domain and campaign state, not principal-to-capability delegation. Recorded as an untraced candidate with an open next action, not as an implemented link. Any inherited test link on this record is retained unchanged and is NOT validated by this decomposition. NEXT ACTION: implement broker principal-to-capability delegation with contract tests; requires src/, outside the authorised write set.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
-        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
-        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
-        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
-        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/verify-renode-host.yml"
     },
@@ -15871,18 +15729,30 @@
       "requirement_id": "ZARC-SAF-002",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/services/assurance_review.py",
-        "src/engineering/services/profile_evidence.py"
+        "src/engineering/services/applicability_decision.py"
       ],
-      "test_paths": [],
+      "test_paths": [
+        "tests/engineering_services/test_applicability_decision.py"
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_applicable_and_justified_non_applicable_cases_record",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_applicable_function_requires_retained_work_products",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_configuration_identity_refusals",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_missing_decision_remains_open",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_non_applicability_is_never_inferred_from_tooling_state",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_report_is_detached",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_scope_and_attribution_refusals",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_undocumented_rationale_is_refused",
+        "tests.engineering_services.test_applicability_decision.ApplicabilityDecisionTests.test_unresolved_scope_remains_open"
+      ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-SAF-002 allocated to CMP-015; interfaces INT-011; gate G4; scope P; configuration-bound applicability review and retained-scenario evidence sources exist; no dedicated test or workflow schedules these acceptance checks; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-SAF-002 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared four-file local_exchange set is withdrawn. src/engineering/services/applicability_decision.py names ZARC-SAF-002 in its own docstring and records supplied, owner-attributed intended-functionality safety applicability decisions for the allocated function inventory of one selected safety scope; it never derives a decision and records non-applicability only when justified and attributed. tests/engineering_services/test_applicability_decision.py exercises the applicable, justified non-applicable and unresolved cases, refusal of an undocumented rationale, retained work products for applicable functions, and refusal to infer non-applicability from tooling state. OPEN LIMB: the qualified independent review, the selected standard's edition applicability and vehicle-level conclusions are external; the obligation's verification method includes HIL.",
       "workflow_test_refs": [],
-      "reviewed_base": "956fcaf2962568ed9b91dbc11f5ce8beb75c7027",
+      "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
-        "src/engineering/services/assurance_review.py": "60b9f88252bdd5d49d4164f1feafb864e9d635ab45eed76fd135c515c8338880",
-        "src/engineering/services/profile_evidence.py": "d07b8d8ef455247cd46e0f9adf17841526866bbd73efcac7ea781e651d9c0b7d"
+        "src/engineering/services/applicability_decision.py": "d67067b41f1eb96039efe57954a49790dbc599b57c1ce358fbc31f115a9f6c0b",
+        "tests/engineering_services/test_applicability_decision.py": "0834f2fd7c8eaf9eee91c6c058d038ee9534af1905e8631de179389ea57127f9"
       },
       "retired_workflow": ".github/workflows/verify-architecture.yml"
     },
