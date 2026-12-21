@@ -128,3 +128,59 @@ The XCP transport limb itself — an actual XCP/A2L transport, live measurement
 authorization, an authenticated independent engineering-client peer — remains
 open per `ZARC-SVC-014`'s assessment finding and is NOT_VERIFIABLE from
 source. This section claims no progress on it.
+
+---
+
+## 3. D-03 — ASAM ODS / MCD / OPC UA: out-of-scope disposition for the frozen 5.0.0 baseline
+
+**Disposition: OUT OF SCOPE for the frozen 5.0.0 baseline, with a named future
+action. The normative addition is a hand-back: recorded here, not done.**
+
+Measurement at `116b92cd`:
+
+- `grep -in "asam ods\|measurement data\|opc ua\|OPC-UA"
+  docs/requirements/5.0.0/requirements.csv` returns no match: **0 mentions**.
+  Premise TRUE.
+- `src/` hits, per term: `asam ods` 0, `MCD` 0, `opc ua`/`OPC UA` 0 — but the
+  blanket **"0 hits in src/" premise is false for OPC UA**.
+  `grep -ril opcua src/` returns two files:
+  `src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/schemas/binding-catalog.schema.json`
+  (lines 100, 201) and `.../native-plan.schema.json` (line 27), each carrying
+  the candidate profile token `opcua_variable_u32`. These are OAIF 2.0.0
+  candidate-migration vector schemas — enumerated candidate profiles, not ZARC
+  runtime or engineering implementation. ASAM ODS and MCD still have 0 `src/`
+  hits. The correction changes the wording of the disposition, not its outcome.
+- Docs-only presence, as the brief states, with one refinement.
+  `docs/architecture/5.0.0/16-technology-evaluation.md:67` names "ASAM MCD-2 MC
+  / ODX / SOVD" as interop targets for engineering exchange; that chapter does
+  **not** name ASAM ODS or OPC UA. `docs/upstream/oaif-2.0.0/bindings/catalog.json`
+  names "ASAM MCD-2 MC / A2L" (line 668) and "OPC UA and companion models"
+  (lines 759-770, profile `opcua_variable_u32`, whose qualification text
+  describes one address-space variable over unsecured opc.tcp loopback and
+  lists subscriptions, methods, nodeset, companion profiles, a second vendor
+  stack and security policies as still open).
+- One further presence the brief did not name: ASAM ODS appears in
+  `docs/governance/master-task-register.csv` as two mirrored **ZARC-Studio**
+  task rows — `MCL-034` "Evaluate ASAM ODS integration" and `STD-025` "ASAM
+  ODS" (lines 8879, 9266), both `NOT_STARTED`, owned by the Studio workstream.
+  Those are Studio evaluation tasks, not ZARC baseline requirements, and the
+  Studio limb is outside this wave.
+
+Recorded disposition, in ZARC's vocabulary: none of ASAM ODS, ASAM MCD (beyond
+the MCD-2 MC interop-target row ARC-016 already carries) or OPC UA is a
+selected capability of the frozen 5.0.0 baseline. The baseline carries no
+requirement for them; the tree carries no implementation beyond the OAIF
+candidate vector schemas and the upstream catalog references. This is a scope
+statement about a frozen register, not a rejection of the technologies.
+
+**The register is not amended.** Adding a requirement to a frozen baseline
+un-freezes it; that act's consequence is a new baseline revision, which is the
+owner's, not an implementation task. NEXT ACTION (hand-back): if any of the
+three is ever selected, it enters through a change request to a new baseline
+revision with requirement text, acceptance criteria and a verification method,
+disposed through the requirements-freeze lifecycle. The OAIF candidate OPC UA
+profile's own qualification text would then be the starting evidence set, not a
+support claim.
+
+No requirement was added, no `src/` file was touched, and no assessment
+disposition was changed.
