@@ -49,10 +49,11 @@ reviewer, approver or review date is recorded and none was supplied.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from pathlib import Path
+
+from engineering.local_exchange.serialization import sha256_file
 
 # The authority record, relative to the ZARC repository root, and the optional
 # override a caller or test may use to point at a different record.
@@ -100,12 +101,11 @@ def repository_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+# The digest used to verify a sibling checkout against the authority record is the
+# canonical `sha256_file`, not a local copy of it. The copy here was byte-identical
+# and was justified by a layering claim the committed model contradicts; see the
+# note in `contracts.py`. Verification outcomes are unchanged -- same bytes in, same
+# hex out -- because the two implementations were the same four statements.
 
 
 def _record(state: str, reason, **extra) -> dict:
@@ -219,7 +219,7 @@ def verify_cache(cache_root, pin):
         if not target.is_file():
             findings["missing_artifacts"].append(relative)
             continue
-        actual = _sha256_file(target)
+        actual = sha256_file(target)
         declared = entry["sha256"]
         if actual != declared:
             findings["mismatches"].append({

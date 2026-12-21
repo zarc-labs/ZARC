@@ -78,8 +78,8 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
+from engineering.local_exchange.serialization import sha256_bytes
 import functools
-import hashlib
 import json
 import re
 import subprocess
@@ -892,7 +892,7 @@ def authority_digests(root: Path) -> list[dict]:
         if blob is None:
             raise Refused(f"authority document {rel} is unreadable; its digest cannot be measured")
         out.append({"path": rel, "algorithm": "sha256",
-                    "digest": "sha256:" + hashlib.sha256(blob).hexdigest(), "bytes": len(blob)})
+                    "digest": "sha256:" + sha256_bytes(blob), "bytes": len(blob)})
     return out
 
 

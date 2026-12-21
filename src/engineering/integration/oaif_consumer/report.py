@@ -5,9 +5,9 @@ Every output of this package is wrapped with explicit markers so that no
 consumer can be mistaken for a qualified or normatively admitted one. The
 markers state the review scope, the absent normative admission, the PENDING
 approval dependency (Programme D), and the NOT RUN acceptance. A content
-digest is computed over the report for integrity, using the canonical-
-serialization digest mirrored in ``contracts`` (byte-identical to
-``engineering.local_exchange.serialization.sha256_object``).
+digest is computed over the report for integrity, using the canonical
+serialization digest that ``contracts`` re-exports from
+``engineering.local_exchange.serialization.sha256_object``.
 """
 from __future__ import annotations
 

@@ -37,6 +37,8 @@ import json
 import os
 from pathlib import Path
 
+from engineering.local_exchange.serialization import sha256_file, sha256_object
+
 import engineering.integration.oaif_consumer.pin_resolution as pin_resolution
 
 OAIF_ROOT_ENVIRONMENT = "OAIF_ROOT"
@@ -119,34 +121,19 @@ def repository_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def sha256_object(value) -> str:
-    """Canonical JSON digest.
-
-    Mirrors ``engineering.local_exchange.serialization.sha256_object``
-    byte-for-byte (sorted keys, compact separators, ensure_ascii=False,
-    allow_nan=False, UTF-8) so recorded digests stay interchangeable. It is
-    re-implemented here because the committed 5.0.0 package-layering model
-    does not permit an ``integration`` -> ``local_exchange`` import edge.
-    """
-    try:
-        text = json.dumps(
-            value,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-            allow_nan=False,
-        )
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"value is not canonically encodable: {exc}") from exc
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+# `sha256_file` and `sha256_object` are re-exported from the module that owns
+# canonical serialization rather than mirrored here. The previous copies were
+# byte-identical reimplementations justified by a claim that the committed 5.0.0
+# package-layering model forbids an ``integration`` -> ``local_exchange`` import
+# edge. It does not: that edge is declared ``downward`` in
+# ``docs/architecture/5.0.0/package-layering.json``, and the sibling
+# ``oaif_candidate/representation.py`` already imports from the same module. The
+# duplicates also carried a real divergence risk -- ``serialization`` raises
+# ``CanonicalError`` (a ``ValueError`` subclass, same message) where this module
+# raised a bare ``ValueError``, so a caller narrowing on the exception type would
+# have seen two different behaviours from one documented digest.
+# ``sha256_object`` stays in ``__all__`` so ``report.py`` and any external caller
+# keeps resolving the same name.
 
 
 def _oaif_checkout_status(candidate: Path) -> str:
@@ -331,7 +318,7 @@ def _oaif_head_commit(root: Path):
 
 def _describe_vector_file(path: Path):
     """Hash and, when parseable, count the review vectors in a file."""
-    entry = {"sha256": _sha256_file(path), "exists": True}
+    entry = {"sha256": sha256_file(path), "exists": True}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -364,7 +351,7 @@ def load_surface(root=None):
                 if role == "vectors":
                     described[role] = _describe_vector_file(target)
                 else:
-                    described[role] = {"sha256": _sha256_file(target), "exists": True}
+                    described[role] = {"sha256": sha256_file(target), "exists": True}
             else:
                 described[role] = {"exists": False, "path": relative}
         contracts[contract] = described
@@ -372,7 +359,7 @@ def load_surface(root=None):
     spec = path / STATEFUL_SPECIFICATION
     vectors = path / STATEFUL_VECTORS
     if spec.is_file():
-        stateful["specification_sha256"] = _sha256_file(spec)
+        stateful["specification_sha256"] = sha256_file(spec)
     if vectors.is_file():
         stateful["vectors"] = _describe_vector_file(vectors)
         stateful["status"] = "AVAILABLE"
@@ -399,7 +386,7 @@ def load_surface(root=None):
         "contracts": contracts,
         "stateful": stateful,
         "registry_entries": registry_entries,
-        "registry_sha256": (_sha256_file(registry_file)
+        "registry_sha256": (sha256_file(registry_file)
                             if registry_file.is_file() else None),
     }
 

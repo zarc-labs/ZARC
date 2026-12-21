@@ -38,6 +38,7 @@ from collections import Counter
 from engineering.local_exchange.serialization import sha256_bytes, sha256_input_set
 import json
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -396,13 +397,20 @@ def baseline_rows(data):
     return rows
 
 
+# Compiled once at import: `cross_repo_rows` matches these against every row of
+# the master task register (two passes over ~9.9k rows), and `re.fullmatch` with a
+# literal pattern re-parses the pattern on each call. Same pattern objects, so the
+# accepted language is unchanged.
+STUDIO_MIRROR_ID = re.compile(r"STU-[A-Z0-9]+-\d{3}")
+OAIF_MIRROR_ID = re.compile(r"OAIF-REQ-C\d{3}")
+
+
 def cross_repo_rows(data):
-    import re
     tasks = data["tasks"]
     mirrored_studio = select_mirror_rows(
-        tasks, lambda sid, status: bool(re.fullmatch(r"STU-[A-Z0-9]+-\d{3}", sid)))
+        tasks, lambda sid, status: bool(STUDIO_MIRROR_ID.fullmatch(sid)))
     mirrored_oaif = select_mirror_rows(
-        tasks, lambda sid, status: bool(re.fullmatch(r"OAIF-REQ-C\d{3}", sid))
+        tasks, lambda sid, status: bool(OAIF_MIRROR_ID.fullmatch(sid))
         and status == "CANDIDATE")
     # The recorded external reference must stay consistent with the mirror.
     if len(mirrored_studio) != STUDIO_EXTERNAL_TOTAL:
