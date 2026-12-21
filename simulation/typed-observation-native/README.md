@@ -74,7 +74,12 @@ unsigned extremes), malformed payload refusal, unchanged caller-owned outputs,
 and actual local stream delivery for all three bindings. `ObservationSchemaExportTests`
 checks exact generated artifact identities, drift refusal and explicit recovery.
 The optional Python Protobuf dependency is
-reported separately. Freestanding ARM/RISC-V object compilation is a build
+reported separately. `ZARC_REQUIRE_PROTOBUF=1` makes that limb mandatory rather
+than optional: with it set, a non-importable `google.protobuf` fails the suite in
+`setUpClass` instead of reporting the `protobuf runtime absent` skip, which is what
+the jobs that install `.github/dependencies/native-verification-requirements.txt`
+set (`native-review.yml`, `verify-priority-batch.yml`). Without it the Protobuf
+cases above skip, and a skip is not Protobuf wire-binding coverage. Freestanding ARM/RISC-V object compilation is a build
 check only, not a simulator run. No dependency admission or formal acceptance.
 
 Host note: the peer forces its standard streams to binary mode on Windows, where
