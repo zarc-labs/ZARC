@@ -62,7 +62,7 @@ class Resource:
 
 class Composition:
     """Single serialized owner; observed initialization supplied by trusted boundary."""
-    def __init__(self, revision, domains, resources):
+    def __init__(self, revision, domains, resources, standbys=()):
         identity(revision)
         if type(domains) is not tuple or not 1<=len(domains)<=MAX_DOMAINS:
             raise ValueError('domain inventory required')
@@ -100,6 +100,28 @@ class Composition:
             if owned!=set(KINDS):
                 raise ValueError('incomplete selected domain ownership')
         self._states={key:dict(epoch=0,ready=False,evidence=None,dependency_epochs={}) for key in self._domains}
+        self._standbys={}
+        if type(standbys) is not tuple:
+            raise ValueError('invalid failover allocation')
+        for pair in standbys:
+            if type(pair) is not tuple or len(pair)!=2:
+                raise ValueError('invalid failover allocation')
+            primary,standby=pair
+            if primary not in self._domains or standby not in self._domains:
+                raise ValueError('unresolved failover domain')
+            if primary==standby:
+                raise ValueError('self failover')
+            if primary in self._standbys or standby in self._standbys.values():
+                raise ValueError('duplicate failover authority')
+            self._standbys[primary]=standby
+        for start in self._standbys:
+            seen,node=set(),start
+            while node in self._standbys and node not in seen:
+                seen.add(node)
+                node=self._standbys[node]
+            if node in seen:
+                raise ValueError('cyclic failover authority')
+        self._failovers=0
         self._manifest=dict(schema='zarc.processor-domain/1',revision=revision,
             domains=[dict(id=d.id,version=d.firmware_version,image_sha256=d.image_sha256,
                           dependencies=sorted(d.dependencies)) for d in sorted(domains,key=lambda x:x.id)],
@@ -138,6 +160,36 @@ class Composition:
         s.update(ready=False,evidence=None,dependency_epochs={})
         return True
 
+    def failover(self,primary,*,trusted):
+        """Transfer a lost primary's resource ownership to its declared standby.
+
+        The standby takes ownership in a non-actuating state: it is unavailable
+        until it re-initializes against the trusted boundary. Failover authority
+        is the declared allocation, not a runtime decision; redundant peer
+        synchronization, partition handling and approved physical timing remain
+        external obligations.
+        """
+        if trusted is not True:
+            raise ValueError('untrusted failover')
+        key=identity(primary)
+        if key not in self._domains:
+            raise ValueError('unknown failover domain')
+        if key not in self._standbys:
+            raise ValueError('no declared failover authority')
+        if self._states[key]['ready']:
+            raise ValueError('primary still authoritative')
+        standby=self._standbys[key]
+        owned=[resource for resource,owner in self._resources.items() if owner==key]
+        if not owned:
+            raise ValueError('no resources remain under the failed primary')
+        for resource in owned:
+            self._resources[resource]=standby
+        self._states[standby].update(ready=False,evidence=None,dependency_epochs={})
+        self._failovers+=1
+        return {'schema':'zarc.domain-failover/1','primary':key,'standby':standby,
+                'transferred_resources':len(owned),'standby_state':'NON_ACTUATING',
+                'acceptance':'NOT RUN'}
+
     def available(self,domain,epoch):
         s=self._states.get(identity(domain))
         if s is None or type(epoch) is not int or s['epoch']!=epoch:
@@ -146,4 +198,6 @@ class Composition:
 
     def report(self):
         return dict(manifest_sha256=self.manifest_sha256,domains={k:{**deepcopy(v),'available':self._available(k,{})} for k,v in self._states.items()},
+                    current_ownership=[dict(kind=k[0],id=k[1],owner=v) for k,v in sorted(self._resources.items())],
+                    failovers=self._failovers,
                     acceptance='NOT RUN')

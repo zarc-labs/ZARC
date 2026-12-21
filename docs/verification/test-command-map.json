@@ -42,8 +42,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 38,
-      "suites": 38
+      "specialized": 46,
+      "suites": 46
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -51,14 +51,14 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 85,
+      "aggregate_only": 91,
       "specialized": 7,
-      "suites": 92
+      "suites": 98
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 179,
-      "suites": 179
+      "specialized": 180,
+      "suites": 180
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -1709,6 +1709,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_applicability_decision.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_assurance_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -1745,6 +1749,18 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_credential_lifecycle.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_data_disposition.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_debug_recovery_policy.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_deployment_journal.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -1766,6 +1782,10 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_host_isolation.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_lifecycle_incident.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -1818,6 +1838,18 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_qualification_review.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_redundant_path.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_safety_profile.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_security_lifecycle_drill.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -2104,6 +2136,9 @@
     "tests/platform/test_coordinated_update.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_crypto_provider_migration.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_dataset_evaluation_declaration.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2117,6 +2152,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_drift_reporting_budget.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_external_monitor_status.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_guest_shutdown.py": [
@@ -2149,6 +2187,9 @@
     "tests/platform/test_intent_arbitration.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_intent_runtime.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_interference_allocation.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2168,6 +2209,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_lock_order.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_lockstep_configuration.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_memory_image_evidence.py": [
@@ -2239,6 +2283,9 @@
     "tests/platform/test_processor_domains.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_production_ai_configuration.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_profiling_capture_comparison_integration.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (module)"
@@ -2300,6 +2347,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_signed_update_review.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_silicon_diagnostics.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_stage_integration.py": [
@@ -2685,6 +2735,10 @@
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
     "tests/simulation/test_native_networks.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
+    "tests/simulation/test_network_protection_allocation.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -3805,11 +3859,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 611,
-    "suites_only_in_aggregate_campaign": 232,
-    "suites_under_tests": 565,
+    "suites": 626,
+    "suites_only_in_aggregate_campaign": 238,
+    "suites_under_tests": 580,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 252
+    "suites_with_one_executor": 258
   },
   "uncovered_unexempt": []
 }

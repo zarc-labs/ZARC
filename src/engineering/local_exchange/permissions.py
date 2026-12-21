@@ -11,6 +11,28 @@ class ViewPermissionError(ValueError):
     pass
 
 
+PROTECTIONS = ("SECRET", "DEVICE_AUTHORITY")
+PROTECTION_REASONS = {"SECRET": "PROTECTED_SECRET",
+                      "DEVICE_AUTHORITY": "DEVICE_AUTHORITY_EXCLUDED"}
+
+
+def _protected_fields(permissions: dict) -> dict:
+    """Validate the optional protected-class registry; protected fields never disclose."""
+    entries = permissions.get("protected_fields", [])
+    if not isinstance(entries, list):
+        raise ViewPermissionError("invalid protected field registry")
+    registry: dict = {}
+    for rule in entries:
+        if (
+            not isinstance(rule, dict)
+            or set(rule) != {"subject_id", "attribute", "protection"}
+            or rule.get("protection") not in PROTECTIONS
+        ):
+            raise ViewPermissionError("invalid protected classification")
+        registry[(rule["subject_id"], rule["attribute"])] = rule["protection"]
+    return registry
+
+
 def _field_sensitivity(workspace: LoadedWorkspace, permissions: dict, fact: dict) -> str:
     for rule in permissions.get("field_classification", []):
         if (
@@ -30,12 +52,25 @@ def build_view(workspace: LoadedWorkspace, role: str) -> tuple[dict, dict]:
     if role_entry is None:
         raise ViewPermissionError(f"unknown role: {role}")
     allowed = set(role_entry.get("allowed_sensitivities", []))
+    protected = _protected_fields(permissions)
     active_revision = workspace.manifest.get("active_revision")
     view_id = f"VIEW-{role.upper()}-{workspace.configuration_id}"
 
     visible: list[dict] = []
     denials: list[dict] = []
     for fact in workspace.facts_by_revision(active_revision):
+        protection = protected.get((fact.get("subject_id"), fact.get("attribute")))
+        if protection is not None:
+            # A protected secret or a device-authority field is excluded for every
+            # role, regardless of the role's allowed sensitivities.
+            denials.append(
+                {
+                    "field_ref": fact_key(fact),
+                    "reason": PROTECTION_REASONS[protection],
+                    "value_disclosed": False,
+                }
+            )
+            continue
         sensitivity = _field_sensitivity(workspace, permissions, fact)
         if sensitivity in allowed:
             visible.append(normalize_fact(fact))
