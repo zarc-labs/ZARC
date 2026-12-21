@@ -102,10 +102,35 @@ def evaluate(root: Path) -> dict:
         raise ValueError("changed body image has identical hash")
     impact = change_impact()
     impact["unchanged_image_hashes"] = [r for r in ROLES if first["elfs"][r] == second["elfs"][r]]
+    # Measurable-difference and unavailable-coverage reporting: the envelope
+    # records the differences it actually detects and declares the scoped
+    # coverage an independent tool cannot obtain from this development fixture.
+    fidelity = {
+        "measurable_differences": {
+            "replay_comparison": {variant: observations[variant]["replay"]
+                                  for variant in VARIANTS},
+            "body_image_differs_between_variants": True,
+            "unchanged_image_hashes": impact["unchanged_image_hashes"],
+        },
+        "unavailable_coverage": {
+            "independent_tool_reproduction": "NOT RUN",
+            "physical_correlation": "NOT RUN",
+            "producer_authentication": "NOT ASSERTED",
+            "oracle_authentication": "NOT RUN",
+        },
+        "preserved_identity": {
+            "scenario_sha256": sha256_file(root / "scenario.json"),
+            "oracle_robot_sha256": {variant: provenance_records[variant]["robot_sha256"]
+                                    for variant in VARIANTS},
+            "provider_version": {"renode": first["renode_version"],
+                                 "zephyr": first["zephyr_version"],
+                                 "sdk": first["sdk_version"]},
+        },
+    }
     return {"schema": "zarc.development-envelope/1", "environment": "SIL",
             "acceptance": "NOT RUN", "conformance": "C0", "h0_package_id": h0["package_id"],
             "h0_evidence_class": "SYNTHETIC_HOST", "provider_observations": observations,
-            "provenance": provenance_records, "impact": impact,
+            "provenance": provenance_records, "impact": impact, "fidelity": fidelity,
             "limitations": ["developer-generated fixture and oracle",
                             "no independent acceptance or physical correlation",
                             "provenance statements need trusted external digest and producer review",

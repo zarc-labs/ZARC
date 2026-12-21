@@ -64,5 +64,52 @@ class MultiTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "capture producer failed: gateway: incomplete UART line"):
                 verify(p, "baseline")
 
+    def test_reconciles_observed_identities_to_intended_topology(self):
+        from engineering.simulation.multi_telemetry import reconcile_topology
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            for role in ROLES:
+                (p / f"{role}.uart").write_bytes(synthetic(role))
+            rows = list(stream(p, "baseline", False))
+            report = reconcile_topology(ROLES, rows)
+            self.assertEqual(report["missing_identities"], [])
+            self.assertEqual(report["unexpected_identities"], [])
+            self.assertEqual(report["identity_states"], {role: "SIMULATED" for role in ROLES})
+            self.assertEqual(report["observation_environments"], ["SIL"])
+            # This SIL fixture produces no measured physical observation and
+            # rejects stale captures by failing the stream, not by yielding them.
+            self.assertEqual(report["measured_observations"], "NOT PRODUCED")
+            self.assertEqual(report["stale_observations"], "NOT PRODUCED")
+            self.assertEqual(report["producer_authentication"], "NOT ASSERTED")
+            self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_reconcile_reports_missing_and_unexpected_identities(self):
+        from engineering.simulation.multi_telemetry import reconcile_topology
+        rows = [{"role": "sensor", "environment": "SIL"},
+                {"role": "ghost", "environment": "SIL"}]
+        report = reconcile_topology(("sensor", "gateway", "body"), rows)
+        self.assertEqual(report["intended_identities"], ["body", "gateway", "sensor"])
+        self.assertEqual(report["observed_identities"], ["ghost", "sensor"])
+        self.assertEqual(report["missing_identities"], ["body", "gateway"])
+        self.assertEqual(report["unexpected_identities"], ["ghost"])
+        self.assertEqual(report["identity_states"]["sensor"], "SIMULATED")
+        self.assertEqual(report["identity_states"]["gateway"], "UNAVAILABLE")
+        self.assertEqual(report["identity_states"]["body"], "UNAVAILABLE")
+        self.assertEqual(report["unavailable_identities"], ["body", "gateway"])
+        self.assertEqual(report["simulated_identities"], ["sensor"])
+
+    def test_reconcile_validates_inputs(self):
+        from engineering.simulation.multi_telemetry import reconcile_topology
+        for intended in ([], (), ("sensor", "sensor"), ["sensor", 1], "sensor",
+                         tuple(["r" * 129]), tuple(["r" * 128] * 65)):
+            with self.subTest(intended=str(intended)[:40]):
+                with self.assertRaises(ValueError):
+                    reconcile_topology(intended, [])
+        for row in ([{"role": ""}], [{"role": 1}], ["sensor"], "row", [{"role": "r" * 129}]):
+            with self.subTest(row=str(row)[:40]):
+                with self.assertRaises(ValueError):
+                    reconcile_topology(("sensor",), row)
+
+
 if __name__ == "__main__":
     unittest.main()

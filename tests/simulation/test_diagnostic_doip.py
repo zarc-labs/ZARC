@@ -198,5 +198,123 @@ class DoIPFramingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 identification(request)
 
+
+class ConnectionLimitTests(unittest.TestCase):
+    """Declared fixture connection bound; not a production or network policy."""
+
+    def test_gate_admits_up_to_the_declared_limit(self):
+        from engineering.simulation.diagnostic_doip import ConnectionGate
+        gate = ConnectionGate(1)
+        self.assertTrue(gate.admit())
+        self.assertFalse(gate.admit())
+        self.assertFalse(gate.admit())
+        self.assertEqual(gate.status(), {'limit': 1, 'admitted': 1, 'refused': 2})
+        gate.decline()
+        self.assertEqual(gate.status()['refused'], 3)
+        wide = ConnectionGate(3)
+        self.assertTrue(wide.admit())
+        self.assertTrue(wide.admit())
+        self.assertTrue(wide.admit())
+        self.assertFalse(wide.admit())
+        self.assertEqual(wide.status(), {'limit': 3, 'admitted': 3, 'refused': 1})
+
+    def test_gate_rejects_invalid_limits(self):
+        from engineering.simulation.diagnostic_doip import ConnectionGate
+        for limit in (0, -1, 9, True, 1.0, '1'):
+            with self.subTest(limit=limit):
+                with self.assertRaises(ValueError):
+                    ConnectionGate(limit)
+
+    def test_serve_fixture_validates_connection_parameters(self):
+        from engineering.simulation.diagnostic_doip import serve_fixture
+
+        class Dummy:
+            def send(self, _):
+                pass
+
+            def close(self):
+                pass
+
+        for kwargs in ({'max_connections': 0}, {'max_connections': 9},
+                       {'refuse_window_s': -1}, {'refuse_window_s': 11},
+                       {'refuse_window_s': True}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    serve_fixture(Dummy(), authorized=True, **kwargs)
+
+    def test_beyond_limit_peer_receives_no_doip_service(self):
+        import multiprocessing as mp
+        import struct
+        from engineering.simulation.diagnostic_doip import serve_fixture
+
+        def wire(kind, payload=b''):
+            return struct.pack('>BBHI', 2, 253, kind, len(payload)) + payload
+
+        def read(stream, length):
+            result = bytearray()
+            while len(result) < length:
+                part = stream.recv(length - len(result))
+                if not part:
+                    raise EOFError('fixture stream closed')
+                result.extend(part)
+            return bytes(result)
+
+        def reply(stream):
+            version, inverse, kind, length = struct.unpack('>BBHI', read(stream, 8))
+            self.assertEqual((version, inverse), (2, 253))
+            self.assertLessEqual(length, 256)
+            return kind, read(stream, length)
+
+        ctx = mp.get_context('spawn')
+        ready, send = ctx.Pipe(False)
+        provider = ctx.Process(target=serve_fixture, args=(send,),
+                               kwargs={'authorized': True, 'max_connections': 1,
+                                       'refuse_window_s': 4})
+        provider.start()
+        send.close()
+        try:
+            self.assertTrue(ready.poll(4))
+            udp_port, tcp_port = ready.recv()
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as discovery:
+                discovery.settimeout(2)
+                discovery.sendto(wire(1), ('127.0.0.1', udp_port))
+                response, peer = discovery.recvfrom(256)
+                self.assertEqual(peer, ('127.0.0.1', udp_port))
+                self.assertEqual(response, wire(4, b'ZARC0000000000000' +
+                                                bytes.fromhex('1000') + b'ZARC01ZARCG1' + b'\x00'))
+            with socket.create_connection(('127.0.0.1', tcp_port), timeout=2) as tester:
+                tester.sendall(wire(5, bytes.fromhex('0e000000000000')))
+                self.assertEqual(reply(tester), (6, bytes.fromhex('0e0010001000000000')))
+                for request, expected in (
+                    (bytes.fromhex('221234'), bytes.fromhex('621234') + bytes(range(64))),
+                    (bytes.fromhex('220001'), bytes.fromhex('7f2231')),
+                    (bytes.fromhex('2e'), bytes.fromhex('7f2e11')),
+                ):
+                    tester.sendall(wire(0x8001, bytes.fromhex('0e001000') + request))
+                    self.assertEqual(reply(tester), (0x8002, bytes.fromhex('10000e0000')))
+                    self.assertEqual(reply(tester), (0x8001, bytes.fromhex('10000e00') + expected))
+            # The declared per-run limit is spent: a further peer attempting
+            # activation is declined and receives no DoIP service.
+            declined = False
+            try:
+                with socket.create_connection(('127.0.0.1', tcp_port), timeout=2) as extra:
+                    extra.settimeout(2)
+                    extra.sendall(wire(5, bytes.fromhex('0e000000000000')))
+                    try:
+                        reply(extra)
+                    except (OSError, EOFError):
+                        declined = True
+            except ConnectionRefusedError:
+                declined = True
+            self.assertTrue(declined, 'a beyond-limit peer must receive no DoIP service')
+            self.assertEqual(provider.exitcode if provider.exitcode is not None else
+                             (provider.join(6) or provider.exitcode), 0)
+        finally:
+            ready.close()
+            if provider.is_alive():
+                provider.terminate()
+                provider.join(3)
+
+
 if __name__ == "__main__":
     unittest.main()

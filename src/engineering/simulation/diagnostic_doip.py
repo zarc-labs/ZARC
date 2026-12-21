@@ -151,6 +151,37 @@ FIXTURE_VIN = b'ZARC0000000000000'
 FIXTURE_ENTITY = 0x1000
 FIXTURE_TESTER = 0x0e00
 FIXTURE_DID = 0x1234
+MAX_FIXTURE_CONNECTIONS = 8
+
+
+class ConnectionGate:
+    """Declared per-run connection bound for the synthetic DoIP fixture.
+
+    This is a fixture resource bound only; production connection limits,
+    vehicle-network policy and independent peer validation remain outside
+    this candidate. ``admit`` bounds the connections admitted for service in
+    one run; ``decline`` records a connection refused without DoIP service.
+    """
+
+    def __init__(self, max_connections):
+        if type(max_connections) is not int or not 1 <= max_connections <= MAX_FIXTURE_CONNECTIONS:
+            raise ValueError('invalid connection limit')
+        self._limit = max_connections
+        self._admitted = 0
+        self.refused = 0
+
+    def admit(self):
+        if self._admitted >= self._limit:
+            self.refused += 1
+            return False
+        self._admitted += 1
+        return True
+
+    def decline(self):
+        self.refused += 1
+
+    def status(self):
+        return {'limit': self._limit, 'admitted': self._admitted, 'refused': self.refused}
 
 
 def identification(data):
@@ -169,17 +200,27 @@ def read_only_session():
                    lambda request: catalog.exchange(request, authorized=True))
 
 
-def serve_fixture(ready, *, authorized):
-    """One local UDP identification and one TCP connection; finite synthetic fixture."""
+def serve_fixture(ready, *, authorized, max_connections=1, refuse_window_s=0.0):
+    """One local UDP identification and one TCP connection; finite synthetic fixture.
+
+    ``max_connections`` declares the per-run connection bound enforced through
+    the fixture gate. ``refuse_window_s`` opens a bounded window after the
+    service path completes during which further connections are accepted and
+    closed without any DoIP service; the default zero preserves the original
+    single-connection behavior.
+    """
     import socket
     if type(authorized) is not bool:
         raise ValueError('explicit route authority required')
+    gate = ConnectionGate(max_connections)
+    if type(refuse_window_s) not in (int, float) or not 0 <= refuse_window_s <= 10:
+        raise ValueError('invalid refusal window')
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as discovery, \
             socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
         for sock in (discovery, listener):
             sock.bind(('127.0.0.1', 0))
             sock.settimeout(3)
-        listener.listen(1)
+        listener.listen(max_connections)
         ready.send((discovery.getsockname()[1], listener.getsockname()[1]))
         ready.close()
         data, address = discovery.recvfrom(HEADER.size + MAX_PAYLOAD + 1)
@@ -190,6 +231,8 @@ def serve_fixture(ready, *, authorized):
         with stream:
             if address[0] != '127.0.0.1':
                 raise ValueError('local fixture peer required')
+            if not gate.admit():
+                raise ValueError('connection limit reached')
             stream.settimeout(2)
             session = read_only_session()
             try:
@@ -198,3 +241,19 @@ def serve_fixture(ready, *, authorized):
                     session.step(stream, authorized=authorized)
             finally:
                 session.close()
+        # Bounded refusal window: peers arriving after the service path is
+        # complete are declined and receive no DoIP service.
+        if refuse_window_s:
+            from time import monotonic
+            deadline = monotonic() + refuse_window_s
+            while True:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    break
+                listener.settimeout(min(remaining, 1.0))
+                try:
+                    extra, _ = listener.accept()
+                except (TimeoutError, OSError):
+                    break
+                with extra:
+                    gate.decline()

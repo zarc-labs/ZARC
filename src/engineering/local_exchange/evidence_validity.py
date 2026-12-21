@@ -113,7 +113,14 @@ def assess_dependency_change(baseline, active, checks):
 
 
 def compare_reference(assessment, expected_recheck):
-    """Score proposed selection against a separately supplied expected set."""
+    """Score proposed selection against a separately supplied expected set.
+
+    The report names missed affected checks and unnecessary reruns, the
+    comparison uncertainty and the unresolved dependencies carried by the
+    assessment, and any mandatory check the proposed selection would waive
+    without recorded approval. The reference stays unauthenticated and no
+    comparison authorizes reduction.
+    """
     require(isinstance(expected_recheck, list) and all(identifier(x) for x in expected_recheck)
             and len(set(expected_recheck)) == len(expected_recheck), "invalid reference inventory")
     reference = set(expected_recheck)
@@ -121,10 +128,23 @@ def compare_reference(assessment, expected_recheck):
     require(reference <= all_checks, "unknown reference check")
     proposed = set(assessment["proposed_recheck"])
     require(proposed <= all_checks, "unknown proposed check")
+    unresolved = sorted(assessment["unknown_dependencies"])
+    unknown_checks = sorted(row["check_id"] for row in assessment["checks"]
+                            if row["unknown_dependencies"])
+    mandatory = sorted(assessment["mandatory_execution"])
     return {"expected_recheck": sorted(reference), "proposed_recheck": sorted(proposed),
             "missed_affected_checks": sorted(reference - proposed),
             "unnecessary_rechecks": sorted(proposed - reference),
             "reference_matches": reference == proposed, "reference_authority": "NOT VERIFIED",
+            "uncertainty": {
+                "reference_authority": "NOT VERIFIED",
+                "unresolved_dependencies": unresolved,
+                "checks_with_unknown_dependencies": unknown_checks,
+                "resolution": "UNRESOLVED" if (unresolved or unknown_checks)
+                else "NO_OPEN_DEPENDENCY_UNCERTAINTY"},
+            "unresolved_dependencies": unresolved,
+            "mandatory_execution": mandatory,
+            "mandatory_waived_without_approval": sorted(set(mandatory) - proposed),
             "reduction_allowed": False, "acceptance": "NOT RUN"}
 
 
