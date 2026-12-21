@@ -113,6 +113,26 @@ but the catalog flagged it `executable=False`, so the dispatcher answered
 `tests/test_tooling_catalog_reachability.py` now reconciles every flag against
 the guard that actually exists, in both directions.
 
+`engineering.tooling.governance.review_register` decides whether a content change needs a
+follow-up commit, because the register rows every tracked path. A **commit-bound**
+register reproduces a named commit, so it can only be published *after* the content it
+describes: measured at `dd5561e5`, 24 of the last 60 non-merge `main` commits touched
+nothing else. A **tree-bound** register (`--staged`) reproduces the tree that carries it
+and names no commit, so one commit can hold both the change and its register:
+
+```sh
+PYTHONPATH=src python -m engineering.tooling.governance.review_register \
+  --write --staged --replace-existing --date YYYY-MM-DD
+git add docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json
+git commit
+PYTHONPATH=src python -m engineering.tooling.governance.review_register --check
+```
+
+Stage the content first: the rows come from the index, and anything added after the
+publish still reads as drift. Both bindings are read back from a commit object, so neither
+can attest bytes that were never committed — `tests/test_review_register_currency.py`
+holds the case that proves it.
+
 ## Installed surface
 
 The `zarc` console script is `engineering.cli:main`, so it uses this same

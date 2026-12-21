@@ -16,6 +16,8 @@ Run with ``PYTHONPATH=src`` from the worktree root (editable-install hazard).
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -88,15 +90,20 @@ class PublishedRegisterTests(unittest.TestCase):
         self.assertEqual(set(tracked) - {REGISTER}, rows,
                          "a tracked path has no row, or a row names no path")
 
-    def test_published_register_is_reproducible_from_its_declared_revision(self):
+    def test_published_register_is_reproducible_from_its_declared_identity(self):
+        """Whatever a register binds to, the generator must reproduce its bytes from it."""
         published = blob(ROOT, f"HEAD:{REGISTER}")
         document = json.loads(published)
         prior = document["inputs"][0]["path"]
+        binding = document.get("revision_binding") or gate.COMMIT_BINDING
+        # A tree-bound register names no commit: its identity is the tree carrying the file,
+        # which is HEAD here. A commit-bound register reproduces the commit it names.
+        source = document["source_commit"] if binding == gate.COMMIT_BINDING else "HEAD"
         self.assertEqual(published,
-                         gate.render(gate.build(ROOT, document["source_commit"],
-                                                document["date"], prior)),
-                         "the published register is not what the generator derives from "
-                         "the revision it names")
+                         gate.render(gate.build(ROOT, source, document["date"], prior,
+                                                REGISTER, binding)),
+                         "the published register is not what the generator derives from the "
+                         f"{binding} identity it declares")
 
     def test_recorded_digests_match_the_objects_under_review(self):
         tracked = gate.tracked_tree(ROOT, "HEAD")[1]
@@ -339,6 +346,201 @@ class SyntheticTreeTests(unittest.TestCase):
         self.commit("re-modes a path")
         counts, _, _ = report(self.root, FIXTURE_REGISTER)
         self.assertEqual(1, counts["RECORDED_SHAPE_STALE"])
+
+
+class TreeBindingTests(unittest.TestCase):
+    """A register bound to a tree, so one commit can carry a change and its register.
+
+    The estate's friction is measured, not assumed: 24 of the last 60 non-merge commits on
+    `main` touch only `docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json`,
+    because `--write` could only derive rows from a commit that already existed. These cases
+    publish from the staged index instead, and then hold the new binding to the same refusals:
+    a tree-bound register must still fail on bytes it does not describe, and must still be
+    unable to attest anything it invented.
+    """
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.name", "Register fixture")
+        git(self.root, "config", "user.email", "fixture@example.invalid")
+
+    def commit(self, message):
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", message)
+        return git(self.root, "rev-parse", "HEAD")
+
+    def seed(self):
+        """A commit-bound register over three paths, exactly as the old flow published one."""
+        (self.root / "keep.py").write_text("value = 1\n", encoding="utf-8")
+        (self.root / "edited.py").write_text("value = 1\n", encoding="utf-8")
+        (self.root / "content.md").write_text("# Title\n\nBody.\n", encoding="utf-8")
+        base = self.commit("three paths")
+        tracked = gate.tracked_tree(self.root, "HEAD")[1]
+        rows = []
+        for path in sorted(tracked):
+            mode, blob, size = tracked[path]
+            scope = gate.CONTENT_ACCESSED if path == "content.md" else gate.METADATA_ONLY
+            rows.append([path, blob, size, mode, gate.UNCHANGED, scope])
+        (self.root / FIXTURE_PRIOR).write_text(gate.render(fixture_prior(rows)), encoding="utf-8")
+        origin = self.commit("prior register")
+        gate.write(self.root, origin, "2026-02-02", FIXTURE_REGISTER, FIXTURE_PRIOR)
+        self.commit("commit-bound review register")
+        return base, origin
+
+    def publish_staged(self, date="2026-02-03"):
+        """The new flow: stage everything, then re-publish the register from the index."""
+        git(self.root, "add", "-A")
+        gate.write(self.root, gate.STAGED, date, FIXTURE_REGISTER, FIXTURE_PRIOR,
+                   replace=True, binding=gate.TREE_BINDING)
+        git(self.root, "add", "-A")
+
+    def report(self, register=FIXTURE_REGISTER, tip="HEAD"):
+        findings, counts = gate.check(self.root, register, tip)
+        return {item["kind"]: item["count"] for item in findings}, findings, counts
+
+    def assert_clean(self, register=FIXTURE_REGISTER):
+        counts, findings, stats = self.report(register)
+        self.assertEqual([], findings, json.dumps(findings, indent=1)[:3000])
+        self.assertEqual([], stats["skips"], "a currency check that silently skipped is no pass")
+        self.assertEqual(gate.TREE_BINDING, stats["binding"])
+        self.assertIsNone(stats["declared"], "a tree-bound register names no commit")
+        return stats
+
+    def test_one_commit_carries_a_change_and_its_register(self):
+        """The measured win: content and register in one commit, and the gate passes on it."""
+        self.seed()
+        (self.root / "edited.py").write_text("value = 42\n", encoding="utf-8")
+        (self.root / "arrived.py").write_text("value = 7\n", encoding="utf-8")
+        self.publish_staged()
+        git(self.root, "commit", "-q", "-m", "one commit")
+        touched = git(self.root, "show", "--pretty=", "--name-only", "HEAD").splitlines()
+        self.assertEqual({"edited.py", "arrived.py", FIXTURE_REGISTER}, set(touched),
+                         "the register re-publication did not land in the content commit")
+        self.assertEqual(1, int(git(self.root, "rev-list", "--count", "HEAD~1..HEAD")))
+        stats = self.assert_clean()
+        self.assertEqual(5, stats["rows"],
+                         "keep.py, edited.py, arrived.py, content.md and prior.json")
+        self.assertEqual(1, stats["content_accessed"])
+
+    def test_tree_binding_declares_no_commit_and_a_different_limitation(self):
+        self.seed()
+        (self.root / "edited.py").write_text("value = 42\n", encoding="utf-8")
+        self.publish_staged()
+        git(self.root, "commit", "-q", "-m", "tree-bound register")
+        document = json.loads(blob(self.root, f"HEAD:{FIXTURE_REGISTER}"))
+        self.assertEqual(gate.TREE_BINDING, document["revision_binding"])
+        self.assertIsNone(document["source_commit"])
+        self.assertIsNone(document["tree_api_reported_identity"])
+        self.assertIn("names no source commit", document["limitations"][0])
+        self.assertNotIn("tracked at ", document["limitations"][0],
+                         "a tree-bound register still quotes a commit it cannot support")
+
+    def test_tree_bound_register_still_reports_drift(self):
+        """No weakening: an unre-published content edit is still drift at the new tip."""
+        self.seed()
+        self.publish_staged()
+        git(self.root, "commit", "-q", "-m", "tree-bound register")
+        (self.root / "edited.py").write_text("value = 99\n", encoding="utf-8")
+        self.commit("edits a listed file without republishing")
+        counts, findings, _ = self.report()
+        self.assertEqual(["edited.py"], example(findings, "RECORDED_DIGEST_STALE"))
+        self.assertEqual(1, counts["RECORDED_SHAPE_STALE"])
+
+    def test_tree_bound_register_cannot_attest_uncommitted_bytes(self):
+        """The fabrication case: rows derived from the index, then a commit of other bytes."""
+        self.seed()
+        (self.root / "edited.py").write_text("value = 42\n", encoding="utf-8")
+        self.publish_staged()
+        # Bytes the register never saw enter the tree between publishing and committing.
+        (self.root / "late.py").write_text("value = 5\n", encoding="utf-8")
+        self.commit("commits a path the published register does not describe")
+        counts, findings, _ = self.report()
+        self.assertEqual(["late.py"], example(findings, "TRACKED_PATH_WITHOUT_ROW"))
+        self.assertEqual(1, counts["TRACKED_PATH_WITHOUT_ROW"])
+
+    def test_tree_bound_register_naming_a_commit_is_reported(self):
+        self.seed()
+        self.publish_staged()
+        git(self.root, "commit", "-q", "-m", "tree-bound register")
+        edit_register(self.root, FIXTURE_REGISTER, lambda document: document.update(
+            {"source_commit": "f" * 40}))
+        counts, findings, _ = self.report()
+        self.assertEqual(1, counts["TREE_BOUND_REGISTER_NAMES_A_COMMIT"])
+        self.assertEqual("f" * 40, example(findings, "TREE_BOUND_REGISTER_NAMES_A_COMMIT")[0])
+
+    def test_undeclared_binding_token_is_reported(self):
+        self.seed()
+        self.publish_staged()
+        git(self.root, "commit", "-q", "-m", "tree-bound register")
+        edit_register(self.root, FIXTURE_REGISTER, lambda document: document.update(
+            {"revision_binding": "SIDEWAYS", "source_commit": "e" * 40}))
+        counts, findings, _ = self.report()
+        self.assertIn("REVISION_BINDING_UNDECLARED", counts)
+        self.assertEqual(1, counts["REVISION_BINDING_UNDECLARED"])
+        # An unknown token must not silently be read as either real binding.
+        self.assertEqual({"REVISION_BINDING_UNDECLARED"}, set(counts),
+                         json.dumps(findings, indent=1)[:1500])
+
+    def test_unmerged_index_is_refused_before_any_register_is_written(self):
+        self.seed()
+        branch = git(self.root, "rev-parse", "--abbrev-ref", "HEAD")
+        (self.root / "solo.py").write_text("first\n", encoding="utf-8")
+        self.commit("solo side a")
+        git(self.root, "checkout", "-q", "-b", "other", "HEAD~1")
+        (self.root / "solo.py").write_text("second\n", encoding="utf-8")
+        self.commit("solo side b")
+        git(self.root, "checkout", "-q", branch)
+        merge = subprocess.run(["git", "-C", str(self.root), "merge", "--no-commit", "other"],
+                               stdin=subprocess.DEVNULL, capture_output=True)
+        self.assertNotEqual(0, merge.returncode, "the fixture no longer produces a conflict")
+        with self.assertRaises(gate.Refused):
+            gate.staged_tree(self.root)
+
+    def test_write_refuses_a_binding_it_does_not_know(self):
+        self.seed()
+        with self.assertRaises(gate.Refused):
+            gate.build(self.root, "HEAD", "2026-02-03", FIXTURE_PRIOR, FIXTURE_REGISTER,
+                       "SIDEWAYS")
+
+    def test_write_refuses_a_source_that_is_not_a_tree(self):
+        self.seed()
+        with self.assertRaises(gate.Refused):
+            gate.build(self.root, "no-such-revision", "2026-02-03", FIXTURE_PRIOR,
+                       FIXTURE_REGISTER, gate.TREE_BINDING)
+
+    def test_cli_refuses_a_staged_check_and_two_sources(self):
+        """The flags are the interface; a refused call must not be a silent zero."""
+        self.seed()
+        stdout = io.StringIO()
+        with contextlib.redirect_stderr(stdout):
+            self.assertEqual(2, gate.main(["--root", str(self.root), "--write", "--staged",
+                                           "--tree", "HEAD", "--date", "2026-02-03",
+                                           "--prior", FIXTURE_PRIOR, "--output",
+                                           FIXTURE_REGISTER]))
+            self.assertEqual(2, gate.main(["--root", str(self.root), "--check", "--staged"]))
+            self.assertEqual(2, gate.main(["--root", str(self.root), "--write",
+                                           "--date", "2026-02-03"]))
+        self.assertIn("--staged and --tree are alternatives", stdout.getvalue())
+        self.assertIn("--write needs --revision", stdout.getvalue())
+
+    def test_cli_publishes_a_tree_bound_register_end_to_end(self):
+        self.seed()
+        (self.root / "edited.py").write_text("value = 42\n", encoding="utf-8")
+        git(self.root, "add", "-A")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(0, gate.main(["--root", str(self.root), "--write", "--staged",
+                                           "--date", "2026-02-03", "--replace-existing",
+                                           "--prior", FIXTURE_PRIOR, "--output",
+                                           FIXTURE_REGISTER]))
+        self.assertIn('"binding":"TREE"', out.getvalue())
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "one commit through the cli")
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(0, gate.main(["--root", str(self.root), "--check",
+                                           "--output", FIXTURE_REGISTER]))
+        self.assertIn('"findings": []', out.getvalue())
 
 
 if __name__ == "__main__":

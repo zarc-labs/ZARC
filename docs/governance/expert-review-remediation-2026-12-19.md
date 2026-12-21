@@ -221,3 +221,23 @@ merge commit carries a human account as author, that is what the GitHub API reco
 credential performed the merge; the agent-authored commits carry `DELEGATED_AGENT_REMEDIATION_2026-12-19`
 and the reviews this wave responded to were performed by review agents, whose findings were
 re-measured before being accepted or rejected.
+
+## 9. Correction (2026-12-21, late): the register no longer has to be the last commit
+
+§6.4 concluded that "the register re-publish is the last commit of every branch in this wave".
+That was true of the tool as it stood and it is corrected here rather than deleted, because the
+reasoning still holds for a commit-bound register: `resolve()` accepted only
+`<rev>^{commit}`, `build()` derived every row from that committed tree, and `check()` read the
+register back with `git cat-file blob <tip>:<path>`, so an unpublished regeneration could attest
+nothing. Measured at `dd5561e5`: 24 of the last 60 non-merge commits on `main` changed only
+`docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json`, and a
+content-only commit read as drift (`--check --tip 6c3c1462` reports 1 `RECORDED_DIGEST_STALE`
+and 1 `RECORDED_SHAPE_STALE` at exit 1).
+
+`engineering.tooling.governance.review_register` now also publishes a **tree-bound** register
+(`--write --staged`), whose rows describe the tree that carries the file and which names no
+commit. One commit can therefore hold a change and its register. Two claims in §6.4 survive
+unchanged: a new tracked path still returns `TRACKED_PATH_WITHOUT_ROW` until the register is
+re-published, and no register can pin bytes that were never committed, because the gate reads
+the register out of a commit object and compares its rows against that same commit's tree. The
+ordering rule for a commit-bound register is unchanged; only the obligation to use one is new.

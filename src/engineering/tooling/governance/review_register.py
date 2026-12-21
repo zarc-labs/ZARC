@@ -26,10 +26,33 @@ changes no path content owes no regeneration, because every recorded digest stil
 describes the bytes under review; a commit that adds, deletes, edits or re-modes a path
 fails ``check`` until the register is regenerated.
 
+Two bindings, because the binding above is what made a content commit and its register
+two commits. A register states which it is in ``revision_binding``:
+
+* ``COMMIT`` (the historical form, and the default when the field is absent): the rows
+  reproduce ``source_commit``, a commit that must be an ancestor of the tip the register
+  is read at. The register is therefore committed one commit after the revision it names.
+* ``TREE``: the rows reproduce the tree of the commit that carries this file, apart from
+  this file's own path. It names no commit, because none exists yet when it is written —
+  ``--staged`` derives the rows from the index. One commit can then carry both the content
+  change and its register. The gate reads the register out of a commit object either way
+  (``load_record``), so a ``TREE`` register still describes committed bytes only: rows
+  copied into a tree they do not describe fail as ``TRACKED_PATH_WITHOUT_ROW``,
+  ``RECORDED_DIGEST_STALE`` or ``RECORDED_SHAPE_STALE`` exactly as before, and a
+  ``TREE`` register that also claims a ``source_commit`` is a finding rather than a merge
+  of the two forms.
+
 Run from the repository root:
     PYTHONPATH=src python -m engineering.tooling.governance.review_register --check
     PYTHONPATH=src python -m engineering.tooling.governance.review_register --write \
         --revision <40-hex> --date <YYYY-MM-DD>
+
+    # one commit for a change and its register: stage, publish, add, commit
+    git add -A
+    PYTHONPATH=src python -m engineering.tooling.governance.review_register --write \
+        --staged --replace-existing --date <YYYY-MM-DD>
+    git add <register> && git commit
+    PYTHONPATH=src python -m engineering.tooling.governance.review_register --check
 
 Exit status is 0 when the published register passes, 1 when it reports findings, and 2
 when an input is missing or malformed so that nothing could be measured. A register is
@@ -62,6 +85,10 @@ APPROVAL = "PENDING"
 MAX_REPORTED = 12
 COMMIT_ID = re.compile(r"[0-9a-f]{40}")
 DATE_ID = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+COMMIT_BINDING = "COMMIT"
+TREE_BINDING = "TREE"
+BINDINGS = (COMMIT_BINDING, TREE_BINDING)
+STAGED = "STAGED"
 SNAPSHOT_DIR = "docs/governance/audit-snapshots"
 PRIOR_REGISTER = f"{SNAPSHOT_DIR}/2026-12-16-exact-main-review-register.json"
 REGISTER = f"{SNAPSHOT_DIR}/2026-12-18-exact-revision-review-register.json"
@@ -80,40 +107,63 @@ def git(root, *args):
                           capture_output=True, check=True).stdout
 
 
-def resolve(root, revision):
-    """Exact commit identity, so a register never names a moving ref."""
+def resolve(root, revision, kind="commit"):
+    """Exact object identity, so a register never names a moving ref.
+
+    ``kind`` is ``"commit"`` for a revision-bound register and ``"tree"`` for a
+    tree-bound one. Neither accepts a moving ref, and both require a full identity.
+    """
+    if kind not in ("commit", "tree"):
+        raise Refused(f"no object identity of kind {kind!r} can be resolved")
     try:
-        value = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}").decode().strip()
+        value = git(root, "rev-parse", "--verify", f"{revision}^{{{kind}}}").decode().strip()
     except (subprocess.CalledProcessError, UnicodeError) as error:
-        raise Refused(f"revision {revision} does not resolve to a commit") from error
+        raise Refused(f"revision {revision} does not resolve to a {kind}") from error
     if not COMMIT_ID.fullmatch(value):
-        raise Refused(f"revision {revision} is not a full commit identity")
+        raise Refused(f"revision {revision} is not a full {kind} identity")
     return value
 
 
-def tracked_tree(root, revision):
-    """(commit, path -> (mode, blob, bytes), non-blob paths) at an exact revision."""
-    commit = resolve(root, revision)
+def tracked_tree(root, revision, kind="commit"):
+    """(object, path -> (mode, blob, bytes), non-blob paths) at an exact commit or tree."""
+    object_id = resolve(root, revision, kind)
     try:
-        raw = git(root, "ls-tree", "-r", "-z", "-l", commit)
+        raw = git(root, "ls-tree", "-r", "-z", "-l", object_id)
     except subprocess.CalledProcessError as error:
-        raise Refused(f"tracked tree unreadable at {commit}") from error
+        raise Refused(f"tracked tree unreadable at {object_id}") from error
     entries, special = {}, []
     for record in raw.split(b"\0"):
         if not record:
             continue
         metadata, path = record.split(b"\t", 1)
-        mode, kind, blob, size = metadata.decode("ascii").split()
+        mode, kind_name, blob, size = metadata.decode("ascii").split()
         name = path.decode("utf-8")
         if name in entries:
-            raise Refused(f"tracked path reported twice at {commit}: {name}")
-        if kind != "blob":
+            raise Refused(f"tracked path reported twice at {object_id}: {name}")
+        if kind_name != "blob":
             special.append(name)
             continue
         entries[name] = (mode, blob, None if size == "-" else int(size))
     if not entries:
-        raise Refused(f"no tracked blobs reported at {commit}")
-    return commit, entries, special
+        raise Refused(f"no tracked blobs reported at {object_id}")
+    return object_id, entries, special
+
+
+def staged_tree(root):
+    """The index as one exact tree identity, so a register can precede its own commit.
+
+    ``git write-tree`` refuses an unmerged index, so a half-merged tree never yields a
+    register. The object it writes is the staged tree: the commit that follows carries the
+    same entries apart from the register file this tool is about to rewrite.
+    """
+    try:
+        value = git(root, "write-tree").decode().strip()
+    except subprocess.CalledProcessError as error:
+        raise Refused("the staged index does not form a tree (unmerged paths?)") from error
+    if not COMMIT_ID.fullmatch(value):
+        raise Refused("the staged index did not yield a full tree identity")
+    return value
+
 
 
 def load_record(root, revision, path):
@@ -194,18 +244,33 @@ def delta_column(prior_date):
     return f"delta_from_{str(prior_date).replace('-', '_')}"
 
 
-def build(root, revision, date_value, prior_path=PRIOR_REGISTER, output=REGISTER):
-    """The dated register for one exact revision, derived entirely from tree objects.
+def build(root, revision, date_value, prior_path=PRIOR_REGISTER, output=REGISTER,
+          binding=COMMIT_BINDING):
+    """The dated register for one exact commit or tree, derived entirely from tree objects.
 
     ``output`` is the snapshot being produced. It is never rowed, whether or not an earlier
     commit already carried it, because the bytes about to be written cannot be described by
     the object that holds them.
+
+    ``binding`` decides what the document is allowed to claim. ``COMMIT_BINDING`` names
+    ``revision`` as ``source_commit`` and reproduces its tree. ``TREE_BINDING`` takes the
+    rows from the tree ``revision`` resolves to (or from the index when ``revision`` is
+    ``STAGED``) and names no commit at all: the commit carrying the register does not exist
+    yet, and an identity recorded here would have to be re-derived by the reader anyway.
     """
     if not DATE_ID.fullmatch(date_value):
         raise Refused(f"date {date_value!r} is not YYYY-MM-DD")
-    commit, entries, special = tracked_tree(root, revision)
+    if binding not in BINDINGS:
+        raise Refused(f"binding {binding!r} is not one of {', '.join(BINDINGS)}")
+    if binding == TREE_BINDING:
+        tree = staged_tree(root) if revision == STAGED else resolve(root, revision, "tree")
+        _, entries, special = tracked_tree(root, tree, "tree")
+        source_commit = None
+    else:
+        source_commit, entries, special = tracked_tree(root, revision)
     entries.pop(output, None)
-    prior_document = load_record(root, commit, prior_path)
+    read_from = tree if binding == TREE_BINDING else source_commit
+    prior_document = load_record(root, read_from, prior_path)
     prior_blobs, prior_scopes = carry(prior_document)
     columns = prior_document.get("file_columns") or []
     if columns[:4] != COLUMNS[:4] or columns[5:] != COLUMNS[5:]:
@@ -222,18 +287,37 @@ def build(root, revision, date_value, prior_path=PRIOR_REGISTER, output=REGISTER
     content = sum(1 for row in rows if row[5] == CONTENT_ACCESSED)
     metadata = len(rows) - content
     stamp = date_value.replace("-", "")
+    if binding == TREE_BINDING:
+        # No commit identity is quoted: none exists yet, and a reader re-derives the tree
+        # from the commit that carries the file, so a stale identity here could only mislead.
+        row_claim = ("Every path tracked in the tree that carries this register has exactly "
+                     "one row, apart from this file's own path, because a dated manifest "
+                     "cannot hold the digest of the object that contains it. This register "
+                     "names no source commit: it was derived from a tree before the commit "
+                     "that carries it existed, and the gate reads it back out of a commit "
+                     "object, so the rows it publishes are the bytes committed at the "
+                     "revision they are checked at. Currency is measured as the rows "
+                     f"equalling that tip's tracked tree apart from this file, by {CAMPAIGN}.")
+        byte_claim = ("Byte, mode and digest fields are read from git tree objects of the "
+                      "tree this register was published from. No file content was rendered, "
+                      "executed or built to produce this register.")
+    else:
+        row_claim = (f"Every path tracked at {source_commit} carries exactly one row; the "
+                     "register omits only its own path, because a dated manifest cannot hold "
+                     "the digest of the object that contains it. Currency is measured as the "
+                     "rows equalling the tip's tracked tree apart from this file, by "
+                     f"{CAMPAIGN}.")
+        byte_claim = ("Byte, mode and digest fields are read from git tree objects at the "
+                      "named commit. No file content was rendered, executed or built to "
+                      "produce this register.")
     limitations = [
-        f"Every path tracked at {commit} carries exactly one row; the register omits only "
-        f"its own path, because a dated manifest cannot hold the digest of the object that "
-        f"contains it. Currency is measured as the rows equalling the tip's tracked tree "
-        f"apart from this file, by {CAMPAIGN}.",
+        row_claim,
         "review_scope is inherited from the prior register only while the recorded blob "
         "equals the blob at this revision. A path that is new or whose bytes changed is "
         f"recorded {METADATA_ONLY}: {metadata} of {len(rows)} rows are {METADATA_ONLY} and "
         f"{content} carry {CONTENT_ACCESSED}. No content review, reviewer, approver or "
         "acceptance disposition is recorded or implied here.",
-        "Byte, mode and digest fields are read from git tree objects at the named commit. "
-        "No file content was rendered, executed or built to produce this register.",
+        byte_claim,
         f"Historical records are immutable: {PRIOR_REGISTER} and the earlier inventories "
         "were not edited, and their gap records stay open under their own IDs in "
         "docs/governance/master-task-register.csv.",
@@ -241,15 +325,17 @@ def build(root, revision, date_value, prior_path=PRIOR_REGISTER, output=REGISTER
     if special:
         limitations.append(f"{len(special)} tracked entries are not plain files: "
                            + ", ".join(sorted(special)[:MAX_REPORTED]))
+    where = source_commit[:12] if binding == COMMIT_BINDING else "the tree carrying this file"
     return {
         "schema": SCHEMA,
         "scope": SCOPE,
         "repository": REPOSITORY,
-        "source_commit": commit,
-        "tree_api_reported_identity": commit,
+        "revision_binding": binding,
+        "source_commit": source_commit if binding == COMMIT_BINDING else None,
+        "tree_api_reported_identity": source_commit if binding == COMMIT_BINDING else None,
         "date": date_value,
         "limitations": limitations,
-        "inputs": [{"path": prior_path, "blob": resolve_blob(root, commit, prior_path)}],
+        "inputs": [{"path": prior_path, "blob": resolve_blob(root, read_from, prior_path)}],
         "summary": {
             "tracked": len(rows),
             "bytes": sum(row[2] or 0 for row in rows),
@@ -271,7 +357,7 @@ def build(root, revision, date_value, prior_path=PRIOR_REGISTER, output=REGISTER
                 "state": "OPEN",
                 "finding": (f"Content review is inherited here, not performed: {content} of "
                             f"{len(rows)} paths carry {CONTENT_ACCESSED} and {metadata} are "
-                            f"{METADATA_ONLY} at {commit[:12]}. Every-file review is not "
+                            f"{METADATA_ONLY} at {where}. Every-file review is not "
                             "complete at this revision."),
                 "owner": "Engineering owner",
                 "closure": ("Read each path and record the content scope only for the blob "
@@ -301,14 +387,15 @@ def render(document):
     return json.dumps(document, separators=(",", ":")) + "\n"
 
 
-def write(root, revision, date_value, output, prior_path, replace=False):
+def write(root, revision, date_value, output, prior_path, replace=False,
+          binding=COMMIT_BINDING):
     """Publish a dated snapshot.
 
     A snapshot whose bytes would change is refused unless ``replace`` is given: the register
     the gate polices is a living record that must follow the tip, while every other dated
     snapshot is immutable history.
     """
-    document = render(build(root, revision, date_value, prior_path, output))
+    document = render(build(root, revision, date_value, prior_path, output, binding))
     target = Path(root) / output
     if target.exists() and target.read_text(encoding="utf-8") != document and not replace:
         raise Refused(f"{output} already exists and differs; pass replace to re-publish the "
@@ -352,8 +439,20 @@ def check(root, register_path=REGISTER, tip="HEAD"):
                     expected=expected)
     if not DATE_ID.fullmatch(str(document.get("date"))):
         finding(findings, "DECLARED_DATE_UNPARSED", declared=document.get("date"))
+    # A register states which identity it is bound to. A missing token is the historical
+    # commit binding, which every published snapshot before this field existed declared.
     named = str(document.get("source_commit"))
-    if not COMMIT_ID.fullmatch(named):
+    binding = document.get("revision_binding")
+    if binding is None:
+        binding = COMMIT_BINDING
+    if binding not in BINDINGS:
+        finding(findings, "REVISION_BINDING_UNDECLARED", [str(binding)])
+        binding = COMMIT_BINDING
+    if binding == TREE_BINDING and document.get("source_commit") is not None:
+        # A tree-bound register carries no commit identity to vouch for, so one that names a
+        # commit is claiming an ancestry the file cannot support.
+        finding(findings, "TREE_BOUND_REGISTER_NAMES_A_COMMIT", [named])
+    if binding == COMMIT_BINDING and not COMMIT_ID.fullmatch(named):
         finding(findings, "DECLARED_REVISION_IMPRECISE", declared=named)
         counts["tip"] = tip_commit
         return findings, counts
@@ -458,25 +557,30 @@ def check(root, register_path=REGISTER, tip="HEAD"):
     if summary.get("approval") != APPROVAL:
         finding(findings, "APPROVAL_DISPOSITION_RECORDED", recorded=summary.get("approval"))
 
-    # The named revision must be a real ancestor whose tree these rows reproduce.
-    try:
-        declared_commit, declared_tree, _ = tracked_tree(root, named)
-    except Refused as error:
-        declared_commit = declared_tree = None
-        skips.append(f"declared revision unreadable in this clone: {error}")
-    if declared_tree is not None:
+    # A commit-bound register must name a real ancestor whose tree these rows reproduce. A
+    # tree-bound register names no commit: its claim is the tree it sits in, which the row
+    # comparisons above measure against exactly one tip, and against nothing else.
+    if binding == COMMIT_BINDING:
         try:
-            git(root, "merge-base", "--is-ancestor", declared_commit, tip_commit)
-        except subprocess.CalledProcessError:
-            finding(findings, "DECLARED_REVISION_NOT_ANCESTRAL", declared=declared_commit)
-        exempt = {register_path}
-        asymmetry = sorted((set(declared_tree) - exempt) ^ (covered - exempt))
-        finding(findings, "ROWS_NOT_EQUAL_TO_DECLARED_TREE", asymmetry)
-        finding(findings, "RECORDED_DIGEST_NOT_AT_DECLARED_REVISION",
-                [path for path in sorted(covered & set(declared_tree))
-                 if rows[path][1] != declared_tree[path][1]])
+            declared_commit, declared_tree, _ = tracked_tree(root, named)
+        except Refused as error:
+            declared_commit = declared_tree = None
+            skips.append(f"declared revision unreadable in this clone: {error}")
+        if declared_tree is not None:
+            try:
+                git(root, "merge-base", "--is-ancestor", declared_commit, tip_commit)
+            except subprocess.CalledProcessError:
+                finding(findings, "DECLARED_REVISION_NOT_ANCESTRAL", declared=declared_commit)
+            exempt = {register_path}
+            asymmetry = sorted((set(declared_tree) - exempt) ^ (covered - exempt))
+            finding(findings, "ROWS_NOT_EQUAL_TO_DECLARED_TREE", asymmetry)
+            finding(findings, "RECORDED_DIGEST_NOT_AT_DECLARED_REVISION",
+                    [path for path in sorted(covered & set(declared_tree))
+                     if rows[path][1] != declared_tree[path][1]])
 
-    counts.update({"tip": tip_commit, "declared": named, "rows": len(rows),
+    counts.update({"tip": tip_commit, "binding": binding,
+                   "declared": named if binding == COMMIT_BINDING else None,
+                   "rows": len(rows),
                    "tracked_at_tip": len(head), "content_accessed": len(content),
                    "metadata_only": len(rows) - len(content), "skips": skips})
     return findings, counts
@@ -493,18 +597,37 @@ def main(argv=None):
     parser.add_argument("--tip", default="HEAD", help="revision the register is checked against")
     parser.add_argument("--write", action="store_true", help="publish the dated register")
     parser.add_argument("--check", action="store_true", help="report register drift")
+    parser.add_argument("--staged", action="store_true",
+                        help="with --write: take the rows from the staged index tree, so one "
+                             "commit can carry both a change and its register (tree-bound)")
+    parser.add_argument("--tree", help="with --write: exact tree-ish the rows are derived from "
+                                       "instead of a commit (tree-bound)")
     parser.add_argument("--replace-existing", action="store_true",
                         help="re-publish the living register the gate polices")
     args = parser.parse_args(argv)
     try:
         if args.write:
-            if not args.revision or not args.date:
-                raise Refused("--write needs --revision and --date")
-            document = json.loads(write(args.root, args.revision, args.date, args.output,
-                              args.prior, args.replace_existing))
-            print(json.dumps({"output": args.output, "summary": document["summary"]},
-                             separators=(",", ":")))
+            tree_bound = args.staged or args.tree is not None
+            if args.staged and args.tree is not None:
+                raise Refused("--staged and --tree are alternatives: name one source of rows")
+            if tree_bound and args.revision:
+                raise Refused("--staged/--tree replace --revision; a tree-bound register "
+                              "reproduces no commit")
+            if not tree_bound and not args.revision:
+                raise Refused("--write needs --revision, or --staged/--tree for a "
+                              "tree-bound register")
+            if not args.date:
+                raise Refused("--write needs --date")
+            revision = STAGED if args.staged else (args.tree or args.revision)
+            binding = TREE_BINDING if tree_bound else COMMIT_BINDING
+            document = json.loads(write(args.root, revision, args.date, args.output,
+                              args.prior, args.replace_existing, binding))
+            print(json.dumps({"output": args.output, "binding": binding,
+                              "summary": document["summary"]}, separators=(",", ":")))
             return 0
+        if args.staged or args.tree is not None:
+            raise Refused("--staged/--tree belong to --write: a check reads a register from a "
+                          "commit, never from an index")
         findings, counts = check(args.root, args.output, args.tip)
         print(json.dumps({"register": args.output, "counts": counts, "findings": findings},
                          indent=2, sort_keys=True))

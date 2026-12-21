@@ -96,6 +96,24 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
 
 ### Changed
 
+- The every-file review register can now be bound to a tree, so a content change and its
+  register re-publication fit in one commit. `review_register --write --revision` could only
+  derive rows from a commit that already existed, and `--check` reads the register back out of
+  a commit object, so a re-publish had to be a separate final commit: measured at `dd5561e5`,
+  24 of the last 60 non-merge `main` commits touched only
+  `docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json`. A register
+  now declares `revision_binding`: `COMMIT` (the historical form, and the default when the
+  field is absent) still names a `source_commit` that must be ancestral to the tip, `TREE`
+  reproduces the tree carrying the file and names no commit. Nothing is relaxed — a `TREE`
+  register is still read from a commit object, so rows that do not match the tip's tracked
+  tree still fail as `TRACKED_PATH_WITHOUT_ROW`, `RECORDED_DIGEST_STALE` or
+  `RECORDED_SHAPE_STALE`, a `TREE` register that also claims a commit is the new
+  `TREE_BOUND_REGISTER_NAMES_A_COMMIT`, an unknown binding token is
+  `REVISION_BINDING_UNDECLARED`, and `--staged` refuses an unmerged index.
+  `tests/test_review_register_currency.py` grows 23 → 34 tests; the count in
+  `.github/workflows/verify-architecture.yml` is left stale on purpose, because editing a
+  reached workflow also requires republishing
+  `docs/governance/automation-surface-pin-register.json`, which refuses a dirty tree.
 - The OAIF consumer checkout classifier now measures the layout instead of failing open on a
   skip (PR #1541, merged at `b088e8d2`). `_oaif_checkout_status()` in
   `src/engineering/integration/oaif_consumer/contracts.py` returns four states — `legacy`,
