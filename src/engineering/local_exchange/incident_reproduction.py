@@ -1,6 +1,7 @@
 """Scoped incident reproduction exports; never an authoritative recorder."""
 # SPDX-License-Identifier: Apache-2.0
 from copy import deepcopy
+from .replay_schema import SCENARIO as REPLAY_SCHEMA
 from .serialization import sha256_object
 
 MAX_ITEMS = 4096
@@ -127,7 +128,6 @@ def _replay_binding(replay, expected_package_sha256, body):
     The binding is by digest and stimulus identity only. Whoever executed the
     replay is not authenticated here; the report stays an observation.
     """
-    from .observation_replay import SCENARIO as REPLAY_SCHEMA
     _fields(replay, ("body", "sha256"), "replay")
     _require(_digest(replay["sha256"])
              and sha256_object(replay["body"]) == replay["sha256"], "replay digest")
