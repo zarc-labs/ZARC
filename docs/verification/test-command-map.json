@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 86,
+      "aggregate_only": 87,
       "specialized": 7,
-      "suites": 93
+      "suites": 94
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2134,6 +2134,9 @@
     "tests/platform/test_drift_reporting_budget.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_external_monitor_status.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_guest_shutdown.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3820,11 +3823,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 615,
-    "suites_only_in_aggregate_campaign": 233,
-    "suites_under_tests": 569,
+    "suites": 616,
+    "suites_only_in_aggregate_campaign": 234,
+    "suites_under_tests": 570,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 253
+    "suites_with_one_executor": 254
   },
   "uncovered_unexempt": []
 }
