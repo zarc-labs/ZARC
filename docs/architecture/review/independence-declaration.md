@@ -28,9 +28,9 @@ re-measures at the exact candidate commit before signing.
 
 | Reference | Measured value |
 | --- | --- |
-| Revision the values were measured at | `0818501a8aa2f6d12a183753824b22545d8ae3c3` |
-| `docs/requirements/3.0.0/manifest.json` SHA-256 | `055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d` |
-| `docs/requirements/3.0.0/manifest.json` git blob | `f206de086accc9ef525de9694523087b2d7571aa` |
+| Revision the values were measured at | `12ddf5dcf7f41d33736b4dcdf848309cec9869a4` |
+| `docs/requirements/manifest.json` SHA-256 | `6a53f8e29b14234f5dd46f65c5e9bc0d34885cbd06f6975e95fbe3795090fcef` |
+| `docs/requirements/manifest.json` git blob | `c8a79e7846ab1bc72a6326ed29eeb86604ea05b8` |
 | Superseded value previously printed in §1 | `97728ea3b396e98b01bea4ed45b342f25296a86ef54120328a56ec57b8e1c38d` |
 
 `72ea4672…` was the manifest digest at the recording revision
