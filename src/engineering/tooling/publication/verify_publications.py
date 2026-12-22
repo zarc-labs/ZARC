@@ -5,12 +5,19 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tomllib
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[4]
 REQ = ROOT / "docs/requirements"
 REQ_ID = r"ZARC-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]+"
 EXTRACT_TIMEOUT_SECONDS = 120
+# The page furniture names the declared revision, so it is read from the one
+# authority that declares it rather than written out here.
+with (ROOT / "pyproject.toml").open("rb") as _pyproject:
+    PRODUCT_VERSION = tomllib.load(_pyproject)["project"]["version"]
+FURNITURE = re.compile(
+    rf"ZARC {re.escape(PRODUCT_VERSION)} \| Software Requirements Specification")
 COVER_LIMIT = (
     "the cover check covers the pending terminology revision only; a future "
     "approval or acceptance record requires regenerating the cover and this check"
@@ -75,7 +82,7 @@ def extract(mode):
 def pdf_record_errors(text, requirements, clauses):
     # Strip only repeated document page furniture, never requirement content.
     lines = [line for line in text.splitlines()
-             if not re.fullmatch(r"\s*ZARC 5\.0\.0 \| Software Requirements Specification\s*", line)
+             if not FURNITURE.fullmatch(line.strip())
              and not re.fullmatch(r"\s*(?:Pre-freeze review|Terminology revision[^|]*|Requirements revision[^|]*)\s*\|\s*Page \d+\s*", line, re.I)]
     text = "\n".join(lines)
     headings = list(re.finditer(r"^\s*(" + REQ_ID + r")\s*\nAllocation ", text, re.M))
@@ -120,8 +127,7 @@ def pdf_authority_errors(text, needs, vocabulary, decision):
     # Raw PDF reading order keeps each cell's wrapped lines together, unlike
     # layout extraction, which can read the start of the next row first.
     furniture = re.compile(
-        r"ZARC 5\.0\.0 \| Software Requirements Specification|"
-        r"Pre-freeze review \| Page \d+"
+        FURNITURE.pattern + r"|Pre-freeze review \| Page \d+"
     )
     lines = [line for line in text.splitlines() if not furniture.fullmatch(line.strip())]
     section_text = "\n".join(lines)
