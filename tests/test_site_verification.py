@@ -220,7 +220,7 @@ class AtlasRegisterCompletenessTests(unittest.TestCase):
                          ["CMP-A.Component_ID"])
 
     def test_the_expected_columns_are_the_active_component_register(self):
-        header = (Path(__file__).resolve().parents[1] / "docs" / "architecture" / "3.0.0"
+        header = (Path(__file__).resolve().parents[1] / "docs" / "architecture"
                   / "components.csv").read_text(encoding="utf-8-sig").splitlines()[0]
         self.assertEqual(tuple(next(csv.reader([header]))), self.COLUMNS,
                          "a register column needs a published field and this list")

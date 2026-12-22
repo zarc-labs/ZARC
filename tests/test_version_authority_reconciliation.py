@@ -36,7 +36,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT_PATH = ROOT / "pyproject.toml"
 NATIVE_CMAKE_PATH = ROOT / "src" / "runtime" / "core" / "CMakeLists.txt"
-BASELINE_PATH = ROOT / "docs" / "architecture" / "3.0.0" / "baseline.json"
+BASELINE_PATH = ROOT / "docs" / "architecture" / "baseline.json"
 
 PROJECT_TABLE = re.compile(r"^\[project\]$", re.MULTILINE)
 TABLE_START = re.compile(r"^\[", re.MULTILINE)

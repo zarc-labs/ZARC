@@ -13,7 +13,7 @@ from engineering.local_exchange.serialization import sha256_object
 class ApplicabilityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        root = Path(__file__).resolve().parents[2] / "docs" / "requirements" / "3.0.0"
+        root = Path(__file__).resolve().parents[2] / "docs" / "requirements"
         cls.requirements = (root / "requirements.csv").read_bytes()
         cls.vocabulary = (root / "vocabulary.csv").read_bytes()
         cls.clauses = (root / "clauses.csv").read_bytes()

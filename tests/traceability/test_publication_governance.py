@@ -21,7 +21,7 @@ except ModuleNotFoundError:  # Python 3.10 ships no standard TOML reader
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-REQ_DIR = ROOT / "docs" / "requirements" / "3.0.0"
+REQ_DIR = ROOT / "docs" / "requirements"
 
 
 def _read(relative: Path) -> str:
