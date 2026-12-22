@@ -10,7 +10,7 @@
     {
       "algorithm": "sha256",
       "bytes": 15506,
-      "digest": "sha256:bd3c989f805915d5b238cc17fd863c3ba0a585f4c9efff83cf00079a7e2a1852",
+      "digest": "sha256:9bcbe4a50ab58b34d02d02b24cc34938a78c7290c92c58cc8c12d231506be7b1",
       "path": "src/engineering/integration/oaif_candidate/checkout.py"
     },
     {
@@ -33,14 +33,14 @@
     },
     {
       "algorithm": "sha256",
-      "bytes": 66957,
-      "digest": "sha256:6a7a48e99053d1f0190569223fe0b90e974cea3473fff6291cb385fb91d6c544",
+      "bytes": 66951,
+      "digest": "sha256:21feaf2e58d2478889a994dcd945b55d96862ed5f34c119a928bbe9967fa4027",
       "path": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json"
     },
     {
       "algorithm": "sha256",
-      "bytes": 167370,
-      "digest": "sha256:c0bd39c79a2d66a2e388784a150788639eaa45af1a1f84f694ac68355980ea21",
+      "bytes": 167346,
+      "digest": "sha256:6cf84f41d905be54177f027ddd9f2c4af8f004c2c7f55b45db42bf326b3f3f53",
       "path": "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json"
     }
   ],
@@ -149,10 +149,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 2982,
+    "paths_read": 2983,
     "row_count": 81,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 2982,
+    "tracked_paths": 2983,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
