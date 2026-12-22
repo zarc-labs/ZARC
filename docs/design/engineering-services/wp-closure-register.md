@@ -3,7 +3,7 @@
 **Generated file.** `python -m engineering.tooling.governance.wp_closure` rewrites it;
 `--check` fails when the committed copy no longer matches the register.
 
-- Baseline: **ZARC 5.0.0**
+- Baseline: **ZARC 3.0.0**
 - Assessed against revision: `8dc466cf90c6ce3d0683b2635b0021dd4450b69b`
 - Work packages: **18**; recorded closure activities: **323**
 - Status vocabulary: `NOT STARTED`, `IN PROGRESS`, `PARTIALLY IMPLEMENTED`,
@@ -143,7 +143,7 @@ Activity statuses: NOT STARTED 1, PARTIALLY IMPLEMENTED 11, IMPLEMENTED — NOT 
 
 - `docs/design/engineering-services/component-detailed-design.md`
 - `docs/design/engineering-services/interface-control-documents.md`
-- `docs/architecture/5.0.0/28-architecture-finalization.md`
+- `docs/architecture/28-architecture-finalization.md`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -584,8 +584,8 @@ Activity statuses: PARTIALLY IMPLEMENTED 20.
 
 **Repository evidence for this package:**
 
-- `docs/architecture/5.0.0/12-safety.md`
-- `docs/architecture/5.0.0/13-security.md`
+- `docs/architecture/12-safety.md`
+- `docs/architecture/13-security.md`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -633,7 +633,7 @@ Activity statuses: PARTIALLY IMPLEMENTED 21, BLOCKED 1.
 
 **Repository evidence for this package:**
 
-- `docs/architecture/5.0.0/11-deployment-runtime.md`
+- `docs/architecture/11-deployment-runtime.md`
 - `docs/verification/release-plan.md`
 
 | Activity | Closure activity | Status |

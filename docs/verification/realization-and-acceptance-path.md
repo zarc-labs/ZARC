@@ -1,4 +1,4 @@
-# Realization and acceptance path (ZARC 5.0.0)
+# Realization and acceptance path (ZARC 3.0.0)
 
 
 Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
@@ -102,12 +102,12 @@ review and the freeze — and `--require-recorded` exits non-zero while any of t
 missing. Two of the three now have a producing command:
 
 - `... sign --key <delegate key> --signer <principal> --scope "<what is approved>"` builds the
-  exact canonical decision object `docs/verify_requirements_5.py` recomputes, signs it in the
+  exact canonical decision object `docs/verify_requirements.py` recomputes, signs it in the
   `zarc-requirements-approval` namespace, and writes `approval.json` only after the signature
   verifies against `.github/allowed-signers`.
 - `... freeze --tag <name>` refuses unless the approval verifies with `--require-approved`,
   refuses a dirty tree, creates the annotated signed tag and binds it into
-  `docs/architecture/5.0.0/baseline.json`.
+  `docs/architecture/baseline.json`.
 
 What remains is not code: the delegate must hold the private key, and the independent
 reviewer must state their independence. `status` keeps saying `NOT RECORDED` until both

@@ -1,0 +1,35 @@
+{
+  "approval_scope": "Requirements-only terminology revision; product acceptance NOT RUN.",
+  "artifact_sha256": {
+    "software-requirements.docx": "8885db88a2d40387dcd060780d94cf6e8789f578e3bdb3edf61f95da3242d400",
+    "software-requirements.pdf": "8f03ae3227726a29c9638cacbabac04b54e4d0861f3679feba26c093fec5dd74"
+  },
+  "baseline": "requirements",
+  "canonical_register": "docs/requirements/requirements.csv",
+  "change_request": "NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action",
+  "controlled_file_git_blobs": {
+    "docs/requirements/README.md": "3f37651328d1ba89cd425c4b71b682597b1ca3b7",
+    "docs/requirements/clauses.csv": "8b4b2b61bd50c9bdc331bdd39b8363cae85c12e4",
+    "docs/requirements/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+    "docs/requirements/requirement-id-mapping.csv": "ca4e5dfaee968ece4cb6f4fab60693325822cca4",
+    "docs/requirements/requirements.csv": "34b6193e02ee211625856ba5d3a8b2d5cbd41457",
+    "docs/requirements/software-requirements.docx": "192890bdd3798009a5a13336ff2f42f73eb1a403",
+    "docs/requirements/software-requirements.pdf": "aba00f316538c409a4841d823af00aa5cfdf3580",
+    "docs/requirements/trace.csv": "f8b37585b01593e5462cfb67ae70bfe1019294e3",
+    "docs/requirements/vocabulary.csv": "d6dbf8481f83fefa88711e82346aad38c26b1399"
+  },
+  "counts": {
+    "activation_conditions": 112,
+    "clauses": 46,
+    "historical_mapping_rows": 267,
+    "needs": 54,
+    "requirements": 382,
+    "scope_qualifiers": 20,
+    "trace_rows": 382
+  },
+  "historical_baselines": {
+    "requirements-v1.0.0": "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd",
+    "requirements-v1.1.0": "c0bd2c392af986df052a8f0bfbf2a965702c7801"
+  },
+  "schema": 2
+}

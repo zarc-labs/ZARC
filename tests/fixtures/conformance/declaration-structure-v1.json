@@ -15,7 +15,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [],
@@ -39,7 +39,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "disposition": "DECLARED",
         "evidence_ids": [],
         "verdicts": [],
@@ -62,7 +62,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [],
@@ -86,7 +86,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [],
@@ -111,7 +111,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [],
@@ -133,7 +133,7 @@
         "product_revision": "fixture-1",
         "configuration_id": "CFG-FIXTURE-001",
         "profiles": [],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [],
@@ -157,7 +157,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [],
@@ -181,7 +181,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [],
@@ -203,7 +203,7 @@
         "profiles": [
           "H0"
         ],
-        "requirement_set": "5.0.0",
+        "requirement_set": "3.0.0",
         "scope": "synthetic structural fixture",
         "disposition": "DECLARED",
         "evidence_ids": [

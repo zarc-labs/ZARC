@@ -1,6 +1,6 @@
 # Additional source-level candidate contributions
 
-The controlled SRS 5.0.0 is unchanged. The following code implements
+The controlled SRS 3.0.0 is unchanged. The following code implements
 selected remaining behaviors, with test definitions; no test execution,
 independent approval, physical validation or full-criterion closure is inferred.
 

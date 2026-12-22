@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from engineering.tooling.evidence.configuration_snapshot import BASELINE, snapshot
 
-ARTIFACT = 'docs/requirements/5.0.0/requirements.csv'
+ARTIFACT = 'docs/requirements/requirements.csv'
 
 
 class ConfigurationSnapshotTests(unittest.TestCase):
@@ -50,14 +50,14 @@ class ConfigurationSnapshotTests(unittest.TestCase):
 
     def test_changed_artifact_and_extra_path(self):
         self.write(ARTIFACT, 'changed')
-        extra = 'docs/requirements/5.0.0/extra.txt'
+        extra = 'docs/requirements/extra.txt'
         self.write(extra, 'extra')
         result = snapshot(self.root, self.save())
         self.assertEqual(result['controlled_artifacts'][0]['status'], 'HOLD')
         self.assertEqual(result['undeclared_requirements_paths'], [extra])
 
     def test_architecture_content_change_is_held(self):
-        path = 'docs/architecture/5.0.0/design.md'
+        path = 'docs/architecture/design.md'
         self.write(path, 'new design')
         result = snapshot(self.root, self.save())
         self.assertEqual(result['status'], 'HOLD')

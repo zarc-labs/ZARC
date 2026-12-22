@@ -54,7 +54,7 @@ class QualityMeasurementTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root).decode().strip()
         manifest = subprocess.check_output(
-            ["git", "show", revision + ":docs/requirements/5.0.0/manifest.json"], cwd=root)
+            ["git", "show", revision + ":docs/requirements/manifest.json"], cwd=root)
         obligations, gates = controlled_inventory(revision, hashlib.sha256(manifest).hexdigest(), root=root)
         self.assertEqual(len(obligations), 428)
         self.assertIn("Verify architecture package", gates)

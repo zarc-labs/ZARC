@@ -121,7 +121,7 @@ semantic digests are recorded here. The measurement is revision-stamped rather t
 - Does not set `status` to anything other than `CANDIDATE_NOT_AUTHORIZED`, and does not record a
   consumer-cutover approval. Editing a field in a pin is not a route to cutover; upstream
   `authorization.consumer_cutover` is `NOT_AUTHORIZED`.
-- Does not touch `docs/requirements/5.0.0/`. That baseline is approval-PENDING and a gate asserts
+- Does not touch `docs/requirements/`. That baseline is approval-PENDING and a gate asserts
   every row keeps `Status: DRAFT` / `Evidence: NOT RUN` while pending, so migration work must not
   write requirement status or evidence.
 - Does not claim the 90 `OAIF-REQ-C*` rows in `docs/traceability/master-rtm.csv` gain evidence from
@@ -185,7 +185,7 @@ semantic digests are recorded here. The measurement is revision-stamped rather t
   Studio's consumer pin is therefore deliberately not a copy.
 - `tests/test_dependency_shared_provisioning.py:127-128` asserts the exact text of the OAIF clone
   step, so any workflow rewording breaks it; treated as pinned content.
-- Requirements 5.0.0 approval and the 90 RTM mirror rows are out of scope and stay open.
+- Requirements 3.0.0 approval and the 90 RTM mirror rows are out of scope and stay open.
 
 ## 8. Addendum, 2026-12-21: the master-RTM path cited in §4
 

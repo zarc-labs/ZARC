@@ -17,7 +17,7 @@ Both issues ask for a disposition or candidate record to be filed. **Both alread
 `docs/governance/delegated-decisions-2026-12-21-wave3-queued-dispositions.md`:
 
 - **#1625 / D-03** is §3 of that addendum — "ASAM ODS / MCD / OPC UA: out-of-scope disposition for the
-  frozen 5.0.0 baseline", disposition *OUT OF SCOPE with a named future action; the normative addition
+  frozen 3.0.0 baseline", disposition *OUT OF SCOPE with a named future action; the normative addition
   is a hand-back*.
 - **#1626 / D-04** is §4 of that addendum — "SOME/IP-SD: a candidate for the next baseline revision, on
   a corrected premise", disposition *CANDIDATE recorded; the normative addition is a hand-back; the
@@ -43,7 +43,7 @@ rewrites a traceability row.
 | ASAM ODS appears in `master-task-register.csv` as two mirrored ZARC-Studio rows, both `NOT_STARTED` | **2** mentions: `MCL-034` "Evaluate ASAM ODS integration." at row 8879 and `STD-025` "ASAM ODS." at row 9266, both `NOT_STARTED`, both `ZARC-Studio`, owner "Studio workstream owner" | yes |
 
 The disposition is unchanged: none of ASAM ODS, ASAM MCD (beyond the MCD-2 MC interop-target row ARC-016
-already carries) or OPC UA is a selected capability of the frozen 5.0.0 baseline. **The register is not
+already carries) or OPC UA is a selected capability of the frozen 3.0.0 baseline. **The register is not
 amended by this record.**
 
 ## 2. #1626 — re-measurement of addendum §4 at `da179a54`
@@ -77,7 +77,7 @@ Measured at `da179a54`:
   → **0 hits**.
 - Repo-wide case-insensitive `git grep -in "vson" -- .` → **23 hits, every one in a `.svg` file**, and
   every one the literal substring **`vSonD`** inside three architecture view files:
-  `docs/architecture/5.0.0/views/VIEW-001-context.svg`, `VIEW-002-stakeholder-concerns.svg`,
+  `docs/architecture/views/VIEW-001-context.svg`, `VIEW-002-stakeholder-concerns.svg`,
   `VIEW-003-capabilities.svg`.
 - Positive control: `git grep -il "someip" -- src/runtime/core` returns files, so the probe resolves and
   the zero above is not an unread tree.
@@ -109,7 +109,7 @@ which is what the candidate record turns on.
 
 ## 6. Section 30 state — untouched
 
-Formal requirements signing remains **NOT RECORDED**. `docs/requirements/5.0.0/approval.json` remains
+Formal requirements signing remains **NOT RECORDED**. `docs/requirements/approval.json` remains
 unsigned and **PENDING**, `signer` **null**, `selected_scope` **null**. Conformance remains **C0**.
 Product acceptance remains **NOT RUN**. An owner directive to decide on the owner's behalf does not
 change any of these: a delegation cannot make a signature that was never performed.
@@ -118,9 +118,9 @@ change any of these: a delegation cannot make a signature that was never perform
 
 Owner-only acts, **not** performed here:
 
-1. Any addition of a requirement row to the frozen 5.0.0 register, for any of ASAM ODS, ASAM MCD,
+1. Any addition of a requirement row to the frozen 3.0.0 register, for any of ASAM ODS, ASAM MCD,
    OPC UA or a SOME/IP-SD protocol-level selection.
-2. Any baseline revision (5.0.0 → next), which is what a candidate row would eventually require.
+2. Any baseline revision (3.0.0 → next), which is what a candidate row would eventually require.
 3. Clearance of the ASAM and OPC Foundation licence tiers.
 4. The addendum §4 gap-3 next action: deciding whether the B05 native track is bound per-obligation or
    recorded as a work-package surface. This record confirms the gap is still open at `da179a54`

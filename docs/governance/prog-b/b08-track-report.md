@@ -11,7 +11,7 @@
 ## 1. Requirement audit (before implementation)
 
 B08-relevant controlled requirements were identified from
-`docs/requirements/5.0.0/requirements.csv`, `trace.csv` and the master task
+`docs/requirements/requirements.csv`, `trace.csv` and the master task
 register bindings (read-only inspection):
 
 | ID | Theme | Pre-existing state at base |

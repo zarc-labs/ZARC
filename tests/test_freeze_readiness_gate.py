@@ -20,18 +20,18 @@ from unittest import mock
 
 from engineering.tooling.pipeline import verify_freeze_readiness as gate
 
-BASELINE = "requirements-v5.0.0-draft.9"
-REQ_DIR = "docs/requirements/5.0.0"
-REVIEW_DIR = "docs/architecture/5.0.0/review"
+BASELINE = "requirements-v3.0.0-draft.9"
+REQ_DIR = "docs/requirements"
+REVIEW_DIR = "docs/architecture/review"
 CR_DOC = "docs/governance/cr-001-scope-direction.json"
 ARTIFACT = "software-requirements.pdf"
 CONTROLLED = (f"{REQ_DIR}/requirements.csv", f"{REQ_DIR}/clauses.csv",
               f"{REQ_DIR}/trace.csv", f"{REQ_DIR}/{ARTIFACT}")
 SNAPSHOT_PATH = "docs/governance/audit-snapshots/2026-12-13-requirements-freeze-readiness.json"
 DIRECTION_PATH = "docs/governance/requirements-freeze-direction-2026-12-12.json"
-BASELINE_PATH = "docs/architecture/5.0.0/baseline.json"
-REVIEW_RECORD_PATH = "docs/architecture/5.0.0/review-record.md"
-CHANGE_REQUEST_PATH = "docs/architecture/5.0.0/24-change-requests.md"
+BASELINE_PATH = "docs/architecture/baseline.json"
+REVIEW_RECORD_PATH = "docs/architecture/review-record.md"
+CHANGE_REQUEST_PATH = "docs/architecture/24-change-requests.md"
 FIELD_IDS = ("APPROVAL", "BINDING", "SIGNERS", "PUBLICATION", "SNAPSHOT", "DIRECTION", "GATES",
              "CHANGE_REQUESTS", "ALLOCATION_REVIEW", "CLAUSE_REVIEW", "SEMANTIC_REVIEW",
              "INDEPENDENT_REVIEW", "REGISTER")
@@ -68,7 +68,7 @@ def spec() -> dict:
         "semantic_reviews": [{"Requirement_ID": "ZARC-SAF-001", "Review_Status": "OWNER_DISPOSED"},
                              {"Requirement_ID": "ZARC-VER-002", "Review_Status": "OWNER_DISPOSED"}],
         "approval": {"status": "APPROVED", "signer": "owner@example.invalid",
-                     "approved_at": "2026-12-17T09:00:00Z", "selected_scope": "Requirements 5.0.0",
+                     "approved_at": "2026-12-17T09:00:00Z", "selected_scope": "Requirements 3.0.0",
                      "signature": "-----BEGIN SSH SIGNATURE-----\nsynthetic\n-----END SSH SIGNATURE-----\n"},
         "owner": {"decision_class": "FORMAL_APPROVAL", "status": "APPROVED",
                   "independent_review": "RECORDED", "formal_requirements_signature": "RECORDED",
@@ -464,7 +464,7 @@ class FreezeReadinessGateTests(unittest.TestCase):
         """Authorization is per revision, so a file for another baseline grants nothing."""
         files = render(spec())
         approval = json.loads(files[f"{REQ_DIR}/approval.json"])
-        approval["decision"]["baseline"] = "requirements-v5.0.0-draft.8"
+        approval["decision"]["baseline"] = "requirements-v3.0.0-draft.8"
         files[f"{REQ_DIR}/approval.json"] = json.dumps(approval, indent=2).encode("utf-8")
         self.assert_only_open(self.evaluate_from(files), "SIGNERS", "SIGNERS-ABSENT")
 
@@ -592,7 +592,7 @@ class FreezeReadinessGateTests(unittest.TestCase):
 
     def test_a_freeze_already_recorded_is_reported_rather_than_re_verdicted(self):
         self.assert_only_open(self.evaluate(lambda tree: tree["owner"].update(
-            {"formal_freeze": "requirements-v5.0.0"})), "INDEPENDENT_REVIEW",
+            {"formal_freeze": "requirements-v3.0.0"})), "INDEPENDENT_REVIEW",
             "FREEZE-ALREADY-RECORDED")
 
     # --- register status ------------------------------------------------------

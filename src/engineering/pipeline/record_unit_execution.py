@@ -13,7 +13,7 @@ import unittest
 from .generate_independent_review_pack import CLAUSE_ROWS, REGISTER_ROWS
 from .generate_implementation_register import make, make_test_trace
 
-# Controlled inventory constant (docs/requirements/5.0.0).
+# Controlled inventory constant (docs/requirements).
 _TOTAL_TRACE_ROWS = REGISTER_ROWS + CLAUSE_ROWS
 
 STATES = {"PASS", "FAIL", "ERROR", "SKIPPED", "PARTIAL", "EXPECTED_FAILURE",

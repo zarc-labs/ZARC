@@ -7,11 +7,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-# Frozen docs/requirements/5.0.0 tree: the adopted 382-row register (PR #1405
+# Frozen docs/requirements tree: the adopted 382-row register (PR #1405
 # squash 17c9dde3); a register amendment re-pins this sentinel. Re-pinned to the
 # tree produced by e32400eb, which stopped citing closed issue #345 as live
 # consent in the approval record (status stays PENDING, no change request
-# invented). Measured with: git rev-parse HEAD:docs/requirements/5.0.0
+# invented). Measured with: git rev-parse HEAD:docs/requirements
 BASELINE_TREE = "c22373926f9c6e9afa54228bb331b5ab6a64287e"
 SUITES = (
     ("local-exchange", ("discover","-s","tests/local_exchange","-t",".")),
@@ -27,7 +27,7 @@ def git(*args):
 
 def run(output):
     commit=git("rev-parse","HEAD")
-    if git("rev-parse","HEAD:docs/requirements/5.0.0")!=BASELINE_TREE:
+    if git("rev-parse","HEAD:docs/requirements")!=BASELINE_TREE:
         raise ValueError("Frozen requirement tree differs")
     if git("status","--porcelain","--untracked-files=no"):
         raise ValueError("Tracked source is dirty")

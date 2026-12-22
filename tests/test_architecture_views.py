@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 from engineering.tooling.architecture.verify_architecture_views import diagram_errors
 
-VIEWS = Path(__file__).resolve().parents[1] / "docs" / "architecture" / "5.0.0" / "views"
+VIEWS = Path(__file__).resolve().parents[1] / "docs" / "architecture" / "3.0.0" / "views"
 
 
 class ArchitectureViewTests(unittest.TestCase):

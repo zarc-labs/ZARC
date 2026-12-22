@@ -14,7 +14,7 @@ import engineering.tooling.pipeline.reconcile_assessment_pins as tool
 
 HEAD = "f" * 40
 REVIEWED = "a" * 40
-DESIGN = "docs/architecture/5.0.0/06-software-design.md"
+DESIGN = "docs/architecture/06-software-design.md"
 SOURCE = "src/engineering/services/component_contract.py"
 COMPOSITION = "src/engineering/services/composition.py"
 WORKFLOW = ".github/workflows/verify-architecture.yml"
@@ -55,11 +55,11 @@ class AssessmentReconciliationTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         (self.root / "docs/design/engineering-services").mkdir(parents=True)
-        register = self.root / "docs/requirements/5.0.0"
+        register = self.root / "docs/requirements"
         register.mkdir(parents=True)
         (register / "requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR2,P\nR3,P\n")
         (register / "clauses.csv").write_bytes(b"Clause_ID,Parent_ID,Scope\nR1.1,R1,P\n")
-        allocation = self.root / "docs/architecture/5.0.0/traceability"
+        allocation = self.root / "docs/architecture/traceability"
         allocation.mkdir(parents=True)
         (allocation / "requirements-traceability.csv").write_bytes(b"Requirement_ID,Component_ID\nR1,CMP-001\nR2,CMP-999\nR3,CMP-001\n")
         (allocation / "clause-traceability.csv").write_bytes(b"Clause_ID,Component_ID\nR1.1,CMP-001\n")
@@ -209,7 +209,7 @@ class AssessmentReconciliationTests(unittest.TestCase):
         self.assertIn("no unambiguous current component mapping template", skipped[0]["reason"])
 
     def test_duplicate_register_identity_is_refused(self):
-        (self.root / "docs/requirements/5.0.0/requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR1,P\n")
+        (self.root / "docs/requirements/requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR1,P\n")
         with self.assertRaisesRegex(ValueError, "duplicate identity"):
             tool.register_ids(self.root)
 

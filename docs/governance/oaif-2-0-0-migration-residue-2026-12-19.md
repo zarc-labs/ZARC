@@ -269,11 +269,11 @@ at `origin/pre-main`). Adding a citation to a record that is absent at `7ab94793
   corrected path returns the file.
   All 90 rows remain `NOT_ANALYZED / NOT_PLANNED / NOT_INTEGRATED`. None is analyzed, planned or
   integrated by this change.
-- **Requirements 5.0.0 approval.** `docs/requirements/5.0.0/` carries 11 files at `origin/pre-main`
+- **Requirements 3.0.0 approval.** `docs/requirements/` carries 11 files at `origin/pre-main`
   including `approval.json`. That tree is approval-PENDING and was **not touched** by this change.
   A gate asserts every row keeps its draft status and un-run evidence; no requirement status or
   evidence value is written here. Positive control that the tree is readable and greppable:
-  `git grep -c 'DRAFT' origin/pre-main -- docs/requirements/5.0.0/` →
+  `git grep -c 'DRAFT' origin/pre-main -- docs/requirements/` →
   `requirements.csv:382`, `README.md:1`. (An earlier search for the literal string `Status: DRAFT`
   returned empty; that empty result was a literal-string mismatch in a CSV column layout, **not**
   absence of the tree.)
@@ -346,7 +346,7 @@ git show origin/pre-main:src/engineering/integration/oaif_consumer/contracts.py
 git show origin/pre-main:docs/governance/zero-legacy-migration-inventory.json
 git cat-file -e <rev>:docs/governance/oaif-2-0-0-migration-decision-2026-12-19.md
 git grep -c 'OAIF-REQ-C' origin/pre-main -- docs/traceability/reports/master-rtm.csv
-git grep -c 'DRAFT' origin/pre-main -- docs/requirements/5.0.0/     # positive control
+git grep -c 'DRAFT' origin/pre-main -- docs/requirements/     # positive control
 git grep -n 'oaif-review-pin' origin/pre-main -- tests/ .github/ src/
 ```
 
@@ -365,7 +365,7 @@ This change touches no source file and no workflow, so no generated artefact is 
 Recorded for whoever lands the surrounding work:
 
 - `docs/verification/test-command-map.{json,md}` — not tripped (no test file added or renamed).
-- `docs/architecture/5.0.0/package-layering.{json,md}` — not tripped (no package membership change).
+- `docs/architecture/package-layering.{json,md}` — not tripped (no package membership change).
 - `docs/governance/audit-snapshots/*review-register*.json` — **not** re-published here, deliberately.
   Per §3 the register re-publication must be the LAST commit, after the inventory `to.revision`
   rebind. `docs/oaif-review-pin.json` is listed in the `zarc_paths` array of

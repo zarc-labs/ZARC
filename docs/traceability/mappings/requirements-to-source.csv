@@ -626,12 +626,12 @@ ZARC-R3-EC-03.1,src/engineering/local_exchange/benchmark_compare.py,CANDIDATE_SO
 ZARC-R3-GV-04,src/engineering/tooling/requirements/stakeholder_evidence_register.py,CANDIDATE_SOURCE
 ZARC-R3-GV-05,src/engineering/local_exchange/model.py,CANDIDATE_SOURCE
 ZARC-R3-GV-05,src/engineering/local_exchange/validate.py,CANDIDATE_SOURCE
-ZARC-R3-GV-05.1,docs/requirements/5.0.0/manifest.json,CANDIDATE_SOURCE
-ZARC-R3-GV-05.1,docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv,CANDIDATE_SOURCE
+ZARC-R3-GV-05.1,docs/requirements/manifest.json,CANDIDATE_SOURCE
+ZARC-R3-GV-05.1,docs/requirements/requirement-id-mapping.csv,CANDIDATE_SOURCE
 ZARC-R3-GV-06,src/engineering/local_exchange/package.py,CANDIDATE_SOURCE
 ZARC-R3-GV-06,src/engineering/local_exchange/trace.py,CANDIDATE_SOURCE
 ZARC-R3-GV-06,src/engineering/local_exchange/validate.py,CANDIDATE_SOURCE
-ZARC-R3-GV-07,docs/verify_requirements_5.py,CANDIDATE_SOURCE
+ZARC-R3-GV-07,docs/verify_requirements.py,CANDIDATE_SOURCE
 ZARC-R3-GV-07,src/engineering/local_exchange/package.py,CANDIDATE_SOURCE
 ZARC-R3-GV-07,src/engineering/local_exchange/serialization.py,CANDIDATE_SOURCE
 ZARC-R3-GV-07.1,src/engineering/tooling/evidence/configuration_snapshot.py,CANDIDATE_SOURCE
@@ -952,7 +952,7 @@ ZARC-VER-003.1,src/engineering/tooling/verification/compare_release_artifacts.py
 ZARC-VER-004,src/engineering/pipeline/record_unit_execution.py,CANDIDATE_SOURCE
 ZARC-VER-005,src/engineering/simulation/observation_correlation.py,CANDIDATE_SOURCE
 ZARC-VER-006,src/engineering/tooling/verification/check_release_evidence.py,CANDIDATE_SOURCE
-ZARC-VER-008,docs/verify_requirements_5.py,CANDIDATE_SOURCE
+ZARC-VER-008,docs/verify_requirements.py,CANDIDATE_SOURCE
 ZARC-VER-008,src/engineering/local_exchange/model.py,CANDIDATE_SOURCE
 ZARC-VER-008,src/engineering/local_exchange/registry.py,CANDIDATE_SOURCE
 ZARC-VER-008,src/engineering/local_exchange/trace.py,CANDIDATE_SOURCE

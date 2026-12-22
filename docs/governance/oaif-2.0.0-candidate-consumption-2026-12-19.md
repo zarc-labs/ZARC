@@ -24,7 +24,7 @@ acceptance and performs no cutover.
 | ZARC-vs-2.0.0 behavioral compatibility | **NOT_RUN** — and not executable today; see §4 |
 
 Distinct version identities, none of them bumped here: ZARC software `1.0.0`, ZARC
-requirements `5.0.0`, OAIF candidate `2.0.0`, ZARC-Studio its own version.
+requirements `3.0.0`, OAIF candidate `2.0.0`, ZARC-Studio its own version.
 
 ## 2. Measured OAIF 2.0.0 layout
 
@@ -254,7 +254,7 @@ does not touch.
    neither gates. `review` is still one of the three conditions in `enforcement.fails_on`; what was
    wrong was the reading of these two rows. §7.2 is the re-measurement. The same non-zero exit
    has a second, independent cause, `incomplete extraction`: `pdftotext` returns exit status 99 on
-   `docs/requirements/5.0.0/software-requirements.pdf` (`coverage.extraction_errors: 1`,
+   `docs/requirements/software-requirements.pdf` (`coverage.extraction_errors: 1`,
    `coverage.complete: false`), in a path this branch must not modify.
 
    An earlier draft of this record claimed those two findings were exempt, that no mapped term in

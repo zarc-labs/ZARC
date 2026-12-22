@@ -50,7 +50,7 @@ REPORT_SCHEMA = "zarc.freeze-readiness/1"
 SNAPSHOT_SCHEMA = "zarc.requirements-freeze-readiness-snapshot/1"
 DIRECTION_SCHEMA = "zarc.requirements-freeze-direction/1"
 
-REQ_DIR = Path("docs/requirements/5.0.0")
+REQ_DIR = Path("docs/requirements")
 MANIFEST = REQ_DIR / "manifest.json"
 APPROVAL = REQ_DIR / "approval.json"
 REQUIREMENTS_CSV = REQ_DIR / "requirements.csv"
@@ -60,7 +60,7 @@ DIRECTION = Path("docs/governance/requirements-freeze-direction-2026-12-12.json"
 SNAPSHOT = Path("docs/governance/audit-snapshots/2026-12-13-requirements-freeze-readiness.json")
 GOVERNANCE_DIR = Path("docs/governance")
 CR_GLOB = "cr-*-direction.json"
-ARCH_DIR = Path("docs/architecture/5.0.0")
+ARCH_DIR = Path("docs/architecture")
 ARCH_BASELINE = ARCH_DIR / "baseline.json"
 REVIEW_DIR = ARCH_DIR / "review"
 REVIEW_RECORD = REVIEW_DIR.parent / "review-record.md"
@@ -341,8 +341,8 @@ def signers_state(inputs: Inputs) -> dict:
     if not target.is_file():
         open_items.append(item("SIGNERS-ABSENT",
                                f"no revision-specific allowed-signers file at {rel(inputs.root, target)}; "
-                               f"the historic {SIGNERS_DIR.as_posix()}/requirements-v5.0.0 file "
-                               "authorizes an earlier baseline and is not new authorization "
+                               f"the historic allowed-signers files in {SIGNERS_DIR.as_posix()} "
+                               "authorize an earlier baseline and are not new authorization "
                                "(formal-approval-mechanism SIG-01)"))
     else:
         declared = []

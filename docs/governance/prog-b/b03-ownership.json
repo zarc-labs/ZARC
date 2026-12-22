@@ -22,9 +22,9 @@
     "docs/governance/prog-b/b03-track-report.md"
   ],
   "read_only_inputs": [
-    "docs/requirements/5.0.0/requirements.csv",
-    "docs/requirements/5.0.0/trace.csv",
-    "docs/requirements/5.0.0/clauses.csv",
+    "docs/requirements/requirements.csv",
+    "docs/requirements/trace.csv",
+    "docs/requirements/clauses.csv",
     "simulation/**",
     "tests/fixtures/**"
   ],

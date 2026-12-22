@@ -9,11 +9,11 @@
     "repository": "zarc-labs/ZARC",
     "commit": "4901739122056f927c277952557492c076785df6",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
-      "docs/architecture/5.0.0/09-network.md": "d028e2dab4c023f9f280e4841070b12e97c7d64e",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/09-network.md": "d028e2dab4c023f9f280e4841070b12e97c7d64e",
       "src/engineering/platform/interoperability.py": "900ba9480ccd42f87d2adeb9e006916fe61c431c",
-      "docs/architecture/5.0.0/review/independence-declaration.md": "c72d4d12fb1096789988363482a2271797b6e62c",
+      "docs/architecture/review/independence-declaration.md": "c72d4d12fb1096789988363482a2271797b6e62c",
       "docs/verification/physical-hil-conformance-campaign.md": "f0d3d826a8eeb8076151606056cd635ecd3c7277",
       "tests/platform/test_interoperability.py": "032a2bce95db6a6ba95ad6c3d409895175bd40ea"
     }
@@ -73,7 +73,7 @@
       "scope": "Local mapping fixtures; not independent native peers."
     },
     {
-      "path": "docs/architecture/5.0.0/review/independence-declaration.md",
+      "path": "docs/architecture/review/independence-declaration.md",
       "scope": "Unsigned external reviewer declaration template; no verdict."
     },
     {

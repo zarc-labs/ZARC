@@ -7,7 +7,7 @@ Status: Draft. Synthetic development verification has run on integrated source; 
 This specification verifies that the H0 prototype implements the behaviour allocated in
 DD-006. It produces `SYNTHETIC_HOST` evidence only. It does not satisfy:
 
-- system verification of the 5.0.0 requirements;
+- system verification of the 3.0.0 requirements;
 - independent validation;
 - supplier-recipient handoff (H1);
 - any physical, SIL or HIL obligation.

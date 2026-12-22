@@ -6,7 +6,7 @@ import re
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[1] / "docs/architecture/5.0.0"
+ROOT = Path(__file__).resolve().parents[1] / "docs/architecture"
 
 
 class OwnerDecisionTests(unittest.TestCase):

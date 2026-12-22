@@ -98,7 +98,7 @@ class _StubSite:
     approval = {"decision": {"status": "PENDING", "acceptance_evidence": "NOT RUN"}}
     maintainer_status = "OWNER_DIRECTION_CONFIRMED"
     maintainer_decision_class = "OWNER_DIRECTION"
-    architecture_baseline = {"architecture_baseline": "5.0.0-draft.1"}
+    architecture_baseline = {"architecture_baseline": "3.0.0-draft.1"}
     licence_url = "https://example.invalid/LICENSE"
     # Both footers name the previous signed baseline by immutable commit, so the
     # surface they read includes it. Deliberately not a real revision: a synthetic

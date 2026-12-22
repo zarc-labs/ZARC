@@ -8,14 +8,14 @@
     "repository": "zarc-labs/ZARC",
     "commit": "cc63835a71e897e6a2a9610e99a5787e85facfdf",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
-      "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
-      "docs/requirements/5.0.0/trace.csv": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+      "docs/requirements/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+      "docs/requirements/trace.csv": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
       "src/engineering/tooling/pipeline/bidirectional_trace.py": "2360271f7ab9fd096a07338d0a64093da093b1c0",
       "src/engineering/tooling/pipeline/deep_obligation_trace.py": "e1aa068f7450a493563af0d22ca25ea1ef257dd5",
       "src/engineering/local_exchange/change_impact.py": "cb81fffdeb3e22afbea551d4fbb81024dac67e36",
-      "docs/architecture/5.0.0/traceability/traceability-report.md": "c0430b05b79bf65b90447fda9ba35b30c6bdf3e0"
+      "docs/architecture/traceability/traceability-report.md": "c0430b05b79bf65b90447fda9ba35b30c6bdf3e0"
     }
   },
   "lifecycle_levels": [

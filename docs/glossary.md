@@ -61,4 +61,4 @@
 | Semantic compatibility | Compatibility of the meaning and behavior of exchanged data, interfaces or messages, not just their format. |
 | Test oracle | An independent source of expected test results or criteria used to compare observed behavior. Prefer expected results in introductory prose. |
 
-The requirements applicability tokens and stable identifiers are defined in the [requirements register](requirements/5.0.0/README.md). Their meanings must be reviewed together with the next requirements publication. This glossary is extended as the full repository review proceeds.
+The requirements applicability tokens and stable identifiers are defined in the [requirements register](requirements/README.md). Their meanings must be reviewed together with the next requirements publication. This glossary is extended as the full repository review proceeds.

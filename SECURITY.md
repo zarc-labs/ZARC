@@ -9,8 +9,8 @@ Dependabot security updates and secret scanning with push protection are enabled
 | Artifact | Version | Support posture |
 | --- | --- | --- |
 | Software package (`pyproject.toml`) | 1.0.0 | First declared release of `zarc-engineering` at the frozen engineering baseline. The annotated tag `v1.0.0` and a GitHub Release carrying eight assets — among them `zarc_engineering-1.0.0-py3-none-any.whl`, an sdist, a certified distribution archive, a dependency SBOM and checksum sums — were recorded on 2026-12-18; the Release is titled an unsigned engineering candidate, not an acceptance. Standalone wheel installation remains unsupported because the candidate reads controlled schemas and fixtures from a full checkout, so the current default branch is what carries support; product acceptance remains NOT RUN. |
-| Requirements revision | 5.0.0 terminology revision (382 requirements, 46 clauses) | Maintainer decision recorded 2026-12-08; formal requirements signing, independent review, and freeze remain outstanding. |
-| Historical signed requirements baseline | `requirements-v5.0.0` at commit [`ceec6f61`](https://github.com/zarc-labs/ZARC/commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592) | Historical record, addressed by commit and tree. The pre-1.0.0 tag namespace was retired on 2026-12-18, so this name is an identifier and not a resolvable ref; reports against it are accepted for completeness but it is not an active baseline. |
+| Requirements revision | 3.0.0 terminology revision (382 requirements, 46 clauses) | Maintainer decision recorded 2026-12-08; formal requirements signing, independent review, and freeze remain outstanding. |
+| Historical signed requirements baseline | `requirements-v3.0.0` at commit [`ceec6f61`](https://github.com/zarc-labs/ZARC/commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592) | Historical record, addressed by commit and tree. The pre-1.0.0 tag namespace was retired on 2026-12-18, so this name is an identifier and not a resolvable ref; reports against it are accepted for completeness but it is not an active baseline. |
 
 Security reports are accepted against the current default branch and against any controlled requirements artifact listed above. Because product acceptance remains NOT RUN and no deployment of `zarc-engineering` 1.0.0 is in operation, there is no backport or patch-release lane; a confirmed finding is dispositioned on the current default branch.
 
@@ -22,4 +22,4 @@ Security reports are accepted against the current default branch and against any
 
 These windows are reporting expectations for this engineering repository at the declared `zarc-engineering` 1.0.0 baseline, not a service-level commitment for an operated product.
 
-Report security and evidence-scope concerns separately from product acceptance. The [5.0.0 baseline](docs/requirements/5.0.0/README.md) records the current requirements scope.
+Report security and evidence-scope concerns separately from product acceptance. The [3.0.0 baseline](docs/requirements/README.md) records the current requirements scope.

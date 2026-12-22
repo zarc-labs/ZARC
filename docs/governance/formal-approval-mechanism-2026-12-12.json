@@ -12,15 +12,15 @@
       "files": {
         "src/engineering/tooling/governance/baseline_approval.py": "ddf1cdc6973cdfb252627266508a35cf4b30c84d",
         "tests/test_baseline_approval.py": "eab98b9e54f05a9c69a82b86553cfb9987467b9f",
-        "docs/verify_requirements_5.py": "9fa6100cd21fc45602b24802569b9e0ba89a0421",
-        "docs/requirements/5.0.0/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd",
-        "docs/architecture/5.0.0/baseline.json": "594ff75ee6295ba353d1ade963b42f297381adfd",
+        "docs/verify_requirements.py": "9fa6100cd21fc45602b24802569b9e0ba89a0421",
+        "docs/requirements/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd",
+        "docs/architecture/baseline.json": "594ff75ee6295ba353d1ade963b42f297381adfd",
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96"
       },
       "observed": {
-        "active_baseline": "requirements-v5.0.0-terminology-draft.1",
+        "active_baseline": "requirements-v3.0.0-terminology-draft.1",
         "active_approval": "PENDING",
-        "historical_allowed_signer_file": ".github/allowed-signers/requirements-v5.0.0",
+        "historical_allowed_signer_file": ".github/allowed-signers/requirements-v3.0.0",
         "active_allowed_signer_file": "ABSENT",
         "independent_review": "NOT RECORDED",
         "formal_freeze": "NOT RECORDED",

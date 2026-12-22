@@ -212,7 +212,7 @@ class InstalledSurfaceTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(calls, [], "a missing repository file must not be spawned anyway")
         self.assertIn("needs a source checkout", message)
-        self.assertIn("verify_requirements_5.py", message)
+        self.assertIn("verify_requirements.py", message)
         self.assertIn("python -m engineering", message)
 
     def test_installed_surface_reaches_the_campaign_pin_gate_too(self):

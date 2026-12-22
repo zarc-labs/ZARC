@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
-project(ZarcNative VERSION 5.0.0 LANGUAGES C CXX)
+project(ZarcNative VERSION 3.0.0 LANGUAGES C CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
@@ -170,7 +170,7 @@ configure_package_config_file(cmake/zarc-native-config.cmake.in
 # static-inline C and header-only C++17 templates, so a rebuilt library never
 # proves the installed headers still match the compiled one and no symbol table
 # exists to diff for SameMajorVersion. Any header-surface change must bump the
-# version; consumers pin 5.0.0 EXACT until that policy changes.
+# version; consumers pin 3.0.0 EXACT until that policy changes.
 write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/ZarcNativeConfigVersion.cmake"
   VERSION "${PROJECT_VERSION}" COMPATIBILITY ExactVersion)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ZarcNativeConfig.cmake"

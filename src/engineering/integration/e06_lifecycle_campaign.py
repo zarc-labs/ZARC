@@ -75,7 +75,7 @@ DEFAULT_CHECK_TIMEOUT_SECONDS = 300
 # Commands the unified CLI routes without a catalog tool entry. The value
 # names the real implementation the route dispatches to.
 SPECIAL_COMMANDS = {
-    ("requirements", "verify"): "docs/verify_requirements_5.py",
+    ("requirements", "verify"): "docs/verify_requirements.py",
     ("exchange", "demo"): "engineering.local_exchange",
 }
 

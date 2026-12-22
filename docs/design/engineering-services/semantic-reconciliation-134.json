@@ -58,7 +58,7 @@
       "state": "DESIGN_OR_DOCUMENT",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/25-dependencies-licensing.md",
+          "path": "docs/architecture/25-dependencies-licensing.md",
           "git_blob": "993a310ab764eb4b22474c8c2571e4745c083633"
         }
       ],
@@ -122,7 +122,7 @@
       "state": "DESIGN_OR_DOCUMENT",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/16-technology-evaluation.md",
+          "path": "docs/architecture/16-technology-evaluation.md",
           "git_blob": "50a5d5796a702123e5183385186470bbf6a769c4"
         }
       ],
@@ -218,7 +218,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/26-commercial.md",
+          "path": "docs/architecture/26-commercial.md",
           "git_blob": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162"
         }
       ],
@@ -240,7 +240,7 @@
       "state": "DESIGN_OR_DOCUMENT",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/30-deployment-profiles.md",
+          "path": "docs/architecture/30-deployment-profiles.md",
           "git_blob": "19f81572355c7759440bead0018998829aaec058"
         }
       ],
@@ -284,7 +284,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0016-governance-records.md",
+          "path": "docs/architecture/adr/ADR-0016-governance-records.md",
           "git_blob": "6082bffcb684be7213c7bb08594892bb288ca71f"
         }
       ],
@@ -306,7 +306,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/25-dependencies-licensing.md",
+          "path": "docs/architecture/25-dependencies-licensing.md",
           "git_blob": "993a310ab764eb4b22474c8c2571e4745c083633"
         }
       ],
@@ -350,7 +350,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/10-data.md",
+          "path": "docs/architecture/10-data.md",
           "git_blob": "fbd1b84378305eb6a97f974a0f7672504cf52be8"
         }
       ],
@@ -372,7 +372,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md",
+          "path": "docs/architecture/adr/ADR-0019-conformance-kit.md",
           "git_blob": "0913815f4eccdf948b9889ac9263b7f3a0bcf196"
         }
       ],
@@ -394,7 +394,7 @@
       "state": "DESIGN_OR_DOCUMENT",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md",
+          "path": "docs/architecture/adr/ADR-0019-conformance-kit.md",
           "git_blob": "0913815f4eccdf948b9889ac9263b7f3a0bcf196"
         }
       ],
@@ -416,7 +416,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/26-commercial.md",
+          "path": "docs/architecture/26-commercial.md",
           "git_blob": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162"
         }
       ],
@@ -544,7 +544,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -566,7 +566,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -588,7 +588,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -632,7 +632,7 @@
       "state": "DESIGN_OR_DOCUMENT",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/21-vv-strategy.md",
+          "path": "docs/architecture/21-vv-strategy.md",
           "git_blob": "ccebf6c3173aaeebed8861bf2fe0691ead54fc75"
         }
       ],
@@ -654,7 +654,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/11-deployment-runtime.md",
+          "path": "docs/architecture/11-deployment-runtime.md",
           "git_blob": "0b4923709e1ab3e4c97babb8b4b6d27450167808"
         }
       ],
@@ -676,7 +676,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/06-software-design.md",
+          "path": "docs/architecture/06-software-design.md",
           "git_blob": "ef2d41cea63ab61c798a927fbbba97898ff498a6"
         }
       ],
@@ -758,7 +758,7 @@
       "state": "DIRECT_PARTIAL",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/30-deployment-profiles.md",
+          "path": "docs/architecture/30-deployment-profiles.md",
           "git_blob": "19f81572355c7759440bead0018998829aaec058"
         },
         {
@@ -826,7 +826,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -848,7 +848,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -870,7 +870,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/11-deployment-runtime.md",
+          "path": "docs/architecture/11-deployment-runtime.md",
           "git_blob": "0b4923709e1ab3e4c97babb8b4b6d27450167808"
         }
       ],
@@ -892,7 +892,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/16-technology-evaluation.md",
+          "path": "docs/architecture/16-technology-evaluation.md",
           "git_blob": "50a5d5796a702123e5183385186470bbf6a769c4"
         }
       ],
@@ -914,7 +914,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -936,7 +936,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -988,7 +988,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1010,7 +1010,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/06-software-design.md",
+          "path": "docs/architecture/06-software-design.md",
           "git_blob": "ef2d41cea63ab61c798a927fbbba97898ff498a6"
         }
       ],
@@ -1032,7 +1032,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/06-software-design.md",
+          "path": "docs/architecture/06-software-design.md",
           "git_blob": "ef2d41cea63ab61c798a927fbbba97898ff498a6"
         }
       ],
@@ -1054,7 +1054,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -1076,7 +1076,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/09-network.md",
+          "path": "docs/architecture/09-network.md",
           "git_blob": "ab7c282377b217181750f8e17683cffc5d9b6608"
         }
       ],
@@ -1098,7 +1098,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/11-deployment-runtime.md",
+          "path": "docs/architecture/11-deployment-runtime.md",
           "git_blob": "0b4923709e1ab3e4c97babb8b4b6d27450167808"
         }
       ],
@@ -1120,7 +1120,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -1142,7 +1142,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/09-network.md",
+          "path": "docs/architecture/09-network.md",
           "git_blob": "ab7c282377b217181750f8e17683cffc5d9b6608"
         }
       ],
@@ -1164,7 +1164,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -1186,7 +1186,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -1208,7 +1208,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/15-ai.md",
+          "path": "docs/architecture/15-ai.md",
           "git_blob": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c"
         }
       ],
@@ -1366,7 +1366,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/10-data.md",
+          "path": "docs/architecture/10-data.md",
           "git_blob": "fbd1b84378305eb6a97f974a0f7672504cf52be8"
         }
       ],
@@ -1388,7 +1388,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -1410,7 +1410,7 @@
       "state": "DESIGN_OR_DOCUMENT",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/16-technology-evaluation.md",
+          "path": "docs/architecture/16-technology-evaluation.md",
           "git_blob": "50a5d5796a702123e5183385186470bbf6a769c4"
         }
       ],
@@ -1432,7 +1432,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -1506,7 +1506,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -1528,7 +1528,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/10-data.md",
+          "path": "docs/architecture/10-data.md",
           "git_blob": "fbd1b84378305eb6a97f974a0f7672504cf52be8"
         }
       ],
@@ -1550,7 +1550,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -1692,7 +1692,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -1714,7 +1714,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1736,7 +1736,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -1758,7 +1758,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -1780,7 +1780,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1802,7 +1802,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1824,7 +1824,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -1846,7 +1846,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1868,7 +1868,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1890,7 +1890,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -1912,7 +1912,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1934,7 +1934,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1956,7 +1956,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -1978,7 +1978,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -2000,7 +2000,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -2044,7 +2044,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/21-vv-strategy.md",
+          "path": "docs/architecture/21-vv-strategy.md",
           "git_blob": "ccebf6c3173aaeebed8861bf2fe0691ead54fc75"
         }
       ],
@@ -2066,7 +2066,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/15-ai.md",
+          "path": "docs/architecture/15-ai.md",
           "git_blob": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c"
         }
       ],
@@ -2088,7 +2088,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/15-ai.md",
+          "path": "docs/architecture/15-ai.md",
           "git_blob": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c"
         }
       ],
@@ -2110,7 +2110,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/15-ai.md",
+          "path": "docs/architecture/15-ai.md",
           "git_blob": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c"
         }
       ],
@@ -2132,7 +2132,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/15-ai.md",
+          "path": "docs/architecture/15-ai.md",
           "git_blob": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c"
         }
       ],
@@ -2154,7 +2154,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/15-ai.md",
+          "path": "docs/architecture/15-ai.md",
           "git_blob": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c"
         }
       ],
@@ -2176,7 +2176,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/15-ai.md",
+          "path": "docs/architecture/15-ai.md",
           "git_blob": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c"
         }
       ],
@@ -2266,7 +2266,7 @@
       "state": "DIRECT_PARTIAL",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/09-network.md",
+          "path": "docs/architecture/09-network.md",
           "git_blob": "ab7c282377b217181750f8e17683cffc5d9b6608"
         },
         {
@@ -2326,7 +2326,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -2348,7 +2348,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -2370,7 +2370,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/12-safety.md",
+          "path": "docs/architecture/12-safety.md",
           "git_blob": "110ad0650ff440e5c11c29dc79834ce3aec9d645"
         }
       ],
@@ -2392,7 +2392,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/17-alternatives.md",
+          "path": "docs/architecture/17-alternatives.md",
           "git_blob": "b4f01233e66790a488ad267eba0833c63fb7d8b2"
         }
       ],
@@ -2414,7 +2414,7 @@
       "state": "DIRECT_PARTIAL",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/30-deployment-profiles.md",
+          "path": "docs/architecture/30-deployment-profiles.md",
           "git_blob": "19f81572355c7759440bead0018998829aaec058"
         },
         {
@@ -2460,7 +2460,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -2482,7 +2482,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/21-vv-strategy.md",
+          "path": "docs/architecture/21-vv-strategy.md",
           "git_blob": "ccebf6c3173aaeebed8861bf2fe0691ead54fc75"
         }
       ],
@@ -2504,7 +2504,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/11-deployment-runtime.md",
+          "path": "docs/architecture/11-deployment-runtime.md",
           "git_blob": "0b4923709e1ab3e4c97babb8b4b6d27450167808"
         }
       ],
@@ -2526,7 +2526,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -2590,7 +2590,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -2612,7 +2612,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/26-commercial.md",
+          "path": "docs/architecture/26-commercial.md",
           "git_blob": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162"
         }
       ],
@@ -2656,7 +2656,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -2716,7 +2716,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/07-hardware-architecture.md",
+          "path": "docs/architecture/07-hardware-architecture.md",
           "git_blob": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a"
         }
       ],
@@ -2738,7 +2738,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -2782,7 +2782,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/26-commercial.md",
+          "path": "docs/architecture/26-commercial.md",
           "git_blob": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162"
         }
       ],
@@ -2804,7 +2804,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/26-commercial.md",
+          "path": "docs/architecture/26-commercial.md",
           "git_blob": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162"
         }
       ],
@@ -2826,7 +2826,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -2848,7 +2848,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/26-commercial.md",
+          "path": "docs/architecture/26-commercial.md",
           "git_blob": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162"
         }
       ],
@@ -2870,7 +2870,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md",
+          "path": "docs/architecture/adr/ADR-0019-conformance-kit.md",
           "git_blob": "0913815f4eccdf948b9889ac9263b7f3a0bcf196"
         }
       ],
@@ -2892,7 +2892,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md",
+          "path": "docs/architecture/adr/ADR-0019-conformance-kit.md",
           "git_blob": "0913815f4eccdf948b9889ac9263b7f3a0bcf196"
         }
       ],
@@ -2914,7 +2914,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0016-governance-records.md",
+          "path": "docs/architecture/adr/ADR-0016-governance-records.md",
           "git_blob": "6082bffcb684be7213c7bb08594892bb288ca71f"
         }
       ],
@@ -2936,7 +2936,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md",
+          "path": "docs/architecture/adr/ADR-0019-conformance-kit.md",
           "git_blob": "0913815f4eccdf948b9889ac9263b7f3a0bcf196"
         }
       ],
@@ -2958,7 +2958,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md",
+          "path": "docs/architecture/adr/ADR-0019-conformance-kit.md",
           "git_blob": "0913815f4eccdf948b9889ac9263b7f3a0bcf196"
         }
       ],
@@ -3046,7 +3046,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/26-commercial.md",
+          "path": "docs/architecture/26-commercial.md",
           "git_blob": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162"
         }
       ],
@@ -3112,7 +3112,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/06-software-design.md",
+          "path": "docs/architecture/06-software-design.md",
           "git_blob": "ef2d41cea63ab61c798a927fbbba97898ff498a6"
         }
       ],
@@ -3172,7 +3172,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -3194,7 +3194,7 @@
       "state": "DIRECT_PARTIAL",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/08-interfaces.md",
+          "path": "docs/architecture/08-interfaces.md",
           "git_blob": "3bc67f25ae42c31a27bf79634d92d84b986f8711"
         },
         {
@@ -3254,7 +3254,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/13-security.md",
+          "path": "docs/architecture/13-security.md",
           "git_blob": "000e90904226353fb3734c1d3fcecf4d615f844e"
         }
       ],
@@ -3276,7 +3276,7 @@
       "state": "SOURCE_REVIEW_REQUIRED",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/10-data.md",
+          "path": "docs/architecture/10-data.md",
           "git_blob": "fbd1b84378305eb6a97f974a0f7672504cf52be8"
         }
       ],
@@ -3298,7 +3298,7 @@
       "state": "EXTERNAL_GATE",
       "reviewed_basis": [
         {
-          "path": "docs/architecture/5.0.0/adr/ADR-0016-governance-records.md",
+          "path": "docs/architecture/adr/ADR-0016-governance-records.md",
           "git_blob": "6082bffcb684be7213c7bb08594892bb288ca71f"
         }
       ],

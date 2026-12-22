@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "359f7cada5d77168afd01888477f5f7186b85fd7",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/13-security.md": "000e90904226353fb3734c1d3fcecf4d615f844e",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/13-security.md": "000e90904226353fb3734c1d3fcecf4d615f844e",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
       "src/engineering/services/trust.py": "99c77268debc788146947d03189be239c10521c7",
       "src/runtime/core/include/zarc/native_trust.h": "bdc3178b633a5c9922edb6f147e832eac6293fea"
     }

@@ -11,8 +11,8 @@ import sys
 
 from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 
-ARCH = Path("docs/architecture/5.0.0")
-SRS = Path("docs/requirements/5.0.0")
+ARCH = Path("docs/architecture")
+SRS = Path("docs/requirements")
 DESIGN = Path("docs/design/engineering-services")
 RID = re.compile(r"ZARC-[A-Z0-9-]+(?:\.\d+)?")
 

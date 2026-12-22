@@ -139,7 +139,7 @@ accident.
 | D-16 | legacy 1.x token residue | `SINGLE_SIDE_MEASURED` |
 | D-17 | catalog truthfulness | `NOT_RUN` |
 | D-18 | cross-repo integration lock | `SINGLE_SIDE_MEASURED` |
-| D-19 | ZARC 5.0.0 requirement trace | `SINGLE_SIDE_MEASURED` |
+| D-19 | ZARC 3.0.0 requirement trace | `SINGLE_SIDE_MEASURED` |
 | D-20 | Studio local-first authoring workflow | `SINGLE_SIDE_MEASURED` |
 | D-21 | dependency direction and cycles | `AGREE_MEASURED` |
 | D-22 | offline conversion and review path | `SINGLE_SIDE_MEASURED` |

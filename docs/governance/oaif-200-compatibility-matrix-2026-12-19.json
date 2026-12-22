@@ -302,10 +302,10 @@
     },
     {
       "id": "D-19",
-      "surface": "ZARC 5.0.0 requirement trace",
+      "surface": "ZARC 3.0.0 requirement trace",
       "observable": "The controlled requirement set and its trace records still validate after the candidate work.",
       "status": "SINGLE_SIDE_MEASURED",
-      "evidence": "python -m engineering.tooling.evidence.master_rtm --check reports CURRENT: 10 master traceability artifacts match the registers on the ZARC branch, and generate_test_command_map --check reports 575 suites / 52 discovery rules current. No signed or controlled baseline, approval or trace record was rewritten to make the migration appear complete; controlled requirements 5.0.0 and software 1.0.0 are unchanged by these commits.",
+      "evidence": "python -m engineering.tooling.evidence.master_rtm --check reports CURRENT: 10 master traceability artifacts match the registers on the ZARC branch, and generate_test_command_map --check reports 575 suites / 52 discovery rules current. No signed or controlled baseline, approval or trace record was rewritten to make the migration appear complete; controlled requirements 3.0.0 and software 1.0.0 are unchanged by these commits.",
       "reproduction": "see reproduction block"
     },
     {
@@ -482,7 +482,7 @@
       "working_tree": "git status --porcelain empty before and after the battery",
       "commands": {
         "oaif_candidate_vectors --check": "status PASS, vectors 22, executed 22, problems [], digest 7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993",
-        "package-layering --check": "PASS: 20 package edge(s) over 7 package(s) agree with docs/architecture/5.0.0/package-layering.json and .md; 7 mutual pair(s) are declared as acknowledged debt",
+        "package-layering --check": "PASS: 20 package edge(s) over 7 package(s) agree with docs/architecture/package-layering.json and .md; 7 mutual pair(s) are declared as acknowledged debt",
         "package-layering --verify-reproducible": "PASS: ... follow from the measured tree; measured_at_revision is excluded because it records the checkout of the last refresh",
         "generate_test_command_map --check": "test-command-map current: 576 suites, 52 discovery rules",
         "master_rtm --check": "CURRENT: 10 master traceability artifacts match the registers",

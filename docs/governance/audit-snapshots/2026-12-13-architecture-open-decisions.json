@@ -19,13 +19,13 @@
     "reviewed_tree": "2d1248f0a887e92c1423f8bf5188070d1c9c422b",
     "requirements_manifest_sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
     "scope": [
-      "Active SRS 5.0.0 terminology revision, requirements, clauses and stakeholder needs",
+      "Active SRS 3.0.0 terminology revision, requirements, clauses and stakeholder needs",
       "Architecture package, decisions, diagrams and deployment profiles",
       "High-level and detailed designs, component designs, interface control documents and H0 designs",
       "Safety and cybersecurity concepts and verification and validation strategy"
     ],
     "formal_approval": "PENDING",
-    "formal_approval_record": "docs/requirements/5.0.0/approval.json",
+    "formal_approval_record": "docs/requirements/3.0.0/approval.json",
     "formal_requirements_signature": "NOT RECORDED",
     "independent_review": "NOT RECORDED",
     "formal_freeze": "NOT RECORDED",

@@ -9,8 +9,8 @@
     "repository": "zarc-labs/ZARC",
     "commit": "a32ae0ae05bcf1dbd3b3d58e1235a46733c8c790",
     "files": {
-      "docs/architecture/5.0.0/28-architecture-finalization.md": "12904d9dab844f5078f0036be3e88cc12aaa96a3",
-      "docs/architecture/5.0.0/review/boundary-review.md": "cc304a0c4fb0ab79cd199ad6b78360170a783069",
+      "docs/architecture/28-architecture-finalization.md": "12904d9dab844f5078f0036be3e88cc12aaa96a3",
+      "docs/architecture/review/boundary-review.md": "cc304a0c4fb0ab79cd199ad6b78360170a783069",
       "src/engineering/simulation/p01_demo.py": "1317eb151ea02f375bcb06e59951100b169b8541"
     }
   },

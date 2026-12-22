@@ -2,7 +2,7 @@
 
 ## Scope and design
 
-Frozen ZARC 5.0.0: CON-023, CON-004, PL-011 (partial); CMP-002 / CMP-001,
+Frozen ZARC 3.0.0: CON-023, CON-004, PL-011 (partial); CMP-002 / CMP-001,
 INT-003 / INT-004 / INT-001, ADR-0003. This host fixture is not the native
 20-byte wire codec, a generated binding, a transport, or an operation authority.
 Normative format reference: RFC 8949 (December 2020), sections 3 and 4.2.1,

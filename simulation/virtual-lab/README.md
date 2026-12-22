@@ -90,7 +90,7 @@ Accepted criteria require admitted virtual models and retained native evidence:
 one candidate link record for each of the 426 controlled obligations (380 parent requirements + 46
 clauses). 420 records name candidate source paths; the six scope-`PORT` obligations `ZARC-ADOPT-081`,
 `ZARC-TEC-009` and `ZARC-OUT-001/004/010/013` name none, and 71 name no test path.
-`docs/requirements/5.0.0/trace.csv` records all 380 parent requirements with `Evidence: NOT RUN`, so no
+`docs/requirements/trace.csv` records all 380 parent requirements with `Evidence: NOT RUN`, so no
 obligation has a verification disposition. Mapping makes automated verification possible once execution
 evidence exists; it verifies nothing by itself.
 

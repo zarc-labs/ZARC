@@ -102,7 +102,7 @@
       "approved_exceptions": ["formal approval remains PENDING; baseline state unchanged by this registry"],
       "disposition": "DEFINED",
       "responsible_issues": ["ZARC #345 (CLOSED, historical citation)"],
-      "evidence": "docs/requirements/5.0.0 records at 2eb68bfb"
+      "evidence": "docs/requirements records at 2eb68bfb"
     },
     {
       "id": "CMP-X10",

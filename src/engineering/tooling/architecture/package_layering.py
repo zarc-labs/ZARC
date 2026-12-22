@@ -20,8 +20,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[4]
 SRC = "src/engineering"
-MODEL_REL = "docs/architecture/5.0.0/package-layering.json"
-DOC_REL = "docs/architecture/5.0.0/package-layering.md"
+MODEL_REL = "docs/architecture/package-layering.json"
+DOC_REL = "docs/architecture/package-layering.md"
 SCHEMA = "zarc.package-layering/1.0.0"
 MARK_BEGIN = "<!-- package-layering:census:start -->"
 MARK_END = "<!-- package-layering:census:end -->"

@@ -25,7 +25,7 @@ Applicability ALL. Claim scope: Core.
 Requirement The input shall be
 bounded.
 Pre-freeze review | Page 2
-\fZARC 5.0.0 | Software Requirements Specification
+\fZARC 3.0.0 | Software Requirements Specification
 Acceptance Reject 101.
 ZARC-TEST-001.1 · H1 Verify independently.
 Clause acceptance Record verdict.
@@ -113,7 +113,7 @@ Stakeholder need N01 · N02
             ("requirements approval is pending", "requirements approval is complete", "approval record"),
             ("Terminology revision \u00b7 pending approval", "Terminology revision \u00b7 approved", "approval record"),
             ("Term Meaning", "Term Meaning\nUNEXPECTED Improper first entry.", "vocabulary"),
-            ("Document identity ZARC-SRS-5.0.0", "Document identity ZARC-SRS-4.0.0", "document identity"),
+            ("Document identity ZARC-SRS-3.0.0", "Document identity ZARC-SRS-4.0.0", "document identity"),
         )
         vocabulary_section = re.search(
             r"^7\.1 Applicability vocabulary\s*$\n(.*?)^7\.2 Roles and decision authority\s*$",

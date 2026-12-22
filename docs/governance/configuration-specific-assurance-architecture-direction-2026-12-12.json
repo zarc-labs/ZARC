@@ -9,8 +9,8 @@
     "repository": "zarc-labs/ZARC",
     "commit": "ce53363b51cb3bc48665fd72c9b3de2290251277",
     "files": {
-      "docs/architecture/5.0.0/12-safety.md": "60844ab47c5de56ed136ed79fb41128a1fd5ec94",
-      "docs/architecture/5.0.0/13-security.md": "48fa013df18d3b168ae7fde370de97195b703e53",
+      "docs/architecture/12-safety.md": "60844ab47c5de56ed136ed79fb41128a1fd5ec94",
+      "docs/architecture/13-security.md": "48fa013df18d3b168ae7fde370de97195b703e53",
       "docs/design/assurance-review-inputs.md": "5550db7301ceb8039049270a7ad5061d2410be34",
       "docs/governance/cr-001-safety-qualification-direction.json": "66ecb412f73ab89bb14758d048aaead389d73b1d",
       "docs/governance/cr-007-device-trust-direction.json": "12465497c8510242bd4414b08c8377c27cf129e1",

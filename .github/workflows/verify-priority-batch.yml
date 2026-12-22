@@ -154,7 +154,7 @@ jobs:
               if checkout_identity(Path.cwd()) != revision:
                   raise SystemExit("checkout changed during verification")
               manifest = subprocess.check_output(
-                  ["git", "rev-parse", "HEAD:docs/requirements/5.0.0/manifest.json"],
+                  ["git", "rev-parse", "HEAD:docs/requirements/manifest.json"],
                   text=True).strip()
               report = dict(schema="zarc.priority-execution/1", source_commit=revision,
                             requirements_manifest_blob=manifest, python=sys.version,

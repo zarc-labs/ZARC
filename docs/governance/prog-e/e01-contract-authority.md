@@ -172,7 +172,7 @@ and retires nothing.
 | Consumer authorization | **NOT_AUTHORIZED** |
 
 Version identities stay distinct and are not interchangeable: ZARC software
-`1.0.0`, ZARC requirements `5.0.0`, OAIF candidate `2.0.0`, and ZARC-Studio's
+`1.0.0`, ZARC requirements `3.0.0`, OAIF candidate `2.0.0`, and ZARC-Studio's
 own version. Nothing in this section bumps any of them.
 
 ### 8.2 Gate state, verbatim from OAIF `governance/release-gates.json`

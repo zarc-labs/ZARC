@@ -8,7 +8,7 @@ import subprocess
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[4]
-REQ = ROOT / "docs/requirements/5.0.0"
+REQ = ROOT / "docs/requirements"
 REQ_ID = r"ZARC-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]+"
 EXTRACT_TIMEOUT_SECONDS = 120
 COVER_LIMIT = (

@@ -4,7 +4,7 @@
   "title": "Automotive network communication virtual completion",
   "branch": "prog-b/b05-automotive-networking",
   "base": "origin/main 8101c5bd",
-  "protocol_scope_source": "docs/requirements/5.0.0/requirements.csv Applicability SELECTED tokens (READ-ONLY)",
+  "protocol_scope_source": "docs/requirements/requirements.csv Applicability SELECTED tokens (READ-ONLY)",
   "selected_protocols": [
     {"protocol": "CAN / CAN FD", "requirement": "ZARC-ADOPT-011", "selected": true, "virtual_realization": "src/runtime/core/bindings/canfd + CTest test_canfd_link; physical bus verification deferred"},
     {"protocol": "ISO-TP", "requirement": "ZARC-CON-019", "selected": true, "virtual_realization": "src/runtime/core/src/isotp.c + CTest contract_path"},

@@ -2,14 +2,14 @@
 
 Status: Maintainer approval recorded; formal independent review and release readiness remain outstanding. Readiness statement for the H0 increment only.
 
-Reviewed source: `73ff514c03e1590d2449a8dddcc411dbf565546c` (2026-12-08); see the [maintainer decision](../../architecture/5.0.0/baseline.json).
+Reviewed source: `73ff514c03e1590d2449a8dddcc411dbf565546c` (2026-12-08); see the [maintainer decision](../../architecture/baseline.json).
 
 ## 1. Current status
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Requirements 5.0.0 | Maintainer decision recorded; formal signature pending | `docs/requirements/5.0.0/` |
-| System architecture | Draft `5.0.0-draft.1`; internal review complete; independent review NOT performed | `docs/architecture/5.0.0/review-record.md` |
+| Requirements 3.0.0 | Maintainer decision recorded; formal signature pending | `docs/requirements/` |
+| System architecture | Draft `3.0.0-draft.1`; internal review complete; independent review NOT performed | `docs/architecture/review-record.md` |
 | Software architecture | Draft; same review status | architecture package |
 | H0 detailed design | Maintainer decision recorded for DD-001..DD-010; formal review pending | this directory |
 | H0 prototype | Integrated candidate; historical synthetic feasibility run on PR #316 and subsequent development CI | [Prototype CI at 97b58f5](https://github.com/zarc-labs/ZARC/actions/runs/47427465575) |

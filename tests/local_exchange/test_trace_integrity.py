@@ -9,7 +9,7 @@ class Workspace:
     workspace_id = "WS-TEST"
     configuration_id = "CFG-TEST"
     profiles = ["H0"]
-    manifest = {"requirement_set": "requirements-v5.0.0"}
+    manifest = {"requirement_set": "requirements-v3.0.0"}
 
     def __init__(self):
         self.data = {
@@ -24,7 +24,7 @@ class Workspace:
                 "configuration_id": "CFG-TEST", "scope": {"configuration_id": "CFG-TEST", "requirement_ids": ["R"]},
                 "result_state": "PASS"}]},
             "conformance": {"configuration_id": "CFG-TEST", "profiles": ["H0"],
-                "requirement_set": "requirements-v5.0.0", "evidence_ids": []},
+                "requirement_set": "requirements-v3.0.0", "evidence_ids": []},
         }
 
     def role(self, name):

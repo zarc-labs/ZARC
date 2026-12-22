@@ -15,7 +15,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "stakeholder_need_traceability",
@@ -25,7 +25,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "obligation_candidate_link_coverage",
@@ -35,7 +35,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "architecture_allocation_coverage",
@@ -45,7 +45,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "source_realization_traceability",
@@ -55,7 +55,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 98.1,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "unit_selector_traceability",
@@ -65,7 +65,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 84.8,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "test_path_traceability",
@@ -75,7 +75,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 98.6,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "executed_verification_coverage",
@@ -85,7 +85,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "evidence_integrity",
@@ -95,7 +95,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "integration_verification_coverage",
@@ -105,7 +105,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "physical_verification_planning",
@@ -115,7 +115,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "unreviewed_blanket_allocations",
@@ -125,7 +125,7 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "cross_repo_mirror_coverage_studio",
@@ -135,7 +135,7 @@
       "exclusions": "ZARC-Studio register is an external repository",
       "exclusion_justification": "only in-repo mirror rows resolve inside this repository; the external total is a recorded reference (Studio main c9865d9, read 2026-12-16)",
       "value": 100.0,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     },
     {
       "name": "cross_repo_mirror_coverage_oaif",
@@ -145,7 +145,7 @@
       "exclusions": "OAIF authoritative inventory not independently pinned",
       "exclusion_justification": "mirror count only; coverage unavailable",
       "value": null,
-      "baseline": "5.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
     }
   ],
   "reconciliation": {
@@ -200,7 +200,7 @@
     "requirements_fully_verified": 0,
     "executed_evidence_rows": 0,
     "program_completion_claim_supported": false,
-    "statement": "The SRS 5.0.0 baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred."
+    "statement": "The SRS 3.0.0 baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred."
   },
   "limitations": [
     "Candidate links identify partial design and implementation, not verified coverage.",

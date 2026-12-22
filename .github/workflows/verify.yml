@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-name: Verify 5.0.0 requirements
+name: Verify 3.0.0 requirements
 on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils
           pdftotext -v
-      - name: Verify the exact 5.0.0 register and its rendered publications
+      - name: Verify the exact 3.0.0 register and its rendered publications
         run: |
           python3 -m engineering requirements verify
           python3 -m engineering publication verify-publications

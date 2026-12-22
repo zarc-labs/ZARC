@@ -594,7 +594,7 @@
       "type": "commit"
     },
     {
-      "ref": "refs/tags/requirements-v5.0.0",
+      "ref": "refs/tags/requirements-v3.0.0",
       "object": "ceec6f61860ffd3cd5a6f7ee27c678ae7d284592",
       "type": "commit"
     }

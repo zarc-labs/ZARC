@@ -77,7 +77,7 @@ The ZARC repository implements security and reliability measures through archite
 
 ### 3.3 Git Commit Signatures
 
-- `.github/allowed-signers/requirements-v5.0.0` defines accepted signers
+- `.github/allowed-signers/requirements-v3.0.0` defines accepted signers
 - `verify-signed-records.yml` workflow validates signed records
 - REUSE.toml provides SPDX license annotations
 

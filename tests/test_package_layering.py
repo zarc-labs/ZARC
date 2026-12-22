@@ -307,7 +307,7 @@ class CommittedModelTests(unittest.TestCase):
         self.assertEqual(gate.module_cycles(gate.module_graph(ROOT / gate.SRC)), [])
 
     def test_restated_documentation_keeps_the_historical_claim_visible(self):
-        architecture = (ROOT / "docs/architecture/5.0.0/05-system-architecture.md").read_text(
+        architecture = (ROOT / "docs/architecture/05-system-architecture.md").read_text(
             encoding="utf-8")
         self.assertNotIn("The layering is enforced by dependency direction", architecture)
         self.assertIn("package layering model", architecture)

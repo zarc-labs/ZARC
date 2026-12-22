@@ -18,14 +18,14 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVIEW_CSV = ROOT / "docs/architecture/5.0.0/review/allocation-review.csv"
-CLAUSE_TRACE = ROOT / "docs/architecture/5.0.0/traceability/clause-traceability.csv"
+REVIEW_CSV = ROOT / "docs/architecture/review/allocation-review.csv"
+CLAUSE_TRACE = ROOT / "docs/architecture/traceability/clause-traceability.csv"
 
 # Documents that describe the blanket allocation review population.
 GUARDED_DOCS = (
-    "docs/architecture/5.0.0/README.md",
-    "docs/architecture/5.0.0/conventions.md",
-    "docs/architecture/5.0.0/traceability/traceability-report.md",
+    "docs/architecture/README.md",
+    "docs/architecture/conventions.md",
+    "docs/architecture/traceability/traceability-report.md",
     "src/engineering/tooling/architecture/verify_allocation_review.py",
     "src/engineering/tooling/pipeline/verify_freeze_readiness.py",
 )
@@ -89,7 +89,7 @@ def findings(root: Path = ROOT) -> list[str]:
                     errors.append(f"{relative}:{number}: asserts {pattern.pattern!r}, "
                                   "which the AI-delegated rows do not support")
     counts = delegation_counts()
-    report = Path(root) / "docs/architecture/5.0.0/traceability/traceability-report.md"
+    report = Path(root) / "docs/architecture/traceability/traceability-report.md"
     if report.is_file():
         text = report.read_text(encoding="utf-8")
         stated = re.search(r"delegated owner / agent-executed: (\d+)", text)
@@ -163,7 +163,7 @@ class BlanketClauseScopeTests(unittest.TestCase):
 
         scratch = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, scratch, True)
-        target = scratch / "docs/architecture/5.0.0/traceability/clause-traceability.csv"
+        target = scratch / "docs/architecture/traceability/clause-traceability.csv"
         target.parent.mkdir(parents=True)
         shutil.copyfile(CLAUSE_TRACE, target)
         with target.open("a", encoding="utf-8", newline="") as stream:
@@ -183,7 +183,7 @@ class BlanketClauseScopeTests(unittest.TestCase):
 
         scratch = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, scratch, True)
-        target = scratch / "docs/architecture/5.0.0/traceability/clause-traceability.csv"
+        target = scratch / "docs/architecture/traceability/clause-traceability.csv"
         target.parent.mkdir(parents=True)
         with CLAUSE_TRACE.open(encoding="utf-8", newline="") as stream:
             rows = list(_csv.DictReader(stream))

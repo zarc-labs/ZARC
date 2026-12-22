@@ -7,7 +7,7 @@ from work_package_trace import assess
 
 class WorkPackageTraceTests(unittest.TestCase):
     def fixture(self,root):
-        controlled=root/"docs/requirements/5.0.0"
+        controlled=root/"docs/requirements"
         controlled.mkdir(parents=True)
         (controlled/"requirements.csv").write_text("ID\nREQ-1\nREQ-2\n")
         (controlled/"clauses.csv").write_text("Clause_ID\nCLAUSE-1\n")

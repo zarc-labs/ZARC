@@ -1,4 +1,4 @@
-# ZARC 5.0.0 - Master Traceability Matrix
+# ZARC 3.0.0 - Master Traceability Matrix
 
 **Generated directory.** Every file under `reports/`, `mappings/` and
 `manifest.json` is rewritten by
@@ -15,7 +15,7 @@ python -m engineering evidence master-rtm --check
 
 which fails when a committed file no longer matches the controlled registers at
 the current revision. This directory is derived reporting output; the controlled
-registers under `docs/requirements/5.0.0/` and the design, architecture, review
+registers under `docs/requirements/` and the design, architecture, review
 and task registers remain authoritative and are never modified here.
 
 ## What the matrix contains
@@ -25,8 +25,8 @@ One row per obligation at obligation granularity, five row classes tallied in
 
 | Row class | Count | Source |
 | --- | ---: | --- |
-| `BASELINE_REQUIREMENT` | 382 | `docs/requirements/5.0.0/requirements.csv` |
-| `BASELINE_CLAUSE` | 46 | `docs/requirements/5.0.0/clauses.csv` |
+| `BASELINE_REQUIREMENT` | 382 | `docs/requirements/requirements.csv` |
+| `BASELINE_CLAUSE` | 46 | `docs/requirements/clauses.csv` |
 | `CROSS_REPO_CANDIDATE` | 161 | `docs/governance/master-task-register.csv` mirror rows (71 ZARC-Studio `STU-*`, 90 OAIF `OAIF-REQ-C*` candidate rows) |
 
 The normalized tables under `mappings/` stay authoritative for individual

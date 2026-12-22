@@ -11,13 +11,13 @@
    "repository": "zarc-labs/ZARC",
    "commit": "927fdbc475a0560980148e0b83eef66373769d52",
    "files": {
-    "docs/requirements/5.0.0/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd",
-    "docs/requirements/5.0.0/manifest.json": "c65474ec631c24de0965c477aeeeff53bb473060",
+    "docs/requirements/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd",
+    "docs/requirements/manifest.json": "c65474ec631c24de0965c477aeeeff53bb473060",
     "docs/governance/requirements-completeness-proposals-2026-12-12.json": "06b676455a71a40a99f3ece00f83f3b43f26401e",
     "docs/governance/requirements-quality-review-2026-12-12.json": "fdbcf0918d059e0ce290d3c7beeef4840d8c3a0e",
-    "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+    "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
     "docs/governance/requirements-consolidation-audit-2026-12-12.json": "b7efadc69ca247c2e8cd47087dc50b12b8b47307",
-    "docs/architecture/5.0.0/28-architecture-finalization.md": "12904d9dab844f5078f0036be3e88cc12aaa96a3"
+    "docs/architecture/28-architecture-finalization.md": "12904d9dab844f5078f0036be3e88cc12aaa96a3"
    }
   },
   {

@@ -9,10 +9,10 @@ null. All nine requirement records are DRAFT, with NOT RUN evidence in both
 the register and trace. The verification methods agree.
 
 Source identities:
-- `docs/requirements/5.0.0/requirements.csv`: `ca1cb795f040ca570d81c2a241ca0770ec75cb7a`
-- `docs/requirements/5.0.0/trace.csv`: `2de7ab245fb60030bf156d7d7eb1c797afcaf5db`
-- `docs/requirements/5.0.0/approval.json`: `caf64f6261756d0e332fe61703adc0c9655809bd`
-- `docs/requirements/5.0.0/README.md`: `2f633bb46e5228bd8ceed03b6e11d1f61f384081`
+- `docs/requirements/requirements.csv`: `ca1cb795f040ca570d81c2a241ca0770ec75cb7a`
+- `docs/requirements/trace.csv`: `2de7ab245fb60030bf156d7d7eb1c797afcaf5db`
+- `docs/requirements/approval.json`: `caf64f6261756d0e332fe61703adc0c9655809bd`
+- `docs/requirements/README.md`: `2f633bb46e5228bd8ceed03b6e11d1f61f384081`
 
 | Requirement / verification ID | Review evidence (limited scope) | Remaining acceptance gap |
 | --- | --- | --- |

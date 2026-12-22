@@ -33,7 +33,7 @@ Domain experts who provide technical review on specific areas:
 
 ### Requirements Changes
 
-Requirements changes follow the controlled process in the [requirements register](docs/requirements/5.0.0/README.md):
+Requirements changes follow the controlled process in the [requirements register](docs/requirements/README.md):
 
 1. Propose changes via issue or discussion
 2. Impact analysis across affected requirements and clauses
@@ -81,7 +81,7 @@ Exercise restoration in an isolated authorized environment with a second organiz
 
 ### Requirements Baseline
 
-Approved requirements baselines are versioned (e.g., 5.0.0). The active terminology revision remains pending formal signing and freeze. Each published, approved baseline:
+Approved requirements baselines are versioned (e.g., 3.0.0). The active terminology revision remains pending formal signing and freeze. Each published, approved baseline:
 
 - Has a unique tag in the repository
 - Includes approval decision record
@@ -117,7 +117,7 @@ artifact.
 Historical names are preserved: earlier ZARC release tags attached the
 checksum file as `SHA256SUMS` (no extension) — observed for
 `requirements-v1.0.0`, `requirements-v1.1.0` and `architecture-v1.0.0`
-(release asset listing checked 2026-12-17). The `requirements-v5.0.0`
+(release asset listing checked 2026-12-17). The `requirements-v3.0.0`
 release already uses `SHA256SUMS.txt`. Published tags and their assets are
 immutable, so historical checksum files are never renamed or re-published;
 the naming convention applies only to artifacts published after this record.

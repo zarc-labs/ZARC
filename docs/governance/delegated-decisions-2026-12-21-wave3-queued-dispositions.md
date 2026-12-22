@@ -22,7 +22,7 @@ block was re-measured inside the block, not inherited from the brief.
 No human identity is asserted anywhere in this record. There is no `reviewer`,
 `review_date`, `approver` or `signer` field, and none was written. An
 agent-authored record is not an independent human review. The §30 baseline
-state is untouched: `docs/requirements/5.0.0/approval.json` remains
+state is untouched: `docs/requirements/approval.json` remains
 `status: PENDING`, `signer: null`, `selected_scope: null`;
 `product_acceptance` remains `NOT RUN`; conformance remains `C0`; formal
 requirements signing remains `NOT RECORDED`. No input was fabricated: no
@@ -30,7 +30,7 @@ decision below needed `selected_scope`, and none was invented.
 
 ---
 
-## 1. D-01 (ZARC limb) — DLT is a deliberate exclusion from the 5.0.0 baseline
+## 1. D-01 (ZARC limb) — DLT is a deliberate exclusion from the 3.0.0 baseline
 
 **Disposition: DELIBERATE EXCLUSION — an admitted gap with a named next
 action. DLT was NOT enabled.**
@@ -45,7 +45,7 @@ Measurement at `116b92cd`:
   (`find . -name vsomeip.json -not -path './.git/*'` returns exactly one
   path). The same file carries `"service-discovery": {"enable": "false"}` at
   lines 29-31, which §4 of this record relies on.
-- `grep -icw dlt docs/requirements/5.0.0/requirements.csv` returns `0`. No
+- `grep -icw dlt docs/requirements/requirements.csv` returns `0`. No
   requirement names DLT, and a broadened search of the register for a logging
   obligation returns none.
 - The only files under `src/` naming `dlt`/`DLT` are the two configuration
@@ -57,7 +57,7 @@ no requirement names DLT would be an unspecified normative change made
 silently, so this record does not make it. The exclusion is recorded in ZARC's
 own disposition vocabulary — the same ADMITTED GAP / NEXT ACTION form the Wave
 2 addendum uses for obligations with no defensible realizer — applied here to
-a capability rather than an obligation: the 5.0.0 baseline admits no DLT
+a capability rather than an obligation: the 3.0.0 baseline admits no DLT
 logging transport, the configuration says so explicitly, and the gap is
 owned rather than silent.
 
@@ -78,7 +78,7 @@ section is an admission, qualification, enablement or support claim for DLT.
 The brief directed: implement the XCP tests; if XCP already has tests, report
 that and stop for this decision. Re-measured at `116b92cd`:
 
-- `grep -in xcp docs/requirements/5.0.0/requirements.csv` returns exactly one
+- `grep -in xcp docs/requirements/requirements.csv` returns exactly one
   mention: `ZARC-SVC-014` (line 230), "ZARC shall limit selected
   measurement/calibration interfaces, including XCP/A2L, to approved typed data
   and calibration operations within allocated authority". Premise TRUE.
@@ -131,15 +131,15 @@ source. This section claims no progress on it.
 
 ---
 
-## 3. D-03 — ASAM ODS / MCD / OPC UA: out-of-scope disposition for the frozen 5.0.0 baseline
+## 3. D-03 — ASAM ODS / MCD / OPC UA: out-of-scope disposition for the frozen 3.0.0 baseline
 
-**Disposition: OUT OF SCOPE for the frozen 5.0.0 baseline, with a named future
+**Disposition: OUT OF SCOPE for the frozen 3.0.0 baseline, with a named future
 action. The normative addition is a hand-back: recorded here, not done.**
 
 Measurement at `116b92cd`:
 
 - `grep -in "asam ods\|measurement data\|opc ua\|OPC-UA"
-  docs/requirements/5.0.0/requirements.csv` returns no match: **0 mentions**.
+  docs/requirements/requirements.csv` returns no match: **0 mentions**.
   Premise TRUE.
 - `src/` hits, per term: `asam ods` 0, `MCD` 0, `opc ua`/`OPC UA` 0 — but the
   blanket **"0 hits in src/" premise is false for OPC UA**.
@@ -151,7 +151,7 @@ Measurement at `116b92cd`:
   runtime or engineering implementation. ASAM ODS and MCD still have 0 `src/`
   hits. The correction changes the wording of the disposition, not its outcome.
 - Docs-only presence, as the brief states, with one refinement.
-  `docs/architecture/5.0.0/16-technology-evaluation.md:67` names "ASAM MCD-2 MC
+  `docs/architecture/16-technology-evaluation.md:67` names "ASAM MCD-2 MC
   / ODX / SOVD" as interop targets for engineering exchange; that chapter does
   **not** name ASAM ODS or OPC UA. `docs/upstream/oaif-2.0.0/bindings/catalog.json`
   names "ASAM MCD-2 MC / A2L" (line 668) and "OPC UA and companion models"
@@ -168,7 +168,7 @@ Measurement at `116b92cd`:
 
 Recorded disposition, in ZARC's vocabulary: none of ASAM ODS, ASAM MCD (beyond
 the MCD-2 MC interop-target row ARC-016 already carries) or OPC UA is a
-selected capability of the frozen 5.0.0 baseline. The baseline carries no
+selected capability of the frozen 3.0.0 baseline. The baseline carries no
 requirement for them; the tree carries no implementation beyond the OAIF
 candidate vector schemas and the upstream catalog references. This is a scope
 statement about a frozen register, not a rejection of the technologies.
@@ -195,7 +195,7 @@ normative addition is a hand-back. The frozen register is not amended.**
 The brief's premise — "the capability is real and tested, the specification is
 absent" — is **half false**. Measured at `116b92cd`:
 
-- `grep -in "some/ip-sd" docs/requirements/5.0.0/requirements.csv` returns no
+- `grep -in "some/ip-sd" docs/requirements/requirements.csv` returns no
   match: the literal token **SOME/IP-SD has 0 mentions**. Premise TRUE.
   Repo-wide the token appears exactly once, in
   `docs/upstream/oaif-2.0.0/bindings/catalog.json:185`.
@@ -260,7 +260,7 @@ traceability row was rewritten.
 Re-measured inside this decision block at the wave-3 base
 `116b92cd7019691abf112a496a03a67c2269c885`, against
 `docs/design/engineering-services/candidate-implementation-links.json` and
-`docs/requirements/5.0.0/requirements.csv` plus `clauses.csv`.
+`docs/requirements/requirements.csv` plus `clauses.csv`.
 
 **The brief's premise is false at this revision, in the direction of being
 stale rather than wrong.** The brief lists nine obligations with no test
@@ -507,7 +507,7 @@ must be last.
 - It did not bind the B05 native test family (§4 next action), the orphan
   `tests/engineering_services/test_engineering_client_access.py` suite (§2
   next action), or the `ZARC-ADOPT-032` source-side gap (§5.2.6).
-- It did not touch `docs/requirements/5.0.0/approval.json`
+- It did not touch `docs/requirements/approval.json`
   (`status: PENDING`, `signer: null`, `selected_scope: null`), the §30
   baseline state, or any human identity record. No `reviewer`, `review_date`,
   `approver` or `signer` value appears anywhere in this wave's changes.

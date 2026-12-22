@@ -21,7 +21,7 @@ except ModuleNotFoundError:  # Python 3.10 ships no standard TOML reader
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-REQ_DIR = ROOT / "docs" / "requirements" / "5.0.0"
+REQ_DIR = ROOT / "docs" / "requirements" / "3.0.0"
 
 
 def _read(relative: Path) -> str:
@@ -85,7 +85,7 @@ class ReleaseIdentityTests(unittest.TestCase):
     """ZARC-R3-GV-05.1: stable clause IDs, compatibility impact and migration
     path with an immutable release identity for each normative change."""
 
-    MAPPING = REQ_DIR / "mapping-1.0.0-to-5.0.0.csv"
+    MAPPING = REQ_DIR / "requirement-id-mapping.csv"
     MANIFEST = REQ_DIR / "manifest.json"
 
     def _register_ids(self):

@@ -43,7 +43,7 @@ def analyze(rows):
 
 
 def read_rows():
-    directory = ROOT / "docs/requirements/5.0.0"
+    directory = ROOT / "docs/requirements"
     for filename, kind, key in (("requirements.csv", "requirement", "ID"),
                                 ("clauses.csv", "clause", "Clause_ID")):
         with (directory / filename).open(encoding="utf-8-sig", newline="") as stream:

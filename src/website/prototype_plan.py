@@ -1,7 +1,7 @@
 """Proposed first prototype plan, not an approved design or executed test."""
 from __future__ import annotations
 
-from .data import REPO, Site
+from .data import REPO, VERSION, Site
 from .layout import e, page, section, status_tags, table, req_list
 from .architecture_sections import frame, node, chain, bullets
 
@@ -65,7 +65,7 @@ def prototype(site: Site) -> str:
         alloc = site.allocation_by_id[r["ID"]]
         h0_rows.append([req_list(site,r["ID"]), e(r["Requirement"]), e(r["Verification_method"]), e(alloc["Component_ID"]), e(r["Evidence"])])
     base = f"{REPO}/blob/{e(site.checkout)}/docs/"
-    body = f"""<section class="arc-head"><div class="wrap"><p class="arc-index">ZARC 5.0.0 / IMPLEMENTATION PLAN</p>
+    body = f"""<section class="arc-head"><div class="wrap"><p class="arc-index">ZARC 3.0.0 / IMPLEMENTATION PLAN</p>
 <h1>First prototype</h1><p class="lead">From the active requirements to one executable engineering workflow, then a bounded embedded laboratory reference. Start small, measure the result and retain independent authority.</p>
 <div class="status-row">{status_tags(site)}</div>
 <p class="arc-figure-note">Proposed preparation plan · DD-001–010 identify detailed-design work products; maintainer decision: {e(site.maintainer_status)}; independent review remains separate. The H0 candidate host workflow and virtual ECU fixtures exist; no physical validation or product acceptance is demonstrated.</p></div></section>
@@ -73,7 +73,7 @@ def prototype(site: Site) -> str:
 <a href="#position">SDLC position</a><a href="#h0">H0 workflow</a><a href="#lab">Embedded lab</a><a href="#hardware">Hardware candidates</a><a href="#repository">Repository layout</a><a href="#deliverables">Detailed design</a><a href="#schedule">Schedule</a><a href="#next">Next decision</a></nav></div>"""
     steps = [
         ("Concept and feasibility", "Initial assessment completed; limited repository/tool experiments only."),
-        ("System requirements", f"5.0.0 terminology revision {site.requirements_status}. Product acceptance {site.approval['decision']['acceptance_evidence']}."),
+        ("System requirements", f"{VERSION} terminology revision {site.requirements_status}. Product acceptance {site.approval['decision']['acceptance_evidence']}."),
         ("System architecture", f"Maintainer decision: {site.maintainer_status}; independent review pending."),
         ("Software architecture", f"Maintainer decision: {site.maintainer_status}; independent review pending."),
         ("Detailed design", f"DD-001–010 are available; maintainer decision: {site.maintainer_status}; independent review pending."),
@@ -122,7 +122,7 @@ def prototype(site: Site) -> str:
         '<p>Schedule FE-004–006 only after architecture approval and admission of the selected reference configuration. These are bounded feasibility experiments, not full LAB acceptance.</p>'+
         table(["Experiment","Objective","Required observations"],[[e(x) for x in r] for r in experiments],caption="ARC-022 planned laboratory experiments; NOT RUN")+
         '<div class="arc-metrics">'+"".join(f'<div><strong>{e(value)}</strong><span>{req_list(site,ident)} · {e(desc)}</span></div>' for ident,value,desc in metrics)+'</div><p class="note">Requirements targets, not measured performance. The final physical workload, measurement method, hardware and approval role must be recorded.</p>'+
-        f'<p class="arc-source"><a href="{base}architecture/5.0.0/22-feasibility.md">ARC-022 feasibility</a> · <a href="architecture-software.html#execution">Execution architecture</a> · <a href="architecture-hardware.html">Hardware architecture</a></p>',anchor="lab",kicker="03 / conditional laboratory phase")
+        f'<p class="arc-source"><a href="{base}architecture/22-feasibility.md">ARC-022 feasibility</a> · <a href="architecture-software.html#execution">Execution architecture</a> · <a href="architecture-hardware.html">Hardware architecture</a></p>',anchor="lab",kicker="03 / conditional laboratory phase")
     hardware = [
         ("Zephyr-supported MCU development board","STM32 Nucleo H7 class or equivalent; candidate only.","LAB"),
         ("Logic analyzer / timing instrument","Independent timing and output measurement; validate uncertainty.","LAB"),
@@ -139,6 +139,6 @@ def prototype(site: Site) -> str:
     body += section("Indicative development schedule",timeline()+'<p class="note">An illustrative 12-week engineering scenario from the proposal, not a deadline or commitment. The H0 candidate slice exists for the synthetic scope; further H0 work and the LAB experiments require architecture approval, and H1 needs genuine independent participation and may take substantially longer. Replan whenever gates, availability or evidence dictate.</p>',anchor="schedule",kicker="07 / sequencing")
     body += section("Next action and definition of success",'<div class="card"><h3>Resolve the decisions recorded in DD-001 through DD-010</h3><p>The ten detailed-design documents are available for the recorded maintainer decision; formal independent review remains outstanding. The H0 candidate slice is implemented and passes its synthetic tests; this page does not approve the design or change that status.</p><p>Architecture review, schema language, supported host, applicable ICDs and physical lab admission remain outstanding. Record the accountable decisions before further H0 changes or laboratory work.</p></div>'+
         '<h3>What a meaningful prototype should demonstrate</h3>'+bullets(["Exchange authorized engineering artifacts without modifying the original workspace.","Detect incompatible configurations and conflicting engineering inputs.","Trace changes to affected verification evidence while preserving unresolved states.","Execute portable embedded software using native Zephyr at the admitted LAB scope.","Capture actual observations and enable independently reproducible verification.","Keep simulated and physical evidence distinguishable; recipient acceptance remains a separate decision."])+
-        f'<p class="arc-source"><a href="{base}overview/development-plan.md">First delivery plan</a> · <a href="{base}architecture/5.0.0/27-readiness.md">ARC-027 readiness</a> · <a href="{base}architecture/5.0.0/24-change-requests.md">ARC-024 open decisions</a> · <a href="transparency.html">Project status</a></p>',anchor="next",kicker="08 / decision gate")
+        f'<p class="arc-source"><a href="{base}overview/development-plan.md">First delivery plan</a> · <a href="{base}architecture/27-readiness.md">ARC-027 readiness</a> · <a href="{base}architecture/24-change-requests.md">ARC-024 open decisions</a> · <a href="transparency.html">Project status</a></p>',anchor="next",kicker="08 / decision gate")
     body += section("Virtual Development Centre — Engineering Studio", '<p><a href="engineering-studio.html">Open the Engineering Studio project editor</a> for revision-bound native case selection and local project export.</p>', anchor="studio")
-    return page(site,title="First prototype plan",description="Proposed ZARC 5.0.0 H0 detailed design, conditional embedded laboratory prototype, work packages and gate-driven schedule. Acceptance NOT RUN.",path="prototype.html",body=body,nav="prototype",body_class="architecture-atlas prototype-plan")
+    return page(site,title="First prototype plan",description="Proposed ZARC 3.0.0 H0 detailed design, conditional embedded laboratory prototype, work packages and gate-driven schedule. Acceptance NOT RUN.",path="prototype.html",body=body,nav="prototype",body_class="architecture-atlas prototype-plan")

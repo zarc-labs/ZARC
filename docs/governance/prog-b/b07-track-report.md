@@ -9,7 +9,7 @@
 
 ## 1. Requirement audit
 
-Controlled baseline `docs/requirements/5.0.0/requirements.csv` holds 380
+Controlled baseline `docs/requirements/requirements.csv` holds 380
 requirements; all 380 `trace.csv` rows currently record `NOT RUN` evidence.
 A keyword scan (renode|qemu|silkit|virtual|emulat|peripheral|processor|fault
 model|orchestr|cosim|simulation provider) matched 12 requirements; the

@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "52c3d65a539d60491929996c249e6b0aa6aaaa64",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
-      "docs/architecture/5.0.0/13-security.md": "3d68be561a70e76f8deb0bad6638e8c502863798",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/13-security.md": "3d68be561a70e76f8deb0bad6638e8c502863798",
       "src/runtime/core/include/zarc/security_lifecycle.h": "9cc3606796c79b523b39296f6d6aefa6302696ef",
       "docs/design/engineering-services/incident-reproduction.md": "afe98aeebc64b8cecc35bdf79f0ea35bb9b5ccf0",
       "docs/governance/cr-006-retention-direction.json": "d950da9702b6d253cf323fe2283167871f43c9eb"

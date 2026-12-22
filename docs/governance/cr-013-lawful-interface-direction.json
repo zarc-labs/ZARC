@@ -9,10 +9,10 @@
     "repository": "zarc-labs/ZARC",
     "commit": "b11012c59bf7bd099417462258e3574abf66661b",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
-      "docs/architecture/5.0.0/25-dependencies-licensing.md": "993a310ab764eb4b22474c8c2571e4745c083633",
-      "docs/architecture/5.0.0/adr/ADR-0017-provenance-licensing.md": "555f4cca8c9d62561665cedefd9ff08dc36c7c5c",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/25-dependencies-licensing.md": "993a310ab764eb4b22474c8c2571e4745c083633",
+      "docs/architecture/adr/ADR-0017-provenance-licensing.md": "555f4cca8c9d62561665cedefd9ff08dc36c7c5c",
       "docs/design/local-engineering/h1-pilot-readiness.json": "0f6ebedc112a8dda5f6f0f9bbe00ff11f5c69016",
       "docs/governance/licensing-closure-2026-12-12.json": "beded3df06667df0336060c96768ea1d48f0c063",
       "docs/verification/dependency-distribution-closure.md": "a7b21e005cab7eabb47370a7eaee40087e5c3592"

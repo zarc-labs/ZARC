@@ -7,7 +7,7 @@ project(zarc_package_consumer LANGUAGES C CXX)
 if(NOT IS_DIRECTORY "${ZARC_NATIVE_PREFIX}")
   message(FATAL_ERROR "ZARC_NATIVE_PREFIX must name the installed package prefix")
 endif()
-find_package(ZarcNative 5.0.0 EXACT REQUIRED CONFIG
+find_package(ZarcNative 3.0.0 EXACT REQUIRED CONFIG
   PATHS "${ZARC_NATIVE_PREFIX}" NO_DEFAULT_PATH)
 
 add_executable(zarc_package_consumer main.c)

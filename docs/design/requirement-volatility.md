@@ -1,6 +1,6 @@
 # Requirement volatility measurement
 
-Candidate MAN.6 / #370 increment for the measurement plan in `docs/verification/measurement-plan.md`. Compare two separately retained 5.0.0 register snapshots using the same CSV schema. Supply the full source revision and externally retained SHA-256 of both requirements and clauses for each snapshot.
+Candidate MAN.6 / #370 increment for the measurement plan in `docs/verification/measurement-plan.md`. Compare two separately retained 3.0.0 register snapshots using the same CSV schema. Supply the full source revision and externally retained SHA-256 of both requirements and clauses for each snapshot.
 
 Run `python -m engineering.tooling.requirements.requirement_volatility --previous-revision OLD_SHA --previous-requirements OLD_REQUIREMENTS --previous-requirements-sha256 OLD_REQ_HASH --previous-clauses OLD_CLAUSES --previous-clauses-sha256 OLD_CLAUSE_HASH --current-revision NEW_SHA --current-requirements NEW_REQUIREMENTS --current-requirements-sha256 NEW_REQ_HASH --current-clauses NEW_CLAUSES --current-clauses-sha256 NEW_CLAUSE_HASH`.
 

@@ -1,4 +1,4 @@
-"""Architecture reading routes over the controlled 5.0.0 draft registers.
+"""Architecture reading routes over the controlled 3.0.0 draft registers.
 
 Explanatory diagrams are HTML/CSS or local SVGs; the published Mermaid sources
 and architecture registers retain their authority. Nothing here is runtime evidence.
@@ -28,7 +28,7 @@ def url(key):
     return f"architecture-{key}.html"
 
 def source(site, file):
-    return f'<a href="{REPO}/blob/{e(site.checkout)}/docs/architecture/5.0.0/{e(file)}">{e(file)}</a>'
+    return f'<a href="{REPO}/blob/{e(site.checkout)}/docs/architecture/{e(file)}">{e(file)}</a>'
 
 def hub():
     cards = "".join(
@@ -197,7 +197,7 @@ RENDERERS = {"system":system,"software":software,"hardware":hardware,"simulation
 
 def topic_page(site: Site, key: str) -> str:
     _,number,title,desc,numbers=TOPIC_BY_KEY[key]
-    header=f'<section class="arc-head"><div class="wrap"><p class="arc-index">ZARC 5.0.0 / ARCHITECTURE / {number}</p><h1>{e(title)}</h1><p class="lead">{e(desc)}</p><div class="status-row">{status_tags(site)}</div><p class="arc-figure-note">Draft architecture; candidate implementation exists. Independent acceptance NOT RUN.</p></div></section>'
+    header=f'<section class="arc-head"><div class="wrap"><p class="arc-index">ZARC 3.0.0 / ARCHITECTURE / {number}</p><h1>{e(title)}</h1><p class="lead">{e(desc)}</p><div class="status-row">{status_tags(site)}</div><p class="arc-figure-note">Draft architecture; candidate implementation exists. Independent acceptance NOT RUN.</p></div></section>'
     body=header+'<div class="wrap">'+nav(key)+'</div>'+RENDERERS[key](site)
     if numbers:
         body+=views(site,numbers)

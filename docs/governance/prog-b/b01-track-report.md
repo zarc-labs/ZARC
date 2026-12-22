@@ -12,7 +12,7 @@
 ## 1. Audit method
 
 Controlled requirements were read (never edited) from
-`docs/requirements/5.0.0/requirements.csv` and filtered for B01 topics:
+`docs/requirements/requirements.csv` and filtered for B01 topics:
 portable C/C++ interfaces, initialization and shutdown, runtime state
 management, error handling, bounded execution, memory management, concurrency
 behavior, lifecycle recovery, native SDK packaging and compiler portability.

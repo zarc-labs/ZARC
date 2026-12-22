@@ -9,7 +9,7 @@
     "repository": "zarc-labs/ZARC",
     "commit": "987df6cb11e7c8cdcbefbd1c51ced0fb31cbbd5b",
     "files": {
-      "docs/architecture/5.0.0/20-nfr-allocation.md": "d0a0e8d85cbc732c47029ec7ec01a4885a8a8ea0",
+      "docs/architecture/20-nfr-allocation.md": "d0a0e8d85cbc732c47029ec7ec01a4885a8a8ea0",
       "docs/governance/cr-002-performance-budget-direction.json": "9ad20f47fce12602948cee702de3e5a408118f0f",
       "src/engineering/platform/profile_budget.py": "de3a58cc3288f0944f3e32fbafef3e2267d8f665",
       "tests/engineering_services/test_profile_budget.py": "94f0f35d32e3c9f984ce7a6e02a8e5a659e24e57"

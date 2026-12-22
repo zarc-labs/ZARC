@@ -1,7 +1,7 @@
 # H0 detailed design register
 
-Status: **Maintainer owner direction confirmed** (`OWNER_DIRECTION_CONFIRMED`) for the reviewed snapshot; formal approval and independent review remain outstanding. See the [decision record](../../architecture/5.0.0/baseline.json).
-Baseline: ZARC requirements 5.0.0 (formal signature pending); architecture 5.0.0-draft.1 (independent review outstanding).
+Status: **Maintainer owner direction confirmed** (`OWNER_DIRECTION_CONFIRMED`) for the reviewed snapshot; formal approval and independent review remain outstanding. See the [decision record](../../architecture/baseline.json).
+Baseline: ZARC requirements 3.0.0 (formal signature pending); architecture 3.0.0-draft.1 (independent review outstanding).
 Scope: Phase A, H0 local engineering interoperability prototype only.
 
 This directory contains the detailed-design work products DD-001 to DD-010 requested

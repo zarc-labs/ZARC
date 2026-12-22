@@ -11,7 +11,7 @@ three different files, and until now nothing read them together:
   `src/runtime/core/CMakeLists.txt`, whose own comment says it "denotes the SRS
   edition only" and is not a conformance claim;
 * the **requirements/architecture baseline**, `requirements_baseline.version`
-  and `architecture_baseline` in `docs/architecture/5.0.0/baseline.json`, which
+  and `architecture_baseline` in `docs/architecture/baseline.json`, which
   names the normative SRS edition the documents under `docs/requirements/` and
   `docs/architecture/` are filed against.
 
@@ -36,7 +36,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT_PATH = ROOT / "pyproject.toml"
 NATIVE_CMAKE_PATH = ROOT / "src" / "runtime" / "core" / "CMakeLists.txt"
-BASELINE_PATH = ROOT / "docs" / "architecture" / "5.0.0" / "baseline.json"
+BASELINE_PATH = ROOT / "docs" / "architecture" / "3.0.0" / "baseline.json"
 
 PROJECT_TABLE = re.compile(r"^\[project\]$", re.MULTILINE)
 TABLE_START = re.compile(r"^\[", re.MULTILINE)
@@ -155,7 +155,7 @@ class VersionAuthorityTests(unittest.TestCase):
         # and nothing else, so its release segment must track the baseline.
         self.assertEqual(
             release_of(self.native), release_of(self.requirements),
-            "src/runtime/core/CMakeLists.txt and docs/architecture/5.0.0/baseline.json "
+            "src/runtime/core/CMakeLists.txt and docs/architecture/baseline.json "
             "no longer name the same SRS edition")
         self.assertEqual(
             release_of(self.native), release_of(self.architecture),
@@ -233,14 +233,14 @@ class AuthorityParsingTests(unittest.TestCase):
         self.assertEqual(product_version(text), "9.8.7")
 
     def test_native_reader_requires_exactly_one_declaration(self):
-        text = "project(ZarcNative VERSION 5.0.0 LANGUAGES C CXX)\n"
-        self.assertEqual(native_version(text), ("ZarcNative", "5.0.0"))
+        text = "project(ZarcNative VERSION 3.0.0 LANGUAGES C CXX)\n"
+        self.assertEqual(native_version(text), ("ZarcNative", "3.0.0"))
         with self.assertRaises(AssertionError):
             native_version(text + "project(Other VERSION 1.2.3)\n")
 
     def test_qualifier_parsing_keeps_the_release_segment(self):
-        self.assertEqual(release_of("5.0.0-terminology-draft.1"), "5.0.0")
-        self.assertEqual(qualifiers_of("5.0.0-terminology-draft.1"), "terminology-draft.1")
+        self.assertEqual(release_of("3.0.0-terminology-draft.1"), "3.0.0")
+        self.assertEqual(qualifiers_of("3.0.0-terminology-draft.1"), "terminology-draft.1")
         self.assertEqual(qualifiers_of("1.0.0"), "")
 
 

@@ -61,7 +61,7 @@ DOWNLOADS = [
     (BASELINE / "needs.csv", "downloads/needs.csv"),
     (BASELINE / "vocabulary.csv", "downloads/vocabulary.csv"),
     (BASELINE / "trace.csv", "downloads/trace.csv"),
-    (BASELINE / "mapping-1.0.0-to-5.0.0.csv", "downloads/mapping-1.0.0-to-5.0.0.csv"),
+    (BASELINE / "requirement-id-mapping.csv", "downloads/requirement-id-mapping.csv"),
     (BASELINE / "approval.json", "downloads/approval.json"),
     (BASELINE / "manifest.json", "downloads/manifest.json"),
     (ARCH / "capabilities.csv", "downloads/architecture/capabilities.csv"),
@@ -84,7 +84,7 @@ DOWNLOADS = [
 
 def verify_baseline() -> None:
     """The controlled-baseline gate; both published entry points go through it."""
-    subprocess.run([sys.executable, str(ROOT / "docs/verify_requirements_5.py")],
+    subprocess.run([sys.executable, str(ROOT / "docs/verify_requirements.py")],
                    cwd=ROOT, check=True)
     decision = json.loads((BASELINE / "approval.json").read_text(encoding="utf-8"))["decision"]
     if decision["status"] == "APPROVED":

@@ -27,7 +27,7 @@ class RepositoryNamingTests(unittest.TestCase):
     def test_directory_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.assertTrue(valid_directory(root, "docs/5.0.0"))
+            self.assertTrue(valid_directory(root, "docs/3.0.0"))
             self.assertTrue(valid_directory(root, "docs/system-architecture"))
             self.assertFalse(valid_directory(root, "docs/SoftwareDesign"))
             self.assertFalse(valid_directory(root, "docs/not_a_package"))

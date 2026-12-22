@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "5691bd1b370cfee5ef8da9c9aa01089aad183e45",
     "files": {
-      "docs/architecture/5.0.0/30-deployment-profiles.md": "a8cc489140991254d8fe313a0ed242305b01a00e",
-      "docs/architecture/5.0.0/11-deployment-runtime.md": "0b4923709e1ab3e4c97babb8b4b6d27450167808",
-      "docs/architecture/5.0.0/adr/ADR-0020-profile-variability.md": "f963a097c079444940e718a7eb294493a92094bf",
+      "docs/architecture/30-deployment-profiles.md": "a8cc489140991254d8fe313a0ed242305b01a00e",
+      "docs/architecture/11-deployment-runtime.md": "0b4923709e1ab3e4c97babb8b4b6d27450167808",
+      "docs/architecture/adr/ADR-0020-profile-variability.md": "f963a097c079444940e718a7eb294493a92094bf",
       "docs/governance/minimal-core-profile-direction-2026-12-12.json": "92427fe63948128d1e7f6f32038c22386875cb92",
       "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
       "src/engineering/services/configuration_applicability.py": "81e8dcb88ee55f8262bdbd2a09176b8c9f4be11b",

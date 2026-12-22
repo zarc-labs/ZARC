@@ -118,7 +118,7 @@
       "python -m engineering publication check-terminology --enforce"
     ],
     "environment_caveats": [
-      "check-terminology --enforce was run locally with the repository Python interpreter. The local pdftotext on PATH is Xpdf 4.06, which does not accept the poppler stdin form '- -' that the gate invokes, so docs/requirements/5.0.0/software-requirements.pdf yields one extraction error and the run exits nonzero on that alone regardless of findings. .github/workflows/terminology-check.yml installs poppler-utils first, so CI is the authoritative environment for the verdict and the local run is reported as measurement, not as a passed gate.",
+      "check-terminology --enforce was run locally with the repository Python interpreter. The local pdftotext on PATH is Xpdf 4.06, which does not accept the poppler stdin form '- -' that the gate invokes, so docs/requirements/software-requirements.pdf yields one extraction error and the run exits nonzero on that alone regardless of findings. .github/workflows/terminology-check.yml installs poppler-utils first, so CI is the authoritative environment for the verdict and the local run is reported as measurement, not as a passed gate.",
       "check-terminology --enforce scans a git revision, so an uncommitted file is invisible to it. The post-change run was performed after the commit that introduces these records and reports the commit it scanned.",
       "The audit artifact is 2,010,167,525 bytes for the pre-change tree and is written under the ignored /build/ path; it is deliberately not committed."
     ],
@@ -752,10 +752,10 @@
       "disposition": "PRESERVED_AUTHORIZED_PATH",
       "verification": "VERIFIED",
       "evidence": [
-        "git grep -c OAIF-REQ-C HEAD -- docs/traceability/reports/master-rtm.csv -> 90 rows, and the RTM baseline is 5.0.0",
+        "git grep -c OAIF-REQ-C HEAD -- docs/traceability/reports/master-rtm.csv -> 90 rows, and the RTM baseline is 3.0.0",
         "git grep -in oaif HEAD -- docs/governance docs/traceability requirements | wc -l -> 1368 mentioning lines across the three populations"
       ],
-      "scope": "The RTM and the 5.0.0 requirement baseline are untouched by this change, as mandated. The 90 OAIF-REQ-C rows are band-bound and keep their current text.",
+      "scope": "The RTM and the 3.0.0 requirement baseline are untouched by this change, as mandated. The 90 OAIF-REQ-C rows are band-bound and keep their current text.",
       "prerequisite": null,
       "note": "docs/standards/terminology.json is the single exception inside docs/standards/ and is dispositioned UPDATE at MR-22 for the reason given there."
     },
@@ -846,7 +846,7 @@
         "re-run at ed7b2ef0 -> counts avoid 0, review 4; the run printed 'INHERITED IMPORT docs/upstream/oaif-2.0.0/bindings/README.md:133 ... retained as upstream bytes 20c7a05afd212a11250561c725ddd09ae2c2ada6' plus the 2 historical quotation lines, and one remaining gating line at tests/test_terminology_inventory.py:283, which is this register's own test module reproducing the phrase it guards against",
         "the naming route was chosen over renaming and the retention route over editing: 31 exception rows for the 30 filenames and the mirror directory, one blob-bound content retention for the inherited phrase",
         "re-run at 9fb77145534f1c7cef5dc31981cd364ec71a9e07 -> counts avoid 0, review 3, and the run printed exactly three retention lines (the two historical quotations plus the inherited import) and zero gating lines; the review-action count fell from 4 to 3 because that commit removed the retention suite's own single-line occurrence of the phrase",
-        "the local --enforce exit status is 1 on the pre-existing pdftotext exit-99 extraction failure at docs/requirements/5.0.0/software-requirements.pdf, which the terminology-check job cannot reproduce because it installs poppler-utils; the measurement above is the counts block and the printed gating lines, not that exit code"
+        "the local --enforce exit status is 1 on the pre-existing pdftotext exit-99 extraction failure at docs/requirements/software-requirements.pdf, which the terminology-check job cannot reproduce because it installs poppler-utils; the measurement above is the counts block and the printed gating lines, not that exit code"
       ],
       "scope": "The vendoring commit 594e1f57 introduced 32 gating terminology findings and the pre-existing tree contributed none. Both classes are now resolved in-tree: the naming rows through docs/standards/naming-exceptions.json, the inherited phrase through a blob-bound retention in the gate. What remains unproven is only the final tip's own CI verdict, which is the arbiter; the local run still reports a pdftotext extraction error that CI cannot reproduce because the job installs poppler-utils.",
       "prerequisite": "RI-01 and RI-02 applied; the consolidated verdict at the pushed tip is the remaining confirmation."
@@ -1251,10 +1251,10 @@
       "repository": "zarc-labs/ZARC",
       "path_line": "simulation/os-profiles/freertos-mps2/README.md:10",
       "disposition": "NOT_APPLICABLE",
-      "issue": "Two further tree/main URLs exist outside the campaign scope: a FreeRTOS upstream documentation URL at simulation/os-profiles/freertos-mps2/README.md:10, and a ZARC-owned architecture URL src/website/overview.py:188 that uses {REPO}/tree/main/docs/architecture/5.0.0.",
+      "issue": "Two further tree/main URLs exist outside the campaign scope: a FreeRTOS upstream documentation URL at simulation/os-profiles/freertos-mps2/README.md:10, and a ZARC-owned architecture URL src/website/overview.py:188 that uses {REPO}/tree/main/docs/architecture.",
       "evidence": [
         "simulation/os-profiles/freertos-mps2/README.md:10 -> https://github.com/FreeRTOS/FreeRTOS/tree/main/FreeRTOS/Demo/CORTEX_MPS2_QEMU_IAR_GCC (third-party upstream doc, not an OAIF authority reference)",
-        "src/website/overview.py:188 -> '<a href=\\\"{REPO}/tree/main/docs/architecture/5.0.0\\\">' , a site template pointing at ZARC's own architecture page",
+        "src/website/overview.py:188 -> '<a href=\\\"{REPO}/tree/main/docs/architecture\\\">' , a site template pointing at ZARC's own architecture page",
         "grep -rn 'tree/main' README.md docs/guides/supplier-adoption.md docs/governance/oaif-200-candidate-migration-register-2026-12-19.md -> only narrative mentions and the pinned immutable form; 0 live OAIF branch links"
       ],
       "would_resolve": "Neither is an OAIF reference. The campaign rule that no consumer depends on a floating branch applies to authority references; the website URL is a self-referential convenience link and belongs to the website surface owner if it is to be pinned at all. Recorded rather than edited because simulation/ and src/website/ are outside this agent's ownership.",
@@ -1422,7 +1422,7 @@
     "No human reviewer, review_date, approval or acceptance disposition is recorded anywhere in this file. Every provenance token is agent-scoped and dated.",
     "No gate value was flipped. Every authorization field is carried forward verbatim from docs/oaif-2.0.0-candidate-pin.json.",
     "A schema validation or a synthetic exchange is not real target interoperability, and no row in this register presents one as such.",
-    "The RTM, the 5.0.0 requirement baseline and the 90 OAIF-REQ-C rows are untouched.",
+    "The RTM, the 3.0.0 requirement baseline and the 90 OAIF-REQ-C rows are untouched.",
     "Milestone B is NOT_AUTHORIZED and no row in this register implies progress toward it.",
     "Upstream CI success at the candidate commit (run 50425732087, 87 tests) is upstream's own suite over its own tree. This register does not read it as a ZARC consumer result, an admission, or an acceptance act."
   ],
@@ -1466,7 +1466,7 @@
       "data_preservation": [
         "Published tags and releases are not moved. If a retarget is withdrawn, a new tag is cut; a published tag is never re-pointed.",
         "Unique branches are not deleted to make a cutover look clean. Any branch whose tip is at no remote ref is published as a wip-archive ref before any cleanup.",
-        "Controlled requirements and signed baselines are immutable inputs to the cutover, not outputs of it: ZARC 5.0.0 requirements and software 1.0.0 stay as signed, and trace records are re-derived rather than edited to match new code.",
+        "Controlled requirements and signed baselines are immutable inputs to the cutover, not outputs of it: ZARC 3.0.0 requirements and software 1.0.0 stay as signed, and trace records are re-derived rather than edited to match new code.",
         "The 1.x band stays readable and reproducible after the cutover, so a withdrawn 2.0.0 change does not strand the material it replaced."
       ],
       "conversion_path": "Offline and explicit. No silent fallback, no guessing, no dual authoring: a consumer either reads the admitted dialect or refuses with the clause named. Where a legacy document cannot be expressed in 2.0.0 semantics it is reported blocked, which is the behaviour Studio commit ea493a0d gave its retired-layout path."

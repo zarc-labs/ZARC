@@ -4,7 +4,7 @@
 
 *Concept artwork illustrating the project vision; not a product screenshot or acceptance claim.*
 
-[![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![Main verification](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml/badge.svg)](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml) [![Software 1.0.0](https://img.shields.io/badge/version-1.0.0-blue.svg)](pyproject.toml) [![Requirements 5.0.0](https://img.shields.io/badge/requirements-5.0.0-blue.svg)](docs/requirements/5.0.0/README.md)
+[![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![Main verification](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml/badge.svg)](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml) [![Software 1.0.0](https://img.shields.io/badge/version-1.0.0-blue.svg)](pyproject.toml) [![Requirements 3.0.0](https://img.shields.io/badge/requirements-3.0.0-blue.svg)](docs/requirements/README.md)
 
 ## Quickstart
 
@@ -24,8 +24,8 @@ The full workspace-verification, publication-build and local-portal commands are
 
 This section is the single record of the project's claim boundaries; the sections below link here.
 
-- **Software version.** The packaging metadata declares the first product release of the frozen engineering baseline: `zarc-engineering 1.0.0` in `pyproject.toml`, the single authoritative product-version declaration that every other display derives from or is validated against. That release has been published. The annotated tag `v1.0.0` and a GitHub Release carrying eight assets — among them `zarc_engineering-1.0.0-py3-none-any.whl`, an sdist, a certified distribution archive, a dependency SBOM and checksum sums — were recorded on 2026-12-18. The Release is titled an unsigned engineering candidate: it is not a code review, not an independent assessment and not a product acceptance, and no reviewer, review date or approval disposition is claimed for it. The software version (`zarc-engineering 1.0.0`) is independent of the requirements revision (`5.0.0`); see the [changelog](CHANGELOG.md) and the [release baseline record](docs/governance/release-1.0.0-baseline-2026-12-18.md).
-- **Approval state.** The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08 ([maintainer decision](docs/architecture/5.0.0/baseline.json), [review record](docs/architecture/5.0.0/review-record.md)). Formal requirements signing, independent review and formal freeze remain outstanding.
+- **Software version.** The packaging metadata declares the first product release of the frozen engineering baseline: `zarc-engineering 1.0.0` in `pyproject.toml`, the single authoritative product-version declaration that every other display derives from or is validated against. That release has been published. The annotated tag `v1.0.0` and a GitHub Release carrying eight assets — among them `zarc_engineering-1.0.0-py3-none-any.whl`, an sdist, a certified distribution archive, a dependency SBOM and checksum sums — were recorded on 2026-12-18. The Release is titled an unsigned engineering candidate: it is not a code review, not an independent assessment and not a product acceptance, and no reviewer, review date or approval disposition is claimed for it. The software version (`zarc-engineering 1.0.0`) is independent of the requirements revision (`3.0.0`); see the [changelog](CHANGELOG.md) and the [release baseline record](docs/governance/release-1.0.0-baseline-2026-12-18.md).
+- **Approval state.** The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08 ([maintainer decision](docs/architecture/baseline.json), [review record](docs/architecture/review-record.md)). Formal requirements signing, independent review and formal freeze remain outstanding.
 - **Product acceptance.** Product acceptance remains `NOT RUN` and conformance C0. This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. See the [integration status](docs/verification/integration-status.md).
 - **OAIF.** The [OAIF 2.0.0 frozen review candidate](https://github.com/zarc-labs/OAIF/tree/932cdee7d47ff94adbf844ca27daca90bb932a30/specification) is recorded at the immutable revision `932cdee7d47ff94adbf844ca27daca90bb932a30`, not at a floating branch, and its status is `FROZEN_REVIEW_CANDIDATE`. It is not a normative specification or an approved production release. No industry recognition, interoperability qualification or product acceptance is asserted. See the [consumer pin](docs/oaif-2.0.0-candidate-pin.json) and the [cross-repository migration register](docs/governance/oaif-200-candidate-migration-register-2026-12-19.md).
 - **ZARC-Studio.** Existing executable Studio-related paths remain available during migration until their replacement and regression evidence are established. No product acceptance status changes.
@@ -33,7 +33,7 @@ This section is the single record of the project's claim boundaries; the section
 - **Artwork.** The hero image above is concept artwork illustrating the project vision; it is not a product screenshot or acceptance claim.
 - **Governance.** Scope approval and a successful merge do not establish product acceptance.
 
-ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/5.0.0/baseline.json) and [review record](docs/architecture/5.0.0/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding (see [Status and claims](#status-and-claims)).
+ZARC 3.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/baseline.json) and [review record](docs/architecture/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding (see [Status and claims](#status-and-claims)).
 
 ## Explore ZARC
 
@@ -44,9 +44,9 @@ For visual vehicle engineering, synthetic vehicle simulation and signal explorat
 | Start here | Source |
 | --- | --- |
 | Read or search the requirements | [Engineering portal](https://zarc-labs.github.io/ZARC/) |
-| Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/5.0.0/README.md) |
-| Review the 5.0.0 system architecture (maintainer decision recorded) | [Architecture package](docs/architecture/5.0.0/README.md) |
-| Review confirmed strategic decisions and their boundaries | [Owner decision register](docs/architecture/5.0.0/owner-decisions.json) |
+| Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/README.md) |
+| Review the 3.0.0 system architecture (maintainer decision recorded) | [Architecture package](docs/architecture/README.md) |
+| Review confirmed strategic decisions and their boundaries | [Owner decision register](docs/architecture/owner-decisions.json) |
 | Review implementation and design | [Development plan](docs/overview/development-plan.md) · [Engineering work packages](docs/design/engineering-services/work-packages.md) · [H0 detailed design](docs/design/local-engineering/README.md) · [Contributing](CONTRIBUTING.md) |
 | Review paired virtual engineering verification | [Engineering closure snapshots](docs/governance/engineering-closure-status.md) |
 | Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
@@ -70,7 +70,7 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
-Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 1.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`5.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
+Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 1.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
 python -m engineering requirements verify

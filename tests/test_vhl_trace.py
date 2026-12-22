@@ -61,7 +61,7 @@ class TraceTests(unittest.TestCase):
 
     def test_shipped_scenarios_state_no_claim(self):
         scenarios = Path(__file__).resolve().parents[1] / "simulation/virtual-lab/scenarios"
-        controlled = Path(__file__).resolve().parents[1] / "docs/requirements/5.0.0"
+        controlled = Path(__file__).resolve().parents[1] / "docs/requirements"
         report = assess(scenarios, controlled / "requirements.csv", controlled / "clauses.csv")
         self.assertTrue(report["valid"], report["errors"])
         self.assertEqual(report["scenarios_passed"], 0)

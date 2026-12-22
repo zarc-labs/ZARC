@@ -139,7 +139,7 @@ class LicensingInventoryTests(unittest.TestCase):
                 build(self.root)
 
     def test_controlled_artifacts_not_inferred_original(self):
-        self.assertEqual(observations("docs/requirements/5.0.0/trace.csv", b"a,b")["queue"],
+        self.assertEqual(observations("docs/requirements/trace.csv", b"a,b")["queue"],
                          "CONTROLLED_ARTIFACT_REVIEW")
 
 
@@ -178,7 +178,7 @@ class CoverageTests(unittest.TestCase):
         # The root-name rule is not a substring match: a document *about* licences
         # belongs in the queue a human reads, not in the licence-text queue.
         self.assertEqual(
-            observations("docs/architecture/5.0.0/zarc-license-framework.md", b"# Licence\n")["queue"],
+            observations("docs/architecture/zarc-license-framework.md", b"# Licence\n")["queue"],
             "CONTROLLED_ARTIFACT_REVIEW")
         self.assertEqual(observations("tools/license-helper.py", b"print(1)\n")["queue"],
                          "UNDECLARED_OR_AGGREGATE_REVIEW")

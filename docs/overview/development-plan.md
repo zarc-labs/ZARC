@@ -1,6 +1,6 @@
 # First delivery plan
 
-The [5.0.0 register](../requirements/5.0.0/requirements.csv) and [pending approval record](../requirements/5.0.0/approval.json) control scope and acceptance. The [5.0.0 architecture package](../architecture/5.0.0/README.md) records the design context and traceability. This page outlines the first implementation slice. It does not allocate unresolved product, hardware, or partner decisions.
+The [3.0.0 register](../requirements/requirements.csv) and [pending approval record](../requirements/approval.json) control scope and acceptance. The [3.0.0 architecture package](../architecture/README.md) records the design context and traceability. This page outlines the first implementation slice. It does not allocate unresolved product, hardware, or partner decisions.
 
 ## H0 local input check
 
@@ -21,4 +21,4 @@ Begin after the H0 scope is reviewed. Select an authorized supplier export, a re
 
 ## Later profiles
 
-The stable specification, embedded lab, deployment, portfolio and formal-recognition scopes have their own acceptance gates. Admit each selected configuration or profile through the scope and evidence decisions in the [SRS](../requirements/5.0.0/software-requirements.pdf).
+The stable specification, embedded lab, deployment, portfolio and formal-recognition scopes have their own acceptance gates. Admit each selected configuration or profile through the scope and evidence decisions in the [SRS](../requirements/software-requirements.pdf).

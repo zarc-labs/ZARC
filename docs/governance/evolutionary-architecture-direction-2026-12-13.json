@@ -12,7 +12,7 @@
       "docs/guides/dependency-maintenance.md": "4b1f4f3aac34d4e837f28b469b9d99de8b99f738",
       "docs/design/maintenance-turnaround.md": "1d41f630b2f04b70e1e8b23ffc2d2d59b07687b9",
       "docs/design/engineering-services/adopt-010-hardware-lifecycle.md": "eee70a3f80e7e710aaa2497ba631d47eb935ab6b",
-      "docs/architecture/5.0.0/25-dependencies-licensing.md": "a967dfd568bf661858a81e111546b2398bf28f4c"
+      "docs/architecture/25-dependencies-licensing.md": "a967dfd568bf661858a81e111546b2398bf28f4c"
     }
   },
   "reuse": "Retain existing dependency maintenance, hardware lifecycle, maintenance turnaround and controlled change processes rather than parallel registers.",

@@ -8,7 +8,7 @@ from engineering.local_exchange.package_integrity import check_correspondence
 
 def fixture():
     declaration = {"declaration_id": "CD-TEST", "level": "C0",
-                   "configuration_id": "CFG-TEST", "requirement_set": "requirements-v5.0.0",
+                   "configuration_id": "CFG-TEST", "requirement_set": "requirements-v3.0.0",
                    "evidence_ids": [], "verdicts": []}
     manifest = {"schema_registry": [{"schema_id": "schema-a", "sha256": "a" * 64},
                                     {"schema_id": "schema-b", "sha256": "b" * 64}],
@@ -17,7 +17,7 @@ def fixture():
                               {"artifact_id": "ART-RESULT", "path": "artifacts/result.json",
                                "role": "validation"}],
                 "evidence": [{"evidence_id": "EVD-TEST", "artifact_id": "ART-RESULT", "claimed": False}],
-                "configuration_id": "CFG-TEST", "requirement_set": "requirements-v5.0.0",
+                "configuration_id": "CFG-TEST", "requirement_set": "requirements-v3.0.0",
                 "conformance": {"declaration_id": "CD-TEST", "level": "C0",
                                 "declaration_artifact": "artifacts/conformance.json",
                                 "evidence_ids": [], "verdicts": []}}

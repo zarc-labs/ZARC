@@ -77,7 +77,7 @@ cd ZARC
 export PYTHONPATH="$PWD/src:$PWD"
 
 # Verify baseline integrity
-python docs/verify_requirements_5.py
+python docs/verify_requirements.py
 python -m engineering.tooling.architecture.verify_architecture
 ```
 

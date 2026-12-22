@@ -5,7 +5,7 @@
   "product_revision": "zarc-h0-fixture/1.0.0",
   "configuration_id": "CFG-H0-001",
   "profiles": ["H0", "P-INTEROP"],
-  "requirement_set": "requirements-v5.0.0",
+  "requirement_set": "requirements",
   "scope": "Synthetic local input check workspace only.",
   "disposition": "DECLARED",
   "evidence_ids": [],

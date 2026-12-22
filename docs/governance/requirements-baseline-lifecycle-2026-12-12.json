@@ -15,7 +15,7 @@
     {
       "upstream": {
         "repository": "zarc-labs/ZARC",
-        "baseline": "requirements-v5.0.0-terminology-draft.1",
+        "baseline": "requirements-v3.0.0-terminology-draft.1",
         "commit": "9800eea6666e158f48b291eda43d99078f0bb36e",
         "manifest_sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
         "approval": "PENDING",

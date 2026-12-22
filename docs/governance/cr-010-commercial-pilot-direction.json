@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "14cebad56b1b490125976b0cffd14c178adb5510",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/26-commercial.md": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/26-commercial.md": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
       "docs/design/local-engineering/h1-pilot-readiness.json": "0f6ebedc112a8dda5f6f0f9bbe00ff11f5c69016",
       "docs/design/local-engineering/prepared-pilot-measurement.md": "e328104f55d2a94a1b5ebf6951dfafdab889c925",
       "docs/governance/owner-directions-2026-12-12.json": "cf575b6994e183bb322dde55dba71980ef391716",

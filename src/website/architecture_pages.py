@@ -43,7 +43,7 @@ def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
         ["Maintainer decision", badge(site.maintainer_status, "approved" if site.maintainer_decision_class == "FORMAL_APPROVAL" and site.maintainer_status == "APPROVED" else "neutral"), "Reviewed source snapshot; see architecture baseline record", "Owner direction in a distinct vocabulary; separate from formal signature, independent review and acceptance."],
-        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Formal requirements signature pending.") + " It is not product acceptance."],
+        ["Requirements 3.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Formal requirements signature pending.") + " It is not product acceptance."],
         [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Independent review and formal freeze remain separate from the maintainer decision."],
         ["Application implementation", badge("CANDIDATE", "draft"), "H0 host prototype, native runtime and virtual ECU fixtures", "No production release, physical validation or product acceptance."],
         ["Development verification", badge("REVISION-SPECIFIC", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a> · <a href="{REPO}/commit/{site.checkout}/checks">Build revision checks</a>', "Check the linked revision for actual results; prior successful runs do not establish this build result."],
@@ -65,7 +65,7 @@ def architecture(site: Site) -> str:
             f'<img src="architecture/views/{e(view.svg)}" alt="{e(view.view_id)}: {e(view.name)} architecture view" loading="lazy" data-zoom></a>'
             f'<figcaption><strong>{e(view.view_id)} · {e(view.name)}</strong>'
             f'<span>Stakeholders {e(view.stakeholders)} · {e(view.concerns)}</span>'
-            f'<span class="tiny"><a href="architecture/views/{e(view.svg)}">SVG</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/views/{e(view.mmd)}">source</a></span>'
+            f'<span class="tiny"><a href="architecture/views/{e(view.svg)}">SVG</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/views/{e(view.mmd)}">source</a></span>'
             f'</figcaption></figure>'
         )
     capability_rows = [
@@ -92,7 +92,7 @@ def architecture(site: Site) -> str:
     disposition_rows = [[e(name), str(count)] for name, count in sorted(site.disposition_counts.items())]
     chapter_rows = [[f'<span class="mono">{e(name)}</span>', e(title)] for name, title in _chapters()]
     body = hero(
-        eyebrow="Architecture 5.0.0 · draft",
+        eyebrow="Architecture 3.0.0 · draft",
         title="Explore the ZARC system and software architecture.",
         lead="From offline engineering exchange to the contract-centric embedded reference: explore the automotive system, software, hardware, simulation and evidence boundaries. Every requirement has a draft allocation; process and outcome obligations need not have a component.",
         tags=status_tags(site),
@@ -119,12 +119,12 @@ def architecture(site: Site) -> str:
         "Cross-cutting concerns",
         f"""
 <div class="grid cols-3">
-  <article class="card" id="safety"><h3>Safety</h3><p>Hazard analysis, safety mechanisms and assurance evidence are allocated by the product or profile. ZARC structures exchange and traceability; it does not certify a safety function.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/12-safety.md">ARC-012</a> · <a href="requirements.html?family=SAF">SAF requirements</a></p></article>
-  <article class="card" id="security"><h3>Security</h3><p>Trust boundaries, signing, authorization and threat assumptions are explicit at the exchange boundary. A verified digest is not a security certification.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/13-security.md">ARC-013</a> · <a href="requirements.html?family=SEC">SEC requirements</a></p></article>
-  <article class="card" id="ai"><h3>AI boundary</h3><p>AI may propose; a deterministic policy gate decides. No AI model holds direct physical authority or grants an acceptance verdict.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/15-ai.md">ARC-015</a> · <a href="transparency.html#ai">Policy summary</a></p></article>
-  <article class="card" id="vv"><h3>Verification and validation</h3><p>Each requirement reserves a verification identity, method and independence level. Simulated, HIL and physical evidence remain distinct and are never substituted silently.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/21-vv-strategy.md">ARC-021</a> · <a href="transparency.html#readiness">Readiness</a></p></article>
-  <article class="card" id="twin"><h3>Simulation and twin</h3><p>A model or twin produces evidence only at its declared fidelity, with correlation and configuration identity recorded. It does not stand in for a physical result.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/14-simulation-twin.md">ARC-014</a> · <a href="demonstration.html">Conceptual walkthrough</a></p></article>
-  <article class="card" id="update"><h3>Update and diagnostics</h3><p>Update and diagnostic evidence is scoped by configuration and authority. The architecture references SOVD and service interfaces; compatibility is not confirmed.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/11-deployment-runtime.md">ARC-011</a> · <a href="ecosystem.html#technology">Technology evaluation</a></p></article>
+  <article class="card" id="safety"><h3>Safety</h3><p>Hazard analysis, safety mechanisms and assurance evidence are allocated by the product or profile. ZARC structures exchange and traceability; it does not certify a safety function.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/12-safety.md">ARC-012</a> · <a href="requirements.html?family=SAF">SAF requirements</a></p></article>
+  <article class="card" id="security"><h3>Security</h3><p>Trust boundaries, signing, authorization and threat assumptions are explicit at the exchange boundary. A verified digest is not a security certification.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/13-security.md">ARC-013</a> · <a href="requirements.html?family=SEC">SEC requirements</a></p></article>
+  <article class="card" id="ai"><h3>AI boundary</h3><p>AI may propose; a deterministic policy gate decides. No AI model holds direct physical authority or grants an acceptance verdict.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/15-ai.md">ARC-015</a> · <a href="transparency.html#ai">Policy summary</a></p></article>
+  <article class="card" id="vv"><h3>Verification and validation</h3><p>Each requirement reserves a verification identity, method and independence level. Simulated, HIL and physical evidence remain distinct and are never substituted silently.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/21-vv-strategy.md">ARC-021</a> · <a href="transparency.html#readiness">Readiness</a></p></article>
+  <article class="card" id="twin"><h3>Simulation and twin</h3><p>A model or twin produces evidence only at its declared fidelity, with correlation and configuration identity recorded. It does not stand in for a physical result.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/14-simulation-twin.md">ARC-014</a> · <a href="demonstration.html">Conceptual walkthrough</a></p></article>
+  <article class="card" id="update"><h3>Update and diagnostics</h3><p>Update and diagnostic evidence is scoped by configuration and authority. The architecture references SOVD and service interfaces; compatibility is not confirmed.</p><p class="tiny"><a href="{REPO}/blob/{site.checkout}/docs/architecture/11-deployment-runtime.md">ARC-011</a> · <a href="ecosystem.html#technology">Technology evaluation</a></p></article>
 </div>""",
         anchor="cross-cutting",
         kicker="Safety · security · AI · V&V",
@@ -135,7 +135,7 @@ def architecture(site: Site) -> str:
     body += section(
         "Timing and resource budgets",
         table(["NFR", "Attribute", "Requirement", "Fixed allocation", "Measurement"], nfr_rows, caption="Only values fixed by the active requirements appear here; all other budgets are product-allocated")
-        + f'<p class="tiny muted">{len(nfr) - len(fixed)} further NFRs are allocated by the product or profile and carry no invented threshold. <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/20-nfr-allocation.md">Read ARC-020</a>.</p>',
+        + f'<p class="tiny muted">{len(nfr) - len(fixed)} further NFRs are allocated by the product or profile and carry no invented threshold. <a href="{REPO}/blob/{site.checkout}/docs/architecture/20-nfr-allocation.md">Read ARC-020</a>.</p>',
         anchor="nfr",
         kicker="NFR allocation",
     )
@@ -153,7 +153,7 @@ def architecture(site: Site) -> str:
         kicker="ARC-019",
     )
     body += section("Decision records", f'<p>The draft records {c["adrs"]} accepted-in-draft decisions. Each names the primary requirements and the rejected alternatives.</p><p><a class="btn ghost" href="decisions.html">Open the decision register</a></p>', anchor="decisions", kicker="ADR-0001..0020")
-    body += section("Registers and chapters", table(["File", "Title"], chapter_rows, caption="Draft architecture package at the build commit") + f'<p class="tiny muted"><a href="{REPO}/tree/{site.checkout}/docs/architecture/5.0.0">Open the package tree</a></p>', anchor="chapters", kicker="Source documents")
+    body += section("Registers and chapters", table(["File", "Title"], chapter_rows, caption="Draft architecture package at the build commit") + f'<p class="tiny muted"><a href="{REPO}/tree/{site.checkout}/docs/architecture">Open the package tree</a></p>', anchor="chapters", kicker="Source documents")
     body += section(
         "Downloads",
         """
@@ -170,7 +170,7 @@ def architecture(site: Site) -> str:
     return page(
         site,
         title="Architecture",
-        description="The draft ZARC 5.0.0 architecture: " + f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs" + ", timing budgets and machine-readable traceability. Formal independent review and freeze remain outstanding.",
+        description="The draft ZARC 3.0.0 architecture: " + f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs" + ", timing budgets and machine-readable traceability. Formal independent review and freeze remain outstanding.",
         path="architecture.html",
         body=body,
         nav="architecture",
@@ -182,7 +182,7 @@ def decisions(site: Site) -> str:
     for adr in site.adrs:
         rows.append([
             f'<span id="{e(adr.adr_id)}" class="mono">{e(adr.adr_id)}</span>',
-            f'<a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/adr/{e(adr.filename)}">{e(adr.title)}</a>',
+            f'<a href="{REPO}/blob/{site.checkout}/docs/architecture/adr/{e(adr.filename)}">{e(adr.title)}</a>',
             e(adr.decision), e(adr.requirements), e(adr.rejected),
         ])
     body = hero(
@@ -198,7 +198,7 @@ def decisions(site: Site) -> str:
     body += section(
         "How a decision can change",
         "<p>A decision is revisited through the architecture review process. A change that requires different requirement text is raised as a change request; the active requirements are not edited silently. The draft records 17 change requests proposed to the requirements owner.</p>"
-        f'<p><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/24-change-requests.md">Read the change-request register</a> · <a href="transparency.html#risks">Risks</a></p>',
+        f'<p><a href="{REPO}/blob/{site.checkout}/docs/architecture/24-change-requests.md">Read the change-request register</a> · <a href="transparency.html#risks">Risks</a></p>',
         anchor="change",
         kicker="Change control",
     )
@@ -330,7 +330,7 @@ def transparency(site: Site) -> str:
         status = row["status"].replace("**", "")
         kind = "notrun" if "Not met" in status else "approved" if status.startswith("Met") else "draft"
         freeze_rows.append([e(row["id"]), e(row["criterion"]), badge(status, kind)])
-    local_commands = """python docs/verify_requirements_5.py
+    local_commands = """python docs/verify_requirements.py
 python src/engineering/tooling/architecture/gen_architecture_traceability.py --check
 python src/engineering/tooling/architecture/verify_architecture.py
 python src/engineering/tooling/publication/check_terminology.py --enforce
@@ -386,7 +386,7 @@ python src/engineering/tooling/publication/verify_site.py build/requirements-sit
     <li>External tools need allocated data and confidentiality rules first</li>
   </ul></div>
   <div class="card"><h3>This portal</h3><p>Every count and list is generated from the controlled registers. Narrative pages were prepared with AI assistance under the same claim discipline; they are subject to repository review and do not claim independent acceptance.</p>
-  <p><a href="participate.html#ai">Read the policy summary</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/15-ai.md">ARC-015</a></p></div>
+  <p><a href="participate.html#ai">Read the policy summary</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/15-ai.md">ARC-015</a></p></div>
 </div>""",
         anchor="ai",
         kicker="ARC-015",

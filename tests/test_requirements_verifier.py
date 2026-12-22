@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def load():
     spec = importlib.util.spec_from_file_location(
-        "verify_requirements_5", ROOT / "docs/verify_requirements_5.py")
+        "verify_requirements", ROOT / "docs/verify_requirements.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -116,8 +116,8 @@ class RequirementsVerifierTests(unittest.TestCase):
             self.publication(*self.valid(tables=(NEEDS,)))
 
     def test_header_text_is_part_of_the_compared_text(self):
-        *body, text = self.publication(*self.valid(), header=paragraph("ZARC 5.0.0 header"))
-        self.assertIn("ZARC 5.0.0 header", text)
+        *body, text = self.publication(*self.valid(), header=paragraph("ZARC 3.0.0 header"))
+        self.assertIn("ZARC 3.0.0 header", text)
 
     def test_controlled_method_grammar(self):
         for value in ("Review and Test", "Analysis, Test and HIL", "Test and Inspection",

@@ -52,7 +52,7 @@ except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
 from .source_quality import git, identity, inventory, load_json
 
 VENDOR_PREFIXES = ("website/vendor/",)
-CONTROLLED_PREFIXES = ("docs/requirements/5.0.0/", "docs/architecture/5.0.0/")
+CONTROLLED_PREFIXES = ("docs/requirements/", "docs/architecture/")
 LICENSE_TEXT_PREFIXES = ("LICENSE", "NOTICE")
 REUSE_FILE = "REUSE.toml"
 # A declaration lives in the header this module actually reads; a document that
@@ -72,7 +72,7 @@ def license_text_queue(path):
     recognised only `LICENSE` and `LICENSES/**`, so a human reviewing the
     undeclared queue was sent to look for a licence the repository states in its
     root. The root-name test is deliberately not a suffix match, which would put
-    `docs/architecture/5.0.0/zarc-license-framework.md` in the same queue.
+    `docs/architecture/zarc-license-framework.md` in the same queue.
     """
     if path.startswith("LICENSES/"):
         return True

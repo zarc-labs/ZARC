@@ -111,7 +111,7 @@ obligation's distinctive behaviour; the fallback was withdrawn rather than reuse
 | `ZARC-ADOPT-032` | **GAP** | No independent Automotive SPICE process gap assessment or action register exists. The only `SPICE` hits in `src/` are an allocation rule at `gen_allocation_rules.py:209` and a bibliography entry in `website/data.py`. |
 | `ZARC-ADOPT-039.1` | **GAP** | `component-ownership-registry.json` assigns ownership but carries no succession, custody-transfer or recovery record. |
 | `ZARC-GOV-003.1` | **GAP** | `compliance_kits.py` is the parent `ZARC-GOV-003`'s pointer and models clause areas, not vehicle categories. The clause's only other `src/` mention is `CLAUSE_BLANKET_OUT_OF_SCOPE` at `verify_allocation_review.py:116`, which records that it is *out* of scope, not implemented. |
-| `ZARC-R3-GV-05.1` | **POINTER** | `docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv` + `manifest.json`, bound to `ReleaseIdentityTests`, whose docstring names this clause. |
+| `ZARC-R3-GV-05.1` | **POINTER** | `docs/requirements/requirement-id-mapping.csv` + `manifest.json`, bound to `ReleaseIdentityTests`, whose docstring names this clause. |
 | `ZARC-R3-GV-06.1` | **GAP** | No per-requirement handoff declaration register. Only mention is `CLAUSE_BLANKET_OUT_OF_SCOPE` at `verify_allocation_review.py:119`. |
 | `ZARC-STD-004` | **POINTER** | `CONTRIBUTING.md`, `LICENSING.md`, `GOVERNANCE.md`, `REUSE.toml`, bound to `ContributionPolicyTests`, which asserts the patent-rights clearance statement and notice-retention rule. |
 | `ZARC-STD-005` | **POINTER** | `REUSE.toml`, `LICENSING.md`, `LICENSE-MIT`, `LICENSE`, bound to `ContributionPolicyTests.test_new_and_legacy_grants_remain_distinguishable` and `test_reuse_identifiers_each_have_license_text`. |

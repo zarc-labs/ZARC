@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and check architecture traceability for the ZARC 5.0.0 register.
+"""Generate and check architecture traceability for the ZARC 3.0.0 register.
 
 The generator never changes requirement content. It applies reviewed allocation
 rules to every requirement and clause and writes deterministic CSV/report files.
@@ -21,10 +21,10 @@ from collections import Counter, OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-BASE = ROOT / "docs" / "architecture" / "5.0.0"
-REQ = ROOT / "docs" / "requirements" / "5.0.0" / "requirements.csv"
-CLAUSES = ROOT / "docs" / "requirements" / "5.0.0" / "clauses.csv"
-VERIFICATION = ROOT / "docs" / "requirements" / "5.0.0" / "trace.csv"
+BASE = ROOT / "docs" / "architecture"
+REQ = ROOT / "docs" / "requirements" / "requirements.csv"
+CLAUSES = ROOT / "docs" / "requirements" / "clauses.csv"
+VERIFICATION = ROOT / "docs" / "requirements" / "trace.csv"
 RULES = BASE / "traceability" / "allocation-rules.csv"
 OUT = BASE / "traceability" / "requirements-traceability.csv"
 CL_OUT = BASE / "traceability" / "clause-traceability.csv"

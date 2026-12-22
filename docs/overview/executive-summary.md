@@ -2,7 +2,7 @@
 
 ## Overview
 
-ZARC (version 5.0.0) provides a vendor-neutral framework for automotive suppliers and OEMs to exchange engineering evidence—test results, verification records, and compliance artifacts—using existing tools and workflows.
+ZARC (version 3.0.0) provides a vendor-neutral framework for automotive suppliers and OEMs to exchange engineering evidence—test results, verification records, and compliance artifacts—using existing tools and workflows.
 
 ## The Problem
 
@@ -31,7 +31,7 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 
 ## Current Status
 
-**ZARC 5.0.0 is a development baseline.** Key status indicators:
+**ZARC 3.0.0 is a development baseline.** Key status indicators:
 
 | Aspect | Status | Notes |
 |--------|--------|-------|
@@ -82,7 +82,7 @@ ZARC provides:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    ZARC 5.0.0 Baseline                       │
+│                    ZARC 3.0.0 Baseline                       │
 ├─────────────────────────────────────────────────────────────┤
 │  Requirements (380)  │  Architecture (30 chapters, 20 ADRs) │
 ├─────────────────────────────────────────────────────────────┤
@@ -155,7 +155,7 @@ ZARC addresses common supply chain risks:
 ## Next Steps
 
 1. **Review the requirements** at [Engineering Portal](https://zarc-labs.github.io/ZARC/)
-2. **Read the architecture** in [docs/architecture/5.0.0/](../architecture/5.0.0/README.md)
+2. **Read the architecture** in [docs/architecture/](../architecture/README.md)
 3. **Run verification locally** using the [Verify the workspace](../../README.md#verify-the-workspace) guide
 4. **Join the discussion** on [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions)
 5. **Contact maintainers** for private consultations
@@ -168,4 +168,4 @@ ZARC addresses common supply chain risks:
 
 ---
 
-*This document summarizes ZARC 5.0.0 as of December 2026. The requirements baseline is pending approval and the architecture is draft. Product acceptance has not been executed.*
+*This document summarizes ZARC 3.0.0 as of December 2026. The requirements baseline is pending approval and the architecture is draft. Product acceptance has not been executed.*

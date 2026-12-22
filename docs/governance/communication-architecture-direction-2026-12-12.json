@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "9299b7c7bcbfc35934f3f23d8f9259fe1d54fe80",
     "files": {
-      "docs/architecture/5.0.0/08-interfaces.md": "286ef7c4feca99e6bd809cb1753cba6d12da0172",
-      "docs/architecture/5.0.0/09-network.md": "2c1ed9e87c5a7908c25a008220229f406d35e5ff",
-      "docs/architecture/5.0.0/interfaces.csv": "231e6081d6ba5236c12e80ed1d8ff0ddc11c195a",
+      "docs/architecture/08-interfaces.md": "286ef7c4feca99e6bd809cb1753cba6d12da0172",
+      "docs/architecture/09-network.md": "2c1ed9e87c5a7908c25a008220229f406d35e5ff",
+      "docs/architecture/interfaces.csv": "231e6081d6ba5236c12e80ed1d8ff0ddc11c195a",
       "docs/governance/cr-003-semantic-contract-direction.json": "00f6b45f7645c5edefac34f264c2b15aac08d4da",
       "docs/governance/cr-004-service-mapping-direction.json": "d09706dafc8c12f9f0b79d2247bd3c0e700431b8",
       "docs/governance/cr-005-diagnostic-binding-direction.json": "abbe1d1431541cf91faab0564ce321bdc09c777b",

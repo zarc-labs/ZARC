@@ -58,7 +58,7 @@ class RegistryIntegrityTests(unittest.TestCase):
                         self.assertTrue((ROOT / "src" / "engineering" / "local_exchange").is_dir())
                         continue
                     if (head, command[1]) == ("requirements", "verify"):
-                        self.assertTrue((ROOT / "docs" / "verify_requirements_5.py").is_file())
+                        self.assertTrue((ROOT / "docs" / "verify_requirements.py").is_file())
                         continue
                     name = ALIASES.get((head, command[1]), command[1].replace("-", "_"))
                     self.assertIn(name, TOOLS)

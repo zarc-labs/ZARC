@@ -8,10 +8,10 @@
   "repository": "zarc-labs/ZARC",
   "commit": "418e06eca8d6ac66194e33871283b8ebcb8e8615",
   "files": {
-   "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-   "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
-   "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
-   "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+   "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+   "docs/requirements/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+   "docs/requirements/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
+   "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
    "docs/governance/requirements-consolidation-audit-2026-12-12.json": "b7efadc69ca247c2e8cd47087dc50b12b8b47307",
    "docs/governance/cr-016-security-monitoring-direction.json": "09faf86b7acaa4cf95aee697cd1f19479ca2f328",
    "docs/governance/cr-017-sotif-applicability-direction.json": "681dcb15e83bf1faae3bb0a727dbaf58c0079da0"

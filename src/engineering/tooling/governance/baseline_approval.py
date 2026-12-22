@@ -1,6 +1,6 @@
 """Sign and freeze the requirements baseline, or say plainly that it is not signed.
 
-`docs/verify_requirements_5.py` already verifies an approval: it recomputes the
+`docs/verify_requirements.py` already verifies an approval: it recomputes the
 decision's digests, requires the exact canonical bytes and checks the SSH
 signature against `.github/allowed-signers`. Nothing produced that signature, so
 the baseline carried `NOT RECORDED` for the formal signature, the independent
@@ -11,7 +11,7 @@ recomputes, signs its canonical bytes with the delegate key in the
 `zarc-requirements-approval` namespace, verifies the result against the
 allowed-signers file *before* writing anything, and only then writes
 `approval.json`. `freeze` refuses unless that approval verifies, then creates the
-annotated signed tag and binds it into `docs/architecture/5.0.0/baseline.json`.
+annotated signed tag and binds it into `docs/architecture/baseline.json`.
 `status` reports what is recorded and exits non-zero when asked to require it.
 
 None of this can approve the baseline by itself. It needs the private key, it
@@ -32,11 +32,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-APPROVAL = Path("docs/requirements/5.0.0/approval.json")
-MANIFEST = Path("docs/requirements/5.0.0/manifest.json")
-BASELINE_RECORD = Path("docs/architecture/5.0.0/baseline.json")
+APPROVAL = Path("docs/requirements/approval.json")
+MANIFEST = Path("docs/requirements/manifest.json")
+BASELINE_RECORD = Path("docs/architecture/baseline.json")
 SIGNERS = Path(".github/allowed-signers")
-VERIFIER = Path("docs/verify_requirements_5.py")
+VERIFIER = Path("docs/verify_requirements.py")
 NAMESPACE = "zarc-requirements-approval"
 
 

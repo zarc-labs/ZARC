@@ -448,7 +448,7 @@ def load(reader: Reader):
 #: model permits none (``module_cycles_permitted: false``).
 AUTHORITY_EDGE = "tooling->integration"
 FORBIDDEN_REVERSE_EDGE = "integration->tooling"
-LAYERING_MODEL = REPO_ROOT / "docs/architecture/5.0.0/package-layering.json"
+LAYERING_MODEL = REPO_ROOT / "docs/architecture/package-layering.json"
 
 
 def __all__() -> list[str]:

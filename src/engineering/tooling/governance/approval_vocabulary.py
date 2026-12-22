@@ -1,16 +1,16 @@
 """Reject one status word that means two different things in two controlled records.
 
-REQ-REV-000004: `docs/architecture/5.0.0/baseline.json` recorded the owner's
+REQ-REV-000004: `docs/architecture/baseline.json` recorded the owner's
 2026-12-08 direction as `maintainer_approval.status = "APPROVED"` with the
 statement "Nothing is draft. I reviewed everything and APPROVED", while the
-controlled `docs/requirements/5.0.0/approval.json` of the same revision said
+controlled `docs/requirements/approval.json` of the same revision said
 `status = "PENDING"`, `signer = null` and `signature = null`, and every one of
 the 380 register rows still read `Status = DRAFT` / `Evidence = NOT RUN`. Both
 records used the token `APPROVED`; only one of them could mean a signed baseline.
 
 The owner's direction is genuine evidence and stays on the record verbatim. What
 must not survive is the shared vocabulary. `docs/governance/*.json` already name
-that act `OWNER_DIRECTION_CONFIRMED`, and `docs/verify_requirements_5.py` already
+that act `OWNER_DIRECTION_CONFIRMED`, and `docs/verify_requirements.py` already
 confines a formal approval to `PENDING` or `APPROVED`. This gate uses those two
 established sets instead of inventing a third dialect:
 
@@ -34,10 +34,10 @@ import argparse
 import json
 from pathlib import Path
 
-APPROVAL = Path("docs/requirements/5.0.0/approval.json")
-BASELINE_RECORD = Path("docs/architecture/5.0.0/baseline.json")
+APPROVAL = Path("docs/requirements/approval.json")
+BASELINE_RECORD = Path("docs/architecture/baseline.json")
 
-# The formal domain. verify_requirements_5.py accepts exactly these two and
+# The formal domain. verify_requirements.py accepts exactly these two and
 # raises "unknown approval status" for anything else.
 FORMAL_APPROVAL_STATES = ("PENDING", "APPROVED")
 

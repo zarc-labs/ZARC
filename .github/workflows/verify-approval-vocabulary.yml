@@ -41,7 +41,7 @@ jobs:
         run: |
           {
             echo "## Approval vocabulary gate"
-            echo "Scope: \`docs/architecture/5.0.0/baseline.json\` maintainer decision against \`docs/requirements/5.0.0/approval.json\`."
+            echo "Scope: \`docs/architecture/baseline.json\` maintainer decision against \`docs/requirements/approval.json\`."
             echo "PASS means the owner direction and the formal approval use disjoint defined vocabularies and neither record implies an act the other withholds."
             echo "FAIL means one record implies a formal baseline approval the controlled record does not carry, an unmapped status token, or a signed approval.json with no matching baseline state."
             echo "This gate does not approve anything. Independent review, formal freeze and product acceptance remain separate acts."

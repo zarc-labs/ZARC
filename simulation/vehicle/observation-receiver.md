@@ -1,6 +1,6 @@
 # WP33 candidate: bounded observation receiver and stream binding
 
-Frozen ZARC 5.0.0 partial context CON-009/012/014/015/016/018/023;
+Frozen ZARC 3.0.0 partial context CON-009/012/014/015/016/018/023;
 CMP-002/009, INT-003/004, ADR-0003/0007. Uses the earlier candidate
 `typed_observation` schema and encoders. Read-only synthetic observations,
 not an approved signal/vehicle, operation authority or existing native provider.

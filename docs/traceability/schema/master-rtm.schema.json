@@ -2,8 +2,8 @@
   "schema": "zarc.master-rtm/1",
   "description": "Column contract for docs/traceability/reports/master-rtm.csv, rendered by engineering.tooling.evidence.master_rtm. One row per obligation; the normalized tables under docs/traceability/mappings/ remain authoritative for individual edges, and the pointer columns (stakeholder_need_id, source_file, test_file) transcribe those edges verbatim as semicolon-joined value sets so a single RTM row is a self-contained pointer record (G4-02). The single hyphen '-' marks a field with no honestly recordable value.",
   "row_classes": {
-    "BASELINE_REQUIREMENT": "Row for one controlled requirement in docs/requirements/5.0.0/requirements.csv (Status DRAFT).",
-    "BASELINE_CLAUSE": "Row for one controlled clause in docs/requirements/5.0.0/clauses.csv; requirement_id names its parent requirement.",
+    "BASELINE_REQUIREMENT": "Row for one controlled requirement in docs/requirements/requirements.csv (Status DRAFT).",
+    "BASELINE_CLAUSE": "Row for one controlled clause in docs/requirements/clauses.csv; requirement_id names its parent requirement.",
     "CROSS_REPO_CANDIDATE": "Row for one mirror row of docs/governance/master-task-register.csv (ZARC-Studio STU-* or OAIF-REQ-C* candidate rows). The authoritative register lives in the source repository; the mirror status is transcribed verbatim into source_status."
   },
   "status_vocabularies": {
@@ -39,7 +39,7 @@
     }
   },
   "fields": {
-    "baseline_version": "Requirements baseline version for baseline rows ('5.0.0'); '-' for cross-repository rows, which are not part of the ZARC baseline.",
+    "baseline_version": "Requirements baseline version for baseline rows ('3.0.0'); '-' for cross-repository rows, which are not part of the ZARC baseline.",
     "requirement_id": "Primary identity: obligation ID for baseline rows; the parent requirement ID for clause rows; the source register ID for cross-repository rows.",
     "parent_requirement_id": "Reserved for hierarchical requirement nesting; '-' while the baseline register has no requirement-level parents.",
     "obligation_id": "Unique row identity (requirement ID, clause ID or cross-repository source ID).",
@@ -111,7 +111,7 @@
     "baseline rows with an UNREVIEWED blanket allocation carry review_status ALLOCATION_REVIEW_PENDING.",
     "Cross-repository rows resolve against docs/governance/master-task-register.csv and never against the ZARC requirements baseline.",
     "Every field is either a vocabulary value from this contract or the single hyphen '-'.",
-    "Pointer columns transcribe only values the controlled inputs record: stakeholder_need_id tokens resolve against docs/requirements/5.0.0/needs.csv, and baseline source_file / test_file paths resolve against the repository tree; populated pointers are linkage, never executed evidence.",
+    "Pointer columns transcribe only values the controlled inputs record: stakeholder_need_id tokens resolve against docs/requirements/needs.csv, and baseline source_file / test_file paths resolve against the repository tree; populated pointers are linkage, never executed evidence.",
     "mappings/requirements-to-tests.csv feeds the RTM test_file column and is therefore a declared generator input in docs/traceability/manifest.json; after any mapping-register refresh the matrix must be regenerated so both stay in step."
   ]
 }

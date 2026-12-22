@@ -11,7 +11,7 @@ from .workflow_test_refs import validate_candidate_workflow, validate_workflow_t
 from .workflow_test_refs import validate_native_source_anchors
 from ..tooling.pipeline.bidirectional_trace import build_trace
 
-# Controlled inventory constants (docs/requirements/5.0.0 and docs/architecture/5.0.0).
+# Controlled inventory constants (docs/requirements and docs/architecture).
 # The register halves come from the controlled register manifest; a register amendment
 # changes them once. Component and interface counts are architecture-side.
 _TOTAL_ROWS = REGISTER_ROWS + CLAUSE_ROWS

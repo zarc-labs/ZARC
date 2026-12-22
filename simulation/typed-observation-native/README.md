@@ -1,6 +1,6 @@
 # WP33 candidate: native C11 observation binding
 
-Frozen ZARC 5.0.0 partial context ZARC-CON-004/009/023, ZARC-PL-011,
+Frozen ZARC 3.0.0 partial context ZARC-CON-004/009/023, ZARC-PL-011,
 CMP-001/002/009, INT-001/003/004, ADR-0003/0007. The source matches the
 selected `typed_observation` host fixture, not the native production wire
 contract or operation admission. No real vehicle, physical or safety claims.

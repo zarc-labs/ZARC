@@ -49,7 +49,7 @@ BLOCKERS=[
     "Full P01 hardware BOM and virtual model admission not established",
     "Exact heterogeneous CPU/kernel/peripheral clock synchronization not established",
     "Native communication-loss injection, reset reconciliation, persistent diagnostics and update/rollback not established",
-    "Full applicable SRS 5.0.0 criterion-level trace review and independent acceptance not established",
+    "Full applicable SRS 3.0.0 criterion-level trace review and independent acceptance not established",
     "Physical board identity, independent measurements and physical correlation not established",
 ]
 def digest(p):

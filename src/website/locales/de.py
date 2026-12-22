@@ -78,7 +78,7 @@ LANDING = {
     "architecture-chip": "Architektur Entwurf",
     "implementation-chip": "Kandidatenumsetzung",
     "acceptance-chip": "Abnahme nicht durchgeführt",
-    "eyebrow": "ZARC 5.0.0 · Überblick auf Deutsch",
+    "eyebrow": "ZARC 3.0.0 · Überblick auf Deutsch",
     "title": "Engineering-Nachweise, die mitreisen.",
     "lead": "ZARC ist eine herstellerneutrale Spezifikation für den Austausch von Engineering-Nachweisen. Ein Zulieferer behält seine bestehenden Werkzeuge, prüft einen autorisierten Export lokal, tauscht geprüfte Nachweise mit einem Empfänger aus, misst den Nutzen und kann die Integration wieder entfernen, ohne den Zugriff auf seine Aufzeichnungen zu verlieren.",
     "action-requirements": "Anforderungen durchsuchen",
@@ -118,7 +118,7 @@ LANDING = {
         ("D — stabile Spezifikation.", "Unabhängig implementierbare Regeln, Profile und Konformitätsmittel."),
         ("LAB, P, PORT, R.", "Eingebettete Referenz, Einsatzprofile, Portfolio-Ergebnisse und formale Anerkennung — jeweils mit eigener Abnahme."),
     ),
-    "steps-links": '<p><a href="../roadmap.html">Fahrplan und Gates</a> · <a href="../evolution.html">Entwicklung zu 5.0.0</a></p>',
+    "steps-links": '<p><a href="../roadmap.html">Fahrplan und Gates</a> · <a href="../evolution.html">Entwicklung zu 3.0.0</a></p>',
     "more-title": "Weiterlesen",
     "more-kicker": "Vertiefen",
     "more-requirements-title": "Anforderungen",
@@ -134,7 +134,7 @@ LANDING = {
     "more-partners-title": "Partner",
     "more-partners-body": "Beitragswege und Veröffentlichungsregeln.",
     "page-title": "Überblick auf Deutsch",
-    "page-description": "Deutschsprachige Zusammenfassung von ZARC 5.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen: {approval}. Architekturentwurf. Abnahme nicht durchgeführt.",
+    "page-description": "Deutschsprachige Zusammenfassung von ZARC 3.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen: {approval}. Architekturentwurf. Abnahme nicht durchgeführt.",
 }
 
 

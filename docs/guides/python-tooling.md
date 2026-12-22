@@ -146,7 +146,7 @@ commands as available. That has been repaired:
   surface. In an install it runs with the ambient environment and the current
   working directory; no checkout `PYTHONPATH` is injected.
 * a **file-backed** command — `requirements verify`, which executes
-  `docs/verify_requirements_5.py`, a repository file no wheel ships — fails with
+  `docs/verify_requirements.py`, a repository file no wheel ships — fails with
   exit code 2 and a message naming the missing file and the alternative, instead
   of a blanket refusal that no installed user could satisfy.
 * individual commands still read repository documents. Running one from an

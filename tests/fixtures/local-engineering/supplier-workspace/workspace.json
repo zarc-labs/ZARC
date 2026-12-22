@@ -2,11 +2,17 @@
   "schema": "zarc.workspace/1.0.0",
   "workspace_id": "WS-H0-SYNTHETIC-001",
   "configuration_id": "CFG-H0-001",
-  "requirement_set": "requirements-v5.0.0",
-  "profiles": ["H0", "P-INTEROP"],
+  "requirement_set": "requirements",
+  "profiles": [
+    "H0",
+    "P-INTEROP"
+  ],
   "created_utc": "2026-12-04T09:00:00Z",
   "source_authority": "SUP-ALPHA",
-  "revisions": ["rev-1", "rev-2"],
+  "revisions": [
+    "rev-1",
+    "rev-2"
+  ],
   "baseline_revision": "rev-1",
   "active_revision": "rev-2",
   "sources": [
@@ -84,7 +90,7 @@
       "path": "conformance.json",
       "role": "conformance",
       "schema": "zarc.conformance/1.0.0",
-      "sha256": "217909389f7a3c2e9f1f6ed915b84641c7edae3452945d75b1f509dd07a20284"
+      "sha256": "d175cd68048dcc445526fb11d2919c292daafc115a3a728f78ca4a3b7f0e415d"
     }
   ]
 }

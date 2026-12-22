@@ -86,7 +86,7 @@ EXPECTED = (
     "Verify VHL target boot probes",
     "Verify WP04 native ECU peripheral mappings",
     "Verify virtual Zephyr runtime",
-    "Verify 5.0.0 requirements",
+    "Verify 3.0.0 requirements",
     "Verify approval vocabulary consistency",
     "Verify isolated Renode SIL Kit clock bridge",
     "Verify integrated virtual vehicle demonstrator",
@@ -141,7 +141,7 @@ GATE_WORKFLOWS = {
     "Verify VHL target boot probes": "verify-vhl-target-boot.yml",
     "Verify WP04 native ECU peripheral mappings": "verify-wp04-native-ecu.yml",
     "Verify virtual Zephyr runtime": "verify-zephyr-runtime-virtual.yml",
-    "Verify 5.0.0 requirements": "verify.yml",
+    "Verify 3.0.0 requirements": "verify.yml",
     # The three gates below are not direct calls of `main-verification.yml`. Each is
     # reached through one admitted caller, so the consolidated verdict covers them only
     # transitively; `NESTED_GATE_WORKFLOWS` states the parent and

@@ -1,4 +1,4 @@
-# Physical / HIL / conformance acceptance campaign (ZARC 5.0.0)
+# Physical / HIL / conformance acceptance campaign (ZARC 3.0.0)
 
 
 Commit pin: 6c2d3dd931f6160e37ef81b81891b6733bc3f0a7
@@ -9,11 +9,11 @@ result or a conformance level above **C0**. It defines *exactly* what must run a
 retained, and by whom.
 
 Authoritative gate: `simulation/virtual-lab/verification/p01_gate.py`
-Owner directives context: [review-record.md](../architecture/5.0.0/review-record.md) §11
+Owner directives context: [review-record.md](../architecture/review-record.md) §11
 
 ## 1. Gated population (from the controlled register)
 
-Counts are a literal re-census of `docs/requirements/5.0.0/requirements.csv`, field-for-field
+Counts are a literal re-census of `docs/requirements/requirements.csv`, field-for-field
 over all 382 rows, at the revision named below. Census rules: "physically scoped" means the
 `Scope` field is exactly `P` or exactly `R` (an exact-token match, *not* a substring match —
 `PORT` contains both letters and is counted separately as the L4 portability bucket); "HIL"
@@ -30,11 +30,11 @@ means the `Verification_method` field contains the token `HIL`.
 Census basis — recompute before reusing these numbers; they are revision-bound:
 
 - Counted at commit `3892706850379f6778a637a692e417006647ab05` (`pre-main`).
-- Counted from `docs/requirements/5.0.0/requirements.csv`, blob
+- Counted from `docs/requirements/requirements.csv`, blob
   `34b6193e02ee211625856ba5d3a8b2d5cbd41457`, SHA-256
   `1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88`, last changed by
   commit `17c9dde35ba32e0feba777142bb64b9fdb1f8d7b`.
-- The HIL bucket was cross-checked against `docs/requirements/5.0.0/trace.csv` at the same
+- The HIL bucket was cross-checked against `docs/requirements/trace.csv` at the same
   revision, which independently yields the same 18 rows (17 + 1) and the same 382 total.
 - Earlier revisions of this document stated 158 physically scoped requirements and 17 HIL
   rows; that census is superseded by the register above.
@@ -134,7 +134,7 @@ independent verdict (L5) and the physical campaign (L6) are prerequisites.
 1. Export CI native evidence into the `build/p01*` layout (§2); run `p01_gate.py --require-full`.
 2. Execute the protocol HIL campaign (§3) on hardware with named independent peers.
 3. Measure runtime timing/footprint (§4) against CR-002 config identities.
-4. Complete L5 independent verdict ([independence-declaration](../architecture/5.0.0/review/independence-declaration.md)).
+4. Complete L5 independent verdict ([independence-declaration](../architecture/review/independence-declaration.md)).
 5. Boards dispose CR-001..017; accredited body issues profile acceptance/conformance (§5).
 6. Record executed, revision-bound evidence per requirement through the approved trace process.
 

@@ -22,7 +22,7 @@ class AllocationCandidateGeneratorTests(unittest.TestCase):
         self.script = self.root / SCRIPT_PATH
         self.script.parent.mkdir(parents=True)
         shutil.copyfile(SCRIPT, self.script)
-        self.controlled = self.root / "docs/architecture/5.0.0/traceability/allocation-rules.csv"
+        self.controlled = self.root / "docs/architecture/traceability/allocation-rules.csv"
         self.controlled.parent.mkdir(parents=True)
         self.controlled.write_text("reviewed allocation record\n", encoding="utf-8")
 

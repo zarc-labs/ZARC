@@ -7,13 +7,13 @@
   "repository": "zarc-labs/ZARC",
   "commit": "c36054baeb348665e3e9940c8dee6f558251f3b9",
   "files": {
-   "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-   "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
-   "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
-   "docs/requirements/5.0.0/trace.csv": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
-   "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
-   "docs/requirements/5.0.0/manifest.json": "c65474ec631c24de0965c477aeeeff53bb473060",
-   "docs/requirements/5.0.0/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd"
+   "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+   "docs/requirements/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+   "docs/requirements/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+   "docs/requirements/trace.csv": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
+   "docs/requirements/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
+   "docs/requirements/manifest.json": "c65474ec631c24de0965c477aeeeff53bb473060",
+   "docs/requirements/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd"
   }
  },
  "counts": {

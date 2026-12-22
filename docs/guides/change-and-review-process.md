@@ -15,7 +15,7 @@ Outstanding historical review follow-ups:
 
 ## Change control
 
-For each change request, record source, current text, rationale, alternatives, affected requirement/clauses, design, interfaces, code, configurations, tests, publications and prior verification applicability. Link to the [change-request register](../architecture/5.0.0/24-change-requests.md) and #367. Requirements board and domain owner decide at the affected gate or weekly review: accept, reject, defer with owner/due gate, or withdraw. Only an authorized decision with identity, date, exact revision and scope changes Proposed to Dispositioned. For normative changes regenerate controlled publications, traceability, hashes and approval metadata. Never reuse a signature for changed bytes. Preserve historical records explicitly as historical, not terminology exemptions.
+For each change request, record source, current text, rationale, alternatives, affected requirement/clauses, design, interfaces, code, configurations, tests, publications and prior verification applicability. Link to the [change-request register](../architecture/24-change-requests.md) and #367. Requirements board and domain owner decide at the affected gate or weekly review: accept, reject, defer with owner/due gate, or withdraw. Only an authorized decision with identity, date, exact revision and scope changes Proposed to Dispositioned. For normative changes regenerate controlled publications, traceability, hashes and approval metadata. Never reuse a signature for changed bytes. Preserve historical records explicitly as historical, not terminology exemptions.
 
 ## Configuration management
 

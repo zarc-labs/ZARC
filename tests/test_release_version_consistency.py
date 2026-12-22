@@ -50,7 +50,7 @@ CHANGELOG_HEADING = re.compile(
 
 # The requirements architecture baseline is a separate namespace that must
 # survive any product-version edit untouched.
-NORMATIVE_REQUIREMENTS_REVISION = "5.0.0"
+NORMATIVE_REQUIREMENTS_REVISION = "3.0.0"
 
 
 def read(path: Path) -> str:
@@ -167,7 +167,7 @@ class ReleaseVersionConsistencyTests(unittest.TestCase):
 
     def test_requirements_baseline_is_not_swept_into_the_product_version(self):
         # ``1.0.0`` already means a superseded requirements baseline in this
-        # repository, so the 5.0.0 normative revision must be immune to a
+        # repository, so the 3.0.0 normative revision must be immune to a
         # product-version edit.
         self.assertTrue(
             (ROOT / "docs" / "requirements" / NORMATIVE_REQUIREMENTS_REVISION).is_dir(),

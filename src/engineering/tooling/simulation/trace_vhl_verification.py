@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-CONTROLLED = Path("docs/requirements/5.0.0")
+CONTROLLED = Path("docs/requirements")
 
 def read_ids(path, key):
     with path.open(encoding="utf-8-sig", newline="") as stream:

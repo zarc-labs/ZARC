@@ -70,7 +70,7 @@ class ComponentDelegationGateTests(unittest.TestCase):
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_bytes(b"static inline int zarc_schedule_analyze(void);\n"
                            b"static inline int zarc_schedule_observe(void);\n")
-        architecture = root / "docs/architecture/5.0.0"
+        architecture = root / "docs/architecture"
         write_csv(architecture / "components.csv", COMPONENT_FIELDS, components)
         rows = [{"Requirement_ID": rid, "Component_ID": component_id, "Review_Note": note}
                 for rid, component_id, note in (notes or [])]
@@ -114,7 +114,7 @@ class ComponentDelegationGateTests(unittest.TestCase):
         root = self.fixture([{"Component_ID": "CMP-004", "Type": "Zephyr subsystem"}])
         fields = tuple(field for field in COMPONENT_FIELDS if field not in
                        ("Implementation_Status", "Delegation_Qualifier"))
-        write_csv(root / "docs/architecture/5.0.0/components.csv", fields,
+        write_csv(root / "docs/architecture/components.csv", fields,
                   [{"Component_ID": "CMP-004", "Type": "Zephyr subsystem"}])
         errors, stats = inspect(root)
         self.assertEqual(errors, ["components.csv: header is missing Implementation_Status, "

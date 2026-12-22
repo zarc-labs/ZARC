@@ -263,7 +263,7 @@ def main():
     mode.add_argument("--check", action="store_true", help="compare generated rows with current controlled CSV")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[4]
-    controlled = root / "docs/architecture/5.0.0/traceability/allocation-rules.csv"
+    controlled = root / "docs/architecture/traceability/allocation-rules.csv"
     if args.check:
         with controlled.open(encoding="utf-8", newline="") as stream:
             actual = list(csv.reader(stream))

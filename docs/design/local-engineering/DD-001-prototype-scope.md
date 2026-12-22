@@ -1,6 +1,6 @@
 # DD-001 — Prototype scope and architecture
 
-Status: Draft. Baseline: requirements 5.0.0 (pending approval); architecture 5.0.0-draft.1.
+Status: Draft. Baseline: requirements 3.0.0 (pending approval); architecture 3.0.0-draft.1.
 Document owner: prototype engineering. Approval: none.
 
 ## 1. Purpose

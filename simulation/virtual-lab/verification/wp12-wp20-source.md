@@ -1,7 +1,7 @@
 # WP-12 through WP-20: native integration source campaign
 
 This campaign extends existing reference components; it neither changes the
-controlled SRS 5.0.0 nor closes any acceptance criterion.
+controlled SRS 3.0.0 nor closes any acceptance criterion.
 
 | Work package | Source integration | Remaining boundary |
 | --- | --- | --- |

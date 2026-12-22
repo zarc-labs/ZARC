@@ -113,7 +113,7 @@ def main():
     root = Path.cwd().resolve()
     revision = checkout_identity(root)
     register = make(root)
-    baseline = root / "docs/requirements/5.0.0"
+    baseline = root / "docs/requirements"
     result = assess_needs(read_csv(baseline / "needs.csv"),
                           read_csv(baseline / "requirements.csv"),
                           read_csv(baseline / "clauses.csv"),

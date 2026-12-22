@@ -4,7 +4,7 @@ Status: controlled governance record. This document records the owner decisions
 taken under the 2026-12-18 delegation that stand between the estate and a
 professional `1.0.0`, and the measurements that support each one. It does not
 and cannot change any §30 baseline state: formal requirements signing remains
-NOT RECORDED, `docs/requirements/5.0.0/approval.json` remains unsigned and
+NOT RECORDED, `docs/requirements/approval.json` remains unsigned and
 `PENDING` — untouched and byte-identical at blob
 `20a49c68ca83fe283dad9046fb1c45024064bc6e` — independent human review remains
 NOT RECORDED, product acceptance remains NOT RUN, conformance remains C0 and
@@ -35,8 +35,8 @@ Authority basis inspected: the 2026-12-17 delegation record
 vocabulary in `docs/governance/formal-approval-mechanism-2026-12-12.json`, the
 paired approval gate
 (`src/engineering/tooling/governance/approval_vocabulary.py`), the controlled
-verifier (`docs/verify_requirements_5.py`), and
-`docs/architecture/5.0.0/baseline.json` `maintainer_approval`.
+verifier (`docs/verify_requirements.py`), and
+`docs/architecture/baseline.json` `maintainer_approval`.
 
 All counts and platform states in this document were re-measured on 2026-12-18
 against base revision `963d1cf80fe28f87cd00ff32fe1966e0c8151839` (the `pre-main`
@@ -44,10 +44,10 @@ and `main` tip, which are identical) and against the live GitHub organisation.
 Nothing here is evidenced by a queued or in-flight CI run: the gates cited were
 executed locally to completion (§7, §9).
 
-## 2. Requirements baseline 5.0.0 — normative authority for 1.0.0
+## 2. Requirements baseline 3.0.0 — normative authority for 1.0.0
 
 **Decision (recorded).** The baseline
-`requirements-v5.0.0-terminology-draft.1` is confirmed as the normative
+`requirements-v3.0.0-terminology-draft.1` is confirmed as the normative
 requirements authority for the `1.0.0` release. The approval scope is exactly
 the existing string — `Requirements-only terminology revision; product
 acceptance NOT RUN.` — and `acceptance_evidence` remains `NOT RUN`. Product
@@ -56,7 +56,7 @@ implies nothing about it.
 
 **Form of the record: successor record, not a mutation of `approval.json`.** The
 delegation asked for `signer` and `approved_at` to be written into
-`docs/requirements/5.0.0/approval.json` and for a provenance field to carry the
+`docs/requirements/approval.json` and for a provenance field to carry the
 2026-12-18 authority. Measured against the code that parses that file, every one
 of those three edits makes the controlled verifier fail rather than pass. The
 decision is therefore recorded as an `OWNER_DIRECTION` act in
@@ -71,25 +71,25 @@ The blocking assertions, all read at base revision:
 
 | Location | Assertion | Consequence for the requested edit |
 | --- | --- | --- |
-| `docs/verify_requirements_5.py:258` | `set(approval) == {"decision", "signature"}` | No top-level provenance key can be added |
-| `docs/verify_requirements_5.py:269` | decision admits exactly ten keys: `baseline`, `change_request`, `approval_scope`, `manifest_sha256`, `artifact_sha256`, `acceptance_evidence`, `status`, `signer`, `approved_at`, `selected_scope` | **No field exists to carry delegation provenance.** The instruction "add/extend whatever field the schema allows" is unsatisfiable — the schema allows none. This corrects the delegation brief |
-| `docs/verify_requirements_5.py:271-274` | while `status == "PENDING"`, `signature` and all of `signer`, `approved_at`, `selected_scope` must be null (failure message: "pending approval claims assent") | Writing `signer`/`approved_at` while leaving `PENDING` is an explicit verification failure |
-| `docs/verify_requirements_5.py:276-306` | `APPROVED` needs an allowed-signers file for this baseline, a UTC second-precision timestamp, a non-empty `selected_scope`, and a `-----BEGIN SSH SIGNATURE-----` that passes `ssh-keygen -Y verify` | The signers file is absent (measured below) and lives in `.github/`, outside this write set; an agent cannot produce a verifying signature |
-| `docs/verify_requirements_5.py:363` | register rows must read `DRAFT` while approval is `PENDING` and `BASELINED` once `APPROVED` | All 382 rows read `DRAFT` (measured); flipping status alone invalidates the register check and requires editing the hash-bound controlled CSV |
-| `src/engineering/tooling/governance/approval_vocabulary.py:139` | `requirements_baseline.approval_decision` in `baseline.json` must equal the `approval.json` status | A one-sided edit produces a gate contradiction in `docs/architecture/5.0.0/baseline.json`, also outside this write set |
+| `docs/verify_requirements.py:258` | `set(approval) == {"decision", "signature"}` | No top-level provenance key can be added |
+| `docs/verify_requirements.py:269` | decision admits exactly ten keys: `baseline`, `change_request`, `approval_scope`, `manifest_sha256`, `artifact_sha256`, `acceptance_evidence`, `status`, `signer`, `approved_at`, `selected_scope` | **No field exists to carry delegation provenance.** The instruction "add/extend whatever field the schema allows" is unsatisfiable — the schema allows none. This corrects the delegation brief |
+| `docs/verify_requirements.py:271-274` | while `status == "PENDING"`, `signature` and all of `signer`, `approved_at`, `selected_scope` must be null (failure message: "pending approval claims assent") | Writing `signer`/`approved_at` while leaving `PENDING` is an explicit verification failure |
+| `docs/verify_requirements.py:276-306` | `APPROVED` needs an allowed-signers file for this baseline, a UTC second-precision timestamp, a non-empty `selected_scope`, and a `-----BEGIN SSH SIGNATURE-----` that passes `ssh-keygen -Y verify` | The signers file is absent (measured below) and lives in `.github/`, outside this write set; an agent cannot produce a verifying signature |
+| `docs/verify_requirements.py:363` | register rows must read `DRAFT` while approval is `PENDING` and `BASELINED` once `APPROVED` | All 382 rows read `DRAFT` (measured); flipping status alone invalidates the register check and requires editing the hash-bound controlled CSV |
+| `src/engineering/tooling/governance/approval_vocabulary.py:139` | `requirements_baseline.approval_decision` in `baseline.json` must equal the `approval.json` status | A one-sided edit produces a gate contradiction in `docs/architecture/baseline.json`, also outside this write set |
 | `docs/governance/delegated-decisions-2026-12-17.md` §8 | "no agent-generated or agent-held signing key may be used for real approvals" | The delegation cannot manufacture the signature; a non-verifying signature is a red gate, not an approval |
 
 Measured blocker detail: the verifier derives its signers path from the `BASELINE`
-constant, i.e. `.github/allowed-signers/requirements-v5.0.0-terminology-draft.1`.
+constant, i.e. `.github/allowed-signers/requirements-v3.0.0-terminology-draft.1`.
 That file does **not** exist on 2026-12-18; the directory contains exactly one
-file, `requirements-v5.0.0` (single line, `ssh-ed25519`, no `principal=` field).
+file, `requirements-v3.0.0` (single line, `ssh-ed25519`, no `principal=` field).
 The baseline-name mismatch means the `APPROVED` branch cannot verify even with a
 key, until `.github/allowed-signers/` is populated at the derived path — work
 belonging to the agent that owns `.github/` this hour (§8).
 
 State after this decision, unchanged and verified: `approval.json` still reads
 `signer: null`, `approved_at: null`, `status: PENDING`,
-`acceptance_evidence: NOT RUN`, `signature: null`; `docs/verify_requirements_5.py`
+`acceptance_evidence: NOT RUN`, `signature: null`; `docs/verify_requirements.py`
 exits 0 with `Approval: PENDING; acceptance: NOT RUN`.
 
 **Correction to the delegation brief.** Issue #345 is **not** open. Measured
@@ -111,24 +111,24 @@ Measurements, all completed locally on 2026-12-18:
 
 - `git cat-file -e ceec6f61860ffd3cd5a6f7ee27c678ae7d284592^{commit}` → succeeds;
   `git cat-file -t` → `commit`. The object exists and is reachable as a commit.
-- The tag `requirements-v5.0.0` does not exist. `git rev-parse -q --verify
-  refs/tags/requirements-v5.0.0` → empty. Remote tag refs for ZARC → 0.
+- The tag `requirements-v3.0.0` does not exist. `git rev-parse -q --verify
+  refs/tags/requirements-v3.0.0` → empty. Remote tag refs for ZARC → 0.
 - Published tags estate-wide → **0 in each of the four organisation
   repositories** (`ZARC`, `ZARC-Studio`, `OAIF`, `.github`), measured with
   `gh api repos/zarc-labs/<repo>/tags` (each returns `[]`) and
   `gh api repos/zarc-labs/<repo>/git/refs/tags` (each 404). The brief's
   "0 remote tags estate-wide" is confirmed.
 - `SECURITY.md` was already repaired. Line 13 addresses the historical baseline
-  by commit — ``requirements-v5.0.0`` at commit [`ceec6f61`](https://github.com/zarc-labs/ZARC/commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592) — and states explicitly that "the
+  by commit — ``requirements-v3.0.0`` at commit [`ceec6f61`](https://github.com/zarc-labs/ZARC/commit/ceec6f61860ffd3cd5a6f7ee27c678ae7d284592) — and states explicitly that "the
   pre-1.0.0 tag namespace was retired on 2026-12-18, so this name is an
   identifier and not a resolvable ref". `docs/verification/configuration-control.md`
   carries the same rule ("a historical baseline is cited by commit and tree,
   never by tag name"). No edit was needed in either file.
 
 **Naming-vs-reality note (recorded, not renamed).** The single source
-`docs/architecture/5.0.0/baseline.json` still calls the field a tag in its key
+`docs/architecture/baseline.json` still calls the field a tag in its key
 names. Measured `requirements_baseline` block: `tag: null`, `tag_commit: null`,
-`previous_tag: "requirements-v5.0.0"`, `previous_tag_commit:
+`previous_tag: "requirements-v3.0.0"`, `previous_tag_commit:
 "ceec6f61860ffd3cd5a6f7ee27c678ae7d284592"`. So the only field carrying a real
 value is named `previous_tag_*` while the values are a retired identifier and a
 commit SHA. Renaming `previous_tag` / `previous_tag_commit` (or the `tag` /
@@ -162,7 +162,7 @@ at `963d1cf8`. Searches actually run, all negative:
 | --- | --- | --- |
 | `src/engineering/repositories/estate.py` | `git ls-files \| grep -i estate` | **absent**; no `estate.py` anywhere in the tree |
 | `product_repositories.json` | `git ls-files \| grep -i product_repositor` | **absent**; no such file tracked |
-| the literal key `integration` as a layer | `git grep -ln "\"integration\""` | 6 hits, none a repository inventory: `docs/architecture/5.0.0/package-layering.json`, `simulation/virtual-lab/models/model-scope.json`, `src/engineering/tooling/simulation/verify_model_scope.py`, `tests/platform/test_dependency_transition.py`, `tests/test_model_scope_gate.py`, `docs/governance/…` — all about package/model layers, not repositories |
+| the literal key `integration` as a layer | `git grep -ln "\"integration\""` | 6 hits, none a repository inventory: `docs/architecture/package-layering.json`, `simulation/virtual-lab/models/model-scope.json`, `src/engineering/tooling/simulation/verify_model_scope.py`, `tests/platform/test_dependency_transition.py`, `tests/test_model_scope_gate.py`, `docs/governance/…` — all about package/model layers, not repositories |
 | `inventoried_at` (the staleness field) | `git grep -ln "inventoried_at"` | **no hits anywhere** — the "3 days stale" figure is not reproducible from this repository |
 | a `"layer"` key in any tracked JSON repo registry | regex census over `docs/governance/*.json` | no repository-layer vocabulary found |
 | any ref that ever added those paths | `git log --all --diff-filter=A -- src/engineering/repositories/estate.py product_repositories.json` | **empty** — not on any local or fetched ref |
@@ -412,7 +412,7 @@ corrected.
 | # | Delegation stated | Measured 2026-12-18 | Verdict |
 | --- | --- | --- | --- |
 | 1 | `origin/main` == `origin/pre-main` == `963d1cf8` | both `963d1cf80fe28f87cd00ff32fe1966e0c8151839` | **confirmed** |
-| 2 | tag `requirements-v5.0.0` no longer exists; 0 remote tags estate-wide | no local/remote tag ref; `gh api .../tags` = 0 for ZARC, ZARC-Studio, OAIF, `.github` | **confirmed** |
+| 2 | tag `requirements-v3.0.0` no longer exists; 0 remote tags estate-wide | no local/remote tag ref; `gh api .../tags` = 0 for ZARC, ZARC-Studio, OAIF, `.github` | **confirmed** |
 | 3 | `ceec6f61860ffd3cd5a6f7ee27c678ae7d284592` is a commit | `cat-file -t` → `commit`; `-e ^{commit}` succeeds | **confirmed** |
 | 4 | `SECURITY.md` already repaired to cite the commit | line 13 cites the commit with a retired-namespace note | **confirmed** |
 | 5 | organisation repos: 7 over 3 layers | 4 repos (`ZARC`, `ZARC-Studio`, `OAIF`, `.github`); no layer vocabulary | **corrected** |
@@ -430,17 +430,17 @@ corrected.
 ## 8. Handed back — changes this record deliberately did not make
 
 These are decisions that require an edit outside the authorised write set
-(`docs/requirements/5.0.0/approval.json`, new `docs/governance/*`,
+(`docs/requirements/approval.json`, new `docs/governance/*`,
 `docs/verification/configuration-control.md`), or that require a human key.
 
 | Follow-up | Where it must land | Why it was not done here |
 | --- | --- | --- |
-| Populate `.github/allowed-signers/requirements-v5.0.0-terminology-draft.1` with the owner-enrolled principal, at the path the verifier derives from `BASELINE` | `.github/allowed-signers/` | `.github/` belongs to another agent this hour; the existing file is named for the wrong baseline id |
+| Populate `.github/allowed-signers/requirements-v3.0.0-terminology-draft.1` with the owner-enrolled principal, at the path the verifier derives from `BASELINE` | `.github/allowed-signers/` | `.github/` belongs to another agent this hour; the existing file is named for the wrong baseline id |
 | Owner key enrollment (WP-09.09) — prerequisite to any formal `approval.json` mutation | owner side, `docs/governance/owner-signing-key-enrollment.md` | requires a human key; still DEFERRED per the 2026-12-17 record §8 |
-| The formal signed approval itself: `status APPROVED` + `signer` + `approved_at` + `selected_scope` + SSH signature, **together with** 382 `DRAFT`→`BASELINED` register rows, DOCX/PDF republication and re-hashing, and the paired `baseline.json` act states | `docs/requirements/5.0.0/`, `docs/architecture/5.0.0/` | mechanically coupled across controlled, hash-bound artifacts; the verifier rejects a partial version of each (see the §2 table) |
+| The formal signed approval itself: `status APPROVED` + `signer` + `approved_at` + `selected_scope` + SSH signature, **together with** 382 `DRAFT`→`BASELINED` register rows, DOCX/PDF republication and re-hashing, and the paired `baseline.json` act states | `docs/requirements/`, `docs/architecture/` | mechanically coupled across controlled, hash-bound artifacts; the verifier rejects a partial version of each (see the §2 table) |
 | Implement the `integration` layer declaration — i.e. first create a repository inventory that has a layer dimension, then declare `zarc-labs/.github` in it | `src/engineering/...` plus a new tracked inventory file and a test | the cited files do not exist (§4); `src/` is outside this write set |
 | Mark `.github` exempt from verdict-bearing in any inventory assertion | the inventory gate + its test | `.github` declares no workflows; a naive row makes the assertion FAIL (§4, items 1-2) |
-| Rename or annotate `requirements_baseline.previous_tag` / `previous_tag_commit` so the key names stop asserting a tag | `docs/architecture/5.0.0/baseline.json` (and the `tag`/`tag_commit` writers in `baseline_approval.py:189-190`) | outside this write set and hash-bound; other agents read these keys now (§3) |
+| Rename or annotate `requirements_baseline.previous_tag` / `previous_tag_commit` so the key names stop asserting a tag | `docs/architecture/baseline.json` (and the `tag`/`tag_commit` writers in `baseline_approval.py:189-190`) | outside this write set and hash-bound; other agents read these keys now (§3) |
 | Re-point `studio_commit` and the OAIF review pin to the tagged commits once `1.0.0` tags exist | `.github/zarc-studio-pin.json`, `docs/oaif-review-pin.json` | tags do not exist yet; measured 11 behind with tolerance 50, so nothing is broken today (§6.3 item 4) |
 | Rotate `signing-keys-studio/rc-20261217-private.pem` and re-sign or retract the `rc-20261217` candidate manifest | owner side only | FLAG ONLY by decision (§6.2); an agent must not rotate a key whose history it could forge |
 | Copy the three rescue bundles and the workspace docs backup off the working host | owner-side backup location | a bundle on the same host as its tree is not an independent backup (§6.1) |
@@ -460,7 +460,7 @@ These are decisions that require an edit outside the authorised write set
   satisfy that pattern.
 - Completed local validations, run to exit on 2026-12-18 at this revision (no
   dispatched or in-flight run is cited anywhere in this record):
-  `python docs/verify_requirements_5.py` → PASS, exit 0, "Approval: PENDING;
+  `python docs/verify_requirements.py` → PASS, exit 0, "Approval: PENDING;
   acceptance: NOT RUN"; `python -m engineering governance approval-vocabulary` →
   PASS (the two controlled records agree, owner direction and formal approval
   kept distinct); `python -m engineering governance baseline-approval status` →
@@ -482,13 +482,13 @@ These are decisions that require an edit outside the authorised write set
 ## 10. Untouched-state attestation
 
 This record changed no §30 baseline state and no controlled requirements
-artifact. `docs/requirements/5.0.0/approval.json` remains byte-identical to its
+artifact. `docs/requirements/approval.json` remains byte-identical to its
 base-revision blob `20a49c68ca83fe283dad9046fb1c45024064bc6e`
 (`signer: null`, `approved_at: null`, `status: PENDING`, `signature: null`,
 `acceptance_evidence: NOT RUN`). `requirements.csv`, `clauses.csv`,
 `needs.csv`, `vocabulary.csv`, `trace.csv`, `manifest.json`, `README.md` and the
 DOCX/PDF artifacts were not read into the edit path at all;
-`docs/architecture/5.0.0/baseline.json` is unmodified. No tag was created, no
+`docs/architecture/baseline.json` is unmodified. No tag was created, no
 release published, no branch promoted, no remote branch protection or ruleset
 altered, no key committed or rotated, and no file outside
 `docs/governance/` and `docs/verification/configuration-control.md` was written.

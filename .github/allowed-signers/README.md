@@ -4,15 +4,15 @@
 
 Every requirements baseline revision gets exactly one file here, named by the
 `BASELINE` constant of the snapshot's verifier
-(`docs/verify_requirements_5.py`). For the active revision that is
-`requirements-v5.0.0-terminology-draft.1`. The resolver is
-`docs/verify_requirements_5.py:default_signers_path()`; the same convention is
+(`docs/verify_requirements.py`). For the active revision that is
+`requirements-v3.0.0-terminology-draft.1`. The resolver is
+`docs/verify_requirements.py:default_signers_path()`; the same convention is
 used by `src/engineering/tooling/governance/baseline_approval.py` and by
 `src/engineering/tooling/pipeline/verify_freeze_readiness.py`.
 
 One file per revision is the security property, not bookkeeping: a public key
 admitted here authorizes the signature check for that revision's approval and for
-no other. `requirements-v5.0.0` is the historical file for the earlier tagged
+no other. `requirements-v3.0.0` is the historical file for the earlier tagged
 release; it is deliberately not consulted for the active revision
 (finding SIG-01 of `docs/governance/formal-approval-mechanism-2026-12-12.json`).
 
@@ -26,10 +26,10 @@ principal [flags] [options] key-type base64-key [comment]
 ```
 
 The verifier admits an entry only when all of the following hold, and reports the
-file as malformed otherwise (`docs/verify_requirements_5.py:parse_allowed_signers`):
+file as malformed otherwise (`docs/verify_requirements.py:parse_allowed_signers`):
 
 - the principal matches `[A-Za-z0-9@._-]+` and is exactly the value of
-  `decision.signer` in `docs/requirements/5.0.0/approval.json`;
+  `decision.signer` in `docs/requirements/approval.json`;
 - the key type is one of `ssh-ed25519`, `ssh-rsa`,
   `ecdsa-sha2-nistp256/384/512` and the key material decodes from base64;
 - the entry binds `namespaces="zarc-requirements-approval"`, which is the

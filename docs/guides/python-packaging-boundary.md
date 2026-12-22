@@ -39,7 +39,7 @@ into `engineering` (`website.data`, `website.engineering_evidence`, 4 measured i
 ship in the one `zarc-engineering` wheel, so this is an intra-distribution cycle, not a boundary
 between independently versioned packages. The import census that gates package direction covers
 `src/engineering/` only and therefore does not measure it; the pair is recorded in
-[package layering §1.1](../architecture/5.0.0/package-layering.md). Declaring it here keeps the
+[package layering §1.1](../architecture/package-layering.md). Declaring it here keeps the
 installed-surface document from implying that `website` is a leaf the engineering root merely
 drives.
 

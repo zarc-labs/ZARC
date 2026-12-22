@@ -7,7 +7,7 @@ Commit pin: 20b5066efbbb26d78b63c06a6bb1343b247276dd
 | Review date | 2026-12-09 |
 | Reviewed revision | `1ae01da926cf06b2e57e05837ef557edaaed5379` (`main`) |
 | Reviewed scope | `simulation/**`, `src/engineering/simulation/**`, `src/runtime/core/**`, `src/engineering/tooling/simulation/trace_vhl_verification.py`, `src/engineering/tooling/evidence/collect_vhl_evidence.py`, `.github/workflows/verify-renode.yml`, `.github/workflows/verify-vhl-target-boot.yml` |
-| Requirements baseline | SRS 5.0.0 terminology revision, 380 requirements + 46 clauses |
+| Requirements baseline | SRS 3.0.0 terminology revision, 380 requirements + 46 clauses |
 | Method | Static read of every execution entry point and oracle, local re-execution of the host test set, inspection of the authoritative P01 gate and CI history. No claim below is taken from a status document; every claim cites code. |
 | Review class | Internal engineering self-review. Independent review NOT performed (ZARC-VER-022). |
 
@@ -107,7 +107,7 @@ Two independent stacks coexist. They must not be reported as one number.
 ## 6. Integrity findings — correct before quoting any VHL percentage
 
 ### 6.1 The P01 scenario batch references requirement IDs that do not exist
-`src/engineering/tooling/simulation/trace_vhl_verification.py` **fails** at this revision: 18 scenarios cite identifiers (`ZARC-FUNC-001…081`, `ZARC-SAFETY-001/002`, `ZARC-DIAG-001/002/010`, `ZARC-RECOVERY-001…004`, `ZARC-INTEGRATION-001/002`, `ZARC-SECURITY-001`, `ZARC-NFR-001/002`, `ZARC-STUDIO-001/002`, `ZARC-VERIFY-001/002`) that are absent from `docs/requirements/5.0.0/requirements.csv` and `clauses.csv`. Only **8 of 426** controlled obligations have any scenario context; **418 have none**. Example: `simulation/virtual-lab/scenarios/p01-s02-headlight-control.json` cites `ZARC-FUNC-010/011`. Required: re-point every scenario at real IDs (the pre-existing `scn-func-001-body-switch-pwm.json` correctly cites `ZARC-ADOPT-006/011`), or delete the scenario. This step is a CI gate: `p01-host` will fail once it runs on this revision.
+`src/engineering/tooling/simulation/trace_vhl_verification.py` **fails** at this revision: 18 scenarios cite identifiers (`ZARC-FUNC-001…081`, `ZARC-SAFETY-001/002`, `ZARC-DIAG-001/002/010`, `ZARC-RECOVERY-001…004`, `ZARC-INTEGRATION-001/002`, `ZARC-SECURITY-001`, `ZARC-NFR-001/002`, `ZARC-STUDIO-001/002`, `ZARC-VERIFY-001/002`) that are absent from `docs/requirements/requirements.csv` and `clauses.csv`. Only **8 of 426** controlled obligations have any scenario context; **418 have none**. Example: `simulation/virtual-lab/scenarios/p01-s02-headlight-control.json` cites `ZARC-FUNC-010/011`. Required: re-point every scenario at real IDs (the pre-existing `scn-func-001-body-switch-pwm.json` correctly cites `ZARC-ADOPT-006/011`), or delete the scenario. This step is a CI gate: `p01-host` will fail once it runs on this revision.
 
 ### 6.2 `p01_scenario_runner.py` manufactures PASS verdicts without executing anything
 `execute_scenario` sets `status='PASS'` before doing work; `_execute_step` returns canned strings ("This is a simulation - in real implementation, this would interact with VHL"); `_verify_step` returns `len(actual) > 0`; `_verify_criterion` returns `True`. `generate_report` therefore reports 18/18 with a 100% pass rate and `export_evidence` writes it to disk. This is fabricated verification evidence and contradicts the repo's own rule that "a declaration of PASS is not a trusted runner verdict". Required: delete it, or rewrite it so every step binds to a real observation source (native UART record, emulator peripheral read, SSE event) and the runner can only ever emit `NOT RUN` for steps it did not observe.
@@ -188,7 +188,7 @@ The remaining §6.5 item, the silent `p01-hpc` Buildroot failure, is R2.
 ## 8. What the VHL can never close by itself
 
 - **Physical timing, electrical and environmental behaviour.** `ZARC-RT-034` states physical timing evidence is required for physical claims. No emulator substitutes for a probe at the receiver ingress, a real transceiver, or a 24-hour campaign.
-- **Independent review.** 18 obligations specify an independent method. The author cannot supply the reviewer, and an AI cannot be that reviewer. `docs/architecture/5.0.0/review-record.md` §4 records "Independent reviewer named: No". The signable declaration instrument proposed in PR #725 (`docs/architecture/5.0.0/review/independence-declaration.md`) is not yet on `main`, and remains unsigned in any case.
+- **Independent review.** 18 obligations specify an independent method. The author cannot supply the reviewer, and an AI cannot be that reviewer. `docs/architecture/review-record.md` §4 records "Independent reviewer named: No". The signable declaration instrument proposed in PR #725 (`docs/architecture/review/independence-declaration.md`) is not yet on `main`, and remains unsigned in any case.
 - **Conformance above C0.** Product/profile acceptance remains NOT RUN; the maintainer's approval of the deliverables does not transfer to unexecuted verification.
 
 ## 9. Reading order for the evidence

@@ -106,8 +106,8 @@ The ZARC repository contains **2163 tracked files** spanning the runtime kernel,
 
 | Component | Shared Between | Notes |
 |---|---|---|
-| `docs/architecture/5.0.0/` | ZARC + ZARC-Studio | Architecture baseline referenced by both repos |
-| `docs/requirements/5.0.0/` | ZARC + ZARC-Studio | Requirement register shared across repos |
+| `docs/architecture/` | ZARC + ZARC-Studio | Architecture baseline referenced by both repos |
+| `docs/requirements/` | ZARC + ZARC-Studio | Requirement register shared across repos |
 | `interfaces/schemas/` | ZARC + ZARC-Studio | Schema contracts consumed by Studio tooling |
 
 ### 4.3 Historical/Deprecated/Duplicate/Orphaned Assessment
@@ -195,7 +195,7 @@ All tracked files serve an active purpose. The repository has been recently clea
 
 ## 6. Requirement Allocation
 
-The architecture defines 30 components (CMP-001 through CMP-030) with requirement allocation tracked in `docs/architecture/5.0.0/traceability/requirements-traceability.csv`. Key allocations:
+The architecture defines 30 components (CMP-001 through CMP-030) with requirement allocation tracked in `docs/architecture/traceability/requirements-traceability.csv`. Key allocations:
 
 - **CMP-002 Contract Runtime**: 21 requirements (ZARC-CON-*, ZARC-RT-*)
 - **CMP-004 Scheduler/Partitions**: 20 requirements (ZARC-RT-*)

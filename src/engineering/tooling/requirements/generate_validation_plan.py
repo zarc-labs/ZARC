@@ -9,8 +9,8 @@ import subprocess
 from engineering.services.qualification_review import INHERITED_BASIS, RECORDED_BASIS
 
 ROOT = Path(__file__).resolve().parents[4]
-REQ = Path("docs/requirements/5.0.0")
-TRACE = Path("docs/architecture/5.0.0/traceability")
+REQ = Path("docs/requirements")
+TRACE = Path("docs/architecture/traceability")
 
 
 def read(root, rel, key):

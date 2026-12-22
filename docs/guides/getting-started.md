@@ -16,8 +16,8 @@ This guide helps new contributors and external reviewers navigate the ZARC repos
 
 | Directory | Purpose | Start Here |
 |-----------|---------|------------|
-| `docs/requirements/5.0.0/` | Controlled requirements baseline | [README](../requirements/5.0.0/README.md) |
-| `docs/architecture/5.0.0/` | System architecture package | [README](../architecture/5.0.0/README.md) |
+| `docs/requirements/` | Controlled requirements baseline | [README](../requirements/README.md) |
+| `docs/architecture/` | System architecture package | [README](../architecture/README.md) |
 | `docs/design/` | Detailed design documents | [Engineering services](../design/engineering-services/README.md), [Local engineering](../design/local-engineering/README.md) |
 | `src/engineering/` | Python engineering services | [Services overview](#engineering-services) |
 | `src/runtime/` | Portable C runtime | [Runtime README](../../src/runtime/core/README.md) |
@@ -28,8 +28,8 @@ This guide helps new contributors and external reviewers navigate the ZARC repos
 
 ```
 docs/
-├── requirements/5.0.0/     # WHAT must be done (controlled baseline)
-├── architecture/5.0.0/     # HOW it's structured (draft)
+├── requirements/     # WHAT must be done (controlled baseline)
+├── architecture/     # HOW it's structured (draft)
 ├── design/                 # Detailed implementation designs
 │   ├── local-engineering/  # H0 prototype designs
 │   └── engineering-services/
@@ -56,7 +56,7 @@ export PYTHONPATH="$PWD/src:$PWD"  # Linux/macOS
 # $env:PYTHONPATH = "$PWD/src;$PWD"  # Windows PowerShell
 
 # Verify requirements baseline
-python docs/verify_requirements_5.py
+python docs/verify_requirements.py
 
 # Verify architecture consistency
 python -m engineering.tooling.architecture.verify_architecture
@@ -191,11 +191,11 @@ gh pr create
 
 ### Browse Requirements
 
-Visit the [Engineering Portal](https://zarc-labs.github.io/ZARC/) or read `docs/requirements/5.0.0/requirements.csv`.
+Visit the [Engineering Portal](https://zarc-labs.github.io/ZARC/) or read `docs/requirements/requirements.csv`.
 
 ### Understand Architecture Decisions
 
-Read ADRs in `docs/architecture/5.0.0/adr/`. Each ADR records:
+Read ADRs in `docs/architecture/adr/`. Each ADR records:
 - Context and problem
 - Decision and rationale
 - Consequences and status

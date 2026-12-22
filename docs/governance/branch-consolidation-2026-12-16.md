@@ -75,14 +75,14 @@ The paragraph above is retained verbatim as the record of that pass. Its premise
 longer holds: on 2026-12-18 the owner directed that every tag in all three code
 repositories be deleted so that `1.0.0` could be cut as the first release from a
 clean namespace. The pre-1.0.0 tags (`v0.1.0`, `v0.3.0-rc.1`, `requirements-v1.0.0`,
-`requirements-v1.1.0`, `requirements-v5.0.0` and the terminology candidates) are
+`requirements-v1.1.0`, `requirements-v3.0.0` and the terminology candidates) are
 therefore absent, not pending, and no `releases/tag/...` link resolves for them.
 Each historical baseline is now addressed by the immutable commit recorded in
-`docs/architecture/5.0.0/baseline.json` and asserted in
-`docs/verify_requirements_5.py`, which is a stronger immutability claim than a
+`docs/architecture/baseline.json` and asserted in
+`docs/verify_requirements.py`, which is a stronger immutability claim than a
 movable ref. No content was lost by the deletion: every baseline tag named a commit
 that is an ancestor of the current `main` of its repository (checked 2026-12-18 for
-`v0.1.0`, `requirements-v1.0.0`, `requirements-v1.1.0`, `requirements-v5.0.0` and the
+`v0.1.0`, `requirements-v1.0.0`, `requirements-v1.1.0`, `requirements-v3.0.0` and the
 Studio `v0.3.0-rc.1`), so the commits survive in the branch history even though the
 names do not. The separate `archive/2026-12-18/*` rescue tags did name commits that
 were already unreachable from any branch; those commits were reported as held only by
@@ -110,7 +110,7 @@ namespace live on all three remotes**:
   [`release-1.0.0-baseline-2026-12-18.md`](release-1.0.0-baseline-2026-12-18.md) §3.
 
 The correct statement is therefore: product tags (`v0.1.0`, `v0.3.0-rc.1`,
-`requirements-v1.0.0`, `requirements-v1.1.0`, `requirements-v5.0.0`, terminology
+`requirements-v1.0.0`, `requirements-v1.1.0`, `requirements-v3.0.0`, terminology
 candidates) are absent from the remotes, while the `archive/2026-12-18/*` rescue tags
 are live remote refs and remain one of the retention layers for otherwise-unreachable
 commits, alongside the local `refs/rescue/*` pins and the bundles. Anyone deciding

@@ -24,4 +24,4 @@ Optional dependencies tested for this candidate: websockets 16.0, grpcio
 1.80.0, protobuf 7.37.0. No required dependency or upstream license approval
 change. Local model uses one logical clock only. The configuration, selected
 profiles, requirements and independent evidence must be reconciled before
-any conformance claim; requirements 5.0.0 are unchanged.
+any conformance claim; requirements 3.0.0 are unchanged.

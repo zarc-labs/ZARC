@@ -39,15 +39,18 @@ from engineering.local_exchange.serialization import sha256_bytes, sha256_input_
 import json
 from pathlib import Path
 import re
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[4]
+with (ROOT / "pyproject.toml").open("rb") as _pyproject:
+    PRODUCT_VERSION = tomllib.load(_pyproject)["project"]["version"]
 
-REGISTER = Path("docs/requirements/5.0.0")
+REGISTER = Path("docs/requirements")
 LINKS = Path("docs/design/engineering-services/candidate-implementation-links.json")
 ASSESSMENTS = Path("docs/design/engineering-services/implementation-assessments.json")
-ARCH_TRACE = Path("docs/architecture/5.0.0/traceability/requirements-traceability.csv")
-CLAUSE_TRACE = Path("docs/architecture/5.0.0/traceability/clause-traceability.csv")
-ALLOCATION_REVIEW = Path("docs/architecture/5.0.0/review/allocation-review.csv")
+ARCH_TRACE = Path("docs/architecture/traceability/requirements-traceability.csv")
+CLAUSE_TRACE = Path("docs/architecture/traceability/clause-traceability.csv")
+ALLOCATION_REVIEW = Path("docs/architecture/review/allocation-review.csv")
 TASK_REGISTER = Path("docs/governance/master-task-register.csv")
 EVIDENCE_CLAIMS = Path("simulation/evidence-claims.json")
 OUTPUT = Path("docs/traceability")
@@ -335,7 +338,7 @@ def baseline_rows(data):
             review = "NO_HUMAN_REVIEW_RECORD"
         hil = "HIL" in method
         rows.append({
-            "baseline_version": "5.0.0",
+            "baseline_version": PRODUCT_VERSION,
             "requirement_id": source["Parent_ID"] if is_clause else obligation,
             "parent_requirement_id": NONE,
             "obligation_id": obligation,
@@ -568,7 +571,7 @@ def metric(name, numerator, denominator, formula, exclusions="none",
         "exclusions": exclusions,
         "exclusion_justification": exclusion_justification,
         "value": round(100.0 * numerator / denominator, 1) if denominator else None,
-        "baseline": "5.0.0 (DRAFT, approval PENDING)",
+        "baseline": f"{PRODUCT_VERSION} (DRAFT, approval PENDING)",
     }
 
 
@@ -739,7 +742,7 @@ def compute_metrics(data, rows):
                                       if row["Evidence"] != "NOT RUN"),
         "program_completion_claim_supported": False,
         "statement": (
-            "The SRS 5.0.0 baseline is DRAFT with approval PENDING (change request #345, "
+            "The SRS 3.0.0 baseline is DRAFT with approval PENDING (change request #345, "
             "closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no "
             "requirement carries executed verification evidence; no requirement is "
             "recorded as fully implemented. The program therefore cannot claim "
@@ -782,7 +785,7 @@ def render_manifest(data, rows, mappings, digest):
 
 def render_metrics_report(metrics):
     lines = [
-        "# ZARC 5.0.0 - Master Traceability Metrics",
+        "# ZARC 3.0.0 - Master Traceability Metrics",
         "",
         "**Generated file.** `python -m engineering evidence master-rtm` rewrites it;",
         "`--check` fails when the committed copy no longer matches the registers.",

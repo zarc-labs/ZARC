@@ -220,7 +220,7 @@ def vendored_report(root=None, gates_root=None) -> dict:
         "normative_admission": gates["gates"].get("normative_admission") == "APPROVED",
         "consumer_cutover": gates["gates"].get("consumer_cutover") == "AUTHORIZED",
         "authority_note": ("the vendored bytes are a pinned review reference; ZARC "
-                           "requirements revision 5.0.0 remains the contract authority and "
+                           "requirements revision 3.0.0 remains the contract authority and "
                            "docs/oaif-review-pin.json stays in force"),
     }
 
@@ -301,7 +301,7 @@ def checkout_report(root=None) -> dict:
         "normative_admission": gates["gates"].get("normative_admission") == "APPROVED",
         "consumer_cutover": gates["gates"].get("consumer_cutover") == "AUTHORIZED",
         "authority_note": ("the candidate checkout is a review reference; ZARC requirements "
-                           "revision 5.0.0 remains the contract authority"),
+                           "revision 3.0.0 remains the contract authority"),
     }
 
 

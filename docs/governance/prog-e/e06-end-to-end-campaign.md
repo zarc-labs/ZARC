@@ -251,7 +251,7 @@ long campaigns remain E07/owner scope.
 1. **Owner architecture decision — declare the `integration` layer
    (programme-level, affects E02/E04/E06/E07).** The plan-prescribed
    `src/engineering/integration/` package is undeclared in the committed
-   5.0.0 architecture surface. With the package present, two deterministic
+   3.0.0 architecture surface. With the package present, two deterministic
    gate failures occur and are recorded, not hidden (each re-run standalone
    before attribution per the load-flake rule):
    - `tests/test_distribution_packaging.py::PackagingBoundaryTests::test_discovery_matches_the_recorded_public_surface`

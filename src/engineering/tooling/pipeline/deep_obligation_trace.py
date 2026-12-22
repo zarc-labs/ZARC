@@ -58,7 +58,7 @@ def audit(trace, allocations, blobs, reviews, completion=None):
                 raise ValueError("missing architecture trace field")
         adr_paths = []
         for adr in row["adrs"]:
-            candidates = [p for p in blobs if p.startswith("docs/architecture/5.0.0/adr/"+adr+"-")
+            candidates = [p for p in blobs if p.startswith("docs/architecture/adr/"+adr+"-")
                           and p.endswith(".md")]
             if len(candidates) != 1:
                 raise ValueError("missing or ambiguous ADR: "+adr)

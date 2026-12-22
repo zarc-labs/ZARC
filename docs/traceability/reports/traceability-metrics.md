@@ -1,4 +1,4 @@
-# ZARC 5.0.0 - Master Traceability Metrics
+# ZARC 3.0.0 - Master Traceability Metrics
 
 **Generated file.** `python -m engineering evidence master-rtm` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
@@ -72,7 +72,7 @@ Earlier revisions of the ZARC master task register mirrored only 64 of the 71 St
 | Trace rows recording a verdict | 0 |
 | Program completion claim supported | no |
 
-The SRS 5.0.0 baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred.
+The SRS 3.0.0 baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred.
 
 ## 4. What this report does not claim
 

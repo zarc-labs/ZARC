@@ -8,11 +8,11 @@
 
 ## 1. Executive Summary
 
-The ZARC repository implements a comprehensive engineering lifecycle with requirements management (380 requirements at v5.0.0), architecture baseline (30 deliverables), build system (CMake for C runtime, setuptools for Python tooling), test infrastructure (425 test files, 14 Zephyr test configs, CI workflows), safety concept (ARC-012), security concept (ARC-013), evidence capture and verification (INT-008/009), and governance records (CMP-028).
+The ZARC repository implements a comprehensive engineering lifecycle with requirements management (380 requirements at v3.0.0), architecture baseline (30 deliverables), build system (CMake for C runtime, setuptools for Python tooling), test infrastructure (425 test files, 14 Zephyr test configs, CI workflows), safety concept (ARC-012), security concept (ARC-013), evidence capture and verification (INT-008/009), and governance records (CMP-028).
 
 **Key findings:**
 
-- **Requirements management:** 380 requirements at v5.0.0 with machine-readable traceability CSV, allocation rules, and bidirectional trace verification
+- **Requirements management:** 380 requirements at v3.0.0 with machine-readable traceability CSV, allocation rules, and bidirectional trace verification
 - **Build system:** Dual build — CMake (C runtime with Zephyr), setuptools (Python tooling). CI builds both on ubuntu-latest
 - **Test infrastructure:** Python unittest for tooling, CTest for runtime, Renode-based simulation tests, virtual lab verification
 - **Safety concept:** Heartbeat supervision, plausibility checks, safe state declaration (ARC-012). Safety mechanisms component (CMP-015) with 14 requirements
@@ -28,14 +28,14 @@ The ZARC repository implements a comprehensive engineering lifecycle with requir
 
 | Capability | Implementation | Status |
 |---|---|---|
-| Requirement register | `docs/requirements/5.0.0/` | Active — 380 requirements |
+| Requirement register | `docs/requirements/` | Active — 380 requirements |
 | Machine-readable trace | `traceability/requirements-traceability.csv` | Generated from allocation rules |
 | Allocation rules | `traceability/allocation-rules.csv` | Active — component allocation |
 | Bidirectional trace | `verify_architecture.py` | Automated check |
 | Change requests | `24-change-requests.md` (17 CRs) | Tracked |
 | Terminology consistency | `terminology-check.yml` workflow | CI enforcement |
 | Clause review | `review/clause-review.csv` | Structured review records |
-| Allowed signers | `.github/allowed-signers/requirements-v5.0.0` | Signature verification |
+| Allowed signers | `.github/allowed-signers/requirements-v3.0.0` | Signature verification |
 
 ### 2.2 Build System
 

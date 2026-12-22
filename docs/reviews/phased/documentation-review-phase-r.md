@@ -28,7 +28,7 @@ The ZARC repository has extensive documentation spanning architecture (30 delive
 
 ## 2. Documentation Inventory
 
-### 2.1 Architecture Documentation (`docs/architecture/5.0.0/`)
+### 2.1 Architecture Documentation (`docs/architecture/`)
 
 | Document | Audience | Quality | Status |
 |---|---|---|---|
@@ -81,7 +81,7 @@ The ZARC repository has extensive documentation spanning architecture (30 delive
 ### 2.4 Engineering Portal (`src/website/`)
 
 The portal generator creates a static site with:
-- Architecture pages (from `docs/architecture/5.0.0/`)
+- Architecture pages (from `docs/architecture/`)
 - Engineering evidence pages
 - Overview pages
 - Project pages
@@ -101,12 +101,12 @@ The `terminology-check.yml` workflow enforces consistent terminology across the 
 
 | Reference | Target | Status |
 |---|---|---|
-| Architecture → Requirements | `docs/requirements/5.0.0/` | Valid — traceability CSV |
-| Architecture → ADRs | `docs/architecture/5.0.0/adr/` | Valid — 11+ ADRs |
+| Architecture → Requirements | `docs/requirements/` | Valid — traceability CSV |
+| Architecture → ADRs | `docs/architecture/adr/` | Valid — 11+ ADRs |
 | Architecture → Interfaces | `interfaces.csv` | Valid — 28 interfaces |
 | Architecture → Components | `components.csv` | Valid — 30 components |
 | Architecture → Traceability | `traceability/requirements-traceability.csv` | Valid — generated |
-| README → Architecture | `docs/architecture/5.0.0/README.md` | Valid |
+| README → Architecture | `docs/architecture/README.md` | Valid |
 | CODEOWNERS → Paths | All referenced paths | Valid — verified |
 
 ---

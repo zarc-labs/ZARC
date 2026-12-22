@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "9b6fd83b661fbcc2c9af4210ea9a942fb4548d91",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
       "docs/design/profile-evidence-packs.md": "a117f62cb96bd44be8126697297f4311a94ccaa0",
       "src/engineering/services/profile_evidence.py": "a932d9adbccbe0d55eec24c0e8f9e0be01508a95",
       "src/engineering/services/assurance_review.py": "5d244a560fe04dc7eeddf09566313a1201519f25",

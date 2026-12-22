@@ -14,7 +14,7 @@ class CapabilityMaturityTests(unittest.TestCase):
             toolchain="gcc", toolchain_version="fixture", capability="gpio",
             source_commit="a"*40, configuration_sha256="b"*64, image_sha256="c"*64,
             driver_sha256="d"*64, application_sha256="e"*64)
-        self.plan = dict(schema="zarc.capability-plan/1", release="5.0.0",
+        self.plan = dict(schema="zarc.capability-plan/1", release="3.0.0",
                          targets=[dict(identity=deepcopy(self.identity),
                                       required_gates=["software", "physical", "independent"])])
         self.evidence = dict(schema="zarc.capability-evidence/1", records=[
@@ -95,7 +95,7 @@ def identity(**overrides):
 class ReleaseSupportStatementTests(unittest.TestCase):
     def statement(self, gates, required=("software",), claims=(), dependencies=(),
                   board="board-a"):
-        plan = dict(schema="zarc.capability-plan/1", release="5.0.0",
+        plan = dict(schema="zarc.capability-plan/1", release="3.0.0",
                     targets=[dict(identity=identity(board=board), required_gates=list(required))])
         evidence = dict(schema="zarc.capability-evidence/1", records=[
             dict(identity=identity(board=board), gate=gate, verdict="PASS",
@@ -148,7 +148,7 @@ class ReleaseSupportStatementTests(unittest.TestCase):
         self.assertEqual(result["claims"][0]["reason"], "unallocated configuration")
 
     def test_stale_pins_and_malformed_inputs_refused(self):
-        plan = dict(schema="zarc.capability-plan/1", release="5.0.0",
+        plan = dict(schema="zarc.capability-plan/1", release="3.0.0",
                     targets=[dict(identity=identity(), required_gates=["software"])])
         evidence = dict(schema="zarc.capability-evidence/1", records=[
             dict(identity=identity(), gate="software", verdict="PASS",

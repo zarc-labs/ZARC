@@ -45,7 +45,7 @@ def kit(code="EU", rows=None, **changes):
     record = {
         "schema": "zarc.jurisdictional-kit/1",
         "jurisdiction": code,
-        "release": "ZARC-requirements-5.0.0",
+        "release": "ZARC-requirements-3.0.0",
         "scope": "Declared engineering portfolio material for the named region.",
         "rows": rows if rows is not None else [
             row("%s: an obligation area" % category, ordinal)

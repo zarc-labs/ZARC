@@ -10,13 +10,13 @@
   "approval_boundary": "This is a record of conversational project-owner directions, not an authenticated signature, independent assessment, risk acceptance, purchase authorization, contract, normative baseline amendment, or product acceptance.",
   "prior_record": {
     "repository": "zarc-labs/ZARC",
-    "path": "docs/architecture/5.0.0/owner-decisions.json",
+    "path": "docs/architecture/owner-decisions.json",
     "blob": "3fd0e210e646b6cb2719bbdb13e55d1f7a1ea43f"
   },
   "change_request_basis": {
     "repository": "zarc-labs/ZARC",
     "commit": "1d428b5c2cd8ac2b821e967911db6f319b1dacab",
-    "path": "docs/architecture/5.0.0/24-change-requests.md",
+    "path": "docs/architecture/24-change-requests.md",
     "blob": "55eee9b6993cb39b57e6440d4518ca115111d416",
     "ids": [
       "CR-001",

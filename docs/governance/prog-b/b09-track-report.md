@@ -8,7 +8,7 @@
 
 ## 1. Audit of controlled requirements (read-only)
 
-`docs/requirements/5.0.0/requirements.csv` holds 380 requirements; 203 match
+`docs/requirements/requirements.csv` holds 380 requirements; 203 match
 exchange/supplier/recipient/package/trace/change/impact/evidence/verification
 keywords. The B09-relevant subset for the exchange pipeline:
 

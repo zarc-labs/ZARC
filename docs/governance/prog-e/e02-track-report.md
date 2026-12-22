@@ -125,8 +125,8 @@ Attribution (load-flake rule — every non-baseline failure re-run standalone
 on the branch before attribution): all 5 non-baseline failures reproduce
 standalone (`5 failed, 35 passed in 9.10s`) — deterministic, not load
 flakes. Cause: this track creates the new `src/engineering/integration`
-package (plan-prescribed location), and the committed 5.0.0 architecture
-surface (`docs/architecture/5.0.0/package-layering.json` declares exactly
+package (plan-prescribed location), and the committed 3.0.0 architecture
+surface (`docs/architecture/package-layering.json` declares exactly
 `local_exchange, pipeline, platform, services, simulation, tooling`;
 `docs/guides/python-packaging-boundary.md` records the published surface)
 predates it. Two distinct violations:
@@ -215,7 +215,7 @@ E02 tests pass within the suite.
   `src/engineering/integration/` modules — E02, E04, E06, E07): declare the
   new `integration` layer in the committed architecture surface. Sanctioned
   tooling: `python -m engineering.tooling.architecture.package_layering
-  --update` (regenerates `docs/architecture/5.0.0/package-layering.json` +
+  --update` (regenerates `docs/architecture/package-layering.json` +
   census doc) and the corresponding
   `docs/guides/python-packaging-boundary.md` public-surface update. Until
   then, `test_package_layering.py::ReproducibilityTests` and

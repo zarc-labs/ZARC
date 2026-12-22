@@ -5,7 +5,7 @@ import hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-ARCH = ROOT / "docs/architecture/5.0.0"
+ARCH = ROOT / "docs/architecture"
 # The register amendment adopting ZARC-SEC-002 and ZARC-SAF-002 raises the census
 # from 380 to 382; this pin refreshes upward only with a register amendment.
 REGISTER_COUNT = 382
@@ -38,7 +38,7 @@ def basis(row):
 
 
 def main():
-    requirements = read(ROOT / "docs/requirements/5.0.0/requirements.csv")
+    requirements = read(ROOT / "docs/requirements/requirements.csv")
     by_id = {row["ID"]: row for row in requirements}
     ids = set(by_id)
     trace_rows = read(ARCH / "traceability/requirements-traceability.csv")

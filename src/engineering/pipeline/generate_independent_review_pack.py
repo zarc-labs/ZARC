@@ -12,10 +12,10 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-REQ = Path("docs/requirements/5.0.0")
-ARC = Path("docs/architecture/5.0.0")
+REQ = Path("docs/requirements")
+ARC = Path("docs/architecture")
 
-# Controlled inventory constants (docs/requirements/5.0.0 and docs/architecture/5.0.0).
+# Controlled inventory constants (docs/requirements and docs/architecture).
 # The register halves are read from the controlled register manifest so a register
 # amendment updates every consumer from one edit.
 def register_counts(root=None):

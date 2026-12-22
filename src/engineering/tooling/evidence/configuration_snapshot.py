@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 
-SCOPES = ('docs/architecture/5.0.0', 'docs/requirements/5.0.0')
+SCOPES = ('docs/architecture', 'docs/requirements')
 BASELINE = SCOPES[0] + '/baseline.json'
 
 

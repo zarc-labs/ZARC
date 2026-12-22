@@ -9,7 +9,7 @@
   configurations, deterministic state-machine tests and
   dependency-loss/recovery scenarios.
 
-## Requirement audit (controlled docs/requirements/5.0.0, READ-ONLY)
+## Requirement audit (controlled docs/requirements, READ-ONLY)
 
 All audited requirements remain `DRAFT` / `NOT RUN` in the controlled
 registers. Nothing here is an acceptance or certification claim; no

@@ -1984,7 +1984,7 @@
         "src/engineering/local_exchange/registry.py",
         "src/engineering/local_exchange/model.py",
         "src/engineering/local_exchange/trace.py",
-        "docs/verify_requirements_5.py",
+        "docs/verify_requirements.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/tooling/pipeline/deep_obligation_trace.py"
@@ -1992,7 +1992,7 @@
       "test_paths": [
         "tests/test_implementation_register.py",
         "tests/test_completion_inventory.py",
-        "docs/verify_requirements_5.py",
+        "docs/verify_requirements.py",
         "tests/test_deep_obligation_trace.py"
       ],
       "workflow": ".github/workflows/smoke-test.yml",
@@ -2017,9 +2017,9 @@
         {
           "workflow": ".github/workflows/prepare-implementation-register.yml",
           "job": "gate",
-          "test_path": "docs/verify_requirements_5.py",
+          "test_path": "docs/verify_requirements.py",
           "selector": "def main():",
-          "scope": "Re-attribution (G6-01 CI-reality): docs/verify_requirements_5.py is executed by the dedicated prepare-implementation-register.yml gate step (L27), not by smoke-test.yml (which only byte-compiles it); the prior named-workflow attribution was stale. Wiring record only, not executed acceptance."
+          "scope": "Re-attribution (G6-01 CI-reality): docs/verify_requirements.py is executed by the dedicated prepare-implementation-register.yml gate step (L27), not by smoke-test.yml (which only byte-compiles it); the prior named-workflow attribution was stale. Wiring record only, not executed acceptance."
         },
         {
           "workflow": ".github/workflows/prepare-implementation-register.yml",
@@ -2040,7 +2040,7 @@
       "retired_workflow_test_refs": [
         {
           "job": "verify",
-          "test_path": "docs/verify_requirements_5.py",
+          "test_path": "docs/verify_requirements.py",
           "selector": "req_ids = record_index(req, \"ID\", \"requirements\")",
           "scope": "Controlled catalog duplicate identifier check; not independent semantic review"
         }
@@ -2150,13 +2150,13 @@
       "source_paths": [
         "src/engineering/local_exchange/serialization.py",
         "src/engineering/local_exchange/package.py",
-        "docs/verify_requirements_5.py"
+        "docs/verify_requirements.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_serialization.py",
         "tests/local_exchange/test_package.py",
         "tests/local_exchange/test_workspace_validation.py",
-        "docs/verify_requirements_5.py"
+        "docs/verify_requirements.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Deterministic synthetic package identity and controlled requirements blob checks support version control; authorized amendments, independent reconstruction and actual owner decisions remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
@@ -2178,7 +2178,7 @@
       "retired_workflow_test_refs": [
         {
           "job": "verify",
-          "test_path": "docs/verify_requirements_5.py",
+          "test_path": "docs/verify_requirements.py",
           "selector": "require(manifest[\"controlled_file_git_blobs\"] == actual_blobs, \"controlled Git blob mismatch\")",
           "scope": "Current controlled source identity check; does not sign an amendment"
         }
@@ -2386,7 +2386,7 @@
     },
     {
       "requirement_id": "ZARC-SVC-015",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_events.py",
         "src/runtime/core/include/zarc/diagnostic_event.h",
@@ -2444,7 +2444,7 @@
     },
     {
       "requirement_id": "ZARC-SVC-025",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_events.py",
         "src/runtime/core/include/zarc/diagnostic_event.h"
@@ -2479,7 +2479,7 @@
     },
     {
       "requirement_id": "ZARC-SVC-026",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_events.py",
         "src/runtime/core/include/zarc/diagnostic_event.h",
@@ -2589,7 +2589,7 @@
     },
     {
       "requirement_id": "ZARC-ENG-034",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py"
       ],
@@ -2608,7 +2608,7 @@
     },
     {
       "requirement_id": "ZARC-R3-CO-05",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py"
       ],
@@ -2699,7 +2699,7 @@
     },
     {
       "requirement_id": "ZARC-HOST-004",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/vhal_observation.py",
         "src/engineering/platform/vhal_power.py",
@@ -2873,7 +2873,7 @@
     },
     {
       "requirement_id": "ZARC-SVC-029",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/simulation/ecu_resources.py",
@@ -6768,7 +6768,7 @@
     },
     {
       "requirement_id": "ZARC-VER-004",
-      "design": "docs/architecture/5.0.0/21-vv-strategy.md",
+      "design": "docs/architecture/21-vv-strategy.md",
       "source_paths": [
         "src/engineering/pipeline/record_unit_execution.py"
       ],
@@ -6787,7 +6787,7 @@
     },
     {
       "requirement_id": "ZARC-VER-009",
-      "design": "docs/architecture/5.0.0/21-vv-strategy.md",
+      "design": "docs/architecture/21-vv-strategy.md",
       "source_paths": [
         "src/engineering/tooling/evidence/execution_benchmark_report.py"
       ],
@@ -6808,7 +6808,7 @@
     },
     {
       "requirement_id": "ZARC-VER-016",
-      "design": "docs/architecture/5.0.0/21-vv-strategy.md",
+      "design": "docs/architecture/21-vv-strategy.md",
       "source_paths": [
         "src/engineering/tooling/verification/aggregate_verification.py"
       ],
@@ -6838,7 +6838,7 @@
     },
     {
       "requirement_id": "ZARC-VER-024",
-      "design": "docs/architecture/5.0.0/views/README.md",
+      "design": "docs/architecture/views/README.md",
       "source_paths": [
         "src/engineering/tooling/architecture/verify_architecture_views.py",
         "src/engineering/simulation/studio_topology_editor.py",
@@ -7254,7 +7254,7 @@
     },
     {
       "requirement_id": "ZARC-CON-002",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/runtime/core/include/zarc/link_session.hpp"
       ],
@@ -7295,7 +7295,7 @@
     },
     {
       "requirement_id": "ZARC-CON-003",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/runtime/core/include/zarc/request_link.hpp"
       ],
@@ -7324,7 +7324,7 @@
     },
     {
       "requirement_id": "ZARC-CON-005",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h"
@@ -7360,7 +7360,7 @@
     },
     {
       "requirement_id": "ZARC-CON-006",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h"
@@ -7414,7 +7414,7 @@
     },
     {
       "requirement_id": "ZARC-CON-007",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/runtime/core/include/zarc/request_link.hpp"
       ],
@@ -7455,7 +7455,7 @@
     },
     {
       "requirement_id": "ZARC-CON-008",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/runtime/core/include/zarc/request_link.hpp",
         "src/runtime/core/include/zarc/link_session.hpp"
@@ -7498,7 +7498,7 @@
     },
     {
       "requirement_id": "ZARC-SYS-004",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h"
@@ -7534,7 +7534,7 @@
     },
     {
       "requirement_id": "ZARC-R3-CO-05.1",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py"
       ],
@@ -7599,7 +7599,7 @@
     },
     {
       "requirement_id": "ZARC-SYS-003.1",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/runtime/core/include/zarc/request_link.hpp"
       ],
@@ -8512,7 +8512,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-043.1",
-      "design": "docs/requirements/5.0.0/README.md",
+      "design": "docs/requirements/README.md",
       "source_paths": [
         "src/engineering/tooling/publication/verify_publications.py"
       ],
@@ -10719,7 +10719,7 @@
     },
     {
       "requirement_id": "ZARC-INT-001.1",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py"
       ],
@@ -10919,7 +10919,7 @@
     },
     {
       "requirement_id": "ZARC-OUT-005",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py"
       ],
@@ -11299,7 +11299,7 @@
     },
     {
       "requirement_id": "ZARC-PRF-002",
-      "design": "docs/architecture/5.0.0/30-deployment-profiles.md",
+      "design": "docs/architecture/30-deployment-profiles.md",
       "source_paths": [
         "src/engineering/services/composition.py",
         "src/engineering/services/native_configuration.py"
@@ -11331,7 +11331,7 @@
     },
     {
       "requirement_id": "ZARC-SYS-010",
-      "design": "docs/architecture/5.0.0/30-deployment-profiles.md",
+      "design": "docs/architecture/30-deployment-profiles.md",
       "source_paths": [
         "src/engineering/services/composition.py",
         "src/engineering/services/configuration_applicability.py",
@@ -11682,7 +11682,7 @@
     },
     {
       "requirement_id": "ZARC-INT-003",
-      "design": "docs/architecture/5.0.0/09-network.md",
+      "design": "docs/architecture/09-network.md",
       "source_paths": [
         "src/engineering/simulation/communication_session.py",
         "src/engineering/simulation/reference_topology.py"
@@ -11752,7 +11752,7 @@
     },
     {
       "requirement_id": "ZARC-INT-003.1",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py",
         "src/engineering/simulation/communication_session.py"
@@ -12030,7 +12030,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-064",
-      "design": "docs/architecture/5.0.0/15-ai.md",
+      "design": "docs/architecture/15-ai.md",
       "source_paths": [
         "src/engineering/platform/inference_evaluation.py",
         "src/engineering/platform/inference_runtime.py"
@@ -12436,7 +12436,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-038",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/architecture/08-interfaces.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py"
       ],
@@ -12967,7 +12967,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-041",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "docs/standards/terminology.json"
       ],
@@ -12977,14 +12977,14 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/standards/terminology.json": "76f4ee2914e260b7afebd09483d43140b8bd52b41f0b0c6bf06024c45177417b"
       },
       "retired_workflow": ".github/workflows/verify-local-engineering.yml"
     },
     {
       "requirement_id": "ZARC-ADOPT-037",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/local_exchange/engineering_studio.py",
         "src/engineering/local_exchange/studio_project.py",
@@ -13008,7 +13008,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
         "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
         "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
@@ -13025,7 +13025,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-040",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/local_exchange/engineering_studio.py",
         "src/engineering/local_exchange/studio_project.py",
@@ -13049,7 +13049,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
         "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
         "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
@@ -13066,7 +13066,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-004",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/platform/platform_inventory.py",
@@ -13090,7 +13090,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
         "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
         "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
@@ -13106,7 +13106,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-023",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/host_isolation.py",
         "src/engineering/platform/processor_domains.py",
@@ -13123,7 +13123,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/services/host_isolation.py": "1617dd507b7b7dc0883af97e8211739a882b87ff90e354f6d49fb47e340b36a6",
         "src/engineering/platform/processor_domains.py": "0aac0179d7c897f7913f970d62dc4a2a6aea0f1e6a35ec290fe0d106bb0669e1",
         "src/engineering/platform/isolation_budget.py": "eb162fdce7ba29c1d4fb32c995ae5887aed1ef17b3cee367f5cb29c756367619",
@@ -13143,7 +13143,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-006",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/platform/platform_inventory.py",
@@ -13167,7 +13167,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
         "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
         "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
@@ -13183,7 +13183,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-020",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/transport_contracts.py",
         "src/engineering/simulation/transport_budget.py",
@@ -13205,7 +13205,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/simulation/transport_contracts.py": "95853384084c543fde4ce2c9b05470eebe8032d094219307e6783f7d73edf5cd",
         "src/engineering/simulation/transport_budget.py": "81713705dcc3766cb938ae3f9e552a08203a7f520017fac944f3868ba372ae77",
         "src/engineering/simulation/mailbox_transport.py": "54491cd8f93ab9227fc1ed14c311655fb242738914adcae13b126a4223a5be4e",
@@ -13219,7 +13219,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-045",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [],
       "workflow": null,
@@ -13227,7 +13227,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/verify-simulator-readiness.yml"
     },
@@ -13259,7 +13259,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-024",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -13280,7 +13280,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -13293,7 +13293,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-025",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -13315,7 +13315,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -13329,7 +13329,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-026",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -13352,7 +13352,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -13368,7 +13368,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-030",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -13391,7 +13391,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -13500,7 +13500,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-069",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/model_admission.py",
         "src/engineering/platform/model_drift.py",
@@ -13520,7 +13520,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/platform/model_admission.py": "65a4849c2c63af53c68f44e4fbf0759353486420c18b5a69301edc2f031373d6",
         "src/engineering/platform/model_drift.py": "3bb842b7f25c96bd0d6c9134f4f990d83acbdfdceb7a49190a073542bb6c3d42",
         "src/engineering/platform/inference_runtime.py": "0db4d48acb9d620d12ad6b6c4d5f042441a0758953769c5ddeb8f51287e53a85",
@@ -13539,7 +13539,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-032",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [
         "tests/test_completion_inventory.py"
@@ -13556,7 +13556,7 @@
       ],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -13567,7 +13567,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-009",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_events.py",
         "src/engineering/simulation/diagnostic_uds.py",
@@ -13596,7 +13596,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/simulation/diagnostic_events.py": "ebec41154f5205e4617bbcf140bd01e3aacff433b3bb8e63f8db5593e7a83436",
         "src/engineering/simulation/diagnostic_uds.py": "786091e50472b0053e2e70f0c4966fa534442d8771d65e49172e4b0cbe56d978",
         "src/engineering/simulation/diagnostic_doip.py": "fe9c86a0ae751ba93a48c9b8480d663c2b7376b5c61776dad7d668a0794b9d99",
@@ -13624,7 +13624,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-081",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/include/zarc/portfolio_evidence.h"
       ],
@@ -13645,7 +13645,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
       "retired_workflow": ".github/workflows/verify-architecture.yml",
       "native_source_anchors": [
@@ -13665,7 +13665,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-041.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [],
       "workflow": null,
@@ -13673,13 +13673,13 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/verify-local-engineering.yml"
     },
     {
       "requirement_id": "ZARC-ADOPT-039.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [
         "tests/engineering_services/test_maintenance_turnaround.py",
@@ -13697,7 +13697,7 @@
       ],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -13709,7 +13709,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-030.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -13732,7 +13732,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -13748,7 +13748,7 @@
     },
     {
       "requirement_id": "ZARC-PL-013",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/configuration_applicability.py",
         "src/engineering/services/native_configuration.py",
@@ -13773,7 +13773,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/configuration_applicability.py": "85f4414edc298771368c00120c71c10acf3a765008491ef5d39b91b0e158d682",
         "src/engineering/services/native_configuration.py": "feafe1906184873d1c4bf9a295960c4c9d1bc086fdccab8d2f1600ca20be9d3b",
         "src/engineering/platform/configuration_identity.py": "50bdc2801f942b468ee384695794ebef36c86ea9111aad095d933fb9d60f5c04"
@@ -13782,7 +13782,7 @@
     },
     {
       "requirement_id": "ZARC-PL-019",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/configuration_applicability.py",
         "src/engineering/services/native_configuration.py",
@@ -13806,7 +13806,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/configuration_applicability.py": "85f4414edc298771368c00120c71c10acf3a765008491ef5d39b91b0e158d682",
         "src/engineering/services/native_configuration.py": "feafe1906184873d1c4bf9a295960c4c9d1bc086fdccab8d2f1600ca20be9d3b",
         "src/engineering/platform/configuration_identity.py": "50bdc2801f942b468ee384695794ebef36c86ea9111aad095d933fb9d60f5c04"
@@ -13815,7 +13815,7 @@
     },
     {
       "requirement_id": "ZARC-SYS-009",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/state_ownership.py",
         "src/runtime/core/include/zarc/dma_ownership.h",
@@ -13841,7 +13841,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/platform/state_ownership.py": "75621002240875ce34e5cf91dce77a3daa2d349717f10ad3900558df0b89e946",
         "src/runtime/core/include/zarc/dma_ownership.h": "ebf962d6aeac60c6ebec91b019e4eab1f1caf7df02bf6992a7bb6e7fb94552ca",
         "src/runtime/core/include/zarc/resource_provider.h": "d8354d1c77ce1a9be57deaf79d5d08caa2e8d8a483982da6b3224c7abed97352",
@@ -13872,7 +13872,7 @@
     },
     {
       "requirement_id": "ZARC-PL-018",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/component_contract.py",
         "src/engineering/services/composition.py",
@@ -13901,7 +13901,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/component_contract.py": "c466170a483b0491d405055b1682346e51453100f5caaae690590f77a39fdb98",
         "src/engineering/services/composition.py": "25d9821d25e86ad42507c4e15ea003d896ac2fa338913af6e19b7fa1675a26cb"
       },
@@ -14036,7 +14036,7 @@
     },
     {
       "requirement_id": "ZARC-PL-014",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/lockstep_configuration.py"
       ],
@@ -14058,7 +14058,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/platform/lockstep_configuration.py": "756e06278aad8e0dc876810927166fcec327ff1ddd249f9ded1efd42d9becd2e",
         "tests/platform/test_lockstep_configuration.py": "16301afbba0f2faa56155f00f4cb0ddb886a57276bca1bc2ad96d3c501e34e54"
       },
@@ -14066,7 +14066,7 @@
     },
     {
       "requirement_id": "ZARC-NET-010",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/transport_contracts.py",
         "src/engineering/simulation/transport_budget.py",
@@ -14097,7 +14097,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/simulation/transport_contracts.py": "95853384084c543fde4ce2c9b05470eebe8032d094219307e6783f7d73edf5cd",
         "src/engineering/simulation/transport_budget.py": "81713705dcc3766cb938ae3f9e552a08203a7f520017fac944f3868ba372ae77",
         "src/engineering/simulation/mailbox_transport.py": "54491cd8f93ab9227fc1ed14c311655fb242738914adcae13b126a4223a5be4e",
@@ -14127,7 +14127,7 @@
     },
     {
       "requirement_id": "ZARC-TEC-010",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/host_isolation.py",
         "src/engineering/platform/processor_domains.py",
@@ -14151,7 +14151,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
         "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
         "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
@@ -14167,7 +14167,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-027",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -14191,7 +14191,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -14208,7 +14208,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-001",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -14230,7 +14230,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -14243,7 +14243,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-003",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -14267,7 +14267,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -14284,7 +14284,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-005",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -14309,7 +14309,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -14355,7 +14355,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-010",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -14379,7 +14379,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -14395,7 +14395,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-011",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -14418,7 +14418,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -14434,7 +14434,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-012",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -14458,7 +14458,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -14492,7 +14492,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-013",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -14516,7 +14516,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -14538,7 +14538,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-014",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -14564,7 +14564,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -14583,7 +14583,7 @@
     },
     {
       "requirement_id": "ZARC-ASR-028",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -14607,7 +14607,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -14623,7 +14623,7 @@
     },
     {
       "requirement_id": "ZARC-SAF-001",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -14645,7 +14645,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -14659,7 +14659,7 @@
     },
     {
       "requirement_id": "ZARC-TEC-007",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_events.py",
         "src/engineering/simulation/diagnostic_uds.py",
@@ -14699,7 +14699,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/simulation/diagnostic_events.py": "ebec41154f5205e4617bbcf140bd01e3aacff433b3bb8e63f8db5593e7a83436",
         "src/engineering/simulation/diagnostic_uds.py": "786091e50472b0053e2e70f0c4966fa534442d8771d65e49172e4b0cbe56d978",
         "src/engineering/simulation/diagnostic_doip.py": "fe9c86a0ae751ba93a48c9b8480d663c2b7376b5c61776dad7d668a0794b9d99",
@@ -14718,7 +14718,7 @@
     },
     {
       "requirement_id": "ZARC-TEC-009",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/include/zarc/portfolio_evidence.h"
       ],
@@ -14739,7 +14739,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
       "retired_workflow": ".github/workflows/verify-architecture.yml",
       "native_source_anchors": [
@@ -14811,7 +14811,7 @@
     },
     {
       "requirement_id": "ZARC-SEC-001.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/trust.py",
         "src/engineering/services/policy.py",
@@ -14835,7 +14835,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
         "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
         "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
@@ -14852,7 +14852,7 @@
     },
     {
       "requirement_id": "ZARC-GOV-002",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/generate_independent_review_pack.py",
@@ -14875,7 +14875,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
         "src/engineering/pipeline/generate_independent_review_pack.py": "4be8a3d40d3c731e33aeedcbb1ec19725ba892c33f5036ef51e9ed134926f583",
         "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
@@ -14891,7 +14891,7 @@
     },
     {
       "requirement_id": "ZARC-STD-004",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "CONTRIBUTING.md",
         "LICENSING.md",
@@ -14917,7 +14917,7 @@
         "GOVERNANCE.md": "af2a6731ecbb2387a8e77948ee5bc17828dbcdd8a56d7c48a4d5fb0b1c83a20e",
         "LICENSING.md": "95fed518968d41ccf4f7473699979f98c92bc0c3867088b2c31d4ebc92a31809",
         "REUSE.toml": "6dc159deaa5ad8f2ec53b6289a82ccd2aa3f05924bcdabb9f9a53b6ccbaeaa0c",
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "tests/traceability/test_publication_governance.py": "de1ee9d755daf917acfd45fe6140496132cb8ad18849f14d6d15d5b09c69a795"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
@@ -14931,7 +14931,7 @@
     },
     {
       "requirement_id": "ZARC-STD-005",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "REUSE.toml",
         "LICENSING.md",
@@ -14958,7 +14958,7 @@
         "LICENSE-MIT": "be7e9bbe60e4bdb9c0b6ff8aa076901ddbf10cdd109413df3eabd88fd93315a5",
         "LICENSING.md": "95fed518968d41ccf4f7473699979f98c92bc0c3867088b2c31d4ebc92a31809",
         "REUSE.toml": "6dc159deaa5ad8f2ec53b6289a82ccd2aa3f05924bcdabb9f9a53b6ccbaeaa0c",
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "tests/test_apache_policy.py": "cebceb48bb04453987566176d4c6291d3b587af7052e7b0805d907067d12d720",
         "tests/traceability/test_publication_governance.py": "de1ee9d755daf917acfd45fe6140496132cb8ad18849f14d6d15d5b09c69a795"
       },
@@ -14971,7 +14971,7 @@
     },
     {
       "requirement_id": "ZARC-STD-012",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/generate_independent_review_pack.py",
@@ -14993,7 +14993,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
         "src/engineering/pipeline/generate_independent_review_pack.py": "4be8a3d40d3c731e33aeedcbb1ec19725ba892c33f5036ef51e9ed134926f583",
         "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
@@ -15008,7 +15008,7 @@
     },
     {
       "requirement_id": "ZARC-STD-031",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/qualification_review.py",
         "src/engineering/local_exchange/evidence_validity.py",
@@ -15031,7 +15031,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94",
         "src/engineering/local_exchange/evidence_validity.py": "2441d097b1d27366ce060579ca3e4b3c47829181cc8748b95b29f2ac429e8d60",
         "src/engineering/local_exchange/package_integrity.py": "155c88b2cef2244003c571e1e1a7c04233bc286330bf1c70f0835d2045a9fab5"
@@ -15047,7 +15047,7 @@
     },
     {
       "requirement_id": "ZARC-STD-036",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/interoperability.py",
         "docs/governance/cr-012-independent-interoperability-direction.json"
@@ -15072,7 +15072,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/governance/cr-012-independent-interoperability-direction.json": "05ed83c8ef2299a4472148fc83ad6a0e4dbd6c68fd9b3cc937e33cdf52b360c6",
         "src/engineering/platform/interoperability.py": "ae99c51f9c5306fd3dc2a48a2a4979b87bc5d6d290b9c93bab9e78b1ec9ecfd7",
         "tests/platform/test_interoperability.py": "c52f8199b52d56a6548a168247e9f86d06d1718ff647b61ea9633a25d0bda136"
@@ -15081,7 +15081,7 @@
     },
     {
       "requirement_id": "ZARC-STD-059",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/barrier_review.py",
         "docs/governance/participation-barrier-review-candidate.json"
@@ -15094,7 +15094,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/services/barrier_review.py": "c0fdfc1c63b4bd2f534e7c5db3c9c00acd7fb4512f7f91b74d19455e3f34319b",
         "docs/governance/participation-barrier-review-candidate.json": "c9b03e8ea339563f1ff8076d94bfe9569a2eb4937514049f64edd90580264c60",
         "tests/engineering_services/test_barrier_review.py": "0e3cef67cbdb5c7af2fef2a48536c84f321d5ad7f0404d4153d7279526bd500d"
@@ -15109,7 +15109,7 @@
     },
     {
       "requirement_id": "ZARC-OUT-001",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/include/zarc/portfolio_evidence.h"
       ],
@@ -15130,7 +15130,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
       "retired_workflow": ".github/workflows/verify-architecture.yml",
       "native_source_anchors": [
@@ -15144,7 +15144,7 @@
     },
     {
       "requirement_id": "ZARC-OUT-004",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/include/zarc/portfolio_evidence.h"
       ],
@@ -15165,7 +15165,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
       "retired_workflow": ".github/workflows/verify-architecture.yml",
       "native_source_anchors": [
@@ -15185,7 +15185,7 @@
     },
     {
       "requirement_id": "ZARC-OUT-010",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/include/zarc/portfolio_lifecycle.h"
       ],
@@ -15206,7 +15206,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
       "retired_workflow": ".github/workflows/verify-architecture.yml",
       "native_source_anchors": [
@@ -15232,7 +15232,7 @@
     },
     {
       "requirement_id": "ZARC-OUT-011",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
@@ -15254,7 +15254,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
@@ -15268,7 +15268,7 @@
     },
     {
       "requirement_id": "ZARC-OUT-013",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/include/zarc/portfolio_lifecycle.h"
       ],
@@ -15289,7 +15289,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
       "retired_workflow": ".github/workflows/verify-architecture.yml",
       "native_source_anchors": [
@@ -15309,7 +15309,7 @@
     },
     {
       "requirement_id": "ZARC-GOV-003",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/compliance_kits.py",
         "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json",
@@ -15326,7 +15326,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/platform/compliance_kits.py": "fcf4fe70ffce5ac9b1441ca1f9b8e4dc41915d93158287be4068e85ef75f3fb0",
         "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json": "388260e08b7658b20736981e253a630e403148fac49f7170c706a89ee04c49e0",
         "docs/compliance/jurisdictional/us-regional-compliance-kit-candidate.json": "df37d60e8d11201136fff58d4a0c3af7eeed401bb20658f551e9341a3c0328e8",
@@ -15345,7 +15345,7 @@
     },
     {
       "requirement_id": "ZARC-STD-008",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [],
       "workflow": null,
@@ -15353,13 +15353,13 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
     {
       "requirement_id": "ZARC-STD-039",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/capability_maturity.py",
         "src/engineering/services/qualification_review.py"
@@ -15380,7 +15380,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/platform/capability_maturity.py": "57687ec73162a405725585435db634007d3b8127d364d935a8092f851e4ca15c",
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
       },
@@ -15394,7 +15394,7 @@
     },
     {
       "requirement_id": "ZARC-STD-062",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [],
       "workflow": null,
@@ -15402,13 +15402,13 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
     {
       "requirement_id": "ZARC-STD-063",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/conformance_appeals.py"
       ],
@@ -15424,7 +15424,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/services/conformance_appeals.py": "583596429cf3a5c247c720671f79d3ccb17cbf7729f851ecc1be2b1416305121",
         "tests/engineering_services/test_conformance_appeals.py": "7883541580b5b325cb07d8f14a24fbad96470b1a955c7dd481a5cbfa8f8c8f3d"
       },
@@ -15432,7 +15432,7 @@
     },
     {
       "requirement_id": "ZARC-STD-064",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/tooling/publication/verify_publications.py",
         "docs/compliance/openchain/iso-5230-2020-assessment-candidate.json"
@@ -15452,7 +15452,7 @@
       ],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/compliance/openchain/iso-5230-2020-assessment-candidate.json": "019756465b150c7a2427202eb0dfc49db8bdf7803d0589d0996f7049ce8476a9",
         "src/engineering/tooling/publication/verify_publications.py": "b3ce44ac5b935bfbb6d91f69eb99a5f56672e0ae539f35ab8f7072b70a38bee8",
         "tests/simulation/test_simulation_evidence_claims.py": "62e87c96b30c9047158f6c695a22aa84ea46ca0104d8f4fdad265028579a12c1"
@@ -15467,17 +15467,17 @@
     },
     {
       "requirement_id": "ZARC-R3-GV-05.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
-        "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv",
-        "docs/requirements/5.0.0/manifest.json"
+        "docs/requirements/requirement-id-mapping.csv",
+        "docs/requirements/manifest.json"
       ],
       "test_paths": [
         "tests/test_requirements_verifier.py",
         "tests/traceability/test_publication_governance.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-R3-GV-05.1 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. tests/traceability/test_publication_governance.py names ZARC-R3-GV-05.1 in the ReleaseIdentityTests docstring as 'stable clause IDs, compatibility impact and migration path with an immutable release identity for each normative change' and exercises each limb: the 1.0.0-to-5.0.0 mapping is unique, resolves to live successor identities and carries a disposition per row (migration path); clause identities must be ordered children of live parents (stable clause ID); and the baseline manifest binds controlled files to git blob IDs and publications by sha256 (immutable release identity). OPEN LIMB: errata disposition is not asserted by any test here, and the errata handling in src/engineering/platform/hardware_lifecycle.py is a hardware component errata catalog, not a normative-change errata register.",
+      "scope": "Candidate mapping for ZARC-R3-GV-05.1 (DELEGATED_AGENT_DECISIONS_2026-12-21). The shared seven-file fallback set (generate_implementation_register.py, reconcile_completion.py, continuous_indicators.py, lifecycle_authority.py, physical_records.py, supply_chain_statement.py, qualification_review.py) is withdrawn for this obligation: none of those modules exercises its distinctive behaviour. tests/traceability/test_publication_governance.py names ZARC-R3-GV-05.1 in the ReleaseIdentityTests docstring as 'stable clause IDs, compatibility impact and migration path with an immutable release identity for each normative change' and exercises each limb: the 1.0.0-to-3.0.0 mapping is unique, resolves to live successor identities and carries a disposition per row (migration path); clause identities must be ordered children of live parents (stable clause ID); and the baseline manifest binds controlled files to git blob IDs and publications by sha256 (immutable release identity). OPEN LIMB: errata disposition is not asserted by any test here, and the errata handling in src/engineering/platform/hardware_lifecycle.py is a hardware component errata catalog, not a normative-change errata register.",
       "workflow_test_refs": [
         {
           "job": "full-python-campaign",
@@ -15488,9 +15488,9 @@
       ],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
-        "docs/requirements/5.0.0/manifest.json": "055720b4fe9ca201e273f84a0175605a3ea47a358a68f7256effcc480400578d",
-        "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/requirements/manifest.json": "6a53f8e29b14234f5dd46f65c5e9bc0d34885cbd06f6975e95fbe3795090fcef",
+        "docs/requirements/requirement-id-mapping.csv": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65",
         "tests/test_requirements_verifier.py": "be1f66eca042f4ece4f7440a287ea337b84e31e4e821fa952e91a6b7271464bf",
         "tests/traceability/test_publication_governance.py": "de1ee9d755daf917acfd45fe6140496132cb8ad18849f14d6d15d5b09c69a795"
       },
@@ -15505,7 +15505,7 @@
     },
     {
       "requirement_id": "ZARC-R3-GV-06.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [
         "tests/local_exchange/test_registry.py",
@@ -15523,7 +15523,7 @@
       ],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml",
       "unit_test_ids": [
@@ -15535,7 +15535,7 @@
     },
     {
       "requirement_id": "ZARC-GOV-002.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/generate_independent_review_pack.py",
@@ -15558,7 +15558,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
         "src/engineering/pipeline/generate_independent_review_pack.py": "4be8a3d40d3c731e33aeedcbb1ec19725ba892c33f5036ef51e9ed134926f583",
         "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
@@ -15574,7 +15574,7 @@
     },
     {
       "requirement_id": "ZARC-GOV-003.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [],
       "test_paths": [],
       "workflow": null,
@@ -15582,13 +15582,13 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce"
       },
       "retired_workflow": ".github/workflows/prepare-implementation-register.yml"
     },
     {
       "requirement_id": "ZARC-HOST-012",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/host_isolation.py",
         "src/engineering/platform/processor_domains.py",
@@ -15612,7 +15612,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
         "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
         "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
@@ -15628,7 +15628,7 @@
     },
     {
       "requirement_id": "ZARC-HOST-001",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/host_isolation.py",
         "src/engineering/platform/processor_domains.py",
@@ -15645,7 +15645,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
         "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
         "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
@@ -15661,7 +15661,7 @@
     },
     {
       "requirement_id": "ZARC-HOST-011",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/host_isolation.py",
         "src/engineering/platform/processor_domains.py",
@@ -15685,7 +15685,7 @@
       ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
         "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
         "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
@@ -15703,7 +15703,7 @@
     },
     {
       "requirement_id": "ZARC-HOST-010",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/runtime/core/include/zarc/host_services.h",
         "src/runtime/core/src/host_services.c",
@@ -15719,7 +15719,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/runtime/core/include/zarc/broker_quota.h": "8057261e8fb8e5630968d8fb64a7fbefe3d7e5bbe6b614144c3c29e7482ed3bb",
         "src/runtime/core/include/zarc/host_services.h": "35ccb5eedd00e59c5ea581d4f0ffc98396d971f104977538483311d218e09cce",
         "src/runtime/core/src/broker_quota.c": "ba3e24728e6a2c4a18569a25774b53aec5730252faa26d8b6c04f1ed98cf91a3",
@@ -15731,7 +15731,7 @@
     },
     {
       "requirement_id": "ZARC-ADP-001",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/local_exchange/prepared_pilot.py",
         "docs/governance/cr-010-commercial-pilot-direction.json"
@@ -15744,7 +15744,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/local_exchange/prepared_pilot.py": "2dd332c941ca0287ee4d3ed8c8b704149249b468479b6ea547c5ba0f3be3283f",
         "docs/governance/cr-010-commercial-pilot-direction.json": "76e25771a46f5588afd483d6ee81f985d6dcbc5fbc930150267f07f2c6764c09",
         "tests/local_exchange/test_prepared_pilot.py": "4d949d8a1663e89367877ea4479980cae0c1b81d837c7e5dc9cea575104b77d9"
@@ -15759,7 +15759,7 @@
     },
     {
       "requirement_id": "ZARC-SAF-002",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/services/applicability_decision.py"
       ],
@@ -15782,7 +15782,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "6b8cea8057d4a028e8c1db81b2e9baaaa42fc269",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/services/applicability_decision.py": "d67067b41f1eb96039efe57954a49790dbc599b57c1ce358fbc31f115a9f6c0b",
         "tests/engineering_services/test_applicability_decision.py": "0834f2fd7c8eaf9eee91c6c058d038ee9534af1905e8631de179389ea57127f9"
       },
@@ -15790,7 +15790,7 @@
     },
     {
       "requirement_id": "ZARC-SEC-002",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/architecture/06-software-design.md",
       "source_paths": [
         "src/engineering/platform/security_events.py"
       ],
@@ -15802,7 +15802,7 @@
       "workflow_test_refs": [],
       "reviewed_base": "a242e0ec061a9ea72c442d48448bbbbcbdef84f1",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/platform/security_events.py": "a681b80d3fc36dbf8d363f5933dd2b57b6e8b1ce75160a14816bdfe0eeee5382",
         "tests/platform/test_security_events.py": "77bd766e2a202d3829439b8caf2a5906172745633ca4ada39a6ba21b2c9b81f9"
       },

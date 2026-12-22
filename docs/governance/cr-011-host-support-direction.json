@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "2d59a8366fdf21a1a8f4dc9ea864c20939725324",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
       "docs/verification/dependency-host-qualification.md": "a83f540ea3ccb93a9b966785c2075cd6096eb89d",
-      "docs/architecture/5.0.0/20-nfr-allocation.md": "d0a0e8d85cbc732c47029ec7ec01a4885a8a8ea0",
+      "docs/architecture/20-nfr-allocation.md": "d0a0e8d85cbc732c47029ec7ec01a4885a8a8ea0",
       "README.md": "171fe09434e26b7b40b0805eadba38c175341d8a",
       "docs/design/local-engineering/DD-008-development-environment.md": "d2eb7c2e646fec5628d0358a2e0470ceeb0e04b8"
     }

@@ -12,7 +12,7 @@
 
 ## Method
 
-1. Audited the controlled requirement set (`docs/requirements/5.0.0/`,
+1. Audited the controlled requirement set (`docs/requirements/`,
    read-only) and existing coverage before writing code.
 2. Implemented only genuinely missing applicable parts as a deterministic,
    pure-Python logical lockstep campaign under

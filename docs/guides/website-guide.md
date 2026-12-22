@@ -4,12 +4,12 @@ The public portal at <https://zarc-labs.github.io/ZARC/> is a deterministic stat
 
 ## Authority
 
-The active requirements revision under `docs/requirements/5.0.0/` governs every requirement, clause, need and verification identity published by the portal. The draft architecture under `docs/architecture/5.0.0/` supplies capability, component, interface, view, ADR and risk content. Generated pages must not be edited by hand.
+The active requirements revision under `docs/requirements/` governs every requirement, clause, need and verification identity published by the portal. The draft architecture under `docs/architecture/` supplies capability, component, interface, view, ADR and risk content. Generated pages must not be edited by hand.
 
 The build refuses to run unless:
 
-- `docs/verify_requirements_5.py` passes;
-- each historical requirements baseline resolves to the commit and tree recorded in `docs/verify_requirements_5.py`; a pending revision is displayed as pending;
+- `docs/verify_requirements.py` passes;
+- each historical requirements baseline resolves to the commit and tree recorded in `docs/verify_requirements.py`; a pending revision is displayed as pending;
 - the register contains the expected 382 requirements and 46 clauses;
 - architecture allocation covers the register exactly, and the expected views, ADRs and risks are present.
 

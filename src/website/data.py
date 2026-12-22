@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tomllib
 
 from engineering.tooling.governance.approval_vocabulary import (
     DECISION_CLASS_VOCABULARY,
@@ -22,11 +23,13 @@ from engineering.tooling.governance.approval_vocabulary import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-BASELINE = ROOT / "docs/requirements/5.0.0"
-ARCH = ROOT / "docs/architecture/5.0.0"
+BASELINE = ROOT / "docs/requirements"
+ARCH = ROOT / "docs/architecture"
 SITE = "https://zarc-labs.github.io/ZARC"
 REPO = "https://github.com/zarc-labs/ZARC"
-TAG = "requirements-v5.0.0"
+with (ROOT / "pyproject.toml").open("rb") as _pyproject:
+    VERSION = tomllib.load(_pyproject)["project"]["version"]
+TAG = f"requirements-{VERSION}"
 
 SCOPES = {
     "H0": ("Local input check", "Run a synthetic, local, read-only scenario on the declared host."),
@@ -171,6 +174,7 @@ class Site:
     approval: dict
     manifest: dict
     historical_counts: dict
+    historical_baseline: str
     architecture_baseline: dict
     candidate_links_by_id: dict
     requirements: list[dict]
@@ -321,6 +325,21 @@ def _read_csv(path: Path) -> list[dict]:
 
 def _git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def _historical_manifest(commit: str) -> dict:
+    """Read the requirements manifest as it existed at `commit`.
+
+    Earlier baselines lived under a version-named directory, so the manifest path
+    is resolved from that commit's own tree rather than assumed from today's layout.
+    """
+    names = _git("ls-tree", "-r", "--name-only", commit, "--", "docs/requirements").splitlines()
+    hits = [n for n in names if n.endswith("/manifest.json")]
+    if len(hits) != 1:
+        raise ValueError(
+            f"previous baseline {commit[:12]} declares {len(hits)} requirements manifests: {hits}"
+        )
+    return json.loads(_git("show", f"{commit}:{hits[0]}"))
 
 
 def _cells(line: str) -> list[str]:
@@ -532,7 +551,7 @@ def load() -> Site:
     # architecture baseline record, not by a tag: that tag namespace was retired
     # before the 1.0.0 release, so no tag exists to resolve.
     historical_commit = architecture_baseline["requirements_baseline"]["previous_tag_commit"]
-    historical_manifest = json.loads(_git("show", f"{historical_commit}:docs/requirements/5.0.0/manifest.json"))
+    historical_manifest = _historical_manifest(historical_commit)
     candidate_register = ROOT / "docs/design/engineering-services/candidate-implementation-links.json"
     candidate_links = json.loads(candidate_register.read_text(encoding="utf-8"))
     repeated_links = sorted(
@@ -543,7 +562,7 @@ def load() -> Site:
         raise ValueError(f"candidate implementation links repeat {repeated_links[:5]}")
     # The published revision is only meaningful if the content that was read is
     # the content of that revision, so the loaded roots are compared with HEAD.
-    changed = _git("status", "--porcelain", "--", "docs/requirements/5.0.0", "docs/architecture/5.0.0",
+    changed = _git("status", "--porcelain", "--", "docs/requirements", "docs/architecture",
                    "docs/design/engineering-services", "website")
     site = Site(
         checkout=_git("rev-parse", "HEAD"),
@@ -552,6 +571,7 @@ def load() -> Site:
         approval=approval,
         manifest=manifest,
         historical_counts=historical_manifest["counts"],
+        historical_baseline=historical_manifest["baseline"],
         architecture_baseline=architecture_baseline,
         candidate_links_by_id={link["requirement_id"]: link for link in candidate_links["links"]},
         requirements=_read_csv(BASELINE / "requirements.csv"),
@@ -563,7 +583,7 @@ def load() -> Site:
         components=_read_csv(ARCH / "components.csv"),
         interfaces=_read_csv(ARCH / "interfaces.csv"),
         allocations=_read_csv(ARCH / "traceability/requirements-traceability.csv"),
-        mappings=_read_csv(BASELINE / "mapping-1.0.0-to-5.0.0.csv"),
+        mappings=_read_csv(BASELINE / "requirement-id-mapping.csv"),
         views=[],
         adrs=[],
         risks=[],
@@ -597,10 +617,13 @@ def _check(site: Site) -> None:
         raise ValueError("the active catalog differs from the controlled manifest")
     architecture_requirements = site.architecture_baseline["requirements_baseline"]
     if (architecture_requirements["approval_decision"] != decision["status"]
-            or architecture_requirements["acceptance_evidence"] != decision["acceptance_evidence"]
-            or not architecture_requirements["version"]
-            or decision["baseline"] != f'requirements-v{architecture_requirements["version"]}'):
+            or architecture_requirements["acceptance_evidence"] != decision["acceptance_evidence"]):
         raise ValueError("architecture and requirements baseline status records differ")
+    if architecture_requirements["version"] != VERSION:
+        raise ValueError(
+            f"architecture baseline records revision "
+            f"{architecture_requirements['version']!r}, not the declared product version {VERSION!r}"
+        )
     owner = site.architecture_baseline.get("maintainer_approval")
     if owner is not None:
         decision_class = owner.get("decision_class")
@@ -610,7 +633,7 @@ def _check(site: Site) -> None:
                 or owner.get("formal_approval") != decision["status"]
                 or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_commit", ""))
                 or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_tree", ""))
-                or owner.get("requirements_manifest_sha256") != site.architecture_baseline["artifact_sha256"]["docs/requirements/5.0.0/manifest.json"]
+                or owner.get("requirements_manifest_sha256") != site.architecture_baseline["artifact_sha256"]["docs/requirements/manifest.json"]
                 or not owner.get("statement")
                 or not owner.get("scope")
                 or owner.get("product_acceptance") != decision["acceptance_evidence"]):

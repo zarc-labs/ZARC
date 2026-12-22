@@ -20,7 +20,7 @@ class DeepTraceTests(unittest.TestCase):
                "Disposition":"COMPONENT","Evidence_Plan":"planned"}
         self.alloc={"R1":alloc,"R1.1":dict(alloc,Parent_ID="R1")}
         self.blobs=dict.fromkeys(("docs/design.md","src/a.c","tests/a.c",
-                          "docs/architecture/5.0.0/adr/ADR-0001-example.md"),"c"*40)
+                          "docs/architecture/adr/ADR-0001-example.md"),"c"*40)
         self.reviews={"R1":{"review_status":"STALE","disposition":"STALE_REVIEW",
                             "stale_reasons":["REVIEWED_FILE_CHANGED_OR_MISSING"]}}
 

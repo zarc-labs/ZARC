@@ -76,7 +76,7 @@ class ToolingLayoutTests(unittest.TestCase):
                 ["-m", "engineering.tooling.dependencies.dependency_review"], ["--help"])
         with patch.object(cli, "_execute", return_value=3) as execute:
             self.assertEqual(cli.main(["requirements", "verify"]), 3)
-            execute.assert_called_once_with([str(ROOT / "docs/verify_requirements_5.py")], [])
+            execute.assert_called_once_with([str(ROOT / "docs/verify_requirements.py")], [])
         with patch.object(cli, "_execute", return_value=0) as execute:
             self.assertEqual(cli.main(["verification", "check-oaif-consumer-review", "--help"]), 0)
             execute.assert_called_once_with(

@@ -1126,7 +1126,7 @@ def compare_candidate_against_review_pin(candidate=None, review=None) -> dict:
         "relationship": relationship_kind,
         "normative_approval": "PENDING (no OAIF release approval is recorded at either pin)",
         "consumer_cutover": "NOT_AUTHORIZED",
-        "authority_note": ("docs/oaif-review-pin.json and ZARC requirements revision 5.0.0 "
+        "authority_note": ("docs/oaif-review-pin.json and ZARC requirements revision 3.0.0 "
                            "remain in force; this comparison changes nothing and authorizes "
                            "nothing"),
     }

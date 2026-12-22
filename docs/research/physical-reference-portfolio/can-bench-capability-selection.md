@@ -45,7 +45,7 @@ support.
 
 ## Requirement and equipment trace
 
-Exact acceptance basis: [controlled requirements](../../requirements/5.0.0/requirements.csv),
+Exact acceptance basis: [controlled requirements](../../requirements/requirements.csv),
 Git blob `ca1cb795f040ca570d81c2a241ca0770ec75cb7a`. All six rows remain
 DRAFT / NOT RUN. The following trace scopes the equipment selection only.
 

@@ -123,10 +123,10 @@ def repository_root() -> Path:
 
 # `sha256_file` and `sha256_object` are re-exported from the module that owns
 # canonical serialization rather than mirrored here. The previous copies were
-# byte-identical reimplementations justified by a claim that the committed 5.0.0
+# byte-identical reimplementations justified by a claim that the committed 3.0.0
 # package-layering model forbids an ``integration`` -> ``local_exchange`` import
 # edge. It does not: that edge is declared ``downward`` in
-# ``docs/architecture/5.0.0/package-layering.json``, and the sibling
+# ``docs/architecture/package-layering.json``, and the sibling
 # ``oaif_candidate/representation.py`` already imports from the same module. The
 # duplicates also carried a real divergence risk -- ``serialization`` raises
 # ``CanonicalError`` (a ``ValueError`` subclass, same message) where this module

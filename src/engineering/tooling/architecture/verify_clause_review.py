@@ -13,8 +13,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-A = ROOT / "docs/architecture/5.0.0"
-FROZEN = ROOT / "docs/requirements/5.0.0/clauses.csv"
+A = ROOT / "docs/architecture"
+FROZEN = ROOT / "docs/requirements/clauses.csv"
 HEADER = ("Clause_ID", "Inherited_Primary", "Proposed_Support", "Proposed_Interfaces",
           "Candidate_Finding", "Acceptance_Review_Focus", "Reviewed_Basis",
           "Review_Status", "Acceptance")

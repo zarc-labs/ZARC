@@ -31,7 +31,7 @@ def approval(status="PENDING", signature=None, signer=None, approved_at=None, ta
                          "approval_scope": "Requirements-only terminology revision; product acceptance NOT RUN.",
                          "approved_at": approved_at,
                          "artifact_sha256": {"software-requirements.docx": "d" * 64},
-                         "baseline": "requirements-v5.0.0-terminology-draft.1",
+                         "baseline": "requirements-v3.0.0-terminology-draft.1",
                          "change_request": "https://github.com/zarc-labs/ZARC/issues/345",
                          "manifest_sha256": "7" * 64,
                          "selected_scope": None,
@@ -52,7 +52,7 @@ def baseline(formal_approval="PENDING", decision_class="OWNER_DIRECTION",
              "reviewed_commit": "7" * 40,
              "reviewed_tree": "2" * 40,
              "requirements_manifest_sha256": "7" * 64,
-             "scope": ["Active SRS 5.0.0 terminology revision"],
+             "scope": ["Active SRS 3.0.0 terminology revision"],
              "formal_requirements_signature": "NOT RECORDED",
              "independent_review": "NOT RECORDED",
              "formal_freeze": "NOT RECORDED",
@@ -60,30 +60,30 @@ def baseline(formal_approval="PENDING", decision_class="OWNER_DIRECTION",
              "conformance": "C0"}
     owner.update(owner_overrides)
     return {"schema": 1,
-            "architecture_baseline": "5.0.0-draft.1",
-            "requirements_baseline": {"version": "5.0.0-terminology-draft.1",
+            "architecture_baseline": "3.0.0-draft.1",
+            "requirements_baseline": {"version": "3.0.0-terminology-draft.1",
                                       "tag": tag,
                                       "tag_commit": None if tag is None else "b" * 40,
                                       "approval_decision": approval_decision,
                                       "acceptance_evidence": "NOT RUN",
                                       "approved_at": None,
                                       "approval_signer": None},
-            "artifact_sha256": {"docs/requirements/5.0.0/manifest.json": "7" * 64},
+            "artifact_sha256": {"docs/requirements/manifest.json": "7" * 64},
             "maintainer_approval": owner}
 
 
 def signed_approval():
     """A controlled record that genuinely carries a signer signature."""
     decision = approval("APPROVED", signer="owner", approved_at="2026-12-20T00:00:00Z")["decision"]
-    decision["selected_scope"] = "SRS 5.0.0"
+    decision["selected_scope"] = "SRS 3.0.0"
     return {"decision": decision, "signature": "-----BEGIN SSH SIGNATURE-----\nabc\n"}
 
 
 def signed_baseline():
     return baseline(formal_approval="APPROVED", approval_decision="APPROVED",
-                    tag="requirements-v5.0.0-terminology-draft.1",
+                    tag="requirements-v3.0.0-terminology-draft.1",
                     formal_requirements_signature="RECORDED",
-                    formal_freeze="requirements-v5.0.0-terminology-draft.1")
+                    formal_freeze="requirements-v3.0.0-terminology-draft.1")
 
 
 def tree(records):

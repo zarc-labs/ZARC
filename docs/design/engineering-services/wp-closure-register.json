@@ -1,6 +1,6 @@
 {
   "schema": "zarc.wp-closure-register/1",
-  "baseline": "ZARC 5.0.0",
+  "baseline": "ZARC 3.0.0",
   "assessed_against": "8dc466cf90c6ce3d0683b2635b0021dd4450b69b",
   "limitations": [
     "A status is an engineering assessment of the named repository evidence at the assessed revision, not an independent review.",
@@ -206,7 +206,7 @@
       "evidence": [
         "docs/design/engineering-services/component-detailed-design.md",
         "docs/design/engineering-services/interface-control-documents.md",
-        "docs/architecture/5.0.0/28-architecture-finalization.md"
+        "docs/architecture/28-architecture-finalization.md"
       ],
       "activities": [
         [
@@ -1339,8 +1339,8 @@
       "objective": "Complete product-specific safety and cybersecurity mechanisms and their authority.",
       "exit_evidence": "Profile-specific mechanisms, authority and verified failure paths; accepted safety/security analysis.",
       "evidence": [
-        "docs/architecture/5.0.0/12-safety.md",
-        "docs/architecture/5.0.0/13-security.md"
+        "docs/architecture/12-safety.md",
+        "docs/architecture/13-security.md"
       ],
       "activities": [
         [
@@ -1471,7 +1471,7 @@
       "objective": "Complete signed deployment, health acceptance and recovery on the target.",
       "exit_evidence": "Signed artifacts, compatibility, staged identity, confirmed health, rollback and power-loss tests.",
       "evidence": [
-        "docs/architecture/5.0.0/11-deployment-runtime.md",
+        "docs/architecture/11-deployment-runtime.md",
         "docs/verification/release-plan.md"
       ],
       "activities": [

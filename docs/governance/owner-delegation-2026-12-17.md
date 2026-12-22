@@ -18,9 +18,9 @@ disposition row recorded under this delegation.
 ## Scope of the delegation as executed in this wave
 
 1. **Requirement review dispositions** — the 380 candidate-requirement review rows in
-   `docs/architecture/5.0.0/review/requirements-*.csv` (10 files).
+   `docs/architecture/review/requirements-*.csv` (10 files).
 2. **Clause review dispositions** — the 46 rows in
-   `docs/architecture/5.0.0/review/clause-review.csv`.
+   `docs/architecture/review/clause-review.csv`.
 3. **Stakeholder-need review dispositions** — the 54 candidate need reviews in
    `docs/design/engineering-services/need-review-candidate.json` (envelope left
    byte-identical; dispositions recorded in the register below so `check-need-review`
@@ -34,7 +34,7 @@ disposition row recorded under this delegation.
    `docs/governance/requirements-completeness-proposals-2026-12-12.json`.
 6. **Allocation dispositions (delegated scope, executed elsewhere)** — the 170
    `Review_Disposition = UNREVIEWED` rows in
-   `docs/architecture/5.0.0/review/allocation-review.csv` are covered by the same owner
+   `docs/architecture/review/allocation-review.csv` are covered by the same owner
    delegation, but that file is owned by a parallel wave agent. That wave records its
    dispositions under this anchor and must not claim a named-human reviewer: the
    `Reviewer` column is filled with the delegation token, not a person.

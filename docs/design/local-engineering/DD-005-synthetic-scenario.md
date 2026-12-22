@@ -13,7 +13,7 @@ single change. The recipient (`supplier-export` role) must see the engineering
 inventory without the restricted supplier-cost field.
 
 Environment: `WS-H0-SYNTHETIC-001`, configuration `CFG-H0-001`, profiles `H0` and
-`P-INTEROP`, requirement set `requirements-v5.0.0`.
+`P-INTEROP`, requirement set `requirements-v3.0.0`.
 
 ## 2. Inventory
 

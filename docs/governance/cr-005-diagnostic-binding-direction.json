@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "c3465e4fab4cb1b037ffb85bf9f21ce9e81de81c",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
-      "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md": "796a012804c4eedc0cc6bec25bec044de82b213e",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/adr/ADR-0012-update-diagnostics.md": "796a012804c4eedc0cc6bec25bec044de82b213e",
       "simulation/vehicle/diagnostic-isotp.md": "18e07dc3ef6633ed6a3e82d940b9df7e571c3429",
       "simulation/vehicle/diagnostic-doip.md": "ac5be79412d2520ca1a63f78e191e9db969e5ce9",
       "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md": "3cdafd1d24aa5f912d1cb5816c543257def6528e"

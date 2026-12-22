@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[3]
-CONTROLLED = ROOT / "docs/requirements/5.0.0"
+CONTROLLED = ROOT / "docs/requirements"
 MAX_ARTIFACT = 16 * 1024 * 1024
 STEP_FIELDS = ("action", "expected")
 

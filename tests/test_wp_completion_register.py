@@ -32,7 +32,7 @@ def package(index, activities, blockers=(), evidence=("kept.txt",)):
 
 
 def register(packages):
-    return {"schema": "zarc.wp-closure-register/1", "baseline": "ZARC 5.0.0",
+    return {"schema": "zarc.wp-closure-register/1", "baseline": "ZARC 3.0.0",
             "assessed_against": "a" * 40, "limitations": ["limitation"],
             "work_packages": packages}
 

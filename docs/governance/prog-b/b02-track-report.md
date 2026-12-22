@@ -6,7 +6,7 @@
 
 ## 1. Audit of existing coverage
 
-B02 functionality was audited against `docs/requirements/5.0.0/` (read-only).
+B02 functionality was audited against `docs/requirements/` (read-only).
 Finding: the typed-signal / identity / schema / serialization / conversion /
 clock-domain / quality / compatibility machinery required by B02 already
 exists and is covered by:
@@ -68,7 +68,7 @@ warning already documented in `simulation/typed-observation-native/README.md`.
 ## 3. Requirement coverage state
 
 All states below are audit states of the existing corpus unless marked.
-Trace status in `docs/requirements/5.0.0/trace.csv` remains "NOT RUN" —
+Trace status in `docs/requirements/trace.csv` remains "NOT RUN" —
 updating it is outside B02 ownership.
 
 | Requirement | Subject | State |

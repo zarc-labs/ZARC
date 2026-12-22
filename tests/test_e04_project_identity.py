@@ -286,14 +286,14 @@ class ExchangePackageTests(unittest.TestCase):
 
     def test_exchange_package_manifest_correspondence(self):
         declaration = {"declaration_id": "CD-E04", "level": "C0", "configuration_id": "CFG-E04",
-                       "requirement_set": "requirements-v5.0.0", "evidence_ids": [], "verdicts": []}
+                       "requirement_set": "requirements-v3.0.0", "evidence_ids": [], "verdicts": []}
         manifest = {"schema_registry": [{"schema_id": "schema-e04", "sha256": "a" * 64}],
                     "artifacts": [{"artifact_id": "ART-CONFORMANCE", "path": "artifacts/conformance.json",
                                    "role": "conformance"},
                                   {"artifact_id": "ART-RESULT", "path": "artifacts/result.json",
                                    "role": "validation"}],
                     "evidence": [{"evidence_id": "EVD-E04", "artifact_id": "ART-RESULT", "claimed": False}],
-                    "configuration_id": "CFG-E04", "requirement_set": "requirements-v5.0.0",
+                    "configuration_id": "CFG-E04", "requirement_set": "requirements-v3.0.0",
                     "conformance": {"declaration_id": "CD-E04", "level": "C0",
                                     "declaration_artifact": "artifacts/conformance.json",
                                     "evidence_ids": [], "verdicts": []}}

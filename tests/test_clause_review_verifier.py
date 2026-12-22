@@ -38,9 +38,9 @@ class ClauseReviewVerifierTests(unittest.TestCase):
         script = root / "src/engineering/tooling/architecture/verify_clause_review.py"
         script.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "src/engineering/tooling/architecture/verify_clause_review.py", script)
-        architecture = root / "docs/architecture/5.0.0"
+        architecture = root / "docs/architecture"
         ids = [f"CLAUSE-{i:03d}" for i in range(46)]
-        write_csv(root / "docs/requirements/5.0.0/clauses.csv",
+        write_csv(root / "docs/requirements/clauses.csv",
                   ("Clause_ID",) + BOUND,
                   [{"Clause_ID": cid, "Scope": "H0", "Requirement": "ZARC shall do the thing.",
                     "Acceptance": "Inspection confirms it."} for cid in ids])

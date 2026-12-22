@@ -7,7 +7,7 @@ own ``governance/release-gates.json`` at the pinned revision reads
 ``normative_admission: NOT_APPROVED`` and ``consumer_cutover: NOT_AUTHORIZED``,
 and ``governance/design-freeze.md`` states that "Consumer use in ZARC or other
 projects is not authorized by this freeze." The authorized contract authority
-stays at ZARC requirements revision 5.0.0 and the existing REVIEW_ONLY pin in
+stays at ZARC requirements revision 3.0.0 and the existing REVIEW_ONLY pin in
 ``docs/oaif-review-pin.json``; ``docs/oaif-2.0.0-candidate-pin.json`` is a
 separate candidate pin and does not supersede it.
 

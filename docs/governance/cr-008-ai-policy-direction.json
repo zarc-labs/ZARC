@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "d90333da2dcae3db98a3f3c504a909d0411387e3",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/15-ai.md": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/15-ai.md": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
       "src/engineering/services/policy.py": "19fff4f264e08e623a5995433e70c244046ea635",
       "src/runtime/core/include/zarc/ai_gate.h": "46850be8c1a1e70a8584bcac4e7939f6a63a1815",
       "src/runtime/core/src/ai_gate.c": "f176c366b6f2d0d6bc4f3d1c56902e7b831aafbd",

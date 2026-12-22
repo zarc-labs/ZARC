@@ -80,7 +80,7 @@ class SourceQualityTests(unittest.TestCase):
                      "test.swp", ".DS_Store", "Thumbs.db", "module.pyo"):
             with self.subTest(name=name):
                 self.assertTrue(cleanup_findings(name))
-        for name in ("docs/requirements/5.0.0/software-requirements.pdf",
+        for name in ("docs/requirements/software-requirements.pdf",
                      "simulation/vehicle/build/config.json", "website/assets/model.glb",
                      "tests/fixtures/prj.conf", "src/build.py"):
             with self.subTest(name=name):

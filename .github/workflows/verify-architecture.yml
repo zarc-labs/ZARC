@@ -25,8 +25,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Verify active 5.0.0 requirements revision
-        run: python3 docs/verify_requirements_5.py
+      - name: Verify active 3.0.0 requirements revision
+        run: python3 docs/verify_requirements.py
       - name: Verify allocation traceability is current
         run: python3 -m engineering architecture gen-architecture-traceability --check
       - name: Exercise allocation trace validation regressions
@@ -153,7 +153,7 @@ jobs:
           {
             echo "## Architecture gate"
             echo "Scope: requirements register, allocation traceability, component delegation records, architecture package consistency, the aggregate gate inventory, the every-file review register and the OAIF 2.0.0 candidate contract records."
-            echo "Allocation provenance and blanket review sign-off: see docs/architecture/5.0.0/traceability/traceability-report.md and 'python3 -m engineering architecture verify-allocation-review' (RED until every blanket-allocated requirement is dispositioned)."
+            echo "Allocation provenance and blanket review sign-off: see docs/architecture/traceability/traceability-report.md and 'python3 -m engineering architecture verify-allocation-review' (RED until every blanket-allocated requirement is dispositioned)."
             echo "Delegated component behaviour (CMP-004 to Zephyr) is not demonstrated on a target: HARDWARE_DEMONSTRATION NOT RUN."
             echo "Independent review, physical validation and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"

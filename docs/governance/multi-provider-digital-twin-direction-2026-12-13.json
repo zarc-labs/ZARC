@@ -9,8 +9,8 @@
     "repository": "zarc-labs/ZARC",
     "commit": "1c1b897ef12d2b44052369cf1e18229c4bcab2ca",
     "files": {
-      "docs/architecture/5.0.0/14-simulation-twin.md": "b88e49c0bcd860e210fe8b09421b09e63979ba44",
-      "docs/architecture/5.0.0/adr/ADR-0009-simulation-evidence.md": "754ae00a4134d893b9650c3a051e4286d3b85ec7",
+      "docs/architecture/14-simulation-twin.md": "b88e49c0bcd860e210fe8b09421b09e63979ba44",
+      "docs/architecture/adr/ADR-0009-simulation-evidence.md": "754ae00a4134d893b9650c3a051e4286d3b85ec7",
       "docs/governance/cr-015-cosimulation-direction.json": "b7765bbe9cb11e7b48845c15c9de3181e1b3b802",
       "simulation/vehicle/cosim-master.md": "b13afd9e6af2e06f36b4782abdf307fb6f78691b",
       "simulation/vehicle/fmi-execution.md": "57967eeb8851c74e1f9048aa0b62181c8498f2b7",

@@ -8,7 +8,7 @@ register now carries 426. A status document that outlives its generator is a
 false statement about the repository, so this module regenerates the file and
 `--check` fails when the committed copy no longer matches the registers.
 
-Nothing here writes to docs/requirements/5.0.0. The controlled verification
+Nothing here writes to docs/requirements. The controlled verification
 state (Status = DRAFT, Evidence = NOT RUN) is reported as found and is never
 promoted by this report.
 
@@ -23,7 +23,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-REGISTER = Path("docs/requirements/5.0.0")
+REGISTER = Path("docs/requirements")
 LINKS = Path("docs/design/engineering-services/candidate-implementation-links.json")
 ASSESSMENTS = Path("docs/design/engineering-services/implementation-assessments.json")
 REPORT = Path("docs/verification/requirements-gap-analysis.md")
@@ -167,7 +167,7 @@ def table(counter, label):
 def render(metrics, digest, pin=None):
     layers, total = metrics["layers"], metrics["layers"]["total"]
     lines = [
-        "# ZARC 5.0.0 - Requirements Realization Gap Analysis",
+        "# ZARC 3.0.0 - Requirements Realization Gap Analysis",
         "",
         *((PIN_MARKER + pin, "") if pin else ()),
         "**Generated file.** `python -m engineering evidence gap-analysis` rewrites it;",

@@ -6,7 +6,7 @@ Ownership: `docs/governance/prog-b/b10-ownership.json` (committed first).
 Honesty statement: every result below is a software-level check run locally
 (no network). Nothing here is automotive safety certification, physical system
 assurance, on-target validation, or owner acceptance. All requirement records
-in `docs/requirements/5.0.0/` remain DRAFT / NOT RUN; the controlled documents
+in `docs/requirements/` remain DRAFT / NOT RUN; the controlled documents
 are read-only for this track and their status was not changed. Approval
 boundaries (independent review, reviewer allocation, tool policy, deletion and
 transfer authority) remain owner-gated external activities.

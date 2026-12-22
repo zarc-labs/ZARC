@@ -78,7 +78,7 @@ def resolve_provides(token, root):
 
 def inspect(root=ROOT):
     """Return (errors, stats) describing one checkout's delegation records."""
-    architecture = root / "docs" / "architecture" / "5.0.0"
+    architecture = root / "docs" / "architecture"
     components, header = read_rows(architecture / "components.csv")
     errors = []
     missing = [field for field in (STATUS_FIELD, QUALIFIER_FIELD) if field not in header]

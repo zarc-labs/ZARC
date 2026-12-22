@@ -21,7 +21,7 @@
       "path": "conformance.json",
       "role": "conformance",
       "schema": "zarc.conformance/1.0.0",
-      "sha256": "217909389f7a3c2e9f1f6ed915b84641c7edae3452945d75b1f509dd07a20284"
+      "sha256": "d175cd68048dcc445526fb11d2919c292daafc115a3a728f78ca4a3b7f0e415d"
     },
     {
       "path": "evidence.json",
@@ -114,7 +114,9 @@
         "value_type": "number",
         "authority": "SUP-ALPHA",
         "authority_kind": "derived",
-        "derived_from": ["FACT-BAT-NOMVOLT-V1"],
+        "derived_from": [
+          "FACT-BAT-NOMVOLT-V1"
+        ],
         "revision": "rev-1",
         "sensitivity": "contract"
       },
@@ -202,7 +204,9 @@
         "value_type": "number",
         "authority": "SUP-ALPHA",
         "authority_kind": "derived",
-        "derived_from": ["FACT-BAT-NOMVOLT-V2"],
+        "derived_from": [
+          "FACT-BAT-NOMVOLT-V2"
+        ],
         "revision": "rev-2",
         "sensitivity": "contract"
       },

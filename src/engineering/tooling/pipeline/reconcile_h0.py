@@ -12,7 +12,7 @@ from engineering.pipeline.generate_implementation_register import make, make_tes
 from engineering.local_exchange.serialization import git_blob_sha1_file
 from engineering.pipeline.record_unit_execution import join_outcomes
 
-BASE = Path("docs/requirements/5.0.0")
+BASE = Path("docs/requirements")
 NOTES = Path("docs/design/local-engineering/h0-candidate-review.json")
 
 

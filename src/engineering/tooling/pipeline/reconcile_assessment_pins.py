@@ -28,8 +28,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[4]
 ASSESSMENTS_REL = "docs/design/engineering-services/implementation-assessments.json"
 LINKS_REL = "docs/design/engineering-services/candidate-implementation-links.json"
-REGISTER = (("docs/requirements/5.0.0/requirements.csv", "ID"),
-            ("docs/requirements/5.0.0/clauses.csv", "Clause_ID"))
+REGISTER = (("docs/requirements/requirements.csv", "ID"),
+            ("docs/requirements/clauses.csv", "Clause_ID"))
 DEFAULT_OUT = Path("build") / "reconcile-assessment-pins"
 COMMIT_ID = re.compile(r"[a-f0-9]{40}")
 REVIEW_BASE_FIELDS = ("reviewed_base", "allocation_review_base")
@@ -175,7 +175,7 @@ def mapping_note(rid: str, disposition: str, alloc: dict) -> str:
 
 def current_allocation(root: Path) -> dict[str, str]:
     allocation = {}
-    base = root / "docs/architecture/5.0.0/traceability"
+    base = root / "docs/architecture/traceability"
     for filename, key in (("requirements-traceability.csv", "Requirement_ID"),
                           ("clause-traceability.csv", "Clause_ID")):
         with (base / filename).open(encoding="utf-8-sig", newline="") as handle:

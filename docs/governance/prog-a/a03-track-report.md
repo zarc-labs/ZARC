@@ -30,7 +30,7 @@ traceability only:
   (30 components, 28 interfaces, 20 ADRs, 20 views, 380+46 traceability;
   `verify_architecture.py` and `check_detailed_design_trace.py` PASS) but
   29/30 components carry Implementation_Status NOT_ASSESSED and the whole
-  baseline `5.0.0-draft.1` remains Draft pending approval/freeze.
+  baseline `3.0.0-draft.1` remains Draft pending approval/freeze.
 - One red validator existed at inspection time: Studio
   `docs/architecture-boundaries.md` stale (`python tools/architecture.py`
   exit 1) — since addressed on Studio main by later merged waves; not an
@@ -42,7 +42,7 @@ traceability only:
 
 - Component implementation-status assessment (29/30 NOT_ASSESSED) and
   per-component detailed design beyond `docs/design/engineering-services/`.
-- Formal approval/freeze of architecture baseline `5.0.0-draft.1` (issue
+- Formal approval/freeze of architecture baseline `3.0.0-draft.1` (issue
   #318 chain); independent review not scheduled.
 - Disposition of the 23 programme-only requirement IDs; IFC-DEF-003 closure.
 

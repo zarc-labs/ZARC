@@ -7,60 +7,60 @@
   "repository": "zarc-labs/ZARC",
   "commit": "989a4ba3d8c930b41c3667b4dd08a92eda13a72e",
   "files": {
-   "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-   "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+   "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+   "docs/requirements/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
    "docs/design/engineering-services/need-review-candidate.json": "a2078768ce99ae1205acc4cfc221d7f475aac0ae"
   }
  },
  "existing_review": {
   "candidate_requirement_review_files": [
    {
-    "path": "docs/architecture/5.0.0/review/requirements-adopt-a.csv",
+    "path": "docs/architecture/review/requirements-adopt-a.csv",
     "blob": "ed88f48fa441d2376ce88e8fbb3e96d7a4c72c4f",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-adopt-b.csv",
+    "path": "docs/architecture/review/requirements-adopt-b.csv",
     "blob": "105176c05859ee6332e2696ad4b7f13937c692f3",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-asr-host-saf-sec.csv",
+    "path": "docs/architecture/review/requirements-asr-host-saf-sec.csv",
     "blob": "d213df32dc84105af108dbaca379b09fd4a59198",
     "blob_refreshed": "2026-12-17 (register wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-con-net.csv",
+    "path": "docs/architecture/review/requirements-con-net.csv",
     "blob": "e023d35f5c373f77e600a5e3c651986f335a9c64",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-eng-ver.csv",
+    "path": "docs/architecture/review/requirements-eng-ver.csv",
     "blob": "0b9f980c381ffe7dcc4f63ebdbc1cffec6d3b6df",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-gov-std-dx-adp.csv",
+    "path": "docs/architecture/review/requirements-gov-std-dx-adp.csv",
     "blob": "be303bfda7fac7f986895809b0802c172f9007d5",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-r3-prf-int-sup-evd.csv",
+    "path": "docs/architecture/review/requirements-r3-prf-int-sup-evd.csv",
     "blob": "419756ca2c29d859e674fc782653d83e79e46d65",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-rt-pl.csv",
+    "path": "docs/architecture/review/requirements-rt-pl.csv",
     "blob": "b576535afd634fabccf741d594305b42b52bcd0d",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-sys-svc.csv",
+    "path": "docs/architecture/review/requirements-sys-svc.csv",
     "blob": "3cb3a30d45658e9189cd037ceea2ff7f861a31d2",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    },
    {
-    "path": "docs/architecture/5.0.0/review/requirements-tec-out.csv",
+    "path": "docs/architecture/review/requirements-tec-out.csv",
     "blob": "13952af174d3dfefa90e19fca0aaf0b902135fe7",
     "blob_refreshed": "2026-12-17 (delegated disposition wave)"
    }

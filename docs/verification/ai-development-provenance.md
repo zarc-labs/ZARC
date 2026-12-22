@@ -10,8 +10,8 @@ Status: candidate project disclosure for maintainer review. Evidence cut-off:
 
 ZARC uses AI assistance in requirements analysis, architecture preparation,
 software development, tests, documentation and engineering review. The
-architecture records this explicitly in [ARC-015](../architecture/5.0.0/15-ai.md)
-and labels its [review campaign](../architecture/5.0.0/review/README.md)
+architecture records this explicitly in [ARC-015](../architecture/15-ai.md)
+and labels its [review campaign](../architecture/review/README.md)
 AI-assisted rather than independent. AI may prepare or assess a candidate;
 it cannot authorize release, grant engineering acceptance or substitute for
 a qualified independent reviewer. Accountable decisions remain with the
@@ -48,7 +48,7 @@ exhaustive provenance classifications.
 | Scope | Recorded observation | Evidence identity or remaining gap |
 | --- | --- | --- |
 | Architecture package and review | AI-assisted preparation and candidate review are explicitly disclosed. | ARC-015 blob a136a8df82b94e7e6de23541cd2ea58e8b711c7c; review README blob 8adf8784a1bd87363d7b2d7a55d036ecabd14b66. Individual contribution history remains to be reconciled. |
-| Requirements | Exact draft approval state is recorded; authorship of individual entries is not established by the approval record. | [Approval record](../requirements/5.0.0/approval.json), blob caf64f6261756d0e332fe61703adc0c9655809bd: PENDING, signature null, acceptance NOT RUN. |
+| Requirements | Exact draft approval state is recorded; authorship of individual entries is not established by the approval record. | [Approval record](../requirements/approval.json), blob caf64f6261756d0e332fe61703adc0c9655809bd: PENDING, signature null, acceptance NOT RUN. |
 | Native test portability correction | The three platform-guard changes in [PR #880](https://github.com/zarc-labs/ZARC/pull/880) were AI-assisted in this engineering session. | Contribution commit b933c74f4429db5009136b7e27bc90e77df86d8a; merged test blob d41c67a9d5fe2aee8594b091edf299259761de61. This does not classify the rest of the test file. |
 | Vendored visualization dependency | A third-party license notice identifies the three.js authors and MIT terms for covered material. | [Retained notice](../../website/vendor/three-license.txt), blob d07e209686512b9ac93d7df5481a4a6f622093e7. Exact vendored version, upstream identity and release redistribution disposition remain subject to the dependency review. |
 | Other source, documentation and tests | Artifact-level origin remains UNKNOWN unless an attributable record establishes a more precise classification. | Reconcile existing source and documentation audit records; do not infer from Git author names or the existence of tests. |
@@ -67,7 +67,7 @@ exhaustive provenance classifications.
   workflow identity, run attempt and result; successful prior-revision
   checks are not a current-revision verdict. See the [integration status](integration-status.md).
 - [Issue #822](https://github.com/zarc-labs/ZARC/issues/822) tracks independent
-  architecture review. The [reviewer declaration](../architecture/5.0.0/review/independence-declaration.md)
+  architecture review. The [reviewer declaration](../architecture/review/independence-declaration.md)
   is unsigned. Do not substitute AI review or a maintainer decision.
 - For PR #880, hosted native GCC, Clang and simulator jobs passed in
   [run 48660332075](https://github.com/zarc-labs/ZARC/actions/runs/48660332075).

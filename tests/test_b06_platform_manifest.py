@@ -38,7 +38,7 @@ def _valid_manifest(**overrides):
             {"name": "sram", "base": 0x20000000, "size": 0x00010000, "access": "rw", "cacheable": False, "executable": False},
         ],
         "components": [
-            {"id": "zarc-core", "version": "5.0.0", "source_commit": "a" * 40, "image_sha256": "b" * 64, "license": "Apache-2.0"},
+            {"id": "zarc-core", "version": "3.0.0", "source_commit": "a" * 40, "image_sha256": "b" * 64, "license": "Apache-2.0"},
         ],
         "evidence_refs": {"build-log": "c" * 64},
     }

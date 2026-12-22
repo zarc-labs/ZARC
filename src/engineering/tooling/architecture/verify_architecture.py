@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the ZARC 5.0.0 architecture package.
+"""Validate the ZARC architecture package.
 
 Checks structure, registers, traceability, views, identifier references,
 document links, defined-ID ranges and status labels. Exit 0 on PASS, 1 on errors.
@@ -9,14 +9,20 @@ import csv
 import hashlib
 import json
 import re
+import tomllib
 from pathlib import Path
 
 from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
 from engineering.tooling.architecture.verify_architecture_views import diagram_errors
 
 ROOT = Path(__file__).resolve().parents[4]
-ARCH = ROOT / "docs" / "architecture" / "5.0.0"
-REQ_DIR = ROOT / "docs" / "requirements" / "5.0.0"
+ARCH = ROOT / "docs" / "architecture"
+REQ_DIR = ROOT / "docs" / "requirements"
+
+# The single version authority for this repository. Every revision check below
+# compares against this value rather than against a version written into prose.
+with (ROOT / "pyproject.toml").open("rb") as _pyproject:
+    PRODUCT_VERSION = tomllib.load(_pyproject)["project"]["version"]
 
 REGISTER_ROW = re.compile(r"^\| (ARC-\d{3}) \| (.*?) \| (.*?) \| (.*?) \|$", re.M)
 
@@ -86,8 +92,9 @@ def verify():
     approval = json.loads(read_text(REQ_DIR / "approval.json"))["decision"]
     if rb.get("approval_decision") != approval.get("status") or rb.get("approval_decision") not in {"APPROVED", "PENDING"}:
         err("baseline.json: approval state differs from the active requirements")
-    if rb.get("version") != approval.get("baseline", "").removeprefix("requirements-v"):
-        err("baseline.json: active requirements revision mismatch")
+    if rb.get("version") != PRODUCT_VERSION:
+        err(f"baseline.json: active requirements revision is not the declared "
+            f"product version {PRODUCT_VERSION}")
     if rb.get("approval_decision") == "PENDING" and (rb.get("tag") is not None or rb.get("tag_commit") is not None):
         err("baseline.json: pending revision cannot claim a published tag")
     if rb.get("acceptance_evidence") != "NOT RUN":
@@ -415,9 +422,10 @@ def verify():
                 err(f"28-architecture-finalization.md: {aid} is MET without a link or reproduce command")
         if "acceptance is not run" not in fin_text.lower():
             err("28-architecture-finalization.md: must state that acceptance is NOT RUN")
-        if str(baseline.get("architecture_baseline", "")).startswith("5.0.0-draft"):
+        if str(baseline.get("architecture_baseline", "")) != PRODUCT_VERSION:
             if af_rows.get("AF-15", {}).get("state") == "MET":
-                err("28-architecture-finalization.md: AF-15 cannot be MET while the architecture baseline is a draft")
+                err("28-architecture-finalization.md: AF-15 cannot be MET while the "
+                    "architecture baseline is not the declared product version")
 
 
     return errors

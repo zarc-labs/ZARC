@@ -16,7 +16,7 @@ authority as explicit hand-backs.
 No human identity is asserted anywhere in this record. There is no `reviewer`,
 `review_date`, `approver` or `signer` field, and none was written. An
 agent-authored record is not an independent human review. The §30 baseline state
-is untouched: `docs/requirements/5.0.0/approval.json` remains
+is untouched: `docs/requirements/approval.json` remains
 `status: PENDING`, `signer: null`, `selected_scope: null`; `product_acceptance`
 remains `NOT RUN`; conformance remains `C0`; formal requirements signing remains
 `NOT RECORDED`. No input was fabricated. Hardware and HIL obligations are not a

@@ -8,11 +8,11 @@
     "repository": "zarc-labs/ZARC",
     "commit": "a87dd0ed9e105c4bcb9a72b474eebae9b270c877",
     "files": {
-      "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
       "docs/design/stakeholder-evidence-register.md": "cd4b89d6516b093cb9d3d175e8a6d842aeb6ff57",
       "src/engineering/tooling/requirements/stakeholder_evidence_register.py": "b8d7f07d85d8663f7bb886129ce9d1d6092f9121",
-      "docs/architecture/5.0.0/03-stakeholders-views.md": "ed85b48e0d9f4369a30e505047f4c6595cf1a074",
+      "docs/architecture/03-stakeholders-views.md": "ed85b48e0d9f4369a30e505047f4c6595cf1a074",
       "docs/design/engineering-services/need-review-candidate.json": "a2078768ce99ae1205acc4cfc221d7f475aac0ae",
       "docs/governance/cr-013-lawful-interface-direction.json": "a09ad1b22a1177adba241c89a6fd1718b43086ce",
       "docs/governance/cr-010-commercial-pilot-direction.json": "4d0ae8d261af9235d8edde7782089d45421081eb"

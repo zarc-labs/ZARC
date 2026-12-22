@@ -1,6 +1,6 @@
 """The baseline approval anchor must be able to admit, reject and refuse.
 
-B-02: `docs/verify_requirements_5.py` resolves the trust anchor for the active
+B-02: `docs/verify_requirements.py` resolves the trust anchor for the active
 revision, but no in-repo anchor existed, so `ssh-keygen -Y verify` had no trust
 root and an APPROVED record could not be established or refuted. These tests use a
 throwaway key pair generated under `build/` — never a human private key, never a
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "test-requirements-anchor"
 
 spec = importlib.util.spec_from_file_location(
-    "verify_requirements_5", ROOT / "docs/verify_requirements_5.py")
+    "verify_requirements", ROOT / "docs/verify_requirements.py")
 check = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = check
 spec.loader.exec_module(check)

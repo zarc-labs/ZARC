@@ -45,7 +45,7 @@ REQUIREMENT_FIELDS = (
     "Stakeholder_needs", "Status", "Evidence",
 )
 # Controlled register value sets, fail-closed on the service side as well as in the
-# canonical verifier (docs/verify_requirements_5.py). Scope is a single controlled
+# canonical verifier (docs/verify_requirements.py). Scope is a single controlled
 # applicability code; the SRS separates an applicability condition from its
 # assessment scope with a slash, so a prose description of a review is not a Scope.
 CONTROLLED_SCOPES = frozenset({"H0", "H1", "D", "LAB", "P", "PORT", "R"})

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The requirements baseline the checkout markers are named after. Kept literal
 # so the dispatcher does not depend on the repository documents it is probing
 # for; tests/test_release_version_consistency.py guards the same directory.
-CHECKOUT_MARKER_DIRS = ("docs/requirements/5.0.0",)
+CHECKOUT_MARKER_DIRS = ("docs/requirements",)
 
 
 def _is_checkout(root: Path) -> bool:
@@ -65,7 +65,7 @@ def _execute(target: list[str], args: list[str]) -> int:
 
 def _requirements_verifier(root: Path) -> str:
     """The repository script behind `requirements verify`, resolved per surface."""
-    return str(root / "docs/verify_requirements_5.py")
+    return str(root / "docs/verify_requirements.py")
 
 
 def _environment(root: Path) -> dict[str, str]:

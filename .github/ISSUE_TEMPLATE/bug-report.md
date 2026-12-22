@@ -18,7 +18,7 @@ A clear and concise description of the bug.
 - **Tool versions** (if relevant): [e.g. CMake 3.28, GCC 13]
 - **C++ compiler** (if relevant): [e.g. GCC 13, MSVC 17.8]
 - **Target platform**: [e.g. x86-64 Linux, Renode virtual-lab]
-- **ZARC version or tag**: [e.g. 5.0.0-rc1, main at abc1234]
+- **ZARC version or tag**: [e.g. 3.0.0-rc1, main at abc1234]
 
 ## Steps to Reproduce
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = ROOT / "docs" / "requirements" / "5.0.0"
+BASELINE = ROOT / "docs" / "requirements" / "3.0.0"
 
 from engineering.tooling.publication import build_requirements_site
 

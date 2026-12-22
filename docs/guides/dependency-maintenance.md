@@ -1,6 +1,6 @@
 # Dependency and supplier maintenance
 
-Status: candidate process. The [dependency and licensing register](../architecture/5.0.0/25-dependencies-licensing.md) is the architecture inventory, not the resolved bill of materials of a product release.
+Status: candidate process. The [dependency and licensing register](../architecture/25-dependencies-licensing.md) is the architecture inventory, not the resolved bill of materials of a product release.
 
 The Tooling owner inventories actual direct and transitive components for each selected configuration and toolchain, exact version/commit, source, digest, purpose, distribution model, license/notice obligations, supplier/support status and replacement route. The Security owner checks upstream advisories and vulnerability applicability; Legal and Programme owners confirm use and redistribution rights. Review monthly, before a tool or dependency change, before a release, and when security or end-of-support notices arrive. Record date, source, affected configuration, impact, owner, decision and follow-up.
 

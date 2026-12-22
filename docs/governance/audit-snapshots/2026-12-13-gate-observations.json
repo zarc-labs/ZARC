@@ -69,7 +69,7 @@
       "semantic_scope_review": "NOT COMPLETED"
     },
     {
-      "name": "Verify 5.0.0 requirements",
+      "name": "Verify 3.0.0 requirements",
       "path": ".github/workflows/verify.yml",
       "blob": "50c2e2e7f7b2946f222e29f874c9de6a1d373beb",
       "state": "RUNNING",

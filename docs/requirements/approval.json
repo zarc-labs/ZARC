@@ -1,0 +1,18 @@
+{
+  "decision": {
+    "acceptance_evidence": "NOT RUN",
+    "approval_scope": "Requirements-only terminology revision; product acceptance NOT RUN.",
+    "approved_at": null,
+    "artifact_sha256": {
+      "software-requirements.docx": "8885db88a2d40387dcd060780d94cf6e8789f578e3bdb3edf61f95da3242d400",
+      "software-requirements.pdf": "8f03ae3227726a29c9638cacbabac04b54e4d0861f3679feba26c093fec5dd74"
+    },
+    "baseline": "requirements",
+    "change_request": "NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action",
+    "manifest_sha256": "6a53f8e29b14234f5dd46f65c5e9bc0d34885cbd06f6975e95fbe3795090fcef",
+    "selected_scope": null,
+    "signer": null,
+    "status": "PENDING"
+  },
+  "signature": null
+}

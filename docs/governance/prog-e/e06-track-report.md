@@ -152,7 +152,7 @@ attributed to E06; the intended full suite is `pytest tests/`.
 ## 4. Integration items
 
 1. Programme owner: declare the `src/engineering/integration` layer on the
-   committed 5.0.0 architecture surface (controlled-surface act:
+   committed 3.0.0 architecture surface (controlled-surface act:
    `package-layering --update` + packaging-boundary guide +
    `EXPECTED_PACKAGES`; the layering gate additionally requires `integration`
    to carry at least one measured import relationship). Until declared, the

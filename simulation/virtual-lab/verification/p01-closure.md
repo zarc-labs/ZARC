@@ -63,7 +63,7 @@ Physical board equivalence, physical testing, signed review and formal
 product acceptance remain NOT RUN.
 
 All new code is a candidate until actual CI execution and review. SRS
-5.0.0 and full VHL inventory remain unchanged. No acceptance or qualification
+3.0.0 and full VHL inventory remain unchanged. No acceptance or qualification
 claims follow from source-code additions or test definitions.
 
 The interactive P01 UART page is maintained in [ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio/pull/140). The ZARC command above retains the product observation snapshot without requiring Studio or a browser.

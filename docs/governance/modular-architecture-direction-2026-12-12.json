@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "fd17ef47cdad5ecba70a960aa0e26e4b1bec490f",
     "files": {
-      "docs/architecture/5.0.0/02-principles.md": "cd8c4e1c63e344d5a9a9f1be7db3731e1015f18c",
-      "docs/architecture/5.0.0/05-system-architecture.md": "347031eb0cf0df54df40f45e3c5ac658e3380914",
-      "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6"
+      "docs/architecture/02-principles.md": "cd8c4e1c63e344d5a9a9f1be7db3731e1015f18c",
+      "docs/architecture/05-system-architecture.md": "347031eb0cf0df54df40f45e3c5ac658e3380914",
+      "docs/architecture/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6"
     }
   },
   "conceptual_view": [

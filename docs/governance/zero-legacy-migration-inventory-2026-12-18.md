@@ -95,6 +95,6 @@ recorded below and deliberately not decided.
 - Rows flagged OWNER-DECISION-REQUIRED: **3** (ZL-S1, ZL-O3, ZL-X1). Decisions originating in this inventory: **2** — ODR-1 (ZL-S1, analyzer consolidation) and ODR-2 (ZL-O3, OAIF `candidates/`+`research/` production-tree placement). ZL-X1's decision is registered once in the #1208 companion registry (CMP-X22) and is not double-counted.
 - Item 3 (cutover) is not attempted: gated on OAIF #16 and #60, both OPEN at binding time.
 
-No historical tags, approved SRS 5.0.0 records, signed approvals or verification records
+No historical tags, approved SRS 3.0.0 records, signed approvals or verification records
 were modified. Independent recheck of final trees remains a later #1269 acceptance step
 after the gated items land.

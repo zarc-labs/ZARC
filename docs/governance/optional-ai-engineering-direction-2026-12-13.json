@@ -9,8 +9,8 @@
     "repository": "zarc-labs/ZARC",
     "commit": "4f44d3d3bce1bb59d0958dc105c36b7d23416143",
     "files": {
-      "docs/architecture/5.0.0/15-ai.md": "5b241505f214748eefdb329df5f6074e5a8a1ec7",
-      "docs/architecture/5.0.0/adr/ADR-0014-ai-boundary.md": "2b50fd3943d00a1ce0662662ac18d6e8efd90cba",
+      "docs/architecture/15-ai.md": "5b241505f214748eefdb329df5f6074e5a8a1ec7",
+      "docs/architecture/adr/ADR-0014-ai-boundary.md": "2b50fd3943d00a1ce0662662ac18d6e8efd90cba",
       "docs/governance/cr-008-ai-policy-direction.json": "98c3cc91f0c668757306138a6d723688477f11a3",
       "src/runtime/core/include/zarc/ai_gate.h": "46850be8c1a1e70a8584bcac4e7939f6a63a1815",
       "src/runtime/core/src/ai_gate.c": "f176c366b6f2d0d6bc4f3d1c56902e7b831aafbd"

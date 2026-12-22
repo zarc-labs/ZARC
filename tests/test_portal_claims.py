@@ -10,9 +10,9 @@ class PortalClaimTests(unittest.TestCase):
     def setUp(self):
         self.expected = {
             "zarc-source-revision": "test-revision",
-            "zarc-requirements-revision": "requirements-v5.0.0-terminology-draft.1",
+            "zarc-requirements-revision": "requirements-v3.0.0-terminology-draft.1",
             "zarc-requirements-approval": "PENDING",
-            "zarc-architecture-revision": "5.0.0-draft.1",
+            "zarc-architecture-revision": "3.0.0-draft.1",
             "zarc-independent-acceptance": "NOT RUN",
             "zarc-maintainer-decision": "OWNER_DIRECTION_CONFIRMED",
             "zarc-maintainer-decision-class": "OWNER_DIRECTION",

@@ -9,7 +9,7 @@ record, not a mutation of
 `docs/governance/delegated-decisions-2026-12-18.md`.
 
 It does not and cannot change any §30 baseline state: formal requirements
-signing remains NOT RECORDED, `docs/requirements/5.0.0/approval.json` remains
+signing remains NOT RECORDED, `docs/requirements/approval.json` remains
 unsigned and `PENDING`, independent human review remains NOT RECORDED, product
 acceptance remains NOT RUN, conformance remains C0 and the requirements freeze
 remains unrecorded. No reviewer, approver or `review_date` disposition is

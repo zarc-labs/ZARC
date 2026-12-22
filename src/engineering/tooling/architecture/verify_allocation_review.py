@@ -18,7 +18,7 @@ family default, not a reading of the requirement. This gate makes that debt
 mechanically visible: the generator records the winning rule and its basis per row,
 this verifier re-derives the same result from the rules file, and every
 blanket-allocated requirement must carry a review record in
-`docs/architecture/5.0.0/review/allocation-review.csv`.
+`docs/architecture/review/allocation-review.csv`.
 
 A record seeded as `UNREVIEWED` is not a sign-off, so the gate FAILS until a
 reviewer identity records a disposition. Importing this module verifies nothing, and

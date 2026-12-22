@@ -11,7 +11,7 @@
       "repository": "zarc-labs/ZARC",
       "commit": "da4acfd720bb9d4358ef723045fc21610d09aaaf",
       "files": {
-        "docs/architecture/5.0.0/21-vv-strategy.md": "abaf8cdd148a63b29b5dce7439511cfe6286b666",
+        "docs/architecture/21-vv-strategy.md": "abaf8cdd148a63b29b5dce7439511cfe6286b666",
         "src/engineering/tooling/pipeline/deep_obligation_trace.py": "e1aa068f7450a493563af0d22ca25ea1ef257dd5",
         "src/engineering/tooling/verification/aggregate_verification.py": "967989a4fc2a2e3a04831cefc978616f3d336de7"
       },

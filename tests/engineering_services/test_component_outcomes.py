@@ -10,7 +10,7 @@ from engineering.services.component_outcomes import build_component_outcome_regi
 class ComponentOutcomeTests(unittest.TestCase):
     def setUp(self):
         self.inventory = {"schema": "zarc.component-outcome-input/1",
-                          "edition": "5.0.0", "records": [
+                          "edition": "3.0.0", "records": [
             {"component_id": "component-" + state.lower(),
              "component_version": "1.0", "artifact_sha256": "a" * 64,
              "profile": "fixture-profile", "profile_version": "1.0",

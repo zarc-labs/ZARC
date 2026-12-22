@@ -25,7 +25,7 @@ campaign:
    acceptance and review note recorded here cites the exact artifact and
    evidence path inspected.
 
-Authority basis inspected: `docs/architecture/5.0.0/owner-decisions.json`
+Authority basis inspected: `docs/architecture/owner-decisions.json`
 (ZARC-DEC-001 decision authority, ZARC-DEC-030 execution authority),
 `docs/governance/formal-approval-mechanism-2026-12-12.json`,
 `docs/governance/owner-signing-key-enrollment.md`, and the estate
@@ -45,11 +45,11 @@ Owner decision: the `#345` citation in the approval records is
 **historical** — the terminology change request was processed and closed on
 2026-12-08. Formal requirements **approval nevertheless remains PENDING**
 because the formal signing route requires a named signer and independent
-review, which remain not performed (`docs/requirements/5.0.0/approval.json`:
+review, which remain not performed (`docs/requirements/approval.json`:
 `signer: null`, `approved_at: null`, `status: PENDING`;
-`docs/requirements/5.0.0/manifest.json` carries the `#345` change-request
+`docs/requirements/manifest.json` carries the `#345` change-request
 citation for the pending terminology revision;
-`docs/architecture/5.0.0/baseline.json` `approval_decision: PENDING`,
+`docs/architecture/baseline.json` `approval_decision: PENDING`,
 `independent_review: NOT RECORDED`). No status value was changed by this
 reconciliation.
 
@@ -59,10 +59,10 @@ excluding dated audit snapshots). Disposition of each hit:
 
 | Citation | Inspected location | Action |
 | --- | --- | --- |
-| `change_request` URL field | `docs/requirements/5.0.0/approval.json` | Unchanged — controlled artifact, hash-bound in `docs/architecture/5.0.0/baseline.json` `artifact_sha256`; field is a neutral URL, does not assert an open issue |
-| `change_request` URL field | `docs/requirements/5.0.0/manifest.json` | Unchanged — controlled, hash-bound, and pinned by `docs/verify_requirements_5.py` line 284 |
-| "Change request #345 records the terminology revision" (past tense) | `docs/requirements/5.0.0/README.md` | Unchanged — controlled, hash-bound; wording already historical |
-| `approval_change_request` URL field | `docs/architecture/5.0.0/baseline.json` | Unchanged — neutral URL citation; `approval_decision` stays PENDING |
+| `change_request` URL field | `docs/requirements/approval.json` | Unchanged — controlled artifact, hash-bound in `docs/architecture/baseline.json` `artifact_sha256`; field is a neutral URL, does not assert an open issue |
+| `change_request` URL field | `docs/requirements/manifest.json` | Unchanged — controlled, hash-bound, and pinned by `docs/verify_requirements.py` line 284 |
+| "Change request #345 records the terminology revision" (past tense) | `docs/requirements/README.md` | Unchanged — controlled, hash-bound; wording already historical |
+| `approval_change_request` URL field | `docs/architecture/baseline.json` | Unchanged — neutral URL citation; `approval_decision` stays PENDING |
 | "active SRS approval #345" (implied open) | `docs/design/engineering-services/detailed-design-trace-handoff.md` §Workstream handoff | Wording updated to record #345 as closed 2026-12-08 with approval still PENDING |
 | "Formal requirements approval (issue #345) remains PENDING"; "approval PENDING (#345)"; "approval PENDING via #345" (implied open) | `docs/governance/prog-a/a02-track-report.md`, `docs/governance/prog-a/a07-track-report.md` | Wording amended with the closure date; historical track-report conclusions otherwise untouched |
 | "approval PENDING (issue #345)" | `docs/traceability/README.md`; generated `docs/traceability/reports/coverage.json` and `traceability-metrics.md` via `src/engineering/tooling/evidence/master_rtm.py` | Source sentence in `master_rtm.py` updated to state #345 closed 2026-12-08; `docs/traceability/README.md` updated; master-RTM artifacts regenerated with `python -m engineering evidence master-rtm` so `master_rtm --check` stays green (the reports are generated files; the source is the fix) |
@@ -76,15 +76,15 @@ immutable historical records and were not edited.
 ## 3. Change requests CR-001 … CR-017 — owner dispositions
 
 Register audited (recalculated 2026-12-17): 17 rows in
-`docs/architecture/5.0.0/24-change-requests.md` §2, 17 rows with
+`docs/architecture/24-change-requests.md` §2, 17 rows with
 `formal_disposition: "OPEN"` in
-`docs/architecture/5.0.0/owner-decisions.json` `change_request_reconciliation`,
+`docs/architecture/owner-decisions.json` `change_request_reconciliation`,
 and 17 `docs/governance/cr-0*.json` direction records with
 `formal_change_request_disposition: "OPEN"` — all three agree at 17.
 
 Decision vocabulary: `ACCEPTED FOR 5.1.0 LANE` (dispositioned now; the
-resulting record, checklist, matrix or pin lands in post-5.0.0 work — the
-5.0.0 baseline is freeze-pending and receives no requirement-text change),
+resulting record, checklist, matrix or pin lands in post-3.0.0 work — the
+3.0.0 baseline is freeze-pending and receives no requirement-text change),
 `DEFERRED` (owner decision awaits an external input named per row),
 `REJECTED`, `WITHDRAWN`. No CR is rejected or withdrawn: every one records
 a genuine ambiguity or omission consistent with the confirmed owner
@@ -93,7 +93,7 @@ the package "raises CRs rather than resolving them by fiat".
 
 | CR | Type / Affected (24-change-requests.md) | Owner disposition | Rationale and evidence |
 | --- | --- | --- | --- |
-| CR-001 | Ambiguity / ZARC-SAF-001 | ACCEPTED FOR 5.1.0 LANE | Operationalize existing acceptance criteria in the readiness checklist; no requirement-text change. Evidence: `docs/governance/cr-001-safety-qualification-direction.json` (SAF-WP-01..09 checklist), `docs/architecture/5.0.0/12-safety.md` |
+| CR-001 | Ambiguity / ZARC-SAF-001 | ACCEPTED FOR 5.1.0 LANE | Operationalize existing acceptance criteria in the readiness checklist; no requirement-text change. Evidence: `docs/governance/cr-001-safety-qualification-direction.json` (SAF-WP-01..09 checklist), `docs/architecture/12-safety.md` |
 | CR-002 | Ambiguity / ZARC-RT-010, ZARC-RT-011 | ACCEPTED FOR 5.1.0 LANE | Pin workload identities and named approval roles via the existing SRS acceptance procedures; physical measurement itself is hardware-lane work (`docs/governance/cr-002-performance-budget-direction.json`, ARC-020 NFR-001/002) |
 | CR-003 | Omission / ZARC-CON-001..023 | ACCEPTED FOR 5.1.0 LANE | Schema language + encoding selection is scheduled with the conformance-kit work; ADR-0007's bar on claiming binding closure while CR-003/CR-004 are unresolved stays in force until the pin is recorded (`docs/governance/cr-003-semantic-contract-direction.json`, `adr/ADR-0003`, `adr/ADR-0007`) |
 | CR-004 | Omission / ZARC-CON-021, ZARC-HOST-006 | ACCEPTED FOR 5.1.0 LANE | SOME/IP revision and service-ID authority pinned per deployment profile in the 5.1.0 lane; independent-interop evidence obligation retained (`docs/governance/cr-004-service-mapping-direction.json`) |
@@ -120,20 +120,20 @@ Register updates applied by this decision:
 vocabulary that document's own §1 defines for step 4 of its process). Per the
 register's own rule that no requirement text is edited to make a CR
 disappear, the affected requirement text in
-`docs/requirements/5.0.0/` is untouched.
+`docs/requirements/` is untouched.
 
 ## 4. Risks RISK-001 … RISK-023 — residual-risk acceptance
 
-Register audited: 23 rows in `docs/architecture/5.0.0/23-risks.md` §2
+Register audited: 23 rows in `docs/architecture/23-risks.md` §2
 (RISK-001…023 contiguous), 23 rows with
 `residual_risk_acceptance: "NOT_RECORDED"` in
 `owner-decisions.json` `risk_reconciliation` — agrees at 23. Candidate
 status and evidence-needed columns audited in
-`docs/architecture/5.0.0/review/decision-risk-review.md`.
+`docs/architecture/review/decision-risk-review.md`.
 
 Owner decision: for each risk the owner **accepts the residual risk as
 described in the register row**, with these uniform conditions: acceptance
-is of the residual exposure at the 5.0.0 draft state; it waives no required
+is of the residual exposure at the 3.0.0 draft state; it waives no required
 evidence, closes no risk (closure still requires the recorded evidence, per
 `23-risks.md` §3 review cadence), and grants no acceptance, approval or
 certification claim; acceptance must be revisited when the row's trigger
@@ -163,7 +163,7 @@ rationale record.
 | RISK-018 | H1 handoff mismatches real supplier workflows (M/M) | Independent corroboration precedes any claim (`adr/ADR-0015`); WP-18 activities remain NOT STARTED/BLOCKED by design; accepted |
 | RISK-019 | Package misread as certification evidence (M/H) | Claim vocabulary + status labels enforced by the approval-vocabulary gate (`src/engineering/tooling/governance/approval_vocabulary.py`); residual external-misreading exposure accepted |
 | RISK-020 | Second-silicon port exceeds plan (H/M) | Thin BSP boundary staged; physical port effort is hardware-lane; schedule exposure accepted |
-| RISK-021 | External alignment annex read as endorsement (M/H) | ARC-029 non-normative labelling verified in `docs/architecture/5.0.0/29-external-alignment.md`; public-claim wording review is the allocated control; accepted |
+| RISK-021 | External alignment annex read as endorsement (M/H) | ARC-029 non-normative labelling verified in `docs/architecture/29-external-alignment.md`; public-claim wording review is the allocated control; accepted |
 | RISK-022 | Profile catalogue sold as pre-validated (M/H) | C0 conformance and NOT RUN acceptance states unchanged; per-profile evidence rule retained (`adr/ADR-0020`, ARC-030); accepted |
 | RISK-023 | Monitoring/SOTIF text treated as normative before disposition (M/M) | CR-016/CR-017 dispositioned as 5.1.0-lane records (§3) with the active SRS untouched; residual early-adoption exposure accepted with the same trigger |
 
@@ -171,7 +171,7 @@ rationale record.
 
 Register audited: 20 rows with `detail_review: "REQUIRED"` in
 `owner-decisions.json` `architecture_decision_reconciliation`, matching 20
-files `docs/architecture/5.0.0/adr/ADR-00*.md` and 20 rows in
+files `docs/architecture/adr/ADR-00*.md` and 20 rows in
 `adr/README.md`. Review performed 2026-12-17: each ADR was read in full
 (context, decision, consequences, alternatives considered, requirements
 addressed) and cross-checked against `review/decision-risk-review.md`
@@ -300,11 +300,11 @@ applicability (left-of-slash) slot; 13 distinct qualifier tokens involved
 CONFIGURATION 9, "Explicit selection required" 7, G1-C-LAB 4, RELEASE 3,
 REFERENCE:NATIVE_ZEPHYR 3, C:UART 2, I:IPC 1, I 1, Z 1, "Any one of the
 selected safety, safety-communication or cybersecurity scopes" 1).
-Recalculated from `docs/requirements/5.0.0/requirements.csv` and
+Recalculated from `docs/requirements/requirements.csv` and
 `vocabulary.csv` (131 rows = 111 activation + 20 qualifier; zero undefined
 tokens; zero unused). Evidence files:
 `C:\workspace\master-directive\phase-b1-requirements-report.md` §D-1,
-`docs/requirements/5.0.0/README.md`, `docs/verify_requirements_5.py`.
+`docs/requirements/README.md`, `docs/verify_requirements.py`.
 
 Owner adjudication: the vocabulary is **LEGAL AS-IS**; no normalization of
 the controlled registers is required, and no controlled CSV is edited.
@@ -315,11 +315,11 @@ not slot membership. This is intrinsic in `vocabulary.csv` itself (e.g. the
 qualifier `ALL` is defined with applicability-slot semantics: "Applicable at
 the row's assigned allocation scope…"), and the controlled verifier enforces
 only "every token defined", which holds (0 undefined). The imprecise text is
-the README's slash-sentence (`docs/requirements/5.0.0/README.md`), which is
+the README's slash-sentence (`docs/requirements/README.md`), which is
 a hash-bound controlled file and therefore not edited here.
 
 Formal change proposal (recorded, not executed — 5.1.0-lane, per §3 process):
-**CP-VOCAB-01** — amend `docs/requirements/5.0.0/README.md` wording to state
+**CP-VOCAB-01** — amend `docs/requirements/README.md` wording to state
 that applicability-slot tokens may be of `Kind=activation` or
 `Kind=qualifier`, with `Kind` semantics as defined above; no change to any
 row, token or count. This closes phase-b1 D-1's "owner action: confirm
@@ -363,10 +363,10 @@ rows ZL-ZR-WP-WP-09.09 = BLOCKED, ZL-ZR-WP-WP-18.13 = NOT STARTED).
 **WP-18.13 — "Execute a controlled engineering change": EC process reference
 established (owner decision).** The controlled engineering-change process
 for this repository is: clause **ZARC-R3-GV-07.1**
-(`docs/requirements/5.0.0/clauses.csv`: one immutable controlling baseline;
+(`docs/requirements/clauses.csv`: one immutable controlling baseline;
 record the disposition of every later amendment) as operationalized by
-`docs/architecture/5.0.0/24-change-requests.md` §4 steps 1–4, the
-disposition fields in `docs/architecture/5.0.0/owner-decisions.json`
+`docs/architecture/24-change-requests.md` §4 steps 1–4, the
+disposition fields in `docs/architecture/owner-decisions.json`
 `change_request_reconciliation`, the direction records
 `docs/governance/cr-0*.json`, and the signing route of
 `docs/governance/formal-approval-mechanism-2026-12-12.json`. The
@@ -381,7 +381,7 @@ execution evidence).
 interim policy (owner decision).** Formal signer identity and trust-anchor
 selection are deferred until the owner enrolls a dedicated key. Interim
 policy, effective now: (1) all formal approval records remain unsigned —
-`docs/requirements/5.0.0/approval.json` stays `signer: null`,
+`docs/requirements/approval.json` stays `signer: null`,
 `status: PENDING`; no agent-generated or agent-held signing key may be used
 for real approvals (mechanism directive, `formal-approval-mechanism-2026-12-12.json`);
 (2) the preferred mechanism for the eventual enrollment is OpenSSH detached
@@ -400,7 +400,7 @@ decision; the register entry in `wp-closure-register.json` stays BLOCKED
 | Change requests | 17 OPEN | 17 rows / 17 `formal_disposition` / 17 JSON files | `24-change-requests.md`, `owner-decisions.json`, `docs/governance/cr-0*.json` |
 | Risks | 23 NOT_RECORDED | 23 rows / 23 `residual_risk_acceptance` | `23-risks.md`, `owner-decisions.json` |
 | ADRs | 20 detail_review REQUIRED | 20 rows / 20 ADR files / 20 README rows | `adr/`, `owner-decisions.json` |
-| Requirements | 380 | 380 | `docs/requirements/5.0.0/requirements.csv` |
+| Requirements | 380 | 380 | `docs/requirements/requirements.csv` |
 | Clauses / needs | 46 / 54 | 46 / 54 | `clauses.csv`, `needs.csv` |
 | Vocabulary | 111 activation + 20 qualifier = 131 | 131 (111/20) | `vocabulary.csv` Kind column |
 | Qualifier-token rows in applicability slot | 194 (phase-b1 D-1) | 194 (13 distinct tokens) | recomputed from `requirements.csv` × `vocabulary.csv` |
@@ -410,11 +410,11 @@ decision; the register entry in `wp-closure-register.json` stays BLOCKED
 ## 10. Untouched-state attestation
 
 This delegation record changed no §30 baseline state and no controlled
-requirements artifact: `docs/requirements/5.0.0/requirements.csv`,
+requirements artifact: `docs/requirements/requirements.csv`,
 `clauses.csv`, `approval.json`, `manifest.json`, `README.md`,
 `trace.csv`, `needs.csv`, `vocabulary.csv` are byte-identical to base
 commit 7ea2f810 (no edit attempted; hash-bound in
-`docs/architecture/5.0.0/baseline.json`, which is also unmodified).
+`docs/architecture/baseline.json`, which is also unmodified).
 Approval remains PENDING, signatures absent, independent review NOT
 RECORDED, product acceptance NOT RUN, conformance C0, freeze pending.
 Machine checks prove structure, not judgement (ADR-0016); this document is

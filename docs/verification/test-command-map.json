@@ -1015,6 +1015,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_version_authority.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_version_authority_reconciliation.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3793,6 +3798,9 @@
     "tests/test_verify_source_syntax.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_version_authority.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_version_authority_reconciliation.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3863,11 +3871,11 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 627,
-    "suites_only_in_aggregate_campaign": 238,
-    "suites_under_tests": 581,
+    "suites": 628,
+    "suites_only_in_aggregate_campaign": 239,
+    "suites_under_tests": 582,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 258
+    "suites_with_one_executor": 259
   },
   "uncovered_unexempt": []
 }

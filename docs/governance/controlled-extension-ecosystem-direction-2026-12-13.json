@@ -9,7 +9,7 @@
     "repository": "zarc-labs/ZARC",
     "commit": "6dbc88939ce1f3ee31650af25264f69cc6e5366a",
     "files": {
-      "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md": "0913815f4eccdf948b9889ac9263b7f3a0bcf196",
+      "docs/architecture/adr/ADR-0019-conformance-kit.md": "0913815f4eccdf948b9889ac9263b7f3a0bcf196",
       "docs/governance/cr-012-independent-interoperability-direction.json": "33756bbb3667a9752ff70741d38a07e6fde7c7c2",
       "docs/governance/cr-013-lawful-interface-direction.json": "a09ad1b22a1177adba241c89a6fd1718b43086ce",
       "simulation/vehicle/provider-session.md": "4498c4d13384e49dfc6f4d301b14ae54c898b8f7",

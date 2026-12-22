@@ -21,9 +21,9 @@ from engineering.tooling.governance.baseline_approval import (
     verify_signature,
 )
 
-BASELINE = "requirements-v5.0.0-terminology-draft.1"
+BASELINE = "requirements-v3.0.0-terminology-draft.1"
 SIGNER = "test-delegate"
-MANIFEST_BYTES = b'{"baseline": "requirements-v5.0.0-terminology-draft.1"}\n'
+MANIFEST_BYTES = b'{"baseline": "requirements-v3.0.0-terminology-draft.1"}\n'
 
 
 def decision():
@@ -59,7 +59,7 @@ def root(approved=None, signature=None, tag=None):
 
 def approved_decision():
     return decision() | {"status": "APPROVED", "signer": SIGNER, "approved_at": "2026-12-10T00:00:00Z",
-                         "selected_scope": "SRS 5.0.0 terminology revision"}
+                         "selected_scope": "SRS 3.0.0 terminology revision"}
 
 
 class BaselineApprovalTests(unittest.TestCase):
@@ -84,9 +84,9 @@ class BaselineApprovalTests(unittest.TestCase):
         self.assertEqual(reported["signer"], SIGNER)
 
     def test_a_recorded_freeze_is_reported(self):
-        directory, path = root(approved=approved_decision(), signature="s", tag="requirements-v5.0.0")
+        directory, path = root(approved=approved_decision(), signature="s", tag="requirements-v3.0.0")
         self.addCleanup(directory.cleanup)
-        self.assertEqual(status(path)["formal_freeze"], "requirements-v5.0.0")
+        self.assertEqual(status(path)["formal_freeze"], "requirements-v3.0.0")
 
     def test_sign_refuses_a_decision_written_for_another_manifest(self):
         directory, path = root()
@@ -127,7 +127,7 @@ class BaselineApprovalTests(unittest.TestCase):
         directory, path = root()
         self.addCleanup(directory.cleanup)
         with self.assertRaisesRegex(ValueError, "does not verify"):
-            freeze(path, "requirements-v5.0.0-terminology-draft.1")
+            freeze(path, "requirements-v3.0.0-terminology-draft.1")
 
     def test_the_cli_reports_a_refusal_as_two(self):
         directory, path = root()
@@ -148,7 +148,7 @@ class SigningTests(unittest.TestCase):
             f"{SIGNER} {public[0]} {public[1]}\n", encoding="utf-8")
 
     def test_sign_writes_a_signature_the_allowed_signer_accepts(self):
-        written = sign(self.path, self.key, SIGNER, "SRS 5.0.0 terminology revision",
+        written = sign(self.path, self.key, SIGNER, "SRS 3.0.0 terminology revision",
                        "2026-12-10T00:00:00Z")
         self.assertEqual(written["status"], "APPROVED")
         record = json.loads((self.path / APPROVAL).read_text(encoding="utf-8"))
@@ -158,7 +158,7 @@ class SigningTests(unittest.TestCase):
 
     def test_a_signature_for_another_principal_is_not_written(self):
         with self.assertRaisesRegex(ValueError, "does not verify"):
-            sign(self.path, self.key, "someone-else", "SRS 5.0.0 terminology revision")
+            sign(self.path, self.key, "someone-else", "SRS 3.0.0 terminology revision")
         record = json.loads((self.path / APPROVAL).read_text(encoding="utf-8"))
         self.assertIsNone(record["signature"])
 

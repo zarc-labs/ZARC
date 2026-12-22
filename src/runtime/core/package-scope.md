@@ -10,7 +10,7 @@ host runtime is built on. Its CMake package exports the static library as
 target (MD-D1-F3). Compatibility is declared `ExactVersion`: this API is mostly
 static-inline C and header-only C++17, so installed-header/compiled-library
 agreement cannot be evidenced across a minor bump, and every header-surface
-change must therefore raise `PROJECT_VERSION` (currently 5.0.0). The library source lists, the `native_headers` list and the
+change must therefore raise `PROJECT_VERSION` (currently 3.0.0). The library source lists, the `native_headers` list and the
 `native_execution_headers` list in [CMakeLists.txt](CMakeLists.txt) define the
 installed inventory. With `ZARC_NATIVE_OPENSSL_TRUST=ON`, the package also
 installs `native_trust.h` and exports the OpenSSL-backed `Zarc::trust` target.

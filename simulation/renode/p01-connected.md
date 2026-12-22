@@ -41,4 +41,4 @@ authentication, reset epoch negotiation, complete vehicle plant, physical
 HPC board equivalence, or physical acceptance is claimed. The two-phase
 CAN test and the four-node test do not establish the five-node result.
 The full HPC test requires its own success and retained evidence. SRS
-5.0.0 is unchanged; independent criterion-level trace review remains open.
+3.0.0 is unchanged; independent criterion-level trace review remains open.

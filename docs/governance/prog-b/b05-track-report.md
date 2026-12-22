@@ -7,7 +7,7 @@ Ownership declaration: `docs/governance/prog-b/b05-ownership.json`.
 ## Controlled-requirement-selected protocol scope
 
 Scope was extracted from the READ-ONLY controlled register
-(`docs/requirements/5.0.0/requirements.csv`, `Applicability` SELECTED tokens;
+(`docs/requirements/requirements.csv`, `Applicability` SELECTED tokens;
 cross-checked against `needs.csv`, `clauses.csv`, `vocabulary.csv`). The
 track mandate names many protocols, but the controlled register does not
 select all of them:

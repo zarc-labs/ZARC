@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 project(zarc_sdk_consumer LANGUAGES C CXX)
-find_package(ZarcNative 5.0.0 EXACT CONFIG REQUIRED)
+find_package(ZarcNative 3.0.0 EXACT CONFIG REQUIRED)
 
 # Consume the installed package only: no source-tree path, no core target.
 add_executable(zarc_sdk_consumer main.c)

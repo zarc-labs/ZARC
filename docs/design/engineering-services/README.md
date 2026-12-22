@@ -1,6 +1,6 @@
 # Engineering Platform Alpha — controlled implementation worklists
 
-Architecture 5.0.0-draft.1 remains a draft. The active 5.0.0 requirements revision is pending approval.
+Architecture 3.0.0-draft.1 remains a draft. The active 3.0.0 requirements revision is pending approval.
 Run the independent review generator first, then:
 
 ```sh
@@ -73,7 +73,7 @@ carry per-symbol `native_source_anchors` pinning their definition text; the
 timing marker is held as a whole file only. Deleting one would therefore break a
 recorded requirement obligation rather than clean up dead code. A genuine
 retirement goes through an entry in the
-[architecture decision records](../../architecture/5.0.0/adr/) plus
+[architecture decision records](../../architecture/adr/) plus
 `CHANGELOG.md`, and the marker must be changed to `retired` first.
 
 This section records which headers are wired, not whether supervision works.
@@ -85,4 +85,4 @@ made, so no target behaviour of these wrappers is demonstrated here.
 
 ## Development authorization
 
-Development authorization and review decisions are governed by the [architecture review record](../../architecture/5.0.0/review-record.md) and [coordination issue](https://github.com/zarc-labs/ZARC/issues/406). Development authorization does not constitute a completed or independently verified ICD, design worklist, implementation or product acceptance verdict. All requirement-specific verification and change-control obligations remain in force.
+Development authorization and review decisions are governed by the [architecture review record](../../architecture/review-record.md) and [coordination issue](https://github.com/zarc-labs/ZARC/issues/406). Development authorization does not constitute a completed or independently verified ICD, design worklist, implementation or product acceptance verdict. All requirement-specific verification and change-control obligations remain in force.

@@ -14,8 +14,8 @@ class RequirementReviewBasisTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.arch = self.root / "docs/architecture/5.0.0"
-        self.requirement_path = self.root / "docs/requirements/5.0.0/requirements.csv"
+        self.arch = self.root / "docs/architecture"
+        self.requirement_path = self.root / "docs/requirements/requirements.csv"
         self.review_path = self.arch / "review/requirements-fixture.csv"
         self.trace_path = self.arch / "traceability/requirements-traceability.csv"
         self.requirement = {"ID": "ZARC-TEST-001", "Scope": "P", "Requirement": "Example requirement",

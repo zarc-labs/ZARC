@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "49338e84fb415b24d748adab7279d3adfd8444ff",
     "files": {
-      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
-      "docs/architecture/5.0.0/14-simulation-twin.md": "fd092d736532bcaeebd3dc62f389a7c7184bdb26",
+      "docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/14-simulation-twin.md": "fd092d736532bcaeebd3dc62f389a7c7184bdb26",
       "simulation/vehicle/fmi-execution.md": "57967eeb8851c74e1f9048aa0b62181c8498f2b7",
       "src/engineering/simulation/fmi_execution.py": "e12a0960d6b1b6c445cbccadc5a1d3ab36d24142",
       "tests/simulation/test_fmi_execution.py": "4bcc5319033d63a159cebb92375133b7be766bd1",

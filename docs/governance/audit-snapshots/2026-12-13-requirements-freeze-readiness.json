@@ -3,65 +3,65 @@
   "basis": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
   "manifest_blob": "c65474ec631c24de0965c477aeeeff53bb473060",
   "approval_blob": "caf64f6261756d0e332fe61703adc0c9655809bd",
-  "baseline": "requirements-v5.0.0-terminology-draft.1",
+  "baseline": "requirements-v3.0.0-terminology-draft.1",
   "pins": [
     {
-      "path": "docs/requirements/5.0.0/README.md",
+      "path": "docs/requirements/3.0.0/README.md",
       "expected": "2f633bb46e5228bd8ceed03b6e11d1f61f384081",
       "actual": "2f633bb46e5228bd8ceed03b6e11d1f61f384081",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/clauses.csv",
+      "path": "docs/requirements/3.0.0/clauses.csv",
       "expected": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
       "actual": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv",
+      "path": "docs/requirements/3.0.0/mapping-1.0.0-to-3.0.0.csv",
       "expected": "ee825a9c06d02ce580e89f2198ed5e48ba3198e2",
       "actual": "ee825a9c06d02ce580e89f2198ed5e48ba3198e2",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/needs.csv",
+      "path": "docs/requirements/3.0.0/needs.csv",
       "expected": "6791f76f6362de2fc360db328b20dd532c4cab67",
       "actual": "6791f76f6362de2fc360db328b20dd532c4cab67",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/requirements.csv",
+      "path": "docs/requirements/3.0.0/requirements.csv",
       "expected": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
       "actual": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/software-requirements.docx",
+      "path": "docs/requirements/3.0.0/software-requirements.docx",
       "expected": "1e3b92485aae2ef98ee156af76c088969cd3efb5",
       "actual": "1e3b92485aae2ef98ee156af76c088969cd3efb5",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/software-requirements.pdf",
+      "path": "docs/requirements/3.0.0/software-requirements.pdf",
       "expected": "ab48c4f2b34de31c4b334cbf03cd47589db7b302",
       "actual": "ab48c4f2b34de31c4b334cbf03cd47589db7b302",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/trace.csv",
+      "path": "docs/requirements/3.0.0/trace.csv",
       "expected": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
       "actual": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
       "match": true
     },
     {
-      "path": "docs/requirements/5.0.0/vocabulary.csv",
+      "path": "docs/requirements/3.0.0/vocabulary.csv",
       "expected": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
       "actual": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
       "match": true
     }
   ],
   "signer_paths": [
-    ".github/allowed-signers/requirements-v5.0.0"
+    ".github/allowed-signers/requirements-v3.0.0"
   ],
   "approval": {
     "decision": {
@@ -72,7 +72,7 @@
         "software-requirements.docx": "d3e2b05f8e8fc822a8c81c8661eea649ef6a3808912952b40482131b4814ac0d",
         "software-requirements.pdf": "2ad28c949a2509477e3cf5e3febd3cca91455b0d39965b85081912cfb35b8700"
       },
-      "baseline": "requirements-v5.0.0-terminology-draft.1",
+      "baseline": "requirements-v3.0.0-terminology-draft.1",
       "change_request": "https://github.com/zarc-labs/ZARC/issues/345",
       "manifest_sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
       "selected_scope": null,

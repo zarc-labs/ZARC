@@ -42,19 +42,19 @@ The 166 changed paths were compared by tree identity against the historical base
 | `.github/workflows/smoke-test.yml` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `.github/workflows/verify-renode.yml` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `REUSE.toml` | DIFFERENT_UNREVIEWED; current main retained; review open |
-| `docs/architecture/5.0.0/02-principles.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
-| `docs/architecture/5.0.0/review/clause-review.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-adopt-a.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-adopt-b.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-asr-host-saf-sec.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-con-net.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-eng-ver.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-gov-std-dx-adp.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-r3-prf-int-sup-evd.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-rt-pl.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-sys-svc.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/review/requirements-tec-out.csv` | IDENTICAL; no port needed |
-| `docs/architecture/5.0.0/traceability/allocation-rules.csv` | IDENTICAL; no port needed |
+| `docs/architecture/02-principles.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
+| `docs/architecture/review/clause-review.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-adopt-a.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-adopt-b.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-asr-host-saf-sec.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-con-net.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-eng-ver.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-gov-std-dx-adp.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-r3-prf-int-sup-evd.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-rt-pl.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-sys-svc.csv` | IDENTICAL; no port needed |
+| `docs/architecture/review/requirements-tec-out.csv` | IDENTICAL; no port needed |
+| `docs/architecture/traceability/allocation-rules.csv` | IDENTICAL; no port needed |
 | `docs/design/dependency-review.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `docs/design/engineering-services/candidate-implementation-links.json` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `docs/design/engineering-services/diagnostic-qualification-collection.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
@@ -78,7 +78,7 @@ The 166 changed paths were compared by tree identity against the historical base
 | `docs/standards/terminology.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `docs/verification/qualification-plan.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `docs/verification/review/README.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
-| `docs/verify_requirements_5.py` | IDENTICAL; no port needed |
+| `docs/verify_requirements.py` | IDENTICAL; no port needed |
 | `requirements-gap-analysis.md` | OLD_PATH_ABSENT; current main retained; review open |
 | `simulation/vehicle/diagnostic-events.md` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `src/engineering/pipeline/generate_implementation_register.py` | DIFFERENT_UNREVIEWED; current main retained; review open |

@@ -9,8 +9,8 @@
     "repository": "zarc-labs/ZARC",
     "commit": "f8e83031b483fe2205bd04d7921c01c92aa56d21",
     "files": {
-      "docs/architecture/5.0.0/07-hardware-architecture.md": "c7d980336d2072b6d40ef94a5fc596272aab804e",
-      "docs/architecture/5.0.0/adr/ADR-0005-resource-ownership.md": "edc9cdc854600087ad4b70b197ec4757ca66dddd",
+      "docs/architecture/07-hardware-architecture.md": "c7d980336d2072b6d40ef94a5fc596272aab804e",
+      "docs/architecture/adr/ADR-0005-resource-ownership.md": "edc9cdc854600087ad4b70b197ec4757ca66dddd",
       "docs/governance/cr-014-uart-ownership-direction.json": "473013902a930c3be0bb737e8eac4f67a5d38641",
       "src/engineering/platform/capability_maturity.py": "7c9023e2c92a785b12726f2ddf8c3bb1fa71d6a1",
       "src/engineering/platform/hardware_lifecycle.py": "e027820ed6c335c1896c9161b38e46e36e5f921c",

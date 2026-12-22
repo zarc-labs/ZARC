@@ -10,6 +10,7 @@ from .data import (
     SCOPES,
     SOURCES,
     TAG,
+    VERSION,
     Site,
 )
 from .layout import badge, breadcrumb, callout, e, hero, page, req_list, section, stat, status_tags, table
@@ -36,7 +37,7 @@ def _journey(site: Site, current: str) -> str:
     steps = [
         ("needs", "Stakeholder needs", f"{site.counts['needs']} recorded needs"),
         ("requirements", "Requirements", f"{site.counts['requirements']} · {site.approval['decision']['status'].lower()}"),
-        ("architecture", "Architecture", "draft 5.0.0-draft.1"),
+        ("architecture", "Architecture", "draft 3.0.0-draft.1"),
         ("design", "Detailed design", "draft"),
         ("implementation", "Implementation", "candidate"),
         ("verification", "Development verification", "revision-specific results"),
@@ -296,7 +297,7 @@ def industry(site: Site) -> str:
         callout(
             "info",
             "Sources are context; requirements are authority",
-            "<p>External sources describe the industry environment. They do not endorse ZARC, and no citation establishes compatibility or compliance. The governing scope is the active 5.0.0 register. Each challenge links to the stakeholder needs and requirement families that address it.</p>",
+            "<p>External sources describe the industry environment. They do not endorse ZARC, and no citation establishes compatibility or compliance. The governing scope is the active 3.0.0 register. Each challenge links to the stakeholder needs and requirement families that address it.</p>",
         ),
         anchor="method",
         kicker="Method",
@@ -321,7 +322,7 @@ def industry(site: Site) -> str:
   <div class="card"><h3>Keep authority local</h3><p>Suppliers retain native tools and licences. Recipients make their own acceptance decision. ZARC supplies the exchange, not the verdict.</p></div>
   <div class="card"><h3>Measure before claiming</h3><p>Value hypotheses have tests and falsifiers. No saving, return or market figure is published without a measured basis.</p></div>
 </div>
-<p><a class="btn ghost" href="evolution.html">Why the direction became 5.0.0</a> <a class="btn ghost" href="roadmap.html">See the scope ladder</a></p>""",
+<p><a class="btn ghost" href="evolution.html">Why the direction became 3.0.0</a> <a class="btn ghost" href="roadmap.html">See the scope ladder</a></p>""",
         anchor="response",
         kicker="Response",
     )
@@ -458,9 +459,9 @@ def evolution(site: Site) -> str:
         ["Unstated limits", "Explicit non-claims, risks and falsifiers", "ARC-023, ARC-026, ARC-027"],
     ]
     body = hero(
-        eyebrow="Evolution to 5.0.0",
+        eyebrow="Evolution to 3.0.0",
         title="A narrower scope, held to a stricter standard.",
-        lead="The 5.0.0 direction concentrates on evidence exchange at the boundary. It keeps established platforms, removes unsupported implementation claims and separates requirements approval from product acceptance.",
+        lead="The 3.0.0 direction concentrates on evidence exchange at the boundary. It keeps established platforms, removes unsupported implementation claims and separates requirements approval from product acceptance.",
         tags=status_tags(site),
         actions='<a class="btn primary" href="#shifts">See what changed</a><a class="btn ghost" href="requirements.html">Read the requirements register</a>',
         visual="",
@@ -470,8 +471,8 @@ def evolution(site: Site) -> str:
         f"""
 <ol class="timeline">
   <li><p class="kicker">requirements-v1.0.0</p><h3>{mapping.get('historical_mapping_rows', 267)} requirements</h3><p>Historical baseline. Its verifier passes at its own commit. It is not the active scope.</p></li>
-  <li><p class="kicker">requirements-v1.1.0</p><h3>Maintenance baseline</h3><p>A separate historical baseline. Its verifier and realization evidence are retained at that commit, not migrated into 5.0.0.</p></li>
-  <li class="is-previous"><p class="kicker">requirements-v5.0.0 · {e(site.tag_commit[:12])}</p><h3>{site.historical_counts['requirements']} requirements · {site.historical_counts['clauses']} clauses</h3><p>Historical signed requirements-only baseline on 4 December 2026. The active terminology revision is {site.requirements_status}. Acceptance remains NOT RUN.</p></li>
+  <li><p class="kicker">requirements-v1.1.0</p><h3>Maintenance baseline</h3><p>A separate historical baseline. Its verifier and realization evidence are retained at that commit, not migrated into 3.0.0.</p></li>
+  <li class="is-previous"><p class="kicker">{e(site.historical_baseline)} · {e(site.tag_commit[:12])}</p><h3>{site.historical_counts['requirements']} requirements · {site.historical_counts['clauses']} clauses</h3><p>Historical signed requirements-only baseline on 4 December 2026. The active terminology revision is {site.requirements_status}. Acceptance remains NOT RUN.</p></li>
 </ol>
 <p class="tiny muted">The <a href="{REPO}/commit/{site.tag_commit}" rel="external noopener">signed baseline</a> is historical; the <a href="documentation.html#requirements">active register</a> is {site.requirements_status}. Historical baselines are addressed by immutable commit.</p>""",
         anchor="history",
@@ -481,18 +482,18 @@ def evolution(site: Site) -> str:
         "What the mapping accounts for",
         f"""
 <div class="stat-band">
-  {stat(mapping.get('historical_mapping_rows', 267), 'historical rows', 'v1.0.0 → 5.0.0')}
-  {stat(site.counts['requirements'], 'active requirements', '5.0.0')}
+  {stat(mapping.get('historical_mapping_rows', 267), 'historical rows', 'v1.0.0 → 3.0.0')}
+  {stat(site.counts['requirements'], 'active requirements', VERSION)}
   {stat(site.counts['needs'], 'needs', 'reviewed')}
   {stat(site.counts['activation'], 'activation conditions', 'selectable')}
 </div>
 <p>The mapping accounts for every v1.0.0 requirement. Two obligations consolidate into existing successors. Remaining identifiers are preserved even where statement, scope, acceptance or verification changed. Secondary successors preserve allocation links; they do not claim independent equivalence. Review marks record pending semantic disposition.</p>
-<p class="tiny muted">Source: <a href="{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv">mapping-1.0.0-to-5.0.0.csv</a> · <a href="{REPO}/issues/303" rel="external noopener">review issue #303</a></p>""",
+<p class="tiny muted">Source: <a href="{REPO}/blob/{site.checkout}/docs/requirements/requirement-id-mapping.csv">requirement-id-mapping.csv</a> · <a href="{REPO}/issues/303" rel="external noopener">review issue #303</a></p>""",
         anchor="mapping",
         kicker="Trace history",
     )
     body += section(
-        "The shifts that define 5.0.0",
+        "The shifts that define 3.0.0",
         table(["From", "To", "Anchor"], [[e(a), e(b), e(c)] for a, b, c in shifts], caption="Direction changes recorded in the requirements and draft architecture"),
         anchor="shifts",
         kicker="Direction",
@@ -515,8 +516,8 @@ def evolution(site: Site) -> str:
             ["Material", "State", "Use"],
             [
                 ["requirements-v1.0.0 / v1.1.0", badge("Historical", "neutral"), "Immutable commits; own verification; not the active scope"],
-                ["5.0.0 mapping", badge("Active record", "approved"), "Accounts for legacy IDs and dispositions"],
-                ["Architecture 5.0.0", badge("Draft", "draft"), "Design context; maintainer decision shown separately from formal freeze"],
+                [f"{VERSION} mapping", badge("Active record", "approved"), "Accounts for legacy IDs and dispositions"],
+                ["Architecture 3.0.0", badge("Draft", "draft"), "Design context; maintainer decision shown separately from formal freeze"],
                 ["This portal", badge("Generated", "cited"), "Derived from the controlled files at the build commit"],
             ],
             caption="Active versus historical material",
@@ -526,8 +527,8 @@ def evolution(site: Site) -> str:
     )
     return page(
         site,
-        title="Evolution to 5.0.0",
-        description="How the ZARC requirements evolved from the historical v1.0.0 baseline to the current 5.0.0 direction: evidence exchange, explicit boundaries and requirements-first development.",
+        title="Evolution to 3.0.0",
+        description="How the ZARC requirements evolved from the historical v1.0.0 baseline to the current 3.0.0 direction: evidence exchange, explicit boundaries and requirements-first development.",
         path="evolution.html",
         body=body,
         nav="roadmap",
@@ -711,7 +712,7 @@ def requirements_index(site: Site) -> str:
   <a class="btn ghost" href="downloads/trace.csv">trace.csv</a>
   <a class="btn ghost" href="downloads/needs.csv">needs.csv</a>
   <a class="btn ghost" href="downloads/vocabulary.csv">vocabulary.csv</a>
-  <a class="btn ghost" href="{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf" rel="external noopener">SRS (PDF)</a>
+  <a class="btn ghost" href="{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.pdf" rel="external noopener">SRS (PDF)</a>
 </div>
 <p class="tiny muted">The signed release, approval record and manifest are on the <a href="releases.html">release page</a>.</p>""",
         anchor="downloads",
@@ -720,7 +721,7 @@ def requirements_index(site: Site) -> str:
     return page(
         site,
         title="Requirements explorer",
-        description="Search the active ZARC 5.0.0 requirements by scope, profile, family, need, verification method or architecture allocation. Controlled evidence states come from the active records.",
+        description="Search the active ZARC 3.0.0 requirements by scope, profile, family, need, verification method or architecture allocation. Controlled evidence states come from the active records.",
         path="requirements.html",
         body=body,
         nav="requirements",
@@ -846,9 +847,9 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
       </div>
       <div class="card"><h3>Source files</h3>
         <p class="small"><a href="../downloads/requirements.csv">requirements.csv</a> · <a href="../downloads/trace.csv">trace.csv</a></p>
-        <p class="small"><a href="{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/requirements.csv">Register at the build commit</a></p>
+        <p class="small"><a href="{REPO}/blob/{site.checkout}/docs/requirements/requirements.csv">Register at the build commit</a></p>
         <p class="small"><a href="{REPO}/commit/{site.tag_commit}" rel="external noopener">Historical signed release {TAG}</a></p>
-        <p class="small"><a href="{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf" rel="external noopener">SRS publication</a></p>
+        <p class="small"><a href="{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.pdf" rel="external noopener">SRS publication</a></p>
       </div>
       <div class="card"><h3>Nearby</h3><p class="small"><a href="../architecture.html">Architecture package</a> · <a href="../decisions.html">Decisions</a> · <a href="../glossary.html">Glossary</a></p></div>
     </aside>
@@ -857,7 +858,7 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
     return page(
         site,
         title=row["ID"],
-        description=f"{row['ID']} in the active ZARC 5.0.0 requirements: {row['Requirement'][:150]}",
+        description=f"{row['ID']} in the active ZARC 3.0.0 requirements: {row['Requirement'][:150]}",
         path=f"requirements/{row['ID']}.html",
         body=body,
         nav="requirements",
@@ -896,7 +897,7 @@ def needs_index(site: Site) -> str:
     return page(
         site,
         title="Stakeholder needs",
-        description=f"The {site.counts['needs']} reviewed stakeholder needs behind the ZARC 5.0.0 requirements, with links to the requirement records that address each need.",
+        description=f"The {site.counts['needs']} reviewed stakeholder needs behind the ZARC 3.0.0 requirements, with links to the requirement records that address each need.",
         path="needs.html",
         body=body,
         nav="requirements",
@@ -935,7 +936,7 @@ def clauses_index(site: Site) -> str:
     return page(
         site,
         title="Scoped clauses",
-        description=f"The {site.counts['clauses']} scoped ZARC 5.0.0 clauses, each with a separate activation condition, acceptance criterion and parent requirement.",
+        description=f"The {site.counts['clauses']} scoped ZARC 3.0.0 clauses, each with a separate activation condition, acceptance criterion and parent requirement.",
         path="clauses.html",
         body=body,
         nav="requirements",
@@ -968,7 +969,7 @@ def glossary(site: Site) -> str:
     return page(
         site,
         title="Glossary",
-        description="The activation conditions and scope qualifiers used by the ZARC 5.0.0 requirements register.",
+        description="The activation conditions and scope qualifiers used by the ZARC 3.0.0 requirements register.",
         path="glossary.html",
         body=body,
         nav="requirements",

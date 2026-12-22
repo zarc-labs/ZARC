@@ -97,5 +97,5 @@ advanced by its own refresh procedure, not by rewriting the history that describ
 4. **Independent recheck of the final trees** — required by the acceptance criteria after
    the above land; not performed by this snapshot.
 
-No historical tags, approved SRS 5.0.0 records, signed approvals or verification records
+No historical tags, approved SRS 3.0.0 records, signed approvals or verification records
 were modified to produce this snapshot. Product acceptance remains NOT RUN.

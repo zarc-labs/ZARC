@@ -33,7 +33,7 @@ The ZARC repository has a multi-level verification system spanning 37+ CI workfl
 | L6: Evidence verification | Digest/signature | `verify-signed-records.yml` | Active |
 | L7: Simulation verification | Workflow-based | 15+ verify-* workflows | Active |
 | L8: Studio integration | Paired workflows | `verify-studio-*.yml` | Active |
-| L9: Independent review | Architecture review board | `docs/architecture/5.0.0/review/` | Active |
+| L9: Independent review | Architecture review board | `docs/architecture/review/` | Active |
 | L10: Product acceptance | Physical validation | Not yet executed | NOT RUN |
 
 ---
@@ -96,7 +96,7 @@ The revision, count and upstream release below were re-measured on 2026-12-18 ac
 | `actions/setup-node` | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` | 4 | v7.2.0 | v7.2.0 |
 | `actions/cache` | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` | 1 | v6.1.0 | v6.1.0 |
 | `actions/deploy-pages` | `d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e` | 1 | v4.0.5 | v5.0.1 |
-| `actions/upload-pages-artifact` | `fc324d3547104276b827a68afc52ff2a11cc49c9` | 1 | v5.0.0 | v5.0.1 |
+| `actions/upload-pages-artifact` | `fc324d3547104276b827a68afc52ff2a11cc49c9` | 1 | v3.0.0 | v5.0.1 |
 
 `tests/test_action_pin_consistency.py` now holds two properties that this measurement
 depends on: no `uses:` may be unpinned, and each action appears at exactly one revision.

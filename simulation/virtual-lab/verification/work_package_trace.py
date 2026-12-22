@@ -20,7 +20,7 @@ def ids(path,key):
 
 
 def assess(root,manifest):
-    controlled=root/"docs/requirements/5.0.0"
+    controlled=root/"docs/requirements"
     parents=ids(controlled/"requirements.csv","ID")
     clauses=ids(controlled/"clauses.csv","Clause_ID")
     if parents&clauses:

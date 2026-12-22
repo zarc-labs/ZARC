@@ -21,8 +21,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DECLARATION = "docs/architecture/5.0.0/review/independence-declaration.md"
-MANIFEST = "docs/requirements/5.0.0/manifest.json"
+DECLARATION = "docs/architecture/review/independence-declaration.md"
+MANIFEST = "docs/requirements/manifest.json"
 HEX64 = re.compile(r"\b[0-9a-f]{64}\b")
 HEX40 = re.compile(r"\b[0-9a-f]{40}\b")
 

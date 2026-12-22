@@ -37,7 +37,7 @@ def controlled_inventory(revision, manifest_digest, *, root=None):
 
     require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
             "inventory revision must identify an exact commit")
-    directory = "docs/requirements/5.0.0/"
+    directory = "docs/requirements/"
     raw = git("show", revision + ":" + directory + "manifest.json")
     require(hashlib.sha256(raw).hexdigest() == manifest_digest, "controlled requirements manifest mismatch")
     manifest = json.loads(raw)

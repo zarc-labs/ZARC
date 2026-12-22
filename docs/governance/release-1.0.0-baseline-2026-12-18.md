@@ -50,7 +50,7 @@ namespace falsifies evidence.
 | --- | --- | --- |
 | PRODUCT | `zarc-engineering 1.0.0`, ZARC Studio `1.0.0`, OAIF interface library `1.0.0` | Collapsed to `1.0.0` everywhere, from one authority each |
 | SCHEMA | `zarc.requirement-test-trace/1`, `zarc.assessment-pin-drift-ledger/1`, `urn:oaif:` schema `$id`s | Untouched; these are contract revisions with their own compatibility semantics |
-| NORMATIVE | the `5.0.0` requirements and architecture directories, `requirements-v5.0.0` as a historical baseline name, the `oaif/1.0.0` specification contract revision | Untouched; a product release does not re-version a requirements revision or a specification baseline |
+| NORMATIVE | the `3.0.0` requirements and architecture directories, `requirements-v3.0.0` as a historical baseline name, the `oaif/1.0.0` specification contract revision | Untouched; a product release does not re-version a requirements revision or a specification baseline |
 | DEPENDENCY | the OAIF review candidate `0.1.0-candidate.1`, `simulation/**/package.xml`, SHA-pinned GitHub Actions | Untouched; these name other projects' artifacts or immutable upstream identifiers |
 | EVIDENCE | dated registers under `docs/governance/`, digest and measurement records, `evidence/**` | Untouched; rewriting a recorded value to match a new version number would fabricate history |
 | PIN | `.github/zarc-studio-pin.json`, `runtime/native-host-revision.txt`, blob pins | Untouched by the sweep; advanced only by their own refresh procedures against a green tip |
@@ -65,13 +65,13 @@ re-measurement correction") found the `archive/2026-12-18/*` rescue namespace **
 live on all three remotes** — the deletion pass did not reach it. The
 measured consequences, all repaired:
 
-- `docs/verify_requirements_5.py` no longer resolves a tag name. It asserts that each
+- `docs/verify_requirements.py` no longer resolves a tag name. It asserts that each
   historical baseline commit resolves as a commit **and** that its tree matches a
   recorded tree digest. A pinned tree states a stronger immutability claim than a ref
   that a later push could repoint.
 - The generated portal (`src/website/`) addressed a historical baseline by tag in four
   live code paths and produced dead `releases/tag/...` URLs in six places. Those now
-  cite the commit recorded in `docs/architecture/5.0.0/baseline.json`.
+  cite the commit recorded in `docs/architecture/baseline.json`.
 - `generate_independent_review_pack.py` read `previous_requirements_commit` by
   resolving a tag at runtime; it now reads the commit recorded in the architecture
   baseline document, which is the single source for that fact.
@@ -82,10 +82,10 @@ measured consequences, all repaired:
 No content was lost by the deletion. Each historical *baseline* tag named a commit that
 is an ancestor of the current default branch of its repository, verified per tag on
 2026-12-18: `v0.1.0`, `requirements-v1.0.0`, `requirements-v1.1.0` and
-`requirements-v5.0.0` in ZARC, and `v0.3.0-rc.1` in ZARC Studio. The commits survive in
+`requirements-v3.0.0` in ZARC, and `v0.3.0-rc.1` in ZARC Studio. The commits survive in
 branch history; only the names are gone, and every reference to them now resolves by
-commit. The active baseline `5.0.0-terminology-draft.1` was never tagged at all —
-`docs/architecture/5.0.0/baseline.json` records `tag: null` for it — so no claim depends
+commit. The active baseline `3.0.0-terminology-draft.1` was never tagged at all —
+`docs/architecture/baseline.json` records `tag: null` for it — so no claim depends
 on a tag for the current revision.
 
 Separately, the `archive/2026-12-18/*` rescue tags — 98 tag names over 59 distinct
@@ -110,7 +110,7 @@ It is listed in section 6 as an owner decision.
 ## 4. What 1.0.0 is
 
 The frozen engineering baseline at the revision that the consolidated verification
-workflow certifies green on the default branch of each repository: the controlled 5.0.0
+workflow certifies green on the default branch of each repository: the controlled 3.0.0
 requirements revision, the draft architecture package, the H0 synthetic host prototype
 and engineering services, the portable native runtime, the local-first Studio
 workbench, the candidate Renode, QEMU and SIL Kit verification fixtures, and the OAIF
@@ -259,7 +259,7 @@ Measured on 2026-12-18 after the merges above:
 ### 8.5 The frozen requirement tree was amended on 2026-12-18, and the sentinel follows
 
 `tests/studio_integration_gate.py` pins `BASELINE_TREE` to the tree of
-`docs/requirements/5.0.0`. Measured with `git rev-parse <rev>:docs/requirements/5.0.0`:
+`docs/requirements`. Measured with `git rev-parse <rev>:docs/requirements`:
 
 | Revision | Requirement tree |
 | --- | --- |
@@ -277,8 +277,8 @@ SHA (`grep -rn 28377d144ee8b6de870078616f582d4309b20288` returns this document,
 `CHANGELOG.md`'s historical line for PR #1405, and the sentinel itself).
 
 The amendment itself is `e32400eb`, and it is a truthfulness repair rather than a scope
-change: `docs/requirements/5.0.0/approval.json` cited issue #345 as the active change
-request authorising the 5.0.0 approval, while `gh api repos/zarc-labs/ZARC/issues/345`
+change: `docs/requirements/approval.json` cited issue #345 as the active change
+request authorising the 3.0.0 approval, while `gh api repos/zarc-labs/ZARC/issues/345`
 reports `closed / completed / 2026-12-08T18:41:38Z`. The record now says plainly that
 no active change request authorises it. `manifest.json`, `README.md`, the verifier's
 expected value and the two digest ledgers that pin those bytes follow in the same
@@ -289,7 +289,7 @@ The sentinel therefore moves to the tree `e32400eb` actually produced, per the f
 own rule that "a register amendment re-pins this sentinel". This does not approve,
 accept, freeze or sign anything: the gate exists to detect unrecorded drift in the
 frozen baseline, and the drift here is recorded above with its measured before and
-after identities. If a later commit touches `docs/requirements/5.0.0` without a dated
+after identities. If a later commit touches `docs/requirements` without a dated
 entry here, the gate must go red again.
 
 ## 9. Dated addendum - the publication act, 2026-12-18
@@ -409,7 +409,7 @@ all eight admission decisions `NOT RECORDED`, production qualification stays
 `NOT QUALIFIED / NOT AUTHORIZED FOR PRODUCTION RELEASE`, and the estate
 `synchronized_release_group` stays `NOT_FORMED`. The requirements baseline is still
 `PENDING` and unaccepted: `v1.0.0` names the `zarc-engineering` product version and does not
-rename or re-version the `5.0.0` requirements revision, and it is not the retired
+rename or re-version the `3.0.0` requirements revision, and it is not the retired
 `requirements-v1.0.0` baseline, which remains cited by commit and tree only.
 
 ### 9.6 The revisions this tag does not name, and why

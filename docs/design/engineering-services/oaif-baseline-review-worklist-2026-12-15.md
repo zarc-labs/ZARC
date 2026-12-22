@@ -15,17 +15,17 @@ PENDING, with null signer and signature.
 
 ## Inputs (Git blob identities retrieved from the reference)
 
-- `docs/requirements/5.0.0/requirements.csv`: `ca1cb795f040ca570d81c2a241ca0770ec75cb7a`
-- `docs/requirements/5.0.0/clauses.csv`: `6a3c80f21acb57b63022d2da17c5518ecadc6719`
-- `docs/requirements/5.0.0/trace.csv`: `2de7ab245fb60030bf156d7d7eb1c797afcaf5db`
-- `docs/requirements/5.0.0/needs.csv`: `6791f76f6362de2fc360db328b20dd532c4cab67`
-- `docs/requirements/5.0.0/manifest.json`: `c65474ec631c24de0965c477aeeeff53bb473060`
-- `docs/architecture/5.0.0/traceability/requirements-traceability.csv`: `90107dabe5fa6e70b44267567276eb90d4f3df43`
-- `docs/architecture/5.0.0/traceability/clause-traceability.csv`: `ab083f7089b9cddbbb508005ac48bc7d59e8fee5`
-- `docs/architecture/5.0.0/review/allocation-review.csv`: `c6c6c5423e04f5d4e04bf566f7b97e88f0c44c15`
+- `docs/requirements/requirements.csv`: `ca1cb795f040ca570d81c2a241ca0770ec75cb7a`
+- `docs/requirements/clauses.csv`: `6a3c80f21acb57b63022d2da17c5518ecadc6719`
+- `docs/requirements/trace.csv`: `2de7ab245fb60030bf156d7d7eb1c797afcaf5db`
+- `docs/requirements/needs.csv`: `6791f76f6362de2fc360db328b20dd532c4cab67`
+- `docs/requirements/manifest.json`: `c65474ec631c24de0965c477aeeeff53bb473060`
+- `docs/architecture/traceability/requirements-traceability.csv`: `90107dabe5fa6e70b44267567276eb90d4f3df43`
+- `docs/architecture/traceability/clause-traceability.csv`: `ab083f7089b9cddbbb508005ac48bc7d59e8fee5`
+- `docs/architecture/review/allocation-review.csv`: `c6c6c5423e04f5d4e04bf566f7b97e88f0c44c15`
 - `docs/design/engineering-services/candidate-implementation-links.json`: `1a56c4a5817c6b0a460fa2a73b620b1986fb66a3`
 - `docs/design/engineering-services/implementation-assessments.json`: `275a6aa276c90fd19fe8baaf088abb7c042416ac`
-- `docs/requirements/5.0.0/approval.json`: `caf64f6261756d0e332fe61703adc0c9655809bd`
+- `docs/requirements/approval.json`: `caf64f6261756d0e332fe61703adc0c9655809bd`
 - `docs/design/engineering-services/implementation-assessment-pin-drift.json`: `0775ea3a4c3170dcda0c89873e011a0bff249e4e`
 
 ## Inventory and cross-reference results

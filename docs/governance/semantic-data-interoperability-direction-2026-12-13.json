@@ -9,7 +9,7 @@
     "repository": "zarc-labs/ZARC",
     "commit": "24893b2185b8a43306f4d0d8639933d024ad3b5e",
     "files": {
-      "docs/architecture/5.0.0/10-data.md": "fe873feb6ce4e23f18c5062ac8d0bda7d5ddc188",
+      "docs/architecture/10-data.md": "fe873feb6ce4e23f18c5062ac8d0bda7d5ddc188",
       "docs/governance/cr-003-semantic-contract-direction.json": "00f6b45f7645c5edefac34f264c2b15aac08d4da",
       "simulation/vehicle/interchange.md": "6f685cb0dc4d91c9a7ad620d658ca35c818ed2a1",
       "simulation/vehicle/typed-cbor.md": "d7c94da474b6b84bddbeb812f0a9fe769a39f38d",

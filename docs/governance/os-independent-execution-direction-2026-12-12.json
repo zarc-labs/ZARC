@@ -9,9 +9,9 @@
     "repository": "zarc-labs/ZARC",
     "commit": "0be63a837c4bb1389999a2ce9e0c1d13cb23a65c",
     "files": {
-      "docs/architecture/5.0.0/adr/ADR-0002-zephyr-real-time-core.md": "0885e9a4b0b8630a82baf01772e671779db672d9",
-      "docs/architecture/5.0.0/adr/ADR-0013-host-hypervisor.md": "cc48a7502c9533a9ba8b0b1e3a09632e4b27b886",
-      "docs/architecture/5.0.0/16-technology-evaluation.md": "1f31b203d8affb7905664f2826735b2f16d2c474",
+      "docs/architecture/adr/ADR-0002-zephyr-real-time-core.md": "0885e9a4b0b8630a82baf01772e671779db672d9",
+      "docs/architecture/adr/ADR-0013-host-hypervisor.md": "cc48a7502c9533a9ba8b0b1e3a09632e4b27b886",
+      "docs/architecture/16-technology-evaluation.md": "1f31b203d8affb7905664f2826735b2f16d2c474",
       "simulation/os-profiles/README.md": "6b9530b6c6bf6c66d258f4dadce3146e14d0dae7",
       "simulation/os-profiles/freertos-mps2/README.md": "50bf2901b73667e49bc3a91a434b4f3492c7337f",
       "simulation/os-profiles/linux-virt/README.md": "e7160518aee0b7f796a6281f25cc3075ff86da34"

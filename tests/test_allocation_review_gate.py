@@ -56,8 +56,8 @@ class Fixture(unittest.TestCase):
             rule("R-K", 90, "ZARC-TST", "read-only workspace"),
             rule("R-B", 10, "ZARC-TST", "", component="CMP-002"),
         ]
-        self.grammar = self.root / "docs/architecture/5.0.0/traceability"
-        write(self.root / "docs/requirements/5.0.0/requirements.csv", REQ_FIELDS, self.reqs)
+        self.grammar = self.root / "docs/architecture/traceability"
+        write(self.root / "docs/requirements/requirements.csv", REQ_FIELDS, self.reqs)
         write(self.grammar / "allocation-rules.csv", RULE_FIELDS, self.rules)
         self.winners = {r["ID"]: gen.choose_rule(self.rules, r) for r in self.reqs}
         self.artefact = [gen.allocate(r, self.winners[r["ID"]]) for r in self.reqs]
@@ -376,7 +376,7 @@ class RealCheckoutTests(unittest.TestCase):
         fabricate provenance. Anything not already in ARC-024 must instead say, in
         the field itself, that a new CR has yet to be raised.
         """
-        register = (ROOT / "docs/architecture/5.0.0/24-change-requests.md").read_text(
+        register = (ROOT / "docs/architecture/24-change-requests.md").read_text(
             encoding="utf-8")
         defined = set(re.findall(r"CR-\d{3}", register))
         self.assertTrue(defined, "ARC-024 change-request register parsed empty")
@@ -393,7 +393,7 @@ class RealCheckoutTests(unittest.TestCase):
         self.assertEqual([e for e in self.errors if "artefact" in e], [])
 
     def test_controlled_requirement_register_is_byte_untouched(self):
-        self.assertEqual(csv_status(["docs/requirements/5.0.0"]), [],
+        self.assertEqual(csv_status(["docs/requirements"]), [],
                          "requirement register must not be modified")
 
     def test_seed_plan_is_idempotent_and_matches_the_published_inventory(self):

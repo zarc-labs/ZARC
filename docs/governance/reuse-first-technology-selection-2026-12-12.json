@@ -10,9 +10,9 @@
       "repository": "zarc-labs/ZARC",
       "commit": "ab607bb236871f31aa5851f19e4abd6c03af656a",
       "files": {
-        "docs/architecture/5.0.0/16-technology-evaluation.md": "cfbb6c5ef24c74328e6672ab395bea2a7006dde0",
-        "docs/architecture/5.0.0/17-alternatives.md": "b4f01233e66790a488ad267eba0833c63fb7d8b2",
-        "docs/architecture/5.0.0/25-dependencies-licensing.md": "a967dfd568bf661858a81e111546b2398bf28f4c",
+        "docs/architecture/16-technology-evaluation.md": "cfbb6c5ef24c74328e6672ab395bea2a7006dde0",
+        "docs/architecture/17-alternatives.md": "b4f01233e66790a488ad267eba0833c63fb7d8b2",
+        "docs/architecture/25-dependencies-licensing.md": "a967dfd568bf661858a81e111546b2398bf28f4c",
         "docs/design/local-engineering/dependency-evidence-policy.md": "ff0e39b98946d02a34eaaf4d8438b3b346e031ed",
         "docs/verification/dependency-exact-main-closure.md": "640660a70290ace79bb0ce61cc30b622be407e97",
         "src/engineering/platform/dependency_inventory.py": "69f45172a0742f14ab72d181b31cf58b3ad8e62c"

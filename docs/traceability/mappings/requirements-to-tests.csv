@@ -1899,7 +1899,7 @@ ZARC-R3-GV-06.1,UNIT_SELECTOR,tests.test_architecture_trace_report.ArchitectureT
 ZARC-R3-GV-06.1,UNIT_SELECTOR,tests.local_exchange.test_registry.RegistryTests.test_current_schema_resolves_and_has_digest,.github/workflows/native-review.yml
 ZARC-R3-GV-06.1,UNIT_SELECTOR,tests.local_exchange.test_registry.RegistryTests.test_incompatible_major_version_is_refused,.github/workflows/native-review.yml
 ZARC-R3-GV-06.1,WORKFLOW_TEST_REF,tests/test_architecture_trace_report.py,.github/workflows/native-review.yml
-ZARC-R3-GV-07,CANDIDATE_TEST_PATH,docs/verify_requirements_5.py,.github/workflows/native-review.yml
+ZARC-R3-GV-07,CANDIDATE_TEST_PATH,docs/verify_requirements.py,.github/workflows/native-review.yml
 ZARC-R3-GV-07,CANDIDATE_TEST_PATH,tests/local_exchange/test_package.py,.github/workflows/native-review.yml
 ZARC-R3-GV-07,CANDIDATE_TEST_PATH,tests/local_exchange/test_serialization.py,.github/workflows/native-review.yml
 ZARC-R3-GV-07,CANDIDATE_TEST_PATH,tests/local_exchange/test_workspace_validation.py,.github/workflows/native-review.yml
@@ -2907,7 +2907,7 @@ ZARC-VER-006,UNIT_SELECTOR,tests.test_check_release_evidence.ReleaseEvidenceTest
 ZARC-VER-006,UNIT_SELECTOR,tests.test_check_release_evidence.ReleaseEvidenceTests.test_missing_and_modified,.github/workflows/native-review.yml
 ZARC-VER-006,UNIT_SELECTOR,tests.test_check_release_evidence.ReleaseEvidenceTests.test_empty_file_not_evidence,.github/workflows/native-review.yml
 ZARC-VER-006,UNIT_SELECTOR,tests.test_check_release_evidence.ReleaseEvidenceTests.test_revision_and_unknown_role,.github/workflows/native-review.yml
-ZARC-VER-008,CANDIDATE_TEST_PATH,docs/verify_requirements_5.py,.github/workflows/smoke-test.yml
+ZARC-VER-008,CANDIDATE_TEST_PATH,docs/verify_requirements.py,.github/workflows/smoke-test.yml
 ZARC-VER-008,CANDIDATE_TEST_PATH,tests/test_completion_inventory.py,.github/workflows/smoke-test.yml
 ZARC-VER-008,CANDIDATE_TEST_PATH,tests/test_deep_obligation_trace.py,.github/workflows/smoke-test.yml
 ZARC-VER-008,CANDIDATE_TEST_PATH,tests/test_implementation_register.py,.github/workflows/smoke-test.yml
@@ -2919,7 +2919,7 @@ ZARC-VER-008,UNIT_SELECTOR,tests.test_deep_obligation_trace.DeepTraceTests.test_
 ZARC-VER-008,UNIT_SELECTOR,tests.test_deep_obligation_trace.DeepTraceTests.test_duplicate_planned_id_refuses,.github/workflows/smoke-test.yml
 ZARC-VER-008,UNIT_SELECTOR,tests.test_deep_obligation_trace.DeepTraceTests.test_execution_is_separate_and_revision_bound,.github/workflows/smoke-test.yml
 ZARC-VER-008,WORKFLOW_TEST_REF,tests/test_implementation_register.py,.github/workflows/smoke-test.yml
-ZARC-VER-008,WORKFLOW_TEST_REF,docs/verify_requirements_5.py,.github/workflows/prepare-implementation-register.yml
+ZARC-VER-008,WORKFLOW_TEST_REF,docs/verify_requirements.py,.github/workflows/prepare-implementation-register.yml
 ZARC-VER-008,WORKFLOW_TEST_REF,tests/test_deep_obligation_trace.py,.github/workflows/prepare-implementation-register.yml
 ZARC-VER-008,WORKFLOW_TEST_REF,tests/test_completion_inventory.py,.github/workflows/native-review.yml
 ZARC-VER-009,CANDIDATE_TEST_PATH,tests/test_execution_benchmark_report.py,.github/workflows/native-review.yml

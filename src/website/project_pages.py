@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .data import REPO, TAG, Site
+from .data import REPO, TAG, VERSION, Site
 from .layout import (
     badge,
     callout,
@@ -201,7 +201,7 @@ def participate(site: Site) -> str:
         "Governance and change control",
         f"""
 <ol class="steps-list">
-  <li><strong>Requirements first.</strong> New work starts from the active 5.0.0 requirements revision. Changes require controlled review and a new approval when applicable.</li>
+  <li><strong>Requirements first.</strong> New work starts from the active 3.0.0 requirements revision. Changes require controlled review and a new approval when applicable.</li>
   <li><strong>Recorded decisions.</strong> A proposed change names the requirement and clause IDs, target configuration, design allocation and deciding acceptance criterion.</li>
   <li><strong>Immutable baselines.</strong> An approved amendment is published as a new tagged baseline. Historical tags are never moved.</li>
   <li><strong>Evidence discipline.</strong> Unresolved applicability and unexecuted tests stay visible. A result is never copied across configurations.</li>
@@ -217,7 +217,7 @@ def participate(site: Site) -> str:
 <div class="grid cols-2">
   <div><p>AI assistance is permitted for engineering work only under provenance, confidentiality, review and verification controls. AI-generated software, tests and text carry the same traceability as human work, and AI cannot grant an acceptance verdict.</p>
   <p>For external AI tools, permissible data, processing location and confidentiality must be allocated before controlled artifacts are used.</p>
-  <p><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/15-ai.md">ARC-015</a> · <a href="transparency.html#ai">Policy summary</a></p></div>
+  <p><a href="{REPO}/blob/{site.checkout}/docs/architecture/15-ai.md">ARC-015</a> · <a href="transparency.html#ai">Policy summary</a></p></div>
   <div class="card"><h3>This site</h3><p>Counts and lists are generated from controlled files. Narrative pages were prepared with AI assistance under the same claim rules. They are reviewable in the repository and do not assert independent acceptance.</p></div>
 </div>""",
         anchor="ai",
@@ -228,7 +228,7 @@ def participate(site: Site) -> str:
         f"""
 <div class="grid cols-2">
   <div class="card"><h3>Licence</h3><p>Apache-2.0 is the default licence for eligible new first-party material. Existing material keeps its original applicable terms, including MIT for MIT-identified files, until each artifact is individually cleared and relicensed, so the repository states a dual posture rather than one grant. Third-party dependencies carry their own terms; the draft architecture records a copyleft boundary and open licence items.</p>
-  <p><a href="{REPO}/blob/main/LICENSE">Apache-2.0</a> · <a href="{REPO}/blob/main/LICENSE-MIT">preserved MIT grant</a> · <a href="{REPO}/blob/main/LICENSING.md">Licensing policy</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/25-dependencies-licensing.md">Dependency register</a></p></div>
+  <p><a href="{REPO}/blob/main/LICENSE">Apache-2.0</a> · <a href="{REPO}/blob/main/LICENSE-MIT">preserved MIT grant</a> · <a href="{REPO}/blob/main/LICENSING.md">Licensing policy</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/25-dependencies-licensing.md">Dependency register</a></p></div>
   <div class="card"><h3>Security</h3><p>Report suspected vulnerabilities through private reporting. Keep credentials, supplier exports and vehicle data out of public issues.</p>
   <p><a href="{REPO}/blob/{site.checkout}/SECURITY.md">Security policy</a> · <a href="{REPO}/security/advisories/new" rel="external noopener">Private report</a></p></div>
 </div>""",
@@ -237,7 +237,7 @@ def participate(site: Site) -> str:
     )
     body += section(
         "Run the checks",
-        """<pre><code>python docs/verify_requirements_5.py
+        """<pre><code>python docs/verify_requirements.py
 python src/engineering/tooling/architecture/gen_architecture_traceability.py --check
 python src/engineering/tooling/architecture/verify_architecture.py
 python src/engineering/tooling/publication/build_requirements_site.py --output build/requirements-site
@@ -258,26 +258,26 @@ python src/engineering/tooling/publication/verify_site.py build/requirements-sit
 
 def documentation(site: Site) -> str:
     requirement_rows = [
-        ["5.0.0 register README", "Authority, scope, change and verification", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/README.md', "documentation.html"],
-        ["requirements.csv", "Canonical requirement records", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/requirements.csv', "downloads/requirements.csv"],
-        ["clauses.csv", f"{site.counts['clauses']} independently scoped clauses", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/clauses.csv', "downloads/clauses.csv"],
-        ["needs.csv", f"{site.counts['needs']} reviewed stakeholder needs", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/needs.csv', "downloads/needs.csv"],
-        ["vocabulary.csv", f"{site.counts['activation']} activation conditions, {site.counts['qualifiers']} qualifiers", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/vocabulary.csv', "downloads/vocabulary.csv"],
-        ["trace.csv", "One stable verification identity per requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/trace.csv', "downloads/trace.csv"],
-        ["mapping-1.0.0-to-5.0.0.csv", "Historical mapping of every v1.0.0 requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv', "downloads/mapping-1.0.0-to-5.0.0.csv"],
-        ["approval.json", "Approval decision and scope", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/approval.json', "downloads/approval.json"],
-        ["manifest.json", "Controlled file blobs and publication digests", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/manifest.json', "downloads/manifest.json"],
-        ["software-requirements.pdf", "Reviewed prose and figures", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf'],
-        ["software-requirements.docx", "Word publication", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.docx', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.docx'],
+         [f"{VERSION} register README", "Authority, scope, change and verification", f'{REPO}/blob/{site.checkout}/docs/requirements/README.md', "documentation.html"],
+        ["requirements.csv", "Canonical requirement records", f'{REPO}/blob/{site.checkout}/docs/requirements/requirements.csv', "downloads/requirements.csv"],
+        ["clauses.csv", f"{site.counts['clauses']} independently scoped clauses", f'{REPO}/blob/{site.checkout}/docs/requirements/clauses.csv', "downloads/clauses.csv"],
+        ["needs.csv", f"{site.counts['needs']} reviewed stakeholder needs", f'{REPO}/blob/{site.checkout}/docs/requirements/needs.csv', "downloads/needs.csv"],
+        ["vocabulary.csv", f"{site.counts['activation']} activation conditions, {site.counts['qualifiers']} qualifiers", f'{REPO}/blob/{site.checkout}/docs/requirements/vocabulary.csv', "downloads/vocabulary.csv"],
+        ["trace.csv", "One stable verification identity per requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/trace.csv', "downloads/trace.csv"],
+        ["requirement-id-mapping.csv", "Historical mapping of every v1.0.0 requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/requirement-id-mapping.csv', "downloads/requirement-id-mapping.csv"],
+        ["approval.json", "Approval decision and scope", f'{REPO}/blob/{site.checkout}/docs/requirements/approval.json', "downloads/approval.json"],
+        ["manifest.json", "Controlled file blobs and publication digests", f'{REPO}/blob/{site.checkout}/docs/requirements/manifest.json', "downloads/manifest.json"],
+        ["software-requirements.pdf", "Reviewed prose and figures", f'{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.pdf', f'{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.pdf'],
+        ["software-requirements.docx", "Word publication", f'{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.docx', f'{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.docx'],
     ]
     req_table = table(["Document", "Purpose", "Source", "Portal copy"], [[e(a), e(b), f'<a href="{c}" rel="external noopener">Open</a>', f'<a href="{d}">Open</a>'] for a, b, c, d in requirement_rows], caption="Controlled requirements documents")
-    architecture_rows = [[f'<span class="mono">{e(name)}</span>', e(title), f'<a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/{e(name)}" rel="external noopener">Open</a>'] for name, title in _chapters()]
+    architecture_rows = [[f'<span class="mono">{e(name)}</span>', e(title), f'<a href="{REPO}/blob/{site.checkout}/docs/architecture/{e(name)}" rel="external noopener">Open</a>'] for name, title in _chapters()]
     site_map = [
         ["Home", "index.html", "Purpose, position, journey, audience chooser"],
         ["Start by role", "start.html", "Thirteen audience paths"],
         ["Industry", "industry.html", "Sourced challenges and source register"],
         ["Ecosystem", "ecosystem.html", "Technology relationships and non-claims"],
-        ["Evolution", "evolution.html", "Historical baseline to 5.0.0"],
+        ["Evolution", "evolution.html", "Historical baseline to 3.0.0"],
         ["Roadmap", "roadmap.html", "Scopes, gates, readiness, risks"],
         ["Prototype plan", "prototype.html", "Proposed design and prototype scope"],
         ["Engineering studio", "engineering-studio.html", "Candidate engineering workspace"],
@@ -309,7 +309,7 @@ def documentation(site: Site) -> str:
         visual="",
     )
     body += section("Requirements documents", req_table, anchor="requirements", kicker="Controlled register")
-    body += section("Architecture package", table(["File", "Title", "Source"], architecture_rows, caption="Draft architecture chapters and records at the build commit"), anchor="architecture", kicker="Draft 5.0.0")
+    body += section("Architecture package", table(["File", "Title", "Source"], architecture_rows, caption="Draft architecture chapters and records at the build commit"), anchor="architecture", kicker="Draft 3.0.0")
     body += section(
         "Engineering and project",
         f"""
@@ -318,7 +318,7 @@ def documentation(site: Site) -> str:
   <div class="card"><h3>Contributing</h3><p>Change control, evidence discipline and workspace checks.</p><p><a href="{REPO}/blob/{site.checkout}/CONTRIBUTING.md">Open</a></p></div>
   <div class="card"><h3>Security</h3><p>Private vulnerability reporting and data-handling rules.</p><p><a href="{REPO}/blob/{site.checkout}/SECURITY.md">Open</a></p></div>
   <div class="card"><h3>Obligation traceability</h3><p>Controlled allocations, candidate test links and outstanding verification gaps.</p><p><a href="{REPO}/blob/{site.checkout}/src/engineering/tooling/pipeline/deep_obligation_trace.py">Trace generator</a> · <a href="{REPO}/issues/378">Traceability tracker</a></p></div>
-  <div class="card"><h3>Approval and finalization</h3><p>Separate development authorization, formal review and freeze criteria.</p><p><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/28-architecture-finalization.md">Finalization register</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/review-record.md">Review record</a></p></div>
+  <div class="card"><h3>Approval and finalization</h3><p>Separate development authorization, formal review and freeze criteria.</p><p><a href="{REPO}/blob/{site.checkout}/docs/architecture/28-architecture-finalization.md">Finalization register</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/review-record.md">Review record</a></p></div>
   <div class="card"><h3>Website operations</h3><p>Generator, checks, deployment and authoring rules.</p><p><a href="{REPO}/blob/{site.checkout}/docs/guides/website-guide.md">Open</a></p></div>
 </div>""",
         anchor="engineering",
@@ -486,7 +486,7 @@ def qa(site: Site, page_count: int) -> str:
     )
     body += section(
         "Reproduce",
-        f"""<pre><code>python docs/verify_requirements_5.py
+        f"""<pre><code>python docs/verify_requirements.py
 python src/engineering/tooling/architecture/gen_architecture_traceability.py --check
 python src/engineering/tooling/architecture/verify_architecture.py
 python src/engineering/tooling/publication/build_requirements_site.py --output build/requirements-site
@@ -511,10 +511,10 @@ python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site<
 def releases(site: Site) -> str:
     decision = site.approval["decision"]
     artifacts = [
-        ["software-requirements.pdf", decision["artifact_sha256"]["software-requirements.pdf"], f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf'],
-        ["software-requirements.docx", decision["artifact_sha256"]["software-requirements.docx"], f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.docx'],
-        ["approval.json", "approval decision record", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/approval.json'],
-        ["manifest.json", f'sha256 {decision["manifest_sha256"][:16]}…', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/manifest.json'],
+        ["software-requirements.pdf", decision["artifact_sha256"]["software-requirements.pdf"], f'{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.pdf'],
+        ["software-requirements.docx", decision["artifact_sha256"]["software-requirements.docx"], f'{REPO}/blob/{site.checkout}/docs/requirements/software-requirements.docx'],
+        ["approval.json", "approval decision record", f'{REPO}/blob/{site.checkout}/docs/requirements/approval.json'],
+        ["manifest.json", f'sha256 {decision["manifest_sha256"][:16]}…', f'{REPO}/blob/{site.checkout}/docs/requirements/manifest.json'],
     ]
     history = [
         ["requirements-v1.0.0", f'<span class="mono">{e(site.manifest["historical_baselines"]["requirements-v1.0.0"][:12])}</span>', "Historical requirements baseline", f'{REPO}/commit/{site.manifest["historical_baselines"]["requirements-v1.0.0"]}'],
