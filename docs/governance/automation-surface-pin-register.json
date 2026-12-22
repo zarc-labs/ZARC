@@ -27,10 +27,10 @@
     ".github/workflows/prepare-implementation-register.yml": "c20d8b5ecc0ed1891944e9de79aafabd74c9080551521671461312bf2f8f8104",
     ".github/workflows/prepare-independent-review.yml": "1a3fcc63fce8aad30bb72d5e5c0dd8eb8cc6d2806b34b429593e17dec9f57e30",
     ".github/workflows/record-requirement-execution.yml": "d02b043f51e4697fb8962f1fa762d33c3c7ad9dba06c1b2faf3532258dd52f0d",
-    ".github/workflows/smoke-test.yml": "cc452f38b7d666c55a6d88f64f682e27e5adc41d49482c8a5ab5a2cdb0eea6f4",
+    ".github/workflows/smoke-test.yml": "0977eb4caead5d4cd0fd89e8616bb4c442a50281bc2d15d1e1740c29fd4827a9",
     ".github/workflows/terminology-check.yml": "608e6e78e7486ba1e563e07dc6b82678850279d8c56c72a1903928fc1eddf991",
-    ".github/workflows/verify-approval-vocabulary.yml": "a422733f9b1dd3b772984d82bb6777e19e2379886bb0e24f92836ea2c636cadf",
-    ".github/workflows/verify-architecture.yml": "5b7bdd8e1ec4ec80d4fe26806921399b045299a875a6e5f13d595a956b7a6213",
+    ".github/workflows/verify-approval-vocabulary.yml": "abafa92fdfd784fe491103e90c4a6c5454e6cab4e934a96986ea6d57dde24692",
+    ".github/workflows/verify-architecture.yml": "c1bc931d304d0f6bb0ef39bf923ab6e726cb69566ce758fce56df1f7a30678b2",
     ".github/workflows/verify-arm64-installed-candidate.yml": "8e3ae0f36e82836f4cb5034a2855c6b46cc0ca459cc169a7b18269ed4e7c404e",
     ".github/workflows/verify-assessment-pins.yml": "e6fd3dd54645c6af42bb2c06bae2e90d6b884959df3c357b238aaef85ce3cec4",
     ".github/workflows/verify-canopen-virtual.yml": "cd18b23bf5f74000e9454313f87808be08d769ae66e663c3e9450125ba66e80e",
@@ -52,7 +52,7 @@
     ".github/workflows/verify-native-core.yml": "7b4f196c83910a9da6401b78337d5bb4372551d4741a8e42bd1a36d0fcbf090d",
     ".github/workflows/verify-offline-review-gates.yml": "073f9da59f0c677bf77525596df690af567463a9c64dfb47e328528a11b7eeaa",
     ".github/workflows/verify-package-layering.yml": "5200c6292b92ca186e7ede5931767b9dae22a610441558f7c2130a078efb4248",
-    ".github/workflows/verify-priority-batch.yml": "9454b54fdd089135a07af926cb96ddb27d315d2fd6df5ce2399fbf11b16412d1",
+    ".github/workflows/verify-priority-batch.yml": "097d53e10cc9b2a215a9b2de9f6ac70d61edd4d6f6bd1bb2f5de7e34be1df15c",
     ".github/workflows/verify-renode-host.yml": "668a5fe7eb0e8ce60c4b4cc63321a0d63daac1c7b07103a776189900acd2da79",
     ".github/workflows/verify-renode-peripherals.yml": "4efc1fe44312d2c64ad0af3074776ac8553e866184aa6b658523775d36ffba8a",
     ".github/workflows/verify-renode.yml": "65c167a5bc0bd303deddc49a1c7cb8eebcaf3741085ae2cf71ddaf0e30620e40",
@@ -72,6 +72,6 @@
     ".github/workflows/verify-vhl-target-boot.yml": "7264f940cc0d43a4932cacfb82b1dba43f43eb60c517861a1477a09b3f4954cf",
     ".github/workflows/verify-wp04-native-ecu.yml": "33abe2ba6450460645253ce06451794b5ef705f2fbcbca5b662da02b68a2da1a",
     ".github/workflows/verify-zephyr-runtime-virtual.yml": "e3fed22052a1fe1ad650155993dd0a7741ae582d3a99b4ef3af62d4548e790f5",
-    ".github/workflows/verify.yml": "77cad738c8fb5009ac9648c7fb0d1d27a6efd1248374f3b3fdb0ad60a36bb511"
+    ".github/workflows/verify.yml": "08eb93e9a52807a000fd9942314d2fad00282b736a1404126497dfc172d8c9c0"
   }
 }
