@@ -5,20 +5,33 @@ ZARC does not depend on `jsonschema` (`pyproject.toml` declares no runtime
 dependencies; `jsonschema` appears only in the CI verification environment
 files, which must not leak into product code). Rather than add a dependency,
 this module implements exactly the draft 2020-12 keyword subset the six pinned
-schema artifacts actually use, and refuses any schema reaching for a keyword
-outside it, so an unimplemented keyword is a loud error instead of a silently
-unenforced constraint:
+schema artifacts actually use, plus the in-place applicators OAIF's wider record
+grammars rely on, and refuses any schema reaching for a keyword outside it, so an
+unimplemented keyword is a loud error instead of a silently unenforced constraint:
 
-    $defs, $id, $ref, $schema, additionalProperties, const, description, enum,
-    items, maxItems, maxLength, maxProperties, maximum, minItems, minLength,
-    minProperties, minimum, oneOf, pattern, properties, propertyNames, required,
-    title, type, uniqueItems
+    $comment, $defs, $id, $ref, $schema, additionalProperties, allOf, anyOf,
+    const, default, description, else, enum, if, items, maxItems, maxLength,
+    maxProperties, maximum, minItems, minLength, minProperties, minimum, not,
+    oneOf, pattern, properties, propertyNames, required, then, title, type,
+    uniqueItems
 
-Explicitly unsupported, because the pinned schemas never use them: allOf,
-anyOf, not, if/then/else, dependentSchemas, dependentRequired, prefixItems,
-contains, format, multipleOf, exclusiveMinimum, exclusiveMaximum, unevaluated*,
-patternProperties, draft-07 array-form `items`, type `number`, and remote
-`$ref` resolution (only same-document `#/$defs/...` pointers are honoured).
+Explicitly unsupported, because no schema this repository verifies against needs
+them and an unimplemented assertion must stay a loud error rather than a silent
+pass: dependentSchemas, dependentRequired, contains, format, multipleOf,
+exclusiveMinimum, exclusiveMaximum, unevaluated*, patternProperties, draft-07
+array-form `items`, type `number`, and remote `$ref` resolution (only
+same-document `#/$defs/...` pointers are honoured).
+
+`allOf`, `anyOf`, `not` and `if`/`then`/`else` are implemented because OAIF does
+publish record grammars that use them: the vendored `oaif200-candidate/schemas/`
+tree carries `binding-catalog.schema.json` and `qualification.schema.json`, and
+four of the schemas OAIF publishes at 4.0.0 use these keywords. Until this module
+implemented them, `check_schema` refused those files, so a document in any of
+those families could not be structurally validated at all: ZARC carried the bytes
+of eight of its thirteen vendored schema families with no enforcement behind them.
+`$comment` and `default` are accepted as pure annotations, which is what draft
+2020-12 makes them; they constrain nothing and `tests/test_oaif2_validate_keywords.py`
+asserts that accepting them cannot turn an invalid document valid.
 
 Validation is structural only. The profile obligations in `schemas/profiles.json`
 cannot be expressed in this subset, so `model.py` enforces them separately.
@@ -32,13 +45,19 @@ from engineering.oaif2.canonical import canonical
 
 SUPPORTED_KEYWORDS = frozenset(
     {
-        "$defs", "$id", "$ref", "$schema", "additionalProperties", "const",
-        "description", "enum", "items", "maxItems", "maxLength", "maxProperties",
-        "maximum", "minItems", "minLength", "minProperties", "minimum", "oneOf",
-        "pattern", "properties", "propertyNames", "required", "title", "type",
-        "uniqueItems",
+        "$defs", "$id", "$comment", "$ref", "$schema", "additionalProperties", "allOf",
+        "anyOf", "const", "default", "description", "else", "enum", "if", "items",
+        "maxItems", "maxLength", "maxProperties", "maximum", "minItems", "minLength",
+        "minProperties", "minimum", "not", "oneOf", "pattern", "properties",
+        "propertyNames", "required", "then", "title", "type", "uniqueItems",
     }
 )
+
+#: Keywords draft 2020-12 defines as annotations. They are accepted, carried and
+#: never asserted; a schema that relies on one for a constraint is not being
+#: weakened by this module, it is using a keyword that means nothing to any
+#: validator.
+ANNOTATION_KEYWORDS = frozenset({"$comment", "default", "description", "title"})
 
 _PRIMITIVES = {
     "object": dict,
@@ -149,8 +168,22 @@ def check_schema(schema: Any, location: str = "$") -> None:
         check_schema(schema["additionalProperties"], f"{location}.additionalProperties")
     if "propertyNames" in schema:
         check_schema(schema["propertyNames"], f"{location}.propertyNames")
-    for branch in schema.get("oneOf", []):
-        check_schema(branch, f"{location}.oneOf")
+    for keyword in ("allOf", "anyOf", "oneOf"):
+        if keyword in schema:
+            branches = schema[keyword]
+            if not isinstance(branches, list) or not branches:
+                raise SchemaError(f"{location}: {keyword} must be a non-empty array")
+            for position, branch in enumerate(branches):
+                check_schema(branch, f"{location}.{keyword}[{position}]")
+    if "not" in schema:
+        check_schema(schema["not"], f"{location}.not")
+    for keyword in ("if", "then", "else"):
+        if keyword in schema:
+            check_schema(schema[keyword], f"{location}.{keyword}")
+    if "if" not in schema and ("then" in schema or "else" in schema):
+        raise SchemaError(f"{location}: then/else without if has no meaning in this subset")
+    if "$comment" in schema and not isinstance(schema["$comment"], str):
+        raise SchemaError(f"{location}: $comment must be a string")
     if "pattern" in schema:
         try:
             re.compile(schema["pattern"])
@@ -214,7 +247,27 @@ def _fail(errors: list[str], location: str, keyword: str, message: str) -> None:
     errors.append(f"{location}: {keyword}: {message}")
 
 
-def _validate(instance: Any, schema: dict, root: dict, location: str, errors: list[str]) -> None:
+def _satisfies(instance: Any, schema: Any, root: dict, location: str) -> bool:
+    """Whether `instance` validates against `schema`, discarding the findings.
+
+    The applicator keywords need a boolean judgement, and draft 2020-12 defines it
+    as "no errors from that subschema", so an unsupported keyword inside an applied
+    branch still reaches `check_schema` and refuses loudly rather than reading false.
+    """
+    probe: list[str] = []
+    _validate(instance, schema, root, location, probe)
+    return not probe
+
+
+def _validate(instance: Any, schema: Any, root: dict, location: str, errors: list[str]) -> None:
+    # A boolean schema is legal in draft 2020-12 (`true` accepts anything, `false`
+    # accepts nothing) and OAIF uses it for `additionalProperties`, so the in-place
+    # applicators below have to carry the same meaning rather than crash on it.
+    if schema is True:
+        return
+    if schema is False:
+        _fail(errors, location, "schema", "the subschema is `false`, which refuses every instance")
+        return
     if "$ref" in schema:
         _validate(instance, resolve_ref(root, schema["$ref"], location), root, location, errors)
     label = schema.get("type")
@@ -268,6 +321,11 @@ def _validate(instance: Any, schema: dict, root: dict, location: str, errors: li
         if isinstance(items, dict):
             for position, child in enumerate(instance):
                 _validate(child, items, root, f"{location}[{position}]", errors)
+        elif items is False and instance:
+            # `additionalProperties: false` is the form the pinned grammars use and is
+            # handled above; `items: false` means the same thing for an array, and
+            # without this branch a schema could say "no elements" and be ignored.
+            _fail(errors, location, "items", "items is false, a non-empty array is refused")
         if "minItems" in schema and len(instance) < schema["minItems"]:
             _fail(errors, location, "minItems", f"{len(instance)} < {schema['minItems']}")
         if "maxItems" in schema and len(instance) > schema["maxItems"]:
@@ -280,6 +338,20 @@ def _validate(instance: Any, schema: dict, root: dict, location: str, errors: li
                     _fail(errors, location, "uniqueItems", f"position {position} repeats an entry")
                     break
                 seen.add(token)
+    for position, branch in enumerate(schema.get("allOf", [])):
+        _validate(instance, branch, root, location, errors)
+    any_branches = schema.get("anyOf")
+    if any_branches is not None:
+        matched = [position for position, branch in enumerate(any_branches)
+                   if _satisfies(instance, branch, root, location)]
+        if not matched:
+            _fail(errors, location, "anyOf", f"no branch of {len(any_branches)} matches")
+    if "not" in schema and _satisfies(instance, schema["not"], root, location):
+        _fail(errors, location, "not", "the instance satisfies the schema it must not satisfy")
+    if "if" in schema:
+        arm = "then" if _satisfies(instance, schema["if"], root, location) else "else"
+        if arm in schema:
+            _validate(instance, schema[arm], root, location, errors)
     branches = schema.get("oneOf")
     if branches is not None:
         passed = []
@@ -308,6 +380,6 @@ def validate_document(document: Any, schema: dict, path: str) -> None:
         raise ValidationError(path, errors)
 
 
-__all__ = ["LIST_CONTAINERS", "MAP_CONTAINERS", "SUB_CONTAINERS", "SUPPORTED_KEYWORDS",
-           "TYPE_NAMES", "SchemaError", "ValidationError", "check_schema", "resolve_ref",
-           "schema_keywords", "validate", "validate_document"]
+__all__ = ["ANNOTATION_KEYWORDS", "LIST_CONTAINERS", "MAP_CONTAINERS", "SUB_CONTAINERS",
+           "SUPPORTED_KEYWORDS", "TYPE_NAMES", "SchemaError", "ValidationError", "check_schema",
+           "resolve_ref", "schema_keywords", "validate", "validate_document"]
