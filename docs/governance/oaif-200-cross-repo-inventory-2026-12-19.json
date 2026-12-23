@@ -3,8 +3,8 @@
   "authority_digests": [
     {
       "algorithm": "sha256",
-      "bytes": 57518,
-      "digest": "sha256:86061fccd77c51e18e9940a9dea2fc684829d35286c238c4d122ec602e6b039e",
+      "bytes": 60329,
+      "digest": "sha256:9d8efeeed3a23c741ce0ff7d49224992db9eb1e7c4c0c33c9a6181cb7ece8b40",
       "path": "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json"
     },
     {
