@@ -8,9 +8,17 @@ It enforces the structural closure and the semantic refusals that a consumer
 must not waive, and it stops there: it does not reproduce the reference tool's
 whole obligation set, it grants no admission, and every result it returns is
 carried with ``release_eligibility`` and ``qualification`` fields that say so.
-Where a rule is delegated, :data:`DELEGATED_RULES` records it, and
-``tests/test_oaif200_reference_parity.py`` cross-checks the verdicts against the
-pinned reference tool through its parsed standard output.
+Where a rule is delegated, :data:`DELEGATED_RULES` records it in prose: it names
+the facet-internal combinations the pinned reference checker enforces and this
+module does not re-implement, and it carries no rule id, so it is not a per-id
+delegation register. What each enforced id actually does is measured by
+``tests/test_oaif200_contract_rule_matrix.py``, which carries one instrument per
+rule id raised below -- a committed candidate contract that passes, then the
+single-field perturbation that triggers the refusal, asserted by id, prose and
+location. No test in this repository compares a verdict against the reference
+tool's own output, and none claims to: the reference tool remains the authority,
+which is why every record this module returns carries ``release_eligibility`` and
+``qualification`` fields stating the limit.
 
 Enforced here, because waiving any of them would let a candidate contract be
 silently over-read:
