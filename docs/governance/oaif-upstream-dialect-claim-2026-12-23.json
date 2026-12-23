@@ -1,0 +1,67 @@
+{
+  "record_class": "zarc.oaif-upstream-dialect-claim/1",
+  "title": "ZARC's carried claim about the OAIF release identity it observed but does not pin",
+  "generated": false,
+  "instrument": "src/engineering/tooling/verification/oaif_format_tokens.py",
+  "why_this_record_exists": [
+    "The numbers below measure zarc-labs/OAIF's release identity at one revision. They are not a",
+    "ZARC version statement, and after main declared the product 4.0.0 they are also byte-identical",
+    "to a ZARC version statement.",
+    "tests/test_version_authority.py::test_live_source_holds_no_product_version_literal scans every",
+    "tracked src/**/*.py line for a quoted product-version literal and has no way to tell",
+    "\"this is our release number, duplicated\" from \"this is what upstream's VERSION file says\".",
+    "That guard's own module docstring says it must NOT refuse \"wire-format or schema tokens ...",
+    "external provenance ... dated governance records - those name something other than our release",
+    "and must stay verbatim\". Living as data under docs/governance/ is the class that docstring",
+    "already carves out, so the claim is stored here and the module keeps only logic.",
+    "This relocation does not change the guard, does not widen its pattern and adds no exemption to",
+    "it: a product-version literal in live source still offends exactly as before."
+  ],
+  "observed_at": {
+    "repository": "zarc-labs/OAIF",
+    "ref": "refs/heads/main",
+    "revision": "06a2948302943e924b780a64076124cd7983a967",
+    "revision_is_a_pin": false,
+    "read_method": "object store of a sibling clone only (`git -C \"$OAIF_REPO\" show <rev>:<path>`); the sibling working tree is never consulted",
+    "environment": "OAIF_REPO",
+    "measured_on": "2026-12-23"
+  },
+  "release": {
+    "VERSION": "4.0.0",
+    "GRAMMAR_IDENTITY": "4.0.0",
+    "GRAMMAR_MAJOR": "4",
+    "read_from": [
+      "VERSION",
+      "oaif/__init__.py"
+    ]
+  },
+  "upstream_gates": {
+    "format": "oaif.release-gates/4",
+    "candidate_version": "4.0.0",
+    "status": "FROZEN_REVIEW_CANDIDATE",
+    "normative_admission": "NOT_APPROVED",
+    "release_authorization": "NOT_GRANTED",
+    "consumer_cutover": "NOT_AUTHORIZED",
+    "read_from": "governance/release-gates.json"
+  },
+  "how_measured": {
+    "release": "`git show <rev>:VERSION` prints the release stem; GRAMMAR_IDENTITY is assigned the same stem at `oaif/__init__.py` and GRAMMAR_MAJOR is derived from it by `GRAMMAR_IDENTITY.split(\".\")[0]`, so all three move together upstream.",
+    "upstream_gates": "`git show <rev>:governance/release-gates.json`, fields read by name."
+  },
+  "self_attestation_limitation": {
+    "source": "governance/release-gates.json at the same revision, key gate_state_provenance",
+    "states": "upstream records that every gate state in that file is enforced only by expected-value dicts in its own tests/test_release_gates.py, in the same editable tree, so one commit can move the claim and its check together (self_attested: true, external_pinned_record: false).",
+    "consequence_for_zarc": "This ZARC record is an observation of a self-attested upstream record. It is evidence of what upstream published at one revision, not evidence that upstream authorised it, and it is therefore carried as a claim that a re-measurement can refute rather than as an authority."
+  },
+  "re_check": {
+    "command": "python -c \"from engineering.tooling.verification.oaif_format_tokens as T; print(T.measure_upstream_dialects())\"",
+    "precondition": "OAIF_REPO resolves to a clone holding the revision",
+    "on_drift": "The instrument refuses: a moved upstream release identity means the carried claim and the observed ref disagree, which is a finding about the observation, not a reason to edit this file to match a mutable ref."
+  },
+  "non_claims": [
+    "No pin moves: docs/governance/oaif-2-0-0-candidate-pin.json stays the only ZARC authority and still names 932cdee7d47ff94adbf844ca27daca90bb932a30.",
+    "Nothing here accepts an OAIF 4.0.0 byte: consumer_cutover is NOT_AUTHORIZED upstream and advancing the consumer pin is an owner decision.",
+    "No reviewer, review date, approval, qualification, signature or disposition is recorded by this file.",
+    "The values are not ZARC's product version, its SRS edition, or a claim about either."
+  ]
+}

@@ -137,19 +137,50 @@ UPSTREAM_OBSERVATION_REVISION = "06a2948302943e924b780a64076124cd7983a967"
 #: with ``OAIF_REPO``. The working tree is never consulted, so a dirty or stale checkout cannot
 #: change what the observation reports.
 UPSTREAM_OBSERVATION_REPO_ENVIRONMENT = "OAIF_REPO"
+#: Where the observed release identity is carried. Not here: these are *upstream's* numbers, and
+#: after main declared the ZARC product 4.0.0 they are byte-identical to a product-version literal,
+#: which ``tests/test_version_authority.py`` refuses in live source on purpose. That guard's own
+#: docstring carves out external provenance and dated governance records, so the measured values are
+#: data under ``docs/governance/`` and this module keeps the logic. Relocating them changes no
+#: predicate and adds no exemption: a product-version literal in live source still offends.
+UPSTREAM_DIALECT_CLAIM_RECORD = "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json"
+
+
+def upstream_dialect_claim() -> dict:
+    """Read the carried claim about the observed upstream revision from its own dated record.
+
+    Fails closed rather than substituting a literal: a claim this module cannot read is a claim no
+    re-measurement can refute.
+    """
+    path = REPO / UPSTREAM_DIALECT_CLAIM_RECORD
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"{UPSTREAM_DIALECT_CLAIM_RECORD} is unreadable ({exc}); the upstream "
+                           "dialect observation cannot conclude and must not fall back to a literal"
+                           ) from exc
+    if not isinstance(document, dict):
+        raise RuntimeError(f"{UPSTREAM_DIALECT_CLAIM_RECORD} is not a JSON object")
+    for key in ("observed_at", "release", "upstream_gates"):
+        if not isinstance(document.get(key), dict):
+            raise RuntimeError(f"{UPSTREAM_DIALECT_CLAIM_RECORD} has no {key!r} block; the "
+                               "observation's carried claim cannot be read")
+    bound = document["observed_at"].get("revision")
+    if bound != UPSTREAM_OBSERVATION_REVISION:
+        raise RuntimeError(f"{UPSTREAM_DIALECT_CLAIM_RECORD} describes revision {bound!r} while this "
+                           f"module names {UPSTREAM_OBSERVATION_REVISION!r}; a claim measured at one "
+                           "revision cannot be carried under another")
+    return document
+
+
+_CLAIM = upstream_dialect_claim()
+#: Upstream's own release identity at the observed revision, from the claim record above:
 #: ``git show <rev>:VERSION`` and the two grammar constants of ``git show <rev>:oaif/__init__.py``.
-UPSTREAM_OBSERVATION_RELEASE = {
-    "VERSION": "4.0.0", "GRAMMAR_IDENTITY": "4.0.0", "GRAMMAR_MAJOR": "4",
-    "read_from": ("VERSION", "oaif/__init__.py"),
-}
+UPSTREAM_OBSERVATION_RELEASE = dict(_CLAIM["release"],
+                                    read_from=tuple(_CLAIM["release"]["read_from"]))
 #: Upstream's own gate record at that revision, read with
 #: ``git show <rev>:governance/release-gates.json``. This is why the tokens below stay observations.
-UPSTREAM_OBSERVATION_GATES = {
-    "format": "oaif.release-gates/4", "candidate_version": "4.0.0",
-    "status": "FROZEN_REVIEW_CANDIDATE", "normative_admission": "NOT_APPROVED",
-    "release_authorization": "NOT_GRANTED", "consumer_cutover": "NOT_AUTHORIZED",
-    "read_from": "governance/release-gates.json",
-}
+UPSTREAM_OBSERVATION_GATES = dict(_CLAIM["upstream_gates"])
 #: The bare ``oaif/<MAJOR.MINOR.PATCH>`` contract dialects that revision publishes, each with the
 #: declaration sites the enumeration measured. ZARC's own ``FORMAT_DIALECT`` is *not* among them:
 #: at this revision ``oaif/2.0.0`` is reached only in notes about the consumers' pins
