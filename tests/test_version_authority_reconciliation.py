@@ -185,12 +185,40 @@ class VersionAuthorityTests(unittest.TestCase):
         self.assertEqual(qualifiers_of(self.product), "",
                          "the declared product release carries a pre-release qualifier")
 
-    def test_edition_names_the_directories_that_hold_the_normative_text(self):
+    def test_normative_text_is_filed_at_the_un_versioned_controlled_paths(self):
+        # The edition used to name a directory. Commit 167d1a43 lifted both normative
+        # trees onto their version-agnostic parents, so the premise "the SRS edition is
+        # a folder under docs/requirements and docs/architecture" is void, and a test
+        # asserting it would be vacuous in the wrong direction: it could only ever go
+        # red by re-introducing exactly the layout the repository refused. What this
+        # gate holds instead is the surviving pairing - the bytes the edition is made
+        # of are present under the live controlled paths, and no version-named
+        # directory has crept back beside them.
         edition = release_of(self.native)
-        for relative in (f"docs/requirements/{edition}", f"docs/architecture/{edition}"):
-            with self.subTest(directory=relative):
-                self.assertTrue((ROOT / relative).is_dir(),
-                                f"the SRS edition {edition} is not filed under {relative}")
+        normative = (
+            "docs/requirements/README.md",
+            "docs/requirements/requirements.csv",
+            "docs/requirements/clauses.csv",
+            "docs/architecture/baseline.json",
+        )
+        for relative in normative:
+            with self.subTest(normative_text=relative):
+                path = ROOT / relative
+                self.assertTrue(path.is_file(),
+                                f"the normative text of SRS edition {edition} is not at {relative}")
+                self.assertGreater(path.stat().st_size, 0,
+                                   f"{relative} exists but holds no normative text")
+        version_in_name = re.compile(r"\d+\.\d+\.\d+")
+        for directory in ("docs/requirements", "docs/architecture"):
+            self.assertFalse((ROOT / directory / edition).is_dir(),
+                             f"{directory}/{edition} was reintroduced; the controlled paths "
+                             "carry no version component")
+            for child in sorted((ROOT / directory).rglob("*")):
+                if not child.is_dir() or not version_in_name.search(child.name):
+                    continue
+                with self.subTest(versioned_directory=child.relative_to(ROOT).as_posix()):
+                    self.fail(f"{child.relative_to(ROOT).as_posix()} puts a version component "
+                              "back under a controlled path")
 
     def test_native_semantic_comment_survives(self):
         self.assertIn(NATIVE_SEMANTICS, self.native_text,

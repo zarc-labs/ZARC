@@ -5,13 +5,19 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[4]
 REQ = ROOT / "docs/requirements"
 REQ_ID = r"ZARC-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]+"
 EXTRACT_TIMEOUT_SECONDS = 120
+if tomllib is None:  # licensing_inventory.py refuses rather than guessing a revision
+    raise RuntimeError("verify_publications needs the tomllib stdlib module, which requires "
+                       "Python 3.11; on a lower interpreter the version authority cannot be read")
 # The page furniture names the declared revision, so it is read from the one
 # authority that declares it rather than written out here.
 with (ROOT / "pyproject.toml").open("rb") as _pyproject:

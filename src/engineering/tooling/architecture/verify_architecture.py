@@ -9,7 +9,10 @@ import csv
 import hashlib
 import json
 import re
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 from pathlib import Path
 
 from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
@@ -19,6 +22,9 @@ ROOT = Path(__file__).resolve().parents[4]
 ARCH = ROOT / "docs" / "architecture"
 REQ_DIR = ROOT / "docs" / "requirements"
 
+if tomllib is None:  # licensing_inventory.py refuses rather than guessing a revision
+    raise RuntimeError("verify_architecture needs the tomllib stdlib module, which requires "
+                       "Python 3.11; on a lower interpreter the version authority cannot be read")
 # The single version authority for this repository. Every revision check below
 # compares against this value rather than against a version written into prose.
 with (ROOT / "pyproject.toml").open("rb") as _pyproject:

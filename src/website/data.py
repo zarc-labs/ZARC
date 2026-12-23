@@ -15,7 +15,10 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 
 from engineering.tooling.governance.approval_vocabulary import (
     DECISION_CLASS_VOCABULARY,
@@ -27,6 +30,9 @@ BASELINE = ROOT / "docs/requirements"
 ARCH = ROOT / "docs/architecture"
 SITE = "https://zarc-labs.github.io/ZARC"
 REPO = "https://github.com/zarc-labs/ZARC"
+if tomllib is None:  # licensing_inventory.py refuses rather than guessing a revision
+    raise RuntimeError("the site data needs the tomllib stdlib module, which requires "
+                       "Python 3.11; on a lower interpreter the version authority cannot be read")
 with (ROOT / "pyproject.toml").open("rb") as _pyproject:
     VERSION = tomllib.load(_pyproject)["project"]["version"]
 TAG = f"requirements-{VERSION}"

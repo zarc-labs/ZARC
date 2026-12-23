@@ -16,7 +16,10 @@ from __future__ import annotations
 
 import json
 import re
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 import unittest
 from pathlib import Path
 
@@ -44,6 +47,8 @@ AUTHORITY_FILES = {"pyproject.toml"}
 
 
 def product_version() -> str:
+    if tomllib is None:  # the guard above; every check here derives from that one read
+        raise unittest.SkipTest("Python 3.10 ships no standard TOML reader")
     with (ROOT / "pyproject.toml").open("rb") as fh:
         return tomllib.load(fh)["project"]["version"]
 

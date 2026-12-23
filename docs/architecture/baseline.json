@@ -2,7 +2,7 @@
   "schema": 1,
   "architecture_baseline": "3.0.0-draft.1",
   "requirements_baseline": {
-    "version": "3.0.0",
+    "version": "3.0.0-draft.1",
     "tag": null,
     "tag_commit": null,
     "approval_decision": "PENDING",
