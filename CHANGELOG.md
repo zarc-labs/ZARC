@@ -335,6 +335,23 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   and `src/engineering/oaif2/model.py` cited `tests/test_oaif2_model.py`; neither is in this
   repository. Both now state what is actually enforced, including what is *not* differentially
   enforced — for the model, 28 derived tables, 3 pattern-pinned and 1 non-table.
+- Declaring the product 4.0.0 and observing OAIF 4.0.0 turned out to collide in one place: the
+  instrument that records upstream's release identity spelled it as a quoted literal in live source
+  (`UPSTREAM_OBSERVATION_RELEASE["VERSION"]` and `UPSTREAM_OBSERVATION_GATES["candidate_version"]`
+  in `src/engineering/tooling/verification/oaif_format_tokens.py`), and
+  `tests/test_version_authority.py::test_live_source_holds_no_product_version_literal` scans every
+  tracked `src/**/*.py` line for exactly that shape and cannot tell "our release, duplicated" from
+  "what upstream's `VERSION` file says". Both statements were true; the number was the ambiguity.
+  The measured values now live in `docs/governance/oaif-upstream-dialect-claim-2026-12-23.json` —
+  the class of artifact that guard's own docstring already carves out for external provenance and
+  dated records — and the module loads that claim, refusing to conclude if the record is unreadable
+  or describes a revision other than the one the module names. The guard was not widened and no
+  exemption was added: a product-version literal in live source still offends, which is why the
+  suite passes at 7 tests with `grep -n '"4\.0\.0"'` over the instrument returning nothing. The
+  claim also records upstream's own limitation from the same file — `gate_state_provenance` states
+  those gate states are `self_attested: true`, `external_pinned_record: false`, enforced by expected
+  dicts in the same editable tree — so what ZARC carries is an observation a re-measurement can
+  refute, not an authority. Nothing was pinned and `consumer_cutover` remains `NOT_AUTHORIZED`.
 
 ## [4.0.0] - 2026-12-23
 
