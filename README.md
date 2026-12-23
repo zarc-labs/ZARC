@@ -33,7 +33,7 @@ This section is the single record of the project's claim boundaries; the section
 - **Artwork.** The hero image above is concept artwork illustrating the project vision; it is not a product screenshot or acceptance claim.
 - **Governance.** Scope approval and a successful merge do not establish product acceptance.
 
-ZARC 3.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/baseline.json) and [review record](docs/architecture/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding (see [Status and claims](#status-and-claims)).
+ZARC at requirements revision 3.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/baseline.json) and [review record](docs/architecture/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding (see [Status and claims](#status-and-claims)).
 
 ## Explore ZARC
 

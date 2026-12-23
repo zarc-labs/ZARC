@@ -1,7 +1,7 @@
 """Proposed first prototype plan, not an approved design or executed test."""
 from __future__ import annotations
 
-from .data import REPO, VERSION, Site
+from .data import REPO, Site, srs_edition
 from .layout import e, page, section, status_tags, table, req_list
 from .architecture_sections import frame, node, chain, bullets
 
@@ -73,7 +73,9 @@ def prototype(site: Site) -> str:
 <a href="#position">SDLC position</a><a href="#h0">H0 workflow</a><a href="#lab">Embedded lab</a><a href="#hardware">Hardware candidates</a><a href="#repository">Repository layout</a><a href="#deliverables">Detailed design</a><a href="#schedule">Schedule</a><a href="#next">Next decision</a></nav></div>"""
     steps = [
         ("Concept and feasibility", "Initial assessment completed; limited repository/tool experiments only."),
-        ("System requirements", f"{VERSION} terminology revision {site.requirements_status}. Product acceptance {site.approval['decision']['acceptance_evidence']}."),
+        # The terminology revision belongs to the SRS edition axis, not to the
+        # zarc-engineering product release; the two numbers differ by design.
+        ("System requirements", f"{srs_edition()} terminology revision {site.requirements_status}. Product acceptance {site.approval['decision']['acceptance_evidence']}."),
         ("System architecture", f"Maintainer decision: {site.maintainer_status}; independent review pending."),
         ("Software architecture", f"Maintainer decision: {site.maintainer_status}; independent review pending."),
         ("Detailed design", f"DD-001–010 are available; maintainer decision: {site.maintainer_status}; independent review pending."),

@@ -2,7 +2,7 @@
 
 ## Overview
 
-ZARC (version 3.0.0) provides a vendor-neutral framework for automotive suppliers and OEMs to exchange engineering evidence—test results, verification records, and compliance artifacts—using existing tools and workflows.
+ZARC (requirements revision 3.0.0) provides a vendor-neutral framework for automotive suppliers and OEMs to exchange engineering evidence—test results, verification records, and compliance artifacts—using existing tools and workflows.
 
 ## The Problem
 

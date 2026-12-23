@@ -10,8 +10,8 @@ from .data import (
     SCOPES,
     SOURCES,
     TAG,
-    VERSION,
     Site,
+    srs_edition,
 )
 from .layout import badge, breadcrumb, callout, e, hero, page, req_list, section, stat, status_tags, table
 
@@ -483,7 +483,7 @@ def evolution(site: Site) -> str:
         f"""
 <div class="stat-band">
   {stat(mapping.get('historical_mapping_rows', 267), 'historical rows', 'v1.0.0 → 3.0.0')}
-  {stat(site.counts['requirements'], 'active requirements', VERSION)}
+  {stat(site.counts['requirements'], 'active requirements', srs_edition())}
   {stat(site.counts['needs'], 'needs', 'reviewed')}
   {stat(site.counts['activation'], 'activation conditions', 'selectable')}
 </div>
@@ -516,8 +516,11 @@ def evolution(site: Site) -> str:
             ["Material", "State", "Use"],
             [
                 ["requirements-v1.0.0 / v1.1.0", badge("Historical", "neutral"), "Immutable commits; own verification; not the active scope"],
-                [f"{VERSION} mapping", badge("Active record", "approved"), "Accounts for legacy IDs and dispositions"],
-                ["Architecture 3.0.0", badge("Draft", "draft"), "Design context; maintainer decision shown separately from formal freeze"],
+                # Both rows name the requirements/architecture edition, which is the
+                # SRS edition axis held by the native project version. The product
+                # release of the tooling is a separate number and never a label here.
+                [f"{srs_edition()} mapping", badge("Active record", "approved"), "Accounts for legacy IDs and dispositions"],
+                [f"Architecture {srs_edition()}", badge("Draft", "draft"), "Design context; maintainer decision shown separately from formal freeze"],
                 ["This portal", badge("Generated", "cited"), "Derived from the controlled files at the build commit"],
             ],
             caption="Active versus historical material",
