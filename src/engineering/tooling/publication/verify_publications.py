@@ -5,25 +5,32 @@ import json
 from pathlib import Path
 import re
 import subprocess
-try:
-    import tomllib
-except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
-    tomllib = None
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[4]
 REQ = ROOT / "docs/requirements"
 REQ_ID = r"ZARC-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]+"
 EXTRACT_TIMEOUT_SECONDS = 120
-if tomllib is None:  # licensing_inventory.py refuses rather than guessing a revision
-    raise RuntimeError("verify_publications needs the tomllib stdlib module, which requires "
-                       "Python 3.11; on a lower interpreter the version authority cannot be read")
-# The page furniture names the declared revision, so it is read from the one
-# authority that declares it rather than written out here.
-with (ROOT / "pyproject.toml").open("rb") as _pyproject:
-    PRODUCT_VERSION = tomllib.load(_pyproject)["project"]["version"]
+# The page furniture names the SRS edition the document is filed against, which is
+# the native project version, not the `zarc-engineering` product release. The two
+# are separate axes and README.md says so; binding this line to the product version
+# made a product bump look like a content change in every requirement record.
+NATIVE_EDITION_RE = re.compile(r"project\(\s*ZarcNative\s+VERSION\s+(\d+\.\d+\.\d+)")
+with (ROOT / "src" / "runtime" / "core" / "CMakeLists.txt").open(
+        encoding="utf-8") as _native:
+    _edition = NATIVE_EDITION_RE.search(_native.read())
+if _edition is None:
+    raise RuntimeError("no ZarcNative project version could be read as the SRS edition")
+SRS_EDITION = _edition.group(1)
 FURNITURE = re.compile(
-    rf"ZARC {re.escape(PRODUCT_VERSION)} \| Software Requirements Specification")
+    rf"ZARC {re.escape(SRS_EDITION)} \| Software Requirements Specification")
+# The identity stamped on the committed publications. It names the edition those
+# files were rendered against, which is behind the active edition above: the
+# .docx is authored outside this repository and no in-repo tool re-renders it, so
+# the publications move only under a controlled regeneration, not a version sweep.
+# Held here rather than repeated in the tests so the drift is stated once and a
+# regeneration updates the check and its negative control together.
+PUBLISHED_DOCUMENT_IDENTITY = "ZARC-SRS-5.0.0"
 COVER_LIMIT = (
     "the cover check covers the pending terminology revision only; a future "
     "approval or acceptance record requires regenerating the cover and this check"
@@ -184,7 +191,7 @@ def pdf_authority_errors(text, needs, vocabulary, decision):
     elif (not re.search(r"^Terminology revision\s*\u00b7\s*pending approval\s*$", cover, re.M)
           or not review_status or not same_text(review_status.group(1), pending_text)):
         errors.append("PDF review status differs from the pending approval record")
-    if not re.search(r"^Document identity\s+ZARC-SRS-5\.0\.0\s*$", cover, re.M):
+    if not re.search(rf"^Document identity\s+{re.escape(PUBLISHED_DOCUMENT_IDENTITY)}\s*$", cover, re.M):
         errors.append("PDF cover has an unexpected document identity")
     return errors
 

@@ -193,6 +193,30 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   the restore key embeds this file's hash, so the first run after the change is the cold-cache path
   the new budget is sized for.
 
+## [4.0.0] - 2026-12-23
+
+Owner-directed product version declaration for `zarc-engineering`, aligned with the
+same identity declared in ZARC-Studio and OAIF on the same date.
+
+### Changed
+
+- `pyproject.toml` declares the product version `4.0.0`. The README badge, the
+  SECURITY.md supported-versions row and the environment design note follow that
+  single authority.
+
+### Not claimed by 4.0.0
+
+- No tag, GitHub Release, wheel, sdist, SBOM or checksum set is asserted. The only
+  published release remains `v1.0.0` of 2026-12-18, titled an unsigned engineering
+  candidate; it is not a code review, an independent assessment or a product
+  acceptance, and no reviewer, review date or approval disposition is recorded.
+- Product acceptance remains `NOT RUN` and conformance remains C0. Formal
+  requirements signature remains `NOT RECORDED`.
+- The product version is a separate namespace from the requirements revision and the
+  native SRS edition, both `3.0.0`; the `3.0.0-draft.1` requirements baseline is
+  unchanged by this declaration. `2.0.0` and `3.0.0` were carried by the packaging
+  metadata without their own published releases.
+
 ## [1.0.0] - 2026-12-18
 
 First product release of `zarc-engineering`. The version number is declared once,

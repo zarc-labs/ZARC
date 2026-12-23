@@ -5,10 +5,30 @@ import re
 import unittest
 import subprocess
 import shutil
+from pathlib import Path
 from unittest import mock
 
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
+
 from engineering.tooling.publication import verify_publications
-from engineering.tooling.publication.verify_publications import REQ, pdf_authority_errors, pdf_record_errors, read_rows
+from engineering.tooling.publication.verify_publications import (
+    PUBLISHED_DOCUMENT_IDENTITY, REQ, SRS_EDITION, pdf_authority_errors,
+    pdf_record_errors, read_rows)
+
+
+def product_version() -> str:
+    """The zarc-engineering release, read from its own authority.
+
+    Taken here rather than from the module under test on purpose: the point of the
+    furniture binding is that this number does not drive it.
+    """
+    if tomllib is None:
+        raise unittest.SkipTest("Python 3.10 ships no standard TOML reader")
+    with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as fh:
+        return tomllib.load(fh)["project"]["version"]
 
 
 class PublicationTests(unittest.TestCase):
@@ -79,6 +99,25 @@ Stakeholder need N01 · N02
         text, rows, clauses = self.records()
         self.assertTrue(pdf_record_errors(text + "ZARC-TEST-001.1 · H1 Verify independently.\nClause acceptance Record verdict.\n", rows, clauses))
 
+    def test_furniture_is_bound_to_the_edition_not_the_product_release(self):
+        # The page furniture names the SRS edition, which is a different axis from
+        # the zarc-engineering product release. Bound to the product version, a
+        # release bump would stop stripping the header line and every requirement
+        # record in the document would read as changed content.
+        text, rows, clauses = self.records()
+        self.assertTrue(SRS_EDITION)
+        self.assertNotEqual(
+            SRS_EDITION, product_version(),
+            "the furniture test is vacuous while both axes carry the same number")
+        self.assertEqual(pdf_record_errors(text, rows, clauses), [])
+        product_shaped = text.replace(
+            f"ZARC {SRS_EDITION} | Software Requirements Specification",
+            f"ZARC {product_version()} | Software Requirements Specification")
+        self.assertNotEqual(product_shaped, text)
+        self.assertTrue(
+            pdf_record_errors(product_shaped, rows, clauses),
+            "a header naming the product release was still stripped as furniture")
+
     def test_reordered_fields_are_rejected(self):
         text, rows, clauses = self.records()
         self.assertTrue(pdf_record_errors(text.replace("Verification Test\nStakeholder need N01 · N02", "Stakeholder need N01 · N02\nVerification Test"), rows, clauses))
@@ -113,7 +152,8 @@ Stakeholder need N01 · N02
             ("requirements approval is pending", "requirements approval is complete", "approval record"),
             ("Terminology revision \u00b7 pending approval", "Terminology revision \u00b7 approved", "approval record"),
             ("Term Meaning", "Term Meaning\nUNEXPECTED Improper first entry.", "vocabulary"),
-            ("Document identity ZARC-SRS-3.0.0", "Document identity ZARC-SRS-4.0.0", "document identity"),
+            (f"Document identity {PUBLISHED_DOCUMENT_IDENTITY}",
+             "Document identity ZARC-SRS-9.9.9", "document identity"),
         )
         vocabulary_section = re.search(
             r"^7\.1 Applicability vocabulary\s*$\n(.*?)^7\.2 Roles and decision authority\s*$",

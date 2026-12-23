@@ -13,6 +13,7 @@ catch an authored file that no longer matches the authority, not to prove that
 setuptools can build.
 """
 # SPDX-License-Identifier: Apache-2.0
+import json
 import re
 from pathlib import Path
 import tempfile
@@ -168,13 +169,30 @@ class ReleaseVersionConsistencyTests(unittest.TestCase):
     def test_requirements_baseline_is_not_swept_into_the_product_version(self):
         # ``1.0.0`` already means a superseded requirements baseline in this
         # repository, so the 3.0.0 normative revision must be immune to a
-        # product-version edit.
-        self.assertTrue(
-            (ROOT / "docs" / "requirements" / NORMATIVE_REQUIREMENTS_REVISION).is_dir(),
-            "the normative requirements baseline directory moved")
-        self.assertTrue(
-            (ROOT / "docs" / "architecture" / NORMATIVE_REQUIREMENTS_REVISION).is_dir(),
-            "the normative architecture baseline directory moved")
+        # product-version edit. The normative trees live at version-agnostic
+        # paths, so the immunity is asserted against the recorded revision and
+        # the absence of a version-named directory, not against a directory that
+        # the de-versioning lift retired on purpose.
+        recorded = json.loads(
+            (ROOT / "docs" / "architecture" / "baseline.json").read_text(encoding="utf-8"))
+        revision = str(recorded["requirements_baseline"]["version"])
+        stem = PLAIN_VERSION.search(revision)
+        self.assertIsNotNone(
+            stem, f"the recorded requirements revision {revision!r} carries no readable release stem")
+        self.assertEqual(
+            NORMATIVE_REQUIREMENTS_REVISION, stem.group(0),
+            f"the recorded requirements revision {revision!r} no longer names "
+            f"{NORMATIVE_REQUIREMENTS_REVISION}")
+        self.assertNotEqual(
+            revision, self.declared,
+            "the requirements revision was swept onto the product-version axis")
+        for rel in ("docs/requirements/requirements.csv", "docs/architecture/baseline.json"):
+            self.assertTrue((ROOT / rel).is_file(),
+                            f"the normative file {rel} moved out of the controlled path")
+        for rel in (f"docs/requirements/{NORMATIVE_REQUIREMENTS_REVISION}",
+                    f"docs/architecture/{NORMATIVE_REQUIREMENTS_REVISION}"):
+            self.assertFalse((ROOT / rel).is_dir(),
+                             f"a version-named controlled directory reappeared at {rel}")
         match = README_REQUIREMENTS_BADGE.search(read(README_PATH))
         self.assertIsNotNone(match, "README.md no longer badges the requirements revision")
         self.assertEqual(match.group("label"), NORMATIVE_REQUIREMENTS_REVISION)
