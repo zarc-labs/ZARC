@@ -93,7 +93,62 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   proof only: OAIF's own gates at the pinned revision still read `normative_admission
   NOT_APPROVED` and `consumer_cutover NOT_AUTHORIZED`, and product acceptance remains
   NOT RUN.
-
+- ZARC can now name the OAIF generation it is refusing. `src/engineering/integration/oaif_candidate/contract.py`
+  carries `UNPINNED_DIALECT_OBSERVATIONS` / `KNOWN_UNPINNED_DIALECTS`, and a contract whose `format`
+  field is an observed foreign dialect is refused with a message stating the observed dialect, the
+  pinned dialect, the authority record that pins it and the upstream gate that keeps it there —
+  instead of the `must be the constant 'oaif/2.0.0'` text a mistyped token already produced. Before,
+  a reader could not tell "this is a generation nobody authorised into this repository" from "this
+  field is garbage", and the two belong to different owners. Membership of that table changes prose
+  only: both branches raise the same `ContractRefusal` with the same location and rule `OAIF2-005`,
+  and acceptance is still exactly one dialect. Measured cost: naming 31 real upstream identifiers
+  raised the token census's out-of-band denominator from 47 to 78 while the pre-2.0.0 denominator
+  stayed at 40. Each of the 31 was re-measured in the integrating change against the OAIF object
+  store (`git -C <clone> grep -l -F <token> 06a2948302943e924b780a64076124cd7983a967`) rather than
+  carried from the lane that wrote the strings, and its adjudication row publishes the upstream file
+  count and example paths. `tests/test_oaif200_dialect_refusal.py` (23 tests, 0 failures) pins the
+  routing, the known-answer controls and the quoted pin constants; its sibling-dependent limb sits
+  behind a `SkipTest` naming `OAIF_REPO`, so a green run neither needs nor silently assumes a
+  foreign checkout. Recognising a generation is not authorising one: `consumer_cutover` remains
+  `NOT_AUTHORIZED` upstream and no pin moved.
+- The instrument behind that record: `src/engineering/tooling/verification/oaif_format_tokens.py`
+  gained `UPSTREAM_OBSERVATION_REVISION` and `upstream_dialect_observation()`, which enumerate the
+  format identifiers and contract dialects a given upstream revision publishes by reading its
+  **object store** rather than any working tree, and write the result into `docs/governance/
+  oaif-200-format-token-coverage-2026-12-19.json` as `SINGLE_SIDE_MEASURED` with both not-run sides
+  named (upstream's reference validator was never run against ZARC documents; ZARC-Studio holds no
+  leg for any of these tokens). `tests.test_oaif200_format_token_coverage` is 22 tests, 0 failures.
+- The candidate's JSON Schema applicator gap is closed. `engineering.oaif2.validate` refuses any
+  keyword it does not implement — the correct default — but it implemented only what the five pinned
+  authority schemas use, so `check_schema` refused `binding-catalog.schema.json` (`allOf` at
+  `$.properties.entries.items`) and `qualification.schema.json` (four `anyOf`): ZARC carried the
+  bytes of two of the thirteen vendored schema families with no structural enforcement behind them,
+  the same shape of gap that leaves nine format tokens `SINGLE_SIDE_MEASURED` in the coverage
+  register. Draft 2020-12 `allOf` / `anyOf` / `not` / `if`-`then`-`else` are now applied in place,
+  `$comment` and `default` are pure annotations, `items: false` means "no elements" instead of
+  crashing, and `then`/`else` without `if` is refused as an authoring error rather than read as
+  vacuous truth. Every other keyword still refuses, so nothing was widened to make two grammars pass.
+- ZARC's canonicaliser is scored against upstream's published corpus rather than only against
+  ZARC's own vectors. `tests/test_oaif2_conformance_corpus.py` (11 tests) re-emits 35/35 corpus
+  files byte-identically against the digest `conformance/manifest.json` publishes for each entry,
+  matches 22/22 ACCEPT vectors on canonical bytes, sha256 and octet count including both
+  `restricted-yaml` legs, and reproduces the published cause for 13/13 REFUSE vectors — upstream's
+  own bar is "refusal, not an identical error string". ZARC's 22 self-authored vectors overlap that
+  corpus by zero ids, which is exactly why a fully green ZARC suite proved nothing about the bytes
+  upstream ships.
+- Three prose claims became three instruments. `tests/test_oaif200_contract_rule_matrix.py`
+  (44 tests) enumerates every rule id `oaif_candidate/contract.py` can raise and proves each is
+  exercised, including `OAIF2-029`, which has no call site at all.
+  `tests/test_oaif2_model_field_tables.py` (36 tests) derives the field tables in
+  `src/engineering/oaif2/model.py` from the models instead of trusting a citation.
+  `tests/test_oaif200_binding_catalog_accounting.py` (12 tests) gates the dated observation in
+  `docs/governance/oaif-binding-catalog-delta-2026-12-23.json` against the catalog ZARC vendors —
+  the internal coherence of executable slice against exercise kind, the arithmetic of the delta ids,
+  and the fact that the one retired id (`REGIONAL-OEM`) is named by no other tracked file while
+  ZARC's code still names 18 of the 19 `PLANNED_NOT_TESTED` ids. Each suite was falsified before
+  commit by tampering with the artifact it reads; for the binding-catalog gate that included
+  removing its own self-exclusion, which moved the named-id count from 41 to 67 and made the
+  retired id appear, proving the assertion is not vacuous.
 ### Changed
 
 - The every-file review register can now be bound to a tree, so a content change and its
@@ -116,10 +171,17 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   `docs/governance/automation-surface-pin-register.json`, which refuses a dirty tree.
 - The OAIF consumer checkout classifier now measures the layout instead of failing open on a
   skip (PR #1541, merged at `b088e8d2`). `_oaif_checkout_status()` in
-  `src/engineering/integration/oaif_consumer/contracts.py` returns four states — `legacy`,
+  `src/engineering/integration/oaif_consumer/contracts.py` returned four states — `legacy`,
   `oaif200`, `incomplete`, `absent` — and **only `legacy` resolves**: a 2.0.0 tree is named
   `oaif200` and refused with the reason upstream records (`consumer_cutover NOT_AUTHORIZED`),
-  pointing at `engineering.integration.oaif_candidate` as the candidate path. `describe_checkout()`
+  pointing at `engineering.integration.oaif_candidate` as the candidate path.
+  **Dated correction, 2026-12-23:** four states were not enough to separate generations.
+  `schemas/` plus singular `specification/` is true of the pinned candidate *and* of current
+  upstream `main`, so a 4.0.0 tree was being reported as `oaif200`; the classifier now returns
+  five verdicts (`absent | legacy | oaif200 | unpinned_generation | incomplete`) and takes the
+  expected version from the pin record instead of a literal. See the #1662 entry under
+  `### Fixed`. The remainder of this bullet describes what #1541 shipped and is kept verbatim.
+  `describe_checkout()`
   reports which retired paths are absent and how much of the legacy surface survives, so an
   incomplete checkout can no longer be mistaken for a compatible one. Retiring the legacy layout
   or repointing `docs/oaif-review-pin.json` is not this change's call: those files,
@@ -192,7 +254,24 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   call the same script already carry. No pin, assertion, identity check or verdict step changed;
   the restore key embeds this file's hash, so the first run after the change is the cold-cache path
   the new budget is sized for.
-
+- `.github/workflows/verify-repository-inventory.yml` no longer restates the OAIF candidate identity
+  as a CI literal. The leg the stale-reference register flagged `REVISION_PREFIX` now derives it from
+  `docs/governance/oaif-2-0-0-candidate-pin.json`, and `tests/test_oaif200_candidate_pin.py` (45
+  tests, 0 failures) pins that the workflow and the record cannot drift apart. Measured after the
+  change `grep -c 932cdee7` over that workflow returns 0; the cross-repo inventory lost its
+  `REVISION_PREFIX` row for the file and `named_by_a_stale_reference_row` moved 36 to 35 while
+  `files_naming_a_declared_prefix` stayed at 72. The citation moved from a literal to its authority
+  rather than disappearing.
+- `docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json` gained an
+  `sr14_status_recheck_2026-12-23` block in the shape of the recheck already in that record instead of
+  rewriting its own past. SR-14's citation of the workflow is now vacuously satisfied — the file
+  names zero revision literals — and its `:59` anchor is left as the 2026-12-19 line number it is,
+  now 18 lines late, with the drift stated rather than silently corrected.
+- `docs/architecture/package-layering.{json,md}` were re-measured with `package_layering --update`
+  after the import repairs below moved 5 real edges onto the already-declared `tooling` <->
+  `pipeline` mutual-debt pair (9 to 14). The generator wrote the numbers; the table was not
+  hand-edited, the pair was already acknowledged debt, and the gated absolute import graph is still
+  acyclic.
 ### Fixed
 
 - The cross-repository Studio pin had drifted past its own tolerance and was failing three
@@ -217,6 +296,45 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   reviewer, date, approval or qualification is recorded anywhere in this change; it refreshes a
   reachability tolerance. Not repaired here, and a separate cause: `verify-studio-integration /
   regression` fails in the same run on `ValueError: Frozen requirement tree differs`.
+- **ZARC #1662.** The OAIF consumer classifier decided a checkout's generation from directory
+  presence alone, and `schemas/` plus singular `specification/` is true of the pinned candidate *and*
+  of current upstream `main`, so a 4.0.0 tree was answered `oaif200`.
+  `tests/test_e02_oaif_contract_surface.py` then asserted its 2.0.0 retirement claim against that
+  tree's contents, found `conformance/` — retired at 2.0.0, published again upstream — and raised
+  `AssertionError` at import, which aborts collection for the entire suite. Measured on the real
+  sibling checkout: old predicate `oaif200`, new predicate `unpinned_generation`, with
+  `candidate_version '4.0.0'` read from `governance/release-gates.json` and `VERSION` as fallback.
+  The expectation now comes from `pinned_candidate_version()` reading the pin record, with the
+  literal kept only as the fallback an unreadable pin cannot silently supply, so the classifier and
+  its authority cannot drift. Five verdicts:
+  `absent | legacy | oaif200 | unpinned_generation | incomplete`.
+- Three independent causes kept the OAIF 2.0.0 canonical-core differential silent, and each was
+  invisible from a test summary because a skip reads as a pass to a green run. `OAIF_REPO` defaulted
+  to a path that resolves to `C:/OAIF` under this workspace layout rather than to the sibling
+  checkout, so the gate-value leg executed nowhere except the one CI job that exports it.
+  `_verified_root()` offered only `$OAIF2_ROOT` and a scratch reference tree, so in a clean checkout
+  — and in CI — all six byte-differential legs skipped with "no byte-verified pinned source
+  available", although ZARC ships and digest-verifies `docs/upstream/oaif-2.0.0/`; that directory now
+  qualifies as a candidate, and only if *every* pinned artifact resolves and hash-matches rather than
+  the first one alone. The two upstream-module parity legs required a scratch *checkout* of a
+  revision when the tests already read that revision's object store, so the parity claim was
+  unproven wherever the scratch path was absent; they now materialise the pinned package by blob
+  read at the pin's own revision. `tests.test_oaif200_read_dialect_differential` is 20 tests,
+  0 failures.
+- Two governance CLIs could not print their own usage.
+  `src/engineering/tooling/verification/test_category_gate.py` and
+  `src/engineering/tooling/pipeline/merge_assessment_batches.py` imported sibling modules by relative
+  names that do not exist in their package, so `python -m <module> --help` raised
+  `ModuleNotFoundError` before argparse ran. Both targets are absolute now where they live in
+  `engineering.pipeline`, and the one relative import that is genuinely intra-package is left alone.
+  They survived because nothing calls `main()` — `tests/test_test_category_gate.py` imports
+  `check_categories` and `digest` only — and no workflow names either CLI: the structural reason a
+  dead entry point is invisible to CI.
+- Two docstrings asserted a cross-check against a file that does not exist.
+  `src/engineering/integration/oaif_candidate/contract.py` cited `tests/test_oaif200_reference_parity.py`
+  and `src/engineering/oaif2/model.py` cited `tests/test_oaif2_model.py`; neither is in this
+  repository. Both now state what is actually enforced, including what is *not* differentially
+  enforced — for the model, 28 derived tables, 3 pattern-pinned and 1 non-table.
 
 ## [1.0.0] - 2026-12-18
 
