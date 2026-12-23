@@ -6,10 +6,12 @@ evidence that ZARC reads the frozen contract the same way OAIF does, not that
 the two were made to agree by construction.
 """
 from pathlib import Path
+import atexit
 import hashlib
 import inspect
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,18 +27,28 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN_PATH = ROOT / "docs" / "governance" / "oaif-2-0-0-candidate-pin.json"
 PIN_RECORD = json.loads(PIN_PATH.read_text(encoding="utf-8"))
 REFERENCE = Path(os.environ.get("OAIF2_REFERENCE", r"C:/workspace/scratch/oaif200-ref"))
-OAIF_REPO = Path(os.environ.get("OAIF_REPO", str(ROOT.parent.parent / "OAIF")))
+OAIF_REPO = Path(os.environ.get("OAIF_REPO", str(ROOT.parent / "OAIF")))
 REVISION = PIN_RECORD["upstream"]["revision"]
+#: ZARC vendors a byte-verified copy of every pinned artifact and `pin.py` digests it,
+#: so the differential legs have an in-repo source instead of an operator's scratch dir.
+VENDORED = ROOT / "docs" / "upstream" / "oaif-2.0.0"
 
 
 def _verified_root() -> Path | None:
-    """A directory whose bytes actually satisfy the pin, or None."""
-    for candidate in (os.environ.get("OAIF2_ROOT"), str(REFERENCE)):
+    """A directory whose bytes actually satisfy the pin, or None.
+
+    Candidates are ordered explicit-first, then the shipped mirror. A candidate
+    qualifies only when *every* pinned artifact resolves and hash-matches: checking
+    a single artifact let a partially-updated tree qualify, which would have made the
+    differential legs below agree on bytes the pin never verified.
+    """
+    pin = authority.load_pin(PIN_PATH)
+    for candidate in (os.environ.get("OAIF2_ROOT"), str(REFERENCE), str(VENDORED)):
         if not candidate or not Path(candidate).is_dir():
             continue
-        first = PIN_RECORD["artifacts"][0]["path"]
         try:
-            authority.resolve(authority.load_pin(PIN_PATH), first, root=candidate)
+            for relative in pin.paths():
+                authority.resolve(pin, relative, root=candidate)
         except authority.AuthorityError:
             continue
         return Path(candidate)
@@ -58,6 +70,60 @@ def _upstream_blob(relative: str) -> bytes:
     if result.returncode != 0:
         raise unittest.SkipTest(f"OAIF object DB unavailable for {relative} at {REVISION[:8]}")
     return result.stdout
+
+
+_UPSTREAM_PACKAGE: Path | None = None
+_UPSTREAM_CONTRACT = None
+
+
+def _upstream_package() -> Path:
+    """The pinned `oaif` package materialised from the object DB into a temporary tree.
+
+    Blob reads at the pin's own revision, never a checkout: the parity legs below compare
+    ZARC's canonicaliser against the module that produced the pinned digests, so an operator's
+    scratch copy of some other revision cannot stand in for it, and a tree that no longer
+    carries that revision skips with the reason named.
+    """
+    global _UPSTREAM_PACKAGE
+    if _UPSTREAM_PACKAGE is not None:
+        return _UPSTREAM_PACKAGE
+    if not OAIF_REPO.is_dir():
+        raise unittest.SkipTest(f"no OAIF object DB at {OAIF_REPO} (set OAIF_REPO) for the "
+                                f"upstream package at {REVISION[:8]}")
+    listing = subprocess.run(["git", "ls-tree", "-r", "--name-only", REVISION, "--", "oaif/"],
+                             cwd=OAIF_REPO, capture_output=True, text=True)
+    names = [line for line in listing.stdout.splitlines() if line.endswith(".py")]
+    if listing.returncode != 0 or not names:
+        raise unittest.SkipTest(f"no pinned oaif package in {OAIF_REPO} at {REVISION[:8]}")
+    work = Path(tempfile.mkdtemp(prefix="zarc-oaif2-upstream-"))
+    atexit.register(shutil.rmtree, work, ignore_errors=True)
+    for name in names:
+        target = work / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(_upstream_blob(name))
+    _UPSTREAM_PACKAGE = work
+    return work
+
+
+def _upstream_contract():
+    """Import `oaif.contract` from the pinned bytes, or skip naming what is missing.
+
+    An ImportError here is a real observation (the pinned module needs a dependency this
+    environment lacks), so it is reported rather than retried against a different revision.
+    """
+    global _UPSTREAM_CONTRACT
+    if _UPSTREAM_CONTRACT is not None:
+        return _UPSTREAM_CONTRACT
+    work = _upstream_package()
+    sys.path.insert(0, str(work))
+    try:
+        from oaif import contract
+    except ImportError as exc:
+        raise unittest.SkipTest(f"pinned upstream module not importable here: {exc}") from None
+    finally:
+        sys.path.remove(str(work))
+    _UPSTREAM_CONTRACT = contract
+    return contract
 
 
 class PinRecordTests(unittest.TestCase):
@@ -131,15 +197,7 @@ class GoldenVectorTests(unittest.TestCase):
                 self.assertEqual(result_stdout, authority.resolve(pin, relative, root=SOURCE), relative)
     @NEEDS_SOURCE
     def test_agrees_with_the_upstream_module_on_the_same_bytes(self):
-        if not (REFERENCE / "oaif" / "contract.py").is_file():
-            self.skipTest("upstream oaif package not importable")
-        sys.path.insert(0, str(REFERENCE))
-        try:
-            from oaif import contract
-        except ImportError:
-            self.skipTest("upstream oaif package not importable")
-        finally:
-            sys.path.remove(str(REFERENCE))
+        contract = _upstream_contract()
         pin = authority.load_pin(PIN_PATH)
         for relative in pin.contract_digests:
             with self.subTest(path=relative):
@@ -195,13 +253,7 @@ class UnicodeTests(unittest.TestCase):
 
     @NEEDS_SOURCE
     def test_astral_key_ordering_matches_upstream(self):
-        if not (REFERENCE / "oaif" / "contract.py").is_file():
-            self.skipTest("upstream oaif package not importable")
-        sys.path.insert(0, str(REFERENCE))
-        try:
-            from oaif import contract
-        finally:
-            sys.path.remove(str(REFERENCE))
+        contract = _upstream_contract()
         value = {"\U0001F600": 1, "a": 2, "\U0001F4A9": 3, "Z": 4}
         self.assertEqual(digest(value), contract.digest(value))
 
