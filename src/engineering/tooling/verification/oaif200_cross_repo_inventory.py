@@ -399,9 +399,23 @@ DECLARED_SITES: dict[str, dict] = {
         "reason": "10 sites in this suite carry quoted retired-layout path literals as negative "
                   "fixtures: they assert that a 2.0.0 checkout does NOT carry specifications/, "
                   "test-vectors/, registry/, conformance/ or candidates/0.1.0-candidate.1, and "
-                  "that the four-state refusal taxonomy cannot claim 'retired' while "
+                  "that the five-state refusal taxonomy cannot claim 'retired' while "
                   "specifications/ exists. The retired names are the content of the assertion, "
-                  "so the suite is not stale prose; it retires with the legacy surface.",
+                  "so the suite is not stale prose; it retires with the legacy surface. The fifth "
+                  "state, 'unpinned-generation', is the defect #1662 repair: a checkout in the "
+                  "candidate layout that attests a generation this repository does not pin is "
+                  "refused on its own facts, and no retired-path assertion is evaluated against it.",
+    },
+    "tests/test_oaif2_conformance_corpus.py": {
+        "disposition": "PRESERVE_AUTHORIZED_PATH",
+        "instrument": "UPSTREAM_CORPUS_OBSERVATION",
+        "reason": "This suite names conformance/ because it scores ZARC's canonical core against "
+                  "OAIF's published canonicalisation corpus, read from the observed sibling "
+                  "revision's object store at test time. It is not a stale reference and it is "
+                  "not a pin: no vector byte is vendored, copied into docs/upstream/oaif-2.0.0/ or "
+                  "added to docs/governance/oaif-2-0-0-candidate-pin.json, so the site survives a "
+                  "cutover unchanged and refusing it here would delete the only evidence that "
+                  "ZARC reproduces upstream's shipped canonical bytes.",
     },
     # The five sites below are named by neither register. They were found by this sweep, which is
     # the evidence that the committed register's coverage claim could not be verified before it:

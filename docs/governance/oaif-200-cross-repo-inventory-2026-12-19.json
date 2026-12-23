@@ -50,7 +50,7 @@
     "CANDIDATE_REPOINT": 14,
     "HISTORICAL_IMMUTABLE": 35,
     "MIGRATED_CANDIDATE": 27,
-    "PRESERVE_AUTHORIZED_PATH": 3,
+    "PRESERVE_AUTHORIZED_PATH": 4,
     "RETIRE_AFTER_AUTHORIZATION": 2,
     "UNCLASSIFIED": 0
   },
@@ -120,10 +120,10 @@
   "denominator": {
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
-      "RETIRED_LAYOUT": 25,
+      "RETIRED_LAYOUT": 26,
       "REVISION_PREFIX": 77
     },
-    "closed_by_this_inventory": 45,
+    "closed_by_this_inventory": 46,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
     "named_by_a_stale_reference_row": 36,
     "out_of_scope_classes_measured": [
@@ -149,10 +149,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 2983,
-    "row_count": 81,
+    "paths_read": 2985,
+    "row_count": 82,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 2983,
+    "tracked_paths": 2985,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
@@ -189,6 +189,7 @@
       "RETIRED_LAYOUT_ASSERTION",
       "RETIRED_LAYOUT_CHECKER",
       "SELF_DERIVED_RECORD",
+      "UPSTREAM_CORPUS_OBSERVATION",
       "VENDORED_COPY_PROVENANCE"
     ],
     "derived_from": "src/engineering/integration/oaif_candidate/checkout.py (RETIRED_PATHS, LEGACY_MARKERS)",
@@ -3573,6 +3574,7 @@
       "reason": "adopted from SR-01, SR-02, SR-03, SR-04, SR-05 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
       "retired_roots": [
         "candidates",
+        "conformance",
         "registry",
         "specifications",
         "test-vectors"
@@ -4171,7 +4173,7 @@
       "instrument": "RETIRED_LAYOUT_ASSERTION",
       "named_by_stale_reference_row": false,
       "path": "tests/test_e02_oaif_contract_surface.py",
-      "reason": "10 sites in this suite carry quoted retired-layout path literals as negative fixtures: they assert that a 2.0.0 checkout does NOT carry specifications/, test-vectors/, registry/, conformance/ or candidates/0.1.0-candidate.1, and that the four-state refusal taxonomy cannot claim 'retired' while specifications/ exists. The retired names are the content of the assertion, so the suite is not stale prose; it retires with the legacy surface.",
+      "reason": "10 sites in this suite carry quoted retired-layout path literals as negative fixtures: they assert that a 2.0.0 checkout does NOT carry specifications/, test-vectors/, registry/, conformance/ or candidates/0.1.0-candidate.1, and that the five-state refusal taxonomy cannot claim 'retired' while specifications/ exists. The retired names are the content of the assertion, so the suite is not stale prose; it retires with the legacy surface. The fifth state, 'unpinned-generation', is the defect #1662 repair: a checkout in the candidate layout that attests a generation this repository does not pin is refused on its own facts, and no retired-path assertion is evaluated against it.",
       "retired_roots": [
         "candidates",
         "conformance",
@@ -4246,6 +4248,22 @@
           "source": "declared floor"
         }
       ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "PRESERVE_AUTHORIZED_PATH",
+      "hit_classes": [
+        "RETIRED_LAYOUT"
+      ],
+      "instrument": "UPSTREAM_CORPUS_OBSERVATION",
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_oaif2_conformance_corpus.py",
+      "reason": "This suite names conformance/ because it scores ZARC's canonical core against OAIF's published canonicalisation corpus, read from the observed sibling revision's object store at test time. It is not a stale reference and it is not a pin: no vector byte is vendored, copied into docs/upstream/oaif-2.0.0/ or added to docs/governance/oaif-2-0-0-candidate-pin.json, so the site survives a cutover unchanged and refusing it here would delete the only evidence that ZARC reproduces upstream's shipped canonical bytes.",
+      "retired_roots": [
+        "conformance"
+      ],
+      "revisions": [],
       "stale_reference_rows": []
     },
     {

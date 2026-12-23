@@ -21,7 +21,7 @@ even though a valid checkout was present. A green suite therefore hid an inert
 surface, and a skipped test is not a passed test.
 
 Each legacy guarantee is now refused through :func:`legacy_surface_status`, which
-returns one of four *measured* states and raises instead of reporting a refusal it
+returns one of five *measured* states and raises instead of reporting a refusal it
 cannot evidence. :class:`LegacySurfaceAccountingTests` always runs -- it is never
 skipped -- and fails if the refusal taxonomy, the recorded reasons or the
 guarantee-coverage tables erode. :data:`LEGACY_GUARANTEE_COUNTERPARTS` names the
@@ -63,6 +63,16 @@ _pin_path = Path(__file__).resolve().parents[1] / "docs" / "oaif-review-pin.json
 if _pin_path.is_file():
     LEGACY_PINNED_COMMIT = json.loads(_pin_path.read_text(encoding="utf-8")).get("candidate_commit")
 
+#: The OAIF generation ZARC is authorised to read, taken from the authority record itself. Read here
+#: rather than imported from the classifier so the accounting cross-check below compares the shipped
+#: predicate against an independent statement of the same expectation.
+PINNED_GENERATION = "2.0.0"
+_pin_record_path = (Path(__file__).resolve().parents[1] / "docs" / "governance" /
+                    "oaif-2-0-0-candidate-pin.json")
+if _pin_record_path.is_file():
+    PINNED_GENERATION = (json.loads(_pin_record_path.read_text(encoding="utf-8"))
+                         .get("candidate_version") or PINNED_GENERATION)
+
 if OAIF_ROOT is not None and LEGACY_PINNED_COMMIT:
     from engineering.integration.oaif_consumer.contracts import _oaif_head_commit
 
@@ -86,12 +96,22 @@ else:
     LEGACY_REJECTED_ROOT = None
 
 # ---------------------------------------------------------------------------
-# Four measured states, not one blanket skip.
+# Five measured states, not one blanket skip.
 # ---------------------------------------------------------------------------
 SURFACE_LIVE = "live"
 NOT_RUN_RETIRED_SURFACE = "retired-legacy-surface"
 NOT_RUN_WRONG_REVISION = "wrong-pinned-revision"
 NOT_RUN_NO_CHECKOUT = "no-checkout"
+#: A candidate-layout checkout of a generation this repository has no authority to read. Distinct
+#: from both "no checkout" (a directory is present) and "retired surface" (the presence of a
+#: ``conformance/`` path in an unpinned tree says nothing about the pinned one). This is the state
+#: whose absence made defect #1662 an import-time ``AssertionError``.
+NOT_RUN_UNPINNED_GENERATION = "unpinned-generation"
+
+#: The complete taxonomy. `_REFUSAL_REASONS` must cover every member except ``live``, which is the
+#: one state that runs the DRAFT suite instead of refusing it.
+LAYOUT_STATE_NAMES = (SURFACE_LIVE, NOT_RUN_RETIRED_SURFACE, NOT_RUN_WRONG_REVISION,
+                      NOT_RUN_NO_CHECKOUT, NOT_RUN_UNPINNED_GENERATION)
 
 # Where a 2.0.0 checkout would sit, scanned in the same precedence order that
 # ``resolve_oaif_root`` uses, so the retirement claim is made about a real directory.
@@ -105,10 +125,13 @@ else:
     _CANDIDATE_SCAN.extend(repository_root() / rel for rel in DEFAULT_OAIF_ROOT_CANDIDATES)
 
 CANDIDATE_ROOT = None
+UNPINNED_ROOT = None
 for _relative in _CANDIDATE_SCAN:
-    if describe_checkout(_relative)["status"] == "oaif200":
-        CANDIDATE_ROOT = Path(describe_checkout(_relative)["path"])
-        break
+    _evidence = describe_checkout(_relative)
+    if _evidence["status"] == "oaif200" and CANDIDATE_ROOT is None:
+        CANDIDATE_ROOT = Path(_evidence["path"])
+    elif _evidence["status"] == "unpinned_generation" and UNPINNED_ROOT is None:
+        UNPINNED_ROOT = Path(_evidence["path"])
 
 NOT_RUN_MARK = "NOT_RUN"
 NOT_RUN_TAIL = ("A skipped test is not a passed test; see "
@@ -131,16 +154,22 @@ NO_CHECKOUT_REASON = (
     f"{NOT_RUN_MARK}: no OAIF checkout of any layout is reachable from this workspace, so "
     f"neither the preserved DRAFT surface nor the 2.0.0 candidate surface can be exercised "
     f"here. {OAIF_REASON}. {NOT_RUN_TAIL}")
+UNPINNED_GENERATION_REASON = (
+    f"{NOT_RUN_MARK}: an OAIF checkout exists at {UNPINNED_ROOT} in the candidate layout, but it "
+    f"attests to a generation ZARC does not pin (pinned {PINNED_GENERATION!r}). The DRAFT surface "
+    f"below is not what that tree carries either, and reading its bytes as authority is an owner "
+    f"decision: consumer cutover is NOT_AUTHORIZED ({CONSUMER_CUTOVER_ISSUE}). {NOT_RUN_TAIL}")
 
 _REFUSAL_REASONS = {
     NOT_RUN_RETIRED_SURFACE: RETIRED_SURFACE_REASON,
     NOT_RUN_WRONG_REVISION: WRONG_REVISION_REASON,
     NOT_RUN_NO_CHECKOUT: NO_CHECKOUT_REASON,
+    NOT_RUN_UNPINNED_GENERATION: UNPINNED_GENERATION_REASON,
 }
 
 
 def legacy_surface_status() -> str:
-    """Return which of the four legacy-surface states this workspace is measured in.
+    """Return which of the five legacy-surface states this workspace is measured in.
 
     Raises ``AssertionError`` rather than reporting a refusal it cannot evidence, so
     a guarantee can never decay into a benign-looking skip.
@@ -178,6 +207,23 @@ def legacy_surface_status() -> str:
             raise AssertionError(f"{CANDIDATE_ROOT} classifies as oaif200 but holds no "
                                  "specification/*.md documents")
         return NOT_RUN_RETIRED_SURFACE
+    if UNPINNED_ROOT is not None:
+        # The #1662 path. A candidate-layout checkout of a generation ZARC does not pin is neither
+        # "no checkout" nor evidence about the pinned 2.0.0 layout, so no assertion about retired
+        # paths may be evaluated against it -- the presence of conformance/ there is a fact about a
+        # release this repository has not adopted.
+        evidence = describe_checkout(UNPINNED_ROOT)
+        if evidence["status"] != "unpinned_generation":
+            raise AssertionError(f"an unpinned-generation root was scanned but classifies as "
+                                 f"{evidence['status']!r}")
+        if evidence["resolves_for_draft_surface"]:
+            raise AssertionError("an unpinned generation must not resolve for the DRAFT surface")
+        if evidence["observed_version"] == PINNED_GENERATION:
+            raise AssertionError("a checkout attesting the pinned generation is not unpinned")
+        if not OAIF_REASON or "unpinned" not in str(OAIF_REASON).lower():
+            raise AssertionError(f"resolve_oaif_root must name the generation gate for "
+                                 f"{UNPINNED_ROOT}, got {OAIF_REASON!r}")
+        return NOT_RUN_UNPINNED_GENERATION
     if not OAIF_REASON or "OAIF checkout" not in str(OAIF_REASON):
         raise AssertionError(f"no checkout of any layout resolved, but the measured reason "
                              f"is unexpected: {OAIF_REASON!r}")
@@ -292,18 +338,38 @@ def legacy_guarantee_classes():
 
 
 def raw_layout_facts(path):
-    """Directory facts read straight from the filesystem with plain pathlib.
+    """Directory and generation facts read straight from the filesystem with plain pathlib.
 
     Deliberately independent of ``_oaif_checkout_status`` and of the module constants that
     feed it: if the classifier or its constants are edited into a wrong answer, this probe
     still reports what is on disk and the cross-check below fails. Without that separation
     the accounting only compares the classifier's output to itself, which a mutated
-    classifier satisfies.
+    classifier satisfies. The generation is read from the checkout's own bytes, because a
+    layout probe alone reports 2.0.0 and the current upstream main as the same directory.
     """
     p = Path(path)
+    version = None
+    source = None
+    gates = p / "governance" / "release-gates.json"
+    if gates.is_file():
+        try:
+            value = json.loads(gates.read_text(encoding="utf-8")).get("candidate_version")
+        except (OSError, ValueError):
+            value = None
+        if isinstance(value, str) and value.strip():
+            version, source = value.strip(), "governance/release-gates.json"
+    if version is None and (p / "VERSION").is_file():
+        try:
+            value = (p / "VERSION").read_text(encoding="utf-8").strip()
+        except OSError:
+            value = ""
+        if value:
+            version, source = value, "VERSION"
     return {"is_dir": p.is_dir(), "schemas": (p / "schemas").is_dir(),
             "specifications": (p / "specifications").is_dir(),
-            "specification": (p / "specification").is_dir()}
+            "specification": (p / "specification").is_dir(),
+            "version": version, "version_source": source,
+            "pinned_version": PINNED_GENERATION}
 
 
 def expected_status_from_raw_facts(facts):
@@ -314,9 +380,12 @@ def expected_status_from_raw_facts(facts):
         return "incomplete"
     if facts["specifications"]:
         return "legacy"
-    if facts["specification"]:
-        return "oaif200"
-    return "incomplete"
+    if not facts["specification"]:
+        return "incomplete"
+    if facts["version"] is None:
+        # Candidate layout, generation unstated: the classifier may not guess.
+        return "incomplete"
+    return "oaif200" if facts["version"] == facts["pinned_version"] else "unpinned_generation"
 
 
 @requires_legacy_surface
@@ -494,16 +563,17 @@ class ConsumerAgainstDraftProfileTests(unittest.TestCase):
 
 
 class CheckoutLayoutPredicateTests(unittest.TestCase):
-    """Always runs. Exercises the four-state classifier directly, on synthetic layouts.
+    """Always runs. Exercises the five-state classifier directly, on synthetic layouts.
 
     The real workspace can only demonstrate one state at a time, so an assertion set that
     depended on it would go green under several wrong classifiers. These cases build each
     layout in a temporary directory and demand the exact verdict, including the
-    falsifiability probes: ``specification/`` without ``schemas/`` is ``incomplete``, and an
-    empty directory is ``incomplete``, not ``oaif200``.
+    falsifiability probes: ``specification/`` without ``schemas/`` is ``incomplete``, an
+    empty directory is ``incomplete``, not ``oaif200``, and a candidate-layout tree that
+    attests a foreign generation is never the pinned one.
     """
 
-    def _mk(self, root, *subdirs, files=()):
+    def _mk(self, root, *subdirs, files=(), documents=None):
         d = root
         for sub in subdirs:
             (d / sub).mkdir(parents=True, exist_ok=True)
@@ -511,17 +581,37 @@ class CheckoutLayoutPredicateTests(unittest.TestCase):
             target = d / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("{}", encoding="utf-8")
+        for name, body in (documents or {}).items():
+            target = d / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(body, encoding="utf-8")
         return d
 
-    def test_all_four_states_are_distinguished(self):
+    def test_all_five_states_are_distinguished(self):
         from engineering.integration.oaif_consumer.contracts import _oaif_checkout_status
 
+        pinned = json.dumps({"candidate_version": PINNED_GENERATION})
+        foreign = json.dumps({"candidate_version": "9.9.9-not-the-pinned-generation"})
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
             legacy = self._mk(root / "legacy", "schemas", "specifications",
                               files=["specifications/draft-observation-profile.md"])
             cand = self._mk(root / "cand", "schemas", "specification",
-                            files=["specification/overview.md"])
+                            files=["specification/overview.md"],
+                            documents={"governance/release-gates.json": pinned})
+            foreign_gen = self._mk(root / "foreign", "schemas", "specification",
+                                   "conformance",
+                                   files=["specification/core.md",
+                                          "conformance/manifest.json"],
+                                   documents={"governance/release-gates.json": foreign})
+            version_only = self._mk(root / "version_only", "schemas", "specification",
+                                    files=["specification/core.md"],
+                                    documents={"VERSION": "9.9.9\n"})
+            mute = self._mk(root / "mute", "schemas", "specification",
+                            files=["specification/core.md"])
+            broken_gates = self._mk(root / "broken_gates", "schemas", "specification",
+                                    files=["specification/core.md"],
+                                    documents={"governance/release-gates.json": "{not json"})
             incomplete = self._mk(root / "incomplete", "schemas")
             absent = root / "absent"
             spec_only = self._mk(root / "spec_only", "specification",
@@ -530,6 +620,10 @@ class CheckoutLayoutPredicateTests(unittest.TestCase):
             empty.mkdir()
             cases = (("legacy layout", legacy, "legacy"),
                      ("2.0.0 layout", cand, "oaif200"),
+                     ("candidate layout, foreign generation", foreign_gen, "unpinned_generation"),
+                     ("VERSION fallback, foreign generation", version_only, "unpinned_generation"),
+                     ("candidate layout, unstated generation", mute, "incomplete"),
+                     ("candidate layout, unreadable gate record", broken_gates, "incomplete"),
                      ("schemas only", incomplete, "incomplete"),
                      ("nothing at all", absent, "absent"),
                      ("specification/ without schemas/", spec_only, "incomplete"),
@@ -540,12 +634,54 @@ class CheckoutLayoutPredicateTests(unittest.TestCase):
                     # independent confirmation that the verdict matches the raw facts
                     self.assertEqual(expected_status_from_raw_facts(raw_layout_facts(path)), want)
 
+    def test_a_foreign_generation_is_never_resolved_as_the_pinned_one(self):
+        # The #1662 mechanism, reproduced on a synthetic tree: a candidate-layout checkout that
+        # publishes conformance/ again was previously indistinguishable from the pinned 2.0.0
+        # layout, and the DRAFT suite asserted its paths against the 2.0.0 retirement claim.
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            foreign = self._mk(root / "foreign", "schemas", "specification", "conformance",
+                               files=["specification/core.md", "conformance/manifest.json"],
+                               documents={"governance/release-gates.json":
+                                          json.dumps({"candidate_version": "9.9.9"})})
+            path, reason = resolve_oaif_root(str(foreign))
+            self.assertIsNone(path, "an unpinned generation must not resolve for this module")
+            for needle in ("unpinned", "9.9.9", "NOT_AUTHORIZED", "oaif_candidate"):
+                self.assertIn(needle, reason, f"the refusal must name {needle!r}: {reason}")
+            described = describe_checkout(foreign)
+            self.assertEqual(described["status"], "unpinned_generation", described)
+            self.assertEqual(described["observed_version"], "9.9.9", described)
+            self.assertEqual(described["pinned_candidate_version"], PINNED_GENERATION, described)
+            self.assertFalse(described["resolves_for_draft_surface"], described)
+            # The pinned layout's own retirement claim is untouched by the foreign tree: conformance/
+            # existing *there* is a fact about a release ZARC has not adopted.
+            self.assertIn("conformance", described["retired_paths"], described)
+
+    def test_the_pinned_generation_still_carries_the_retirement_assertions(self):
+        # Both directions of the split: widening the classifier must not retire the guarantee that a
+        # checkout attesting the pinned generation has the DRAFT surface actually gone.
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            pinned = self._mk(root / "pinned", "schemas", "specification", "conformance",
+                              files=["specification/core.md", "conformance/manifest.json"],
+                              documents={"governance/release-gates.json":
+                                         json.dumps({"candidate_version": PINNED_GENERATION})})
+            described = describe_checkout(pinned)
+            self.assertEqual(described["status"], "oaif200", described)
+            self.assertIn("conformance", described["retired_paths"], described)
+            resolved, reason = resolve_oaif_root(str(pinned))
+            self.assertIsNone(resolved)
+            for needle in ("2.0.0 candidate checkout", "NOT_AUTHORIZED", "#60", "oaif_candidate"):
+                self.assertIn(needle, reason, f"the retirement reason must name {needle!r}")
+
     def test_only_the_legacy_layout_resolves_for_this_module(self):
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
             legacy = self._mk(root / "legacy", "schemas", "specifications")
             cand = self._mk(root / "cand", "schemas", "specification",
-                            files=["specification/overview.md"])
+                            files=["specification/overview.md"],
+                            documents={"governance/release-gates.json":
+                                       json.dumps({"candidate_version": PINNED_GENERATION})})
             lp, lreason = resolve_oaif_root(str(legacy))
             self.assertEqual(lp, legacy.resolve(), f"the legacy layout must resolve: {lreason}")
             self.assertIsNone(lreason)
@@ -570,7 +706,9 @@ class CheckoutLayoutPredicateTests(unittest.TestCase):
                              ["specifications", "test-vectors"], described["retired_paths"])
             cand = self._mk(root / "cand", "schemas", "specification",
                             files=["specification/a.md", "specification/b.md",
-                                   "specification/c.md"])
+                                   "specification/c.md"],
+                            documents={"governance/release-gates.json":
+                                       json.dumps({"candidate_version": PINNED_GENERATION})})
             cd = describe_checkout(cand)
             self.assertEqual(cd["status"], "oaif200")
             self.assertFalse(cd["resolves_for_draft_surface"])
@@ -588,9 +726,13 @@ class LegacySurfaceAccountingTests(unittest.TestCase):
     either coverage table drifts. Green here means the refusal was measured, not assumed.
     """
 
-    def test_the_state_is_one_of_the_four_measured_values(self):
+    def test_the_state_is_one_of_the_five_measured_values(self):
         self.assertIn(LEGACY_SURFACE, (SURFACE_LIVE, NOT_RUN_RETIRED_SURFACE,
-                                       NOT_RUN_WRONG_REVISION, NOT_RUN_NO_CHECKOUT))
+                                       NOT_RUN_WRONG_REVISION, NOT_RUN_NO_CHECKOUT,
+                                       NOT_RUN_UNPINNED_GENERATION))
+        self.assertEqual(len(_REFUSAL_REASONS), 4, "every non-live state needs its own reason")
+        self.assertEqual(sorted(_REFUSAL_REASONS), sorted(
+            state for state in LAYOUT_STATE_NAMES if state != SURFACE_LIVE))
 
     def test_reported_verdicts_match_raw_facts_for_every_scanned_location(self):
         # Cross-checks the shipped classifier against literal directory names, so editing
@@ -603,6 +745,10 @@ class LegacySurfaceAccountingTests(unittest.TestCase):
                                  f"{facts} does not support the reported verdict")
         if CANDIDATE_ROOT is not None:
             self.assertEqual(describe_checkout(CANDIDATE_ROOT)["status"], "oaif200")
+        if UNPINNED_ROOT is not None:
+            evidence = describe_checkout(UNPINNED_ROOT)
+            self.assertEqual(evidence["status"], "unpinned_generation", evidence)
+            self.assertNotEqual(evidence["observed_version"], PINNED_GENERATION, evidence)
         if OAIF_ROOT is not None:
             self.assertEqual(describe_checkout(OAIF_ROOT)["status"], "legacy")
 
@@ -633,11 +779,23 @@ class LegacySurfaceAccountingTests(unittest.TestCase):
                             "legacy layout; the classifier accepted the wrong directory")
             self.assertFalse(facts["specification"] and not facts["specifications"],
                              f"'wrong revision' was reported for a pure 2.0.0 layout: {facts}")
+        elif LEGACY_SURFACE == NOT_RUN_UNPINNED_GENERATION:
+            facts = raw_layout_facts(UNPINNED_ROOT)
+            self.assertTrue(facts["schemas"] and facts["specification"],
+                            f"'unpinned generation' still requires the candidate layout: {facts}")
+            self.assertFalse(facts["specifications"],
+                             f"a DRAFT layout would be 'live', not unpinned: {facts}")
+            self.assertIsNotNone(facts["version"],
+                                 "the generation has to be attested by the tree's own bytes")
+            self.assertNotEqual(facts["version"], PINNED_GENERATION, facts)
+            self.assertIsNone(OAIF_ROOT, "an unpinned generation must never leave OAIF_ROOT set")
+            self.assertIsNone(CANDIDATE_ROOT,
+                              "a pinned-generation checkout exists, so the retirement state applies")
         elif LEGACY_SURFACE == NOT_RUN_NO_CHECKOUT:
             for location in _CANDIDATE_SCAN:
                 self.assertEqual(expected_status_from_raw_facts(raw_layout_facts(location)),
                                  "absent", f"{location} exists, so 'no checkout' is false")
-        else:  # pragma: no cover - guarded by test_the_state_is_one_of_the_four_measured_values
+        else:  # pragma: no cover - guarded by test_the_state_is_one_of_the_five_measured_values
             self.fail(f"unreported legacy surface state: {LEGACY_SURFACE!r}")
 
     def test_a_live_surface_runs_the_legacy_tests_and_leaves_no_refusal(self):
@@ -675,6 +833,12 @@ class LegacySurfaceAccountingTests(unittest.TestCase):
                 self.assertIn(needle, OAIF_REASON, f"the retirement reason must say {needle!r}")
             self.assertNotIn("lacks schemas/ or specifications/", OAIF_REASON,
                              "the retired binary verdict must not survive in the reason")
+        elif LEGACY_SURFACE == NOT_RUN_UNPINNED_GENERATION:
+            for needle in ("unpinned", "NOT_AUTHORIZED", "oaif_candidate"):
+                self.assertIn(needle, OAIF_REASON,
+                              f"the generation refusal must name {needle!r}: {OAIF_REASON}")
+            self.assertNotIn("does not carry the retired DRAFT surface", OAIF_REASON,
+                             "an unpinned generation is not evidence about the pinned layout")
         else:
             self.assertNotIn("does not carry the retired DRAFT surface", OAIF_REASON,
                              f"{LEGACY_SURFACE} must not borrow the retirement wording")

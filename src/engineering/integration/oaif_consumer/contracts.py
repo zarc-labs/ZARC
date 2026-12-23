@@ -100,6 +100,26 @@ RETIRED_LEGACY_SURFACE = (
 # lost.
 CANDIDATE_SPECIFICATION_DIRECTORY = "specification"
 LEGACY_SPECIFICATION_DIRECTORY = "specifications"
+#: Where an OAIF checkout attests its own generation. ``governance/release-gates.json`` carries
+#: ``candidate_version`` at both live layouts; root ``VERSION`` exists from 3.0.0 onward and is the
+#: fallback for a tree whose gate record is absent or unparseable.
+CANDIDATE_VERSION_FILE = "governance/release-gates.json"
+VERSION_MARKER_FILE = "VERSION"
+#: Fallback only. The authoritative value is ``candidate_version`` in the pin record, read by
+#: :func:`pinned_candidate_version`; this literal is what a tree is compared against when that
+#: record cannot be loaded, so a broken pin cannot silently re-label a foreign generation.
+PINNED_CANDIDATE_VERSION = "2.0.0"
+#: The five layout verdicts ``_oaif_checkout_status`` can return. ``unpinned_generation`` is the
+#: state ZARC defect #1662 lacked: a checkout that carries the candidate *layout* but attests to a
+#: generation this repository has no authority to read was previously answered ``oaif200``, because
+#: the classifier tested directory presence only. It is then either refused downstream or, worse,
+#: consumed as 2.0.0 content.
+STATUS_ABSENT = "absent"
+STATUS_LEGACY = "legacy"
+STATUS_PINNED = "oaif200"
+STATUS_UNPINNED = "unpinned_generation"
+STATUS_INCOMPLETE = "incomplete"
+LAYOUT_STATUSES = (STATUS_ABSENT, STATUS_LEGACY, STATUS_PINNED, STATUS_UNPINNED, STATUS_INCOMPLETE)
 # Cutover of this module onto the 2.0.0 surface is an open, unauthorized work item; the
 # reason strings name it so a refusal reads as a tracked gap and not as an accident.
 CONSUMER_CUTOVER_ISSUE = (
@@ -136,28 +156,83 @@ def repository_root() -> Path:
 # keeps resolving the same name.
 
 
-def _oaif_checkout_status(candidate: Path) -> str:
-    """Classify a candidate path by the layout it actually carries.
+def pinned_candidate_version() -> str:
+    """The OAIF generation this repository is authorised to read.
 
-    ``legacy`` is the 0.1.0-candidate.1 DRAFT layout this module reads, ``oaif200`` is
-    the 2.0.0 candidate layout whose specification directory is singular, ``incomplete``
-    is an existing directory in neither layout and ``absent`` is no directory at all.
+    Read from the authority record rather than restated here, so the classifier and the pin cannot
+    drift apart. An absent or malformed record is not treated as "no expectation": the literal
+    fallback keeps a broken pin from accepting an arbitrary generation.
+    """
+    pin, state, _reason, _path = pin_resolution.load_candidate_pin()
+    if state == pin_resolution.RESOLVED and isinstance(pin, dict):
+        value = pin.get("candidate_version")
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return PINNED_CANDIDATE_VERSION
+
+
+def observed_candidate_version(candidate) -> dict:
+    """What generation a checkout attests to in its own bytes, and where that came from.
+
+    Byte evidence, never a directory name: ``schemas/`` plus singular ``specification/`` are present
+    at 2.0.0 *and* at the current upstream main, so a layout probe reports two different releases as
+    one thing. Returns ``{"version": None, "source": ...}`` when the tree says nothing.
+    """
+    candidate = Path(candidate)
+    gates = candidate / CANDIDATE_VERSION_FILE
+    if gates.is_file():
+        try:
+            payload = json.loads(gates.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {"version": None, "source": f"{CANDIDATE_VERSION_FILE} (unreadable)"}
+        value = payload.get("candidate_version") if isinstance(payload, dict) else None
+        if isinstance(value, str) and value.strip():
+            return {"version": value.strip(), "source": CANDIDATE_VERSION_FILE}
+    marker = candidate / VERSION_MARKER_FILE
+    if marker.is_file():
+        try:
+            value = marker.read_text(encoding="utf-8").strip()
+        except OSError:
+            value = ""
+        if value:
+            return {"version": value, "source": VERSION_MARKER_FILE}
+    return {"version": None, "source": "no candidate_version and no VERSION"}
+
+
+def _oaif_checkout_status(candidate: Path) -> str:
+    """Classify a candidate path by the layout *and generation* it actually carries.
+
+    ``legacy`` is the 0.1.0-candidate.1 DRAFT layout this module reads, ``oaif200`` is the pinned
+    candidate generation whose specification directory is singular, ``unpinned_generation`` is a
+    candidate-layout checkout whose own bytes attest to a different release, ``incomplete`` is an
+    existing directory in neither layout (including one whose generation cannot be read) and
+    ``absent`` is no directory at all.
 
     The two live layouts were previously collapsed into a single ``incomplete`` verdict
     behind a ``valid``/``incomplete`` binary, which made a correct 2.0.0 checkout
     indistinguishable from a broken one and hid the retirement of the DRAFT surface
-    behind a generic "checkout unavailable" reason.
+    behind a generic "checkout unavailable" reason. That repair went only as far as the
+    2.0.0/3.x boundary: because the predicate stopped at directory presence, the current
+    upstream main classified as ``oaif200`` too, which is what made
+    ``tests/test_e02_oaif_contract_surface.py`` raise at import time (defect #1662) once a
+    ``conformance/`` directory reappeared upstream. Naming a generation is observation; it does not
+    authorise reading it -- ``resolve_oaif_root`` refuses both candidate-layout states.
     """
     if not candidate.is_dir():
-        return "absent"
+        return STATUS_ABSENT
     # schemas/ is required by both live layouts; without it the directory matches neither.
     if not (candidate / "schemas").is_dir():
-        return "incomplete"
+        return STATUS_INCOMPLETE
     if (candidate / LEGACY_SPECIFICATION_DIRECTORY).is_dir():
-        return "legacy"
-    if (candidate / CANDIDATE_SPECIFICATION_DIRECTORY).is_dir():
-        return "oaif200"
-    return "incomplete"
+        return STATUS_LEGACY
+    if not (candidate / CANDIDATE_SPECIFICATION_DIRECTORY).is_dir():
+        return STATUS_INCOMPLETE
+    observed = observed_candidate_version(candidate)
+    if observed["version"] is None:
+        # A tree in the candidate layout that will not say which release it is stays "incomplete":
+        # answering either generation here would be an assertion the bytes do not support.
+        return STATUS_INCOMPLETE
+    return STATUS_PINNED if observed["version"] == pinned_candidate_version() else STATUS_UNPINNED
 
 
 def describe_checkout(candidate) -> dict:
@@ -168,12 +243,16 @@ def describe_checkout(candidate) -> dict:
     """
     candidate = Path(candidate)
     status = _oaif_checkout_status(candidate)
+    observed = observed_candidate_version(candidate)
     legacy = candidate / LEGACY_SPECIFICATION_DIRECTORY
     candidate_spec = candidate / CANDIDATE_SPECIFICATION_DIRECTORY
     return {
         "path": str(candidate),
         "present": candidate.is_dir(),
         "status": status,
+        "observed_version": observed["version"],
+        "version_source": observed["source"],
+        "pinned_candidate_version": pinned_candidate_version(),
         # Only the legacy layout carries the surface this module reads. A 2.0.0 checkout
         # is deliberately not treated as resolvable: cutover is NOT_AUTHORIZED.
         "resolves_for_draft_surface": status == "legacy",
@@ -194,6 +273,23 @@ def _retirement_reason(candidate: Path, origin: str, source) -> str:
             f"consumer cutover is NOT_AUTHORIZED at that revision and is tracked by "
             f"{CONSUMER_CUTOVER_ISSUE}; the candidate consumer path is "
             f"{CANDIDATE_CONSUMER_PACKAGE} (resolved from {origin}='{source}')")
+
+
+def _unpinned_generation_reason(candidate: Path, origin: str, source) -> str:
+    """Name the gate that refuses an unpinned generation, instead of calling it absent.
+
+    The distinction matters for defect #1662: a current upstream checkout is neither "no checkout"
+    nor "the 2.0.0 candidate", and a reason that says either sends a reader to the wrong owner.
+    """
+    observed = observed_candidate_version(candidate)
+    return (f"OAIF checkout at {candidate} is in the candidate layout but attests to an unpinned "
+            f"generation (candidate_version {observed['version']!r} read from "
+            f"{observed['source']}; ZARC pins "
+            f"{pinned_candidate_version()!r} in {CANDIDATE_PIN_PATH}). Recognising these bytes is "
+            f"observation, not acceptance: consumer_cutover is NOT_AUTHORIZED upstream, so the pin "
+            f"advance is an owner decision tracked by {CONSUMER_CUTOVER_ISSUE}; the candidate "
+            f"consumer path is {CANDIDATE_CONSUMER_PACKAGE} "
+            f"(resolved from {origin}='{source}')")
 
 
 def _incomplete_reason(candidate: Path, origin: str, source) -> str:
@@ -231,30 +327,37 @@ def resolve_oaif_root(root=None):
             candidate = repository_root() / candidate
         candidate = candidate.resolve()
         status = _oaif_checkout_status(candidate)
-        if status == "legacy":
+        if status == STATUS_LEGACY:
             return candidate, None
-        if status == "absent":
+        if status == STATUS_ABSENT:
             return None, (f"OAIF checkout absent at {candidate} "
                           f"(resolved from {origin}='{source}')")
-        if status == "oaif200":
+        if status == STATUS_PINNED:
             return None, _retirement_reason(candidate, origin, source)
+        if status == STATUS_UNPINNED:
+            return None, _unpinned_generation_reason(candidate, origin, source)
         return None, _incomplete_reason(candidate, origin, source)
     # Default: try each candidate in order; the first legacy checkout wins.
     resolved_base = repository_root()
     candidates = [ (resolved_base / rel).resolve() for rel in DEFAULT_OAIF_ROOT_CANDIDATES ]
     first_candidate_checkout = None
+    first_unpinned_checkout = None
     first_incomplete = None
     for candidate in candidates:
         status = _oaif_checkout_status(candidate)
-        if status == "legacy":
+        if status == STATUS_LEGACY:
             return candidate, None
-        if status == "oaif200" and first_candidate_checkout is None:
+        if status == STATUS_PINNED and first_candidate_checkout is None:
             first_candidate_checkout = candidate
-        if status == "incomplete" and first_incomplete is None:
+        if status == STATUS_UNPINNED and first_unpinned_checkout is None:
+            first_unpinned_checkout = candidate
+        if status == STATUS_INCOMPLETE and first_incomplete is None:
             first_incomplete = candidate
     listing = ", ".join(str(c) for c in candidates)
     if first_candidate_checkout is not None:
         return None, _retirement_reason(first_candidate_checkout, "default", listing)
+    if first_unpinned_checkout is not None:
+        return None, _unpinned_generation_reason(first_unpinned_checkout, "default", listing)
     if first_incomplete is not None:
         return None, (f"OAIF checkout at {first_incomplete} lacks schemas/ and either "
                       f"{LEGACY_SPECIFICATION_DIRECTORY}/ or "
@@ -461,6 +564,17 @@ __all__ = [
     "STATEFUL_CONTRACTS",
     "RETIRED_LEGACY_SURFACE",
     "CONSUMER_CUTOVER_ISSUE",
+    "CANDIDATE_VERSION_FILE",
+    "VERSION_MARKER_FILE",
+    "PINNED_CANDIDATE_VERSION",
+    "STATUS_ABSENT",
+    "STATUS_LEGACY",
+    "STATUS_PINNED",
+    "STATUS_UNPINNED",
+    "STATUS_INCOMPLETE",
+    "LAYOUT_STATUSES",
+    "pinned_candidate_version",
+    "observed_candidate_version",
     "CANDIDATE_CONSUMER_PACKAGE",
     "CANDIDATE_PIN_PATH",
     "CANDIDATE_PIN_ENVIRONMENT",
