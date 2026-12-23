@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .data import REPO, TAG, VERSION, Site
+from .data import REPO, TAG, Site, srs_edition
 from .layout import (
     badge,
     callout,
@@ -258,7 +258,9 @@ python src/engineering/tooling/publication/verify_site.py build/requirements-sit
 
 def documentation(site: Site) -> str:
     requirement_rows = [
-         [f"{VERSION} register README", "Authority, scope, change and verification", f'{REPO}/blob/{site.checkout}/docs/requirements/README.md', "documentation.html"],
+         # The controlled register under docs/requirements is the SRS edition, not
+         # the zarc-engineering product release; the label follows the edition axis.
+         [f"{srs_edition()} register README", "Authority, scope, change and verification", f'{REPO}/blob/{site.checkout}/docs/requirements/README.md', "documentation.html"],
         ["requirements.csv", "Canonical requirement records", f'{REPO}/blob/{site.checkout}/docs/requirements/requirements.csv', "downloads/requirements.csv"],
         ["clauses.csv", f"{site.counts['clauses']} independently scoped clauses", f'{REPO}/blob/{site.checkout}/docs/requirements/clauses.csv', "downloads/clauses.csv"],
         ["needs.csv", f"{site.counts['needs']} reviewed stakeholder needs", f'{REPO}/blob/{site.checkout}/docs/requirements/needs.csv', "downloads/needs.csv"],

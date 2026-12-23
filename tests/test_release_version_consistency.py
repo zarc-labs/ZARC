@@ -10,7 +10,9 @@ requirements baseline that shares the same number space.
 
 It deliberately reads text rather than importing build tooling: the point is to
 catch an authored file that no longer matches the authority, not to prove that
-setuptools can build.
+setuptools can build. The one exception is the portal leg at the end of this
+file, which renders the generated pages, because an edition-axis label can only
+be measured where it is published.
 """
 # SPDX-License-Identifier: Apache-2.0
 import json
@@ -207,6 +209,70 @@ class ReleaseVersionConsistencyTests(unittest.TestCase):
         self.assertIsNotNone(RELEASE_SUFFIX.search("1.0.0-candidate"))
         self.assertIsNone(PLAIN_VERSION.fullmatch("1.0.0-rc1"))
         self.assertIsNone(SECURITY_ROW.search("| Something else | 1.0.0 | x |\n"))
+
+
+class PortalEditionLabelTests(unittest.TestCase):
+    """Portal labels that name the requirements edition must follow the edition axis.
+
+    Four site labels composed the SRS edition from ``website.data.VERSION``, the
+    ``zarc-engineering`` product release. While both axes happened to carry
+    ``3.0.0`` each rendered a true number for the wrong reason, so the defect was
+    invisible until the product axis was bumped to ``4.0.0``. Every label below is
+    therefore asserted twice: equal to the edition authority read from
+    ``src/runtime/core/CMakeLists.txt``, and absent in its product-shaped form.
+    """
+
+    def setUp(self):
+        self.declared = authority()
+
+    def test_portal_edition_labels_follow_the_edition_not_the_product_release(self):
+        # Local import: this module also has to pass on Python 3.10, where
+        # website.data raises rather than guess the version authority without
+        # the tomllib stdlib reader.
+        try:
+            import tomllib  # noqa: F401
+        except ImportError:
+            self.skipTest("Python 3.10 ships no standard TOML reader; the portal layer needs it")
+        from website import data, overview_pages, project_pages, prototype_plan
+
+        edition = data.srs_edition()
+        self.assertTrue(
+            edition, "no SRS edition is readable from src/runtime/core/CMakeLists.txt")
+        # The non-vacuity guard: these labels are only distinguishable while the
+        # axes hold different numbers, and test_version_authority_reconciliation
+        # refuses their equality. Should the two ever collide, this fails loudly
+        # instead of letting the assertions below pass for the wrong reason.
+        self.assertNotEqual(
+            edition, self.declared,
+            "the portal label test is vacuous while both axes carry the same number")
+
+        site = data.load()
+        rendered = {
+            "prototype.html": prototype_plan.prototype(site),
+            "evolution.html": overview_pages.evolution(site),
+            "documentation.html": project_pages.documentation(site),
+        }
+        self.assertTrue(all(rendered.values()), "a portal page rendered empty")
+        # (page, label naming the edition, the same label wrongly composed from
+        # the product release). The fourth pair is the row this change moved from a
+        # hardcoded edition literal onto the same helper.
+        labels = [
+            ("prototype.html", f"{edition} terminology revision",
+             f"{self.declared} terminology revision"),
+            ("evolution.html", f'active requirements</span><span class="stat-note">{edition}<',
+             f'active requirements</span><span class="stat-note">{self.declared}<'),
+            ("evolution.html", f">{edition} mapping<", f">{self.declared} mapping<"),
+            ("evolution.html", f">Architecture {edition}</td>", f">Architecture {self.declared}</td>"),
+            ("documentation.html", f"{edition} register README",
+             f"{self.declared} register README"),
+        ]
+        for page, edition_label, product_label in labels:
+            with self.subTest(page=page, label=edition_label):
+                self.assertIn(edition_label, rendered[page],
+                              f"{page} no longer publishes the edition {edition!r}")
+                self.assertNotIn(product_label, rendered[page],
+                                 f"{page} labels an edition-axis thing with the product "
+                                 f"release {self.declared!r}")
 
 
 if __name__ == "__main__":
