@@ -48,7 +48,7 @@
   "counts": {
     "BLOCKED_PENDING_APPROVAL": 0,
     "CANDIDATE_REPOINT": 14,
-    "HISTORICAL_IMMUTABLE": 36,
+    "HISTORICAL_IMMUTABLE": 37,
     "MIGRATED_CANDIDATE": 29,
     "PRESERVE_AUTHORIZED_PATH": 5,
     "RETIRE_AFTER_AUTHORIZATION": 2,
@@ -68,10 +68,10 @@
       "d5e841f8",
       "f235db18"
     ],
-    "files_naming_a_declared_prefix": 75,
+    "files_naming_a_declared_prefix": 76,
     "method": "the register's own: git ls-files, each declared 8-hex prefix searched as a byte substring of the file, and the register's own rule for 'named' (the full path, or its parent directory and basename inside one row)",
     "of_those_named_by_a_row": 31,
-    "of_those_named_by_no_row": 44,
+    "of_those_named_by_no_row": 45,
     "question": "RC-1 measured 58 tracked files naming one of the eleven declared prefixes at tip f59ae727 with 26 named by no row; the register's sweep_scope.coverage_claim_after_repair asserts that every tracked file naming an OAIF revision is named by a row",
     "unnamed_paths": [
       "NOTICE",
@@ -90,6 +90,7 @@
       "docs/governance/oaif-200-integration-status-2026-12-19.md",
       "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json",
       "docs/governance/oaif-binding-catalog-delta-2026-12-23.json",
+      "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json",
       "docs/governance/prog-e/duplication-cross-repo-baseline.json",
       "docs/governance/release-1.0.0-baseline-2026-12-18.md",
       "docs/oaif-2.0.0-candidate-pin.json",
@@ -125,9 +126,9 @@
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
       "RETIRED_LAYOUT": 27,
-      "REVISION_PREFIX": 81
+      "REVISION_PREFIX": 82
     },
-    "closed_by_this_inventory": 51,
+    "closed_by_this_inventory": 52,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
     "named_by_a_stale_reference_row": 35,
     "out_of_scope_classes_measured": [
@@ -153,10 +154,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 2990,
-    "row_count": 86,
+    "paths_read": 2991,
+    "row_count": 87,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 2990,
+    "tracked_paths": 2991,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
@@ -2962,6 +2963,36 @@
       ],
       "named_by_stale_reference_row": false,
       "path": "docs/governance/oaif-binding-catalog-delta-2026-12-23.json",
+      "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "06a2948302943e924b780a64076124cd7983a967",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "06a29483",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "HISTORICAL_IMMUTABLE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json",
       "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
       "retired_roots": [],
       "revisions": [
