@@ -1215,9 +1215,18 @@
       "reason": "adopted from SR-33 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
       "retired_roots": [
         "candidates",
+        "conformance",
         "specifications"
       ],
       "revisions": [
+        {
+          "full": "06a2948302943e924b780a64076124cd7983a967",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "06a29483",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
         {
           "full": "0741c52b534628dc2db5bd291031c0db177e5a1f",
           "oaif_revision": true,
