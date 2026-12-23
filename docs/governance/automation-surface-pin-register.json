@@ -56,7 +56,7 @@
     ".github/workflows/verify-renode-host.yml": "668a5fe7eb0e8ce60c4b4cc63321a0d63daac1c7b07103a776189900acd2da79",
     ".github/workflows/verify-renode-peripherals.yml": "4efc1fe44312d2c64ad0af3074776ac8553e866184aa6b658523775d36ffba8a",
     ".github/workflows/verify-renode.yml": "65c167a5bc0bd303deddc49a1c7cb8eebcaf3741085ae2cf71ddaf0e30620e40",
-    ".github/workflows/verify-repository-inventory.yml": "99d290cc9d44ef5e990b272df72e64e94be4d2e65a20c3cf4e580dd95158304a",
+    ".github/workflows/verify-repository-inventory.yml": "7fd38171cc3ad5ca272983f4c7dd9306a726bd561192a0a641e1b55229bc6315",
     ".github/workflows/verify-requirement-review.yml": "97d5387ed1d4855d2e7de26febf4b8568c2abaec024f75f855d7295a7dcfa3d8",
     ".github/workflows/verify-rk3588-host-reference.yml": "8f94208368c4463527c56edfd141709198e241a24908a2021e8bdd849eceb483",
     ".github/workflows/verify-signed-records.yml": "8d5718baf9fd46856f2e15662a8dcbea18b8b08eab847178569d5a464b1d31e6",
