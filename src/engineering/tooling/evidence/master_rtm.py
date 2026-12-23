@@ -39,11 +39,19 @@ from engineering.local_exchange.serialization import sha256_bytes, sha256_input_
 import json
 from pathlib import Path
 import re
-import tomllib
 
 ROOT = Path(__file__).resolve().parents[4]
-with (ROOT / "pyproject.toml").open("rb") as _pyproject:
-    PRODUCT_VERSION = tomllib.load(_pyproject)["project"]["version"]
+# Every "baseline" field this tool emits names the requirements baseline the rows
+# are filed against, not the zarc-engineering product release. The two are separate
+# axes, and reading the product version here made a release bump rewrite the
+# traceability rows of an unchanged requirements baseline.
+NATIVE_EDITION_RE = re.compile(r"project\(\s*ZarcNative\s+VERSION\s+(\d+\.\d+\.\d+)")
+with (ROOT / "src" / "runtime" / "core" / "CMakeLists.txt").open(
+        encoding="utf-8") as _native:
+    _edition = NATIVE_EDITION_RE.search(_native.read())
+if _edition is None:
+    raise RuntimeError("master_rtm needs the native project version as the SRS edition")
+SRS_EDITION = _edition.group(1)
 
 REGISTER = Path("docs/requirements")
 LINKS = Path("docs/design/engineering-services/candidate-implementation-links.json")
@@ -338,7 +346,7 @@ def baseline_rows(data):
             review = "NO_HUMAN_REVIEW_RECORD"
         hil = "HIL" in method
         rows.append({
-            "baseline_version": PRODUCT_VERSION,
+            "baseline_version": SRS_EDITION,
             "requirement_id": source["Parent_ID"] if is_clause else obligation,
             "parent_requirement_id": NONE,
             "obligation_id": obligation,
@@ -571,7 +579,7 @@ def metric(name, numerator, denominator, formula, exclusions="none",
         "exclusions": exclusions,
         "exclusion_justification": exclusion_justification,
         "value": round(100.0 * numerator / denominator, 1) if denominator else None,
-        "baseline": f"{PRODUCT_VERSION} (DRAFT, approval PENDING)",
+        "baseline": f"{SRS_EDITION} (DRAFT, approval PENDING)",
     }
 
 

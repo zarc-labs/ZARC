@@ -16,7 +16,10 @@ from __future__ import annotations
 
 import json
 import re
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 import unittest
 from pathlib import Path
 
@@ -44,8 +47,25 @@ AUTHORITY_FILES = {"pyproject.toml"}
 
 
 def product_version() -> str:
+    if tomllib is None:  # the guard above; every check here derives from that one read
+        raise unittest.SkipTest("Python 3.10 ships no standard TOML reader")
     with (ROOT / "pyproject.toml").open("rb") as fh:
         return tomllib.load(fh)["project"]["version"]
+
+
+def srs_edition() -> str:
+    """The SRS edition named by the native project version, read from its own file.
+
+    Kept separate from product_version() on purpose: the product release and the
+    SRS edition are different axes, and README.md says so. A test that compared the
+    controlled revision to the product version could not pass at any number while
+    test_version_authority_reconciliation refuses that collision.
+    """
+    text = (ROOT / "src" / "runtime" / "core" / "CMakeLists.txt").read_text(encoding="utf-8")
+    match = re.search(r"project\(\s*ZarcNative\s+VERSION\s+(\d+\.\d+\.\d+)", text)
+    if match is None:
+        raise AssertionError("no ZarcNative project version could be read as the SRS edition")
+    return match.group(1)
 
 
 def tracked() -> list[str]:
@@ -104,11 +124,11 @@ class VersionAuthority(unittest.TestCase):
                          "version-named path under a controlled directory")
 
     def test_website_tag_is_derived_not_hardcoded(self):
-        """The site tag must be composed from the authority, never written out."""
+        """The site tag must be read from the controlled record, never written out."""
         text = (ROOT / "src/website/data.py").read_text(encoding="utf-8")
         self.assertIn('tomllib.load(_pyproject)["project"]["version"]', text)
-        self.assertIn('TAG = f"requirements-{VERSION}"', text)
-        self.assertNotIn('TAG = "requirements-', text.replace('TAG = f"requirements-', ""))
+        self.assertIn('TAG = str(_BASELINE_RECORD["requirements_baseline"]["previous_tag"])', text)
+        self.assertNotIn('TAG = "requirements-', text)
 
     def test_signer_anchor_is_version_agnostic(self):
         """The allowed-signers anchor named by approval.json must exist and carry no version."""
@@ -119,10 +139,16 @@ class VersionAuthority(unittest.TestCase):
         self.assertTrue((ROOT / ".github/allowed-signers" / baseline).is_file(),
                         f"no allowed-signers anchor at .github/allowed-signers/{baseline}")
 
-    def test_baseline_records_bind_to_the_declared_version(self):
-        """The architecture record's revision must equal the authority, not a stale literal."""
+    def test_baseline_records_bind_to_the_declared_edition(self):
+        """The architecture record's revision must name the SRS edition, not a stale literal."""
         baseline = json.loads((ROOT / "docs/architecture/baseline.json").read_text(encoding="utf-8"))
-        self.assertEqual(baseline["requirements_baseline"]["version"], self.version)
+        revision = str(baseline["requirements_baseline"]["version"])
+        stem = re.match(r"\d+\.\d+\.\d+", revision)
+        self.assertIsNotNone(stem,
+                             f"requirements revision {revision!r} carries no readable release stem")
+        self.assertEqual(stem.group(0), srs_edition(),
+                         f"requirements revision {revision!r} does not name the SRS edition "
+                         f"{srs_edition()!r} held by the native project version")
         manifest = json.loads((ROOT / "docs/requirements/manifest.json").read_text(encoding="utf-8"))
         approval = json.loads((ROOT / "docs/requirements/approval.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["baseline"], approval["decision"]["baseline"])

@@ -15,7 +15,10 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 
 from engineering.tooling.governance.approval_vocabulary import (
     DECISION_CLASS_VOCABULARY,
@@ -27,9 +30,29 @@ BASELINE = ROOT / "docs/requirements"
 ARCH = ROOT / "docs/architecture"
 SITE = "https://zarc-labs.github.io/ZARC"
 REPO = "https://github.com/zarc-labs/ZARC"
+if tomllib is None:  # licensing_inventory.py refuses rather than guessing a revision
+    raise RuntimeError("the site data needs the tomllib stdlib module, which requires "
+                       "Python 3.11; on a lower interpreter the version authority cannot be read")
 with (ROOT / "pyproject.toml").open("rb") as _pyproject:
     VERSION = tomllib.load(_pyproject)["project"]["version"]
-TAG = f"requirements-{VERSION}"
+# The product release and the SRS edition are separate axes. README.md states it
+# ("The software version ... is independent of the requirements revision") and
+# tests/test_version_authority_reconciliation.py enforces it, with the native
+# project version as the edition's authority. Composing this label from VERSION
+# paired the historical commit with a tag name that never existed at it.
+with (ARCH / "baseline.json").open(encoding="utf-8") as _baseline:
+    _BASELINE_RECORD = json.load(_baseline)
+TAG = str(_BASELINE_RECORD["requirements_baseline"]["previous_tag"])
+_NATIVE_EDITION_RE = re.compile(r"project\(\s*ZarcNative\s+VERSION\s+(\d+\.\d+\.\d+)")
+RELEASE_STEM_RE = re.compile(r"\d+\.\d+\.\d+")
+
+
+def srs_edition(root: Path = ROOT) -> str:
+    """The SRS edition named by the native project version; "" when unreadable."""
+    match = _NATIVE_EDITION_RE.search(
+        (root / "src" / "runtime" / "core" / "CMakeLists.txt").read_text(encoding="utf-8"))
+    return match.group(1) if match else ""
+
 
 SCOPES = {
     "H0": ("Local input check", "Run a synthetic, local, read-only scenario on the declared host."),
@@ -619,10 +642,13 @@ def _check(site: Site) -> None:
     if (architecture_requirements["approval_decision"] != decision["status"]
             or architecture_requirements["acceptance_evidence"] != decision["acceptance_evidence"]):
         raise ValueError("architecture and requirements baseline status records differ")
-    if architecture_requirements["version"] != VERSION:
+    edition = srs_edition()
+    stem = RELEASE_STEM_RE.search(str(architecture_requirements["version"]))
+    if not stem or stem.group(0) != edition:
         raise ValueError(
             f"architecture baseline records revision "
-            f"{architecture_requirements['version']!r}, not the declared product version {VERSION!r}"
+            f"{architecture_requirements['version']!r}, which does not name the SRS edition "
+            f"{edition!r} taken from src/runtime/core/CMakeLists.txt"
         )
     owner = site.architecture_baseline.get("maintainer_approval")
     if owner is not None:

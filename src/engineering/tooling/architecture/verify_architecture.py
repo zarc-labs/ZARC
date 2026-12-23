@@ -9,7 +9,10 @@ import csv
 import hashlib
 import json
 import re
-import tomllib
+try:
+    import tomllib
+except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
+    tomllib = None
 from pathlib import Path
 
 from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
@@ -19,10 +22,36 @@ ROOT = Path(__file__).resolve().parents[4]
 ARCH = ROOT / "docs" / "architecture"
 REQ_DIR = ROOT / "docs" / "requirements"
 
+if tomllib is None:  # licensing_inventory.py refuses rather than guessing a revision
+    raise RuntimeError("verify_architecture needs the tomllib stdlib module, which requires "
+                       "Python 3.11; on a lower interpreter the version authority cannot be read")
 # The single version authority for this repository. Every revision check below
 # compares against this value rather than against a version written into prose.
 with (ROOT / "pyproject.toml").open("rb") as _pyproject:
     PRODUCT_VERSION = tomllib.load(_pyproject)["project"]["version"]
+
+# The requirements revision and the architecture baseline name the SRS edition,
+# which is a different axis from the product release: README.md says so outright
+# ("The software version ... is independent of the requirements revision") and
+# tests/test_version_authority_reconciliation.py::test_product_namespace_is_independent
+# refuses a collision. Comparing either of them to PRODUCT_VERSION above made the
+# two guards unsatisfiable at any version number.
+NATIVE_EDITION_RE = re.compile(r"project\(\s*ZarcNative\s+VERSION\s+(\d+\.\d+\.\d+)")
+RELEASE_STEM_RE = re.compile(r"\d+\.\d+\.\d+")
+
+
+def srs_edition() -> str:
+    """The SRS edition named by the native project version; "" when unreadable."""
+    text = (ROOT / "src" / "runtime" / "core" / "CMakeLists.txt").read_text(encoding="utf-8")
+    match = NATIVE_EDITION_RE.search(text)
+    return match.group(1) if match else ""
+
+
+def names_edition(value: object, edition: str) -> bool:
+    """True when a version string's release stem is the edition, qualifier ignored."""
+    match = RELEASE_STEM_RE.match(str(value))
+    return bool(match) and edition != "" and match.group(0) == edition
+
 
 REGISTER_ROW = re.compile(r"^\| (ARC-\d{3}) \| (.*?) \| (.*?) \| (.*?) \|$", re.M)
 
@@ -92,9 +121,9 @@ def verify():
     approval = json.loads(read_text(REQ_DIR / "approval.json"))["decision"]
     if rb.get("approval_decision") != approval.get("status") or rb.get("approval_decision") not in {"APPROVED", "PENDING"}:
         err("baseline.json: approval state differs from the active requirements")
-    if rb.get("version") != PRODUCT_VERSION:
-        err(f"baseline.json: active requirements revision is not the declared "
-            f"product version {PRODUCT_VERSION}")
+    if not names_edition(rb.get("version"), srs_edition()):
+        err(f"baseline.json: active requirements revision does not name the SRS edition "
+            f"{srs_edition()!r} taken from src/runtime/core/CMakeLists.txt")
     if rb.get("approval_decision") == "PENDING" and (rb.get("tag") is not None or rb.get("tag_commit") is not None):
         err("baseline.json: pending revision cannot claim a published tag")
     if rb.get("acceptance_evidence") != "NOT RUN":
@@ -422,10 +451,10 @@ def verify():
                 err(f"28-architecture-finalization.md: {aid} is MET without a link or reproduce command")
         if "acceptance is not run" not in fin_text.lower():
             err("28-architecture-finalization.md: must state that acceptance is NOT RUN")
-        if str(baseline.get("architecture_baseline", "")) != PRODUCT_VERSION:
+        if not names_edition(baseline.get("architecture_baseline", ""), srs_edition()):
             if af_rows.get("AF-15", {}).get("state") == "MET":
                 err("28-architecture-finalization.md: AF-15 cannot be MET while the "
-                    "architecture baseline is not the declared product version")
+                    f"architecture baseline does not name the SRS edition {srs_edition()!r}")
 
 
     return errors
