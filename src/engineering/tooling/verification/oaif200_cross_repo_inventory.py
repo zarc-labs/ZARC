@@ -281,6 +281,12 @@ DECLARED_ADJACENT: tuple[dict, ...] = (
     {"full": "03d5b7f976e3328ef672dcadb142975cbab56c7e", "resolves_in": OAIF, "object_kind": "tree",
      "note": "an OAIF tree object cited as a structural migration identity in "
              "docs/governance/zero-legacy-migration-inventory.json; a tree, not a revision"},
+    {"full": "06a2948302943e924b780a64076124cd7983a967", "resolves_in": OAIF, "object_kind": "commit",
+     "note": "the OAIF `main` branch tip as measured 2026-12-23, recorded in "
+             "docs/governance/oaif-binding-catalog-delta-2026-12-23.json as the revision whose "
+             "binding catalog was observed; it is the dialect 4.0.0 generation ZARC does NOT pin -- "
+             "consumer_cutover is NOT_AUTHORIZED upstream. A branch head, so it decays: re-measure "
+             "with `git ls-remote --heads origin main` rather than treating it as an authority"},
     {"full": "0ce8f09c4cec45225bcf5a1b6b49b0d67f09c5cc", "resolves_in": OAIF, "object_kind": "commit",
      "note": "OAIF commit recorded against task ZL-OA-F-d1bdb4c7 inside the immutable "
              "2026-12-16 task-register branch snapshot"},

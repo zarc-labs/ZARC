@@ -118,6 +118,13 @@ jobs:
       # One module per step is not padding: the map generator reads each executed line, and it read a
       # multi-module continuation as a discovery invocation, which silently reclassified 218 unrelated
       # suites as gated by this workflow. See the comment filter in collect_rules.
+      - name: Assert the vendored OAIF binding catalog and the dated 4.0.0 delta reconcile
+        # The catalog ZARC vendors is review input for a candidate whose consumer cutover is
+        # NOT_AUTHORIZED, so the only safe posture is to keep its internal coherence (executable
+        # slice <=> exercise kind) and the arithmetic of the dated observation record under test.
+        # The suite scans ZARC's own trees for binding ids and excludes its own file from that
+        # scan, so it needs no sibling checkout and reads no 4.0.0 byte.
+        run: python3 -m unittest -v tests.test_oaif200_binding_catalog_accounting
       - name: Assert the OAIF 2.0.0 consumer-pin record and its schema authority
         run: python3 -m unittest -v tests.test_oaif200_candidate_pin
       - name: Assert the cross-repo OAIF revision inventory is current

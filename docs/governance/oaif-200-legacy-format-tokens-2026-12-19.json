@@ -45,7 +45,9 @@
       "zarc-labs/ZARC": {
         "tracked_files": 2874,
         "pre_2_0_0_distinct_tokens": 39,
-        "out_of_band_distinct_tokens": 42,
+        "out_of_band_distinct_tokens": 43,
+        "re_measured_2026_12_23": "MEASURED CORRECTION, fifth pass, 2026-12-23T16:0xZ. The fourth pass recorded 42 distinct out-of-band tokens over 2981 tracked files and that was true of its own tip. docs/governance/oaif-binding-catalog-delta-2026-12-23.json then quoted the format identifier the OAIF main generation publishes for bindings/catalog.json, so the denominator moved 42 to 43 with one row added above in the same change. Re-measured in this worktree with src/engineering/tooling/verification/oaif200_token_census.py: 43 distinct out-of-band tokens, 39 pre-2.0.0, 3 consumer-authored 2.x, over 2987 tracked files; 43 of 43 adjudicated and 0 unadjudicated. The tracked-file denominator also moved from the 2874 this block still shows (a 2026-12-19 measurement of the then tip, kept verbatim because the block records what it measured) to 2987, and neither number is gated: tests/test_oaif200_legacy_token_adjudication.py compares the two token counts and the vendored band only. Register drift caused by recording an observation, not new residue.",
+        "live_disposition_tally_2026_12_23": {"OBSERVED_NOT_ACCEPTED": 1, "RETIRE_AFTER_AUTHORIZATION": 27, "HISTORICAL_AUTHORIZED": 4, "INTENTIONAL_NEGATIVE_CONTROL": 4, "CONSUMER_OWNED_RECORD_SCHEMA": 5, "CURRENT_2_0_0": 2},
         "re_measured_2026_12_19": "MEASURED CORRECTION, second pass. This block shipped as tracked_files 2790, pre_2_0_0_distinct_tokens 17, out_of_band_distinct_tokens 19. Those numbers measured the pre-register tree and cannot survive the package that records them: the census population is git ls-files over every text suffix including docs/governance, and this register plus the corrected matrix and migration prose enumerate every token as literal text, so landing the adjudication made the register itself the largest token site in ZARC. Re-measured at this tip with the census the tree carries (tools/oaif200_token_census.py; the module relocation into src is a separate tooling-layout change this record does not assume) the population is 40 distinct out-of-band tokens, 38 of them pre-2.0.0 and the same 2 consumer-authored 2.x, and 37 of the 40 were already adjudicated - the three genuinely new ones are oaif.candidate-format-tokens/1, oaif.consumer-candidate-pin/1 and oaif.release-gates/1, each now carrying a row. The pre-2.0.0 count moved from 17 to 38 by governance-prose inflation, not by new residue: no token here was introduced by a production path.",
         "consumer_authored_2x_tokens": [
           "draft.oaif.observation/2",
@@ -80,9 +82,28 @@
     "STALE_FIX": "The text is wrong about the present and was corrected in this change.",
     "RETIRE_AFTER_AUTHORIZATION": "Production path that Milestone A may not touch. Not edited here; listed for the owner.",
     "INTENTIONAL_NEGATIVE_CONTROL": "The token is present because a test requires a stale value to be refused. Correcting it would delete a rejection case. Not residue.",
-    "CONSUMER_OWNED_RECORD_SCHEMA": "The token is ZARC's or Studio's own record-format identifier, not an OAIF contract revision. The 'pre-2.0.0 format token' framing is a category error for these; they are kept and are out of scope for OAIF migration in either milestone."
+    "CONSUMER_OWNED_RECORD_SCHEMA": "The token is ZARC's or Studio's own record-format identifier, not an OAIF contract revision. The 'pre-2.0.0 format token' framing is a category error for these; they are kept and are out of scope for OAIF migration in either milestone.",
+    "OBSERVED_NOT_ACCEPTED": "Added 2026-12-23 (see note_2026_12_23). The token is a real upstream contract identifier that ZARC names only while describing a revision it does not pin and has no authority to consume. It is neither residue nor a control: retiring it would delete the observation, and calling it current would claim a cutover that docs/governance/oaif-2-0-0-candidate-pin.json forbids. A row in this class asserts identity and nothing else.",
+    "note_2026_12_23": "The note above describes the vocabulary as the commissioning brief left it. A sixth class became necessary on 2026-12-23 when the binding-catalog delta observation landed: the measured population then contained a token that is upstream's, not consumer-authored, not historical, not stale and not retireable, and forcing it into HISTORICAL_AUTHORIZED would have required this register to assert that a live branch head it merely quoted was a historical record. The six classes above are unchanged."
   },
   "tokens": [
+    {
+      "token": "oaif.binding-catalog/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Introduced 2026-12-23 by docs/governance/oaif-binding-catalog-delta-2026-12-23.json, a dated OBSERVED_NOT_ACCEPTED record that quotes the format identifier the OAIF main generation at 06a29483 publishes for bindings/catalog.json. It is a real upstream contract token, so CONSUMER_OWNED_RECORD_SCHEMA would be a lie, and it is not residue: no ZARC code reads, writes, validates or pins a document carrying it. The census population is git ls-files over every text suffix, so recording an unpinned upstream band necessarily adds a token; this register's own rule (see re_measured_2026_12_19d) is that the PR writing the string adds the row in the same PR. ZARC-Studio was not measured for this token, and the row makes no claim about the Studio population.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-binding-catalog-delta-2026-12-23.json:23"
+          ]
+        }
+      }
+    },
     {
       "token": "oaif.candidate-format-tokens/1",
       "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",

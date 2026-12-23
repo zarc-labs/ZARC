@@ -675,6 +675,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_oaif200_binding_catalog_accounting.py": {
+      "aggregate_only": 0,
+      "specialized": 1,
+      "suites": 1
+    },
     "tests/test_oaif200_candidate_pin.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -3578,6 +3583,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
     ],
+    "tests/test_oaif200_binding_catalog_accounting.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-architecture.yml (module)"
+    ],
     "tests/test_oaif200_candidate_pin.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-architecture.yml (module)"
@@ -3887,9 +3896,9 @@
   "totals": {
     "ci_source_files": 129,
     "discovery_rules": 52,
-    "suites": 630,
+    "suites": 631,
     "suites_only_in_aggregate_campaign": 241,
-    "suites_under_tests": 584,
+    "suites_under_tests": 585,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 261
   },
