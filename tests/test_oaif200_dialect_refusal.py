@@ -38,7 +38,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import unittest
 
@@ -305,18 +304,23 @@ class RefusalQuotationAgreesWithThePin(unittest.TestCase):
 class ObservationReproducesFromTheObjectStore(unittest.TestCase):
     """(g) The saved observation is a measurement, not a hand-list. Sibling read is opt-in."""
 
-    def test_live_remeasure_matches_the_committed_literals(self) -> None:
-        if not OAIF_REPO.is_dir():
-            raise unittest.SkipTest(f"no OAIF object store at {OAIF_REPO} (set OAIF_REPO) to "
-                                    "re-measure the observed main revision; the committed "
-                                    "observation is a saved measurement and needs no checkout")
-        probe = subprocess.run(["git", "-C", str(OAIF_REPO), "rev-parse", "--verify",
-                                pin_observed_ref()], capture_output=True, text=True)
-        if probe.returncode != 0:
-            raise unittest.SkipTest(f"{OAIF_REPO} does not resolve {pin_observed_ref()}; nothing "
-                                    "to re-measure the observation against")
+    def test_remeasure_at_the_bound_revision_reproduces_the_literals(self) -> None:
+        """Reproduction is scoped to the commit the literals were taken from.
+
+        That is the target the claim record's own ``re_check.precondition`` names, and the only one
+        a saved measurement can be checked against: a re-measure of ``refs/heads/main`` in a
+        repository this one does not own cannot refute a measurement of a fixed commit, it can only
+        report that time has passed. See ``test_the_live_branch_drift_is_disclosed_not_assumed``.
+        """
+        repo = _sibling_or_skip("re-measure the observed revision")
         from engineering.tooling.verification import oaif_format_tokens as T
-        measured = T.measure_upstream_dialects()
+        try:
+            measured = T.measure_upstream_dialects()
+        except LookupError as exc:
+            raise unittest.SkipTest(f"{repo} does not hold the observed revision "
+                                    f"{T.UPSTREAM_OBSERVATION_REVISION}: {exc}")
+        self.assertEqual(measured["revision"], T.UPSTREAM_OBSERVATION_REVISION,
+                         "the default re-measure must target the recorded commit, not a branch")
         self.assertEqual(measured["schema_consts"], T.UPSTREAM_OBSERVED_SCHEMA_CONSTS)
         self.assertEqual(measured["document_format_tokens"],
                          sorted(T.UPSTREAM_OBSERVED_DOCUMENT_FORMAT_TOKENS))
@@ -325,6 +329,94 @@ class ObservationReproducesFromTheObjectStore(unittest.TestCase):
         self.assertEqual(measured["version"], T.UPSTREAM_OBSERVATION_RELEASE["VERSION"])
         for gate in ("normative_admission", "release_authorization", "consumer_cutover"):
             self.assertEqual(measured["gates"][gate], T.UPSTREAM_OBSERVATION_GATES[gate], gate)
+
+    def test_the_remeasure_is_revision_sensitive_not_a_saved_constant(self) -> None:
+        """The reproduction above is only evidence if the instrument really reads its target.
+
+        The pinned candidate baseline is a different revision with a genuinely different dialect
+        surface, so a re-measure there must disagree with the saved observation on at least one
+        asserted field. If the two ever agree, the equality test proves nothing.
+        """
+        repo = _sibling_or_skip("re-measure at the pinned revision")
+        from engineering.tooling.verification import oaif_format_tokens as T
+        pinned = _pinned_revision()
+        self.assertNotEqual(pinned, T.UPSTREAM_OBSERVATION_REVISION)
+        try:
+            other = T.measure_upstream_dialects(revision=pinned)
+        except LookupError as exc:
+            raise unittest.SkipTest(f"{repo} does not hold the pinned revision {pinned}: {exc}")
+        self.assertEqual(other["revision"], pinned,
+                         "the instrument ignored the revision it was given")
+        saved_pairs = (("schema_consts", T.UPSTREAM_OBSERVED_SCHEMA_CONSTS),
+                       ("document_format_tokens", sorted(T.UPSTREAM_OBSERVED_DOCUMENT_FORMAT_TOKENS)),
+                       ("document_format_near_misses",
+                        [row["value"] for row in T.UPSTREAM_OBSERVED_FORMAT_NEAR_MISSES]),
+                       ("version", T.UPSTREAM_OBSERVATION_RELEASE["VERSION"]))
+        disagreeing = [name for name, saved in saved_pairs if other[name] != saved]
+        self.assertTrue(disagreeing,
+                        "a re-measure at the pinned revision matched the saved observation on every "
+                        "field, so the reproduction test is vacuous")
+
+    def test_the_live_branch_drift_is_disclosed_not_assumed(self) -> None:
+        """Ask the currency question separately, and never let it impersonate a reproduction.
+
+        When the upstream branch moves, the saved observation is stale, not false: the claim record
+        is classified ``HISTORICAL_IMMUTABLE`` and states the revision it was taken at. So a
+        disagreement here is surfaced as a skip naming the live commit and the exact drifting
+        fields, which keeps the finding in the CI log without coupling this repository's verdict to
+        a branch another programme rewrites.
+        """
+        repo = _sibling_or_skip("re-measure the live upstream branch")
+        from engineering.tooling.verification import oaif_format_tokens as T
+        try:
+            live = T.measure_upstream_dialects(revision=pin_observed_ref())
+        except LookupError as exc:
+            raise unittest.SkipTest(f"{repo} does not resolve {pin_observed_ref()}: {exc}")
+        observed_rev = T.UPSTREAM_OBSERVATION_REVISION
+        if live["revision"] == observed_rev:
+            return
+        stale = [f"revision {observed_rev[:9]} -> {live['revision'][:9]}"]
+        saved_consts = T.UPSTREAM_OBSERVED_SCHEMA_CONSTS
+        live_consts = live["schema_consts"]
+        for token in sorted(set(saved_consts) | set(live_consts)):
+            if saved_consts.get(token) != live_consts.get(token):
+                stale.append(f"schema_consts[{token}] observed={saved_consts.get(token)} "
+                             f"now={live_consts.get(token)}")
+        saved_tokens = sorted(T.UPSTREAM_OBSERVED_DOCUMENT_FORMAT_TOKENS)
+        if live["document_format_tokens"] != saved_tokens:
+            gone = sorted(set(saved_tokens) - set(live["document_format_tokens"]))
+            added = sorted(set(live["document_format_tokens"]) - set(saved_tokens))
+            stale.append(f"document_format_tokens gone={gone} added={added}")
+        saved_near = [row["value"] for row in T.UPSTREAM_OBSERVED_FORMAT_NEAR_MISSES]
+        if live["document_format_near_misses"] != saved_near:
+            stale.append(f"document_format_near_misses {saved_near} -> "
+                         f"{live['document_format_near_misses']}")
+        saved_version = T.UPSTREAM_OBSERVATION_RELEASE["VERSION"]
+        if live["version"] != saved_version:
+            stale.append(f"version {saved_version} -> {live['version']}")
+        for gate in ("normative_admission", "release_authorization", "consumer_cutover"):
+            if live["gates"].get(gate) != T.UPSTREAM_OBSERVATION_GATES[gate]:
+                stale.append(f"gates.{gate} observed={T.UPSTREAM_OBSERVATION_GATES[gate]} "
+                             f"now={live['gates'].get(gate)}")
+        joining = "; ".join(stale)
+        raise unittest.SkipTest("the upstream branch moved since the observation was taken, so the "
+                                "saved literals are STALE for " + pin_observed_ref() + " and the "
+                                "immutable claim record must not be rewritten to chase a branch this "
+                                "repository does not own. Drifting fields: " + joining)
+
+    def test_the_default_remeasure_targets_a_commit_not_a_branch(self) -> None:
+        """Keep this repository's verdict off a branch this repository does not own.
+
+        Coupling the re-measure default to ``refs/heads/main`` made the gate fail whenever an unrelated
+        upstream programme rewrote that branch, which reads as a ZARC defect and is not one. The default
+        target is the recorded commit; the branch stays a documented drift question.
+        """
+        from engineering.tooling.verification import oaif_format_tokens as T
+        source = Path(T.__file__).read_text(encoding="utf-8")
+        body = source.split("def measure_upstream_dialects", 1)[1].split("\n\ndef ", 1)[0]
+        assert "revision or UPSTREAM_OBSERVATION_REF" not in body, body[:400]
+        assert "revision or UPSTREAM_OBSERVATION_REVISION" in body, body[:400]
+        assert T.UPSTREAM_OBSERVATION_REF != T.UPSTREAM_OBSERVATION_REVISION
 
     def test_the_observed_revision_is_not_the_pinned_revision(self) -> None:
         """If these ever agree, the observation stops being an observation."""
@@ -335,6 +427,19 @@ class ObservationReproducesFromTheObjectStore(unittest.TestCase):
 def pin_observed_ref() -> str:
     from engineering.tooling.verification import oaif_format_tokens as T
     return T.UPSTREAM_OBSERVATION_REF
+
+
+def _sibling_or_skip(purpose: str) -> str:
+    """Path to a readable OAIF object store, or a skip naming why there is not one.
+
+    The observation is a *saved* measurement, so the record build and every read path in this
+    repository work without a sibling clone; only re-measurement needs one.
+    """
+    if not OAIF_REPO.is_dir():
+        raise unittest.SkipTest(f"no OAIF object store at {OAIF_REPO} (set OAIF_REPO) to {purpose}; "
+                                "the committed observation is a saved measurement and needs no "
+                                "checkout")
+    return str(OAIF_REPO)
 
 
 def _pinned_revision() -> str:

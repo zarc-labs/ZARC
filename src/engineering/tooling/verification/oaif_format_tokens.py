@@ -383,6 +383,15 @@ def _sibling_repo_path(repo=None) -> pathlib.Path:
 def measure_upstream_dialects(repo=None, revision=None) -> dict:
     """Re-run the observation above against the sibling object store. Read-only.
 
+    The default target is ``UPSTREAM_OBSERVATION_REVISION``, the exact commit the literals below
+    were taken from, which is what the claim record's own ``re_check.precondition`` asks for
+    ("OAIF_REPO resolves to a clone holding the revision"). It is deliberately *not*
+    ``UPSTREAM_OBSERVATION_REF``: a re-measure of a mutable branch cannot refute a saved
+    measurement of a fixed one, and ``refs/heads/main`` of a repository this one does not own moves
+    between runs. Pass ``revision=UPSTREAM_OBSERVATION_REF`` to ask the separate question of
+    whether the observation is still current, which is a drift report, not a reproduction test.
+
+
     Callers that must survive a missing clone guard this with ``unittest.SkipTest``; the committed
     observation is the saved result and :func:`build_record` never calls this. Only ``git
     rev-parse``, ``git ls-tree``, ``git show`` and ``git grep`` are issued against a revision, so
@@ -397,10 +406,10 @@ def measure_upstream_dialects(repo=None, revision=None) -> dict:
         return subprocess.run(("git", "-C", str(root)) + args,
                               capture_output=True, text=True, encoding="utf-8").stdout
 
-    probe = run("rev-parse", "--verify", revision or UPSTREAM_OBSERVATION_REF)
+    target = revision or UPSTREAM_OBSERVATION_REVISION
+    probe = run("rev-parse", "--verify", target)
     if not probe.strip() or len(probe.strip()) != 40:
-        raise LookupError(f"no OAIF object store at {root} resolving "
-                          f"{revision or UPSTREAM_OBSERVATION_REF}")
+        raise LookupError(f"no OAIF object store at {root} resolving {target}")
     rev = probe.strip()
     schema_consts = {}
     for name in run("ls-tree", "--name-only", "-r", f"{rev}:schemas").split():
