@@ -1295,5 +1295,72 @@ class CheckoutMocking200Tests(unittest.TestCase):
             self.assertEqual(result["verdict"], "PIN_BLOCKED")
 
 
+class CandidateIdentitySingleSourceTests(unittest.TestCase):
+    """CI must read the pinned revision from the authority record, not restate it.
+
+    `verify-repository-inventory.yml` carried `OAIF_FROZEN_CANDIDATE=932cdee7…` twice, above a
+    comment asserting "there is no OAIF pin file to detach against, so the candidate identity is
+    stated here". That premise died when this record landed: a workflow-side literal is a second
+    pin of the same revision, and a second pin with no checker is the drift this repository keeps
+    having to repair -- `tests/test_studio_pin_shared_gate.py` exists for exactly the same reason on
+    the Studio side ("no workflow reimplements the lag arithmetic"). Measured before the change: the
+    literal appeared at `verify-repository-inventory.yml:89` and `:125`, in a file whose digest is
+    pinned by `docs/governance/automation-surface-pin-register.json`, so nothing compared it to
+    `upstream.revision` here.
+    """
+
+    WORKFLOW = (Path(__file__).resolve().parents[1] / ".github" / "workflows" /
+                "verify-repository-inventory.yml")
+    ASSIGNMENT = re.compile(r"OAIF_FROZEN_CANDIDATE=[0-9a-f]{40}")
+    SHAPE_GUARD = 'if [[ ! "$OAIF_FROZEN_CANDIDATE" =~ ^[0-9a-f]{40}$ ]]'
+
+    def workflow_text(self) -> str:
+        self.assertTrue(self.WORKFLOW.is_file(), f"{self.WORKFLOW} moved")
+        return self.WORKFLOW.read_text(encoding="utf-8")
+
+    def test_the_identity_is_read_from_the_authority_record(self):
+        text = self.workflow_text()
+        self.assertIn("oaif-2-0-0-candidate-pin.json", text,
+                      "the inventory workflow no longer names the pin record it reads")
+        self.assertIn('["upstream"]["revision"]', text,
+                      "the workflow reads the candidate identity from somewhere other than "
+                      "upstream.revision")
+        self.assertEqual(self.ASSIGNMENT.findall(text), [],
+                         "a 40-hex candidate identity is hardcoded in the inventory workflow, "
+                         "which makes it a second pin with no checker")
+
+    def test_both_legs_refuse_an_identity_the_record_did_not_yield(self):
+        # An empty read under `set -u` is a red step, but a red step whose message is
+        # `git cat-file -e ^{commit}` describes a missing commit rather than a missing pin. Both
+        # consumers of the value guard its shape at the point of use.
+        text = self.workflow_text()
+        self.assertEqual(text.count(self.SHAPE_GUARD), 2,
+                         "a leg consumes OAIF_FROZEN_CANDIDATE without refusing a non-40-hex read")
+        self.assertEqual(text.count('printf \'OAIF_FROZEN_CANDIDATE=%s\\n\' "$OAIF_FROZEN_CANDIDATE" '
+                                    '>> "$GITHUB_ENV"'), 1,
+                         "the identity is exported more than once, so the two legs can disagree")
+        self.assertIn('OAIF_FROZEN_CANDIDATE="${OAIF_FROZEN_CANDIDATE:-}"', text,
+                      "the second leg reads an unset variable instead of the exported identity")
+
+    def test_the_record_the_workflow_reads_still_names_the_pinned_revision(self):
+        # The value half of the claim: the key path the workflow follows resolves, and to the
+        # revision every other site binds to.
+        record = json.loads((Path(__file__).resolve().parents[1] / "docs" / "governance" /
+                            "oaif-2-0-0-candidate-pin.json").read_text(encoding="utf-8"))
+        revision = record["upstream"]["revision"]
+        self.assertRegex(revision, r"^[0-9a-f]{40}$")
+        self.assertEqual(revision, CANDIDATE_COMMIT)
+
+    def test_the_literal_this_change_removed_would_still_be_caught(self):
+        # Known-answer control for the refusal above: without it, a pattern that stopped matching
+        # anything would read as a pass on an empty result.
+        self.assertEqual(self.ASSIGNMENT.findall(
+            "run: |\n  OAIF_FROZEN_CANDIDATE=932cdee7d47ff94adbf844ca27daca90bb932a30\n"),
+            ["OAIF_FROZEN_CANDIDATE=932cdee7d47ff94adbf844ca27daca90bb932a30"])
+        self.assertIn(self.SHAPE_GUARD,
+                      '          ' + self.SHAPE_GUARD + '; then\n            exit 1\n          fi')
+        self.assertNotIn(self.SHAPE_GUARD, "run: |\n  git cat-file -e \"$X^{commit}\"\n")
+
+
 if __name__ == "__main__":
     unittest.main()

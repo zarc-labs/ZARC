@@ -80,13 +80,26 @@ jobs:
           # so no OAIF revision is "consumed" as files. The revisions actually resolved
           # are the ones recorded per leg in docs/governance/zero-legacy-migration-inventory.json,
           # which is migration-references' INVENTORY input (migration_references.py:10).
-          # Unlike the Studio steps above, there is no OAIF pin file to detach against,
-          # so the candidate identity is stated here and written to the job summary.
+          # The candidate identity is READ from the authority record instead of restated
+          # here. A literal in this file would be a second pin competing with
+          # docs/governance/oaif-2-0-0-candidate-pin.json, whose `upstream.revision` is the
+          # value tests/test_oaif200_candidate_pin.py binds to checkout.CANDIDATE_COMMIT; a
+          # workflow-side copy drifts silently the moment the record moves, and an
+          # unenforced copy reads as a gate while proving nothing.
           # OAIF 2.0.0 is a review candidate only: this records identity, it authorizes
           # nothing and cut over nothing. The frozen candidate is a permanent ancestor of
           # OAIF main, so the existence check below fails only if that commit were really
           # gone, which is the answer we want rather than a silent pass.
-          OAIF_FROZEN_CANDIDATE=932cdee7d47ff94adbf844ca27daca90bb932a30
+          OAIF_FROZEN_CANDIDATE="$(python3 -c 'import json; print(json.load(open("docs/governance/oaif-2-0-0-candidate-pin.json"))["upstream"]["revision"])')"
+          # An empty read must not become `git cat-file -e ^{commit}`: fail here, loudly,
+          # naming the record that did not yield a revision.
+          if [[ ! "$OAIF_FROZEN_CANDIDATE" =~ ^[0-9a-f]{40}$ ]]; then
+            printf '::error::oaif-2-0-0-candidate-pin.json yielded no 40-hex upstream.revision (observed: %s)\n' "$OAIF_FROZEN_CANDIDATE"
+            exit 1
+          fi
+          # One read per job; the anti-tautology leg below consumes the same value instead of
+          # restating it, so the two legs cannot disagree about which revision they audited.
+          printf 'OAIF_FROZEN_CANDIDATE=%s\n' "$OAIF_FROZEN_CANDIDATE" >> "$GITHUB_ENV"
           git -C "$RUNNER_TEMP/migration-oaif" cat-file -e "${OAIF_FROZEN_CANDIDATE}^{commit}"
           {
             echo "### OAIF revision consumed by this gate"
@@ -122,7 +135,14 @@ jobs:
         # docs/oaif-review-pin.json stays in force.
         run: |
           set -euo pipefail
-          OAIF_FROZEN_CANDIDATE=932cdee7d47ff94adbf844ca27daca90bb932a30
+          # Consumes the identity the step above read from
+          # docs/governance/oaif-2-0-0-candidate-pin.json and exported through $GITHUB_ENV;
+          # a literal here would be a second pin of the same revision.
+          OAIF_FROZEN_CANDIDATE="${OAIF_FROZEN_CANDIDATE:-}"
+          if [[ ! "$OAIF_FROZEN_CANDIDATE" =~ ^[0-9a-f]{40}$ ]]; then
+            printf '::error::OAIF_FROZEN_CANDIDATE is not a 40-hex revision (observed: %s); the identity step above did not export it\n' "$OAIF_FROZEN_CANDIDATE"
+            exit 1
+          fi
           test -d "$RUNNER_TEMP/migration-oaif/.git"
           git -C "$RUNNER_TEMP/migration-oaif" cat-file -e "${OAIF_FROZEN_CANDIDATE}^{commit}"
           verdict="$(python3 -m engineering.tooling.verification.oaif_vendor \
