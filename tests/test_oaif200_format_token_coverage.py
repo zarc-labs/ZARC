@@ -242,5 +242,77 @@ class EvidenceClassesNotInflated(unittest.TestCase):
         self.assertIn("not upstream bytes", self.fixture["claim_limit"])
 
 
+class UpstreamDialectClaimLivesAsData(unittest.TestCase):
+    """Pin the shape of the collision fix, not just its green colour.
+
+    The observed upstream release identity is byte-identical to the declared ZARC product version
+    after main's 4.0.0 declaration, so it may not sit in ``src/**/*.py`` as a quoted literal:
+    ``tests/test_version_authority.py`` refuses that shape and cannot tell the two axes apart. The
+    claim therefore lives under ``docs/governance/`` and the module loads it. These three checks are
+    what stop that arrangement from decaying silently: a future agent who re-inlines the literal
+    breaks the version guard, and one who lets the record and the module disagree about which
+    revision was observed breaks the first check here.
+    """
+
+    def test_the_module_exports_exactly_what_the_record_carries(self) -> None:
+        path = REPO_ROOT / T.UPSTREAM_DIALECT_CLAIM_RECORD
+        self.assertTrue(path.is_file(), f"{T.UPSTREAM_DIALECT_CLAIM_RECORD} is missing; the module "
+                                        "refuses to fall back to a literal, so so does everything "
+                                        "that reads the coverage record")
+        import json as _json
+        document = _json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(dict(document["release"], read_from=tuple(document["release"]["read_from"])),
+                         dict(T.UPSTREAM_OBSERVATION_RELEASE))
+        self.assertEqual(document["upstream_gates"], dict(T.UPSTREAM_OBSERVATION_GATES))
+        self.assertEqual(document["observed_at"]["revision"], T.UPSTREAM_OBSERVATION_REVISION)
+        self.assertFalse(document["observed_at"]["revision_is_a_pin"])
+
+    def test_the_claim_refuses_a_revision_other_than_the_observed_one(self) -> None:
+        """The binding is enforced by execution, and the same call succeeds against the real tree."""
+        import json as _json
+        import tempfile
+        from unittest import mock
+
+        document = _json.loads((REPO_ROOT / T.UPSTREAM_DIALECT_CLAIM_RECORD)
+                               .read_text(encoding="utf-8"))
+        document["observed_at"]["revision"] = "f" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = Path(tmp) / T.UPSTREAM_DIALECT_CLAIM_RECORD
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_text(_json.dumps(document), encoding="utf-8")
+            with mock.patch.object(T, "REPO", Path(tmp)):
+                with self.assertRaises(RuntimeError) as caught:
+                    T.upstream_dialect_claim()
+            self.assertIn("cannot be carried under another", str(caught.exception))
+        # Positive control: the untampered tree passes through the same code path.
+        self.assertEqual(T.upstream_dialect_claim()["observed_at"]["revision"],
+                         T.UPSTREAM_OBSERVATION_REVISION)
+
+    def test_the_pattern_that_moved_the_claim_still_bites(self) -> None:
+        """Prove the reason is live rather than historical: scan, then match the pattern somewhere."""
+        import re
+        import subprocess
+
+        number = T.UPSTREAM_OBSERVATION_RELEASE["VERSION"]
+        literal = re.compile(rf"""["']{re.escape(number)}["']""")
+        tracked = subprocess.run(("git", "ls-files", "-z"), cwd=str(REPO_ROOT), capture_output=True)
+        paths = [p for p in tracked.stdout.decode("utf-8", "replace").split("\0") if p]
+        offenders = [f"{rel}:{lineno}" for rel in paths
+                     if rel.startswith("src/") and rel.endswith(".py")
+                     for lineno, line in enumerate(
+                         (REPO_ROOT / rel).read_text(encoding="utf-8", errors="replace")
+                         .splitlines(), 1)
+                     if literal.search(line)]
+        self.assertEqual([], offenders,
+                         f"the observed release number is spelled as a bare literal in live source "
+                         f"again: {offenders}")
+        hits = [rel for rel in paths
+                if rel.startswith("docs/governance/") and (REPO_ROOT / rel).is_file()
+                and literal.search((REPO_ROOT / rel).read_text(encoding="utf-8", errors="replace"))]
+        self.assertIn(T.UPSTREAM_DIALECT_CLAIM_RECORD, hits,
+                      "the pattern matched no governance record at all, so the check above is "
+                      "vacuous rather than satisfied")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

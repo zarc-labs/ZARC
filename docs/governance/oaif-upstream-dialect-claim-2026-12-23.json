@@ -56,7 +56,8 @@
   "re_check": {
     "command": "python -c \"from engineering.tooling.verification.oaif_format_tokens as T; print(T.measure_upstream_dialects())\"",
     "precondition": "OAIF_REPO resolves to a clone holding the revision",
-    "on_drift": "The instrument refuses: a moved upstream release identity means the carried claim and the observed ref disagree, which is a finding about the observation, not a reason to edit this file to match a mutable ref."
+    "on_drift": "`measure_upstream_dialects()` returns what the object store says and nothing in the module compares it, because the record build must reproduce byte-for-byte without a sibling clone. tests/test_oaif200_dialect_refusal.py performs the comparison and fails on any difference between this claim and the measured version or gate states. A drift is a finding about the observation, not a reason to edit this file to match a mutable ref.",
+    "refuser": "tests.test_oaif200_dialect_refusal (behind a SkipTest naming OAIF_REPO)"
   },
   "non_claims": [
     "No pin moves: docs/governance/oaif-2-0-0-candidate-pin.json stays the only ZARC authority and still names 932cdee7d47ff94adbf844ca27daca90bb932a30.",
