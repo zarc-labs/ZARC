@@ -40,7 +40,7 @@ class AllOfTests(unittest.TestCase):
         self.assertEqual([e for e in errors if "allOf" in e or "type" in e], errors)
         self.assertTrue(any("type" in e for e in errors), errors)
 
-    def test_an_empty_or_non_array_allOf_is_refused(self):
+    def test_an_empty_or_non_array_allof_is_refused(self):
         for schema in ({"allOf": []}, {"allOf": {"type": "object"}}, {"allOf": {}}):
             with self.subTest(schema=schema):
                 with self.assertRaises(SchemaError):
@@ -58,7 +58,7 @@ class AnyOfTests(unittest.TestCase):
         errors = validate(True, schema)
         self.assertIn("anyOf", " ".join(errors))
 
-    def test_anyOf_is_inclusive_where_oneOf_is_exclusive(self):
+    def test_anyof_is_inclusive_where_oneof_is_exclusive(self):
         # Both branches match an integer that is also a small integer; oneOf would
         # refuse it. Asserting the difference keeps the two implementations from
         # collapsing into one another.

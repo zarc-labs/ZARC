@@ -78,7 +78,7 @@ CONTRACT_MODULE = (Path(__file__).resolve().parents[1] / "src" / "engineering" /
 #: ``ContractRefusal(where, message, rule)`` argument in the module; ``OAIF2-029``
 #: has no call site at all -- it is the module's claim that ``external`` types are
 #: reported and never resolved -- so it gets a behavioural row rather than a
-#: refusal row, and ``test_OAIF2_029_and_the_prose_delegations_raise_no_rule_id_anywhere``
+#: refusal row, and ``test_oaif2_029_and_the_prose_delegations_raise_no_rule_id_anywhere``
 #: keeps that distinction from being quietly upgraded.
 COVERED_RULES = ("OAIF2-004", "OAIF2-005", "OAIF2-006", "OAIF2-007", "OAIF2-008",
                  "OAIF2-009", "OAIF2-010", "OAIF2-011", "OAIF2-012", "OAIF2-014",
@@ -211,7 +211,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
     """One conforming control plus one single-field refusal per enforced rule id."""
 
     # -- OAIF2-004: closed objects -------------------------------------------
-    def test_OAIF2_004_closed_object_rejects_an_unknown_top_level_field(self):
+    def test_oaif2_004_closed_object_rejects_an_unknown_top_level_field(self):
         """A field the shape does not declare is a refusal, not something to ignore.
 
         Skipping unknown keys is how a consumer ends up reading meaning into a
@@ -222,7 +222,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             label="unknown top-level field", baseline_name="temperature",
                             path="status")
 
-    def test_OAIF2_004_also_covers_missing_fields_enums_and_the_type_kind_set(self):
+    def test_oaif2_004_also_covers_missing_fields_enums_and_the_type_kind_set(self):
         # The same id has thirteen call sites. A row that tests one leaves the
         # others free to drift, so the four shapes that matter most are pinned here.
         self.assert_refused(without_field("temperature", "description"), rule="OAIF2-004",
@@ -239,7 +239,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             rule="OAIF2-004", where="members.temperature",
                             fragment="unknown field(s) 'direction'", label="invented member field")
 
-    def test_OAIF2_004_stays_closed_except_under_extensions(self):
+    def test_oaif2_004_stays_closed_except_under_extensions(self):
         """Positive control in the opposite direction: ``extensions.*`` payloads are
         the one place OAIF leaves an object open. A validator that closed that too
         would refuse legal contracts, which is the other way to be wrong."""
@@ -248,7 +248,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assert_conforms(document, label="open extension payload")
 
     # -- OAIF2-005: format dialect, identity and naming ----------------------
-    def test_OAIF2_005_refuses_every_format_dialect_other_than_the_candidate(self):
+    def test_oaif2_005_refuses_every_format_dialect_other_than_the_candidate(self):
         self.assert_refused(with_field("temperature", "format", "oaif/2.0.1"),
                             rule="OAIF2-005", where="format", fragment="must be the constant",
                             label="format dialect", baseline_name="temperature", path="format")
@@ -262,7 +262,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assertEqual(FORMAT_DIALECT, "oaif/2.0.0",
                          "the one accepted dialect is a constant, and this row is its pin")
 
-    def test_OAIF2_005_also_governs_the_identifier_and_the_padded_version(self):
+    def test_oaif2_005_also_governs_the_identifier_and_the_padded_version(self):
         self.assert_refused(with_field("temperature", "version", "01.0.0"), rule="OAIF2-005",
                             where="version", fragment="MAJOR.MINOR.PATCH without leading zeros",
                             label="padded version", baseline_name="temperature", path="version")
@@ -283,13 +283,13 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             fragment="namespaced extension key", label="non-domain extension key")
 
     # -- OAIF2-006: the closed type graph ------------------------------------
-    def test_OAIF2_006_refuses_an_unresolved_member_type(self):
+    def test_oaif2_006_refuses_an_unresolved_member_type(self):
         self.assert_refused(with_field("stateful", "members.current.type", "Modes"),
                             rule="OAIF2-006", where="members.current.type",
                             fragment="unresolved type Modes", label="unresolved reference",
                             baseline_name="stateful", path="members.current.type")
 
-    def test_OAIF2_006_also_refuses_a_cycle_and_a_reserved_primitive_name(self):
+    def test_oaif2_006_also_refuses_a_cycle_and_a_reserved_primitive_name(self):
         loop = baseline("stateful")
         loop["types"] = {"Mode": {"kind": "nullable", "value": "Mode"}}
         self.assert_refused(loop, rule="OAIF2-006", where="types.Mode.value",
@@ -304,7 +304,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assertNotIn("string", PRIMITIVES, "an invented primitive spelling is not admitted")
 
     # -- OAIF2-007: bounded integers, counts and depth -----------------------
-    def test_OAIF2_007_refuses_an_out_of_range_integer_bound(self):
+    def test_oaif2_007_refuses_an_out_of_range_integer_bound(self):
         self.assert_refused(with_field("simulator", "types.Scenario.max_bytes", 0),
                             rule="OAIF2-007", where="types.Scenario.max_bytes",
                             fragment="expected a bounded integer of at least 1",
@@ -326,7 +326,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                 self.assertEqual(caught.exception.rule, "OAIF2-007")
                 self.assertIn("bounded integer of at least 1", caught.exception.reason)
 
-    def test_OAIF2_007_bounds_entry_counts_and_duplicate_enum_codes(self):
+    def test_oaif2_007_bounds_entry_counts_and_duplicate_enum_codes(self):
         # An absent ``members`` is OAIF2-004's business (the field is required); the
         # count bound only speaks when the object is there and empty.
         self.assert_refused(with_field("temperature", "members", {}), rule="OAIF2-007",
@@ -343,7 +343,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             fragment="duplicate enum code", label="duplicate enum code",
                             baseline_name="stateful", path="types.Mode.values.demo")
 
-    def test_OAIF2_007_type_graph_depth_is_bounded_at_exactly_sixty_four(self):
+    def test_oaif2_007_type_graph_depth_is_bounded_at_exactly_sixty_four(self):
         """A boundary pair. A ceiling tested on one side only can be wrong in either
         direction: too small refuses legal contracts, too large lets a consumer walk
         an unbounded graph."""
@@ -368,14 +368,14 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assertIn("type graph depth exceeds 64", caught.exception.reason)
 
     # -- OAIF2-008: exact quantities -----------------------------------------
-    def test_OAIF2_008_refuses_reversed_range_endpoints(self):
+    def test_oaif2_008_refuses_reversed_range_endpoints(self):
         self.assert_refused(with_field("temperature", "members.temperature.range",
                                        ["85", "-40"]),
                             rule="OAIF2-008", where="members.temperature.range",
                             fragment="range endpoints reversed", label="reversed range",
                             baseline_name="temperature", path="members.temperature.range")
 
-    def test_OAIF2_008_refuses_noncanonical_and_inexact_quantity_spellings(self):
+    def test_oaif2_008_refuses_noncanonical_and_inexact_quantity_spellings(self):
         for endpoints, index, fragment in (
                 (["-0", "85"], 0, "canonical exact decimal or reduced rational"),
                 (["-40", "85.0"], 1, "canonical exact decimal or reduced rational"),
@@ -398,14 +398,14 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                                         ["-40", "3/2"]),
                              label="reduced rational upper bound")
 
-    def test_OAIF2_008_refuses_a_range_the_base_cannot_hold(self):
+    def test_oaif2_008_refuses_a_range_the_base_cannot_hold(self):
         document = baseline("stateful")
         document["members"]["pressure"] = {"kind": "property", "type": "uint8", "access": "read",
                                            "range": ["0", "300"]}
         self.assert_refused(document, rule="OAIF2-008", where="members.pressure.range",
                             fragment="range not representable by uint8", label="uint8 overflow")
 
-    def test_OAIF2_008_refuses_a_unit_or_range_on_a_non_numeric_type(self):
+    def test_oaif2_008_refuses_a_unit_or_range_on_a_non_numeric_type(self):
         self.assert_refused(with_field("temperature", "members.temperature.type", "bool"),
                             rule="OAIF2-008", where="members.temperature",
                             fragment="unit/range requires numeric scalar",
@@ -413,14 +413,14 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             path="members.temperature.type")
 
     # -- OAIF2-009: the five member kinds ------------------------------------
-    def test_OAIF2_009_refuses_a_member_kind_outside_the_five(self):
+    def test_oaif2_009_refuses_a_member_kind_outside_the_five(self):
         self.assert_refused(with_field("temperature", "members.temperature.kind", "signal"),
                             rule="OAIF2-009", where="members.temperature",
                             fragment="member kind 'signal' is outside the closed set",
                             label="invented member kind", baseline_name="temperature",
                             path="members.temperature.kind")
 
-    def test_OAIF2_009_names_state_and_direction_as_the_two_inventions_it_refuses(self):
+    def test_oaif2_009_names_state_and_direction_as_the_two_inventions_it_refuses(self):
         """The prose is load-bearing: 1.x readers arrive with ``state`` members and
         ``direction`` fields, and a refusal that does not say so reads as a bug."""
         for kind in ("state", "stateful", "direction"):
@@ -439,14 +439,14 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                          "of this id is untested and the refusal proves nothing")
 
     # -- OAIF2-010: asynchronous members need a delivery facet ---------------
-    def test_OAIF2_010_refuses_an_asynchronous_member_without_a_delivery_facet(self):
+    def test_oaif2_010_refuses_an_asynchronous_member_without_a_delivery_facet(self):
         self.assert_refused(with_field("stateful", "members.set_mode.execution", "async"),
                             rule="OAIF2-010", where="members.set_mode",
                             fragment="asynchronous member requires delivery facet",
                             label="async without delivery", baseline_name="stateful",
                             path="members.set_mode.execution")
 
-    def test_OAIF2_010_is_about_the_facet_and_not_about_asynchrony(self):
+    def test_oaif2_010_is_about_the_facet_and_not_about_asynchrony(self):
         """The separating control: the candidate ships an action and can carry an
         async operation *with* a delivery facet, and both pass. Without this row a
         refusal from some other rule could be quoted as evidence for this one."""
@@ -461,7 +461,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assert_conforms(document, label="async operation with delivery facet")
 
     # -- OAIF2-011: profile obligations --------------------------------------
-    def test_OAIF2_011_refuses_a_profile_outside_the_closed_registry(self):
+    def test_oaif2_011_refuses_a_profile_outside_the_closed_registry(self):
         document = _set(baseline("embedded"), "profiles",
                         list(baseline("embedded")["profiles"]) + ["quantum"])
         self.assert_refused(document, rule="OAIF2-011", where="profiles",
@@ -469,7 +469,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             baseline_name="embedded", path="profiles")
         self.assertEqual(len(PROFILES), 19, "the id's own message cites a 19-profile ceiling")
 
-    def test_OAIF2_011_also_refuses_duplicates_and_an_unmet_facet_obligation(self):
+    def test_oaif2_011_also_refuses_duplicates_and_an_unmet_facet_obligation(self):
         self.assert_refused(_set(baseline("embedded"), "profiles",
                                  ["embedded", "embedded", "realtime", "streaming"]),
                             rule="OAIF2-011", where="profiles",
@@ -489,7 +489,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             label="streaming without a stream member",
                             baseline_name="embedded", path="members.speed.kind")
 
-    def test_OAIF2_011_refuses_a_state_profile_that_disagrees_with_the_state_facet(self):
+    def test_oaif2_011_refuses_a_state_profile_that_disagrees_with_the_state_facet(self):
         """A profile is a claim about the facets, so the two have to agree in both
         directions. The conforming half is asserted first: a stateless profile with a
         stateless facet is legal, which is what makes the refusal specific."""
@@ -505,14 +505,14 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assertIn("must be stateful", caught.exception.reason)
 
     # -- OAIF2-012: embedded allocation --------------------------------------
-    def test_OAIF2_012_refuses_dynamic_allocation_under_the_embedded_profile(self):
+    def test_oaif2_012_refuses_dynamic_allocation_under_the_embedded_profile(self):
         self.assert_refused(with_field("embedded", "facets.resource.allocation", "dynamic"),
                             rule="OAIF2-012", where="facets.resource.allocation",
                             fragment="embedded requires static or bounded allocation",
                             label="dynamic allocation", baseline_name="embedded",
                             path="facets.resource.allocation")
 
-    def test_OAIF2_012_accepts_both_allocations_it_names(self):
+    def test_oaif2_012_accepts_both_allocations_it_names(self):
         """Without this, the row above could be refusing "embedded" or "resource",
         not the allocation value it claims to refuse."""
         for allocation in ("static", "bounded"):
@@ -522,13 +522,13 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                                      label=f"{allocation} allocation under embedded")
 
     # -- OAIF2-014: state machine integrity ----------------------------------
-    def test_OAIF2_014_refuses_an_initial_state_that_was_never_declared(self):
+    def test_oaif2_014_refuses_an_initial_state_that_was_never_declared(self):
         self.assert_refused(with_field("stateful", "facets.state.initial", "standby"),
                             rule="OAIF2-014", where="facets.state.initial",
                             fragment="unknown initial state", label="unknown initial state",
                             baseline_name="stateful", path="facets.state.initial")
 
-    def test_OAIF2_014_also_refuses_shadowing_ambiguity_and_unknown_triggers(self):
+    def test_oaif2_014_also_refuses_shadowing_ambiguity_and_unknown_triggers(self):
         self.assert_refused(with_field("stateful", "facets.state.system_events", ["set_mode"]),
                             rule="OAIF2-014", where="facets.state.system_events",
                             fragment="system event shadows a member", label="shadowed member",
@@ -551,7 +551,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assert_conforms(legal, label="an additional unambiguous transition")
 
     # -- OAIF2-015: effect and trust coherence -------------------------------
-    def test_OAIF2_015_refuses_a_read_only_property_that_declares_a_write_effect(self):
+    def test_oaif2_015_refuses_a_read_only_property_that_declares_a_write_effect(self):
         self.assert_refused(with_field("temperature", "members.temperature.effect",
                                        "logical_write"),
                             rule="OAIF2-015", where="members.temperature",
@@ -559,7 +559,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             label="read-only with write effect", baseline_name="temperature",
                             path="members.temperature.effect")
 
-    def test_OAIF2_015_also_refuses_the_converse_and_the_trust_consequences(self):
+    def test_oaif2_015_also_refuses_the_converse_and_the_trust_consequences(self):
         self.assert_refused(with_field("temperature", "members.temperature.access", "readwrite"),
                             rule="OAIF2-015", where="members.temperature",
                             fragment="writable property requires logical_write or physical effect",
@@ -582,7 +582,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             path="members.run.effect")
 
     # -- OAIF2-016: safety obligations ---------------------------------------
-    def test_OAIF2_016_refuses_a_safety_facet_without_assumptions(self):
+    def test_oaif2_016_refuses_a_safety_facet_without_assumptions(self):
         """A safety facet with no stated assumptions is the most over-readable
         declaration in the set: it looks like assurance and carries none."""
         self.assert_refused(with_field("safety", "facets.safety.assumptions", []),
@@ -591,14 +591,14 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             label="empty assumptions", baseline_name="safety",
                             path="facets.safety.assumptions")
 
-    def test_OAIF2_016_refuses_a_physical_effect_without_safety_and_timing(self):
+    def test_oaif2_016_refuses_a_physical_effect_without_safety_and_timing(self):
         self.assert_refused(with_field("stateful", "members.set_mode.effect", "physical"),
                             rule="OAIF2-016", where="members.set_mode",
                             fragment="physical effect requires safety and timing facets",
                             label="physical without facets", baseline_name="stateful",
                             path="members.set_mode.effect")
 
-    def test_OAIF2_016_refuses_best_effort_timing_under_a_physical_effect(self):
+    def test_oaif2_016_refuses_best_effort_timing_under_a_physical_effect(self):
         """Two conditions have to hold at once for this branch, so the control is the
         composed document and the perturbation is the single timing-class token."""
         composed = baseline("safety")
@@ -612,7 +612,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
                             label="best effort under a physical effect")
 
     # -- OAIF2-033: extensions -----------------------------------------------
-    def test_OAIF2_033_refuses_the_contract_that_demands_an_unadmitted_extension(self):
+    def test_oaif2_033_refuses_the_contract_that_demands_an_unadmitted_extension(self):
         """The refusal is whole-contract, never a downgrade of the requirement to a
         wish: a consumer that skipped the extension instead would be advertising an
         interface that cannot satisfy it."""
@@ -634,7 +634,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assertEqual(record["release_eligibility"], "BLOCKED")
         self.assertIs(record["normative_admission"], False)
 
-    def test_OAIF2_033_also_refuses_an_extension_table_that_is_not_a_namespaced_object(self):
+    def test_oaif2_033_also_refuses_an_extension_table_that_is_not_a_namespaced_object(self):
         for value in (5, "org.example.single", [{"a": 1}]):
             with self.subTest(value=repr(value)):
                 document = baseline("temperature")
@@ -655,14 +655,14 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assert_conforms(conforming, label="32 namespaced extension keys")
 
     # -- OAIF2-034: availability ---------------------------------------------
-    def test_OAIF2_034_refuses_an_optional_member_that_triggers_a_required_transition(self):
+    def test_oaif2_034_refuses_an_optional_member_that_triggers_a_required_transition(self):
         self.assert_refused(with_field("stateful", "members.set_mode.availability", "optional"),
                             rule="OAIF2-034", where="facets.state.transitions[0]",
                             fragment="optional member cannot trigger a required state transition",
                             label="optional trigger", baseline_name="stateful",
                             path="members.set_mode.availability")
 
-    def test_OAIF2_034_is_why_availability_defaults_to_required(self):
+    def test_oaif2_034_is_why_availability_defaults_to_required(self):
         """Absence means required. If a consumer read a missing availability as
         optional, the refusal above would fire on the candidate's own example, and a
         silently optional member would be the more likely outcome instead."""
@@ -675,7 +675,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assert_conforms(document, label="availability omitted, so required")
 
     # -- OAIF2-029: external types are reported, never resolved --------------
-    def test_OAIF2_029_is_declared_as_reporting_and_not_as_a_refusal(self):
+    def test_oaif2_029_is_declared_as_reporting_and_not_as_a_refusal(self):
         """The id the module docstring listed among the enforced rules but which has
         no call site. Nothing here pretends otherwise: the validator neither resolves
         nor executes an ``external`` type, it lists it and leaves the semantics
@@ -692,7 +692,7 @@ class RuleMatrixTests(RefusalAssertions, unittest.TestCase):
         self.assertEqual(without["external_semantics"], "NOT_DECLARED",
                          "an undeclared external type must not read as an assessed one")
 
-    def test_OAIF2_029_and_the_prose_delegations_raise_no_rule_id_anywhere(self):
+    def test_oaif2_029_and_the_prose_delegations_raise_no_rule_id_anywhere(self):
         """Measured from the module's own bytes, so an upgrade cannot be silent."""
         raised = raised_rule_ids()
         self.assertNotIn("OAIF2-029", raised,
