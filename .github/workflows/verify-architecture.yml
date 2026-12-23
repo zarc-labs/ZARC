@@ -129,6 +129,14 @@ jobs:
         run: python3 -m unittest -v tests.test_oaif200_candidate_pin
       - name: Assert the cross-repo OAIF revision inventory is current
         run: python3 -m unittest -v tests.test_oaif200_cross_repo_inventory
+      - name: Assert an unpinned OAIF dialect is refused with a message that names its owner
+        # The gap this closes: before the refusal table existed, a contract written in the observed
+        # 4.0.0 generation and a contract whose format field was a typo produced byte-identical text,
+        # so a reader was sent to the wrong owner -- one is a cutover question for the pin owner, the
+        # other is a malformed document. The suite's sibling-dependent limb is behind a SkipTest
+        # naming OAIF_REPO, so this leg passes on a runner that has never held an OAIF clone, and
+        # Z14 keeps that skip from reading as coverage: a green suite here needs no foreign checkout.
+        run: python3 -m unittest -v tests.test_oaif200_dialect_refusal
       - name: Assert format-token coverage across the candidate contract
         run: python3 -m unittest -v tests.test_oaif200_format_token_coverage
       - name: Exercise legacy token adjudication regressions

@@ -6,7 +6,7 @@
     "tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
     "version": "2.0.0"
   },
-  "claim_limit": "Representative coverage of the candidate format vocabulary measured with ZARC consumer code and synthetic fixtures. No row certifies, qualifies or claims interoperability with a real target; the vendored-bytes legs are single-sided because only ZARC holds the bytes; the shared-anchor row is the only agreement against an upstream-published expectation. Product acceptance is NOT_RUN.",
+  "claim_limit": "Representative coverage of the candidate format vocabulary measured with ZARC consumer code and synthetic fixtures. No row certifies, qualifies or claims interoperability with a real target; the vendored-bytes legs are single-sided because only ZARC holds the bytes; the shared-anchor row is the only agreement against an upstream-published expectation. Product acceptance is NOT_RUN. The upstream_dialect_observation block is a measurement of a mutable upstream ref recorded so a refusal can name a foreign generation; it accepts none of those tokens and moves no pin.",
   "consumer": "zarc-labs/ZARC",
   "counterpart": "zarc-labs/ZARC-Studio",
   "counts": {
@@ -1137,5 +1137,544 @@
     "sha256": "7df67c787d14cbedb066326b5899e8429bf9f4bff3f4c85b4bd2fb9e90638993",
     "status": "PASS"
   },
-  "title": "OAIF 2.0.0 format-token coverage exercised by zarc-labs/ZARC consumer code"
+  "title": "OAIF 2.0.0 format-token coverage exercised by zarc-labs/ZARC consumer code",
+  "upstream_dialect_observation": {
+    "claim_limit": "Observation of what one mutable upstream ref publishes, recorded so a refusal can name a generation instead of calling it garbage. It accepts nothing, pins nothing, advances nothing and demonstrates no interoperability, conformance, qualification or admission; product acceptance of this dialect is NOT_RUN.",
+    "counts": {
+      "by_evidence_class": {
+        "SINGLE_SIDE_MEASURED": 37
+      },
+      "contract_dialects_observed": 2,
+      "dialects_routed_by_name": 3,
+      "document_format_tokens_observed": 32,
+      "near_misses_excluded": 1,
+      "schema_consts_observed": 15,
+      "tokens_accepted_by_zarc": 0,
+      "tokens_observed": 37
+    },
+    "evidence_class": "SINGLE_SIDE_MEASURED",
+    "evidence_class_reason": "The legend's honest class for a one-sided measurement: this was established on one consumer. ZARC's side ran -- the enumeration was measured from upstream's bytes and ZARC's own validator refuses every token here through engineering.integration.oaif_candidate.contract (KNOWN_UNPINNED_DIALECTS, rule OAIF2-005). Upstream's reference validator was never run against ZARC documents and ZARC-Studio holds no leg for these tokens, so there is no agreement to claim and AGREE_MEASURED is unavailable. CARRIED_VERBATIM would understate it in the other direction: this is not an upstream disposition copied through, it is ZARC's own measurement of bytes ZARC refuses.",
+    "excluded_near_misses": [
+      {
+        "excluded_because": "a format token carries no whitespace",
+        "read_from": "governance/ownership/register.json",
+        "value": "oaif.collection.trace/4.0.0 on all 13 files"
+      }
+    ],
+    "measurement_sides": {
+      "not_run": [
+        "OAIF reference validator against ZARC documents",
+        "ZARC-Studio leg for any token in this block"
+      ],
+      "zarc_ran": [
+        "enumeration of the observed revision",
+        "candidate contract validator refusal"
+      ]
+    },
+    "re_measure": "python -c \"from engineering.tooling.verification.oaif_format_tokens as T; print(T.measure_upstream_dialects())\"",
+    "read_method": "git object store of a sibling clone only (`git show <rev>:<path>`, `git grep <rev>`); the sibling working tree is never consulted",
+    "recorded_by": "python -m engineering.tooling.verification.oaif_format_tokens --write",
+    "ref": "refs/heads/main",
+    "release": {
+      "GRAMMAR_IDENTITY": "4.0.0",
+      "GRAMMAR_MAJOR": "4",
+      "VERSION": "4.0.0",
+      "read_from": [
+        "VERSION",
+        "oaif/__init__.py"
+      ]
+    },
+    "repository": "zarc-labs/OAIF",
+    "revision": "06a2948302943e924b780a64076124cd7983a967",
+    "revision_is_a_pin": false,
+    "routed_unpinned_dialects": {
+      "oaif/1.0.0": {
+        "accepted_by_zarc": false,
+        "basis": "the format-token coverage record's own RETIRED_TOKEN, not a publication of the measured revision"
+      },
+      "oaif/3.0.0": {
+        "accepted_by_zarc": false,
+        "basis": "observed publication at the measured revision"
+      },
+      "oaif/4.0.0": {
+        "accepted_by_zarc": false,
+        "basis": "observed publication at the measured revision"
+      }
+    },
+    "token_rule": "an enumerated token is a whitespace-free ``oaif[.<namespace>]/<version>`` string read from a document ``format`` value or a schema ``format`` const; matches carrying whitespace are recorded below as near misses instead of being counted as dialects",
+    "tokens": [
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.architecture-coverage/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/architecture-deployment.schema.json"
+        ],
+        "declared_by_schema_const": "schemas/architecture-deployment.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published schema const with no document instance measured",
+        "token": "oaif.architecture-deployment/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/baseline.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/baseline.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.baseline/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/binding-catalog.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/binding-catalog.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.binding-catalog/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/binding.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/binding.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.binding/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.capability-matrix/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.collection-index/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.collection.engineering-document-mapping/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.collection.standards-crosswalk/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.collection.trace/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.collection/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.compatibility/4"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.completion-register/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/composition.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/composition.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.composition/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/consumer-requirement.schema.json"
+        ],
+        "declared_by_schema_const": "schemas/consumer-requirement.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published schema const with no document instance measured",
+        "token": "oaif.consumer-requirement/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.extension-record/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.extension-register/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.extension-vectors/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/model-plan.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/model-plan.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.model-plan/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/native-plan.schema.json"
+        ],
+        "declared_by_schema_const": "schemas/native-plan.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published schema const with no document instance measured",
+        "token": "oaif.native-plan/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.normative-status/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.oem-interface-evaluation/2026-12-20"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.ownership.register/1"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/profiles.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/profiles.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.profiles/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/provider-offer.schema.json"
+        ],
+        "declared_by_schema_const": "schemas/provider-offer.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published schema const with no document instance measured",
+        "token": "oaif.provider-offer/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/qualification.schema.json"
+        ],
+        "declared_by_schema_const": "schemas/qualification.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published schema const with no document instance measured",
+        "token": "oaif.qualification-report/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.register-overlay/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.release-gates/4"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/review-payload.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/review-payload.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.review-payload/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.sdk/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.syntax-classes/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.tck.case/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token, no schema const in schemas/",
+        "token": "oaif.tck.kit/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/value.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/value.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.value/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": false,
+        "declared_at": [
+          "schemas/wire-plan.schema.json",
+          "document format values outside tests/"
+        ],
+        "declared_by_schema_const": "schemas/wire-plan.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published document format token with a schema const",
+        "token": "oaif.wire-plan/4.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": true,
+        "declared_at": [
+          "collection-4.0.0/contracts/*.json (25 files carry it as the document format value)",
+          "collection-4.0.0/validate.py and collection-4.0.0/dialect4/project.py read it as the legacy declaration they project from",
+          "governance/relocation/owner-decision-request-F-4-implementation.md"
+        ],
+        "declared_by_schema_const": null,
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published contract dialect",
+        "token": "oaif/3.0.0"
+      },
+      {
+        "accepted_by_zarc": false,
+        "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed revision and the candidate pin is unchanged by this observation, so no token here enters an accepted set",
+        "contract_dialect": true,
+        "declared_at": [
+          "schemas/interface.schema.json (properties.format.const)",
+          "collection-4.0.0/dialect4/schema.json (properties.format.const)",
+          "sdk/PYTHON/oaif_contract.py CONTRACT_FORMAT",
+          "sdk/C_PLUS/oaif_contract.hpp, sdk/C_SHARP/OaifContract.cs, sdk/JAVA/OaifContract.java",
+          "collection-4.0.0/dialect4/model.py FORMAT",
+          "governance/adr/derive-normative-status.py IDENTITY_TOKEN"
+        ],
+        "declared_by_schema_const": "schemas/interface.schema.json",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "observed_as": "published contract dialect",
+        "token": "oaif/4.0.0"
+      }
+    ],
+    "upstream_gates": {
+      "candidate_version": "4.0.0",
+      "consumer_cutover": "NOT_AUTHORIZED",
+      "format": "oaif.release-gates/4",
+      "normative_admission": "NOT_APPROVED",
+      "read_from": "governance/release-gates.json",
+      "release_authorization": "NOT_GRANTED",
+      "status": "FROZEN_REVIEW_CANDIDATE"
+    },
+    "zarc_authority_is_moved_by_this": false,
+    "zarc_pin_record": "docs/governance/oaif-2-0-0-candidate-pin.json",
+    "zarc_pinned_dialect": "oaif/2.0.0"
+  }
 }

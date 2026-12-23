@@ -91,7 +91,7 @@
       "role": "downward"
     },
     "tooling->pipeline": {
-      "count": 9,
+      "count": 14,
       "note": "",
       "role": "mutual_debt"
     },
@@ -111,7 +111,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "70be13ed",
+  "measured_at_revision": "08b4bf7a5",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
@@ -151,7 +151,7 @@
     {
       "counts": [
         3,
-        9
+        14
       ],
       "packages": [
         "pipeline",

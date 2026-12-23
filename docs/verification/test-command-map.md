@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 631 |
-| of those, under `tests/` | 585 |
+| `test_*.py` files in the tree | 634 |
+| of those, under `tests/` | 588 |
 | discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 261 |
-| suites whose only command is the aggregate Python campaign | 241 |
+| suites reached by exactly one command | 263 |
+| suites whose only command is the aggregate Python campaign | 243 |
 | suites with no CI command | 1 |
 | CI source files parsed | 129 |
 
@@ -165,8 +165,10 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif200_binding_catalog_accounting.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_candidate_pin.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_canonical_anchors.py` | 1 | 0 | 1 |
+| `tests/test_oaif200_contract_rule_matrix.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_contract_surface.py` | 1 | 0 | 1 |
 | `tests/test_oaif200_cross_repo_inventory.py` | 1 | 1 | 0 |
+| `tests/test_oaif200_dialect_refusal.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_format_token_coverage.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_legacy_token_adjudication.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_read_dialect_differential.py` | 1 | 0 | 1 |
@@ -175,6 +177,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif200_yaml_refusals.py` | 1 | 0 | 1 |
 | `tests/test_oaif2_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif2_conformance_corpus.py` | 1 | 0 | 1 |
+| `tests/test_oaif2_model_field_tables.py` | 1 | 0 | 1 |
 | `tests/test_oaif2_validate_keywords.py` | 1 | 0 | 1 |
 | `tests/test_oaif_200_cross_product_e2e.py` | 1 | 0 | 1 |
 | `tests/test_oaif_200_shared_vectors.py` | 1 | 0 | 1 |

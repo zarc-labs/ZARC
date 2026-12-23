@@ -99,8 +99,12 @@ def merge_batches(register, current, batches, blobs, validate, supersede=(), anc
 
 def main():
     from .assess_implementation import ASSESSMENT_PATH, reviewed_rows, tracked_blobs, review_trees
-    from .generate_implementation_register import make
-    from .record_unit_execution import checkout_identity
+    # Absolute targets for the two pipeline modules: neither exists in this package, and the only
+    # import of them in this directory is already absolute (assess_implementation.py:13). Measured
+    # before this change, `python -m <this module> --help` raised ModuleNotFoundError for
+    # engineering.tooling.pipeline.generate_implementation_register on the first of them.
+    from engineering.pipeline.generate_implementation_register import make
+    from engineering.pipeline.record_unit_execution import checkout_identity
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batch", type=Path, action="append", required=True)

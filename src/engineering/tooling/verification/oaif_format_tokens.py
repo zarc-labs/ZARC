@@ -23,6 +23,14 @@ this module answers it with a machine-readable record derived from live runs:
   its own evidence class from the matrix vocabulary, and a row that was not actually run
   is recorded NOT_RUN with a reason. The committed record must equal a fresh derivation,
   so coverage cannot be inflated by editing prose.
+- ``upstream_dialect_observation()`` publishes, in that same record's
+  ``upstream_dialect_observation`` block, the format/dialect tokens measured at the *observed*
+  upstream ``main`` revision — the generation ZARC does not pin — each classified
+  SINGLE_SIDE_MEASURED and each marked ``accepted_by_zarc: false``. It is a saved measurement of
+  a mutable ref, not a pin and not an authority: the literals are derived from the object store by
+  ``measure_upstream_dialects()``, which the record build never calls, so a clean clone with no
+  sibling OAIF anywhere reproduces this block byte-for-byte. Its purpose is to let a refusal name a
+  foreign generation instead of calling it a malformed token.
 
 Honesty limits, stated in the record itself: this is representative coverage of the
 format vocabulary, not certification, qualification, target interoperability or
@@ -105,6 +113,286 @@ VENDORED_EXERCISE_PATHS = {
 ANCHORED_TOKENS = frozenset({
     "oaif/2.0.0", "oaif.value/2.0.0", "oaif.model-plan/2.0.0", "oaif.wire-plan/2.0.0",
     "oaif.composition/2.0.0", "oaif.binding/2.0.0"})
+
+
+# ---------------------------------------------------------------------------
+# the unpinned upstream dialects: observed, recorded, and deliberately not accepted
+# ---------------------------------------------------------------------------
+# Everything in this block is a *measurement of a mutable upstream ref*, saved here as data so
+# that a green ZARC suite never needs a sibling checkout (ZARC defect #1662: an import-time read
+# of a sibling tree aborted collection for thousands of tests). Nothing below is read at import;
+# the literals are the saved output of the commands named beside them, and
+# :func:`measure_upstream_dialects` re-runs the observation on demand for whoever wants it
+# re-derived. ``UPSTREAM_OBSERVATION_REVISION`` is not a pin and does not compete with
+# ``docs/governance/oaif-2-0-0-candidate-pin.json``: the record's own authority block stays the
+# only authority, and it is unchanged by this observation. Accepting any token below would advance
+# that pin, which upstream's ``consumer_cutover`` gate has not authorized and which is an owner
+# decision, not a consumer act.
+
+UPSTREAM_OBSERVATION_REPOSITORY = "zarc-labs/OAIF"
+UPSTREAM_OBSERVATION_REF = "refs/heads/main"
+#: Measured with ``git -C "$OAIF_REPO" rev-parse refs/heads/main`` on 2026-12-23.
+UPSTREAM_OBSERVATION_REVISION = "06a2948302943e924b780a64076124cd7983a967"
+#: The sibling clone whose *object store* is read by :func:`measure_upstream_dialects`. Override
+#: with ``OAIF_REPO``. The working tree is never consulted, so a dirty or stale checkout cannot
+#: change what the observation reports.
+UPSTREAM_OBSERVATION_REPO_ENVIRONMENT = "OAIF_REPO"
+#: ``git show <rev>:VERSION`` and the two grammar constants of ``git show <rev>:oaif/__init__.py``.
+UPSTREAM_OBSERVATION_RELEASE = {
+    "VERSION": "4.0.0", "GRAMMAR_IDENTITY": "4.0.0", "GRAMMAR_MAJOR": "4",
+    "read_from": ("VERSION", "oaif/__init__.py"),
+}
+#: Upstream's own gate record at that revision, read with
+#: ``git show <rev>:governance/release-gates.json``. This is why the tokens below stay observations.
+UPSTREAM_OBSERVATION_GATES = {
+    "format": "oaif.release-gates/4", "candidate_version": "4.0.0",
+    "status": "FROZEN_REVIEW_CANDIDATE", "normative_admission": "NOT_APPROVED",
+    "release_authorization": "NOT_GRANTED", "consumer_cutover": "NOT_AUTHORIZED",
+    "read_from": "governance/release-gates.json",
+}
+#: The bare ``oaif/<MAJOR.MINOR.PATCH>`` contract dialects that revision publishes, each with the
+#: declaration sites the enumeration measured. ZARC's own ``FORMAT_DIALECT`` is *not* among them:
+#: at this revision ``oaif/2.0.0`` is reached only in notes about the consumers' pins
+#: (``grammar/identity-token-model.md``, ``grammar/DECISION.md``,
+#: ``governance/ownership/register.json``) and in two upstream test files, and ``oaif/1.0.0`` only
+#: in ``tests/test_contract.py`` and ``tests/test_version_authority.py``. Upstream states the same
+#: three-generation split itself at ``grammar/contract-manifest.schema.json``.
+UPSTREAM_OBSERVED_CONTRACT_DIALECTS = {
+    "oaif/4.0.0": {
+        "declared_at": [
+            "schemas/interface.schema.json (properties.format.const)",
+            "collection-4.0.0/dialect4/schema.json (properties.format.const)",
+            "sdk/PYTHON/oaif_contract.py CONTRACT_FORMAT",
+            "sdk/C_PLUS/oaif_contract.hpp, sdk/C_SHARP/OaifContract.cs, "
+            "sdk/JAVA/OaifContract.java",
+            "collection-4.0.0/dialect4/model.py FORMAT",
+            "governance/adr/derive-normative-status.py IDENTITY_TOKEN",
+        ],
+        "document_format_value_files_outside_tests": 79,
+    },
+    "oaif/3.0.0": {
+        "declared_at": [
+            "collection-4.0.0/contracts/*.json (25 files carry it as the document format value)",
+            "collection-4.0.0/validate.py and collection-4.0.0/dialect4/project.py read it as the "
+            "legacy declaration they project from",
+            "governance/relocation/owner-decision-request-F-4-implementation.md",
+        ],
+        "document_format_value_files_outside_tests": 25,
+    },
+}
+#: Every ``format`` const in ``schemas/*.schema.json`` at that revision -- the same projection
+#: ``scan_census()`` performs on the vendored 2.0.0 tree, run against the observed revision.
+#: Scope note kept honest: two further consts live outside ``schemas/``
+#: (``grammar/contract-manifest.schema.json`` -> ``oaif.contract-manifest/4.0.0`` and the
+#: ``oaif/4.0.0`` const of ``collection-4.0.0/dialect4/schema.json``).
+UPSTREAM_OBSERVED_SCHEMA_CONSTS = {
+    "oaif/4.0.0": "schemas/interface.schema.json",
+    "oaif.architecture-deployment/4.0.0": "schemas/architecture-deployment.schema.json",
+    "oaif.baseline/4.0.0": "schemas/baseline.schema.json",
+    "oaif.binding-catalog/4.0.0": "schemas/binding-catalog.schema.json",
+    "oaif.binding/4.0.0": "schemas/binding.schema.json",
+    "oaif.composition/4.0.0": "schemas/composition.schema.json",
+    "oaif.consumer-requirement/4.0.0": "schemas/consumer-requirement.schema.json",
+    "oaif.model-plan/4.0.0": "schemas/model-plan.schema.json",
+    "oaif.native-plan/4.0.0": "schemas/native-plan.schema.json",
+    "oaif.profiles/4.0.0": "schemas/profiles.schema.json",
+    "oaif.provider-offer/4.0.0": "schemas/provider-offer.schema.json",
+    "oaif.qualification-report/4.0.0": "schemas/qualification.schema.json",
+    "oaif.review-payload/4.0.0": "schemas/review-payload.schema.json",
+    "oaif.value/4.0.0": "schemas/value.schema.json",
+    "oaif.wire-plan/4.0.0": "schemas/wire-plan.schema.json",
+}
+#: Every distinct ``format`` value carried by a JSON document outside ``tests/`` at that revision.
+#: Enumerated with ``git -C "$OAIF_REPO" grep -h -o -E '"format"[[:space:]]*:'`` over ``*.json``
+#: with ``-- ':(exclude)tests``, the matches reduced to their token and then sorted -- not
+#: hand-listed.
+UPSTREAM_OBSERVED_DOCUMENT_FORMAT_TOKENS = (
+    "oaif.architecture-coverage/4.0.0", "oaif.baseline/4.0.0", "oaif.binding-catalog/4.0.0",
+    "oaif.binding/4.0.0", "oaif.capability-matrix/4.0.0", "oaif.collection-index/4.0.0",
+    "oaif.collection.engineering-document-mapping/4.0.0",
+    "oaif.collection.standards-crosswalk/4.0.0",
+    "oaif.collection.trace/4.0.0", "oaif.collection/4.0.0", "oaif.compatibility/4",
+    "oaif.completion-register/4.0.0", "oaif.composition/4.0.0", "oaif.extension-record/4.0.0",
+    "oaif.extension-register/4.0.0", "oaif.extension-vectors/4.0.0", "oaif.model-plan/4.0.0",
+    "oaif.normative-status/4.0.0", "oaif.oem-interface-evaluation/2026-12-20",
+    "oaif.ownership.register/1", "oaif.profiles/4.0.0", "oaif.register-overlay/4.0.0",
+    "oaif.release-gates/4", "oaif.review-payload/4.0.0", "oaif.sdk/4.0.0",
+    "oaif.syntax-classes/4.0.0", "oaif.tck.case/4.0.0", "oaif.tck.kit/4.0.0",
+    "oaif.value/4.0.0", "oaif.wire-plan/4.0.0", "oaif/3.0.0", "oaif/4.0.0",
+)
+#: Measured at the same revision and deliberately kept out of the list above: a document
+#: ``format`` value that carries a prose clause. No whitespace can appear in a format token, so
+#: this is a malformed declaration upstream rather than a dialect ZARC might route. It is recorded
+#: instead of dropped so the boundary of the enumeration is visible to a reader.
+UPSTREAM_OBSERVED_FORMAT_NEAR_MISSES = (
+    {"value": "oaif.collection.trace/4.0.0 on all 13 files",
+     "read_from": "governance/ownership/register.json",
+     "excluded_because": "a format token carries no whitespace"},
+)
+
+
+#: The bare dialects the candidate contract validator now refuses *by name*, and the measured basis
+#: for routing each one. Two of these are publications of the observed revision; the retired token
+#: is ZARC's own record of a generation it no longer reads. ``oaif/2.0.0`` is absent on purpose: it
+#: is the pinned dialect and the only accepted value. Kept beside the observation so the routing in
+#: ``engineering.integration.oaif_candidate.contract.KNOWN_UNPINNED_DIALECTS`` is traceable to a
+#: measurement rather than to a hand-list, and so a reader sees that naming a dialect changes a
+#: refusal's wording only.
+UPSTREAM_ROUTED_UNPINNED_DIALECTS = {
+    "oaif/4.0.0": {"basis": "observed publication at the measured revision",
+                   "accepted_by_zarc": False},
+    "oaif/3.0.0": {"basis": "observed publication at the measured revision",
+                   "accepted_by_zarc": False},
+    "oaif/1.0.0": {"basis": "the format-token coverage record's own RETIRED_TOKEN, not a "
+                             "publication of the measured revision",
+                   "accepted_by_zarc": False},
+}
+
+
+def upstream_dialect_observation() -> dict:
+    """The saved 4.0.0 observation, in the shape the record publishes.
+
+    Built from the literals above and no other source: deterministic, no filesystem and no
+    subprocess, so ``build_record()`` stays reproducible on a machine that has never held a clone.
+    """
+    rows = []
+    for token in sorted(set(UPSTREAM_OBSERVED_CONTRACT_DIALECTS)
+                        | set(UPSTREAM_OBSERVED_SCHEMA_CONSTS)
+                        | set(UPSTREAM_OBSERVED_DOCUMENT_FORMAT_TOKENS)):
+        bare = token in UPSTREAM_OBSERVED_CONTRACT_DIALECTS
+        in_schema = token in UPSTREAM_OBSERVED_SCHEMA_CONSTS
+        in_document = token in UPSTREAM_OBSERVED_DOCUMENT_FORMAT_TOKENS
+        if bare:
+            observed_as = "published contract dialect"
+            declared_at = UPSTREAM_OBSERVED_CONTRACT_DIALECTS[token]["declared_at"]
+        elif in_schema and in_document:
+            observed_as = "published document format token with a schema const"
+            declared_at = [UPSTREAM_OBSERVED_SCHEMA_CONSTS[token],
+                           "document format values outside tests/"]
+        elif in_schema:
+            observed_as = "published schema const with no document instance measured"
+            declared_at = [UPSTREAM_OBSERVED_SCHEMA_CONSTS[token]]
+        else:
+            observed_as = "published document format token, no schema const in schemas/"
+            declared_at = ["document format values outside tests/"]
+        rows.append({
+            "token": token,
+            "contract_dialect": bare,
+            "observed_as": observed_as,
+            "declared_at": declared_at,
+            "declared_by_schema_const": UPSTREAM_OBSERVED_SCHEMA_CONSTS.get(token),
+            "accepted_by_zarc": False,
+            "accepted_by_zarc_because": "consumer_cutover is NOT_AUTHORIZED at the observed "
+                                        "revision and the candidate pin is unchanged by this "
+                                        "observation, so no token here enters an accepted set",
+            "evidence_class": "SINGLE_SIDE_MEASURED",
+        })
+    return {
+        "recorded_by": "python -m engineering.tooling.verification.oaif_format_tokens --write",
+        "repository": UPSTREAM_OBSERVATION_REPOSITORY,
+        "ref": UPSTREAM_OBSERVATION_REF,
+        "revision": UPSTREAM_OBSERVATION_REVISION,
+        "revision_is_a_pin": False,
+        "zarc_authority_is_moved_by_this": False,
+        "zarc_pinned_dialect": "oaif/2.0.0",
+        "zarc_pin_record": "docs/governance/oaif-2-0-0-candidate-pin.json",
+        "release": UPSTREAM_OBSERVATION_RELEASE,
+        "upstream_gates": UPSTREAM_OBSERVATION_GATES,
+        "read_method": "git object store of a sibling clone only (`git show <rev>:<path>`, "
+                       "`git grep <rev>`); the sibling working tree is never consulted",
+        "token_rule": "an enumerated token is a whitespace-free ``oaif[.<namespace>]/<version>`` "
+                      "string read from a document ``format`` value or a schema ``format`` const; "
+                      "matches carrying whitespace are recorded below as near misses instead of "
+                      "being counted as dialects",
+        "excluded_near_misses": list(UPSTREAM_OBSERVED_FORMAT_NEAR_MISSES),
+        "routed_unpinned_dialects": dict(UPSTREAM_ROUTED_UNPINNED_DIALECTS),
+        "re_measure": "python -c \"from engineering.tooling.verification.oaif_format_tokens "
+                      "as T; print(T.measure_upstream_dialects())\"",
+        "evidence_class": "SINGLE_SIDE_MEASURED",
+        "evidence_class_reason": "The legend's honest class for a one-sided measurement: this was "
+                                 "established on one consumer. ZARC's side ran -- the enumeration "
+                                 "was measured from upstream's bytes and ZARC's own validator "
+                                 "refuses every token here through "
+                                 "engineering.integration.oaif_candidate.contract "
+                                 "(KNOWN_UNPINNED_DIALECTS, rule OAIF2-005). Upstream's reference "
+                                 "validator was never run against ZARC documents and ZARC-Studio "
+                                 "holds no leg for these tokens, so there is no agreement to "
+                                 "claim and AGREE_MEASURED is unavailable. CARRIED_VERBATIM would "
+                                 "understate it in the other direction: this is not an upstream "
+                                 "disposition copied through, it is ZARC's own measurement of "
+                                 "bytes ZARC refuses.",
+        "measurement_sides": {"zarc_ran": ["enumeration of the observed revision",
+                                           "candidate contract validator refusal"],
+                              "not_run": ["OAIF reference validator against ZARC documents",
+                                          "ZARC-Studio leg for any token in this block"]},
+        "counts": {"tokens_observed": len(rows),
+                   "contract_dialects_observed": len(UPSTREAM_OBSERVED_CONTRACT_DIALECTS),
+                   "schema_consts_observed": len(UPSTREAM_OBSERVED_SCHEMA_CONSTS),
+                   "document_format_tokens_observed":
+                       len(UPSTREAM_OBSERVED_DOCUMENT_FORMAT_TOKENS),
+                   "near_misses_excluded": len(UPSTREAM_OBSERVED_FORMAT_NEAR_MISSES),
+                   "dialects_routed_by_name": len(UPSTREAM_ROUTED_UNPINNED_DIALECTS),
+                   "tokens_accepted_by_zarc": 0,
+                   "by_evidence_class": {"SINGLE_SIDE_MEASURED": len(rows)}},
+        "claim_limit": "Observation of what one mutable upstream ref publishes, recorded so a "
+                       "refusal can name a generation instead of calling it garbage. It accepts "
+                       "nothing, pins nothing, advances nothing and demonstrates no "
+                       "interoperability, conformance, qualification or admission; product "
+                       "acceptance of this dialect is NOT_RUN.",
+        "tokens": rows,
+    }
+
+
+def _sibling_repo_path(repo=None) -> pathlib.Path:
+    import os
+    return pathlib.Path(repo or os.environ.get(UPSTREAM_OBSERVATION_REPO_ENVIRONMENT)
+                        or (REPO.parent / "OAIF"))
+
+
+def measure_upstream_dialects(repo=None, revision=None) -> dict:
+    """Re-run the observation above against the sibling object store. Read-only.
+
+    Callers that must survive a missing clone guard this with ``unittest.SkipTest``; the committed
+    observation is the saved result and :func:`build_record` never calls this. Only ``git
+    rev-parse``, ``git ls-tree``, ``git show`` and ``git grep`` are issued against a revision, so
+    the sibling working tree is never consulted, nothing is written, and the ZARC-side read paths
+    are not involved. Raises ``LookupError`` when the repository or ref cannot be resolved.
+    """
+    import subprocess
+
+    root = _sibling_repo_path(repo)
+
+    def run(*args: str) -> str:
+        return subprocess.run(("git", "-C", str(root)) + args,
+                              capture_output=True, text=True, encoding="utf-8").stdout
+
+    probe = run("rev-parse", "--verify", revision or UPSTREAM_OBSERVATION_REF)
+    if not probe.strip() or len(probe.strip()) != 40:
+        raise LookupError(f"no OAIF object store at {root} resolving "
+                          f"{revision or UPSTREAM_OBSERVATION_REF}")
+    rev = probe.strip()
+    schema_consts = {}
+    for name in run("ls-tree", "--name-only", "-r", f"{rev}:schemas").split():
+        if not name.endswith(".schema.json"):
+            continue
+        try:
+            document = json.loads(run("show", f"{rev}:schemas/{name}"))
+        except ValueError:
+            continue
+        const = ((document.get("properties") or {}).get("format") or {}).get("const")
+        if const:
+            schema_consts[const] = "schemas/" + name
+    hits = run("grep", "-h", "-o", "-E", '"format"[[:space:]]*:[[:space:]]*"oaif[^"]*"',
+               rev, "--", "*.json", ":(exclude)tests")
+    values = [m.group(1) for m in re.finditer(r'"(oaif[^"]*)"\s*$', hits, re.M)]
+    formats = sorted({v for v in values if " " not in v})
+    near_misses = sorted({v for v in values if " " in v})
+    gates = json.loads(run("show", f"{rev}:governance/release-gates.json") or "{}")
+    return {"revision": rev, "version": run("show", f"{rev}:VERSION").strip(),
+            "gates": gates.get("gates", {}), "release_gate_format": gates.get("format"),
+            "schema_consts": schema_consts, "document_format_tokens": formats,
+            "document_format_near_misses": near_misses}
+
 
 
 def _load_json(path: pathlib.Path):
@@ -638,7 +926,10 @@ def build_record(fixture: dict) -> dict:
                        "claims interoperability with a real target; the vendored-bytes legs are "
                        "single-sided because only ZARC holds the bytes; the shared-anchor row is "
                        "the only agreement against an upstream-published expectation. Product "
-                       "acceptance is NOT_RUN.",
+                       "acceptance is NOT_RUN. The upstream_dialect_observation block is a "
+                       "measurement of a mutable upstream ref recorded so a refusal can name a "
+                       "foreign generation; it accepts none of those tokens and moves no pin.",
+        "upstream_dialect_observation": upstream_dialect_observation(),
         "rows": rows,
         "counts": {"tokens": len(rows),
                    "instance_tokens": len(census["tokens"]),
@@ -660,7 +951,8 @@ def write_all() -> dict:
     RECORD_OUT.write_text(serialise(record), encoding="utf-8", newline="\n")
     return {"fixture": {"path": FIXTURE_REL, "bytes": FIXTURE_OUT.stat().st_size},
             "record": {"path": RECORD_REL, "bytes": RECORD_OUT.stat().st_size},
-            "counts": record["counts"]}
+            "counts": record["counts"],
+            "upstream_dialect_observation": record["upstream_dialect_observation"]["counts"]}
 
 
 def check_all() -> dict:
@@ -677,8 +969,49 @@ def check_all() -> dict:
                 problems.append(row["token"] + ": class outside the vocabulary")
             if exercise["evidence_class"] == "NOT_RUN" and not exercise.get("reason"):
                 problems.append(row["token"] + ": NOT_RUN row without a reason")
+    problems.extend(_check_upstream_observation(record))
     return {"status": "PASS" if not problems else "FAIL", "problems": problems,
             "counts": record["counts"]}
+
+
+def _check_upstream_observation(record: dict) -> list[str]:
+    """The 4.0.0 observation must stay an observation: recorded, classified, never accepted."""
+    problems: list[str] = []
+    block = record.get("upstream_dialect_observation")
+    if not isinstance(block, dict):
+        return ["the record carries no upstream_dialect_observation block"]
+    if block.get("revision_is_a_pin") or block.get("zarc_authority_is_moved_by_this"):
+        problems.append("the upstream observation claims pin or authority status")
+    if block.get("evidence_class") != "SINGLE_SIDE_MEASURED":
+        problems.append("the upstream observation is classified outside the honest one-sided "
+                        "class: " + repr(block.get("evidence_class")))
+    for row in block.get("tokens", []):
+        if row["evidence_class"] not in EVIDENCE_VOCABULARY:
+            problems.append(row["token"] + ": observation class outside the vocabulary")
+        if row["accepted_by_zarc"]:
+            problems.append(row["token"] + ": observation recorded as accepted")
+    if block.get("counts", {}).get("tokens_accepted_by_zarc") != 0:
+        problems.append("the upstream observation counts accepted tokens")
+    if block.get("counts", {}).get("tokens_observed") != len(block.get("tokens", [])):
+        problems.append("the upstream observation token count disagrees with its rows")
+    observed = {row["token"] for row in block.get("tokens", [])}
+    # An observed upstream token reaching anything ZARC actually reads would turn this record into
+    # the acceptance it claims not to be. The retired token is the deliberate exception: the
+    # refusal legs in build_fixture() exercise it precisely as the stale value it is.
+    overlap = observed & (EXPECTED_INSTANCE_TOKENS | EXPECTED_SCHEMA_ONLY_TOKENS)
+    if overlap:
+        problems.append("the observed upstream set overlaps accepted candidate tokens: "
+                        + ", ".join(sorted(overlap)))
+    routed = block.get("routed_unpinned_dialects", {})
+    for token, entry in routed.items():
+        if entry.get("accepted_by_zarc"):
+            problems.append(token + ": a routed dialect is recorded as accepted")
+        # Every named refusal must trace to this measurement or to the retired-token record.
+        if token not in observed | {RETIRED_TOKEN}:
+            problems.append(token + ": routed by name with no measured basis in this record")
+    if observed & (EXPECTED_INSTANCE_TOKENS | EXPECTED_SCHEMA_ONLY_TOKENS):
+        problems.append("the observed upstream set overlaps a candidate token ZARC accepts")
+    return problems
 
 
 def main(argv=None) -> int:

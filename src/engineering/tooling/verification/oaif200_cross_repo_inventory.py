@@ -284,9 +284,12 @@ DECLARED_ADJACENT: tuple[dict, ...] = (
     {"full": "06a2948302943e924b780a64076124cd7983a967", "resolves_in": OAIF, "object_kind": "commit",
      "note": "the OAIF `main` branch tip as measured 2026-12-23, recorded in "
              "docs/governance/oaif-binding-catalog-delta-2026-12-23.json as the revision whose "
-             "binding catalog was observed; it is the dialect 4.0.0 generation ZARC does NOT pin -- "
-             "consumer_cutover is NOT_AUTHORIZED upstream. A branch head, so it decays: re-measure "
-             "with `git ls-remote --heads origin main` rather than treating it as an authority"},
+             "binding catalog was observed, and named again 2026-12-23 by UPSTREAM_OBSERVATION_REVISION "
+             "in src/engineering/tooling/verification/oaif_format_tokens.py with its reproduction in the "
+             "upstream_dialect_observation block of docs/governance/"
+             "oaif-200-format-token-coverage-2026-12-19.json; it is the dialect 4.0.0 generation ZARC "
+             "does NOT pin -- consumer_cutover is NOT_AUTHORIZED upstream. A branch head, so it decays: "
+             "re-measure with `git ls-remote --heads origin main` rather than treating it as an authority"},
     {"full": "0ce8f09c4cec45225bcf5a1b6b49b0d67f09c5cc", "resolves_in": OAIF, "object_kind": "commit",
      "note": "OAIF commit recorded against task ZL-OA-F-d1bdb4c7 inside the immutable "
              "2026-12-16 task-register branch snapshot"},
@@ -519,6 +522,24 @@ DECLARED_SITES: dict[str, dict] = {
                   "kind commit, source declared floor, i.e. docs/oaif-2.0.0-candidate-pin.json), "
                   "which is the current candidate, so nothing here supersedes or repoints. No row "
                   "of either register names this path.",
+    },
+    # Added 2026-12-23 by the dialect-refusal lane, which wrote one unpinned upstream revision into a
+    # live source file for the first time. Location rules cannot reach it: the DATED_RECORD rule that
+    # absorbs the coverage register does not match a module path, and CANDIDATE_PATH matches only
+    # oaif200_-prefixed files in this directory, so the sweep returned UNCLASSIFIED and refused.
+    "src/engineering/tooling/verification/oaif_format_tokens.py": {
+        "disposition": "PRESERVE_AUTHORIZED_PATH",
+        "instrument": "UPSTREAM_DIALECT_OBSERVATION",
+        "reason": "Line 135 binds UPSTREAM_OBSERVATION_REVISION to "
+                  "06a2948302943e924b780a64076124cd7983a967, and the module is the instrument that "
+                  "measures what that revision publishes as OAIF format tokens; the coverage register "
+                  "reproduces the constant it reads back. The token is an observation identity, not a "
+                  "repoint: it names no authority, accepts no dialect (the contract validator still "
+                  "accepts only oaif/2.0.0 and refuses the observed band under rule OAIF2-005) and "
+                  "advances no pin. Editing the constant would falsify a committed measurement rather "
+                  "than correct stale prose, so the site is preserved and the decay risk is stated in "
+                  "the DECLARED_ADJACENT note for this revision. It is not in the candidate authority "
+                  "set, so no floor token changes.",
     },
 }
 

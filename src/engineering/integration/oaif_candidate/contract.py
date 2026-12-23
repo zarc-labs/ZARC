@@ -51,8 +51,45 @@ from engineering.integration.oaif_candidate.source import (
     check_tree,
     load_source,
 )
+# The authority record and the gate that keeps it unpinned are read from the resolver that
+# owns them, not restated here. `pin_resolution` is a pure reader: it loads
+# docs/governance/oaif-2-0-0-candidate-pin.json, verifies digests and returns named states; it
+# writes nothing, applies nothing, fetches nothing and never falls back to a sibling checkout.
+# Only its two constants are used below, so this module performs no filesystem read on the
+# refusal path.
+from engineering.integration.oaif_consumer import pin_resolution
 
 FORMAT_DIALECT = "oaif/2.0.0"
+
+#: Bare ``oaif/<MAJOR.MINOR.PATCH>`` contract dialects that are known to exist and are not the
+#: pinned one. Enumerated from the OAIF object store at the observed upstream ``main`` revision
+#: -- never from memory -- and recorded with its measurement, its read paths and the reading
+#: command in ``docs/governance/oaif-200-format-token-coverage-2026-12-19.json`` under
+#: ``upstream_dialect_observation``. Before that observation this module saw one undifferentiated
+#: miss, so a contract written in a foreign generation and a mistyped token produced byte-identical
+#: text and sent a reader to the wrong owner: one is an unpinned-generation question for the pin
+#: owner, the other is a malformed document.
+#:
+#: Membership here changes the *wording* of the OAIF2-005 refusal and nothing else. No value other
+#: than :data:`FORMAT_DIALECT` is accepted, in either branch, and both branches raise the same
+#: exception with the same ``where`` and the same rule. Widening this set would be a cutover, which
+#: is an owner decision that upstream has not authorized.
+UNPINNED_DIALECT_OBSERVATIONS = {
+    # Published at the observed revision as the closing const of schemas/interface.schema.json,
+    # as CONTRACT_FORMAT in every sdk/<language>/ contract emitter, and as the format value of
+    # the contracts under collection-4.0.0/dialect4/contracts/.
+    "oaif/4.0.0": "published at the observed upstream revision in schemas/interface.schema.json "
+                  "and sdk/*/oaif_contract.*",
+    # The generation the 4.0.0 collection still carries as legacy input, under
+    # collection-4.0.0/contracts/, and named in governance/relocation/.
+    "oaif/3.0.0": "published at the observed upstream revision in collection-4.0.0/contracts/ "
+                  "and governance/relocation/",
+    # Not observed in the published surface at that revision: ZARC's own coverage record carries
+    # it as the stale token its F-CONST refusal legs exercise, so it is known-and-unpinned here
+    # rather than unknown.
+    "oaif/1.0.0": "the generation ZARC's format-token coverage record carries as its retired token",
+}
+KNOWN_UNPINNED_DIALECTS = frozenset(UNPINNED_DIALECT_OBSERVATIONS)
 
 PRIMITIVES = frozenset(
     ["bool", "unit", "decimal", "rational", "float16", "float32", "float64", "bfloat16"]
@@ -776,8 +813,31 @@ def _check_effect_obligations(document: dict, facets: dict) -> None:
                                   "cannot be best effort for a physical effect", "OAIF2-016")
 
 
+def _unpinned_dialect_refusal(observed: str) -> str:
+    """Say *which* refusal this is: an unpinned generation, not a malformed token.
+
+    Both halves name the same rule and the same location, so no caller that branches on
+    ``where`` or ``rule`` changes behaviour. Only the prose differs, and it differs by
+    stating the facts that decide who owns the question: the observed dialect, the pinned
+    dialect, the authority record that pins it, and the upstream gate that keeps that record
+    where it is.
+    """
+    return (f"observed dialect {observed!r} is an unpinned generation, not a malformed token: ZARC "
+            f"pins {FORMAT_DIALECT!r} in {pin_resolution.CANDIDATE_PIN_PATH}, whose authorization "
+            f"block records consumer_cutover {pin_resolution.CONSUMER_CUTOVER} "
+            f"({UNPINNED_DIALECT_OBSERVATIONS[observed]}). Recognising this dialect is "
+            f"observation, not acceptance -- admitting it would advance the pin, which is an "
+            f"owner decision upstream has not authorized, so the document is refused and only "
+            f"{FORMAT_DIALECT!r} is accepted")
+
+
 def _check_identity(document: dict) -> None:
-    if document.get("format") != FORMAT_DIALECT:
+    observed = document.get("format")
+    if observed != FORMAT_DIALECT:
+        # Unhashable values cannot be dialects, so the membership test is string-only and the
+        # generic refusal below keeps covering every other shape exactly as it did before.
+        if isinstance(observed, str) and observed in KNOWN_UNPINNED_DIALECTS:
+            raise ContractRefusal("format", _unpinned_dialect_refusal(observed), "OAIF2-005")
         raise ContractRefusal("format", f"must be the constant {FORMAT_DIALECT!r}",
                               "OAIF2-005")
     _text(document["id"], "id", limit=240, pattern=DOMAIN_RX,
@@ -888,11 +948,13 @@ __all__ = [
     "ContractRefusal",
     "DELEGATED_RULES",
     "FORMAT_DIALECT",
+    "KNOWN_UNPINNED_DIALECTS",
     "MEMBER_KINDS",
     "NAMED_TYPE_KINDS",
     "PINNED_PROFILE_FACETS",
     "PRIMITIVES",
     "PROFILES",
+    "UNPINNED_DIALECT_OBSERVATIONS",
     "inspect_candidate",
     "load_candidate_contract",
     "validate_contract",

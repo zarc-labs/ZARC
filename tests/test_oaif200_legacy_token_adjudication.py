@@ -131,7 +131,34 @@ class LegacyTokenAdjudication(unittest.TestCase):
         row = next(r for r in matrix["dimensions"] if r["id"] == "D-16")
         measured = self.result["pre_2_0_0_count"]
         self.assertIn(f"17 distinct pre-2.0.0 format tokens in ZARC", row["evidence"])
-        self.assertIn(str(measured), row["evidence"])
+        # The measured number must appear in the row's *current* claim, not merely
+        # anywhere in its evidence. Measured 2026-12-23: the previous form of this
+        # test was `assertIn(str(measured), evidence)`, which passed on the
+        # second-pass text alone because the digits "40" occur there in unrelated
+        # prose - a row whose newest sentence still said 39 would have gone green.
+        # So the assertion pins the claim *shape* and takes the LAST occurrence,
+        # which is the most recent pass the row records. Wrapping is normalised
+        # first because the markdown record hard-wraps mid-claim.
+        claims = re.findall(r"(\d+) distinct pre-2\.0\.0 format tokens in ZARC",
+                            re.sub(r"\s+", " ", row["evidence"]))
+        self.assertTrue(claims, "row D-16 states no pre-2.0.0 census claim at all")
+        self.assertEqual(
+            claims[-1], str(measured),
+            f"the newest pass recorded in row D-16 claims {claims[-1]} distinct pre-2.0.0 tokens while "
+            f"oaif200_token_census measures {measured}; re-measure the row, do not re-read it",
+        )
+        d16_md = next(
+            block for block in re.split(r"\n(?=- \*\*)", MATRIX_MD.read_text(encoding="utf-8"))
+            if block.startswith("- **D-16")
+        )
+        md_claims = re.findall(r"(\d+)[* ]{0,3}(?:distinct |are |of them )?pre-2\.0\.0",
+                               re.sub(r"\s+", " ", d16_md))
+        self.assertTrue(md_claims, "matrix markdown states no pre-2.0.0 count for D-16")
+        self.assertEqual(
+            md_claims[-1], str(measured),
+            f"the newest D-16 sentence in the markdown claims {md_claims[-1]} pre-2.0.0 tokens while the "
+            f"census measures {measured}; the two forms of this record must move together",
+        )
         d15 = next(r for r in matrix["dimensions"] if r["id"] == "D-15")
         self.assertIn("13", d15["observable"])
         self.assertNotIn("the 10 format tokens", d15["observable"])

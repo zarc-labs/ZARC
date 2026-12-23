@@ -258,6 +258,22 @@ so omitting them can read as if they were unmet. Tracked as `RI-10`.
   ran — is why row D-16 is a measurement rather than prose: ZARC's consolidated verdict fires on `main` pushes and
   dispatch, not on every `pre-main` merge, so a derived denominator drifts silently unless a pre-merge check
   recomputes it.
+  **Fourth pass, 2026-12-23T16:3xZ, interface-parity lane, measured with the same census in this tree.** The
+  numbers this row last carried are superseded again, and the movement is three passes of the adjudication
+  register this row had not picked up: **42**, then **43**, then **47** distinct out-of-band tokens, of which
+  **40** are pre-2.0.0, over **2989** tracked files, with **47 of 47** adjudicated and **0** unadjudicated.
+  Both 2026-12-23 movements came from governance rather than from a production path. A dated observation record
+  quotes the format identifier the OAIF `main` generation publishes for `bindings/catalog.json`; it is an
+  upstream contract token that ZARC names while consuming nothing, so it takes a new `OBSERVED_NOT_ACCEPTED`
+  disposition instead of a retirement — `RETIRE_AFTER_AUTHORIZATION` would have implied a Milestone B edit and
+  `HISTORICAL_AUTHORIZED` would have called a live branch head a historical record. The other came from a
+  rule-id instrument for the contract layer whose `OAIF2-005` case enumerates near-miss dialect spellings as
+  refusal inputs, which moves `INTENTIONAL_NEGATIVE_CONTROL` from 4 rows to 8; correcting any of those strings
+  would delete a rejection case. No production token site was edited in either movement, and the earlier
+  figures above stay verbatim as the measurements of their own tips. This is the shape the row exists to
+  record: the denominator is derived from the tree, so a token count quoted in prose decays the moment a
+  governance file names a format, and the row must be re-measured rather than re-read.
+  **Fifth pass, 2026-12-23T17:3xZ, interface-parity lane, same census.** After the dialect-refusal lane landed the figures are **78** distinct out-of-band tokens over **2990** tracked files, of which **40** are pre-2.0.0 -- the pre-2.0.0 denominator did NOT move -- with **78 of 78** adjudicated and **0** unadjudicated. The 47 to 78 movement is 31 real upstream identifiers, from `oaif.baseline/4.0.0` through `oaif/3.0.0` and `oaif/4.0.0`, that the lane wrote into ZARC's tree while recording what the unpinned OAIF `main` generation publishes; `KNOWN_UNPINNED_DIALECTS` in `src/engineering/integration/oaif_candidate/contract.py` is the production site, and it *refuses* every one of them under rule OAIF2-005. Each row in the adjudication register carries the upstream file count re-measured from the object store in the integrating change, not copied from the lane's report. Accepting a dialect is a cutover and stays an owner decision upstream has not authorised; recognising one is prose. Fifth consecutive pass where a documentation write moved one denominator and not the other.
 - **D-17.** Upstream counts are representative, not certification: 103 catalog entries, 48 executable
   reference slices (15 wire, 8 model, 25 native), 55 planned or untested, and **0 independently fully
   qualified**. This campaign changed no qualification state and relabels no reference exercise, schema

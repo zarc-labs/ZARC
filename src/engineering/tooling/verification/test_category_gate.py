@@ -128,9 +128,15 @@ def check_categories(register, execution, plan, expected_plan_sha256):
 
 
 def main():
-    from .generate_implementation_register import make
-    from .record_unit_execution import checkout_identity
-    from .reconcile_completion import reconcile
+    # Absolute targets. These three modules live in engineering.pipeline and no module of that
+    # name exists in this package, so the sibling form raised ModuleNotFoundError before argparse
+    # could print usage: `python -m <this module> --help` failed on the first import before this
+    # change. The defect survived because nothing executes this entry point --
+    # tests/test_test_category_gate.py imports check_categories and digest only and never calls
+    # main(), and no workflow names this CLI.
+    from engineering.pipeline.generate_implementation_register import make
+    from engineering.pipeline.record_unit_execution import checkout_identity
+    from engineering.pipeline.reconcile_completion import reconcile
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execution", type=Path, required=True)

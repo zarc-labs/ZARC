@@ -43,11 +43,27 @@
     ],
     "repositories": {
       "zarc-labs/ZARC": {
-        "tracked_files": 2874,
-        "pre_2_0_0_distinct_tokens": 39,
-        "out_of_band_distinct_tokens": 43,
+        "tracked_files": 2990,
+        "pre_2_0_0_distinct_tokens": 40,
+        "out_of_band_distinct_tokens": 78,
+        "re_measured_2026_12_23b": "MEASURED CORRECTION, sixth pass, 2026-12-23T16:3xZ. The fifth pass above recorded 43 out-of-band tokens over 2987 tracked files and was true of that tree. The contract-rule-matrix lane then landed tests/test_oaif200_contract_rule_matrix.py, whose OAIF2-005 instrument enumerates near-miss format dialect spellings as refusal inputs; the census population is git ls-files over every text suffix, so quoting four of them raised the out-of-band denominator 43 to 47 and the pre-2.0.0 denominator 39 to 40 (oaif/1.4.0 is the only one shaped as a legacy version). Four rows added above in this same change, all INTENTIONAL_NEGATIVE_CONTROL, because correcting any of them deletes a rejection case. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 47 distinct out-of-band tokens, 40 pre-2.0.0, 3 consumer-authored 2.x, over 2989 tracked files, 47 of 47 adjudicated and 0 unadjudicated. Register drift caused by instrumenting a rule, not new residue.",
+        "live_disposition_tally_2026_12_23b": {
+          "OBSERVED_NOT_ACCEPTED": 1,
+          "RETIRE_AFTER_AUTHORIZATION": 27,
+          "HISTORICAL_AUTHORIZED": 4,
+          "INTENTIONAL_NEGATIVE_CONTROL": 8,
+          "CONSUMER_OWNED_RECORD_SCHEMA": 5,
+          "CURRENT_2_0_0": 2
+        },
         "re_measured_2026_12_23": "MEASURED CORRECTION, fifth pass, 2026-12-23T16:0xZ. The fourth pass recorded 42 distinct out-of-band tokens over 2981 tracked files and that was true of its own tip. docs/governance/oaif-binding-catalog-delta-2026-12-23.json then quoted the format identifier the OAIF main generation publishes for bindings/catalog.json, so the denominator moved 42 to 43 with one row added above in the same change. Re-measured in this worktree with src/engineering/tooling/verification/oaif200_token_census.py: 43 distinct out-of-band tokens, 39 pre-2.0.0, 3 consumer-authored 2.x, over 2987 tracked files; 43 of 43 adjudicated and 0 unadjudicated. The tracked-file denominator also moved from the 2874 this block still shows (a 2026-12-19 measurement of the then tip, kept verbatim because the block records what it measured) to 2987, and neither number is gated: tests/test_oaif200_legacy_token_adjudication.py compares the two token counts and the vendored band only. Register drift caused by recording an observation, not new residue.",
-        "live_disposition_tally_2026_12_23": {"OBSERVED_NOT_ACCEPTED": 1, "RETIRE_AFTER_AUTHORIZATION": 27, "HISTORICAL_AUTHORIZED": 4, "INTENTIONAL_NEGATIVE_CONTROL": 4, "CONSUMER_OWNED_RECORD_SCHEMA": 5, "CURRENT_2_0_0": 2},
+        "live_disposition_tally_2026_12_23": {
+          "OBSERVED_NOT_ACCEPTED": 1,
+          "RETIRE_AFTER_AUTHORIZATION": 27,
+          "HISTORICAL_AUTHORIZED": 4,
+          "INTENTIONAL_NEGATIVE_CONTROL": 4,
+          "CONSUMER_OWNED_RECORD_SCHEMA": 5,
+          "CURRENT_2_0_0": 2
+        },
         "re_measured_2026_12_19": "MEASURED CORRECTION, second pass. This block shipped as tracked_files 2790, pre_2_0_0_distinct_tokens 17, out_of_band_distinct_tokens 19. Those numbers measured the pre-register tree and cannot survive the package that records them: the census population is git ls-files over every text suffix including docs/governance, and this register plus the corrected matrix and migration prose enumerate every token as literal text, so landing the adjudication made the register itself the largest token site in ZARC. Re-measured at this tip with the census the tree carries (tools/oaif200_token_census.py; the module relocation into src is a separate tooling-layout change this record does not assume) the population is 40 distinct out-of-band tokens, 38 of them pre-2.0.0 and the same 2 consumer-authored 2.x, and 37 of the 40 were already adjudicated - the three genuinely new ones are oaif.candidate-format-tokens/1, oaif.consumer-candidate-pin/1 and oaif.release-gates/1, each now carrying a row. The pre-2.0.0 count moved from 17 to 38 by governance-prose inflation, not by new residue: no token here was introduced by a production path.",
         "consumer_authored_2x_tokens": [
           "draft.oaif.observation/2",
@@ -56,7 +72,8 @@
         ],
         "vendored_byte_verified": true,
         "re_measured_2026_12_21": "MEASURED CORRECTION, fourth pass, 2026-12-21T16:4xZ. The 2026-12-19 third pass recorded 41 distinct out-of-band tokens over 2874 tracked files and that was true of its own tip. The 2026-12-21 virtual-simulation hand-back record then quoted the live OAIF format identifier oaif.release-gates/3 once, in prose, as the evidence that the OAIF release gates refuse an agent actor. The census derives its population from git ls-files over every text suffix, so that single citation raised the out-of-band denominator 41 to 42 and left the 39 pre-2.0.0 tokens untouched; the token is consumer-side evidence of an upstream record, so it joins the consumer-authored 2.x list rather than the pre-2.0.0 residue list. Re-measured at this tip with the same census module: 42 distinct out-of-band tokens, 39 pre-2.0.0, 3 consumer-authored 2.x, over 2981 tracked files. Row added above in the same change, per this register's own rule that every PR writing such a string adds its row in the same PR. Register drift, not new residue.",
-        "re_measured_2026_12_19d": "MEASURED CORRECTION, third pass, 2026-12-19 14:2xZ. The second pass recorded 38 pre-2.0.0 and 40 out-of-band distinct tokens over 2874 tracked files, and that was true of its own tip. PR #1562 (commit 37e70ca6) then landed a pin-validator repair whose refusal probe adds the literal token oaif.baseline/1.9.9 to tests/test_oaif200_candidate_pin.py:286, and the census population is git ls-files over every text suffix including tests, so the merge raised the population by exactly one token in each class without any production path changing. Re-measured at ec95daa5 with src/engineering/tooling/verification/oaif200_token_census.py: 41 distinct out-of-band tokens, 39 of them pre-2.0.0, the same 2 consumer-authored 2.x, over the same 2874 tracked files; 40 of the 41 were adjudicated and the one genuinely new token now carries a row above. This is register drift caused by a merge, not new residue, and it is the reason RI-13's gate exists: the census denominator is derived from the tree, so every PR that writes a legacy-format string anywhere in a tracked file must add a row in the same PR."
+        "re_measured_2026_12_19d": "MEASURED CORRECTION, third pass, 2026-12-19 14:2xZ. The second pass recorded 38 pre-2.0.0 and 40 out-of-band distinct tokens over 2874 tracked files, and that was true of its own tip. PR #1562 (commit 37e70ca6) then landed a pin-validator repair whose refusal probe adds the literal token oaif.baseline/1.9.9 to tests/test_oaif200_candidate_pin.py:286, and the census population is git ls-files over every text suffix including tests, so the merge raised the population by exactly one token in each class without any production path changing. Re-measured at ec95daa5 with src/engineering/tooling/verification/oaif200_token_census.py: 41 distinct out-of-band tokens, 39 of them pre-2.0.0, the same 2 consumer-authored 2.x, over the same 2874 tracked files; 40 of the 41 were adjudicated and the one genuinely new token now carries a row above. This is register drift caused by a merge, not new residue, and it is the reason RI-13's gate exists: the census denominator is derived from the tree, so every PR that writes a legacy-format string anywhere in a tracked file must add a row in the same PR.",
+        "re_measured_2026_12_23c": "MEASURED CORRECTION, seventh pass, 2026-12-23T17:3xZ. The sixth pass above recorded 47 out-of-band tokens over 2989 tracked files and was true of that tree. The dialect-refusal lane then landed an observation of what the OAIF `main` generation publishes: a refusal table in src/engineering/tooling/verification/oaif_format_tokens.py, an upstream_dialect_observation block in docs/governance/oaif-200-format-token-coverage-2026-12-19.json, and the KNOWN_UNPINNED_DIALECTS table in src/engineering/integration/oaif_candidate/contract.py. The census population is git ls-files over every text suffix, so naming 31 real upstream identifiers raised the out-of-band denominator 47 to 78. The pre-2.0.0 denominator is UNCHANGED at 40 because none of them is shaped as a legacy version. 31 rows added above, all OBSERVED_NOT_ACCEPTED, each carrying the upstream file count measured from the object store at 06a29483 -- every one was re-verified in this change rather than carried from the report of the lane that wrote the strings. No production token site was edited and no token was accepted. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 78 distinct out-of-band tokens, 40 pre-2.0.0, 38 tokens at or above major 2 -- the field name consumer_authored_2x_tokens predates the observed 4.0.0 band and now counts it too, so read it as \"major >= 2\" rather than as a count of ZARC-authored 2.x identifiers; only 6 of the 38 carry a version string beginning \"2\" (draft.oaif.observation/2, oaif.consumer-review-pin/2, oaif/2.0, oaif/2.0.0.0, oaif/2.0.1 and oaif.oem-interface-evaluation/2026, the last two of this group being INTENTIONAL_NEGATIVE_CONTROL rows), and 31 of the 38 are the upstream 4.0.0-band identifiers this pass adds, over 2990 tracked files, 78 of 78 adjudicated and 0 unadjudicated."
       },
       "zarc-labs/ZARC-Studio": {
         "tracked_files": 2837,
@@ -83,7 +100,7 @@
     "RETIRE_AFTER_AUTHORIZATION": "Production path that Milestone A may not touch. Not edited here; listed for the owner.",
     "INTENTIONAL_NEGATIVE_CONTROL": "The token is present because a test requires a stale value to be refused. Correcting it would delete a rejection case. Not residue.",
     "CONSUMER_OWNED_RECORD_SCHEMA": "The token is ZARC's or Studio's own record-format identifier, not an OAIF contract revision. The 'pre-2.0.0 format token' framing is a category error for these; they are kept and are out of scope for OAIF migration in either milestone.",
-    "OBSERVED_NOT_ACCEPTED": "Added 2026-12-23 (see note_2026_12_23). The token is a real upstream contract identifier that ZARC names only while describing a revision it does not pin and has no authority to consume. It is neither residue nor a control: retiring it would delete the observation, and calling it current would claim a cutover that docs/governance/oaif-2-0-0-candidate-pin.json forbids. A row in this class asserts identity and nothing else.",
+    "OBSERVED_NOT_ACCEPTED": "Added 2026-12-23 (see note_2026_12_23). The token is a real upstream contract identifier that ZARC names only while describing a revision it does not pin and has no authority to consume. It is neither residue nor a control: retiring it would delete the observation, and calling it current would claim a cutover that docs/governance/oaif-2-0-0-candidate-pin.json forbids. A row in this class asserts identity and nothing else Extended the same day: the class also covers per-artifact document format identifiers that an observation register names, not only contract dialects (see shared_reason_2026_12_23).",
     "note_2026_12_23": "The note above describes the vocabulary as the commissioning brief left it. A sixth class became necessary on 2026-12-23 when the binding-catalog delta observation landed: the measured population then contained a token that is upstream's, not consumer-authored, not historical, not stale and not retireable, and forcing it into HISTORICAL_AUTHORIZED would have required this register to assert that a live branch head it merely quoted was a historical record. The six classes above are unchanged."
   },
   "tokens": [
@@ -333,6 +350,75 @@
           "distinct_files": 1,
           "sites": [
             "docs/governance/zero-legacy-migration-inventory.json:589"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/2.0.1",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "contract rule matrix test author (lane/contract-rule-matrix)",
+      "reason": "Introduced 2026-12-23 by the OAIF2-005 instrument in tests/test_oaif200_contract_rule_matrix.py, which asserts the layer refuses every format dialect that is not the pinned constant. Line 252 feeds the value as the single-field perturbation and names the expected rule and reason fragment; line 790 reuses it as one half of a two-field perturbation whose point is that the minimality check rejects it, not that the dialect is live. Correcting either site would delete a refusal case, so the token is a control. It appears in no production path and ZARC-Studio was not measured for it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "tests/test_oaif200_contract_rule_matrix.py:252",
+            "tests/test_oaif200_contract_rule_matrix.py:790"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/2.0",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "contract rule matrix test author (lane/contract-rule-matrix)",
+      "reason": "One of nine near-miss spellings the OAIF2-005 case enumerates at tests/test_oaif200_contract_rule_matrix.py:255-256 (alongside OAIF/2.0.0, oaif-2.0.0, bare 2.0.0, the empty string, the pinned constant with a trailing space and a -rc1 suffix). Each must raise ContractRefusal with rule OAIF2-005, so the loop is the instrument that proves the check compares an exact constant rather than a prefix. Not residue and not a live band; deleting the spelling deletes a rejection case.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "tests/test_oaif200_contract_rule_matrix.py:255"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/2.0.0.0",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "contract rule matrix test author (lane/contract-rule-matrix)",
+      "reason": "The four-component form in the same OAIF2-005 near-miss loop at tests/test_oaif200_contract_rule_matrix.py:255. It exists to show the check is not a substring or a three-part split: a value that begins with the pinned dialect must still be refused. Correcting it would delete that limb of the control.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "tests/test_oaif200_contract_rule_matrix.py:255"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/1.4.0",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "OAIF_UPSTREAM_LEGACY_VERSION",
+      "owner": "contract rule matrix test author (lane/contract-rule-matrix)",
+      "reason": "A pre-2.0.0-shaped dialect in the same loop at tests/test_oaif200_contract_rule_matrix.py:256, present because the assertion is that the candidate layer refuses a legacy format value outright. It is the one token of these four that moves the pre-2.0.0 denominator (39 to 40), which is why the register rule -- the PR that writes the string adds the row in the same PR -- applies to it. No production path emits it and no consumer accepts it; ZARC-Studio was not measured for it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "tests/test_oaif200_contract_rule_matrix.py:256"
           ]
         }
       }
@@ -1079,6 +1165,970 @@
           ]
         }
       }
+    },
+    {
+      "token": "oaif.architecture-coverage/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `governance/architecture-coverage.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.architecture-coverage/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "governance/architecture-coverage.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1216",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:210"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.architecture-deployment/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `examples/architectures/zonal_vehicle.yaml`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.architecture-deployment/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "examples/architectures/zonal_vehicle.yaml",
+          "schemas/architecture-deployment.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1228",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:190"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.baseline/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `governance/baseline-4.0.0.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.baseline/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "governance/baseline-4.0.0.json",
+          "schemas/baseline.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1241",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:191",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:210"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.binding/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 4 upstream file(s) there, first listed `examples/temperature.binding.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.binding/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 4,
+        "example_paths": [
+          "examples/temperature.binding.json",
+          "schemas/binding.schema.json",
+          "tck/fixtures/TCK-BINDING_CONFORMANCE/pass/binding.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1267",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:193",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:211"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.capability-matrix/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `governance/capability-matrix.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.capability-matrix/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "governance/capability-matrix.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1279",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:211"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.collection-index/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 3 upstream file(s) there, first listed `collection-4.0.0/dialect4/check_contracts.py`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.collection-index/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 3,
+        "example_paths": [
+          "collection-4.0.0/dialect4/check_contracts.py",
+          "collection-4.0.0/dialect4/collection-index.json",
+          "collection-4.0.0/dialect4/generate_collection.py"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1291",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:211"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.collection/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `collection-4.0.0/authoring.py`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.collection/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "collection-4.0.0/authoring.py",
+          "collection-4.0.0/manifest.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1339",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:214"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.compatibility/4",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `governance/compatibility.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.compatibility/4' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "governance/compatibility.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1351",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:214"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.completion-register/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `governance/completion-dashboard.md`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.completion-register/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "governance/completion-dashboard.md",
+          "governance/completion-register.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1363",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:215"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.composition/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `examples/compositions/mixed_system.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.composition/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "examples/compositions/mixed_system.json",
+          "schemas/composition.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1376",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:194",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:215"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.consumer-requirement/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `schemas/consumer-requirement.schema.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.consumer-requirement/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "schemas/consumer-requirement.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1388",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:195"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.contract-manifest/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `grammar/contract-manifest.schema.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.contract-manifest/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "grammar/contract-manifest.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "src/engineering/tooling/verification/oaif_format_tokens.py:186"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.extension-record/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 4 upstream file(s) there, first listed `extensions/records/org.example.oaif.ext.validator_delegate.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.extension-record/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 4,
+        "example_paths": [
+          "extensions/records/org.example.oaif.ext.validator_delegate.json",
+          "extensions/records/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+          "extensions/records/org.zarc_labs.oaif.ext.diagnostics_coding.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1400",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:215"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.extension-register/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `extensions/register.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.extension-register/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "extensions/register.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1412",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:216"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.extension-vectors/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 4 upstream file(s) there, first listed `extensions/vectors/org.example.oaif.ext.validator_delegate.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.extension-vectors/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 4,
+        "example_paths": [
+          "extensions/vectors/org.example.oaif.ext.validator_delegate.json",
+          "extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+          "extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1424",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:216"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.model-plan/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 10 upstream file(s) there, first listed `conformance/vectors/OAIF-CAN-020.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.model-plan/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 10,
+        "example_paths": [
+          "conformance/vectors/OAIF-CAN-020.json",
+          "examples/bindings/models/asyncapi_event_u32.plan.json",
+          "examples/bindings/models/dbc_signal_u32.plan.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1437",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:196",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:216"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.native-plan/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 4 upstream file(s) there, first listed `research/ai-hpc-slice-design-opencl-2026-12-21.md`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.native-plan/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 4,
+        "example_paths": [
+          "research/ai-hpc-slice-design-opencl-2026-12-21.md",
+          "research/ai-hpc-slice-design-sycl-2026-12-21.md",
+          "research/ai-hpc-slice-design-vulkan-2026-12-21.md"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1449",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:197"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.normative-status/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `governance/adr/derive-normative-status.py`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.normative-status/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "governance/adr/derive-normative-status.py",
+          "governance/normative-status.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1461",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:217"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.oem-interface-evaluation/2026",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 6 upstream file(s) there, first listed `bindings/catalog.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.oem-interface-evaluation/2026' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 6,
+        "example_paths": [
+          "bindings/catalog.json",
+          "governance/completion-register.json",
+          "research/oem-interface-evaluation-2026-12-20/build_oem_interface_evaluation.py"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1473",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:217"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.profiles/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `schemas/profiles.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.profiles/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "schemas/profiles.json",
+          "schemas/profiles.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1498",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:198",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:218"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.provider-offer/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `schemas/provider-offer.schema.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.provider-offer/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "schemas/provider-offer.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1510",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:199"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.qualification-report/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `schemas/qualification.schema.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.qualification-report/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "schemas/qualification.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1522",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:200"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.register-overlay/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 1 upstream file(s) there, first listed `governance/register-overlay.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.register-overlay/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 1,
+        "example_paths": [
+          "governance/register-overlay.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1534",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:218"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.release-gates/4",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 2 upstream file(s) there, first listed `GOVERNANCE.md`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.release-gates/4' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 2,
+        "example_paths": [
+          "GOVERNANCE.md",
+          "governance/release-gates.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 4,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1546",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1670",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:148",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:219"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.review-payload/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 6 upstream file(s) there, first listed `oaif/artifacts.py`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.review-payload/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 6,
+        "example_paths": [
+          "oaif/artifacts.py",
+          "schemas/review-payload.schema.json",
+          "specification/engineering-guide.md"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1559",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:201",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:219"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.sdk/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 30 upstream file(s) there, first listed `governance/compatibility.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.sdk/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 30,
+        "example_paths": [
+          "governance/compatibility.json",
+          "governance/ownership/register.json",
+          "grammar/representation-limits.md"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1571",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:219"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.syntax-classes/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 7 upstream file(s) there, first listed `collection-4.0.0/dialect4/model.py`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.syntax-classes/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 7,
+        "example_paths": [
+          "collection-4.0.0/dialect4/model.py",
+          "collection-4.0.0/dialect4/syntax-classes.json",
+          "collection-4.0.0/generate_engineering.py"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1583",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:220"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.value/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 32 upstream file(s) there, first listed `conformance/vectors/OAIF-CAN-018.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.value/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 32,
+        "example_paths": [
+          "conformance/vectors/OAIF-CAN-018.json",
+          "examples/values/structured.json",
+          "examples/values/temperature.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1620",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:202",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:221"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.wire-plan/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "document format token (a per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 3 upstream file(s) there, first listed `conformance/vectors/OAIF-CAN-019.json`. Shape: document format token (a per-artifact format identifier). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif.wire-plan/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 3,
+        "example_paths": [
+          "conformance/vectors/OAIF-CAN-019.json",
+          "examples/bindings/observation.protobuf.plan.json",
+          "schemas/wire-plan.schema.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1633",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:203",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:221"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/3.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "bare contract format dialect (the value of a document's `format` field at the contract layer)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 46 upstream file(s) there, first listed `collection-4.0.0/README.md`. Shape: bare contract format dialect (the value of a document's `format` field at the contract layer). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif/3.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 46,
+        "example_paths": [
+          "collection-4.0.0/README.md",
+          "collection-4.0.0/contracts/ecosystem_01.json",
+          "collection-4.0.0/contracts/ecosystem_02.json"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 9,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1195",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1647",
+            "src/engineering/integration/oaif_candidate/contract.py:85",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:173",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:221",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:244",
+            "tests/test_oaif200_dialect_refusal.py:14",
+            "tests/test_oaif200_dialect_refusal.py:121",
+            "tests/test_oaif200_dialect_refusal.py:138"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/4.0.0",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "token_shape": "bare contract format dialect (the value of a document's `format` field at the contract layer)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Named 2026-12-23 by the upstream_dialect_observation block this change adds to docs/governance/oaif-200-format-token-coverage-2026-12-19.json and by UPSTREAM_* tables in src/engineering/tooling/verification/oaif_format_tokens.py. Verified against the OAIF object store at 06a2948302943e924b780a64076124cd7983a967 rather than from memory: the literal occurs in 149 upstream file(s) there, first listed `.github/workflows/verify-sdk-compile.yml`. Shape: bare contract format dialect (the value of a document's `format` field at the contract layer). ZARC holds no document carrying it, vendored no schema for it, and engineering.integration.oaif_candidate.contract refuses it under rule OAIF2-005. See shared_reason_2026_12_23 for why an observation register necessarily enlarges this denominator and why neither retirement nor acceptance is available.",
+      "historical_marker": null,
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "06a2948302943e924b780a64076124cd7983a967",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif/4.0.0' 06a2948302943e924b780a64076124cd7983a967",
+        "files_at_revision": 149,
+        "example_paths": [
+          ".github/workflows/verify-sdk-compile.yml",
+          "README.md",
+          "collection-4.0.0/README.md"
+        ],
+        "verified": "measured 2026-12-23 in this change, not carried from the agent report"
+      },
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 15,
+          "distinct_files": 4,
+          "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1199",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1664",
+            "src/engineering/integration/oaif_candidate/contract.py:81",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:161",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:187",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:189",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:221",
+            "src/engineering/tooling/verification/oaif_format_tokens.py:242",
+            "tests/test_oaif200_dialect_refusal.py:7",
+            "tests/test_oaif200_dialect_refusal.py:14",
+            "tests/test_oaif200_dialect_refusal.py:118",
+            "tests/test_oaif200_dialect_refusal.py:138",
+            "tests/test_oaif200_dialect_refusal.py:161",
+            "tests/test_oaif200_dialect_refusal.py:161",
+            "tests/test_oaif200_dialect_refusal.py:269"
+          ]
+        }
+      }
     }
   ],
   "stale_fixes_in_this_change": [
@@ -1343,5 +2393,6 @@
     "No pin, tag, release or authority pointer changes.",
     "Calling a token CONSUMER_OWNED_RECORD_SCHEMA is not a claim that the record format is well chosen.",
     "The counts are a measured baseline for the next audit, not an assertion that no further legacy token may ever appear."
-  ]
+  ],
+  "shared_reason_2026_12_23": "Why an observation register enlarges this denominator, and why neither existing disposition fits. The census enumerates format-shaped tokens appearing anywhere in git ls-files, so a file whose purpose is to record that ZARC refuses an unpinned generation must write the refused identifiers to be useful; suppressing them (digests, split strings) would keep the count low by making the record unreadable, which is gaming the instrument rather than adjudicating. RETIRE_AFTER_AUTHORIZATION would imply a Milestone B edit that removes a true statement about upstream. HISTORICAL_AUTHORIZED would call a live branch head a historical record. INTENTIONAL_NEGATIVE_CONTROL would overstate it: these rows are not test fixtures, they are the vocabulary a refusal message routes on. So the class is OBSERVED_NOT_ACCEPTED -- identity asserted, nothing else. The underlying observation is itself of a mutable ref: re-measure with `git -C <OAIF clone> ls-remote --heads origin main` before quoting 06a29483, and re-run this census rather than re-reading the counts above."
 }

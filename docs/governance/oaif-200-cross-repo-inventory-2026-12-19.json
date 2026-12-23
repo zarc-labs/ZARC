@@ -33,8 +33,8 @@
     },
     {
       "algorithm": "sha256",
-      "bytes": 66951,
-      "digest": "sha256:21feaf2e58d2478889a994dcd945b55d96862ed5f34c119a928bbe9967fa4027",
+      "bytes": 69899,
+      "digest": "sha256:8c3ba7510d53991b3f3cdb21776f92218e764a42135c53bc7b2f7e681a8f49c5",
       "path": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json"
     },
     {
@@ -49,8 +49,8 @@
     "BLOCKED_PENDING_APPROVAL": 0,
     "CANDIDATE_REPOINT": 14,
     "HISTORICAL_IMMUTABLE": 36,
-    "MIGRATED_CANDIDATE": 28,
-    "PRESERVE_AUTHORIZED_PATH": 4,
+    "MIGRATED_CANDIDATE": 29,
+    "PRESERVE_AUTHORIZED_PATH": 5,
     "RETIRE_AFTER_AUTHORIZATION": 2,
     "UNCLASSIFIED": 0
   },
@@ -68,10 +68,10 @@
       "d5e841f8",
       "f235db18"
     ],
-    "files_naming_a_declared_prefix": 74,
+    "files_naming_a_declared_prefix": 75,
     "method": "the register's own: git ls-files, each declared 8-hex prefix searched as a byte substring of the file, and the register's own rule for 'named' (the full path, or its parent directory and basename inside one row)",
     "of_those_named_by_a_row": 31,
-    "of_those_named_by_no_row": 43,
+    "of_those_named_by_no_row": 44,
     "question": "RC-1 measured 58 tracked files naming one of the eleven declared prefixes at tip f59ae727 with 26 named by no row; the register's sweep_scope.coverage_claim_after_repair asserts that every tracked file naming an OAIF revision is named by a row",
     "unnamed_paths": [
       "NOTICE",
@@ -115,6 +115,7 @@
       "tests/test_oaif200_candidate_pin.py",
       "tests/test_oaif200_canonical_anchors.py",
       "tests/test_oaif200_contract_surface.py",
+      "tests/test_oaif200_dialect_refusal.py",
       "tests/test_oaif200_yaml_refusals.py",
       "tests/test_oaif_candidate_authority.py"
     ]
@@ -123,10 +124,10 @@
   "denominator": {
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
-      "RETIRED_LAYOUT": 26,
-      "REVISION_PREFIX": 79
+      "RETIRED_LAYOUT": 27,
+      "REVISION_PREFIX": 81
     },
-    "closed_by_this_inventory": 49,
+    "closed_by_this_inventory": 51,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
     "named_by_a_stale_reference_row": 35,
     "out_of_scope_classes_measured": [
@@ -152,10 +153,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 2987,
-    "row_count": 84,
+    "paths_read": 2990,
+    "row_count": 86,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 2987,
+    "tracked_paths": 2990,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
@@ -193,6 +194,7 @@
       "RETIRED_LAYOUT_CHECKER",
       "SELF_DERIVED_RECORD",
       "UPSTREAM_CORPUS_OBSERVATION",
+      "UPSTREAM_DIALECT_OBSERVATION",
       "VENDORED_COPY_PROVENANCE"
     ],
     "derived_from": "src/engineering/integration/oaif_candidate/checkout.py (RETIRED_PATHS, LEGACY_MARKERS)",
@@ -325,7 +327,7 @@
       },
       {
         "full": "06a2948302943e924b780a64076124cd7983a967",
-        "note": "the OAIF `main` branch tip as measured 2026-12-23, recorded in docs/governance/oaif-binding-catalog-delta-2026-12-23.json as the revision whose binding catalog was observed; it is the dialect 4.0.0 generation ZARC does NOT pin -- consumer_cutover is NOT_AUTHORIZED upstream. A branch head, so it decays: re-measure with `git ls-remote --heads origin main` rather than treating it as an authority",
+        "note": "the OAIF `main` branch tip as measured 2026-12-23, recorded in docs/governance/oaif-binding-catalog-delta-2026-12-23.json as the revision whose binding catalog was observed, and named again 2026-12-23 by UPSTREAM_OBSERVATION_REVISION in src/engineering/tooling/verification/oaif_format_tokens.py with its reproduction in the upstream_dialect_observation block of docs/governance/oaif-200-format-token-coverage-2026-12-19.json; it is the dialect 4.0.0 generation ZARC does NOT pin -- consumer_cutover is NOT_AUTHORIZED upstream. A branch head, so it decays: re-measure with `git ls-remote --heads origin main` rather than treating it as an authority",
         "object_kind": "commit",
         "resolves_in": "zarc-labs/OAIF"
       },
@@ -619,7 +621,7 @@
       },
       "06a29483": {
         "full": "06a2948302943e924b780a64076124cd7983a967",
-        "identity": "the OAIF `main` branch tip as measured 2026-12-23, recorded in docs/governance/oaif-binding-catalog-delta-2026-12-23.json as the revision whose binding catalog was observed; it is the dialect 4.0.0 generation ZARC does NOT pin -- consumer_cutover is NOT_AUTHORIZED upstream. A branch head, so it decays: re-measure with `git ls-remote --heads origin main` rather than treating it as an authority",
+        "identity": "the OAIF `main` branch tip as measured 2026-12-23, recorded in docs/governance/oaif-binding-catalog-delta-2026-12-23.json as the revision whose binding catalog was observed, and named again 2026-12-23 by UPSTREAM_OBSERVATION_REVISION in src/engineering/tooling/verification/oaif_format_tokens.py with its reproduction in the upstream_dialect_observation block of docs/governance/oaif-200-format-token-coverage-2026-12-19.json; it is the dialect 4.0.0 generation ZARC does NOT pin -- consumer_cutover is NOT_AUTHORIZED upstream. A branch head, so it decays: re-measure with `git ls-remote --heads origin main` rather than treating it as an authority",
         "oaif_revision": true,
         "object_kind": "commit",
         "resolves_in": "zarc-labs/OAIF",
@@ -2517,6 +2519,14 @@
       "retired_roots": [],
       "revisions": [
         {
+          "full": "06a2948302943e924b780a64076124cd7983a967",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "06a29483",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
           "full": "33e3f914635b1c302857a8ac314dee01f78dc2b1",
           "oaif_revision": true,
           "object_kind": "commit",
@@ -2862,6 +2872,14 @@
       "retired_roots": [],
       "revisions": [
         {
+          "full": "06a2948302943e924b780a64076124cd7983a967",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "06a29483",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
           "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
           "oaif_revision": true,
           "object_kind": "commit",
@@ -2898,12 +2916,15 @@
       "basis": "rule",
       "disposition": "HISTORICAL_IMMUTABLE",
       "hit_classes": [
-        "REVISION_PREFIX"
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
       ],
       "named_by_stale_reference_row": false,
       "path": "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json",
       "reason": "dated governance or evidence capture, kept verbatim for the revision it was taken at; rewriting it would falsify the record",
-      "retired_roots": [],
+      "retired_roots": [
+        "conformance"
+      ],
       "revisions": [
         {
           "full": "06a2948302943e924b780a64076124cd7983a967",
@@ -4100,6 +4121,29 @@
       "stale_reference_rows": []
     },
     {
+      "basis": "explicit adjudication",
+      "disposition": "PRESERVE_AUTHORIZED_PATH",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "instrument": "UPSTREAM_DIALECT_OBSERVATION",
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/tooling/verification/oaif_format_tokens.py",
+      "reason": "Line 135 binds UPSTREAM_OBSERVATION_REVISION to 06a2948302943e924b780a64076124cd7983a967, and the module is the instrument that measures what that revision publishes as OAIF format tokens; the coverage register reproduces the constant it reads back. The token is an observation identity, not a repoint: it names no authority, accepts no dialect (the contract validator still accepts only oaif/2.0.0 and refuses the observed band under rule OAIF2-005) and advances no pin. Editing the constant would falsify a committed measurement rather than correct stale prose, so the site is preserved and the decay risk is stated in the DECLARED_ADJACENT note for this revision. It is not in the candidate authority set, so no floor token changes.",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "06a2948302943e924b780a64076124cd7983a967",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "06a29483",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
       "basis": "stale-reference register disposition",
       "disposition": "CANDIDATE_REPOINT",
       "hit_classes": [
@@ -4314,6 +4358,28 @@
       ],
       "named_by_stale_reference_row": false,
       "path": "tests/test_oaif200_contract_surface.py",
+      "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "rule",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX"
+      ],
+      "named_by_stale_reference_row": false,
+      "path": "tests/test_oaif200_dialect_refusal.py",
       "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
       "retired_roots": [],
       "revisions": [
