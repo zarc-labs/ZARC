@@ -5,9 +5,21 @@ Field sets are transcribed from the pinned `schemas/*.schema.json` at
 `upstream.revision`, NOT from ZARC's own `interfaces/schemas/` directory: those
 sixteen hand-maintained files are a separate, still-authoritative ZARC product
 surface and are neither conformed nor retired by this package. The transcription
-is not taken on trust — `tests/test_oaif2_model.py` re-derives every field table
-below from the pinned schema bytes and fails on drift in either direction, which
-is what keeps a schema change from silently narrowing the model.
+is not taken on trust — `tests/test_oaif2_model_field_tables.py` re-derives 28 of the
+32 module-level tables in this module from the pinned schema bytes and the pinned
+`specification/core.md` tables, and fails on drift in either direction: a member this module
+still carries that the grammar no longer admits, a member the grammar admits that this module
+dropped, and a membership match whose declaration order moved. `DEC_RX`, `RAT_RX` and
+`INT_WIDTH_RX` are patterns rather than field lists, so no pinned table states them; that test
+pins them by lexical differential instead (nothing they let through is refused by the pinned
+range pattern, and `INT_WIDTH_RX` selects exactly the widths `core.md` enumerates). `JSON` is a
+typing alias, not a table. The register is enumerated from this module's own source, so a new
+hand-transcribed table fails there until it is adjudicated instead of joining an unguarded set.
+Not differentially enforced, and not claimed to be: the obligations below the tables — reference
+resolution and acyclicity, exact range arithmetic, the profile and facet conflicts — are ZARC's
+reading of `core.md` prose rather than field lists, and the facet fields and enum literals that
+reading compares against are checked only for still existing in the grammar, so a grammar value
+that appears or disappears is a tripwire to be re-read, not an automatic edit to this module.
 
 Structural acceptance is decided by `validate.py`; this module adds the parts a
 JSON Schema subset cannot express: named-type reference resolution and
