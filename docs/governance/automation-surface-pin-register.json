@@ -30,7 +30,7 @@
     ".github/workflows/smoke-test.yml": "0977eb4caead5d4cd0fd89e8616bb4c442a50281bc2d15d1e1740c29fd4827a9",
     ".github/workflows/terminology-check.yml": "608e6e78e7486ba1e563e07dc6b82678850279d8c56c72a1903928fc1eddf991",
     ".github/workflows/verify-approval-vocabulary.yml": "abafa92fdfd784fe491103e90c4a6c5454e6cab4e934a96986ea6d57dde24692",
-    ".github/workflows/verify-architecture.yml": "c1bc931d304d0f6bb0ef39bf923ab6e726cb69566ce758fce56df1f7a30678b2",
+    ".github/workflows/verify-architecture.yml": "9d946167d9e96edeba8d094e94e28b5dbb16fba87515719f64201c014fdfff0e",
     ".github/workflows/verify-arm64-installed-candidate.yml": "8e3ae0f36e82836f4cb5034a2855c6b46cc0ca459cc169a7b18269ed4e7c404e",
     ".github/workflows/verify-assessment-pins.yml": "e6fd3dd54645c6af42bb2c06bae2e90d6b884959df3c357b238aaef85ce3cec4",
     ".github/workflows/verify-canopen-virtual.yml": "cd18b23bf5f74000e9454313f87808be08d769ae66e663c3e9450125ba66e80e",
