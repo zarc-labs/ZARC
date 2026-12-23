@@ -7,12 +7,19 @@ from pathlib import Path
 import subprocess
 import sys
 
-# Frozen docs/requirements tree: the adopted 382-row register (PR #1405
-# squash 17c9dde3); a register amendment re-pins this sentinel. Re-pinned to the
-# tree produced by e32400eb, which stopped citing closed issue #345 as live
-# consent in the approval record (status stays PENDING, no change request
-# invented). Measured with: git rev-parse HEAD:docs/requirements
-BASELINE_TREE = "c22373926f9c6e9afa54228bb331b5ab6a64287e"
+# Frozen docs/requirements tree, measured with: git rev-parse HEAD:docs/requirements
+# Re-pinned 2026-12-23 to b84e0edc, the tree this source produces. Register amendment
+# 167d1a437 moved the register: it de-versioned the controlled paths, so the tree that
+# the sentinel previously bound at docs/requirements/5.0.0 became the tree of
+# docs/requirements, and mapping-1.0.0-to-5.0.0.csv was renamed
+# requirement-id-mapping.csv in the same step. The comparison path changed and the
+# value did not, which is the drift this pin now records; see
+# docs/governance/release-1.0.0-baseline-2026-12-18.md sections 8.6 and 8.7, per this
+# file's own rule that "a register amendment re-pins this sentinel". This is an
+# evidence binding that detects unrecorded register drift. It is not an approval, an
+# acceptance, a signature or a freeze, and it freezes no unapproved baseline:
+# docs/requirements/approval.json stays status PENDING with signer null.
+BASELINE_TREE = "b84e0edcb33d91bb3d48cfcdd5862d2f87e110ca"
 SUITES = (
     ("local-exchange", ("discover","-s","tests/local_exchange","-t",".")),
     ("simulation", ("discover","-s","tests/simulation","-t",".")),

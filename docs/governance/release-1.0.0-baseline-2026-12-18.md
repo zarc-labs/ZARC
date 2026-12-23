@@ -292,6 +292,78 @@ frozen baseline, and the drift here is recorded above with its measured before a
 after identities. If a later commit touches `docs/requirements` without a dated
 entry here, the gate must go red again.
 
+### 8.6 Dated correction (2026-12-23) — the 8.5 table states the command for one path and the values for another
+
+The 8.5 table is not deleted or rewritten; it stands above as what was recorded on
+2026-12-18. Measured again at this revision, its values do not follow from the command it
+names at line 262, `git rev-parse <rev>:docs/requirements`. They are the trees of the
+versioned **subpath** `docs/requirements/5.0.0` instead. Re-measured both ways:
+
+| Revision | Recorded in 8.5 | `:docs/requirements` | `:docs/requirements/5.0.0` |
+| --- | --- | --- | --- |
+| `17c9dde3` | `28377d144ee8b6de870078616f582d4309b20288` | `978558bf7678eb2d6150d92cf0a086d6ae9e211c` | `28377d144ee8b6de870078616f582d4309b20288` |
+| `e32400eb^` | `28377d144ee8b6de870078616f582d4309b20288` | `978558bf7678eb2d6150d92cf0a086d6ae9e211c` | `28377d144ee8b6de870078616f582d4309b20288` |
+| `e32400eb` | `c22373926f9c6e9afa54228bb331b5ab6a64287e` | `648c510ffc051475ab65f68ca7e586dc56d3a14e` | `c22373926f9c6e9afa54228bb331b5ab6a64287e` |
+| `origin/main` `38927068` | `28377d144ee8b6de870078616f582d4309b20288` | `978558bf7678eb2d6150d92cf0a086d6ae9e211c` | `28377d144ee8b6de870078616f582d4309b20288` |
+| `origin/pre-main` `3057002d` | `c22373926f9c6e9afa54228bb331b5ab6a64287e` | `648c510ffc051475ab65f68ca7e586dc56d3a14e` | `c22373926f9c6e9afa54228bb331b5ab6a64287e` |
+
+The specific false claim is the row at line 268: `e32400eb` did not produce the requirement
+tree `c22373926f9c6e9afa54228bb331b5ab6a64287e` at the path the gate compares. The measured
+value of `git rev-parse e32400eb:docs/requirements` is
+`648c510ffc051475ab65f68ca7e586dc56d3a14e`, which holds exactly one entry — the `5.0.0`
+subdirectory, whose tree is `c2237392…`. So `c2237392…` was a real tree, one level deeper.
+
+The cause is a path move, not a rewritten commit. A commit's tree is content-addressed, so
+`e32400eb` can never have had a different `docs/requirements` tree than the one measured
+above; a "measured before the amend" reading is not available. The table was true of the path
+the gate compared when it was written: `git show e32400eb:tests/studio_integration_gate.py`
+has the sentinel `28377d14…` at line 12 and the comparison at line 27 against
+`HEAD:docs/requirements/5.0.0`. Two later commits then broke that alignment in sequence —
+`7c0855eb0` re-pinned the sentinel to `c2237392…` while `docs/requirements/5.0.0` was still
+the compared path (correct at that revision), and `167d1a437` moved the compared path to
+`docs/requirements` without re-measuring the value. The last two lines of 8.5 and this
+section agree on one point: a change to `docs/requirements` needs a dated entry here, and
+this is it.
+
+### 8.7 Dated entry (2026-12-23) — the frozen requirement tree sentinel is re-pinned to `b84e0edc…`
+
+`tests/studio_integration_gate.py` is red on `main`, `pre-main` and
+`fix/baseline-tree-sentinel` alike with `ValueError: Frozen requirement tree differs`,
+because the value it pins predates the path move it now measures.
+
+- The register amendment is `167d1a437` ("Unify the version identity on a single source and
+  de-version controlled paths"). It relocated the register from
+  `docs/requirements/5.0.0/` to `docs/requirements/` and, in the same step, renamed
+  `mapping-1.0.0-to-5.0.0.csv` to `requirement-id-mapping.csv`.
+- Old pin: `c22373926f9c6e9afa54228bb331b5ab6a64287e`. New pin:
+  `b84e0edcb33d91bb3d48cfcdd5862d2f87e110ca`, measured as
+  `git rev-parse HEAD:docs/requirements` at base revision `adca786cf05caa7c21e5964716d283f0d057fc3b`.
+- The old value is orphaned for this path: enumerating every commit that has ever touched the
+  path (`git log --all --full-history --format=%H -- docs/requirements`, 26 commits) and
+  resolving each one's `docs/requirements` tree yields
+  `b84e0edc`, `648c510f`, `978558bf`, `09255c5b`, `40c99b30`, `3a3702b5` and `2789a0cb` — and
+  never `c2237392…`. The object still exists in the store as a `tree` (it is a subpath tree,
+  per 8.6), but no reachable commit pins it at the compared path.
+
+What this re-pin does **not** claim: it approves nothing, accepts nothing, signs nothing and
+freezes nothing. It does not turn an unapproved baseline into an approved one, and it records
+no reviewer, approver or review date. `docs/requirements/approval.json` is not touched by this
+change; it still reads `status: PENDING`, `signer: null`, and the change-request field still
+says approval is blocked on owner action. Nothing was pushed, tagged, opened as a pull request
+or published as a Release. The sentinel's own file describes it as a "Fail-closed source
+baseline and regression evidence gate (not formal acceptance)" and writes
+`formal_acceptance: "NOT RUN"` into every report it emits.
+
+Verification status, stated honestly: what was checked locally is the tree-equality predicate
+only — that `git rev-parse HEAD:docs/requirements` equals the new pin, and that the gate still
+raises `Frozen requirement tree differs` against a deliberately wrong value, so the control has
+not been made inert. The gate's three regression suites were not taken to a verdict here as the
+basis for this re-pin; **CI, not this local run, is the authority for the
+`verify-studio-integration / regression` legs.** A local run of this gate additionally requires
+a clean tracked tree and an absent evidence directory, and its `native_execution` and
+`desktop_browser_execution` fields assert nothing on any host. If a later commit touches
+`docs/requirements` without a dated entry in this section, the gate must go red again.
+
 ## 9. Dated addendum - the publication act, 2026-12-18
 
 Provenance: `DELEGATED_AGENT_RELEASE_ACT_2026-12-18`. The owner authorised the act on
