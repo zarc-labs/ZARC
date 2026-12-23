@@ -30,11 +30,44 @@ BASELINE = ROOT / "docs/requirements"
 ARCH = ROOT / "docs/architecture"
 SITE = "https://zarc-labs.github.io/ZARC"
 REPO = "https://github.com/zarc-labs/ZARC"
-if tomllib is None:  # licensing_inventory.py refuses rather than guessing a revision
-    raise RuntimeError("the site data needs the tomllib stdlib module, which requires "
-                       "Python 3.11; on a lower interpreter the version authority cannot be read")
-with (ROOT / "pyproject.toml").open("rb") as _pyproject:
-    VERSION = tomllib.load(_pyproject)["project"]["version"]
+
+
+def _project_version_as_text(path: Path) -> str:
+    """Read the authority from the ``[project]`` table without a TOML parser.
+
+    Only used where ``tomllib`` is absent: ``pyproject.toml`` declares 3.10 as the
+    floor and that interpreter ships no standard TOML reader. The read is scoped to
+    the ``[project]`` table and gated on the declared distribution name, so a
+    ``version`` key in another table cannot be mistaken for the authority, and it
+    refuses rather than guessing when the authority is unreadable. This is the same
+    derivation ``engineering.local_exchange`` uses for the same reason.
+    """
+    header = re.compile(r"\[([^\]]+)\]")
+    entry = re.compile(r"\s*(name|version)\s*=\s*[\"']([^\"']*)[\"']\s*$")
+    table = None
+    name = version = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        found = header.fullmatch(line.strip())
+        if found:
+            table = found.group(1)
+            continue
+        if table != "project":
+            continue
+        found = entry.fullmatch(line)
+        if found:
+            name, version = (found.group(2), version) if found.group(1) == "name" else (name, found.group(2))
+    if version is None:
+        raise RuntimeError(f"no [project] version in {path}")
+    if name != "zarc-engineering":
+        raise RuntimeError(f"{path} does not declare the zarc-engineering project")
+    return version
+
+
+if tomllib is None:
+    VERSION = _project_version_as_text(ROOT / "pyproject.toml")
+else:
+    with (ROOT / "pyproject.toml").open("rb") as _pyproject:
+        VERSION = tomllib.load(_pyproject)["project"]["version"]
 # The product release and the SRS edition are separate axes. README.md states it
 # ("The software version ... is independent of the requirements revision") and
 # tests/test_version_authority_reconciliation.py enforces it, with the native

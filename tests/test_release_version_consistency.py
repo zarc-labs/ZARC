@@ -226,13 +226,9 @@ class PortalEditionLabelTests(unittest.TestCase):
         self.declared = authority()
 
     def test_portal_edition_labels_follow_the_edition_not_the_product_release(self):
-        # Local import: this module also has to pass on Python 3.10, where
-        # website.data raises rather than guess the version authority without
-        # the tomllib stdlib reader.
-        try:
-            import tomllib  # noqa: F401
-        except ImportError:
-            self.skipTest("Python 3.10 ships no standard TOML reader; the portal layer needs it")
+        # Local import: website.data derives the authority itself, and since it
+        # reads it as text on Python 3.10 the labels are assertable on the floor
+        # interpreter rather than skipped there.
         from website import data, overview_pages, project_pages, prototype_plan
 
         edition = data.srs_edition()
