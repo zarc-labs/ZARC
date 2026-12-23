@@ -193,6 +193,31 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   the restore key embeds this file's hash, so the first run after the change is the cold-cache path
   the new budget is sized for.
 
+### Fixed
+
+- The cross-repository Studio pin had drifted past its own tolerance and was failing three
+  consolidated jobs on `main` as stale governance state, not as a code defect.
+  `.github/zarc-studio-pin.json` named `5cda3b26631bc2c4fc565116d335d9ab58b26d51`, which the shared
+  gate `.github/scripts/verify-studio-pin.sh` measures 54 commits behind Studio `main` against
+  `max_commits_behind_main: 50`. Measured on run `51357494699` at `aaae1b10`: that same
+  `::error::Studio pin … is 54 commits behind` line is the first `##[error]` in
+  `verify-repository-inventory / inventory`, `verify-studio-paired-native / studio-native` and
+  `verify-offline-review-gates / verify-cross-repo-duplication`, and in each log the very next line
+  is `Process completed with exit code 1` — three red jobs, one cause, and none of the three jobs'
+  own checks ran. `verify-studio-journeys` reads `frozen_baselines` instead, warns on drift by
+  design, and stayed green. `studio_commit` now names
+  `2c2f0e1344e95c3869cbfe4859127544c7c69b78`, which is Studio `main` and Studio `pre-main` at
+  measurement. `max_commits_behind_main` stays 50: widening the tolerance would have quieted the
+  gate rather than repaired the drift. Both instruments were re-run against the new value — the lag
+  gate reports "merged into main, which is 0 commits ahead" and exits 0, and
+  `.github/scripts/verify_studio_pin_green.py --mode enforce` reports
+  `result=GREEN_VERIFIED run_id=51022760749 workflow_file=main-verification-pilot.yml
+  verdict_job=required-verdict child_count=24`, so the pin names a revision carrying a *completed*
+  consolidated verdict rather than merely a branch tip. `frozen_baselines` is untouched, and no
+  reviewer, date, approval or qualification is recorded anywhere in this change; it refreshes a
+  reachability tolerance. Not repaired here, and a separate cause: `verify-studio-integration /
+  regression` fails in the same run on `ValueError: Frozen requirement tree differs`.
+
 ## [1.0.0] - 2026-12-18
 
 First product release of `zarc-engineering`. The version number is declared once,
