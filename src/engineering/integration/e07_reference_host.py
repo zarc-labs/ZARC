@@ -186,7 +186,7 @@ def startup_shutdown_cycles(cycles=10):
     """
     if type(cycles) is not int or not 1 <= cycles <= MAX_CYCLES:
         raise ValueError("Cycle count out of bounded range")
-    from engineering.local_exchange import studio_recording  # noqa: F401 (import sanity here too)
+    from engineering.local_exchange import studio_recording  # sanity import: the program string below imports the same module
     program = "from engineering.local_exchange import studio_recording"
     timings = []
     failures = 0

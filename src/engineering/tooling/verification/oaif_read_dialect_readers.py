@@ -368,7 +368,7 @@ def verdict(callable_, text: str) -> tuple[str, str, str]:
     try:
         callable_(text)
         return ("ACCEPT", "", "")
-    except Exception as exc:  # noqa: BLE001 - capturing the refusal is the whole point
+    except Exception as exc:  # broad by design: capturing the refusal is the whole point
         clause = getattr(exc, "clause", None)
         refusal = getattr(exc, "refusal", None)
         return ("REFUSE",

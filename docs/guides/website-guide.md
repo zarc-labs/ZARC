@@ -104,3 +104,31 @@ The English landing page is rebuilt in `src/website/overview.py` with independen
 The public landing page uses the existing original procedural concept sedan for the illustrative architecture, with component selection, connected routes, topology and communication filters. The supplied GT-R R35 model and derived poster are excluded from the current source tree and publication because redistribution rights were not established. Historical Git objects and prior audit records are retained; they are not new distribution approvals.
 
 Three.js and its GLTFLoader retain their separate MIT notice in `website/vendor/three-license.txt`. Exact vendor artifact distribution review remains required. The concept vehicle is illustrative, not live telemetry.
+
+### Vendored Three.js revision, measured 2026-12-24
+
+`website/vendor/three.min.js` (669,884 bytes) is the upstream **UMD build reporting revision `160`**:
+the bundle defines its revision constant as `"160"` and exports it as `REVISION`. The file's first
+bytes are a live `console.warn` stating that `build/three.js` and `build/three.min.js` are deprecated
+from r150 onward and removed with r160, and the portal loads that file as a classic deferred script
+(`<script defer src="vendor/three.min.js">` in `src/website/overview.py`), so the notice prints in
+every visitor console on the published site.
+
+The vendored pair is internally consistent about version, not about packaging.
+`website/vendor/gltf-loader.min.js` labels itself "three.js r160 GLTFLoader and BufferGeometryUtils",
+is an ES module, and reads the global `THREE` that the UMD script installs; `website/lab.js` imports
+it dynamically when a model is requested. The end-of-life item is therefore the **script-tag form**
+the renderer is loaded through — the shipped build carries its own removal notice at the revision it
+reports, so there is no same-shape forward drop-in, and refreshing the pair in place is not available.
+That is an inference from the two measurements above; upstream release notes were not re-checked here.
+
+Rights are not the gap: `REUSE.toml` overrides all three vendor files with
+`SPDX-License-Identifier: MIT` and `2010-2023 Three.js Authors`, and
+`website/vendor/three-license.txt` is published beside them.
+
+The replacement direction is a locally vendored **ES-module** build loaded with
+`<script type="module">`, with `website/lab.js` taking `THREE` from the module namespace instead of
+`window.THREE`. It has to be vendored rather than fetched because this guide keeps prohibiting remote
+scripts and the portal ships no CDN dependency. No owner decision, scope or date is recorded for that
+change; until it lands, the console notice is the known state of the published portal and is not a
+build or rights failure.

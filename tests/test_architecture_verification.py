@@ -92,5 +92,39 @@ class GithubRelativeLinkTests(unittest.TestCase):
                 ["missing.md"])
 
 
+class ExecutiveSummaryCountTests(unittest.TestCase):
+    """The executive summary publishes inventory numbers, so they are held to the tree.
+
+    The summary once stated "30 chapters" for a package holding 28 numbered chapter files,
+    because the figure had been copied from the 30-row deliverable register, where ARC-018 and
+    ARC-019 name the `adr/` and `traceability/` directories rather than chapters.
+    """
+
+    def setUp(self):
+        self.summary = (check.ROOT / "docs" / "overview" / "executive-summary.md").read_text(
+            encoding="utf-8")
+        self.chapters = sorted(path.name for path in check.ARCH.glob("[0-9][0-9]-*.md"))
+        self.adrs = sorted(path.name for path in (check.ARCH / "adr").glob("ADR-*.md"))
+
+    def test_stated_counts_match_the_chapter_and_adr_inventory(self):
+        self.assertIn(f"{len(self.chapters)} numbered chapters, {len(self.adrs)} ADRs", self.summary)
+        self.assertIn(f"Architecture ({len(self.chapters)} chapters, {len(self.adrs)} ADRs)",
+                      self.summary)
+
+    def test_the_stated_numbers_are_not_the_register_row_count(self):
+        # A register row is not a chapter. If the two ever coincide, this assertion is the
+        # first to notice that the test has stopped discriminating.
+        rows = check.REGISTER_ROW.findall((check.ARCH / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 30)
+        self.assertNotEqual(len(self.chapters), len(rows))
+        self.assertNotIn(f"{len(rows)} chapters", self.summary)
+
+    def test_the_inventory_is_the_shape_the_summary_describes(self):
+        # Guards both assertions above against passing on an empty or renamed tree.
+        self.assertEqual([name[:2] for name in self.chapters],
+                         [f"{index:02d}" for index in [*range(1, 18), *range(20, 31)]])
+        self.assertGreater(len(self.adrs), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

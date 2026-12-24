@@ -440,18 +440,18 @@ def execute(document: dict) -> dict:
             except A.RuleRefusal as exc:
                 if vector["expect"]["error_contains"] not in str(exc):
                     problem = f"refused for {exc.detail!r}, not for the stated clause"
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # broad by design: the message names the clause, not the type
                 if vector["expect"]["error_contains"] not in str(exc):
                     problem = f"raised {type(exc).__name__}: {exc}"
         elif vector["class"] == "read_acceptance":
             try:
                 A.loads(text)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # broad by design: any refusal here is the finding
                 problem = f"refused an in-range document: {exc}"
         elif vector["class"] == "canonical":
             try:
                 parsed = A.loads(text)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # broad by design: record whatever the reader raised
                 parsed = None
                 problem = f"the vector's own input is unreadable: {exc}"
             if parsed is not None:

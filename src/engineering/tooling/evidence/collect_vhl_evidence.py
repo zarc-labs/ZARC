@@ -16,7 +16,7 @@ for directory in (ROOT, ROOT / "src"):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))
 
-from engineering.local_exchange.serialization import sha256_file  # noqa: E402  (path is prepared above)
+from engineering.local_exchange.serialization import sha256_file  # late import: the path is prepared above
 
 
 def source_commit(root=ROOT):

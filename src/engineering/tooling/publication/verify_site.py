@@ -14,10 +14,10 @@ import xml.etree.ElementTree as ElementTree
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
 
-from website.architecture_sections import TOPICS, url  # noqa: E402
-from website.build import DOWNLOADS, routes  # noqa: E402
-from website.data import ROOT as REPOSITORY, load  # noqa: E402
-from website.layout import CSP, public_url  # noqa: E402
+from website.architecture_sections import TOPICS, url  # late import: the path is prepared above
+from website.build import DOWNLOADS, routes  # late import: the path is prepared above
+from website.data import ROOT as REPOSITORY, load  # late import: the path is prepared above
+from website.layout import CSP, public_url  # late import: the path is prepared above
 
 SITE = "https://zarc-labs.github.io/ZARC"
 SKIP = {"http", "https", "mailto", "tel", "data"}
@@ -265,7 +265,7 @@ def verify(output: Path) -> list[str]:
         try:
             page.feed(path.read_text(encoding="utf-8"))
             page.close()
-        except Exception as error:  # noqa: BLE001 - report the file, do not abort the scan
+        except Exception as error:  # broad by design: report the file, do not abort the scan
             errors.append(f"{relative}: cannot parse HTML: {error}")
             continue
         pages[relative] = page

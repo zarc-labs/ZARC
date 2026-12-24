@@ -17,8 +17,8 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from engineering.oaif2.authority import load_pin  # noqa: E402
-from engineering.oaif2.crosscheck import PASS, authority_report  # noqa: E402
+from engineering.oaif2.authority import load_pin  # late import: the path is prepared above
+from engineering.oaif2.crosscheck import PASS, authority_report  # late import: the path is prepared above
 
 
 def main(argv=None):

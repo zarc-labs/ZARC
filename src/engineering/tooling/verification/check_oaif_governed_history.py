@@ -20,8 +20,8 @@ from types import ModuleType
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from engineering.tooling.verification.oaif_governed_history import replay  # noqa: E402
-from engineering.local_exchange.serialization import git_blob_sha1  # noqa: E402
+from engineering.tooling.verification.oaif_governed_history import replay  # late import: the path is prepared above
+from engineering.local_exchange.serialization import git_blob_sha1  # late import: the path is prepared above
 
 OAIF_COMMIT = "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01"
 PINS = {
