@@ -54,6 +54,15 @@ PLACEHOLDER_REVISION = "0" * 40
 MEASURED = "MEASURED"
 PLACEHOLDER = "PLACEHOLDER"
 
+# The one refusal that constitutes interruption-recovery evidence. A hard-killed
+# recorder leaves a last line without its newline (or no seal row at all), and
+# `studio_recording.query` validates the whole seal before returning, so it raises
+# through its own `require()` helper with this message. PRD-188: the handler used to
+# be `except Exception: rejected = True`, which counted a TypeError from a changed
+# `query()` signature, a FileNotFoundError from a wrong workdir or a reader bug as a
+# correct rejection and recorded an H0 pass for the wrong reason.
+INCOMPLETE_RECORDING_REFUSAL = "Incomplete or oversized recording"
+
 
 def record_metric(metric, value, scope, limitations):
     """Build the one structured measurement record shape used everywhere."""
@@ -373,7 +382,13 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
         rejected = False
         try:
             studio_recording.query(interrupted)
-        except Exception:
+        except ValueError as error:
+            if str(error) != INCOMPLETE_RECORDING_REFUSAL:
+                raise AssertionError(
+                    f"trial {trial}: the interrupted recording raised "
+                    f"ValueError({str(error)!r}) rather than the documented "
+                    f"{INCOMPLETE_RECORDING_REFUSAL!r} seal refusal, so it is not "
+                    "interruption-recovery evidence") from error
             rejected = True
         recovered_path = work / f"recovered-{trial}.jsonl"
         recovery = subprocess.run(
