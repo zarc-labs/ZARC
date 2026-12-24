@@ -1,0 +1,50 @@
+{
+  "reachable_sources": 224,
+  "recorded_ceiling": 333,
+  "schema": "zarc.raise-message-census/1",
+  "sources_scanned": 551,
+  "top_reachable": [
+    {
+      "count": 26,
+      "file": "src/engineering/simulation/interchange.py"
+    },
+    {
+      "count": 17,
+      "file": "src/engineering/simulation/ldf.py"
+    },
+    {
+      "count": 17,
+      "file": "src/engineering/simulation/service_ipc.py"
+    },
+    {
+      "count": 14,
+      "file": "src/engineering/simulation/lin_cluster.py"
+    },
+    {
+      "count": 11,
+      "file": "src/engineering/simulation/studio_communication.py"
+    },
+    {
+      "count": 11,
+      "file": "src/engineering/simulation/studio_provider_inputs.py"
+    },
+    {
+      "count": 10,
+      "file": "src/engineering/simulation/cosim_master.py"
+    },
+    {
+      "count": 10,
+      "file": "src/engineering/simulation/lin.py"
+    },
+    {
+      "count": 10,
+      "file": "src/engineering/simulation/reference_vehicle_geometry.py"
+    },
+    {
+      "count": 9,
+      "file": "src/engineering/simulation/communication_uart.py"
+    }
+  ],
+  "unactionable_reachable": 333,
+  "unactionable_tree": 1435
+}

@@ -195,6 +195,10 @@ TOOLS = {
     "check_tooling_surface": Tool("quality", "engineering.tooling.quality.check_tooling_surface", True),
     "measure_coverage": Tool("quality", "engineering.tooling.quality.measure_coverage", True),
     "skip_budget": Tool("quality", "engineering.tooling.quality.skip_budget", True),
+    # The non-actionable-message ratchet [Z2-004]: measures the raises reachable from the command
+    # surface that name no field and give no next step, and refuses any growth of the recorded
+    # ceiling. Guarded module, so it is a real command.
+    "raise_message_census": Tool("quality", "engineering.tooling.quality.raise_message_census", True),
     # `zarc doctor`: reports the prerequisites the README advertises (git history depth,
     # Python floor, OpenSSH, the pdftotext front-end, Node) instead of letting a gate fail
     # opaquely on a missing host package [Z3-009]. Guarded, so it is a real command.
