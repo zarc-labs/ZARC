@@ -7,12 +7,11 @@ import shutil
 import subprocess
 
 from .can_bus_lifecycle import Bus, STATES
+from ._utilities import require_bounded_integer
 
 
 def integer(value, low, high):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError('CAN numeric field')
-    return value
+    return require_bounded_integer(value, low, high, 'CAN numeric field')
 
 
 def name(value):

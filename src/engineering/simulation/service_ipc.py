@@ -11,6 +11,7 @@ import struct
 from time import monotonic
 from typing import Protocol
 from uuid import uuid4
+from ._utilities import require_bounded_integer
 
 MAX_FRAME = 8192
 MAX_SERVICES = 8
@@ -76,9 +77,7 @@ def decode(data):
 
 
 def integer(value, low=0, high=MAX_TICK):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError('integer range')
-    return value
+    return require_bounded_integer(value, low, high, 'integer range')
 
 
 def name(value):

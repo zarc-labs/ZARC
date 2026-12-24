@@ -7,6 +7,7 @@ import math
 from typing import Protocol
 
 from engineering.local_exchange.serialization import sha256_object
+from ._utilities import require_bounded_integer
 
 SCHEMA = "zarc.cosim-graph/1"
 MAX_COMPONENTS = 32
@@ -33,9 +34,8 @@ def _number(value):
 
 
 def _integer(value, low, high):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError("invalid bounded integer")
-    return value
+    return require_bounded_integer(value, low, high, 'invalid bounded integer')
+
 
 
 def _ports(value):

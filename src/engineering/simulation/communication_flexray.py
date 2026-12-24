@@ -1,14 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bounded FlexRay static-slot observation contract, not a controller or PHY."""
 from dataclasses import dataclass
+from ._utilities import require_bounded_integer
 
 REPETITIONS = (1, 2, 4, 8, 16, 32, 64)
 
 
 def integer(value, low, high):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError('field range')
-    return value
+    return require_bounded_integer(value, low, high, 'field range')
 
 
 @dataclass(frozen=True)

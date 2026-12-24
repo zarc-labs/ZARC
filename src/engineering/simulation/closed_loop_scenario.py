@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object
+from ._utilities import require_bounded_integer
 
 SCHEMA = "zarc.closed-loop-scenario/1"
 MODEL = "zarc.longitudinal-fixture/1"
@@ -20,9 +21,8 @@ LIMITS = (
 
 
 def _integer(value, low, high, field):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError(f"{field} outside declared range")
-    return value
+    return require_bounded_integer(value, low, high, f'{field} outside declared range')
+
 
 
 def validate_scenario(value):

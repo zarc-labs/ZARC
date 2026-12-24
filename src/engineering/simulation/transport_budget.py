@@ -3,6 +3,7 @@
 from hashlib import sha256
 import json
 import re
+from ._utilities import require_bounded_integer
 
 LIMIT = (1 << 63) - 1
 MAX_REQUESTS = 10000
@@ -14,9 +15,8 @@ def _fields(value, fields):
 
 
 def _int(value, minimum=0, maximum=LIMIT):
-    if type(value) is not int or not minimum <= value <= maximum:
-        raise ValueError("invalid bounded integer")
-    return value
+    return require_bounded_integer(value, minimum, maximum, 'invalid bounded integer')
+
 
 
 def _digest(value):

@@ -3,15 +3,15 @@
 from fractions import Fraction
 import re
 from .typed_observation import validate
+from ._utilities import require_bounded_integer
 
 MIN_I32 = -(1 << 31)
 MAX_I32 = (1 << 31) - 1
 
 
 def _integer(value):
-    if type(value) is not int or not MIN_I32 <= value <= MAX_I32:
-        raise ValueError("integer outside signed 32-bit allocation")
-    return value
+    return require_bounded_integer(value, MIN_I32, MAX_I32, 'integer outside signed 32-bit allocation')
+
 
 
 def _unit(value):

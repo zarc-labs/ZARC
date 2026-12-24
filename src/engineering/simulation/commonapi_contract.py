@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Host deployment contract for generated CommonAPI bindings; no generator."""
 from dataclasses import dataclass
+from ._utilities import require_bounded_integer
 
 
 def integer(n, low, high):
-    if type(n) is not int or not low <= n <= high:
-        raise ValueError('deployment ID bounds')
-    return n
+    return require_bounded_integer(n, low, high, 'deployment ID bounds')
 
 
 def name(n):

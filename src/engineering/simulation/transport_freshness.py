@@ -2,15 +2,14 @@
 """Conservative selected transport freshness contract; not clock synchronization."""
 from dataclasses import dataclass
 import re
+from ._utilities import require_bounded_integer
 
 MAX_NS = (1 << 63) - 1
 PPM = 1000000
 
 
 def integer(v, low=0, high=MAX_NS):
-    if type(v) is not int or not low <= v <= high:
-        raise ValueError('clock field outside allocated bounds')
-    return v
+    return require_bounded_integer(v, low, high, 'clock field outside allocated bounds')
 
 
 def name(v):

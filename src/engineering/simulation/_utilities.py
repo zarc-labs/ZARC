@@ -22,3 +22,16 @@ def exact(record, fields):
 
 
 DATA_URI_PREFIX = "data:application/octet-stream;base64,"
+
+
+def require_bounded_integer(value, low, high, message="invalid bounded integer"):
+    """One rule for a bounded integer: exact int type inside [low, high], else ValueError.
+
+    ``type(value) is not int`` is deliberate so a bool never passes as a number.
+    The refused value and the range are stated so the message identifies the field
+    without the caller having to reconstruct them.
+    """
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f"{message}: expected an integer in {low}..{high}, "
+                         f"got {repr(value)[:40]}")
+    return value
