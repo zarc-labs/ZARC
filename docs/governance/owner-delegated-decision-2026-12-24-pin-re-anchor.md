@@ -149,3 +149,54 @@ neither, so the open population is unchanged in count by this act.
   `docs/verification/requirements-gap-analysis.md`, the other artifact of the same regeneration. The
   numbers themselves are right and are the register's own population; the filename was wrong. Correction
   stated here because the commit is already on `main` and history is not rewritten under this delegation.
+
+## 9. The hosted verdict landed, so §7's delegation is discharged
+
+Added by `DELEGATED_AGENT_VERDICT_CLOSEOUT_2026-12-24` on 2026-12-24. §7 closed with "this record cites no
+in-flight run as verification of anything". It can now cite a finished one, and this section is the only
+place that act is recorded — the earlier sections are left as written, because their wording was true at the
+revision they describe.
+
+`Consolidated main verification` run **`51591386574`** at **`2e621b26208ac622c6860817f370dbe16b998c50`** —
+the tip this record describes — reports `status=completed`, `conclusion=success`, `run_attempt=1`. Its job
+census is **93 jobs: 92 `success`, 1 `skipped`, 0 failed**, read from
+`GET /repos/zarc-labs/ZARC/actions/runs/51591386574/jobs?per_page=100` on 2026-12-24 and re-measurable with
+that call. `origin/main` and `origin/pre-main` both still name that revision, so nothing here describes a tip
+that has since moved.
+
+The one non-success leg is `verify-distribution-packaging / Build the local lab image and smoke-run its
+entrypoint`. It is a designed conditional skip, not a waived test: the parent workflow calls the packaging
+workflow unconditionally (`main-verification.yml:48-49`), and the image job runs only when its scope job
+reports `build == 'true'` (`verify-distribution-packaging.yml:465-468`). The scope job itself —
+`Decide whether the lab image needs rebuilding` — terminated `success`, and the workflow does not surface its
+outputs (`GET /repos/zarc-labs/ZARC/actions/jobs/159458401597` returns `outputs: null`), so the `reason=`
+string it wrote to `$GITHUB_OUTPUT` is not recoverable from the hosted record and this document does not
+invent one. What is measurable is that the skip has three sources in the same script (`:446-463`): a
+comparable base with no docker-relevant path changed sets `false`; a comparable base with such a path changed
+sets `true`; and the absence of a comparable base sets `true` explicitly rather than assuming no change. The
+fail-open direction is the point of the leg, and it is why a skip here carries no risk of an unverified build
+claim.
+
+What the verdict establishes, and what it does not:
+
+- It is hosted proof, on the runner image where the platform-dependent cases and the two Studio native legs
+  execute, that the surfaces regenerated in §3 reproduce at the published tip and the consolidated matrix
+  passes. §7's deferral to remote CI is closed by a completed conclusion rather than an in-flight one.
+- It is a provider-reported conclusion for one revision. It records no `reviewer`, `review_date`, `approver`,
+  `signer` or signature, and none was supplied. `docs/requirements/approval.json` stays unsigned and `PENDING`,
+  `product_acceptance` and `acceptance_evidence` stay `NOT RUN`, baseline signing stays `NOT RECORDED`,
+  `consumer_cutover` stays `NOT_AUTHORIZED`, `normative_admission` stays `NOT_APPROVED`, and the 10
+  `HARDWARE_BOUND` dispositions stay open. A green run is not acceptance and does not become one by being
+  cited here.
+- The red that preceded this tip had one root cause, not one per gate.
+  `docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json` carries its own census denominators
+  (`paths_read`, `tracked_paths`) and is policed only by its own `--check` and
+  `tests/test_oaif200_cross_repo_inventory.CrossRepoInventoryCurrency` — neither of which is in §3's
+  regeneration set, so the fold left it 2991 against a 2993-path tree. Re-deriving it with its own tool
+  (`eb660f20d`) and republishing the review register last (`2e621b262`) is what turned the run green.
+- One named lag, deliberately not chased: this repository pins Studio at `c738e7ca1e97a67ea90dc3f9d65e76531994be8d`,
+  and Studio's `main` has since advanced to `d4054cfbe4d41df483d2c6849191813db5bfe749` (its own
+  `Consolidated main verification` run `51597389949` is `completed/success`). The pin was not moved because
+  `.github/scripts/verify_studio_pin_green.py` queries runs by `head_sha=<pinned revision>` and requires
+  nothing about Studio's current tip, so the pin is green at the revision it names (`51575667446`) and a
+  re-pin would assert a re-verification of bytes nothing in this repository reads differently.
