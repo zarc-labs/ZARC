@@ -40,6 +40,10 @@ TOOLS = {
     "verify_component_delegation": Tool("architecture", "engineering.tooling.architecture.verify_component_delegation", True),
     "check_detailed_design_trace": Tool("architecture", "engineering.tooling.architecture.check_detailed_design_trace", True),
     "package_layering": Tool("architecture", "engineering.tooling.architecture.package_layering", True),
+    # The C-side counterpart of `package_layering`, which only ever measured Python imports:
+    # a `#include` direction census over `src/runtime/` against the ARC-006 layer table
+    # [Z1-009]. Guarded module, so it is a real command.
+    "runtime_include_direction": Tool("architecture", "engineering.tooling.architecture.runtime_include_direction", True),
     "architecture_relationships": Tool("architecture", "engineering.tooling.architecture.architecture_relationships", False),
     "verify_architecture_views": Tool("architecture", "engineering.tooling.architecture.verify_architecture_views", False),
     "aggregate_verification": Tool("verification", "engineering.tooling.verification.aggregate_verification", True),
@@ -199,6 +203,7 @@ ALIASES = {
     ("architecture", "verify-delegation"): "verify_component_delegation",
     ("architecture", "trace"): "gen_architecture_traceability",
     ("architecture", "layering"): "package_layering",
+    ("architecture", "runtime-includes"): "runtime_include_direction",
     ("dependencies", "audit"): "dependency_review",
     ("publication", "build"): "build_requirements_site",
     ("publication", "verify"): "verify_site",

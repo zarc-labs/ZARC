@@ -144,16 +144,45 @@ No package may import a package that is absent from the table. There is no wildc
 - The target-product layering described in [ARC-005](05-system-architecture.md) and
   [ARC-006](06-software-design.md) applies to the C runtime, contract and transport layers. That
   rule is about include direction in `src/runtime/`, is still intended, and is unaffected by the
-  Python repository census in §1.
+  Python repository census in §1. It is now measured by its own gate; see §3.1.
 
-### 3.1 Claim boundary for the runtime include direction
+### 3.1 The runtime include direction is gated by a separate census
 
-The rule in the last bullet is a design intent, and this repository does not currently verify
-it. No gate in this checkout parses `#include` directives in `src/runtime/` or scores their
-direction: the verification tools that mention `src/runtime/` (`tooling/verification/source_quality`,
-`verify_source_syntax`, `header_status_surface`, the OAIF reviewers) check syntax, tracked-object
-identity, header status surface and pinned upstream bytes, and none of them classifies or
-constrains include direction between the seven runtime layers.
+`python -m engineering architecture runtime-include-direction --check` parses every `#include`
+directive in `src/runtime/` (301 C/C++ sources, 495 non-standard-library directives measured at
+this revision), classifies each one by spelling, assigns each file to a layer by path, and
+compares the result with the declared model in
+[runtime-include-layers.json](runtime-include-layers.json). `tests/test_runtime_include_direction.py`
+holds the census and its refusal cases. Before this gate existed the verification tools that
+mention `src/runtime/` (`tooling/verification/source_quality`, `verify_source_syntax`,
+`header_status_surface`, the OAIF reviewers) checked syntax, tracked-object identity, header
+status surface and pinned upstream bytes, and none of them classified include direction; that
+claim was recorded here as an open gap and is closed by the gate, not by this document.
+
+The model's layers are path-derived, because that is what the C tree distinguishes. They map onto
+the seven layers of ARC-006 §1 as follows, and the mapping is a measurement statement rather than
+an assumption: `contract-api` is `src/runtime/core/include`, `portable-domain` is
+`src/runtime/core/src` (ARC-006's "Portable domain" and "Service infrastructure" are compiled in
+one directory and are measured as one layer), `installed-sdk` is `src/runtime/core/sdk`,
+`binding-adapters` is `src/runtime/core/bindings`, `platform-integration` is
+`src/runtime/core/zephyr`, `src/runtime/core/zephyr-tests` and the `zephyr_*.h` headers under
+`include/zarc/`, `host-applications` is `src/runtime/core/applications`, and `host-test-harness`
+is `src/runtime/core/tests`. ARC-006's "Offline tooling" layer lives outside `src/runtime/` and is
+covered by the Python census in §1.
+
+What the census currently proves, with the counts it prints:
+
+- `src/runtime/core/src` includes no Zephyr header at all, and its only vendor-SDK reach is the
+  two `openssl/*` directives in `native_trust_openssl.c`, which is the optional `Zarc::trust`
+  target named in `src/runtime/core/package-scope.md`. Both edges are declared exceptions with a
+  reason and an evidence pointer; a third vendor edge fails the gate.
+- the delivered headers under `include/zarc/` that are not `zephyr_*.h` include no Zephyr header,
+  no vendor header and no sibling-relative path: 98 of their directives name the `zarc/`
+  namespace and 5 name POSIX host headers.
+- the host test harness includes one Zephyr header, `zephyr/sys/printk.h` in `test_core.c`, which
+  sits inside an `#ifdef __ZEPHYR__` guard at `test_core.c:5`. The census is text-only and cannot
+  see preprocessor context, so the edge is declared as an exception instead of being quietly
+  allowed by a widened rule.
 
 So the honest reading is:
 
@@ -161,13 +190,17 @@ So the honest reading is:
 - for the Python files directly under `src/engineering/` the edges are listed and gated, but they
   are deliberately outside the generated census because they belong to no package (§1.2);
 - for `src/engineering/` <-> `src/website/` the reciprocal pair is declared but not gated (§1.1);
-- for `src/runtime/` the include direction is stated and not gated at all.
+- for `src/runtime/` the include direction is measured and gated by this census, whose
+  exceptions are individually declared and count-checked; it is not yet wired into a CI job, so
+  the enforcement today is the test module plus whoever runs the command.
 
-A sentence such as "seven-layer structure with enforced dependency direction" must not be used
-for the C runtime while no such gate exists; `docs/reviews/phased/architecture-baseline-review-phase-d.md` has
-been worded to match this boundary. Adding a runtime include-direction census is the way to
-close the gap; that is a gate to be built, and recording the absence here does not weaken or
-replace any existing check.
+A sentence such as "seven-layer structure with enforced dependency direction" is still wrong for
+the C runtime: the gate measures include direction against a declared model, it does not order or
+reverse any include, and `docs/reviews/phased/architecture-baseline-review-phase-d.md` is worded
+against the older state of this repository and needs the same re-wording as this section. Adding
+the census was the way to close the gap recorded here; wiring it into
+`.github/workflows/verify-package-layering.yml` is the remaining step and is outside the paths
+this change was allowed to edit.
 
 ## 4. Using the gate
 

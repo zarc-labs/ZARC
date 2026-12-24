@@ -1,0 +1,217 @@
+{
+  "schema": "zarc.runtime-include-layers/1.0.0",
+  "runtime_root": "src/runtime",
+  "authority": [
+    "docs/architecture/06-software-design.md section 1 (ARC-006 layer table, ZARC-TEC-001, ZARC-PL-002)",
+    "src/runtime/core/package-scope.md (installed ZarcNative surface, optional Zarc::trust target)"
+  ],
+  "note": "Layers are assigned by path because the C tree distinguishes them by directory; ARC-006's 'Portable domain' and 'Service infrastructure' are compiled into one directory (core/src) and are therefore measured as one layer here, which is stated rather than assumed. A class is derived from the spelling of the directive, so this census cannot see preprocessor context: an include that is only reached inside an #ifdef is recorded as a reviewed exception with the guard named.",
+  "name_overrides": [
+    {
+      "layer": "platform-integration",
+      "under": "src/runtime/core/include",
+      "patterns": [
+        "zephyr_.*\\.h"
+      ],
+      "reason": "The Zephyr-facing side of the delivered header surface; it exists to include Zephyr."
+    }
+  ],
+  "layers": [
+    {
+      "name": "contract-api",
+      "roots": [
+        "src/runtime/core/include"
+      ],
+      "arc006": "Contract runtime",
+      "forbidden": [
+        "zephyr",
+        "vendor_sdk",
+        "parent_escape",
+        "tree_local"
+      ],
+      "forbidden_reason": {
+        "zephyr": "a delivered portable header must not pull a Zephyr kernel header (ZARC-TEC-001)",
+        "vendor_sdk": "a delivered portable header must not pull a vendor SDK header (ZARC-TEC-001, ZARC-PL-002)",
+        "parent_escape": "a public header must not reach outside its own delivered directory",
+        "tree_local": "a delivered header names its dependency through the zarc/ namespace, not a sibling-relative path"
+      },
+      "expect_classes": {
+        "contract_api": 98,
+        "zephyr": 0,
+        "vendor_sdk": 0,
+        "parent_escape": 0,
+        "tree_local": 0
+      }
+    },
+    {
+      "name": "portable-domain",
+      "roots": [
+        "src/runtime/core/src"
+      ],
+      "arc006": "Portable domain + Service infrastructure (one directory in this tree)",
+      "forbidden": [
+        "zephyr",
+        "vendor_sdk",
+        "parent_escape",
+        "tree_local"
+      ],
+      "forbidden_reason": {
+        "zephyr": "the portable C body must not include a Zephyr header (ZARC-TEC-001)",
+        "vendor_sdk": "the portable C body must not include a vendor SDK header (ZARC-TEC-001, ZARC-PL-002)",
+        "parent_escape": "an implementation unit must not reach outside its own directory",
+        "tree_local": "an implementation unit names its contract through the zarc/ namespace"
+      },
+      "expect_classes": {
+        "contract_api": 62,
+        "zephyr": 0,
+        "parent_escape": 0,
+        "tree_local": 0
+      },
+      "exceptions_note": "vendor_sdk reach is declared per file below, not permitted by this layer."
+    },
+    {
+      "name": "installed-sdk",
+      "roots": [
+        "src/runtime/core/sdk"
+      ],
+      "arc006": "Contract runtime (installed surface verification)",
+      "forbidden": [
+        "zephyr",
+        "vendor_sdk",
+        "parent_escape",
+        "tree_local"
+      ],
+      "forbidden_reason": {
+        "zephyr": "the installed-surface verifier is host code and must not name a Zephyr header",
+        "vendor_sdk": "the installed-surface verifier must not name a vendor SDK header",
+        "parent_escape": "the installed-surface verifier must not reach outside its own directory",
+        "tree_local": "the installed-surface verifier names ZarcNative through the zarc/ namespace"
+      },
+      "expect_classes": {
+        "contract_api": 3,
+        "zephyr": 0,
+        "vendor_sdk": 0,
+        "parent_escape": 0,
+        "tree_local": 0
+      }
+    },
+    {
+      "name": "binding-adapters",
+      "roots": [
+        "src/runtime/core/bindings"
+      ],
+      "arc006": "Binding adapters",
+      "forbidden": [
+        "parent_escape"
+      ],
+      "forbidden_reason": {
+        "parent_escape": "an adapter names its own tree, not a sibling adapter's"
+      },
+      "expect_classes": {
+        "contract_api": 12,
+        "zephyr": 7,
+        "vendor_sdk": 2,
+        "parent_escape": 0
+      }
+    },
+    {
+      "name": "platform-integration",
+      "roots": [
+        "src/runtime/core/zephyr",
+        "src/runtime/core/zephyr-tests"
+      ],
+      "arc006": "Platform integration",
+      "forbidden": [
+        "parent_escape"
+      ],
+      "forbidden_reason": {
+        "parent_escape": "a Zephyr target or test program includes the installed header surface, it does not reach up a directory"
+      },
+      "expect_classes": {
+        "contract_api": 47,
+        "zephyr": 49,
+        "parent_escape": 0
+      },
+      "optional": true
+    },
+    {
+      "name": "host-applications",
+      "roots": [
+        "src/runtime/core/applications"
+      ],
+      "arc006": "Platform integration (reference application fixtures)",
+      "forbidden": [
+        "vendor_sdk"
+      ],
+      "forbidden_reason": {
+        "vendor_sdk": "a reference application may target Zephyr or the host OS, not a middleware SDK"
+      },
+      "expect_classes": {
+        "contract_api": 10,
+        "zephyr": 12,
+        "vendor_sdk": 0
+      }
+    },
+    {
+      "name": "host-test-harness",
+      "roots": [
+        "src/runtime/core/tests"
+      ],
+      "arc006": "Evidence and observability (host test harness)",
+      "forbidden": [
+        "zephyr",
+        "vendor_sdk",
+        "parent_escape"
+      ],
+      "forbidden_reason": {
+        "vendor_sdk": "a host test must not name a vendor SDK header",
+        "parent_escape": "a host test includes through the configured include roots, not up a directory",
+        "zephyr": "a host test must not name a Zephyr kernel header unless the reach is guard-bound and declared"
+      },
+      "expect_classes": {
+        "contract_api": 109,
+        "zephyr": 1,
+        "vendor_sdk": 0,
+        "parent_escape": 0
+      }
+    },
+    {
+      "name": "build-support",
+      "roots": [
+        "src/runtime/core/cmake"
+      ],
+      "arc006": "Offline tooling (build support, no C translation units)",
+      "forbidden": [],
+      "forbidden_reason": {},
+      "expect_classes": {},
+      "optional": true
+    }
+  ],
+  "exceptions": [
+    {
+      "file": "src/runtime/core/src/native_trust_openssl.c",
+      "class": "vendor_sdk",
+      "include": "openssl/crypto.h",
+      "count": 1,
+      "reason": "The optional Zarc::trust target: package-scope.md records that with ZARC_NATIVE_OPENSSL_TRUST=ON the package installs native_trust.h and exports the OpenSSL-backed target. This file is the OpenSSL binding, so the reach is its purpose.",
+      "evidence": "src/runtime/core/package-scope.md (installed native package scope)"
+    },
+    {
+      "file": "src/runtime/core/src/native_trust_openssl.c",
+      "class": "vendor_sdk",
+      "include": "openssl/evp.h",
+      "count": 1,
+      "reason": "Same optional Zarc::trust target as the crypto.h edge above; EVP is the digest/verify API the binding implements.",
+      "evidence": "src/runtime/core/package-scope.md (installed native package scope)"
+    },
+    {
+      "file": "src/runtime/core/tests/test_core.c",
+      "class": "zephyr",
+      "include": "zephyr/sys/printk.h",
+      "count": 1,
+      "reason": "Reached only under `#ifdef __ZEPHYR__` at test_core.c:5, so the host build never sees it; the text-only census records it instead of pretending it is absent.",
+      "evidence": "src/runtime/core/tests/test_core.c:5-6"
+    }
+  ],
+  "expect_classes_note": "Pinned counts are the measured census of the classes a rule speaks to: a change in one is a reviewable model diff, not a silent drift. tree_local and posix_host reach is reported by --json without a pinned count because adding a sibling header is an ordinary edit."
+}
