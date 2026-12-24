@@ -111,5 +111,54 @@ class OrchestratorTests(unittest.TestCase):
         self.assertNotIn("6/6", result.stdout)
 
 
+    def run_host(self, *extra):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "src/engineering/tooling/simulation/vhl_orchestrator.py"),
+             "host", *extra], capture_output=True, text=True, check=False, cwd=ROOT)
+
+    def checkout_writes(self):
+        status = subprocess.run(["git", "status", "--porcelain"], capture_output=True,
+                                text=True, check=False, cwd=ROOT).stdout.splitlines()
+        evidence = ROOT / "build/vhl-evidence.json"
+        return status, (evidence.read_bytes() if evidence.exists() else None)
+
+    def test_dry_run_writes_nothing_and_leaves_the_checkout_unchanged(self):
+        before = self.checkout_writes()
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.run_host("--dry-run", "--out", tmp)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("DRY RUN (nothing written)", result.stdout)
+            # The exit code cannot report success: no target software executed.
+            self.assertEqual(list(Path(tmp).rglob("*")), [])
+        self.assertEqual(self.checkout_writes(), before,
+                         "a dry run must not mutate the revision under review")
+
+    def test_out_relocates_evidence_into_a_per_run_namespace(self):
+        before = self.checkout_writes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for _ in range(2):
+                result = self.run_host("--out", str(root))
+                self.assertEqual(result.returncode, 1, result.stderr)
+            written = sorted(root.glob("*/vhl-evidence.json"))
+            self.assertEqual(len(written), 2, "two runs must not share one namespace")
+            for path in written:
+                report = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(report["schema"], "zarc.vhl-evidence/2")
+                self.assertEqual(report["run_id"], path.parent.name)
+                self.assertFalse(report["dry_run"])
+                self.assertEqual(report["virtual_execution"], "NOT RUN")
+                self.assertEqual(Path(report["evidence_path"]), path)
+            self.assertEqual(self.checkout_writes(), before,
+                             "an --out run must not write inside the checkout")
+
+    def test_unknown_host_option_is_refused_without_running(self):
+        before = self.checkout_writes()
+        result = self.run_host("--nonsense")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unknown host options: --nonsense", result.stderr)
+        self.assertEqual(self.checkout_writes(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
