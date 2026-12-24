@@ -12,7 +12,13 @@ from urllib.parse import urlsplit
 import xml.etree.ElementTree as ElementTree
 
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "src"))
+
+# Support the documented direct script invocation and the canonical module route.
+# The guard is what keeps the import side-effect free: ROOT is derived from the
+# source layout, so inside an installed wheel it names a path that does not exist
+# and inserting it on every import would rewrite the consumer's import path.
+if not __package__:
+    sys.path.insert(0, str(ROOT / "src"))
 
 from website.architecture_sections import TOPICS, url  # noqa: E402
 from website.build import DOWNLOADS, routes  # noqa: E402

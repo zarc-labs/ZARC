@@ -13,8 +13,14 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT))
+
+# Support the documented direct script invocation and the canonical module route.
+# The guard is what keeps the import side-effect free: ROOT is derived from the
+# source layout, so inside an installed wheel it names a path that does not exist
+# and inserting it on every import would rewrite the consumer's import path.
+if not __package__:
+    sys.path.insert(0, str(ROOT / "src"))
+    sys.path.insert(0, str(ROOT))
 
 from engineering.local_exchange.serialization import sha256_file  # noqa: E402  (path is prepared above)
 

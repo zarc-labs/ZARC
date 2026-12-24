@@ -12,9 +12,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-for directory in (ROOT, ROOT / "src"):
-    if str(directory) not in sys.path:
-        sys.path.insert(0, str(directory))
+
+# Support the documented direct script invocation and the canonical module route.
+# The guard is what keeps the import side-effect free: ROOT is derived from the
+# source layout, so inside an installed wheel it names a path that does not exist
+# and inserting it on every import would rewrite the consumer's import path.
+if not __package__:
+    for directory in (ROOT, ROOT / "src"):
+        if str(directory) not in sys.path:
+            sys.path.insert(0, str(directory))
 
 from engineering.local_exchange.serialization import sha256_file  # noqa: E402  (path is prepared above)
 
