@@ -74,9 +74,13 @@ were unreachable:
 
 This pair is therefore a genuine cycle at distribution level and belongs to the same
 acknowledged-debt category as the pairs in §1, not to the `downward` category. It is recorded,
-not approved: the cycle is not machine-gated, because the census and the module-cycle gate both
-stop at the `src/engineering/` boundary. Extending either gate to cover `src/website/` would
-make this pair measurable; until then this section is the only place the relationship is stated.
+not approved: the package census and the module-cycle gate still stop at the `src/engineering/`
+boundary, so neither of them measures it. Since 2026-12-24 the pair is nevertheless
+machine-checked: `tests/test_package_layering.py::WebsiteCyclePairTests` re-counts both
+directions from the tree and compares the counts and the file lists against the table above, so
+adding an import in either direction — or moving one into another file — fails that test until
+this section is updated to declare it. Extending the census itself to cover `src/website/` is
+the larger repair and remains open.
 
 ## 2. Direction classes
 

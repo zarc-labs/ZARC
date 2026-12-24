@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Negative and positive cases for the package layering gate against the committed model."""
+import ast
 import functools
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -402,6 +404,97 @@ class ReproducibilityTests(unittest.TestCase):
     def test_the_repository_checkout_satisfies_the_replacement_gate(self):
         self.assertEqual(gate.reproducibility_findings(ROOT), [])
         self.assertEqual(gate.main(["--verify-reproducible"], repo_root=ROOT), 0)
+
+
+class WebsiteCyclePairTests(unittest.TestCase):
+    """The declared `engineering` <-> `website` pair is measured, not merely stated (PRD-176).
+
+    `docs/architecture/package-layering.md` section 1.1 records the reciprocal pair (5 imports
+    `engineering` -> `website`, 4 imports `website` -> `engineering`), both roots shipping in the
+    same `zarc-engineering` distribution, and says plainly that "the cycle is not machine-gated,
+    because the census and the module-cycle gate both stop at the `src/engineering/` boundary".
+    Nothing re-measured those numbers, so the declaration could drift silently. This class reads
+    the published table and re-counts the tree, in both directions, so the pair is held to the
+    same standard as the counted pairs in section 1.
+    """
+
+    DOC = ROOT / "docs" / "architecture" / "package-layering.md"
+    ROW = re.compile(r"^\|\s*`([a-z_]+)`\s*->\s*`([a-z_]+)`\s*\|\s*(\d+)\s*\|\s*([^|]+)\|")
+
+    def absolute_imports(self, root, prefix):
+        """(path, line, module) for each absolute import of `prefix` under `root`."""
+        found = []
+        for path in sorted((ROOT / root).rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom):
+                    if not node.level and (node.module or "").split(".")[0] == prefix:
+                        found.append((path, node.lineno, node.module))
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        if alias.name.split(".")[0] == prefix:
+                            found.append((path, node.lineno, alias.name))
+        return found
+
+    def measured(self):
+        return {("engineering", "website"): self.absolute_imports("src/engineering", "website"),
+                ("website", "engineering"): self.absolute_imports("src/website", "engineering")}
+
+    def published(self):
+        """{(source, target): (count, sorted file basenames)} from the section 1.1 table."""
+        section = self.DOC.read_text(encoding="utf-8").split("### 1.1", 1)[1].split("\n## 2", 1)[0]
+        rows = {}
+        for line in section.splitlines():
+            match = self.ROW.match(line)
+            if match:
+                names = sorted(part.strip().strip("`,").split("/")[-1]
+                               for part in match.group(4).split(",") if part.strip())
+                rows[(match.group(1), match.group(2))] = (int(match.group(3)), names)
+        return rows
+
+    def test_the_table_declares_both_directions_of_the_pair(self):
+        self.assertEqual(sorted(self.published()), [("engineering", "website"),
+                                                    ("website", "engineering")])
+
+    def test_the_published_import_counts_equal_the_measured_tree(self):
+        measured, published = self.measured(), self.published()
+        for pair, (count, _) in published.items():
+            self.assertIn(pair, measured, f"{pair} is declared but this gate does not measure it")
+            self.assertEqual(len(measured[pair]), count,
+                             f"{pair[0]}->{pair[1]}: the table publishes {count} imports, the tree "
+                             f"holds {len(measured[pair])}: "
+                             f"{[f'{p.name}:{n}' for p, n, _ in measured[pair]]}")
+
+    def test_the_published_file_lists_equal_the_measured_tree(self):
+        measured, published = self.measured(), self.published()
+        for pair, (_, files) in published.items():
+            self.assertEqual(sorted({path.name for path, _, _ in measured[pair]}), files,
+                             f"{pair[0]}->{pair[1]}: the files carrying the edge moved")
+
+    def test_the_pair_is_reciprocal_so_no_downward_claim_covers_it(self):
+        measured = self.measured()
+        self.assertTrue(measured[("engineering", "website")])
+        self.assertTrue(measured[("website", "engineering")])
+        model = json.loads((ROOT / "docs" / "architecture" / "package-layering.json")
+                           .read_text(encoding="utf-8"))
+        self.assertNotIn("website", model["packages"],
+                         "the committed census now covers website; fold this pair into the model "
+                         "and retire this class instead of leaving two sources of truth")
+        self.assertNotIn("website", json.dumps(model["edges"]),
+                         "the model carries a website edge that section 1.1 duplicates")
+
+    def test_the_measurer_notices_an_added_edge(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "src" / "website" / "addition.py"
+            target.parent.mkdir(parents=True)
+            target.write_text("import engineering.tooling.catalog\n", encoding="utf-8")
+            found = []
+            for path in sorted((root / "src").rglob("*.py")):
+                for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                    if isinstance(node, ast.Import) and node.names[0].name.split(".")[0] == "engineering":
+                        found.append((path, node.lineno, node.names[0].name))
+            self.assertEqual(found, [(target, 1, "engineering.tooling.catalog")])
 
 
 if __name__ == "__main__":
