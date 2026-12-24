@@ -5,9 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Any
+
+
+HEX_DIGEST_PATTERN = re.compile(r"[a-f0-9]{64}")
 
 
 class CanonicalError(ValueError):
@@ -43,6 +47,20 @@ def sha256_file(path: Path) -> str:
 
 def sha256_object(value: Any) -> str:
     return sha256_bytes(canonical_bytes(value))
+
+
+def is_digest(value: Any) -> bool:
+    """Tell whether `value` already is a lower-case hex SHA-256, without producing one.
+
+    This is the predicate half of what the package used to call `digest`. Two modules in
+    `engineering.local_exchange` published that name for this boolean test while a third
+    published the same name as a file-hashing producer, so an import told the caller
+    nothing about which contract it got. Producers keep the `sha256_*` names above; this
+    predicate is `is_digest`, the `is_*` convention used elsewhere in `src/engineering`.
+    The rule is the one both former byte-identical copies enforced: a str of exactly 64
+    characters from `[a-f0-9]`, matched with `isinstance` so a str subclass still counts.
+    """
+    return isinstance(value, str) and HEX_DIGEST_PATTERN.fullmatch(value) is not None
 
 
 def git_blob_sha1(data: bytes) -> str:

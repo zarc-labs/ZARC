@@ -1,8 +1,12 @@
 """Broader synthetic change classes and conservative evidence rules."""
 # SPDX-License-Identifier: Apache-2.0
+import ast
 import copy
 import unittest
+from pathlib import Path
 
+import engineering.local_exchange as local_exchange
+from engineering.local_exchange import (benchmark_compare, evidence_validity, serialization)
 from engineering.local_exchange.evidence_validity import (
     assess_dependency_change, compare_reference, inspect_evidence_package,
     record_reuse_decision)
@@ -252,6 +256,62 @@ class EvidenceReuseDecisionTests(unittest.TestCase):
                                                expected_package_sha256=pin)
                 self.assertFalse(result["reuse_authorized"])
                 self.assertEqual(result["acceptance"], "NOT RUN")
+
+
+class DigestContractTests(unittest.TestCase):
+    """PRD-190: inside this package `digest` produces a digest and `is_digest` tests one.
+
+    Two modules of `engineering.local_exchange` published a boolean hex-digest predicate
+    under the name `digest`, while a third used the same name for a file-hashing producer.
+    A caller importing `digest` therefore could not tell, from the name, whether it got a
+    64-character string or a bool. The predicate now has the `is_*` name used elsewhere in
+    `src/engineering`, one shared implementation, and this test holds the package to it.
+    """
+
+    PACKAGE = Path(local_exchange.__file__).resolve().parent
+
+    def top_level_defs(self, name):
+        """Every module in the package that defines a top-level function called `name`."""
+        found = []
+        for module in sorted(self.PACKAGE.glob("*.py")):
+            tree = ast.parse(module.read_text(encoding="utf-8"))
+            found.extend(module.name for node in tree.body
+                         if isinstance(node, ast.FunctionDef) and node.name == name)
+        return found
+
+    def test_predicate_is_exposed_under_the_is_digest_name(self):
+        for module in (serialization, benchmark_compare, evidence_validity):
+            with self.subTest(module=module.__name__):
+                self.assertTrue(callable(getattr(module, "is_digest", None)),
+                                f"{module.__name__} must expose is_digest")
+
+    def test_predicate_has_exactly_one_implementation_in_the_package(self):
+        self.assertEqual(benchmark_compare.is_digest, serialization.is_digest)
+        self.assertEqual(evidence_validity.is_digest, serialization.is_digest)
+        self.assertEqual(self.top_level_defs("is_digest"), ["serialization.py"])
+
+    def test_digest_no_longer_names_a_predicate_in_this_package(self):
+        for module in (benchmark_compare, evidence_validity, serialization):
+            with self.subTest(module=module.__name__):
+                self.assertFalse(hasattr(module, "digest"),
+                                 f"{module.__name__}.digest must not survive the rename")
+        # Exactly one producer keeps the bare name; nothing else in the package defines it.
+        self.assertEqual(self.top_level_defs("digest"), ["studio_mdf_peer.py"])
+
+    def test_predicate_rejects_every_non_digest_shape_it_rejected_before(self):
+        for good in ("a" * 64, "0123456789abcdef" * 4):
+            with self.subTest(good=good[:8]):
+                self.assertIs(serialization.is_digest(good), True)
+        for bad in ("a" * 63, "A" * 64, "z" * 64, "", "a" * 65, None, 7, True,
+                    b"ab" * 32, ["a" * 64]):
+            with self.subTest(bad=repr(bad)[:16]):
+                self.assertIs(serialization.is_digest(bad), False)
+
+    def test_producer_names_are_untouched_by_the_predicate(self):
+        # The contract split is only real if the producers still return hex strings.
+        value = serialization.sha256_object({"a": 1})
+        self.assertIsInstance(value, str)
+        self.assertIs(serialization.is_digest(value), True)
 
 
 if __name__ == "__main__":

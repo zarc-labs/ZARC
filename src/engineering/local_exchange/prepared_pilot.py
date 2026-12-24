@@ -7,9 +7,9 @@ authenticated participation, equivalence, or commercial acceptance.
 from copy import deepcopy
 import re
 
-from .benchmark_compare import digest, require, bounded_integer
+from .benchmark_compare import require, bounded_integer
 from .benchmark_evidence import _parse
-from .serialization import sha256_object
+from .serialization import is_digest, sha256_object
 
 WORKFLOWS = ("INCUMBENT", "ZARC")
 PHASES = ("first_build", "porting", "diagnosis", "reverification")
@@ -35,24 +35,24 @@ def validate_plan(plan, expected_plan_sha256):
                  "expected_outputs", "trials", "staffing", "environments",
                  "equivalence_review_sha256"), "invalid pilot plan")
     require(plan["schema"] == "zarc.prepared-pilot-plan/1"
-            and identity(plan["pilot_id"]) and digest(expected_plan_sha256)
+            and identity(plan["pilot_id"]) and is_digest(expected_plan_sha256)
             and sha256_object(plan) == expected_plan_sha256
-            and digest(plan["task_sha256"]) and digest(plan["staffing_model_sha256"])
+            and is_digest(plan["task_sha256"]) and is_digest(plan["staffing_model_sha256"])
             and count(plan["trials"], 30) and plan["trials"] > 0,
             "invalid pinned task or trial identity")
     exact(plan["expected_outputs"], PHASES, "missing expected phase outputs")
-    require(all(digest(v) for v in plan["expected_outputs"].values()),
+    require(all(is_digest(v) for v in plan["expected_outputs"].values()),
             "invalid expected output identity")
     staff = plan["staffing"]
     require(type(staff) is dict and 1 <= len(staff) <= 16
             and all(identity(role) and count(n, 16) and n > 0 for role, n in staff.items())
             and sum(staff.values()) <= 16, "invalid staffing allocation")
     exact(plan["environments"], WORKFLOWS, "missing workflow environment")
-    require(digest(plan["environments"]["ZARC"]), "prepared ZARC environment required")
+    require(is_digest(plan["environments"]["ZARC"]), "prepared ZARC environment required")
     require(plan["environments"]["INCUMBENT"] is None
-            or digest(plan["environments"]["INCUMBENT"]), "invalid incumbent environment")
+            or is_digest(plan["environments"]["INCUMBENT"]), "invalid incumbent environment")
     review = plan["equivalence_review_sha256"]
-    require(review is None or digest(review), "invalid equivalence review reference")
+    require(review is None or is_digest(review), "invalid equivalence review reference")
     return {(workflow, trial) for workflow in WORKFLOWS
             for trial in range(1, plan["trials"] + 1)}
 
@@ -73,7 +73,7 @@ def phase_result(phase, row, expected_output, staff):
                 "person_seconds": None, "manual_actions": None, "failed_attempts": None,
                 "artifact_sha256": None}
     start, end = row["start_seconds"], row["end_seconds"]
-    require(count(start) and count(end) and start <= end and digest(row["artifact_sha256"])
+    require(count(start) and count(end) and start <= end and is_digest(row["artifact_sha256"])
             and count(row["manual_actions"]) and count(row["failed_attempts"]),
             "invalid measured phase")
     labor = row["person_seconds"]
@@ -92,7 +92,7 @@ def phase_result(phase, row, expected_output, staff):
         for i, attempt in enumerate(attempts):
             exact(attempt, ("end_seconds", "outcome", "log_sha256"), "invalid build attempt")
             stamp = attempt["end_seconds"]
-            require(count(stamp) and last <= stamp <= end and digest(attempt["log_sha256"])
+            require(count(stamp) and last <= stamp <= end and is_digest(attempt["log_sha256"])
                     and attempt["outcome"] in ("SUCCESS", "FAILURE"),
                     "invalid build attempt observation")
             if attempt["outcome"] == "SUCCESS":
@@ -130,10 +130,10 @@ def evaluate(plan, observations, *, expected_plan_sha256, expected_observation_s
         require(item["schema"] == "zarc.prepared-pilot-observation/1"
                 and item["plan_sha256"] == expected_plan_sha256
                 and type(workflow) is str and type(trial) is int and key in expected and key not in trials
-                and digest(plan["environments"][workflow])
+                and is_digest(plan["environments"][workflow])
                 and item["environment_sha256"] == plan["environments"][workflow]
                 and identity(item["participant"]) and identity(item["organization"])
-                and digest(item["independence_declaration_sha256"]),
+                and is_digest(item["independence_declaration_sha256"]),
                 "unmatched, duplicate or unbound participant trial")
         exact(item["phases"], PHASES, "missing explicit phase outcome")
         phases = {}
@@ -160,7 +160,7 @@ def evaluate(plan, observations, *, expected_plan_sha256, expected_observation_s
             first = "NO SUCCESSFUL BUILD"
         comparison = {"status": "UNAVAILABLE", "porting_person_seconds_difference": None,
                       "manual_actions_difference": None}
-        if incumbent is not None and zarc is not None and digest(plan["equivalence_review_sha256"]):
+        if incumbent is not None and zarc is not None and is_digest(plan["equivalence_review_sha256"]):
             old, new = (entry["phases"]["porting"] for entry in (incumbent, zarc))
             if old["outcome"] == new["outcome"] == "COMPLETED":
                 comparison = {"status": "DECLARED_EQUIVALENT_INPUTS_COMPARED",

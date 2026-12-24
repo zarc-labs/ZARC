@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
-import re
-from .serialization import sha256_object
+from .serialization import is_digest, sha256_object
 
 WORKFLOWS = ("INCUMBENT", "ZARC")
 PARTIES = ("SUPPLIER", "RECIPIENT")
@@ -15,10 +14,6 @@ DIRECT = ("licenses", "hardware", "compute", "external_support")
 def require(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def digest(value):
-    return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) is not None
 
 
 def bounded_integer(value, maximum):
@@ -42,7 +37,7 @@ def compare_matched(protocol, records):
             and bounded_integer(protocol["trials"], 30) and protocol["trials"] > 0,
             "unsupported protocol scope")
     for field in ("input_sha256", "configuration_sha256", "obligations_sha256", "expected_output_sha256"):
-        require(digest(protocol[field]), "missing task identity")
+        require(is_digest(protocol[field]), "missing task identity")
     rates, budgets = protocol["party_hourly_rate_cents"], protocol["party_budget_cents"]
     for field in (rates, budgets):
         require(isinstance(field, dict) and set(field) == set(PARTIES)
@@ -69,7 +64,7 @@ def compare_matched(protocol, records):
                 and record["configuration_sha256"] == protocol["configuration_sha256"]
                 and record["obligations_sha256"] == protocol["obligations_sha256"]
                 and record["output_sha256"] == protocol["expected_output_sha256"]
-                and digest(record["evidence_sha256"]), "unmatched measurement or missing evidence pin")
+                and is_digest(record["evidence_sha256"]), "unmatched measurement or missing evidence pin")
         active, wait, direct = record["active_seconds"], record["wait_seconds"], record["direct_cost_cents"]
         require(bounded_integer(active, 10**9) and bounded_integer(wait, 10**9)
                 and isinstance(direct, dict) and set(direct) == set(DIRECT)
