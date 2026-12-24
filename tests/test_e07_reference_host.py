@@ -103,6 +103,44 @@ class BoundedMeasurementTests(unittest.TestCase):
             harness.recording_volume_record(harness.MAX_ROWS + 1, ".")
 
 
+class InterruptionRejectionEvidenceTests(unittest.TestCase):
+    """PRD-188: only the documented seal refusal counts as a correct rejection.
+
+    The handler around `studio_recording.query(interrupted)` was `except Exception:
+    rejected = True`, so anything the reader raised - a TypeError from a changed
+    signature, an OSError from a wrong workdir, a bug inside the reader - was booked
+    as H0 interruption-recovery evidence. These three cases pin the boundary from
+    both sides: an unexpected type and an unexpected refusal reason must abort the
+    campaign, and only the measured seal refusal may record a rejection.
+    """
+
+    def _campaign_with_injected_query(self, error):
+        from engineering.local_exchange import studio_recording
+
+        def refusing(path, **kwargs):
+            raise error
+
+        with tempfile.TemporaryDirectory(prefix="e07-injected-") as workdir:
+            with patch.object(studio_recording, "query", side_effect=refusing):
+                return harness.interruption_recovery(
+                    trials=1, workdir=workdir, paced_rows=1500,
+                    pace_seconds=0.003, kill_after_seconds=0.6, recovery_rows=500)
+
+    def test_unexpected_exception_type_aborts_instead_of_recording_rejection(self):
+        with self.assertRaises(TypeError):
+            self._campaign_with_injected_query(TypeError("query() signature changed"))
+
+    def test_unexpected_refusal_reason_aborts_instead_of_recording_rejection(self):
+        with self.assertRaises(AssertionError):
+            self._campaign_with_injected_query(ValueError("Invalid recording file"))
+
+    def test_documented_seal_refusal_records_the_rejection(self):
+        record = self._campaign_with_injected_query(
+            ValueError(harness.INCOMPLETE_RECORDING_REFUSAL))
+        self.assertEqual(record["value"]["interrupted_files_rejected"], 1)
+        self.assertIs(record["value"]["results"][0]["interrupted_file_rejected"], True)
+
+
 class ModuleEntryPointSmokeTests(unittest.TestCase):
     def test_module_emits_structured_jsonl_records(self):
         environment = dict(os.environ)

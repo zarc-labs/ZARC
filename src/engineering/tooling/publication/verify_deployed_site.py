@@ -28,6 +28,8 @@ import sys
 import urllib.error
 import urllib.request
 
+from engineering.tooling import run_bounded
+
 PORTAL_URL = "https://zarc-labs.github.io/ZARC/"
 MARKER = "zarc-source-revision"
 MAX_BYTES = 4 * 1024 * 1024
@@ -79,7 +81,11 @@ def fetch(url: str = PORTAL_URL, timeout: int = 30) -> tuple[int, int, str]:
 
 
 def git(root: Path, *arguments: str) -> str:
-    completed = subprocess.run(("git", "-C", str(root), *arguments), capture_output=True, text=True)
+    try:
+        completed = run_bounded(("git", "-C", str(root), *arguments), capture_output=True, text=True)
+    except subprocess.TimeoutExpired as error:
+        raise DeploymentCheckError(
+            f"git {' '.join(arguments)} did not finish inside the process bound") from error
     if completed.returncode != 0:
         raise DeploymentCheckError(f"git {' '.join(arguments)} failed: {completed.stderr.strip()}")
     return completed.stdout.strip()
@@ -102,8 +108,12 @@ def relation(root: Path, deployed: str, admitted: str) -> dict:
         present = False
     if not present:
         return {"on_main_line": None, "commits_behind": None, "reason": "revision object unavailable"}
-    ancestor = subprocess.run(("git", "-C", str(root), "merge-base", "--is-ancestor", deployed, admitted),
-                              capture_output=True).returncode == 0
+    try:
+        ancestor = run_bounded(("git", "-C", str(root), "merge-base", "--is-ancestor", deployed, admitted),
+                               capture_output=True).returncode == 0
+    except subprocess.TimeoutExpired as error:
+        raise DeploymentCheckError(
+            "git merge-base --is-ancestor did not finish inside the process bound") from error
     if not ancestor:
         return {"on_main_line": False, "commits_behind": None,
                 "reason": "deployed revision is not an ancestor of the admitted revision"}

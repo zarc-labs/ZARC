@@ -54,6 +54,21 @@ PLACEHOLDER_REVISION = "0" * 40
 MEASURED = "MEASURED"
 PLACEHOLDER = "PLACEHOLDER"
 
+# The one refusal that constitutes interruption-recovery evidence. A hard-killed
+# recorder leaves a last line without its newline (or no seal row at all), and
+# `studio_recording.query` validates the whole seal before returning, so it raises
+# through its own `require()` helper with this message. PRD-188: the handler used to
+# be `except Exception: rejected = True`, which counted a TypeError from a changed
+# `query()` signature, a FileNotFoundError from a wrong workdir or a reader bug as a
+# correct rejection and recorded an H0 pass for the wrong reason.
+INCOMPLETE_RECORDING_REFUSAL = "Incomplete or oversized recording"
+
+# How long to let the child reach its recording file before the trial counts as a setup
+# failure instead of interruption evidence. Deliberately separate from kill_after_seconds:
+# a slow interpreter start must not be able to produce "the file was refused" as an
+# observation of a file that was never written.
+START_CONFIRM_SECONDS = 30.0
+
 
 def record_metric(metric, value, scope, limitations):
     """Build the one structured measurement record shape used everywhere."""
@@ -350,7 +365,21 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
              str(paced_rows), str(pace_seconds), revision, revision_state],
             cwd=str(REPO_ROOT), env=_child_environment(),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        time.sleep(kill_after_seconds)
+        # The kill budget is wall-clock from launch. On a loaded runner that is not always
+        # enough time for the child to create the recording, so the trial interrupted
+        # nothing and query() refused a nonexistent path with "Invalid recording file" -
+        # which the old unconditional handler booked as a correct rejection (PRD-188).
+        # Confirm the child reached the recording before terminating, within its own bounded
+        # ceiling, and never terminate earlier than the requested kill budget.
+        deadline = started + kill_after_seconds
+        ceiling = started + max(kill_after_seconds, START_CONFIRM_SECONDS)
+        while not interrupted.exists() and time.perf_counter() < ceiling:
+            if child.poll() is not None:
+                break
+            time.sleep(0.01)
+        remaining = deadline - time.perf_counter()
+        if remaining > 0:
+            time.sleep(remaining)
         still_running = child.poll() is None
         if still_running:
             child.terminate()
@@ -371,9 +400,21 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
                             break
                         surviving_rows += 1
         rejected = False
+        if not interrupted.is_file():
+            raise AssertionError(
+                f"trial {trial}: the hard-killed child left no interrupted recording at "
+                f"{interrupted}, so there was nothing for the seal-validating query to "
+                "refuse; that is a trial-setup failure and must not be booked as "
+                "interruption-recovery evidence")
         try:
             studio_recording.query(interrupted)
-        except Exception:
+        except ValueError as error:
+            if str(error) != INCOMPLETE_RECORDING_REFUSAL:
+                raise AssertionError(
+                    f"trial {trial}: the interrupted recording raised "
+                    f"ValueError({str(error)!r}) rather than the documented "
+                    f"{INCOMPLETE_RECORDING_REFUSAL!r} seal refusal, so it is not "
+                    "interruption-recovery evidence") from error
             rejected = True
         recovered_path = work / f"recovered-{trial}.jsonl"
         recovery = subprocess.run(
@@ -397,7 +438,8 @@ def interruption_recovery(trials=2, workdir=None, paced_rows=4000,
         "process_interruption_recovery", value,
         f"{trials} trial(s): a child process hard-terminating mid-recording "
         f"({paced_rows} paced rows at {pace_seconds * 1000:g} ms per row, "
-        f"kill after {kill_after_seconds:g} s), followed by seal-query "
+        f"terminated no earlier than {kill_after_seconds:g} s after launch and only "
+        f"once the child had created its recording), followed by seal-query "
         "rejection of the interrupted file and fresh-process recovery.",
         ["Recovery means a new complete recording succeeds; the runtime "
          "by design never resumes or seals an interrupted recording.",

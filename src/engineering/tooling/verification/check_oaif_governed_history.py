@@ -32,6 +32,15 @@ PINS = {
 }
 
 
+def require(condition, message):
+    """Non-removable invariant guard. An `assert` here disappears under `python -O`,
+    and this campaign reports PASS from the same code path, so the oracle checks are
+    guards (PRD-326). AssertionError is kept because that is what these statements
+    already raised on a normal interpreter; only their removability changes."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def source_bytes(root):
     result = {}
     for path, expected in PINS.items():
@@ -125,7 +134,8 @@ def run(root):
     data = source_bytes(root)
     upstream = load_pinned_review(data)
     fixture = json.loads(data["test-vectors/draft-governed-service-v1.json"])
-    assert fixture["status"] == "REVIEW_ONLY" and fixture["revision"] == "1.0.0"
+    require(fixture["status"] == "REVIEW_ONLY" and fixture["revision"] == "1.0.0",
+            "pinned vector is not the REVIEW_ONLY revision 1.0.0 this campaign replays")
 
     def review(trace):
         raw = json.dumps(trace, sort_keys=True, separators=(",", ":")).encode()
@@ -134,20 +144,28 @@ def run(root):
     cases = []
     for vector in fixture["vectors"]:
         report = review(golden_trace(vector))
-        assert report["accepted"] == vector["events"]
-        assert report["final_states"] == vector["steps"][-1]["states"]
+        require(report["accepted"] == vector["events"],
+                f"vector accepted count moved: {report['accepted']} != {vector['events']}")
+        require(report["final_states"] == vector["steps"][-1]["states"],
+                f"vector final states moved: {report['final_states']} != {vector['steps'][-1]['states']}")
         cases.append(report)
     recovery = recovery_trace()
     report = review(recovery)
-    assert report["accepted"] == 16 and report["refused"] == 8
-    assert report["final_states"] == {"a": "STOPPED", "b": "DEGRADED", "c": "DEGRADED"}
-    assert report["steps"][14]["effect"] == "DEPENDENCY_CASCADE"
-    assert report["steps"][15]["states"]["b"] == "DEGRADED"
-    assert report == review(recovery)
+    require(report["accepted"] == 16 and report["refused"] == 8,
+            f"recovery trace accounted {report['accepted']}/{report['refused']} instead of 16/8")
+    require(report["final_states"] == {"a": "STOPPED", "b": "DEGRADED", "c": "DEGRADED"},
+            f"recovery final states moved: {report['final_states']}")
+    require(report["steps"][14]["effect"] == "DEPENDENCY_CASCADE",
+            f"step 14 effect is {report['steps'][14]['effect']}, not DEPENDENCY_CASCADE")
+    require(report["steps"][15]["states"]["b"] == "DEGRADED",
+            f"step 15 state b is {report['steps'][15]['states']['b']}, not DEGRADED")
+    require(report == review(recovery), "replaying the same trace twice gave two reports")
     cases.append(report)
     empty = review(envelope(recovery["descriptors"], []))
-    assert empty["accepted"] == empty["refused"] == 0
-    assert empty["accepted_completion_ms"] is None
+    require(empty["accepted"] == empty["refused"] == 0,
+            f"empty envelope accounted {empty['accepted']}/{empty['refused']} instead of 0/0")
+    require(empty["accepted_completion_ms"] is None,
+            f"empty envelope reported completion {empty['accepted_completion_ms']}")
     cases.append(empty)
 
     def rejected(fn):

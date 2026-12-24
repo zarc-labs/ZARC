@@ -233,6 +233,80 @@ def declared_coverage_pin() -> str:
     return "unpinned"
 
 
+COVERAGE_FLOOR_REL = "src/engineering/tooling/quality/coverage-floor.json"
+
+
+def declared_coverage_floor() -> dict:
+    """The floor record as it actually stands, read at render time.
+
+    The map's coverage paragraph states whether a floor is committed, so the prose
+    used to be three hard-coded literals: "still has no floor", "No floor is
+    committed yet" and "records `NOT MEASURED`". None of them is derived, so all
+    three kept asserting an unmeasured state after `cd2619e3b` adopted a measured
+    floor of 2.6 percent - a false statement in a published artifact that
+    `test_published_map_equals_a_fresh_derivation` cannot catch, because it
+    compares the file against the same literal template (PRD-215). Only the floor
+    record can say which state holds, so the paragraph now asks it. A missing or
+    malformed record degrades to an unknown status rather than a claim.
+    """
+    unknown = {"status": "UNAVAILABLE", "line_floor": None, "measured_percent": None}
+    try:
+        document = json.loads((REPO_ROOT / COVERAGE_FLOOR_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return unknown
+    if not isinstance(document, dict):
+        return unknown
+    measured = None
+    history = document.get("history")
+    if isinstance(history, list) and history and isinstance(history[-1], dict):
+        measured = history[-1].get("measured_percent")
+    if measured is None and isinstance(document.get("measurement"), dict):
+        measured = document["measurement"].get("python_line_percent")
+    return {"status": document.get("status"), "line_floor": document.get("line_floor"),
+            "measured_percent": measured}
+
+
+def coverage_floor_prose() -> list:
+    """The 'Limits of this map' coverage bullet, worded from the floor record."""
+    floor = declared_coverage_floor()
+    status = floor["status"]
+    line_floor = floor["line_floor"]
+    measured = floor["measured_percent"]
+    if status == "MEASURED" and isinstance(line_floor, (int, float)):
+        opening = f"- Coverage is measured and carries a committed floor of {line_floor} percent."
+        figure = f"a floor of `{line_floor}` percent"
+        if measured is not None:
+            figure += f" adopted from a measured `{measured}` percent"
+        state = [
+            f"  `src/engineering/tooling/quality/coverage-floor.json` records status `MEASURED` with",
+            f"  {figure}; the gate refuses rather than inventing a number, so the published",
+            "  figure moves only when an admitted run ratchets the floor upward.",
+        ]
+    else:
+        opening = f"- Coverage is measured, and still has no floor (record status `{status}`)."
+        state = [
+            "  `src/engineering/tooling/quality/coverage-floor.json` does not hold a committed",
+            "  `line_floor`, so the gate refuses rather than inventing a number, and no Python",
+            "  statement or branch coverage figure exists to publish until an admitted run",
+            "  bootstraps one.",
+        ]
+    return [
+        opening,
+        "  `pyproject.toml` declares `[tool.coverage.run]` and",
+        "  `.github/dependencies/verification-requirements.txt` pins `coverage=="
+        + declared_coverage_pin()
+        + "`.",
+        "  The `verify-coverage-ratchet` job of `verify-offline-review-gates.yml` installs",
+        "  that lock and runs `engineering.tooling.quality.measure_coverage --check`, so a",
+        "  committed floor that drops is a red consolidated run.",
+        *state,
+        "Nothing in `.github/` runs the `coverage` CLI directly (`-m coverage`, `pytest-cov`,",
+        "`--cov`) because the measurement is driven through that module, and the one",
+        "`--coverage` occurrence in `verify-native-core.yml` is the C `gcov` compiler flag",
+        "over a single translation unit — a separate scope with no threshold asserted.",
+    ]
+
+
 def render_markdown(data: dict) -> str:
     totals = data["totals"]
     lines = [
@@ -308,21 +382,7 @@ def render_markdown(data: dict) -> str:
         "- Reaching a suite is not the same as executing it: the heavyweight aggregate campaign job is",
         "  the only executor for the count shown above, so its prerequisites bound how much of the",
         "  inventory produces evidence in a given run.",
-        "- Coverage is measured, and still has no floor. `pyproject.toml` declares",
-        "  `[tool.coverage.run]` and",
-        "  `.github/dependencies/verification-requirements.txt` pins `coverage=="
-        + declared_coverage_pin()
-        + "`.",
-        "  The `verify-coverage-ratchet` job of `verify-offline-review-gates.yml` installs",
-        "  that lock and runs `engineering.tooling.quality.measure_coverage --check`, so a",
-        "  committed floor that drops is a red consolidated run. No floor is committed yet:",
-        "  `src/engineering/tooling/quality/coverage-floor.json` records `NOT MEASURED` and",
-        "  the gate refuses rather than inventing a number, so no Python statement or branch",
-        "  coverage figure exists to publish until an admitted run bootstraps one. Nothing in",
-        "  `.github/` runs the `coverage` CLI directly (`-m coverage`, `pytest-cov`, `--cov`)",
-        "  because the measurement is driven through that module, and the one `--coverage`",
-        "  occurrence in `verify-native-core.yml` is the C `gcov` compiler flag over a single",
-        "  translation unit — a separate scope with no threshold asserted.",
+        *coverage_floor_prose(),
     ]
     return "\n".join(lines) + "\n"
 

@@ -233,6 +233,14 @@ def looks_like_path(ref: str) -> bool:
 # --------------------------------------------------------------------------
 # main reconciliation
 # --------------------------------------------------------------------------
+def require(condition, message):
+    """Non-removable sanity guard. The statements these replace were `assert`, so under
+    `python -O` they vanished and the tool published a register it had never re-read
+    (PRD-326). AssertionError matches what the assert already raised."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, help="New candidate CSV; never overwrite canonical register")
@@ -728,11 +736,11 @@ def main() -> int:
     # sanity checks
     with open(output, "rb") as fh:
         raw = fh.read()
-    assert b"\r\n" not in raw, "CRLF detected in output"
+    require(b"\r\n" not in raw, "CRLF detected in output")
     with open(output, newline="", encoding="utf-8") as fh:
         reread = list(csv.DictReader(fh))
-    assert len(reread) == n_rows, f"row count changed: {len(reread)} != {n_rows}"
-    assert list(reread[0].keys()) == fieldnames, "column order changed"
+    require(len(reread) == n_rows, f"row count changed: {len(reread)} != {n_rows}")
+    require(list(reread[0].keys()) == fieldnames, "column order changed")
     status_tally = Counter(r["Status"] for r in reread)
 
     analysis = {

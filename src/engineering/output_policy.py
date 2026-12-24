@@ -41,6 +41,11 @@ import subprocess
 
 BUILD_DIRNAME = "build"
 
+# `git ls-files` over a 37 MB history is the only external process this module starts. The bound
+# matches engineering.tooling.DEFAULT_PROCESS_TIMEOUT_SECONDS. The wrapper is not imported here because
+# tooling/verification/source_quality.py imports THIS module, so reaching back would pair the two.
+GIT_TIMEOUT_SECONDS = 120
+
 # Every converted command's refusal keeps this substring; the tests written against the
 # scattered rule asserted it, and the relaxed policy still states it.
 REFUSAL_PHRASE = "must be under build/"
@@ -69,8 +74,8 @@ def _controlled_dirs(root_str: str) -> tuple[frozenset[str], frozenset[str], boo
     """
     try:
         proc = subprocess.run(["git", "-C", root_str, "ls-files", "-z"],
-                              capture_output=True, check=True)
-    except (OSError, subprocess.CalledProcessError):
+                              capture_output=True, check=True, timeout=GIT_TIMEOUT_SECONDS)
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return None
     files = {row for row in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if row}
     dirs: set[str] = set()

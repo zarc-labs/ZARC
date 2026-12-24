@@ -76,7 +76,12 @@ def run_campaign(workspace: Path, profiles_path: Path, case_path: Path,
     if (sha256_file(profiles_path) != profile_pin or sha256_file(case_path) != case_pin
             or sha256_file(workspace / "workspace.json") != source_pin):
         raise ValueError("campaign input identity changed")
-    assert first is not None
+    if first is None:
+        # Was `assert first is not None`, which `python -O` strips: the campaign would
+        # then read counts out of None and report a run that produced no trial at all
+        # (PRD-326). ValueError is how this module refuses every other input, and main()
+        # turns it into the `campaign refused` exit instead of a silent pass.
+        raise ValueError("no trial produced campaign evidence")
     counts = first["producer_evidence"]["record"]["executed_checks"]
     record = {
         "schema": "synthetic.one-to-many-campaign/1",
