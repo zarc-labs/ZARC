@@ -14,6 +14,7 @@ on:
         options:
           - all
           - verify-can-virtual
+          - verify-coverage-ratchet
           - verify-cross-repo-duplication
           - verify-free-quota-gate
           - verify-freeze-readiness
@@ -37,7 +38,7 @@ jobs:
       - name: Require an existing selected gate
         run: |
           case "$SELECTION" in
-            all|verify-can-virtual|verify-cross-repo-duplication|verify-free-quota-gate|verify-freeze-readiness|verify-hosting-capacity|verify-master-rtm|verify-need-review|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration|verify-source-quality-screening|verify-verification-pins) ;;
+            all|verify-can-virtual|verify-coverage-ratchet|verify-cross-repo-duplication|verify-free-quota-gate|verify-freeze-readiness|verify-hosting-capacity|verify-master-rtm|verify-need-review|verify-outreach-review|verify-physical-readiness-inventory|verify-profiling-capture-integration|verify-source-quality-screening|verify-verification-pins) ;;
             *) echo "Invalid offline gate selection" >&2; exit 1 ;;
           esac
   # 2026-12-17 production-readiness audit P1-1: virtual CAN (socket-CAN transport, bus
@@ -70,6 +71,91 @@ jobs:
       - run: python3 -B -m unittest discover -s tests/simulation -t . -p 'test_can_*.py' -v
       - run: python3 -B -m unittest discover -s tests/simulation -t . -p test_communication_socketcan.py -v
       - run: python3 -m unittest discover -s tests/simulation -t . -p test_socketcan_frame_dimensions.py -v
+  # Issue #1663: the coverage ratchet had canonical tooling and no admitted measurement,
+  # so `coverage-floor.json` could only say NOT MEASURED. Folded into this already-called
+  # shared workflow under the documented 50-workflow cap (see verify-can-virtual above);
+  # no new workflow file, no standalone wrapper. Hard-fail: no continue-on-error.
+  # coverage.py is NOT a new dependency here: the repository has long carried the
+  # hash-pinned lock `.github/dependencies/verification-requirements.txt`, which
+  # `docs/guides/getting-started.md` already tells a contributor to install, and no
+  # workflow installed it. This step installs exactly that lock with --require-hashes, so
+  # the version authority is the file, not the index.
+  # The three exit codes are not interchangeable and the step does not flatten them:
+  # 0 = at or above the committed floor, 1 = a measured regression (or a candidate that
+  # would lower a floor), >=2 = refused, meaning nothing was measured. A refusal on a
+  # selection that is not green is a real failure; a refusal because no floor is committed
+  # yet cannot be reddened into looking measured, so that one case publishes the
+  # `--bootstrap` candidate the admitted run produced and names the gap in the summary.
+  verify-coverage-ratchet:
+    needs: admit-selection
+    if: inputs.selection == 'all' || inputs.selection == 'verify-coverage-ratchet'
+    runs-on: ubuntu-24.04
+    # The bounded selection is seventeen modules; the slowest member measures 35.8s at
+    # the base revision and coverage.py tracing multiplies that. See SELECTED_TESTS.
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # Several members shell out to git (test_migration_references,
+          # test_repository_inventory), and the gate records the full commit the number
+          # belongs to; a shallow checkout would turn a green selection into a refusal.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the hash-pinned coverage tool
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m pip install --disable-pip-version-check --require-hashes \
+            --only-binary=:all: --no-deps -r .github/dependencies/verification-requirements.txt
+          python3 -c 'import coverage; print(coverage.__version__)'
+      - name: Run the coverage gate's own regression suite
+        run: python3 -B -m unittest discover -s tests -t . -p test_coverage_measurement_gate.py -v
+      - name: Enforce the committed coverage floor
+        run: |
+          set -euo pipefail
+          floor_path=src/engineering/tooling/quality/coverage-floor.json
+          candidate=build/coverage/coverage-floor.candidate.json
+          floor_set="$(python3 -c "import json; print(json.load(open('$floor_path', encoding='utf-8')).get('line_floor') is not None)")"
+          set +e
+          if [ "$floor_set" = True ]; then
+            python3 -B -m engineering.tooling.quality.measure_coverage --check
+            status=$?
+            set -e
+            if [ "$status" -eq 1 ]; then
+              echo "::error::measured Python line coverage is below the floor in coverage-floor.json; the ratchet refuses a regression"
+              exit 1
+            fi
+            if [ "$status" -gt 1 ]; then
+              echo "::error::a coverage floor is committed but the gate refused, so nothing was measured"
+              exit 1
+            fi
+            echo "Python line coverage is at or above the committed floor."
+            exit 0
+          fi
+          # No floor yet: bootstrap a candidate into build/, never into the tree. The gate
+          # refuses to create a floor file from nothing, so the checked-in record is copied
+          # forward first and only the measured fields change.
+          mkdir -p build/coverage
+          cp "$floor_path" "$candidate"
+          python3 -B -m engineering.tooling.quality.measure_coverage --bootstrap --floor "$candidate"
+          status=$?
+          set -e
+          if [ "$status" -gt 0 ]; then
+            echo "::error::the admitted selection could not produce a bootstrap candidate (exit $status); nothing is measured and no floor is claimed"
+            exit 1
+          fi
+          echo "::warning::no coverage floor is committed; this run published the measured --bootstrap candidate as an artifact instead of inventing a number. Adopting that file in a reviewed commit arms the enforcement above."
+      - name: Retain the coverage measurement
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: zarc-coverage-ratchet-evidence
+          retention-days: 90
+          path: |
+            build/coverage
+          if-no-files-found: warn
   verify-free-quota-gate:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-free-quota-gate'

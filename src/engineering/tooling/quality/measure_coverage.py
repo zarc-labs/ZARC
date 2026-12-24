@@ -23,6 +23,17 @@ The gate is deliberately narrow and deliberately refuses instead of passing:
   and never a number, so whatever this file records came from a green run of the
   named selection.
 
+Where the measurement is admitted: the `verify-coverage-ratchet` job of
+`.github/workflows/verify-offline-review-gates.yml` installs coverage.py from
+`.github/dependencies/verification-requirements.txt` (the hash-pinned lock that is
+the only version authority for it) and runs this module with `--check`, so the
+number is judged in the environment that pins the toolchain rather than on a
+developer host. While no floor is committed that leg publishes the measurement and
+a `--bootstrap` candidate of the floor file as a run artifact instead of writing a
+number into the tree: the candidate is adopted by a commit, not typed. The leg
+still hard-fails on a real regression, on a red selection and on any refusal to
+measure, so it is enforcement rather than a report.
+
 Reports land in `build/coverage/`: `coverage.json` is coverage.py's own JSON
 report, `coverage-gate.json` is this gate's machine-readable verdict and
 `coverage-document.json` is the per-file line inventory in the shape the existing
@@ -58,7 +69,10 @@ import argparse
 from dataclasses import dataclass
 import importlib
 import json
+import math
 from pathlib import Path
+import platform
+import subprocess
 import sys
 import unittest
 
@@ -140,6 +154,28 @@ class Measurement:
     num_statements: int
     tests_run: int
     coverage_version: str
+    # Provenance the admitted record is required to carry: the numerator's partner,
+    # how many selected tests were skipped rather than run, the exact revision the
+    # number belongs to and the toolchain that produced it. Each defaults to a stated
+    # unknown rather than a plausible zero, because a defaulted value in a measurement
+    # record reads as evidence and is not.
+    skipped: int = 0
+    revision: str = "unknown"
+    python_version: str = "unknown"
+    runner_platform: str = "unknown"
+
+
+def resolve_revision(root: Path) -> str:
+    """The full commit this checkout measures, or `unknown`; never a guessed short id."""
+    try:
+        completed = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                   capture_output=True, text=True, timeout=30, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    value = completed.stdout.strip()
+    if completed.returncode != 0 or len(value) != 40:
+        return "unknown"
+    return value
 
 
 def load_floor(path: Path) -> dict[str, object]:
@@ -211,6 +247,12 @@ def collect_suite(names: tuple[str, ...]) -> unittest.TestSuite:
     return suite
 
 
+def test_identity(case: object) -> str:
+    """Name a failing case for the refusal: module, class and method, no traceback."""
+    cls = type(case)
+    return f"{cls.__module__}.{cls.__qualname__}.{getattr(case, '_testMethodName', '?')}"
+
+
 def measure(root: Path, names: tuple[str, ...], report_dir: Path) -> Measurement:
     """Run the named tests under coverage.py and return the line-coverage result."""
     coverage = import_coverage_module()
@@ -231,9 +273,14 @@ def measure(root: Path, names: tuple[str, ...], report_dir: Path) -> Measurement
         raise Refused("the selected test modules ran zero tests; refusing to report coverage")
     if result.errors or result.failures:
         # A red test set is not a coverage result: the number would describe a
-        # partially executed suite.
+        # partially executed suite. The names go in the refusal because the gate swallows
+        # the runner's own output, and an unlabelled "1 error" in a CI log leaves the
+        # reader to re-run the whole selection by hand to find it.
+        culprits = ", ".join(test_identity(case)
+                             for case, _ in (list(result.errors) + list(result.failures))[:10])
         raise Refused(f"the selected test modules are not green: "
-                      f"{len(result.errors)} errors, {len(result.failures)} failures")
+                      f"{len(result.errors)} errors, {len(result.failures)} failures"
+                      f" -- {culprits}")
     json_path = report_dir / COVERAGE_JSON_NAME
     # coverage.py spells this argument `outfile`; a keyword called `output` is not in
     # its signature and raises TypeError, which is why the fake backend in
@@ -244,7 +291,10 @@ def measure(root: Path, names: tuple[str, ...], report_dir: Path) -> Measurement
     version = str(getattr(coverage, "__version__", "unknown"))
     emit_coverage_document(report_dir, document, version)
     return Measurement(percent=percent, covered_lines=covered, num_statements=total,
-                       tests_run=result.testsRun, coverage_version=version)
+                       tests_run=result.testsRun, coverage_version=version,
+                       skipped=len(result.skipped), revision=resolve_revision(root),
+                       python_version=platform.python_version(),
+                       runner_platform=f"{platform.system()}-{platform.machine()}")
 
 
 def emit_coverage_document(report_dir: Path, report: dict, coverage_version: str) -> Path | None:
@@ -300,6 +350,19 @@ class _QuietStream:
         return
 
 
+def floor_step(percent: float) -> float:
+    """The largest 0.1 step that a measurement actually reaches.
+
+    A floor is a claim of achievement, so it is rounded *down* to the step. Rounding
+    to the nearest step would let `--bootstrap` record a figure higher than the
+    measurement that produced it -- measured 2.65346 would publish 2.7 -- and the
+    next `--check` of the same unchanged tree would then report a regression. That is
+    an invented number wearing the costume of a measured one, which is what this gate
+    exists to refuse.
+    """
+    return math.floor(percent * 10 + 1e-9) / 10
+
+
 def decide(floor: dict[str, object], measured: Measurement) -> dict[str, object]:
     """Compare the measurement with the floor without ever mutating it."""
     status = floor.get("status")
@@ -314,7 +377,7 @@ def decide(floor: dict[str, object], measured: Measurement) -> dict[str, object]
         "floor_percent": floor_percent,
         "measured_percent": round(measured.percent, 2),
         "breaches_floor": measured.percent + 1e-9 < floor_percent,
-        "floor_may_rise_to": round(measured.percent, 1),
+        "floor_may_rise_to": floor_step(measured.percent),
         "headroom_above_floor": round(measured.percent - floor_percent, 2),
     }
 
@@ -324,7 +387,7 @@ def ratchet(path: Path, floor: dict[str, object], measured: Measurement,
     """Raise the floor or establish it once. Lowering it is not an available mode."""
     if mode == "check":
         return {"changed": False, "mode": mode}
-    candidate = round(measured.percent, 1)
+    candidate = floor_step(measured.percent)
     current = floor.get("line_floor")
     if mode == "bootstrap":
         if current is not None or floor.get("status") != "NOT MEASURED":
@@ -347,11 +410,28 @@ def ratchet(path: Path, floor: dict[str, object], measured: Measurement,
     updated = dict(floor)
     history = list(updated.get("history") or [])
     history.append({"line_floor": new_floor, "measured_percent": round(measured.percent, 2),
-                    "tests_run": measured.tests_run, "mode": mode,
+                    "covered_lines": measured.covered_lines,
+                    "num_statements": measured.num_statements,
+                    "tests_run": measured.tests_run, "skipped": measured.skipped,
+                    "mode": mode, "revision": measured.revision,
                     "coverage_version": measured.coverage_version,
-                    "num_statements": measured.num_statements})
+                    "python_version": measured.python_version,
+                    "runner_platform": measured.runner_platform})
     updated["status"] = "MEASURED"
     updated["line_floor"] = new_floor
+    # Keep the human-readable measurement block from contradicting the number the same
+    # write records. The native figure is deliberately untouched: gcov runs over one C
+    # translation unit in `.github/workflows/verify-native-core.yml` with no threshold,
+    # so Python line coverage says nothing about it and it stays NOT MEASURED here.
+    measurement = dict(updated.get("measurement") or {})
+    measurement["python_line_percent"] = round(measured.percent, 2)
+    measurement["python_provenance"] = {
+        "revision": measured.revision, "coverage_version": measured.coverage_version,
+        "python_version": measured.python_version, "runner_platform": measured.runner_platform,
+        "covered_lines": measured.covered_lines, "num_statements": measured.num_statements,
+        "tests_run": measured.tests_run, "skipped": measured.skipped,
+        "selected_test_modules": len(SELECTED_TESTS)}
+    updated["measurement"] = measurement
     updated["history"] = history[-20:]
     path.write_text(json.dumps(updated, indent=2, sort_keys=True) + "\n",
                     encoding="utf-8", newline="\n")
@@ -364,6 +444,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--root", default=str(REPO_ROOT), help="repository root")
     parser.add_argument("--floor", default=None, help="coverage floor file (default: checked-in)")
     parser.add_argument("--report-dir", default=None, help="default: <root>/build/coverage")
+    parser.add_argument("--check", action="store_true",
+                        help="compare the live measurement with the committed floor and write "
+                             "nothing. This is the default and the mode CI runs; it is named "
+                             "explicitly so the admitted step says what it enforces.")
     parser.add_argument("--bootstrap", action="store_true",
                         help="record the measured value as the initial floor")
     parser.add_argument("--ratchet", action="store_true",
@@ -382,6 +466,16 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     floor_path = Path(args.floor) if args.floor else repo / FLOOR_REL
     report_dir = Path(args.report_dir) if args.report_dir else repo / REPORT_DIR_REL
     mode = "bootstrap" if args.bootstrap else ("ratchet" if args.ratchet else "check")
+    if args.check and mode != "check":
+        # Naming a read-only mode next to a write mode is an ambiguous instruction; the
+        # gate does not guess which one the caller meant.
+        _emit(report_dir, {"verdict": "REFUSED",
+                           "reason": "--check cannot be combined with "
+                                     f"{'--bootstrap' if args.bootstrap else '--ratchet'}",
+                           "selected_test_modules": list(SELECTED_TESTS)})
+        print("Coverage gate refused: --check cannot be combined with a write mode.",
+              file=sys.stderr)
+        return 2
     assumed = args.assume_percent is not None
     if assumed and mode != "check":
         _emit(report_dir, {"verdict": "REFUSED",
@@ -401,7 +495,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
         if mode == "bootstrap":
             verdict = {"floor_percent": None, "measured_percent": round(measured.percent, 2),
                        "breaches_floor": False,
-                       "floor_may_rise_to": round(measured.percent, 1),
+                       "floor_may_rise_to": floor_step(measured.percent),
                        "headroom_above_floor": None}
         else:
             verdict = decide(floor, measured)
@@ -419,7 +513,11 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
                         "covered_lines": measured.covered_lines,
                         "num_statements": measured.num_statements,
                         "tests_run": measured.tests_run,
-                        "coverage_version": measured.coverage_version},
+                        "skipped": measured.skipped,
+                        "coverage_version": measured.coverage_version,
+                        "revision": measured.revision,
+                        "python_version": measured.python_version,
+                        "runner_platform": measured.runner_platform},
         "floor": verdict,
         "floor_write": write,
     }

@@ -212,8 +212,8 @@ call them would produce a verdict with no provenance.
 Two measured facts belong with that. The host has coverage.py **7.18.0**, while
 `.github/dependencies/verification-requirements.txt` pins `coverage==7.16.2` with
 a hash — that lock named 7.6.12 when these two facts were first recorded, and
-Dependabot #1517 moved it on 2026-12-19 — and no workflow installs that file
-today, so neither version is what an
+Dependabot #1517 moved it on 2026-12-19 — and when these two facts were first recorded
+no workflow installed that file at all, so neither version was what an
 enforced number would come from. Separately, an exploratory run over sixteen of
 the seventeen named modules (the red one excluded, so **not** the selection's own
 measurement) reported `percent_covered` 2.45 over 45,575 statements in 470 files.
@@ -222,6 +222,40 @@ little of `engineering`, and the baseline should be established in the CI
 environment that pins the toolchain. On the native side the existing `--coverage`
 usage in `verify-native-core.yml` is the C compiler flag for `gcov` over one file
 with no threshold assertion, so no native percentage is recorded either.
+
+## Where the gate runs
+
+Issue #1663 was never that the arithmetic was missing. It was that no admitted
+environment invoked the gate at all, so its refusal could not clear and a floor could
+not exist. The `verify-coverage-ratchet` job of
+`.github/workflows/verify-offline-review-gates.yml` is the leg that closes that: it
+installs the pinned lock with `--require-hashes --only-binary=:all: --no-deps`, runs
+`tests/test_coverage_measurement_gate.py`, then runs the gate and maps its three exit
+codes without flattening them.
+
+* `0` -- measured at or above the committed floor.
+* `1` -- a **measured regression** below the floor, or a candidate that would lower it:
+  hard failure, because a ratchet that tolerates a drop is a chart.
+* `>=2` -- refused, meaning nothing was measured. With a floor already committed this is
+  a hard failure (a red selection, an absent tool, an unparsable report). With no floor
+  committed it is the correct state, so the job instead writes a `--bootstrap`
+  **candidate** under `build/coverage/` and uploads it in the
+  `zarc-coverage-ratchet-evidence` artifact.
+
+That candidate is the whole bootstrap path. The number in it was written by the gate from
+its own measurement on the pinned toolchain, so adopting a floor means committing that
+file -- never typing a percentage into a JSON document. Once `line_floor` holds a number
+the check branch governs every consolidated run and the candidate branch stops executing.
+`tests/test_coverage_measurement_gate.py::AdmittedInvocationTests` pins the leg's
+presence, its `--require-hashes` install of the lock and the absence of any
+`continue-on-error` or `|| true`, so deleting the step fails a test instead of silently
+returning to an unwired gate.
+
+Status of the number after this wiring: **still NOT MEASURED as a floor.** The committed
+`src/engineering/tooling/quality/coverage-floor.json` keeps `line_floor: null` until the
+first green admitted run establishes it, and
+`tests/test_coverage_measurement_gate.py::FloorAndRatchetTests.test_shipped_floor_makes_no_claim`
+asserts that it stays that way, so no revision can ship a percentage nobody measured.
 
 ## Static quality tooling
 
