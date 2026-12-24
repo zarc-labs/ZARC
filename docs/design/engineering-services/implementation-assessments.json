@@ -69,7 +69,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/simulation/_utilities.py": "d2fc68c2c27991195f55a4df159abb471f474963a835a2164c53364477b70c37",
         "src/engineering/simulation/diagnostic_events.py": "3b9c884dcf930305fa7f198e57181266c146d3608929884e298084329baf596c",
         "src/runtime/core/include/zarc/diagnostic_event.h": "547f5a62a1863fbd29a202db22806491a5add51864050deb67bcd854784aa762",
@@ -139,7 +139,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/simulation/_utilities.py": "d2fc68c2c27991195f55a4df159abb471f474963a835a2164c53364477b70c37",
         "src/engineering/simulation/diagnostic_events.py": "3b9c884dcf930305fa7f198e57181266c146d3608929884e298084329baf596c",
         "src/runtime/core/include/zarc/diagnostic_event.h": "547f5a62a1863fbd29a202db22806491a5add51864050deb67bcd854784aa762",
@@ -225,7 +225,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/simulation/_utilities.py": "d2fc68c2c27991195f55a4df159abb471f474963a835a2164c53364477b70c37",
         "src/engineering/simulation/diagnostic_events.py": "3b9c884dcf930305fa7f198e57181266c146d3608929884e298084329baf596c",
         "src/runtime/core/include/zarc/diagnostic_event.h": "547f5a62a1863fbd29a202db22806491a5add51864050deb67bcd854784aa762",
@@ -374,7 +374,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/engineering/platform/interoperability.py": "2c221fc139a8634ac4eae11fac02b9e8c45c7f885e9f92bce0a2f75b461d1cab",
         "tests/platform/test_interoperability.py": "163a8aa093461bd3758559a36563da428d673f314c99d3affb39526e851b9616"
       },
@@ -424,7 +424,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/engineering/platform/interoperability.py": "2c221fc139a8634ac4eae11fac02b9e8c45c7f885e9f92bce0a2f75b461d1cab",
         "tests/platform/test_interoperability.py": "163a8aa093461bd3758559a36563da428d673f314c99d3affb39526e851b9616"
       },
@@ -601,7 +601,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/engineering/platform/vhal_observation.py": "e0dcff64b6d570ed0b88bdb27f43cc95cc68a54933e39c548840bf5bc4562113",
         "tests/platform/test_vhal_observation.py": "eae1838b65a60fe1fd42a785c58692a6e5384b41441f53acd15a1bbb9bc8d4b2",
         "src/engineering/platform/vhal_power.py": "70ae5f517c35bb77dbbed14917d0de068b8666a0ebafb4be0cf8e3c132949f4e",
@@ -917,7 +917,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/platform/continuous_indicators.py": "90581e12c4749c660de304a8bfacce315d7cb9aa9afd4091bd7aad1452d2a123",
         "src/engineering/platform/physical_campaign.py": "b95bbca5a0a3af3bafcebee8b32b781b75743e321d84b23bcc97a2a07444c3e8",
         "src/engineering/platform/physical_records.py": "eb35c18840ff5238cf6cfc4425e427632c5256d9f3d73113bca4e37a5200e3f7",
@@ -7324,7 +7324,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/runtime/core/include/zarc/link_session.hpp": "e4ce706de54d344ee7b4fc3c1eb28267b42c6594f6f4cffe45e21278fc9b9ea2",
         "src/runtime/core/tests/test_link_session.cpp": "b1f6cc745f9771a88071aae01a5acffb646027fc1bd5c837c232e6ec22e52ec1",
         ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
@@ -7377,7 +7377,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/runtime/core/include/zarc/request_link.hpp": "c95a9071a5a6495d5f785703a9fdd72c40652810297f1186a3ca3a19c801efa4",
         "src/runtime/core/tests/test_request_link.cpp": "f4be213433a4c546f71bf7a4f1e27804367a4cf4f331d08c2b24d2771e7459b6",
         ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
@@ -7439,7 +7439,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/runtime/core/src/core.c": "66b4bd0371585bcf0a28cdbc7f3e39d1ac21ff67b105de803e39488d1f882cb0",
         "src/runtime/core/include/zarc/core.h": "2f75df7d1692da8f58ca2f99855e4772ca28a3fd7c4f391ed0a91e2eea8dca00",
         "src/runtime/core/tests/test_core.c": "8161f8050d84c6f5185f1a041961bf47798192407a6c790253756f128fda7615",
@@ -7513,7 +7513,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/runtime/core/src/core.c": "66b4bd0371585bcf0a28cdbc7f3e39d1ac21ff67b105de803e39488d1f882cb0",
         "src/runtime/core/include/zarc/core.h": "2f75df7d1692da8f58ca2f99855e4772ca28a3fd7c4f391ed0a91e2eea8dca00",
         "src/runtime/core/tests/test_core.c": "8161f8050d84c6f5185f1a041961bf47798192407a6c790253756f128fda7615",
@@ -7575,7 +7575,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/runtime/core/include/zarc/request_link.hpp": "c95a9071a5a6495d5f785703a9fdd72c40652810297f1186a3ca3a19c801efa4",
         "src/runtime/core/tests/test_request_link.cpp": "f4be213433a4c546f71bf7a4f1e27804367a4cf4f331d08c2b24d2771e7459b6",
         ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
@@ -7636,7 +7636,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/runtime/core/include/zarc/request_link.hpp": "c95a9071a5a6495d5f785703a9fdd72c40652810297f1186a3ca3a19c801efa4",
         "src/runtime/core/include/zarc/link_session.hpp": "e4ce706de54d344ee7b4fc3c1eb28267b42c6594f6f4cffe45e21278fc9b9ea2",
         "src/runtime/core/tests/test_request_link.cpp": "f4be213433a4c546f71bf7a4f1e27804367a4cf4f331d08c2b24d2771e7459b6",
@@ -7710,7 +7710,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         "src/runtime/core/include/zarc/request_link.hpp": "c95a9071a5a6495d5f785703a9fdd72c40652810297f1186a3ca3a19c801efa4",
         "src/runtime/core/tests/test_request_link.cpp": "f4be213433a4c546f71bf7a4f1e27804367a4cf4f331d08c2b24d2771e7459b6",
         ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
@@ -8401,7 +8401,7 @@
         "docs/design/local-engineering/DD-006-requirement-allocation.csv": "d63f20016065b965afad7bb4672abc5a175937a373d351f727c80943485aed5a",
         "docs/requirements/5.0.0/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
         "docs/requirements/5.0.0/requirements.csv": "1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88",
-        "docs/verify_requirements_5.py": "5786b0ad23a8896c43976bed1725d1d4d13db8cabf41cb5305af1069fe124407",
+        "docs/verify_requirements.py": "5786b0ad23a8896c43976bed1725d1d4d13db8cabf41cb5305af1069fe124407",
         "src/engineering/local_exchange/model.py": "e9e63f757f25b939b98ecf9dc3975ea69ded3cea9871c5592d73c377caedaaac",
         "src/engineering/local_exchange/registry.py": "38d6ae1887dc34eee85a9012b358f3e918ce025a48e96d9b19f28504cee210d8",
         "src/engineering/local_exchange/trace.py": "702fc5d8e4665e8295f62bf0a44cf2e9619ef2699914740de5d2402e13e8d8a5",
@@ -9060,7 +9060,7 @@
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
         ".github/workflows/verify.yml": "fe6a6fee09476d5c8fb820ae129980806fafb45c59bc1bd6a4482f8cc4bd3ce4",
-        "docs/architecture/5.0.0/21-vv-strategy.md": "5eb16809c5bc54aeedb06dcd6165f522d0969a4388f6d116dfc73442375dc854",
+        "docs/architecture/21-vv-strategy.md": "5eb16809c5bc54aeedb06dcd6165f522d0969a4388f6d116dfc73442375dc854",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -9117,7 +9117,7 @@
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
         ".github/workflows/verify.yml": "fe6a6fee09476d5c8fb820ae129980806fafb45c59bc1bd6a4482f8cc4bd3ce4",
-        "docs/architecture/5.0.0/21-vv-strategy.md": "5eb16809c5bc54aeedb06dcd6165f522d0969a4388f6d116dfc73442375dc854",
+        "docs/architecture/21-vv-strategy.md": "5eb16809c5bc54aeedb06dcd6165f522d0969a4388f6d116dfc73442375dc854",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -9237,7 +9237,7 @@
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
         ".github/workflows/verify.yml": "fe6a6fee09476d5c8fb820ae129980806fafb45c59bc1bd6a4482f8cc4bd3ce4",
-        "docs/architecture/5.0.0/21-vv-strategy.md": "5eb16809c5bc54aeedb06dcd6165f522d0969a4388f6d116dfc73442375dc854",
+        "docs/architecture/21-vv-strategy.md": "5eb16809c5bc54aeedb06dcd6165f522d0969a4388f6d116dfc73442375dc854",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -9548,7 +9548,7 @@
         ".github/workflows/verify.yml": "fe6a6fee09476d5c8fb820ae129980806fafb45c59bc1bd6a4482f8cc4bd3ce4",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
-        "docs/architecture/5.0.0/views/README.md": "8406dde7137be31d99ae45a837e1117af3d68cf9842937586245be33edd7ebd4",
+        "docs/architecture/views/README.md": "8406dde7137be31d99ae45a837e1117af3d68cf9842937586245be33edd7ebd4",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
         "docs/requirements/5.0.0/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
         "docs/requirements/5.0.0/requirements.csv": "1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88",
@@ -11238,7 +11238,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -11319,7 +11319,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -11768,7 +11768,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -11898,7 +11898,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/services/host_isolation.py": "1617dd507b7b7dc0883af97e8211739a882b87ff90e354f6d49fb47e340b36a6",
         "src/engineering/platform/processor_domains.py": "0aac0179d7c897f7913f970d62dc4a2a6aea0f1e6a35ec290fe0d106bb0669e1",
         "src/engineering/platform/isolation_budget.py": "eb162fdce7ba29c1d4fb32c995ae5887aed1ef17b3cee367f5cb29c756367619",
@@ -12363,7 +12363,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -12493,7 +12493,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -13160,7 +13160,7 @@
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
         "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c",
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
         "src/engineering/platform/interoperability.py": "2c221fc139a8634ac4eae11fac02b9e8c45c7f885e9f92bce0a2f75b461d1cab",
         "tests/platform/test_compatibility_matrix.py": "6665567dcbd0e05e8ab55568eb9d5af09dc0cb9401fd077633ab0bb784cc6186"
@@ -13225,7 +13225,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -13298,7 +13298,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -13375,7 +13375,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -13505,7 +13505,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -14002,7 +14002,7 @@
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/15-ai.md": "12136c391414e2458e6f6ddfe07bd54f7fddde1e60345227e6223b3bad8c768c",
+        "docs/architecture/15-ai.md": "12136c391414e2458e6f6ddfe07bd54f7fddde1e60345227e6223b3bad8c768c",
         "src/engineering/platform/inference_evaluation.py": "aaa2faa0ce9058e68006c09ddf838aa8c16ea51dabafe36903f9013d333359c7",
         "src/engineering/platform/inference_runtime.py": "0db4d48acb9d620d12ad6b6c4d5f042441a0758953769c5ddeb8f51287e53a85",
         "tests/platform/test_inference_evaluation.py": "3f4247296954583e9ef75c8594f77dd5d72177dbf4696aee62b9e7bf0fb0d9dc",
@@ -14242,7 +14242,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -14460,7 +14460,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -14556,7 +14556,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -14775,7 +14775,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -14953,7 +14953,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -15070,7 +15070,7 @@
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
-        "docs/requirements/5.0.0/README.md": "32bb9f5786cbed5e9a6a650e7e47dcf412f410d3db33c54afaba2607f41dc103",
+        "docs/requirements/README.md": "32bb9f5786cbed5e9a6a650e7e47dcf412f410d3db33c54afaba2607f41dc103",
         "docs/requirements/5.0.0/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
         "docs/requirements/5.0.0/requirements.csv": "1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88",
         "src/engineering/tooling/publication/verify_publications.py": "b3ce44ac5b935bfbb6d91f69eb99a5f56672e0ae539f35ab8f7072b70a38bee8",
@@ -15259,7 +15259,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -17364,7 +17364,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -17437,7 +17437,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -17955,7 +17955,7 @@
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
         "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c",
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "docs/architecture/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         ".github/workflows/verify-native-core.yml": "2379ddfb813e5290a2e97d76bd7ff7951aed90b90bdab3820385a7a2e95fab9d",
         "src/runtime/core/src/core.c": "66b4bd0371585bcf0a28cdbc7f3e39d1ac21ff67b105de803e39488d1f882cb0",
         "src/runtime/core/include/zarc/core.h": "2f75df7d1692da8f58ca2f99855e4772ca28a3fd7c4f391ed0a91e2eea8dca00",
@@ -18566,7 +18566,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -18745,7 +18745,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -19332,7 +19332,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/30-deployment-profiles.md": "86481945ac9693955f05f2e0f0d77f458b43435f1a7db25df777ff9ba80713a5",
+        "docs/architecture/30-deployment-profiles.md": "86481945ac9693955f05f2e0f0d77f458b43435f1a7db25df777ff9ba80713a5",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -20478,7 +20478,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -21212,7 +21212,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/09-network.md": "8076aa67b8334c2906667001c12582f14dbbc7e18d230611539b4ea2278e7f0c",
+        "docs/architecture/09-network.md": "8076aa67b8334c2906667001c12582f14dbbc7e18d230611539b4ea2278e7f0c",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -21344,7 +21344,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "2a0e01b104cedcf3363ff58e3c82c88b7a0bcf9126f6ff7ab554ab7f0aeda54d",
+        "docs/architecture/08-interfaces.md": "2a0e01b104cedcf3363ff58e3c82c88b7a0bcf9126f6ff7ab554ab7f0aeda54d",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -21417,7 +21417,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "2a0e01b104cedcf3363ff58e3c82c88b7a0bcf9126f6ff7ab554ab7f0aeda54d",
+        "docs/architecture/08-interfaces.md": "2a0e01b104cedcf3363ff58e3c82c88b7a0bcf9126f6ff7ab554ab7f0aeda54d",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -21664,7 +21664,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -21959,7 +21959,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22149,7 +22149,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22339,7 +22339,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22476,7 +22476,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22608,7 +22608,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22686,7 +22686,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22783,7 +22783,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22868,7 +22868,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -22952,7 +22952,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -23033,7 +23033,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -23212,7 +23212,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -23401,7 +23401,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -23534,7 +23534,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -23685,7 +23685,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -23945,7 +23945,7 @@
         ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
         "src/engineering/local_exchange/serialization.py": "b2211762fbbaabee925ce0808b229beb578a94fad55451396cd2e7c67cd39efe",
         "src/engineering/local_exchange/package.py": "fe81c2a08e950da552b50778f7fb6644b743b4fcaebc287470a05685d74bf665",
-        "docs/verify_requirements_5.py": "e7fa7581c6737eea2e2a8d48df23e553b68dcadd8f28224ed3c52f293b832895",
+        "docs/verify_requirements.py": "e7fa7581c6737eea2e2a8d48df23e553b68dcadd8f28224ed3c52f293b832895",
         "tests/local_exchange/test_serialization.py": "bf68340cb93783bcb6249adcbafb4d9f98055195babcf934b765bdac7a98e67e",
         "tests/local_exchange/test_package.py": "f1931633184f5900561f7118e5e05c6106fe47c7bc848bd64cd1f555f48f8f13",
         "tests/local_exchange/test_workspace_validation.py": "4c52b5d8a0b115e1565cb581416cbc3a8cef749a52fc72cf41851c05263b2e6d"
@@ -24650,7 +24650,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -24790,7 +24790,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -24872,7 +24872,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -24949,7 +24949,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -25092,7 +25092,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -25262,7 +25262,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/services/barrier_review.py": "c0fdfc1c63b4bd2f534e7c5db3c9c00acd7fb4512f7f91b74d19455e3f34319b",
         "docs/governance/participation-barrier-review-candidate.json": "c9b03e8ea339563f1ff8076d94bfe9569a2eb4937514049f64edd90580264c60",
         "tests/engineering_services/test_barrier_review.py": "0e3cef67cbdb5c7af2fef2a48536c84f321d5ad7f0404d4153d7279526bd500d"
@@ -25454,7 +25454,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/30-deployment-profiles.md": "86481945ac9693955f05f2e0f0d77f458b43435f1a7db25df777ff9ba80713a5",
+        "docs/architecture/30-deployment-profiles.md": "86481945ac9693955f05f2e0f0d77f458b43435f1a7db25df777ff9ba80713a5",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -25689,7 +25689,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -25869,7 +25869,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -25924,7 +25924,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "2a0e01b104cedcf3363ff58e3c82c88b7a0bcf9126f6ff7ab554ab7f0aeda54d",
+        "docs/architecture/08-interfaces.md": "2a0e01b104cedcf3363ff58e3c82c88b7a0bcf9126f6ff7ab554ab7f0aeda54d",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -26180,7 +26180,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -26250,7 +26250,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -26402,7 +26402,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -26581,7 +26581,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/platform/compliance_kits.py": "fcf4fe70ffce5ac9b1441ca1f9b8e4dc41915d93158287be4068e85ef75f3fb0",
         "docs/compliance/jurisdictional/eu-regional-compliance-kit-candidate.json": "388260e08b7658b20736981e253a630e403148fac49f7170c706a89ee04c49e0",
         "docs/compliance/jurisdictional/us-regional-compliance-kit-candidate.json": "df37d60e8d11201136fff58d4a0c3af7eeed401bb20658f551e9341a3c0328e8",
@@ -26680,7 +26680,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -26822,7 +26822,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -26975,7 +26975,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -27059,7 +27059,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -27471,7 +27471,7 @@
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
         "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c",
-        "docs/architecture/5.0.0/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
+        "docs/architecture/08-interfaces.md": "f2d62dbd8db2b3a3dcc2369ca92911084789680fcc7b9c2ae178588fc92e0245",
         ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
         "src/engineering/platform/interoperability.py": "2c221fc139a8634ac4eae11fac02b9e8c45c7f885e9f92bce0a2f75b461d1cab",
         "tests/platform/test_interoperability.py": "163a8aa093461bd3758559a36563da428d673f314c99d3affb39526e851b9616"
@@ -27646,7 +27646,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -28007,7 +28007,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -28080,7 +28080,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -28278,7 +28278,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "be02948784a3363c1681a5f49ec77b6f01f8a924356f0617a4577feb647b56de",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "57354397700d9f14eae718b9101bc52f7ad24cf4ac90368c4d2dd7964aff332d",
         "docs/design/engineering-services/candidate-implementation-links.json": "a799f1c6e4fb7ae236f93ea6b3fb5cdce2081b84289254ac4001c59f74c6ad4f",
@@ -28749,7 +28749,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/local_exchange/prepared_pilot.py": "2dd332c941ca0287ee4d3ed8c8b704149249b468479b6ea547c5ba0f3be3283f",
         "docs/governance/cr-010-commercial-pilot-direction.json": "76e25771a46f5588afd483d6ee81f985d6dcbc5fbc930150267f07f2c6764c09",
         "tests/local_exchange/test_prepared_pilot.py": "4d949d8a1663e89367877ea4479980cae0c1b81d837c7e5dc9cea575104b77d9"
@@ -28931,7 +28931,7 @@
       },
       "pin_algorithm": "sha256-blob-bytes",
       "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
+        "docs/architecture/06-software-design.md": "7ed42d695d8ab88df668649880884b6877872461b0b96ac3c4244a047aff34ce",
         "src/engineering/platform/security_events.py": "a681b80d3fc36dbf8d363f5933dd2b57b6e8b1ce75160a14816bdfe0eeee5382",
         "tests/platform/test_security_events.py": "77bd766e2a202d3829439b8caf2a5906172745633ca4ada39a6ba21b2c9b81f9"
       },
