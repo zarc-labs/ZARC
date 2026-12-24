@@ -6,7 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import subprocess
-from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
+from engineering.local_exchange.serialization import (duplicate_key_rejector, git_blob_sha1,
+                                                      sha256_bytes)
 import sys
 
 CODE = {".py", ".c", ".cpp", ".h", ".hpp", ".js", ".mjs", ".cjs", ".sh", ".S", ".ld", ".css"}
@@ -118,13 +119,7 @@ def coverage(files):
                             "language-specific coding standards require separate evidence."}
 
 
-def strict_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate JSON field: " + key)
-        result[key] = value
-    return result
+strict_object = duplicate_key_rejector(lambda key: "duplicate JSON field: " + key)
 
 
 def load_json(path):

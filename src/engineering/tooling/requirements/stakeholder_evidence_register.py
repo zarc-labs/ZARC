@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from engineering.local_exchange.serialization import sha256_object
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_object
 
 KINDS = ("DOCUMENTED_PAIN", "BENCHMARK_INFERENCE", "ENGINEERING_HYPOTHESIS",
          "PARTNER_CONFIRMATION", "UNAVAILABLE")
@@ -42,12 +42,7 @@ def date(value):
     return dt.date.fromisoformat(value)
 
 
-def unique_pairs(pairs):
-    result = {}
-    for key, value in pairs:
-        check(key not in result, "duplicate JSON key")
-        result[key] = value
-    return result
+unique_pairs = duplicate_key_rejector("duplicate JSON key", guard=check)
 
 
 def dimension(row):
