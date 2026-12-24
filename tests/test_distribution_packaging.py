@@ -488,6 +488,31 @@ def installed_import_gaps(where, packages):
     return gaps
 
 
+CHECKOUT_BOUNDARY_PHRASE = "Standalone wheel installation is not supported"
+
+
+class DistributionMetadataTests(unittest.TestCase):
+    """The install-time contract is stated where an installing user reads it.
+
+    Audit finding X1-027. ``README.md`` says twice that standalone wheel
+    installation is not supported, yet the artifact a ``pip`` user can reach carries
+    no such statement: the person who never opens the checkout was the only one left
+    uninformed. The wheel's ``Summary`` — the one metadata line ``pip show`` and any
+    index page always render — must now say it, in the same words the README uses.
+    """
+
+    def test_the_readme_and_the_wheel_metadata_make_the_same_statement(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(CHECKOUT_BOUNDARY_PHRASE, readme,
+                      "README.md no longer states the boundary the metadata must match")
+        summary = re.search(r"^Summary: (.*)$",
+                            wheel_text(artifact("wheel"), ".dist-info/METADATA"), re.M)
+        self.assertIsNotNone(summary, "the built wheel declares no Summary")
+        self.assertIn(CHECKOUT_BOUNDARY_PHRASE, summary.group(1),
+                      "the published wheel metadata hides the checkout requirement that "
+                      f"README.md states: {summary.group(1)!r}")
+
+
 class InstalledImportClosureTests(unittest.TestCase):
     """Every shipped module must import from the installed artifact alone.
 
