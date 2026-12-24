@@ -45,6 +45,19 @@ GLB_CHUNKS = {b"JSON", b"BIN\0"}
 # Console surface for unresolved dispositions; the retained JSON keeps all of them.
 PRINT_UNRESOLVED = 50
 PDF_TIMEOUT_SECONDS = 120
+# The committed PDF is read through `pdftotext`, and the front-ends of that command name
+# are not interchangeable. Only Poppler accepts the `- -` stdin form used below; Xpdf and
+# mupdf-tools reject it outright, and even where all three extract, they disagree at
+# wrapped table cells, which changes the scanned bytes and therefore the findings. The
+# environment that populates PATH decides the verdict silently, so the census records
+# which front-end actually ran and refuses a non-Poppler one by name instead of reporting
+# an unexplained extraction error. The validated build is the one CI installs, read from
+# its own digest lock rather than duplicated here.
+FRONT_END_LOCK = ".github/dependencies/verification-poppler-lock.txt"
+FRONT_END_TIMEOUT_SECONDS = 20
+FRONT_END_REFUSAL = "PDFTOTEXT_FRONT_END_NOT_POPPLER"
+FRONT_END_BANNER = re.compile(r"pdftotext version (\S+)", re.I)
+_frontend_cache = {}
 OBJECT_ID = re.compile(r"[0-9a-f]{40,64}")
 # Actions that make `--enforce` fail. The remaining actions are candidates that
 # only an accountable reviewer can settle, so they are counted and retained
@@ -56,7 +69,8 @@ ACTIONS = ("avoid", "review", "context-review", "predicate-review", "identifier-
 EXTRACTION_ERRORS = (OSError, ValueError, UnicodeError, SyntaxError, ET.ParseError, KeyError,
                      BadZipFile, EOFError, struct.error, subprocess.SubprocessError)
 SUMMARY_KEYS = (
-    "schema", "requested_revision", "commit", "worktree", "policy", "naming_exceptions",
+    "schema", "requested_revision", "commit", "worktree", "policy", "pdftotext",
+    "naming_exceptions",
     "tracked_files", "tracked_directories", "directory_records",
     "directories_with_unrecorded_members", "unresolved_findings", "scanned_files",
     "scanned_lines", "coverage", "files", "findings", "counts", "context_counts",
@@ -236,7 +250,99 @@ def docx_text(data):
     return lines
 
 
+def locked_poppler_version(root=None):
+    """The poppler-utils version the CI lock pins, or None when the lock is unreadable.
+
+    Read from `.github/dependencies/verification-poppler-lock.txt`, which names the exact
+    package whose sha256 the provisioning step verifies, so the validated version is not a
+    second copy that can drift away from the lock.
+    """
+    path = (Path(root) if root is not None else ROOT) / FRONT_END_LOCK
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    match = re.search(r"(?:^|/)poppler-utils_([0-9][^_/\s]*)_", text, re.M)
+    return match.group(1) if match else None
+
+
+def classify_frontend(banner):
+    """Front-end family from a `pdftotext -v` banner. Poppler's own banner credits
+    Glyph & Cog too, so the families are keyed on their distinct markers, not on that."""
+    text = (banner or "").lower()
+    if "poppler" in text or "poppler.freedesktop.org" in text:
+        return "poppler"
+    if "mupdf" in text:
+        return "mupdf"
+    if "xpdfreader.com" in text or "glyph & cog" in text:
+        return "xpdf"
+    return "unknown" if text.strip() else "absent"
+
+
+def pdftotext_frontend(executable="pdftotext", refresh=False):
+    """Which pdftotext is on PATH, its reported version, and the validated lock version.
+
+    Memoised per process: the census extracts more than one PDF and the answer cannot
+    change mid-run. The probe is bounded by a timeout like every other external call, and
+    a stall is recorded as a named status rather than hanging the gate.
+    """
+    if _frontend_cache and not refresh:
+        return dict(_frontend_cache, validated_version=locked_poppler_version())
+    record = {"program": executable, "front_end": "absent", "version": None,
+              "banner": None, "probe": "OK"}
+    try:
+        result = subprocess.run([executable, "-v"], check=False, capture_output=True,
+                                timeout=FRONT_END_TIMEOUT_SECONDS)
+        banner = (result.stderr or b"").decode("utf-8", "replace").strip()
+        if not banner:
+            banner = (result.stdout or b"").decode("utf-8", "replace").strip()
+        record["banner"] = banner.splitlines()[0] if banner else None
+        record["front_end"] = classify_frontend(banner)
+        match = FRONT_END_BANNER.search(banner or "")
+        record["version"] = match.group(1) if match else None
+    except FileNotFoundError:
+        record.update(probe="NOT INSTALLED", front_end="absent")
+    except subprocess.TimeoutExpired:
+        record.update(probe="TIMEOUT", front_end="unknown")
+    except OSError as error:
+        record.update(probe=f"UNREADABLE: {type(error).__name__}", front_end="unknown")
+    _frontend_cache.clear()
+    _frontend_cache.update(record)
+    return dict(record, validated_version=locked_poppler_version())
+
+
+def frontend_limitations(record=None):
+    """Extraction limits the census states whenever a PDF was read through a front-end.
+
+    A front-end other than the locked Poppler is a stated limitation, not a silent
+    substitution: the verdict then belongs to that implementation, not to the
+    qualified environment.
+    """
+    record = record or pdftotext_frontend()
+    lines = [f"PDF text extracted by the {record['front_end']} front-end"
+             + (f" version {record['version']}" if record.get("version") else "")
+             + (f"; the locked CI build is Poppler {record['validated_version']}"
+                if record.get("validated_version") else "; the CI lock version was unreadable")]
+    if record["front_end"] not in ("poppler", "absent"):
+        lines.append(f"NOT THE VALIDATED FRONT-END: {record['front_end']} "
+                     f"{record.get('version')} was used instead of the locked Poppler; "
+                     "cell-boundary text and therefore findings may differ from the "
+                     "qualified environment")
+    if record.get("probe") not in ("OK",):
+        lines.append(f"FRONT-END PROBE {record.get('probe')}: the identity above is not established")
+    return tuple(lines)
+
+
 def pdf_text(data):
+    frontend = pdftotext_frontend()
+    if frontend["front_end"] not in ("poppler", "unknown", "absent"):
+        raise ValueError(f"{FRONT_END_REFUSAL}: the gate was validated against Poppler "
+                         f"{frontend['validated_version']} but PATH carries "
+                         f"{frontend['front_end']} {frontend['version']} "
+                         f"({frontend['banner']}); the stdin form, the wrapped-cell text and "
+                         "so the findings are front-end dependent")
+    if frontend["front_end"] == "absent":
+        raise ValueError("pdftotext is not installed; the PDF cannot be extracted")
     try:
         result = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", "-", "-"],
                                 input=data, check=True, capture_output=True,
@@ -272,8 +378,7 @@ def extract(rel, data):
         return "word-paragraphs", docx_text(data), (
             "WordprocessingML paragraph text only; visual elements and embedded image text are not established",)
     if suffix == ".pdf":
-        return "pdf-text-lines", pdf_text(data), (
-            "Extracted text only; scanned glyphs and visual layout are not verified",)
+        return "pdf-text-lines", pdf_text(data), ("Extracted text only; scanned glyphs and visual layout are not verified",) + frontend_limitations()
     if suffix == ".glb":
         return "gltf-json-lines", glb_text(data), (
             "JSON document and container structure only; binary geometry is not decoded",)
@@ -897,6 +1002,10 @@ def scan(root, revision="HEAD"):
             "policy": {"path": POLICY, "sha256": hashlib.sha256(policy_raw).hexdigest(),
                        "terms": len(policy["terms"]), "review_words": len(policy["review_words"]),
                        "acronyms": len(policy["acronyms"])},
+            # Which pdftotext actually produced the PDF text, beside the version the CI
+            # lock validates against. A verdict is only reproducible in the environment
+            # that produced it, and the front-end is part of that environment.
+            "pdftotext": pdftotext_frontend(),
             "naming_exceptions": register_snapshot,
             "tracked_files": len(paths), "tracked_directories": directories,
             "directory_records": directory_records,

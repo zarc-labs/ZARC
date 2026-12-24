@@ -8,7 +8,15 @@
 
 ## Quickstart
 
-A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout.
+A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler — the publication
+gates were validated against the `poppler-utils 24.02.0-1ubuntu9.11` build CI installs
+from `.github/dependencies/verification-poppler-lock.txt`, and `tests/test_terminology_inventory.py`
+fails if this line drifts from that lock. The gates record which `pdftotext` actually ran
+and refuse a non-Poppler front-end by name: Xpdf and mupdf-tools do not accept the same
+input forms and disagree at wrapped table cells, so a different front-end earlier on
+`PATH` would silently change the extracted text and therefore the verdict. Standalone
+wheel installation is not supported because the candidate reads controlled schemas and
+fixtures from the checkout.
 
 ```sh
 export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$PWD"
