@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from engineering.local_exchange.serialization import sha256_object
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_object
 
 TRIGGERS = ("PROVIDER_OBSOLESCENCE", "STANDARD_CHANGE", "STAKEHOLDER_REQUIREMENT")
 DECISIONS = ("REUSE", "DEFER", "DEVELOP")
@@ -44,12 +44,7 @@ def _date(value):
     return dt.date.fromisoformat(value)
 
 
-def _unique_pairs(pairs):
-    result = {}
-    for key, value in pairs:
-        _check(key not in result, "duplicate JSON key")
-        result[key] = value
-    return result
+_unique_pairs = duplicate_key_rejector("duplicate JSON key", guard=_check)
 
 
 def assess_changes(proposal, reviews, as_of):

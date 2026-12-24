@@ -98,6 +98,35 @@ def sha256_input_set(root: Path, paths) -> str:
     return accumulator.hexdigest()
 
 
+def require_or_raise(condition: bool, detail: str) -> None:
+    """Default refusal used by :func:`duplicate_key_rejector`: raise ``ValueError``."""
+    if not condition:
+        raise ValueError(detail)
+
+
+def duplicate_key_rejector(message, *, guard=require_or_raise):
+    """Return an ``object_pairs_hook`` refusing a repeated key while accumulating a dict.
+
+    This is the shared form of an idiom this repository wrote independently at two
+    dozen modules: decode pair by pair and refuse the moment a key appears twice,
+    because plain ``json`` silently keeps the last duplicate and a document can then
+    shadow an earlier field. ``message`` is either the refusal text or a callable
+    taking the offending key, for the wordings that name it. ``guard`` follows the
+    repository-wide ``require(condition, detail)`` convention, so a call site that
+    refuses with its own domain error type passes its own guard and keeps raising it.
+
+    Passing the returned hook to ``json.load``/``json.loads`` as ``object_pairs_hook``
+    is what makes the refusal happen; nothing here enforces that at the call site.
+    """
+    def reject(pairs):
+        result = {}
+        for key, value in pairs:
+            guard(key not in result, message(key) if callable(message) else message)
+            result[key] = value
+        return result
+    return reject
+
+
 def load_json(path: Path) -> Any:
     with Path(path).open("r", encoding="utf-8") as handle:
         return json.load(handle)

@@ -106,3 +106,46 @@ without removing any behavioural risk, and the gate does not fail on function gr
 Review, approval and review_date: NOT RUN. Independent re-verification of these
 dispositions against a refreshed Studio main is a later step; nothing here asserts
 product acceptance.
+
+---
+
+## Addendum (2026-12-24) — the intra-repository duplicate-key rejector class
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-24`, fix-wave lane `zarc.ci-p1c`, finding
+Z2-007 / PRD-189. The groups above adjudicate cross-repository exact-blob copies only, and
+`.github/scripts/check_duplication_baseline.py` says of itself that "Function-level
+duplication candidates remain under semantic review and are not gated by this baseline".
+That is exactly why one invariant — refuse a repeated JSON key while accumulating a dict —
+could be re-written independently at 29 module-level sites inside this repository with no
+gate noticing.
+
+**What changed.** `engineering.local_exchange.serialization.duplicate_key_rejector(message,
+*, guard=...)` is now the shared form of the idiom. Four sites were converted, each by
+extending the `serialization` import statement that module already carried, so no
+cross-package import count in `docs/architecture/package-layering.json` moves:
+`src/engineering/local_exchange/benchmark_evidence.py` (`_unique_pairs`),
+`src/engineering/tooling/governance/technology_change_review.py` (`_unique_pairs`),
+`src/engineering/tooling/requirements/stakeholder_evidence_register.py` (`unique_pairs`),
+`src/engineering/tooling/verification/source_quality.py` (`strict_object`). Every converted
+site keeps its own refusal route (it passes its own `require` / `_check` / `check` guard as
+`guard=`) and its own wording, including the forms that name the offending key, so the
+exception type and message are unchanged.
+
+**Residual population: 25 recorded bodies, and why they survive.** The remaining sites live
+in `simulation` (10), `tooling/evidence`, `tooling/governance`, `tooling/pipeline`,
+`tooling/verification`, `tooling/studio`, `tooling/dependencies`, `tooling/publication` and
+`platform` (15 together). Converting any of them adds an import statement from that package
+into `local_exchange`; `tests/test_package_layering.py` compares the tree against the counts
+committed in `docs/architecture/package-layering.json` and fails on count drift, and moving
+that census is a re-publication the lane contract reserves to the lead, not a lane edit. The
+justification that carried the original groups — each site is a bounded offline reader of a
+controlled document — still holds for them; what changes is that the copies are now counted.
+
+**Gate.** `tests/test_duplication_baseline_gate.py::IntraRepoRejectorPopulationTests` now
+measures the population, holds it at 25, fails on a 26th hand-written body, and proves the
+counter itself is live with a synthetic copy. Scope limit recorded honestly: the counter
+matches module-level `def <name>(pairs):` bodies only; 18 further nested `(pairs)` closures
+exist inside functions and are outside what it measures.
+
+No review, approval or review_date is recorded here, and nothing in this addendum asserts
+product acceptance.

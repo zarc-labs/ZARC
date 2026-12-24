@@ -7,18 +7,13 @@ from fractions import Fraction
 from .benchmark_compare import (
     WORKFLOWS, PARTIES, TASKS, DIRECT, bounded_integer, compare_matched, require,
 )
-from .serialization import is_digest, sha256_object
+from .serialization import duplicate_key_rejector, is_digest, sha256_object
 
 MAX_EVIDENCE_BYTES = 16384
 MAX_RECORDS = len(WORKFLOWS) * len(PARTIES) * len(TASKS) * 30
 
 
-def _unique_pairs(pairs):
-    result = {}
-    for key, value in pairs:
-        require(key not in result, "duplicate evidence key")
-        result[key] = value
-    return result
+_unique_pairs = duplicate_key_rejector("duplicate evidence key", guard=require)
 
 
 def _nonfinite(value):
