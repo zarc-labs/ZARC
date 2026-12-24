@@ -45,8 +45,8 @@ drives.
 
 That is the whole surface: 24 packages (22 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
-`README.md` states that standalone wheel installation is not supported because
-the candidate reads controlled schemas and fixtures from the checkout. The wheel
+`README.md` states which command classes need the checkout: the verification commands read
+controlled schemas, fixtures and repository documents that no wheel ships. The wheel
 mirrors the checkout layout so that `pip install` produces the same importable
 modules that `PYTHONPATH=src` provides, not a second, smaller product
 application programming interface (API).

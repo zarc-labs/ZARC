@@ -8,7 +8,7 @@
 
 ## Quickstart
 
-A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout.
+A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. The `zarc-engineering` wheel installs on the declared interpreter floor and the packaging gate executes its installed console surface (`zarc --help`, `zarc list`), but the verification commands below read controlled schemas, fixtures and repository documents that no wheel ships, so run them from a checkout. See [the packaging boundary](docs/guides/python-packaging-boundary.md).
 
 ```sh
 export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$PWD"
@@ -70,7 +70,7 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
-Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 4.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
+Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. An installed wheel gives the importable `engineering` and `website` packages and the `zarc` command surface, which is what the packaging gate installs and executes; the commands that read controlled schemas, fixtures and repository documents still need the checkout, because no wheel ships them. The software version (`zarc-engineering 4.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
 python -m engineering requirements verify

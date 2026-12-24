@@ -377,6 +377,29 @@ class PackagingBoundaryTests(unittest.TestCase):
                                   if package.split(".")[0] == name])
 
 
+    def test_documents_do_not_deny_the_surface_this_workflow_installs(self):
+        # The packaging gate installs the certified wheel on the interpreter floor and executes
+        # its console script, so prose that says wheel installation "is not supported" contradicts
+        # the very job that runs it. What stays unsupported is the checkout-reading command class;
+        # the documents must say that instead of denying the install.
+        self.assertIn("bin/zarc --help", PACKAGING_WORKFLOW.read_text(encoding="utf-8"),
+                      "the workflow no longer executes the installed console script; "
+                      "re-read this claim before editing the documents")
+        documents = {
+            "README.md": (ROOT / "README.md").read_text(encoding="utf-8"),
+            "docs/guides/python-packaging-boundary.md":
+                (ROOT / "docs" / "guides" / "python-packaging-boundary.md").read_text(
+                    encoding="utf-8"),
+        }
+        for name, text in documents.items():
+            with self.subTest(document=name):
+                self.assertNotIn("Standalone wheel installation is not supported", text,
+                                 name + " denies an installation this workflow performs")
+        readme = documents["README.md"]
+        self.assertIn("zarc --help", readme, "README must name what the wheel does support")
+        self.assertIn("schemas", readme, "README must still name what needs the checkout")
+
+
 class WheelContentTests(unittest.TestCase):
     """What the built install artifact actually contains."""
 
