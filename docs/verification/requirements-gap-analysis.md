@@ -7,7 +7,7 @@ Commit pin: 41cb1dcd5d9e98087794da64d51759a9ce619dcb
 
 - Controlled obligations: **382 requirements + 46 clauses = 428**
 - Stakeholder needs: **54**
-- Input digest: `sha256:0fa3726ef5abc99b3c1c21eaeb89c05a77da76242e2f35bbe36c0511207ee874`
+- Input digest: `sha256:390b164c0d6ee1b423a40b96887a53b1bab8ab41473cfceb2733400b5803f9ba`
 - Controlled verification state: reported as found, never promoted here.
 
 ## 1. Cross-reference integrity
@@ -55,8 +55,8 @@ obligation. It is not execution evidence and it is not acceptance.
 | Disposition | Count |
 | --- | --- |
 | EXTERNAL_GATE | 3 |
-| NOT_DEMONSTRATED | 103 |
-| PARTIAL | 317 |
+| NOT_DEMONSTRATED | 86 |
+| PARTIAL | 334 |
 | PHYSICAL_GATE | 5 |
 
 ## 5. Scope distribution
