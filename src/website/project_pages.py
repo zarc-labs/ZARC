@@ -228,7 +228,7 @@ def participate(site: Site) -> str:
         f"""
 <div class="grid cols-2">
   <div class="card"><h3>Licence</h3><p>Apache-2.0 is the default licence for eligible new first-party material. Existing material keeps its original applicable terms, including MIT for MIT-identified files, until each artifact is individually cleared and relicensed, so the repository states a dual posture rather than one grant. Third-party dependencies carry their own terms; the draft architecture records a copyleft boundary and open licence items.</p>
-  <p><a href="{REPO}/blob/main/LICENSE">Apache-2.0</a> · <a href="{REPO}/blob/main/LICENSE-MIT">preserved MIT grant</a> · <a href="{REPO}/blob/main/LICENSING.md">Licensing policy</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/25-dependencies-licensing.md">Dependency register</a></p></div>
+  <p><a href="{REPO}/blob/{site.checkout}/LICENSE">Apache-2.0</a> · <a href="{REPO}/blob/{site.checkout}/LICENSE-MIT">preserved MIT grant</a> · <a href="{REPO}/blob/{site.checkout}/LICENSING.md">Licensing policy</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/25-dependencies-licensing.md">Dependency register</a></p></div>
   <div class="card"><h3>Security</h3><p>Report suspected vulnerabilities through private reporting. Keep credentials, supplier exports and vehicle data out of public issues.</p>
   <p><a href="{REPO}/blob/{site.checkout}/SECURITY.md">Security policy</a> · <a href="{REPO}/security/advisories/new" rel="external noopener">Private report</a></p></div>
 </div>""",
