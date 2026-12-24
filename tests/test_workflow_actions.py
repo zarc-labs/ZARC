@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import re
+import subprocess
 import unittest
 
 from engineering.tooling.verification.verify_workflow_actions import inspect, mutable_references
@@ -444,6 +445,76 @@ class DispatchOnlyWorkflowDeclarationTests(unittest.TestCase):
         self.assertEqual(self.triggers(sample), {"pull_request"})
         sample_list = "name: x\non: [workflow_call, workflow_dispatch]\njobs:\n  a:\n"
         self.assertEqual(self.triggers(sample_list), {"workflow_call", "workflow_dispatch"})
+
+
+class DependabotEnumerationTests(unittest.TestCase):
+    """`.github/dependabot.yml` enumerates exactly the tracked dependency manifests (PRD-237).
+
+    The config tells a reviewer that its list of dependency manifests comes from
+    `git ls-files .github/dependencies`. Nothing ever re-ran that command against the
+    prose, so the file claimed "(7 tracked files)" and named six pip locks while the
+    directory held nine: ci-python-tools-requirements.txt (installed with
+    `--no-deps --report` by 13 workflows) and container-build-requirements.txt (the
+    lab-image tooling) sat outside every documented enumeration.
+    """
+
+    CONFIG = REPO_ROOT / ".github" / "dependabot.yml"
+    DEPENDENCY_DIR = ".github/dependencies"
+    MANIFEST = re.compile(r"[A-Za-z0-9._-]+-requirements\.txt|verification-poppler-lock\.txt")
+
+    def tracked_manifests(self):
+        """The manifest names `git ls-files .github/dependencies` reports."""
+        completed = subprocess.run(
+            ("git", "-C", str(REPO_ROOT), "ls-files", "-z", "--", self.DEPENDENCY_DIR),
+            capture_output=True, check=True)
+        names = {Path(raw.decode("utf-8")).name for raw in completed.stdout.split(b"\0") if raw}
+        self.assertTrue(names, "git ls-files listed no manifest under .github/dependencies")
+        return names
+
+    def prose(self):
+        """The config's comment text with the leading `# ` stripped and lines joined."""
+        parts = []
+        for line in self.CONFIG.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            parts.append(stripped[2:] if stripped.startswith("#") else stripped)
+        return " ".join(parts)
+
+    def undeclared(self, tracked, text):
+        """Tracked manifests the config never names."""
+        return sorted(name for name in tracked if name not in text)
+
+    def count_problem(self, text, tracked):
+        """Why the stated tracked-file count disagrees with the directory, or None."""
+        stated = re.search(r"`git ls-files \.github/dependencies` \((\d+) tracked files\)", text)
+        if stated is None:
+            return "the config states no reproducible tracked-file count"
+        if int(stated.group(1)) != len(tracked):
+            return f"states {stated.group(1)} tracked files, git ls-files reports {len(tracked)}"
+        return None
+
+    def test_every_tracked_manifest_is_named_in_the_config(self):
+        self.assertEqual(self.undeclared(self.tracked_manifests(), self.prose()), [])
+
+    def test_the_stated_tracked_count_matches_the_directory(self):
+        self.assertIsNone(self.count_problem(self.prose(), self.tracked_manifests()))
+
+    def test_the_config_names_no_manifest_that_is_not_tracked(self):
+        tracked = self.tracked_manifests()
+        stale = sorted(set(self.MANIFEST.findall(self.prose())) - tracked - {"requirements.txt"})
+        self.assertEqual(stale, [], f"dependabot.yml names manifests the directory does not hold: {stale}")
+
+    def test_the_check_detects_a_dropped_manifest_name(self):
+        tracked, text = self.tracked_manifests(), self.prose()
+        self.assertEqual(self.undeclared(tracked, text), [])
+        victim = sorted(tracked)[0]
+        thinned = text.replace(victim, victim.replace(".txt", "-withdrawn.txt"))
+        self.assertIn(victim, self.undeclared(tracked, thinned))
+
+    def test_the_check_detects_a_stale_count(self):
+        tracked, text = self.tracked_manifests(), self.prose()
+        self.assertIsNone(self.count_problem(text, tracked))
+        stale = text.replace(f"({len(tracked)} tracked files)", "(7 tracked files)")
+        self.assertIn("states 7 tracked files", self.count_problem(stale, tracked))
 
 
 if __name__ == "__main__":

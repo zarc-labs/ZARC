@@ -13,13 +13,27 @@
 #   break that rule and skip the consolidated verification run.
 version: 2
 updates:
-  # The Python surface this repository actually installs is the hash-pinned lock
-  # files under .github/dependencies/, enumerated by `git ls-files
-  # .github/dependencies` (7 tracked files). Six are pip-style
+  # The Python surface this repository actually installs is the lock files under
+  # .github/dependencies/, enumerated by `git ls-files
+  # .github/dependencies` (9 tracked files). Six are pip-style
   # `name==version --hash=sha256:...` locks: build-requirements.txt,
   # inference-verification-requirements.txt, native-verification-requirements.txt,
   # platform-verification-requirements.txt,
   # studio-mdf-verification-requirements.txt and verification-requirements.txt.
+  # Two more pip files in the same directory are installed by CI and were absent
+  # from this enumeration until now: ci-python-tools-requirements.txt, whose own
+  # line 12 records that it deliberately carries no `--hash=` entries and
+  # therefore must be installed `--no-deps --report` (13 tracked workflows do so,
+  # starting with native-review.yml, verify-native-core.yml,
+  # verify-native-binding.yml and the three verify-renode*.yml files, plus
+  # docker/dockerfile), and container-build-requirements.txt, the tooling for the
+  # containerised lab image (hash-pinned for cmake, installed by the
+  # container-image job of verify-distribution-packaging.yml and by
+  # docker/dockerfile). The pip entry below is a directory entry, so Dependabot
+  # scans those two under the same scope and the same caveats as the six; the
+  # defect this note now corrects was the prose enumeration, not the entry scope.
+  # The remaining file, verification-poppler-lock.txt, is the apt manifest
+  # described further below.
   # These carry the third-party code that verification runs on, so they are the
   # dependency surface worth watching. Whether Dependabot's pip updater accepts
   # these filenames (none is literally requirements.txt) and rewrites `--hash`
