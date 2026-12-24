@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 import contextlib
 import io
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,9 +11,14 @@ from pathlib import Path
 from engineering.tooling.verification.check_verification_commit_pins import (
     EXEMPTIONS,
     PIN_MARKER,
+    STATED_MARKER,
+    history_available,
+    last_edited,
     main,
     pin_of,
     reports,
+    sense_conflicts,
+    senses_of,
     stale_exemptions,
     unpinned,
 )
@@ -34,6 +41,39 @@ def staged(reports_written):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf-8")
     return root, directory
+
+
+def git(root, *arguments):
+    return subprocess.run(["git", *arguments], cwd=str(root), check=True, capture_output=True,
+                          text=True).stdout.strip()
+
+
+def committed(reports_written):
+    """A real one-commit-history repository, so revision questions have real answers.
+
+    The check distinguishes a stated-at revision from the commit that last edited a
+    report, and both answers need history: a bare temporary directory cannot show the
+    difference between a pin that is unreachable and a checkout that never fetched it.
+    """
+    directory = tempfile.TemporaryDirectory()
+    root = Path(os.path.realpath(directory.name))
+    git(root, "init", "-q", "--initial-branch=main")
+    for name, value in (("user.name", "DELEGATED_AGENT"), ("user.email", "delegated-agent@localhost")):
+        git(root, "config", name, value)
+    (root / "docs" / "verification").mkdir(parents=True)
+    (root / "docs" / "verification" / "test-command-map.md").write_text("# map\n", encoding="utf-8")
+    (root / "base.md").write_text("base\n", encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "base")
+    base = git(root, "rev-parse", "HEAD")
+    for relative, body in reports_written.items():
+        target = root / "docs" / "verification" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # {base} is substituted so a report can state a revision that really precedes it.
+        target.write_text(body.replace("{base}", base), encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "add reports")
+    return directory, root, base, git(root, "rev-parse", "HEAD")
 
 
 class VerificationCommitPinTests(unittest.TestCase):
@@ -95,11 +135,104 @@ class VerificationCommitPinTests(unittest.TestCase):
         self.assertIn("exemption without a file", err.getvalue())
 
     def test_resolve_rejects_a_pin_that_is_not_a_commit_object(self):
-        root, directory = staged({"a.md": "# A\n\n" + PIN_MARKER + "f" * 40 + "\n"})
+        directory, root, _base, _tip = committed({"a.md": "# A\n\n" + PIN_MARKER + "f" * 40 + "\n"})
         self.addCleanup(directory.cleanup)
-        out = io.StringIO()
+        self.assertIsNone(history_available(root))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["--root", str(root)]), 1, "resolution is on by default")
+        self.assertIn("pin that is not a commit: docs/verification/a.md", err.getvalue())
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main(["--root", str(root), "--resolve"]), 1)
+
+    def test_a_root_without_history_states_the_limitation_instead_of_calling_it_clean(self):
+        # The same bogus pin in a bare directory must not be reported as a broken pin nor
+        # as a passed resolution: the checkout simply cannot answer.
+        root, directory = staged({"a.md": "# A\n\n" + PIN_MARKER + "f" * 40 + "\n"})
+        self.addCleanup(directory.cleanup)
+        reason = history_available(root)
+        self.assertIsNotNone(reason, "a bare temporary directory has no history to ask")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            status = main(["--root", str(root)])
+        self.assertEqual(status, 0)
+        self.assertIn("pin resolution and revision derivation NOT RUN: " + reason,
+                      out.getvalue())
+
+    def test_the_explicit_stated_at_marker_is_a_pin_and_names_the_first_sense(self):
+        root, directory = staged({"a.md": "# A\n\n" + STATED_MARKER + "a" * 40 + "\n"})
+        self.addCleanup(directory.cleanup)
+        self.assertEqual(pin_of(root / "docs" / "verification" / "a.md"), "a" * 40)
+        self.assertEqual(unpinned(root), [])
+        self.assertEqual(senses_of(root / "docs" / "verification" / "a.md"), ("a" * 40, None))
+
+    def test_one_report_may_not_state_the_two_senses_as_two_revisions(self):
+        root, directory = staged({"a.md": "# A\n\n" + PIN_MARKER + "a" * 40 + "\n"
+                                  + STATED_MARKER + "b" * 40 + "\n"})
+        self.addCleanup(directory.cleanup)
+        self.assertEqual(sense_conflicts(root), ["docs/verification/a.md"])
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["--root", str(root)]), 1)
+        self.assertIn("pin senses disagree in one report: docs/verification/a.md", err.getvalue())
+
+    def test_a_stated_revision_must_predate_the_report_that_carries_it(self):
+        directory, root, _base, tip = committed(
+            {"good.md": "# Good\n\n" + STATED_MARKER + "{base}\n"})
+        self.addCleanup(directory.cleanup)
+        self.assertEqual(main(["--root", str(root)]), 0)
+        self.assertEqual(last_edited(root)["docs/verification/good.md"], tip)
+        # A branch commit that never merged is not a revision this report could describe.
+        git(root, "checkout", "-q", "-b", "side")
+        (root / "side.md").write_text("side\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "side work")
+        side = git(root, "rev-parse", "HEAD")
+        git(root, "checkout", "-q", "main")
+        (root / "docs" / "verification" / "good.md").write_text(
+            "# Good\n\n" + STATED_MARKER + side + "\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "pin a revision that never merged")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["--root", str(root)]), 1)
+        self.assertIn("stated revision postdates the report itself: docs/verification/good.md",
+                      err.getvalue())
+
+    def test_the_committed_reports_state_a_revision_their_last_edit_is_not(self):
+        """The false recipe, kept as a measured fact rather than restated in prose.
+
+        The module used to tell a reader to obtain a pin with
+        `git log -1 --format=%H -- <report>`. Over the committed tree that recipe returns
+        a different id than the file carries for every report, which is the exact
+        conflation this check now refuses to document as the convention.
+        """
+        edits = last_edited(REPO)
+        self.assertGreaterEqual(len(edits), 25, "derivation did not run over the committed tree")
+        self.assertIsNone(history_available(REPO), "the checkout under test must have history")
+        for path in reports(REPO):
+            relative = path.relative_to(REPO).as_posix()
+            if relative in EXEMPTIONS:
+                continue
+            pin = pin_of(path)
+            with self.subTest(report=relative):
+                self.assertNotEqual(pin, edits.get(relative),
+                                    "a pin equal to the last edit certifies the churn, not a check")
+
+    def test_the_admitted_ci_leg_has_no_history_so_it_must_see_the_limitation(self):
+        """Why resolution prints a reason instead of failing: the admitted checkout is depth 1.
+
+        `verify-offline-review-gates.yml` runs this module with no flags from a default
+        `actions/checkout`, so a shallow fetch is a real operating state, and an unfetched
+        id must never be reported as a dangling pin.
+        """
+        text = (REPO / ".github" / "workflows" / "verify-offline-review-gates.yml").read_text("utf-8")
+        leg = text.split("  verify-verification-pins:", 1)
+        self.assertEqual(len(leg), 2, "the pin leg moved out of the shared workflow")
+        body = leg[1].split("\n  verify-", 1)[0]
+        self.assertIn("check_verification_commit_pins", body)
+        self.assertNotIn("fetch-depth", body, "the leg now fetches history; re-measure the "
+                                             "shallow-checkout limitation stated here")
 
     def test_the_check_sees_every_committed_report_and_exemption_is_not_a_loophole(self):
         committed = {path.relative_to(REPO).as_posix() for path in reports(REPO)}
