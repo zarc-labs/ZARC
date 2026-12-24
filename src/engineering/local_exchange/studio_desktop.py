@@ -540,13 +540,19 @@ class Desktop:
                           text=str(t0)+"–"+str(t1)+" ms, this ECU only")
 
     def make_project(self):
+        # The native case catalog lives under `simulation/`, which the wheel does
+        # not ship, so it is read at call time exactly as `studio_project` does;
+        # a body-level import would make this shipped module unloadable from an
+        # installed distribution (tests/test_distribution_packaging.py
+        # InstalledImportClosureTests).
+        from simulation.renode.lab import CASES
         frame = self.project_tab
         self.name = self.field(frame, "Project name", "Vehicle lab")
         self.timeout = self.field(frame, "Command timeout (seconds)", "1800")
         self.ttk.Label(frame, text="Checkout revision: " + self.head).pack(anchor="w")
         self.ttk.Label(frame, text="Choose native lab cases (fixed fixture catalog)").pack(anchor="w")
         self.cases = self.tk.Listbox(frame, selectmode="multiple", exportselection=False, height=6)
-        for case in studio.CASES:
+        for case in CASES:
             self.cases.insert("end", case)
         self.cases.selection_set(0)
         self.cases.pack(fill="x")
@@ -630,6 +636,8 @@ class Desktop:
         self.status.set("New project — native execution NOT RUN")
 
     def open_project(self):
+        # Case catalog read at call time; see `make_project` for why.
+        from simulation.renode.lab import CASES
         filename = self.dialog.askopenfilename(filetypes=[("JSON", "*.json")])
         if not filename:
             return
@@ -637,14 +645,14 @@ class Desktop:
         if p["source_commit"] != self.head:
             raise ValueError("Project revision differs from checkout")
         # Catalog order is explicit; do not silently reorder imported plans.
-        ordered = [case for case in studio.CASES if case in p["cases"]]
+        ordered = [case for case in CASES if case in p["cases"]]
         if ordered != p["cases"]:
             raise ValueError("Desktop supports projects in catalog order; use CLI for custom order")
         self.reset_project_context()
         self.name.set(p["name"])
         self.timeout.set(str(p["timeout"]))
         self.cases.selection_clear(0, "end")
-        for i, case in enumerate(studio.CASES):
+        for i, case in enumerate(CASES):
             if case in p["cases"]:
                 self.cases.selection_set(i)
 
