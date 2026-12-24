@@ -67,7 +67,7 @@ the packaging test asserts they never appear in the installed surface:
 | `tests/` | Regression tests. Not installed by the wheel. A source distribution carries the top-level `tests/test_*.py` files because that is the setuptools default for source archives; those files are never installed. |
 | `simulation/`, `interfaces/`, `docs/`, `docker/` | Simulation models, schemas, controlled documents and container inputs. Consumed from the checkout path, not as importable packages. |
 | `website/` (repository root) | Static portal assets and scripts with no Python modules. The packaged `website` package comes from `src/website/`. |
-| Documents inside package directories | `src/engineering/services/README.md` and `src/engineering/services/signed-evidence.md` are engineering guidance read from the checkout. No package data is declared, so the installed content is Python modules only, and the gate asserts it. |
+| Documents inside package directories | `src/engineering/services/README.md` and `src/engineering/services/signed-evidence.md` are engineering guidance read from the checkout. They are not declared as package data, so they stay out of the wheel, and the gate asserts it. The only declared package data is the two PEP 561 markers, `src/engineering/py.typed` and `src/website/py.typed`; installed content is Python modules plus those markers and nothing else. |
 
 Namespace discovery is disabled (`namespaces = false`). An unmarked directory is
 never installed by surprise, and the gate fails when an unmarked directory
