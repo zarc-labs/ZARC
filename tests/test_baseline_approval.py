@@ -1,12 +1,16 @@
 """A baseline approval route must refuse what it cannot verify."""
 # SPDX-License-Identifier: Apache-2.0
+from contextlib import redirect_stdout
 import hashlib
+import io
 import json
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from engineering.tooling.governance.baseline_approval import (
     APPROVAL,
@@ -15,6 +19,7 @@ from engineering.tooling.governance.baseline_approval import (
     SIGNERS,
     canonical,
     freeze,
+    git,
     main,
     sign,
     status,
@@ -133,6 +138,80 @@ class BaselineApprovalTests(unittest.TestCase):
         directory, path = root()
         self.addCleanup(directory.cleanup)
         self.assertEqual(main(["freeze", "--root", str(path), "--tag", "t"]), 2)
+
+
+class MissingToolTests(unittest.TestCase):
+    """A host without git or OpenSSH gets a named refusal, never a traceback.
+
+    README.md lists OpenSSH as a prerequisite and every act here also shells out to git, so
+    "the tool is absent" and "git exited non-zero" are ordinary operator states. Neither was
+    inside a handler: the only `except` in `main` caught ValueError, so an approval act died
+    with FileNotFoundError or subprocess.CalledProcessError instead of the tool's own
+    `refused: ...` contract. These cases strip PATH rather than mock the call, so the mapping
+    is proved against the real failure a missing program produces.
+    """
+
+    def strip_path(self, names):
+        """Restrict PATH to an empty directory and prove the named tools stop resolving."""
+        empty = tempfile.TemporaryDirectory()
+        self.addCleanup(empty.cleanup)
+        restore = mock.patch.dict(os.environ, {"PATH": empty.name})
+        restore.start()
+        self.addCleanup(restore.stop)
+        for name in names:
+            self.assertIsNone(shutil.which(name), f"{name} still resolves on a stripped PATH")
+
+    def signers_root(self, signature=None):
+        directory, path = root(approved=approved_decision(), signature=signature)
+        self.addCleanup(directory.cleanup)
+        (path / SIGNERS / BASELINE).write_text(
+            f"{SIGNER} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample\n", encoding="utf-8")
+        return directory, path
+
+    def run_main(self, argv):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(argv)
+        return code, out.getvalue()
+
+    def test_status_of_a_signed_record_without_ssh_keygen_refuses_by_name(self):
+        _, path = self.signers_root(signature="-----BEGIN SSH SIGNATURE-----")
+        self.strip_path(("git", "ssh-keygen"))
+        code, printed = self.run_main(["status", "--root", str(path)])
+        self.assertEqual(code, 2, printed)
+        self.assertIn("refused: ssh-keygen is not installed or not on PATH", printed)
+        self.assertNotIn("Traceback", printed)
+
+    def test_sign_without_ssh_keygen_refuses_before_writing_anything(self):
+        directory, path = root()
+        self.addCleanup(directory.cleanup)
+        (path / SIGNERS / BASELINE).write_text(
+            f"{SIGNER} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample\n", encoding="utf-8")
+        key = Path(directory.name, "delegate")
+        key.write_text("a file stands in for a key; the tool is never reached\n", encoding="utf-8")
+        self.strip_path(("git", "ssh-keygen"))
+        code, printed = self.run_main(["sign", "--root", str(path), "--key", str(key),
+                                       "--signer", SIGNER, "--scope", "SRS 3.0.0 terminology"])
+        self.assertEqual(code, 2, printed)
+        self.assertIn("refused: ssh-keygen is not installed or not on PATH", printed)
+        self.assertIsNone(json.loads((path / APPROVAL).read_text(encoding="utf-8"))["signature"],
+                          "a missing tool must not leave a half-written approval behind")
+
+    def test_a_git_command_without_git_names_the_missing_tool(self):
+        self.strip_path(("git",))
+        with self.assertRaises(ValueError) as caught:
+            git(Path.cwd(), "rev-parse", "HEAD")
+        self.assertIsInstance(caught.exception, ValueError)
+        self.assertIn("git is not installed or not on PATH", str(caught.exception))
+
+    def test_a_non_zero_git_exit_is_a_named_refusal_not_a_subprocess_error(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        # A fresh temporary directory is not a work tree, so git answers with a fatal exit.
+        with self.assertRaises(ValueError) as caught:
+            git(Path(directory.name), "status", "--porcelain")
+        self.assertNotIsInstance(caught.exception, subprocess.CalledProcessError)
+        self.assertRegex(str(caught.exception), r"git exited [1-9][0-9]* for: status")
 
 
 @unittest.skipUnless(shutil.which("ssh-keygen"), "ssh-keygen is required to sign a baseline")
