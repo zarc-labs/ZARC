@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -635,6 +636,173 @@ def backend_divergences(declared):
     return problems
 
 
+def declared_extras(pyproject_text=None):
+    """``[project.optional-dependencies]`` as ``{extra: [requirement, ...]}``.
+
+    Read by text scan as well as ``tomllib`` because this module runs on CPython 3.10,
+    which ships no TOML reader, and inside the certified build environment, which
+    installs only the declared backend.
+    """
+    text = (pyproject_text if pyproject_text is not None
+            else (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    if tomllib is not None:
+        return tomllib.loads(text).get("project", {}).get("optional-dependencies", {})
+    block = re.search(r"^\[project\.optional-dependencies\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    if block is None:
+        return {}
+    found = {}
+    for line in block.group(1).splitlines():
+        key, _, value = line.split("#", 1)[0].partition("=")
+        if not key.strip() or not value.strip():
+            continue
+        found[key.strip()] = ast.literal_eval(value.strip())
+    return found
+
+
+def required_dependencies_declared(pyproject_text=None):
+    """The ``[project].dependencies`` entries, if any: the zero-runtime-dependency claim."""
+    text = (pyproject_text if pyproject_text is not None
+            else (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    if tomllib is not None:
+        return list(tomllib.loads(text).get("project", {}).get("dependencies", []))
+    block = re.search(r"^\[project\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    if block is None:
+        return []
+    lines = re.findall(r"^\s*dependencies\s*=\s*(.*)$", block.group(1), re.M)
+    return [entry for entry in lines if entry.strip() not in ("[]", "")]
+
+
+def installed_import_names():
+    """Every top-level module name imported anywhere in the declared installed surface.
+
+    Walks all statements, so an import deferred into a function counts: that is the
+    point. The wheel must not be able to reach a third-party library that nobody has
+    adjudicated against a hashed manifest.
+    """
+    stdlib = set(getattr(sys, "stdlib_module_names", set()))
+    names = set()
+    for root in SURFACE_ROOTS:
+        for path in sorted((SRC / root).rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names.update(alias.name.split(".")[0] for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+                    names.add(node.module.split(".")[0])
+    return {name for name in names
+            if name not in stdlib and name not in SURFACE_ROOTS and not name.startswith("_")}
+
+
+# Import names the checkout provides but the wheel does not install: ``simulation`` and
+# its generated ROS/observability modules live outside ``src/`` (see the packaging
+# boundary above), so reaching them is a checkout-only capability.
+CHECKOUT_ONLY_IMPORTS = frozenset({"simulation", "vehicle_observations",
+                                   "zarc_service_fixture_interfaces"})
+
+# Libraries the installed surface imports and a hashed manifest pins, but which are not
+# offered as an extra: ``torch==2.13.0+cpu`` resolves from the PyTorch CPU index rather
+# than the default one, and an extra naming it would advertise an install that cannot
+# succeed. ``google`` is the protobuf namespace, pinned as ``protobuf``. ``mdfreader`` is
+# a direct pin of the studio-mdf lock (``mdfreader[fallback]==4.8.1``) that only the
+# local-lab peer imports, so it stays manifest-only.
+PINNED_BUT_UNDECLARED = {
+    "google": ("native-verification-requirements.txt", "protobuf"),
+    "torch": ("inference-verification-requirements.txt", "torch"),
+    "mdfreader": ("studio-mdf-verification-requirements.txt", "mdfreader"),
+}
+
+# Adapter inputs with no hashed manifest in this repository at all, measured as the
+# absence of any pin line naming them across .github/dependencies/. The command that
+# needs one imports it inside the function and refuses when it is absent.
+# ``mdfreader`` was in this set until the pin-line search below was written for it and
+# found ``mdfreader[fallback]==4.8.1`` in studio-mdf-verification-requirements.txt:7.
+UNPINNED_ADAPTER_IMPORTS = frozenset({"aioquic", "carla", "cyclonedds", "fmpy", "grpc",
+                                      "osi3", "paho", "pxr", "rclpy",
+                                      "websockets", "zenoh"})
+
+# Each extra restates the root pins of exactly one hashed manifest, under the import
+# names the installed modules use. docs/guides/python-packaging-boundary.md publishes
+# the same map; extra_divergences reports where the two sides stop agreeing.
+EXTRA_PROVENANCE = {
+    "verification": ("platform-verification-requirements.txt",
+                     {"jsonschema": "jsonschema", "pyyaml": "yaml",
+                      "cryptography": "cryptography", "lxml": "lxml"}),
+    "coverage": ("verification-requirements.txt", {"coverage": "coverage"}),
+    "mdf": ("studio-mdf-verification-requirements.txt",
+            {"asammdf": "asammdf", "numpy": "numpy"}),
+}
+
+
+def requirement_split(requirement):
+    """``('Name', '1.2.3')`` from an exact pin, or ``(None, reason)`` when it is not one."""
+    match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^;\s]+)$", requirement.strip())
+    if match is None:
+        return None, f"{requirement!r} is not an exact =="
+    return match.group(1), match.group(2)
+
+
+def manifest_pin_sites(name):
+    """``file:line`` for every requirement line in .github/dependencies/ naming ``name``.
+
+    Only requirement lines count: a header may discuss a library it does not pin, which
+    is the same trap ``lock_is_hashed`` records for ``--hash=`` prose. An extras bracket
+    is accepted because the studio-mdf lock pins ``mdfreader[fallback]==4.8.1``.
+    """
+    pattern = re.compile(r"^[ \t]*" + re.escape(name) + r"[A-Za-z0-9._-]*"
+                         r"(\[[^\]]*\])?\s*==", re.I)
+    sites = []
+    for path in sorted(DEPENDENCIES.glob("*")):
+        for number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), start=1):
+            if pattern.match(line):
+                sites.append(f"{path.name}:{number}")
+    return sites
+
+
+def extra_divergences(extras, provenance=None):
+    """Every way ``extras`` stops restating the manifests, as messages.
+
+    ``provenance`` is a parameter so the negative control can prove this check fails on
+    a stale pin instead of silently accepting one.
+    """
+    register = EXTRA_PROVENANCE if provenance is None else provenance
+    problems = []
+    for extra in sorted(set(extras) - set(register)):
+        problems.append(f"extra {extra!r} has no manifest provenance recorded")
+    for extra, entries in sorted(register.items()):
+        if extra not in extras:
+            problems.append(f"pyproject.toml declares no {extra!r} extra although the "
+                            "provenance register does")
+            continue
+        manifest, imports = entries
+        path = DEPENDENCIES / manifest
+        if not path.is_file():
+            problems.append(f"extra {extra!r} cites {manifest}, which does not exist")
+            continue
+        hashed = lock_is_hashed(path)
+        pinned = lock_requirements(path) if hashed else plain_pins(path)
+        for requirement in extras[extra]:
+            name, detail = requirement_split(requirement)
+            if name is None:
+                problems.append(f"extra {extra!r}: {detail}")
+                continue
+            key = name.lower().replace("-", "_")
+            if key not in pinned:
+                problems.append(f"{manifest} pins nothing named {name!r}, so the "
+                                f"{extra!r} extra advertises an unpinned dependency")
+                continue
+            version = pinned[key][0] if hashed else pinned[key]
+            if version != detail:
+                problems.append(f"{manifest} pins {name}=={version} but the {extra!r} "
+                                f"extra declares {detail}")
+            if hashed and not pinned[key][1]:
+                problems.append(f"{manifest} entry {name}=={version} carries no hash")
+            if key not in imports:
+                problems.append(f"extra {extra!r} declares {name!r}, which the provenance "
+                                "register does not map to an import name")
+    return problems
+
+
 class BuildBackendAgreementTests(unittest.TestCase):
     """One authoritative build path: declaration, hash lock and gate agree.
 
@@ -687,6 +855,125 @@ class BuildBackendAgreementTests(unittest.TestCase):
         problems = backend_divergences({"setuptools": "0.0.0"})
         self.assertTrue(problems, "a bogus declared backend produced no divergence")
         self.assertIn("build-requirements.txt", " ".join(problems))
+
+
+class DeclaredDependencyAgreementTests(unittest.TestCase):
+    """What the installed surface can import, stated in metadata and pinned to evidence.
+
+    Three claims, each measured rather than narrated: the wheel requires nothing at
+    install time; every extra restates a manifest that already exists and pins the same
+    version; and every third-party name reachable from an installed module is
+    adjudicated in exactly one bucket. The guide
+    (``docs/guides/python-packaging-boundary.md``) publishes the same map for readers.
+    """
+
+    GUIDE = ROOT / "docs" / "guides" / "python-packaging-boundary.md"
+
+    def test_no_required_runtime_dependency_is_declared(self):
+        self.assertEqual(required_dependencies_declared(), [],
+                         "pyproject.toml now declares a required runtime dependency; the "
+                         "zero-install-time-dependency claim in the guide and README has to "
+                         "be withdrawn in the same change")
+        guide = self.GUIDE.read_text(encoding="utf-8")
+        self.assertIn("no required runtime dependency", guide,
+                      "the guide no longer states the dependency posture the metadata implements")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("no required runtime dependency", readme,
+                      "README no longer states the dependency posture next to the install route")
+
+    def test_every_extra_restates_its_manifest(self):
+        problems = extra_divergences(declared_extras())
+        self.assertEqual(problems, [],
+                         "the declared extras stopped agreeing with the hashed manifests:\n"
+                         + "\n".join(problems))
+
+    def test_every_extra_import_is_used_by_the_installed_surface(self):
+        census = installed_import_names()
+        for extra, (_, imports) in sorted(EXTRA_PROVENANCE.items()):
+            for name, module in sorted(imports.items()):
+                with self.subTest(extra=extra, library=name):
+                    self.assertIn(module, census,
+                                  f"{extra!r} declares {name!r} for the import name "
+                                  f"{module!r}, which no installed module imports")
+
+    def test_every_import_name_is_adjudicated(self):
+        census = installed_import_names()
+        declared = {module for _, (_, imports) in EXTRA_PROVENANCE.items()
+                    for module in imports.values()}
+        mapped = declared | set(PINNED_BUT_UNDECLARED) | set(UNPINNED_ADAPTER_IMPORTS) \
+            | set(CHECKOUT_ONLY_IMPORTS)
+        self.assertEqual(sorted(census - mapped), [],
+                         "these imported names have no manifest provenance and no recorded "
+                         "absence: " + ", ".join(sorted(census - mapped)))
+        self.assertEqual(sorted((mapped - CHECKOUT_ONLY_IMPORTS) - census), [],
+                         "the provenance register names a library the installed surface no "
+                         "longer imports; withdraw it here and in the guide together: "
+                         + ", ".join(sorted((mapped - CHECKOUT_ONLY_IMPORTS) - census)))
+
+    def test_the_pinned_but_undeclared_libraries_are_pinned_where_claimed(self):
+        for module, (manifest, distribution) in sorted(PINNED_BUT_UNDECLARED.items()):
+            with self.subTest(library=module):
+                path = DEPENDENCIES / manifest
+                self.assertTrue(path.is_file(), f"{manifest} does not exist")
+                pins = plain_pins(path) if not lock_is_hashed(path) else {
+                    name: value[0] for name, value in lock_requirements(path).items()}
+                self.assertIn(distribution.lower().replace("-", "_"), pins,
+                              f"{manifest} does not pin {distribution}, so the guide's claim "
+                              f"that {module!r} is provisioned there is false")
+
+    def test_the_recorded_absences_are_measured_absences(self):
+        """The guide's "no manifest pins it" list must be a search result, not a memory.
+
+        ``docs/guides/python-packaging-boundary.md`` claims eleven adapter libraries have
+        no pin line anywhere under ``.github/dependencies/``. This is the measurement that
+        claim rests on: an earlier draft of the same paragraph listed ``mdfreader``, which
+        the studio-mdf lock pins as ``mdfreader[fallback]==4.8.1``.
+        """
+        for name in sorted(UNPINNED_ADAPTER_IMPORTS):
+            with self.subTest(library=name):
+                self.assertEqual(manifest_pin_sites(name), [],
+                                 f"{name} is listed as having no hashed manifest, but a "
+                                 "requirement line names it")
+        guide = self.GUIDE.read_text(encoding="utf-8")
+        self.assertIn("Eleven adapter libraries", guide,
+                      "the guide no longer states the count this set measures")
+        self.assertNotIn("Twelve adapter libraries", guide,
+                         "the guide still claims a twelve-name absence set")
+        marker = "in any file under `.github/dependencies/`:"
+        self.assertIn(marker, guide, "the guide no longer lists its no-manifest set")
+        listed = set(re.findall(r"`([a-z0-9_.-]+)`", guide.split(marker, 1)[1].split("\n\n")[0]))
+        self.assertEqual(listed, set(UNPINNED_ADAPTER_IMPORTS),
+                         "the guide's no-manifest list and UNPINNED_ADAPTER_IMPORTS "
+                         f"disagree: guide-only {sorted(listed - set(UNPINNED_ADAPTER_IMPORTS))}, "
+                         f"set-only {sorted(set(UNPINNED_ADAPTER_IMPORTS) - listed)}")
+        for module, (manifest, distribution) in sorted(PINNED_BUT_UNDECLARED.items()):
+            with self.subTest(library=module):
+                self.assertTrue(any(site.startswith(manifest)
+                                    for site in manifest_pin_sites(distribution)),
+                                f"{manifest} does not pin {distribution}")
+
+    def test_the_guide_maps_every_manifest(self):
+        guide = self.GUIDE.read_text(encoding="utf-8")
+        for path in sorted(DEPENDENCIES.glob("*")):
+            with self.subTest(manifest=path.name):
+                self.assertIn(path.name, guide,
+                              f"{path.name} is provisioned by CI but the dependency map in "
+                              "docs/guides/python-packaging-boundary.md does not name it")
+
+    def test_a_stale_or_invented_extra_pin_is_reported(self):
+        """Negative control: the agreement check must fail on a drifted or invented pin."""
+        invented = dict(declared_extras())
+        invented["verification"] = ["jsonschema==0.0.0", "not-a-package==1.2.3"]
+        problems = extra_divergences(invented)
+        joined = "\n".join(problems)
+        self.assertIn("jsonschema", joined)
+        self.assertIn("0.0.0", joined)
+        self.assertTrue(any("not-a-package" in problem for problem in problems),
+                        "an extra naming an unpinned library was accepted")
+        missing = {extra: entries for extra, entries in declared_extras().items()
+                   if extra != "mdf"}
+        self.assertTrue(any("mdf" in problem for problem in extra_divergences(missing)),
+                        "a withdrawn extra was accepted silently")
 
 
 class PythonFloorContractTests(unittest.TestCase):

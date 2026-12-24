@@ -73,6 +73,84 @@ Namespace discovery is disabled (`namespaces = false`). An unmarked directory is
 never installed by surprise, and the gate fails when an unmarked directory
 appears inside a declared root.
 
+## Third-party imports and how they are provisioned
+
+`zarc-engineering` declares **no required runtime dependency**: `[project]` carries no
+`dependencies` key, so installing the wheel pulls the wheel. That is a measurement, not
+an aspiration. An AST walk over the 559 tracked modules under `src/engineering` and
+`src/website` finds 24 top-level import names outside the standard library and the two
+roots, and exactly two **third-party libraries** among them are reachable at module scope:
+
+* `jsonschema`, imported at the top of
+  `src/engineering/tooling/verification/declaration_conformance_fixtures.py`; and
+* `yaml`, inside a `try: import yaml / except ImportError: yaml = None` guard in
+  `src/engineering/integration/oaif_candidate/source.py`, which degrades the candidate
+  reader rather than failing on an install without PyYAML.
+
+The other two module-scope names in that census are not libraries: `simulation` is imported
+at module level by `local_exchange/studio_project.py` and `simulation/verification_package.py`,
+and it is a checkout-only name the wheel never installs (see "Deliberately excluded" above), so
+it is outside the "no third-party module-scope import" claim rather than an exception to it.
+
+Every other third-party import sits inside the function that needs it — the pattern
+`src/engineering/tooling/quality/measure_coverage.py` records in a comment when it
+imports `coverage` deliberately late. Importing an installed module therefore never
+requires a library the wheel does not ship; *running* a command can.
+
+Those inputs come from hash-pinned manifests under `.github/dependencies/`, installed in
+CI with `--require-hashes --only-binary=:all:`. The map below is the whole set; the gate
+`DeclaredDependencyAgreementTests` fails if a manifest appears in that directory without
+being named here.
+
+| Manifest | What it provisions for the installed surface | Reached from | Installed by |
+| --- | --- | --- | --- |
+| `build-requirements.txt` | The build backend itself: `setuptools==84.2.1`, `build`, `wheel`, `packaging`, `pyproject_hooks`. Never imported by an installed module. | nothing at runtime | `verify-distribution-packaging.yml` (`BUILD_LOCK`, `:38`) |
+| `platform-verification-requirements.txt` | `jsonschema==4.26.0`, `pyyaml==6.0.5`, `cryptography==51.0.1`, `lxml==6.2.1` and their closures | `tooling/verification/declaration_conformance_fixtures.py`, `integration/oaif_candidate/source.py`, `platform/signed_update_review.py`, `platform/arxml_schema.py` | `native-review.yml:176`, `record-requirement-execution.yml:42` |
+| `verification-requirements.txt` | `coverage==7.16.2` | `tooling/quality/measure_coverage.py` | `verify-offline-review-gates.yml:111` |
+| `studio-mdf-verification-requirements.txt` | `asammdf==8.8.35` and `mdfreader[fallback]==4.8.1` as direct pins, plus `numpy==2.5.5` and `lxml==6.2.1` in its closure | `local_exchange/studio_recording.py` (`asammdf`, `numpy`), `local_exchange/studio_mdf_peer.py` (`mdfreader`) | `verify-mdf-source-boundary.yml:23`, `verify-studio-recordings.yml:22` |
+| `inference-verification-requirements.txt` | `torch==2.13.0+cpu` and its closure | `platform/inference_runtime.py` | `native-review.yml:181`, `record-requirement-execution.yml:47` |
+| `native-verification-requirements.txt` | `protobuf==7.37.0`, which provides the `google.protobuf` namespace | `simulation/communication_ipc.py`, `simulation/service_ipc.py` | `native-review.yml:175`, `record-requirement-execution.yml:41`, `verify-priority-batch.yml:41` |
+| `ci-python-tools-requirements.txt` | Checkout-side CI tooling (`pyyaml`, `ruamel.yaml`, `pytest`, `cmake`, `west`); a hash-free exact pin list, not a hash lock | CI harnesses, not wheel modules | the `verify-*` provisioning steps, e.g. `verify-native-core.yml:99` |
+| `container-build-requirements.txt` | `cmake==3.27.7` for the containerised local lab; partial by design, as its header states | container image build only | `docker/dockerfile:81` (COPY) and `:85` (`pip install -r`); `verify-distribution-packaging.yml` names the file only in the `container-scope` path filter (`:442`), and the `container-image` job is at `:465` |
+| `verification-poppler-lock.txt` | An apt manifest: sha256 digests of Ubuntu poppler `.deb` packages. No pip distribution, no Python import. | `publication` PDF evidence steps | the poppler provisioning leg of `terminology-check.yml:26` and `verify.yml:25` install `poppler-utils` |
+
+`[project.optional-dependencies]` restates three of those manifests under pip-side names
+so an installed consumer can name what a command group needs instead of guessing:
+`verification` (the four `platform-verification-requirements.txt` roots), `coverage` and
+`mdf` (`asammdf`, plus `numpy`, which is a closure member of that lock but is imported
+directly by `local_exchange/studio_recording.py:325-326`).
+`tests/test_distribution_packaging.py` proves each entry equals the version the
+cited manifest pins, that the cited manifest exists, and that the import name is really
+used by an installed module; a negative control proves a stale or invented pin is
+reported rather than tolerated. Three provisioned libraries stay manifest-only:
+`torch==2.13.0+cpu` resolves from the PyTorch CPU index rather than the default one, so
+an extra naming it would advertise a `pip install` that cannot succeed; `mdfreader` is a
+direct pin of the studio-mdf lock that only the local-lab peer imports; and the protobuf
+runtime is reached through the generated bindings rather than a direct import.
+
+Eleven adapter libraries have **no manifest in this repository at all**, measured as the
+absence of any pin line naming them in any file under `.github/dependencies/`:
+`aioquic`, `carla`, `cyclonedds`, `fmpy`, `grpc`, `osi3`, `paho`, `pxr`,
+`rclpy`, `websockets`, `zenoh`.
+
+(`mdfreader` was listed among them until this revision was measured:
+`studio-mdf-verification-requirements.txt:7` pins `mdfreader[fallback]==4.8.1`, so its
+absence claim was false, and it moved to the manifest-only list above.)
+
+Each is imported inside the function that needs it and
+each command answers a refusal naming the missing adapter when the import fails — for
+example `simulation/service_native.py` (zenoh, cyclonedds), `simulation/communication_dds.py`
+(cyclonedds), `simulation/communication_console.py` (websockets), `simulation/twin_assets.py`
+(pxr/OpenUSD) and `simulation/service_ros.py` (rclpy and the generated
+`zarc_service_fixture_interfaces`). This guide records that absence rather than implying
+the wheel is install-ready for those command groups; standing up hashed manifests for them
+is a CI provisioning change, not a metadata edit. `simulation`, `vehicle_observations` and
+`zarc_service_fixture_interfaces` are checkout-generated or checkout-only names, listed in
+the exclusion table above.
+`DeclaredDependencyAgreementTests.test_the_recorded_absences_are_measured_absences`
+re-runs that pin-line search over `.github/dependencies/` for every name in the list, so
+this paragraph cannot rot into an unmeasured claim again.
+
 ## Enforcement
 
 `tests/test_distribution_packaging.py` builds the wheel and the source

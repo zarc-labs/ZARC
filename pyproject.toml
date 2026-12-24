@@ -36,6 +36,38 @@ description = "Automotive software engineering reference implementation"
 [project.scripts]
 zarc = "engineering.cli:main"
 
+[project.optional-dependencies]
+# This distribution declares no required runtime dependency. Measured at this
+# revision over the installed surface (559 modules under src/engineering and
+# src/website): two third-party imports are reachable at module scope, the rest sit
+# inside the function that needs them, so `pip install zarc-engineering` pulls
+# nothing but the wheel. What those commands actually need is provisioned from the
+# hash-pinned manifests under .github/dependencies/, and each extra below restates
+# exact pins taken from one manifest so an installed consumer can name the inputs
+# instead of guessing them: for `verification` and `coverage` those are the manifest's
+# own root pins, and for `mdf` numpy==2.5.5 is a transitive member of the same lock
+# that an installed module imports directly (src/engineering/local_exchange/
+# studio_recording.py:325-326). The pins are not free-floating: tests.test_distribution_packaging.
+# DeclaredDependencyAgreementTests compares every entry here against the version
+# pinned in the manifest it comes from, and refuses an extra that advertises a
+# library no manifest pins. CI never installs from these extras -- it installs the
+# hash-pinned manifest with --require-hashes --only-binary=:all:.
+#
+# Three provisioned groups are deliberately absent. The inference runtime needs
+# torch==2.13.0+cpu, which .github/workflows/native-review.yml resolves from the
+# PyTorch CPU index rather than the default PyPI index, so an extra naming it would
+# advertise a `pip install` that cannot succeed. mdfreader is pinned in the same
+# studio-mdf lock (mdfreader[fallback]==4.8.1) but stays manifest-only because only
+# the local-lab peer imports it. The remaining adapter libraries
+# (websockets, grpc, cyclonedds, zenoh, aioquic, paho-mqtt, carla, fmpy,
+# pxr/OpenUSD, rclpy and the generated osi3 bindings -- eleven names) have no hashed
+# manifest in this repository at all; the guide table in
+# docs/guides/python-packaging-boundary.md records that as measured absence, and
+# DeclaredDependencyAgreementTests re-measures it.
+verification = ["jsonschema==4.26.0", "PyYAML==6.0.5", "cryptography==51.0.1", "lxml==6.2.1"]
+coverage = ["coverage==7.16.2"]
+mdf = ["asammdf==8.8.35", "numpy==2.5.5"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 # The installed surface is the engineering and website trees only. src/runtime

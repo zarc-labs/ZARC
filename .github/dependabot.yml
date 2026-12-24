@@ -72,14 +72,25 @@ updates:
   # reviews a bare digest list like this, so it is outside any entry here and
   # stays under the repository's own pin-verification process.
   #
-  # Root pip entry: pyproject.toml declares no [project] dependencies and no
-  # optional-dependency extras. An earlier comment here claimed this entry
-  # "covers the pyproject.toml dependency declaration", which described a
-  # declaration that does not exist. The only Python version pin in the file is
-  # [build-system] requires = ["setuptools==84.2.1"], which differs from the
-  # setuptools==84.1.0 pinned in .github/dependencies/build-requirements.txt, so
-  # this entry is kept for that pin and is not proof that Dependabot proposes
-  # build-system requires changes.
+  # Root pip entry: pyproject.toml is the only pip-readable manifest in this
+  # directory (`git ls-files` at the root: no requirements.txt, setup.py or
+  # Pipfile), and an earlier comment here claimed this entry "covers the
+  # pyproject.toml dependency declaration" at a revision where the file declared
+  # no dependency of any kind. It now declares [build-system]
+  # requires = ["setuptools==84.2.1"] and three
+  # [project.optional-dependencies] extras (verification, coverage, mdf), so there
+  # is a declaration for an entry to cover. Which of those two tables Dependabot's
+  # hosted pip updater actually extracts is a property of that service, not of this
+  # tree, and is recorded here as unverified rather than asserted.
+  # What this repository does verify is the build-backend identity:
+  # .github/dependencies/build-requirements.txt:38 and pyproject.toml:11 both pin
+  # setuptools==84.2.1, and tests.test_distribution_packaging.
+  # BuildBackendAgreementTests fails if any of the two files or the
+  # verify-distribution-packaging.yml provisioning step moves away from that
+  # version. An earlier revision of this comment justified the entry by a
+  # setuptools 84.1.0/84.2.1 split between those two files; that split was closed
+  # by 2b36a852d and is no longer a measurement, so the agreement gate -- not
+  # Dependabot -- is the thing keeping the pins in step.
   - package-ecosystem: "pip"
     directory: "/"
     target-branch: pre-main
