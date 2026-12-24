@@ -78,6 +78,37 @@ not approved: the cycle is not machine-gated, because the census and the module-
 stop at the `src/engineering/` boundary. Extending either gate to cover `src/website/` would
 make this pair measurable; until then this section is the only place the relationship is stated.
 
+### 1.2 Root modules outside the census, with their edges
+
+The census in §1 counts imports *between packages*, and `package_census` deliberately ignores Python
+files that sit directly under `src/engineering/` rather than inside a package directory —
+`tests/test_package_layering.py::CensusTests::test_files_outside_packages_own_no_edges` is the gate
+leg that fixes that behaviour. Without a stated exemption, "no package may import a package that is
+absent from the table" would read as though the root modules were unreachable, and the root
+dispatcher's dependency on `tooling` would be an unlisted edge rather than an unmeasured one. This
+section is hand-maintained, measured at this revision; it is not part of the generated block.
+
+`git ls-files src/engineering/*.py` returns exactly three such files, and their whole import edge
+set is three lines:
+
+| File | Line | Import | Edge |
+| --- | --- | --- | --- |
+| `src/engineering/__init__.py` | — | (one line: the SPDX header; no import statement) | none |
+| `src/engineering/__main__.py` | 3 | `from .cli import main` | root module → root module; not a package edge |
+| `src/engineering/cli.py` | 14 | `from .tooling.catalog import ALIASES, TOOLS` | `engineering` (root) → `tooling` — the only root→package edge |
+
+`cli.py` adds no other non-stdlib import: lines 9-12 are `os`, `pathlib`, `subprocess` and `sys`, and
+its remaining reach into the tree is through the catalog data it reads, not through an import. So the
+single root→package edge points at `tooling`, which is the widest fan-out package in the measured
+table (seven distinct imported packages: `integration`, `local_exchange`, `oaif2`, `pipeline`,
+`platform`, `services`, `simulation`). The exemption is therefore not a hole through which a root
+module can silently reach any package: it is one edge, and
+`tests/test_package_layering.py::RootModuleEdgeTests` fails if a root module grows a second
+package edge or if this table stops matching the tree.
+
+Closing the exemption properly means counting root files in the census itself, which changes the
+generated table and the controlled model; that is a generator change, not a documentation edit.
+
 ## 2. Direction classes
 
 - `downward`: the importing package depends on the target and the target does not import back.
@@ -94,7 +125,9 @@ No package may import a package that is absent from the table. There is no wildc
 
 - The package census counts static absolute and relative imports between named packages.
   Files directly under `src/engineering/`, including the root dispatcher and its CLI,
-  sit outside the package census.
+  sit outside the package census. That exemption is stated with its measured edge list in
+  §1.2, and `tests/test_package_layering.py::RootModuleEdgeTests` fails if the root modules
+  grow an edge the section does not carry.
 - The module-cycle gate follows explicit absolute and relative imports within
   `src/engineering/`, including imports inside functions.
   Run `python -m engineering dependencies report-python-dependency-cycles --out <report>`
@@ -116,6 +149,8 @@ constrains include direction between the seven runtime layers.
 So the honest reading is:
 
 - for `src/engineering/` the import direction is measured and gated (§1, §4);
+- for the Python files directly under `src/engineering/` the edges are listed and gated, but they
+  are deliberately outside the generated census because they belong to no package (§1.2);
 - for `src/engineering/` <-> `src/website/` the reciprocal pair is declared but not gated (§1.1);
 - for `src/runtime/` the include direction is stated and not gated at all.
 
