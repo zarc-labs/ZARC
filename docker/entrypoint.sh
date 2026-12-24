@@ -35,6 +35,14 @@ PERIPHERALS=(gpio pwm watchdog can adc ethernet can-network canfd flash i2c spi
 # cannot measure at all (rc 2 or worse) fails the campaign.
 OBSERVATIONS=(completion)
 
+# Preparation failures are fatal; a step's own exit code is a measurement.
+# `set -e` is deliberately NOT added to the preamble above: run_step runs the step as a
+# bare pipeline (`"$@" 2>&1 | tee -a "$log"`) whose non-zero status is the observation
+# this script exists to retain, and run_steps calls it as a plain statement, so errexit
+# would turn an OBSERVED rc=1 (the completion dashboard, see OBSERVATIONS) into an
+# aborted campaign. The statements that are not the runner are instead each guarded:
+# a die() where there is no evidence left to report, and an && chain inside a step body
+# so a broken preparation becomes that step's own recorded failure.
 QUICK_STEPS=(doctor p01-host vhl-host trace smoke target-boot session
              vehicle-campaign studio completion portal report)
 COMPLETE_STEPS=(doctor p01-host vhl-host trace smoke matrix vehicle p01-network
@@ -59,8 +67,8 @@ reset_dir() {
         "${RUN}"/*) ;;
         *) die "refusing to reset '${1:-}' outside ${RUN}" ;;
     esac
-    rm -rf -- "$1"
-    mkdir -p -- "$(dirname -- "$1")"
+    rm -rf -- "$1" || die "cannot reset ${1} out of ${RUN}"
+    mkdir -p -- "$(dirname -- "$1")" || die "cannot recreate the parent of ${1}"
 }
 
 run_step() {
@@ -68,14 +76,17 @@ run_step() {
     shift
     local log=${LOGS}/${name}.log
     local started took rc begin
-    mkdir -p -- "$LOGS"
+    mkdir -p -- "$LOGS" || die "cannot create the step log directory ${LOGS}"
     started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
     printf '\n===== %s  %s =====\n' "$name" "$started" | tee -a "$log"
     begin=${SECONDS}
     "$@" 2>&1 | tee -a "$log"
     rc=${PIPESTATUS[0]}
     took=$((SECONDS - begin))
-    printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$rc" "$took" "$started" "$*" >>"$STEPS"
+    # The ledger is the run: finish reads ${STEPS} for its verdict, so an append that
+    # fails must not leave a campaign that counts zero steps and exits zero.
+    printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$rc" "$took" "$started" "$*" >>"$STEPS" ||
+        die "cannot record the ${name} step in ${STEPS}"
     if ((rc == 0)); then
         printf -- '----- %s: PASS (%ss) -----\n' "$name" "$took" | tee -a "$log"
     else
@@ -182,7 +193,7 @@ PY
 # emulator (verify-renode.yml, job p01-host).
 step_p01_host() {
     local bin=${RUN}/p01-host/bin
-    mkdir -p -- "$bin"
+    mkdir -p -- "$bin" &&
     cc -std=c11 -Wall -Wextra -Werror -pedantic \
         src/runtime/core/applications/p01-network/test_protocol.c -o "$bin/protocol" &&
     "$bin/protocol" &&
@@ -226,7 +237,7 @@ step_p01_host() {
 # (job host), including the two C unit binaries.
 step_vhl_host() {
     local bin=${RUN}/vhl-host/bin
-    mkdir -p -- "$bin"
+    mkdir -p -- "$bin" &&
     cc -std=c11 -Wall -Wextra -Werror -pedantic \
         simulation/virtual-lab/target-boot/firmware/test_role_service.c \
         simulation/virtual-lab/target-boot/firmware/src/role_service.c -o "$bin/role-service" &&
@@ -286,14 +297,14 @@ step_p01_network() {
     reset_dir "$out"
     # reset_dir leaves the leaf absent so tools can create their own tree; this
     # step tees its console into it, so the directory is made here.
-    mkdir -p -- "$out"
+    mkdir -p -- "$out" &&
     # build-p01-network.sh writes into the repository's build/ tree, which is
     # excluded from the image, so a stale tree can only come from an earlier
     # step of this run.
     rm -rf -- "$REPO/build/p01-network" "$REPO/build/p01-network-evidence" \
               "$REPO/build/p01-plant-evidence" "$REPO/build/p01-replay-plant" \
               "$REPO/build/p01-network-results" "$REPO/build/p01-replay-results" \
-              "$REPO/robot_output.xml"
+              "$REPO/robot_output.xml" &&
     (
         cd "$WS" && bash "$REPO/simulation/renode/build-p01-network.sh"
     ) &&
@@ -357,7 +368,8 @@ step_completion() {
     # the JSON next to the rest of the run evidence. Its exit code is kept: 1
     # means the dashboard measured the scope and it is not complete, and the
     # evidence has to survive that verdict rather than be dropped with it.
-    mkdir -p -- "$RUN/completion"
+    mkdir -p -- "$RUN/completion" ||
+        die "cannot create the completion evidence directory ${RUN}/completion"
     local rc=0
     python3 -m engineering.tooling.simulation.vhl_completion_dashboard \
         --vhl-dir simulation/virtual-lab --out build/vhl-completion.json || rc=$?
@@ -435,7 +447,7 @@ publish_run() {
 }
 
 serve() {
-    mkdir -p -- "$RUN"
+    mkdir -p -- "$RUN" || die "cannot create the run directory ${RUN}"
     [[ -f "$RUN/index.html" ]] || step_report
     say "Vehicle observation UI is maintained in ZARC-Studio; open the retained trace with its viewer on the host."
     say "dashboard       http://localhost:${PORTAL_PORT}/"
@@ -470,7 +482,7 @@ USAGE
 }
 
 campaign() {
-    : >"$STEPS"
+    : >"$STEPS" || die "cannot open the step ledger ${STEPS}"
     run_steps "$@"
     local rc=0
     finish || rc=1
@@ -484,7 +496,7 @@ main() {
         -h|--help|help) usage; exit 0 ;;
     esac
     [[ -d "$REPO" ]] || die "no source checkout at ${REPO}"
-    mkdir -p -- "$LOGS"
+    mkdir -p -- "$LOGS" || die "cannot create the run log directory ${LOGS}"
     cd "$REPO" || die "cannot enter ${REPO}"
     case "$mode" in
         doctor|p01-host|vhl-host|trace|smoke|matrix|vehicle|p01-network|target-boot|\
