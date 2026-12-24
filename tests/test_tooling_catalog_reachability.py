@@ -20,10 +20,14 @@ from __future__ import annotations
 import ast
 from contextlib import contextmanager, redirect_stdout
 import io
+import json
 import os
 from pathlib import Path
+import re
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import textwrap
 import unittest
 from unittest.mock import patch
 
@@ -292,6 +296,132 @@ class HelpRequestRoutingTests(unittest.TestCase):
         with capturing_call(0) as calls:
             cli.main(["architecture", "verify-clause-review", "--", "--help"])
         self.assertEqual(1, len(calls), "the separator must end help interception")
+
+
+class ImportTimePathPurityTests(unittest.TestCase):
+    """Importing an installed module must not rewrite the consumer's ``sys.path``.
+
+    Six catalog tools used to run a ``sys.path.insert`` unconditionally at module
+    scope, so importing them from an installed wheel prepended checkout-shaped
+    paths -- ``parents[4]`` of a ``site-packages`` file -- to the importer's search
+    order. The repository already carries the correct shape for the same need (the
+    ``check_oaif*`` tools): the mutation belongs under a script-mode guard, so it
+    runs for the documented ``python src/engineering/...py`` route and never on an
+    import. See audit PRD-191.
+    """
+
+    # The installed surface, read from pyproject rather than hardcoded: the same
+    # include list the wheel builds from (docs/guides/python-packaging-boundary.md).
+    @staticmethod
+    def _installed_roots():
+        text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        block = re.search(r"^\[tool\.setuptools\.packages\.find\]\n(.*?)(?=^\[|\Z)",
+                          text, re.M | re.S)
+        assert block is not None, "pyproject.toml lost its package discovery table"
+        patterns = ast.literal_eval(re.search(r"include = (\[.*?\])", block.group(1),
+                                              re.S).group(1))
+        roots = []
+        for pattern in patterns:
+            name = pattern.rstrip("*")
+            if (ROOT / "src" / name).is_dir():
+                roots.append(f"src/{name}")
+        assert roots, "the include list resolved to no source root"
+        return roots
+
+    @classmethod
+    def _mutations(cls):
+        """Every module-level ``sys.path`` mutation in the installed surface.
+
+        Returns ``(path, line, guarded)`` triples. A statement inside a function or
+        class body is not import-time behaviour and is skipped; a statement under a
+        module-level condition naming ``__package__`` or ``__name__`` runs only on
+        the script route, so it is recorded as guarded.
+        """
+        tracked = subprocess.run(["git", "ls-files", "--", *cls._installed_roots()],
+                                 cwd=ROOT, check=True, capture_output=True,
+                                 text=True).stdout
+        found = []
+
+        def path_call(node):
+            func = getattr(node, "func", None)
+            return (isinstance(node, ast.Call) and isinstance(func, ast.Attribute)
+                    and func.attr in ("insert", "append") and isinstance(func.value, ast.Attribute)
+                    and isinstance(func.value.value, ast.Name)
+                    and func.value.value.id == "sys" and func.value.attr == "path")
+
+        def walk(node, guarded):
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    continue
+                if isinstance(child, ast.If):
+                    test = ast.unparse(child.test)
+                    walk(child, guarded or "__package__" in test or "__name__" in test)
+                    continue
+                if path_call(child):
+                    found.append((child, guarded))
+                walk(child, guarded)
+
+        results = []
+        for name in sorted(line for line in tracked.splitlines() if line.endswith(".py")):
+            tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
+            found.clear()
+            walk(tree, False)
+            results.extend((name, node.lineno, guarded) for node, guarded in found)
+        return results
+
+    def test_installed_surface_has_no_unguarded_sys_path_mutation(self):
+        breaches = sorted(f"{name}:{line}"
+                          for name, line, guarded in self._mutations() if not guarded)
+        self.assertEqual(breaches, [],
+                         "these installed modules mutate the importer's sys.path at import "
+                         "time: " + ", ".join(breaches))
+
+    def test_mutating_modules_keep_a_script_route_fallback(self):
+        """The repair moved the mutation behind a guard; it did not delete the script route."""
+        mutating = {name for name, _, guarded in self._mutations() if guarded}
+        self.assertTrue(mutating, "no installed module may reach the direct-script route")
+        for name in sorted(mutating):
+            with self.subTest(module=name):
+                self.assertTrue((ROOT / name).is_file())
+                source = (ROOT / name).read_text(encoding="utf-8")
+                self.assertTrue(re.search(r'if\s+__name__\s*==\s*["\']__main__["\']', source),
+                                f"{name} carries a script-mode sys.path guard but no __main__ "
+                                "guard, so the fallback branch is unreachable")
+
+    def test_importing_the_mutating_modules_leaves_sys_path_untouched(self):
+        """Fresh interpreter, ambient PYTHONPATH cleared, one import per module."""
+        mutating = sorted({name.replace("/", ".")[:-3]
+                           for name, _, _ in self._mutations()})
+        self.assertTrue(mutating)
+        child = textwrap.dedent(
+            """
+            import importlib, json, sys
+            report = []
+            for name in json.loads(sys.argv[1]):
+                before = list(sys.path)
+                try:
+                    importlib.import_module(name)
+                    status = "imported"
+                except Exception as error:  # reported, never swallowed
+                    status = f"{type(error).__name__}: {error}"
+                report.append([name, status,
+                               [entry for entry in sys.path if entry not in before]])
+            print(json.dumps(report))
+            """)
+        environment = dict(os.environ)
+        environment.pop("PYTHONPATH", None)
+        environment["PYTHONPATH"] = str(ROOT / "src")
+        run = subprocess.run([sys.executable, "-c", child, json.dumps(mutating)],
+                             cwd=ROOT, env=environment, check=True,
+                             capture_output=True, text=True)
+        rows = json.loads(run.stdout)
+        self.assertEqual(len(rows), len(mutating), "a module was skipped by the child")
+        for name, status, added in rows:
+            with self.subTest(module=name):
+                self.assertEqual(status, "imported",
+                                 f"{name} does not import as a package module")
+                self.assertEqual(added, [],
+                                 f"importing {name} inserted {added} into sys.path")
 
 
 class GateModuleIsSelfConsistentTests(unittest.TestCase):

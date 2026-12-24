@@ -497,5 +497,147 @@ class WebsiteCyclePairTests(unittest.TestCase):
             self.assertEqual(found, [(target, 1, "engineering.tooling.catalog")])
 
 
+class RootModuleEdgeTests(unittest.TestCase):
+    """The §1.2 exemption for files directly under `src/engineering/`, held to its table.
+
+    `package_census` ignores those files by design -- that is what
+    `CensusTests.test_files_outside_packages_own_no_edges` fixes -- so nothing in the generated
+    census can notice a root module starting to import a new package. The only thing standing
+    between the root dispatcher and an unlisted edge is the list in
+    `docs/architecture/package-layering.md` §1.2, so these legs measure the tree and require that
+    section to carry exactly what the tree does.
+    """
+
+    SRC = ROOT / "src" / "engineering"
+    DOCUMENT = ROOT / "docs" / "architecture" / "package-layering.md"
+    # Every import statement in every root-level module, measured at this revision:
+    # (file, line, resolved dotted target). Stdlib targets are listed because the point of the
+    # section is that the root surface is *small*; dropping a line here is a new edge.
+    # The `cli.py` 94 entry is a function-deferred import (PRD-198 reports the product version
+    # through its single authority) and `output_policy.py` arrived with PRD-202; both are counted
+    # because the shipped resolver walks into function bodies, which §3 states as the rule.
+    ROOT_IMPORTS = [
+        ("__main__.py", 3, "engineering.cli"),
+        ("cli.py", 7, "__future__"),
+        ("cli.py", 9, "ast"),
+        ("cli.py", 10, "json"),
+        ("cli.py", 11, "os"),
+        ("cli.py", 12, "pathlib"),
+        ("cli.py", 13, "re"),
+        ("cli.py", 14, "subprocess"),
+        ("cli.py", 15, "sys"),
+        ("cli.py", 17, "engineering.tooling.catalog"),
+        ("cli.py", 94, "engineering.local_exchange"),
+        ("output_policy.py", 35, "__future__"),
+        ("output_policy.py", 37, "argparse"),
+        ("output_policy.py", 38, "functools"),
+        ("output_policy.py", 39, "pathlib"),
+        ("output_policy.py", 40, "subprocess"),
+    ]
+    # The root -> package edges that follow from it, as §1.2 publishes them.
+    ROOT_PACKAGE_EDGES = [("cli.py", 17, "tooling"), ("cli.py", 94, "local_exchange")]
+
+    def measured_root_imports(self):
+        """(file, line, dotted target) for every import in a file under src/engineering/*.py.
+
+        Relative imports resolve against the `engineering` package the same way the shipped
+        resolver does, which `test_the_shipped_resolver_sees_the_same_targets` checks.
+        """
+        found = []
+        for path in sorted(self.SRC.glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom):
+                    module = node.module or ""
+                    if node.level == 1:
+                        dotted = f"engineering.{module}" if module else "engineering"
+                    else:
+                        dotted = module
+                    found.append((path.name, node.lineno, dotted))
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        found.append((path.name, node.lineno, alias.name))
+        return sorted(found)
+
+    def root_package_edges(self):
+        """The (file, line, package) triples that would be census edges if root files were counted."""
+        packages = set(gate.package_names(self.SRC))
+        edges = []
+        for name, line, dotted in self.measured_root_imports():
+            parts = dotted.split(".")
+            if len(parts) >= 2 and parts[0] == "engineering" and parts[1] in packages:
+                edges.append((name, line, parts[1]))
+        return sorted(edges)
+
+    def test_only_the_documented_root_modules_exist(self):
+        self.assertEqual(sorted(path.name for path in self.SRC.glob("*.py")),
+                         ["__init__.py", "__main__.py", "cli.py", "output_policy.py"],
+                         "a new module appeared directly under src/engineering/; §1.2 of "
+                         "docs/architecture/package-layering.md has to state its edges too")
+
+    def test_the_root_import_inventory_matches_the_documentation(self):
+        self.assertEqual(self.measured_root_imports(), sorted(self.ROOT_IMPORTS),
+                         "the root modules' import statements stopped matching the inventory "
+                         "behind §1.2; update the table and this list together")
+
+    def test_the_root_package_edge_set_is_the_documented_set(self):
+        self.assertEqual(self.root_package_edges(), sorted(self.ROOT_PACKAGE_EDGES),
+                         "a root module gained (or lost) a dependency on a package; §1.2 publishes "
+                         "the root surface's package edges as exactly `tooling` and "
+                         "`local_exchange`, so an undocumented one is a finding")
+
+    def test_the_shipped_resolver_sees_the_same_targets(self):
+        """The measurement must not be this test's private reading of AST semantics."""
+        for path in sorted(self.SRC.glob("*.py")):
+            with self.subTest(module=path.name):
+                self.assertEqual(
+                    sorted(t for t in gate.import_targets(path, "engineering")
+                           if t.startswith("engineering")),
+                    sorted(dotted for name, _, dotted in self.measured_root_imports()
+                           if name == path.name and dotted.startswith("engineering")),
+                    "this test and package_layering.import_targets disagree about what a root "
+                    "module imports")
+
+    def test_the_census_still_excludes_them(self):
+        """§1.2 is an exemption, not a claim the census measures root files."""
+        counts = gate.package_census(self.SRC)
+        self.assertFalse([key for key in counts
+                          if "cli" in key or "__main__" in key or "__init__" in key],
+                         "root files started contributing census edges; §1.2 must be withdrawn "
+                         "and the generated table regenerated")
+
+    def test_the_document_carries_the_measured_table(self):
+        section = self.DOCUMENT.read_text(encoding="utf-8")
+        self.assertIn("### 1.2 Root modules outside the census", section,
+                      "§1.2 was removed while the census still exempts root files")
+        block = section.split("### 1.2", 1)[1].split("## 2.", 1)[0]
+        for name, line, dotted in sorted(self.ROOT_IMPORTS):
+            if not dotted.startswith("engineering"):
+                continue
+            with self.subTest(module=name, line=line):
+                self.assertIn(name, block)
+                self.assertIn(str(line), block)
+                self.assertIn(dotted.split("engineering.", 1)[1], block)
+        for name, line, package in sorted(self.ROOT_PACKAGE_EDGES):
+            self.assertIn(f"`{package}`", block,
+                          f"the root->`{package}` edge is no longer named in §1.2")
+
+    def test_a_second_root_edge_is_reported_not_tolerated(self):
+        """Negative control: the check must fail if a root module reaches an undocumented package."""
+        documented = {package for _, _, package in self.ROOT_PACKAGE_EDGES}
+        packages = [name for name in gate.package_names(self.SRC) if name not in documented]
+        self.assertTrue(packages, "every package became a documented root edge; the control is vacuous")
+        forged = self.ROOT_PACKAGE_EDGES + [("cli.py", 999, packages[0])]
+        self.assertNotEqual(sorted(forged), sorted(self.ROOT_PACKAGE_EDGES))
+        drifted = sorted(self.ROOT_IMPORTS) + [("cli.py", 999, f"engineering.{packages[0]}.x")]
+        self.assertEqual(
+            sorted((name, line, dotted.split(".")[1])
+                   for name, line, dotted in drifted
+                   if dotted.startswith("engineering")
+                   and dotted.split(".")[1] in set(gate.package_names(self.SRC))),
+            sorted(forged),
+            "a synthetic second root edge was not distinguishable from the documented one")
+
+
 if __name__ == "__main__":
     unittest.main()

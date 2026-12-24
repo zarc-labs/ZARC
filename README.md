@@ -35,6 +35,8 @@ The terminology audit never overwrites an existing report or a tracked path, so 
 
 The full workspace-verification, publication-build and local-portal commands are under [Verify the workspace](#verify-the-workspace); the full Python test campaign is under [Full Python verification campaign](#full-python-verification-campaign).
 
+The distribution declares no required runtime dependency: installing the wheel pulls the wheel and nothing else, because every third-party import in the installed surface except two sits inside the function that needs it. What those commands run against is provisioned from the hash-pinned manifests under `.github/dependencies/`, and `[project.optional-dependencies]` restates three of them (`verification`, `coverage`, `mdf`) under pip-side names. The map from command group to manifest, including the eleven adapter libraries that have no manifest here at all, is in [Python packaging boundary](docs/guides/python-packaging-boundary.md).
+
 ## Status and claims
 
 This section is the single record of the project's claim boundaries; the sections below link here.

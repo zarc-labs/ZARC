@@ -14,11 +14,16 @@ import re
 import sys
 
 REPO = Path(__file__).resolve().parents[4]
-for directory in (REPO, REPO / "src"):
-    if str(directory) not in sys.path:
-        sys.path.insert(0, str(directory))
+# The guard is what keeps the import side-effect free: REPO is derived from the source
+# layout, so inside an installed wheel it names a path that does not exist and inserting
+# it on every import would rewrite the consumer's import path. The direct-script route
+# still needs it, which is why the block stays rather than being deleted.
+if not __package__:
+    for directory in (REPO, REPO / "src"):
+        if str(directory) not in sys.path:
+            sys.path.insert(0, str(directory))
 
-from engineering.output_policy import (  # noqa: E402  (path is prepared above)
+from engineering.output_policy import (  # late import: the path is prepared above
     add_read_only_option,
     dry_run_notice,
     resolve_report_path,
