@@ -6,8 +6,10 @@ Works from a source checkout and from an installed wheel surface; see
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -19,6 +21,12 @@ ROOT = Path(__file__).resolve().parents[2]
 # so the dispatcher does not depend on the repository documents it is probing
 # for; tests/test_release_version_consistency.py guards the same directory.
 CHECKOUT_MARKER_DIRS = ("docs/requirements",)
+
+# The record that names the requirements revision on its own axis, separate from
+# the product version (README.md, docs/architecture/baseline.json).
+BASELINE_RECORD = "docs/architecture/baseline.json"
+COMMIT = re.compile(r"[0-9a-f]{40}")
+NOT_RECORDED = "NOT RECORDED"
 
 
 def _is_checkout(root: Path) -> bool:
@@ -74,6 +82,77 @@ def _environment(root: Path) -> dict[str, str]:
     return env
 
 
+def _product_version() -> str:
+    """The declared product version, through the package's own single derivation.
+
+    ``engineering.local_exchange.__version__`` reads ``pyproject.toml`` first and
+    falls back to installed metadata only when no checkout authority is readable,
+    so the console script cannot report a number the release-consistency gate does
+    not already check.
+    """
+    from .local_exchange import __version__
+    return __version__
+
+
+def _source_commit(root: Path) -> str:
+    """The commit this surface is running at, or ``NOT RECORDED``.
+
+    An installed wheel carries no repository, and a runner may have no git, so the
+    answer is reported as unknown rather than guessed from a build-time constant.
+    """
+    try:
+        result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root,
+                                capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return NOT_RECORDED
+    commit = result.stdout.strip()
+    if result.returncode != 0 or not COMMIT.fullmatch(commit):
+        return NOT_RECORDED
+    return commit
+
+
+def _requirements_revision(root: Path) -> str:
+    """The requirements revision the baseline record names, or ``NOT RECORDED``.
+
+    Read from ``docs/architecture/baseline.json``, which is the file
+    ``engineering.tooling.architecture.verify_architecture`` checks, so the CLI does
+    not invent a second authority for the number.
+    """
+    path = root / BASELINE_RECORD
+    if not path.is_file():
+        return NOT_RECORDED
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))["requirements_baseline"]["version"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return NOT_RECORDED
+    return value if isinstance(value, str) and value else NOT_RECORDED
+
+
+def version_report() -> dict:
+    """The three numbers in play, measured from whichever surface is running."""
+    mode, root = _resolve_root()
+    return {
+        "product": _product_version(),
+        "requirements_revision": _requirements_revision(root),
+        "source_commit": _source_commit(root),
+        "surface": mode,
+    }
+
+
+def _version(args: list[str]) -> int:
+    report = version_report()
+    if args == ["--json"]:
+        print(json.dumps(report, sort_keys=True))
+        return 0
+    if args:
+        print(f"Unknown ZARC version option: {args[0]}", file=sys.stderr)
+        return 2
+    print(f"zarc-engineering {report['product']}")
+    print(f"source commit: {report['source_commit']}")
+    print(f"requirements revision: {report['requirements_revision']}")
+    return 0
+
+
 def _commands(domain: str) -> list[str]:
     result = {name.replace("_", "-") for name, tool in TOOLS.items()
               if tool.domain == domain and tool.executable}
@@ -92,6 +171,9 @@ def _help(domain: str | None = None) -> None:
     print("Usage: python -m engineering DOMAIN COMMAND [ARGS]")
     print("       python -m engineering exchange [ARGS]")
     print("       python -m engineering list")
+    print("       python -m engineering --version [--json]")
+    print("An installed distribution exposes this same dispatcher as the `zarc` command;")
+    print("the commands still read repository documents, so run them from a checkout.")
     print("Domains:")
     for name in sorted({tool.domain for tool in TOOLS.values()}):
         print(f"  {name}")
@@ -103,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
         _help()
         return 0
     domain = args.pop(0)
+    if domain in ("--version", "-V", "version"):
+        return _version(args)
     if domain == "list" and not args:
         for group in sorted({tool.domain for tool in TOOLS.values()}):
             _help(group)

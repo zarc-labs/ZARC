@@ -15,6 +15,8 @@ file, which renders the generated pages, because an edition-axis label can only
 be measured where it is published.
 """
 # SPDX-License-Identifier: Apache-2.0
+import contextlib
+import io
 import json
 import re
 from pathlib import Path
@@ -100,6 +102,59 @@ class ReleaseVersionConsistencyTests(unittest.TestCase):
             f"{self.declared!r}. The checkout authority is read first, so a "
             "derivation bug rather than an ambient install is the likely cause.")
         self.assertIsNotNone(PLAIN_VERSION.fullmatch(derived))
+
+    def test_cli_version_reports_the_authority(self):
+        """`zarc --version` answers with the declared version, not a restated one."""
+        from engineering import cli
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cli.main(["--version"])
+        self.assertEqual(code, 0)
+        self.assertIn(f"zarc-engineering {self.declared}", out.getvalue())
+        self.assertEqual(cli._product_version(), self.declared)
+        self.assertEqual(cli._product_version(), local_exchange.__version__,
+                         "the console script and the package derivation disagree")
+        source = (ROOT / "src" / "engineering" / "cli.py").read_text(encoding="utf-8")
+        self.assertNotIn(f'"{self.declared}"', source,
+                         "engineering/cli.py now carries a version literal of its own; it must "
+                         "read the [project] declaration like every other display")
+
+    def test_cli_version_json_names_the_three_axes(self):
+        """One command reads the product version, the source commit and the baseline."""
+        from engineering import cli
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cli.main(["version", "--json"])
+        self.assertEqual(code, 0)
+        report = json.loads(out.getvalue())
+        self.assertEqual(sorted(report), ["product", "requirements_revision",
+                                          "source_commit", "surface"])
+        self.assertEqual(report["product"], self.declared)
+        baseline = json.loads((ROOT / "docs" / "architecture" / "baseline.json")
+                              .read_text(encoding="utf-8"))
+        self.assertEqual(report["requirements_revision"],
+                         baseline["requirements_baseline"]["version"],
+                         "the CLI does not read the baseline record the architecture gate checks")
+        self.assertNotEqual(report["requirements_revision"], self.declared,
+                            "the product version and the requirements revision are separate axes")
+        self.assertIn(report["surface"], ("checkout", "installed"))
+        if report["surface"] == "checkout":
+            self.assertIsNotNone(re.fullmatch(r"[0-9a-f]{40}", report["source_commit"]),
+                                 f"source commit {report['source_commit']!r} is not a revision")
+
+    def test_version_fallbacks_are_recorded_not_guessed(self):
+        """Outside a checkout the CLI says NOT RECORDED instead of inventing a value."""
+        from engineering import cli
+        with tempfile.TemporaryDirectory() as scratch:
+            absent = Path(scratch)
+            self.assertEqual(cli._requirements_revision(absent), cli.NOT_RECORDED)
+            self.assertEqual(cli._source_commit(absent), cli.NOT_RECORDED)
+        broken = Path(tempfile.mkdtemp(prefix="zarc-baseline-"))
+        self.addCleanup(lambda: __import__("shutil").rmtree(broken, ignore_errors=True))
+        (broken / "docs" / "architecture").mkdir(parents=True)
+        (broken / "docs" / "architecture" / "baseline.json").write_text(
+            "{not json", encoding="utf-8")
+        self.assertEqual(cli._requirements_revision(broken), cli.NOT_RECORDED)
 
     def test_checkout_authority_outranks_stale_installed_metadata(self):
         # The single-source-of-truth contract: one authority may not be shadowed by
