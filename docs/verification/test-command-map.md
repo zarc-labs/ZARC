@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 641 |
-| of those, under `tests/` | 595 |
+| `test_*.py` files in the tree | 645 |
+| of those, under `tests/` | 599 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 268 |
-| suites whose only command is the aggregate Python campaign | 248 |
+| suites reached by exactly one command | 272 |
+| suites whose only command is the aggregate Python campaign | 252 |
 | suites with no CI command | 1 |
 | CI source files parsed | 131 |
 
@@ -161,6 +161,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_merge_assessment_batches.py` | 1 | 0 | 1 |
 | `tests/test_migration_references.py` | 1 | 1 | 0 |
 | `tests/test_model_scope_gate.py` | 1 | 0 | 1 |
+| `tests/test_module_size_ledger.py` | 1 | 0 | 1 |
 | `tests/test_native_evidence.py` | 1 | 1 | 0 |
 | `tests/test_native_sdk_surface.py` | 1 | 1 | 0 |
 | `tests/test_native_source_anchors.py` | 1 | 1 | 0 |
@@ -195,6 +196,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_package_layering.py` | 1 | 1 | 0 |
 | `tests/test_physical_sourcing_inventory.py` | 1 | 1 | 0 |
 | `tests/test_portal_claims.py` | 1 | 1 | 0 |
+| `tests/test_prerequisite_doctor.py` | 1 | 0 | 1 |
 | `tests/test_project_work_plan.py` | 1 | 0 | 1 |
 | `tests/test_provider_pair_audit.py` | 1 | 0 | 1 |
 | `tests/test_public_comment_review.py` | 1 | 0 | 1 |
@@ -203,6 +205,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_python_api_compatibility.py` | 1 | 0 | 1 |
 | `tests/test_quality_gate_cli.py` | 1 | 0 | 1 |
 | `tests/test_quality_measurements.py` | 1 | 0 | 1 |
+| `tests/test_raise_message_census.py` | 1 | 0 | 1 |
 | `tests/test_release_version_consistency.py` | 1 | 0 | 1 |
 | `tests/test_repository_inventory.py` | 1 | 1 | 0 |
 | `tests/test_repository_naming.py` | 1 | 1 | 0 |
@@ -218,6 +221,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_review_inventory.py` | 1 | 1 | 0 |
 | `tests/test_review_provenance_truth.py` | 1 | 0 | 1 |
 | `tests/test_review_register_currency.py` | 1 | 1 | 0 |
+| `tests/test_runtime_include_direction.py` | 1 | 0 | 1 |
 | `tests/test_site_verification.py` | 1 | 0 | 1 |
 | `tests/test_skip_budget.py` | 1 | 0 | 1 |
 | `tests/test_source_discovery_inventory.py` | 1 | 0 | 1 |
