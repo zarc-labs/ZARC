@@ -13,14 +13,14 @@
 # the file it actually selects against the set, which lets one pin serve every
 # supported manylinux architecture.
 #
-# `west==1.4.0` is intentionally NOT in this file. Its runtime closure is
+# `west==1.5.0` is intentionally NOT in this file. Its runtime closure is
 # colorama, PyYAML>=5.1, pykwalify (which itself pulls docopt and ruamel.yaml) and
 # packaging; none of those carry an upper bound, so the selected versions are a
 # resolver decision. Stating hashes for versions that were never resolved would be
 # a fabricated pin, and a wrong hash breaks the build. TODO(security, owner):
 # resolve west's closure once on an approved host with
 #   python3 -m pip install --dry-run --ignore-installed --only-binary=:all: \
-#     --report build/west-report.json west==1.4.0
+#     --report build/west-report.json west==1.5.0
 #   python3 -m engineering.tooling.dependencies.lock_python_report \
 #     --report build/west-report.json --out .github/dependencies/container-build-requirements.txt
 # then move the west entry from docker/dockerfile into this file. Until that is

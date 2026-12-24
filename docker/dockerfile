@@ -159,6 +159,12 @@ RUN cd "${ZEPHYR_WORKSPACE}" \
 #     is recorded, not enforced: an 18 GB multi-tool chain inherited two unversioned
 #     upstream requirement sets, and a conflict here is information the image should
 #     carry rather than a build error invented after the fact.
+#     The two version literals below are the declared pins in
+#     .github/dependencies/ci-python-tools-requirements.txt (west) and
+#     .github/dependencies/container-build-requirements.txt (cmake); a dependency bump
+#     that moves one of those lines must move the matching literal here, because the
+#     literal is what turns "the lock said 1.5.0 and the image froze 1.4.0" into a
+#     build failure instead of a silent inventory change.
 RUN "${LAB_VENV}/bin/pip" freeze > /opt/lab-python-lock.txt \
     && "${LAB_VENV}/bin/pip" check > /opt/lab-python-check.txt 2>&1 || true \
     && dpkg-query -W -f '${binary:Package}\t${Version}\t${Architecture}\t${db:Status-Status}\n' \
@@ -167,7 +173,7 @@ RUN "${LAB_VENV}/bin/pip" freeze > /opt/lab-python-lock.txt \
         "${ZEPHYR_VERSION}" "${ZEPHYR_COMMIT}" "${RENODE_VERSION}" "${RENODE_SHA256}" \
         "${SOURCE_DATE_EPOCH}" > /opt/lab-build-args.txt \
     && test -s /opt/lab-python-lock.txt \
-    && grep -q '^west==1.4.0$' /opt/lab-python-lock.txt \
+    && grep -q '^west==1.5.0$' /opt/lab-python-lock.txt \
     && grep -q '^cmake==3.27.7$' /opt/lab-python-lock.txt
 
 # 6. The repository at the build revision. Nothing after this layer is large,
