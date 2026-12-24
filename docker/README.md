@@ -30,7 +30,20 @@ docker compose -f docker/compose.yaml run --rm lab quick
 docker compose -f docker/compose.yaml run --rm --service-ports lab serve
 ```
 
-Then open <http://localhost:8080/> for the run report. Open the retained trace on the host with the separate [ZARC-Studio vehicle viewer](https://github.com/zarc-labs/ZARC-Studio/pull/141). See the exact-revision viewer instructions in that repository.
+Then open <http://localhost:8080/> for the run report. The retained trace is
+`build/local-lab/vehicle-campaign/vehicle.jsonl`, line-delimited JSON; the browser
+that renders it is a separate ZARC-Studio tool, not part of this image. Its
+instructions live in that repository at a named file and an exact revision:
+[`legacy/vehicle/README.md` at
+`195e3fe263f76992ecc1c98d258b60f4154d7ea7`](https://github.com/zarc-labs/ZARC-Studio/blob/195e3fe263f76992ecc1c98d258b60f4154d7ea7/legacy/vehicle/README.md)
+(the commit that merged [pull request
+#141](https://github.com/zarc-labs/ZARC-Studio/pull/141), kept here only as
+provenance — a pull request thread is a discussion artifact, not a documentation
+target). Read that revision for the exact command; note that the same path is
+**absent from Studio `main` and from the `studio_commit` this repository pins**
+(`c738e7ca1e97a67ea90dc3f9d65e76531994be8d`), so the viewer is available at that
+pinned revision only and no current-revision Studio instructions exist for it.
+Everything in the container's own report stays available either way.
 
 ## What is inside the image
 
@@ -132,7 +145,7 @@ ARM64 Linux HPC guest needs a Buildroot image and a TAP bridge; it runs only in
   retained in `completion/` and the raw code stays in `steps.tsv`. A dashboard
   that cannot measure at all (exit 2 or worse) still fails the campaign.
 - `/lab/out/run/index.html` is self-contained and can be archived.
-- `serve` publishes the product report on 8080. The viewer is no longer embedded in the ZARC container; the retained `build/local-lab/vehicle-campaign/vehicle.jsonl` can be opened by the separate Studio viewer using the exact built ZARC revision. The offline snapshot and all campaign outputs remain available.
+- `serve` publishes the product report on 8080. The viewer is no longer embedded in the ZARC container; the retained `build/local-lab/vehicle-campaign/vehicle.jsonl` can be opened by the separate Studio viewer named in [Quick start](#quick-start), using the exact built ZARC revision. The offline snapshot and all campaign outputs remain available.
 
 ## Scope: what a green run means
 
