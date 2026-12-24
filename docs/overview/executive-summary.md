@@ -84,7 +84,7 @@ ZARC provides:
 ┌─────────────────────────────────────────────────────────────┐
 │                    ZARC 3.0.0 Baseline                       │
 ├─────────────────────────────────────────────────────────────┤
-│  Requirements (380)  │  Architecture (30 chapters, 20 ADRs) │
+│  Requirements (382)  │  Architecture (30 chapters, 20 ADRs) │
 ├─────────────────────────────────────────────────────────────┤
 │              Engineering Services (Python)                   │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
@@ -149,7 +149,7 @@ ZARC addresses common supply chain risks:
 | Configuration drift | Exact revision tracking |
 | Scope confusion | Explicit "NOT RUN" boundaries |
 | Tool dependency | Portable C runtime |
-| Vendor lock-in | Open standards, MIT license |
+| Vendor lock-in | Open standards; Apache-2.0 default license, MIT preserved for identified files (see [LICENSING.md](../../LICENSING.md)) |
 | Acceptance over-claiming | Separate producer/recipient authority |
 
 ## Next Steps
