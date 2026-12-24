@@ -308,14 +308,21 @@ def render_markdown(data: dict) -> str:
         "- Reaching a suite is not the same as executing it: the heavyweight aggregate campaign job is",
         "  the only executor for the count shown above, so its prerequisites bound how much of the",
         "  inventory produces evidence in a given run.",
-        "- Coverage is out of scope: `pyproject.toml` declares `[tool.coverage.run]` and",
+        "- Coverage is measured, and still has no floor. `pyproject.toml` declares",
+        "  `[tool.coverage.run]` and",
         "  `.github/dependencies/verification-requirements.txt` pins `coverage=="
         + declared_coverage_pin()
-        + "`, but no workflow",
-        "  invokes it — `grep -rnE -- '-m coverage|pytest-cov|--cov ' .github/` and",
-        "  `grep -rnE 'coverage (run|report|combine|html)' .github/` both match nothing. The one",
-        "  `--coverage` occurrence in `verify-native-core.yml` is the C `gcov` compiler flag, not a",
-        "  Python measurement, so no Python statement or branch coverage figure exists to publish.",
+        + "`.",
+        "  The `verify-coverage-ratchet` job of `verify-offline-review-gates.yml` installs",
+        "  that lock and runs `engineering.tooling.quality.measure_coverage --check`, so a",
+        "  committed floor that drops is a red consolidated run. No floor is committed yet:",
+        "  `src/engineering/tooling/quality/coverage-floor.json` records `NOT MEASURED` and",
+        "  the gate refuses rather than inventing a number, so no Python statement or branch",
+        "  coverage figure exists to publish until an admitted run bootstraps one. Nothing in",
+        "  `.github/` runs the `coverage` CLI directly (`-m coverage`, `pytest-cov`, `--cov`)",
+        "  because the measurement is driven through that module, and the one `--coverage`",
+        "  occurrence in `verify-native-core.yml` is the C `gcov` compiler flag over a single",
+        "  translation unit — a separate scope with no threshold asserted.",
     ]
     return "\n".join(lines) + "\n"
 

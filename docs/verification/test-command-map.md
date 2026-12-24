@@ -10,9 +10,9 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 |---|---|
 | `test_*.py` files in the tree | 634 |
 | of those, under `tests/` | 588 |
-| discovery rules declared in CI sources | 52 |
-| suites reached by exactly one command | 263 |
-| suites whose only command is the aggregate Python campaign | 243 |
+| discovery rules declared in CI sources | 53 |
+| suites reached by exactly one command | 262 |
+| suites whose only command is the aggregate Python campaign | 242 |
 | suites with no CI command | 1 |
 | CI source files parsed | 129 |
 
@@ -99,7 +99,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_component_delegation_gate.py` | 1 | 1 | 0 |
 | `tests/test_component_ownership_registry_gate.py` | 1 | 0 | 1 |
 | `tests/test_configuration_snapshot.py` | 1 | 0 | 1 |
-| `tests/test_coverage_measurement_gate.py` | 1 | 0 | 1 |
+| `tests/test_coverage_measurement_gate.py` | 1 | 1 | 0 |
 | `tests/test_data_subject_inventory.py` | 1 | 0 | 1 |
 | `tests/test_declaration_conformance_fixtures.py` | 1 | 0 | 1 |
 | `tests/test_deep_obligation_trace.py` | 1 | 1 | 0 |
@@ -278,6 +278,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/local_exchange` | `` | `test_*.py` | `.github/workflows/verify-local-engineering.yml` |
 | `src/runtime/core/bindings/canfd` | `src/runtime/core/bindings/canfd` | `test_verify_metrics.py` | `.github/workflows/verify-native-binding.yml` |
 | `src/runtime/core/zephyr` | `src/runtime/core/zephyr` | `test_verify_execution_dependencies.py` | `.github/workflows/verify-native-core.yml` |
+| `tests` | `` | `test_coverage_measurement_gate.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests` | `` | `test_free_quota_gate.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests` | `` | `test_freeze_readiness_gate.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests` | `` | `test_hosting_capacity.py` | `.github/workflows/verify-offline-review-gates.yml` |
@@ -327,9 +328,16 @@ per-suite executor list is in `test-command-map.json`.
 - Reaching a suite is not the same as executing it: the heavyweight aggregate campaign job is
   the only executor for the count shown above, so its prerequisites bound how much of the
   inventory produces evidence in a given run.
-- Coverage is out of scope: `pyproject.toml` declares `[tool.coverage.run]` and
-  `.github/dependencies/verification-requirements.txt` pins `coverage==7.16.2`, but no workflow
-  invokes it — `grep -rnE -- '-m coverage|pytest-cov|--cov ' .github/` and
-  `grep -rnE 'coverage (run|report|combine|html)' .github/` both match nothing. The one
-  `--coverage` occurrence in `verify-native-core.yml` is the C `gcov` compiler flag, not a
-  Python measurement, so no Python statement or branch coverage figure exists to publish.
+- Coverage is measured, and still has no floor. `pyproject.toml` declares
+  `[tool.coverage.run]` and
+  `.github/dependencies/verification-requirements.txt` pins `coverage==7.16.2`.
+  The `verify-coverage-ratchet` job of `verify-offline-review-gates.yml` installs
+  that lock and runs `engineering.tooling.quality.measure_coverage --check`, so a
+  committed floor that drops is a red consolidated run. No floor is committed yet:
+  `src/engineering/tooling/quality/coverage-floor.json` records `NOT MEASURED` and
+  the gate refuses rather than inventing a number, so no Python statement or branch
+  coverage figure exists to publish until an admitted run bootstraps one. Nothing in
+  `.github/` runs the `coverage` CLI directly (`-m coverage`, `pytest-cov`, `--cov`)
+  because the measurement is driven through that module, and the one `--coverage`
+  occurrence in `verify-native-core.yml` is the C `gcov` compiler flag over a single
+  translation unit — a separate scope with no threshold asserted.

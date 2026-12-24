@@ -1,18 +1,27 @@
 # SPDX-License-Identifier: Apache-2.0
 """Prove the Python coverage gate measures, refuses and ratchets correctly.
 
-coverage.py is not installed on the review host and this programme does not
-install anything locally, so the real measurement is NOT MEASURED and must come
-from CI. That is why this file exists: every branch that could silently turn the
-gate into decoration is exercised against a stub backend, so the logic is
-verified even where the number cannot be.
+The accepted measurement is NOT MEASURED as a floor and must come from the admitted
+environment, because that is the one whose coverage.py version is pinned in
+`.github/dependencies/verification-requirements.txt`; a number measured on whatever
+version a host happens to have is not the number the floor claims. That is why this
+file exists: every branch that could silently turn the gate into decoration is
+exercised against a stub backend, so the logic is verified even where the number
+cannot be.
 
 What is proven below: a missing coverage.py is a refusal rather than a pass or a
 zero; a selection that collects or runs zero tests is refused; a non-green
 selection is refused instead of averaged; an unrecorded floor is refused so
 `coverage-floor.json` cannot hide a never-measured claim; the floor rises and
-never falls in either write mode; a breach fails with exit 1 and still emits its
-report; and the bounded test list is real rather than fictional.
+never falls in either write mode; a breach fails with exit 1 on both the assumed
+and the measured path and still emits its report; every recorded floor carries
+the revision, toolchain, numerator, denominator and skip count that produced it
+while the native gcov scope stays NOT MEASURED; and the admitted workflow leg that
+runs this gate is pinned so it cannot be deleted into silence.
+
+The bounded test list is real rather than fictional, and it is exercised here only
+through the probe module: the gate's own arithmetic is what this file tests, while
+the number the list produces is a CI result.
 """
 from __future__ import annotations
 
@@ -20,6 +29,7 @@ from contextlib import contextmanager
 import io
 import json
 from pathlib import Path
+import platform
 import sys
 import tempfile
 import unittest
@@ -273,6 +283,27 @@ class MeasurementTests(unittest.TestCase):
                 sys.path.remove(tmp)
         self.assertIn("not green", str(caught.exception))
 
+    def test_the_refusal_names_the_ungreen_case(self):
+        # The gate swallows the runner's output on purpose, so a refusal that only counts
+        # errors leaves a CI reader to re-run the whole selection to find the culprit.
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp) / "named_failure_pkg"
+            package.mkdir()
+            (package / "__init__.py").write_text("", encoding="utf-8")
+            (package / "test_named.py").write_text(
+                "import unittest\n\n\nclass Named(unittest.TestCase):\n"
+                "    def test_breaks(self):\n        raise RuntimeError('boom')\n",
+                encoding="utf-8")
+            sys.path.insert(0, tmp)
+            try:
+                with fake_backend():
+                    with self.assertRaises(gate.Refused) as caught:
+                        gate.measure(ROOT, ("named_failure_pkg.test_named",), Path(tmp))
+            finally:
+                sys.path.remove(tmp)
+        self.assertIn("named_failure_pkg.test_named.Named.test_breaks",
+                      str(caught.exception))
+
 
 class FloorAndRatchetTests(unittest.TestCase):
     def test_unmeasured_floor_is_refused(self):
@@ -354,6 +385,130 @@ class FloorAndRatchetTests(unittest.TestCase):
             self.assertIn("never writes the floor", err)
             self.assertEqual(floor.read_text("utf-8"), before)
 
+    def test_a_measured_regression_exits_nonzero(self):
+        # The ratchet's refusal path through the measurement branch rather than through
+        # --assume-percent: coverage.py reports less than the committed floor, so the
+        # admitted leg must fail. This is the case the issue asks the gate to refuse.
+        # The selection is narrowed to the probe module because this case is about the
+        # verdict a measurement earns, not about which modules are named: running the
+        # whole bounded set here would make one unit test cost the full suite's minutes.
+        with fake_backend(), patch.object(gate, "SELECTED_TESTS", PROBE_TESTS), \
+                tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            floor = floor_file(root, "MEASURED", 80.0)
+            before = floor.read_text("utf-8")
+            code, _, _ = run_gate(["--check", "--root", str(ROOT), "--floor", str(floor),
+                                   "--report-dir", str(root / "r")])
+            self.assertEqual(code, 1, "a measured drop below the floor must not exit clean")
+            report = json.loads((root / "r" / gate.GATE_JSON_NAME).read_text("utf-8"))
+            self.assertEqual(report["verdict"], "FAIL")
+            self.assertEqual(report["measurement_source"], "coverage.py")
+            self.assertEqual(report["measurement"]["covered_lines"], 85)
+            self.assertEqual(report["measurement"]["num_statements"], 200)
+            self.assertEqual(floor.read_text("utf-8"), before,
+                             "a failing measurement never rewrites the floor")
+
+    def test_check_is_the_default_and_names_the_same_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            floor = floor_file(root, "MEASURED", 50.0)
+            explicit = run_gate(["--check", "--assume-percent", "75.0", "--root", str(root),
+                                 "--floor", str(floor), "--report-dir", str(root / "a")])
+            default = run_gate(["--assume-percent", "75.0", "--root", str(root),
+                               "--floor", str(floor), "--report-dir", str(root / "b")])
+            self.assertEqual(explicit[0], default[0])
+            for folder in ("a", "b"):
+                report = json.loads((root / folder / gate.GATE_JSON_NAME).read_text("utf-8"))
+                self.assertEqual(report["verdict"], "PASS")
+                self.assertFalse(report["floor_write"]["changed"])
+
+    def test_a_write_mode_named_next_to_check_is_refused(self):
+        # Ambiguity about whether the caller wants a read or a write is not resolved by
+        # precedence; guessing which one was meant is how a floor moves unintentionally.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            floor = floor_file(root, "MEASURED", 50.0)
+            before = floor.read_text("utf-8")
+            for flag in ("--bootstrap", "--ratchet"):
+                with self.subTest(flag=flag):
+                    code, _, err = run_gate(["--check", flag, "--assume-percent", "75.0",
+                                             "--root", str(root), "--floor", str(floor),
+                                             "--report-dir", str(root / "r")])
+                    self.assertEqual(code, 2)
+                    self.assertIn("cannot be combined", err)
+                    self.assertEqual(floor.read_text("utf-8"), before)
+
+
+class MeasurementProvenanceTests(unittest.TestCase):
+    """A floor without the revision and toolchain that produced it is not evidence."""
+
+    def test_the_revision_resolves_to_a_full_commit(self):
+        value = gate.resolve_revision(ROOT)
+        self.assertEqual(len(value), 40, f"expected a full commit, got {value!r}")
+        self.assertTrue(all(c in "0123456789abcdef" for c in value))
+
+    def test_an_unreadable_revision_is_unknown_rather_than_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(gate.resolve_revision(Path(tmp)), "unknown")
+
+    def test_the_measurement_carries_its_environment(self):
+        with fake_backend(), tempfile.TemporaryDirectory() as tmp:
+            result = gate.measure(ROOT, PROBE_TESTS, Path(tmp))
+        self.assertEqual(result.revision, gate.resolve_revision(ROOT))
+        self.assertEqual(result.python_version, platform.python_version())
+        self.assertEqual(result.runner_platform,
+                         f"{platform.system()}-{platform.machine()}")
+        self.assertEqual(result.skipped, 0)
+
+    def test_a_bootstrap_records_the_measurement_provenance(self):
+        # DoD for #1663: the record carries numerator, denominator, toolchain, exact
+        # commit and counts of skips, not just a bare percentage.
+        with fake_backend(), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            floor = floor_file(root)
+            measured = gate.Measurement(percent=61.27, covered_lines=85, num_statements=200,
+                                        tests_run=143, coverage_version="7.16.2", skipped=3,
+                                        revision="a" * 40, python_version="3.12.11",
+                                        runner_platform="Linux-x86_64")
+            outcome = gate.ratchet(floor, gate.load_floor(floor), measured, "bootstrap")
+            self.assertTrue(outcome["changed"])
+            written = json.loads(floor.read_text("utf-8"))
+        entry = written["history"][-1]
+        self.assertEqual(entry["line_floor"], 61.3)
+        for key, want in (("covered_lines", 85), ("num_statements", 200), ("skipped", 3),
+                          ("revision", "a" * 40), ("python_version", "3.12.11"),
+                          ("runner_platform", "Linux-x86_64"), ("coverage_version", "7.16.2")):
+            self.assertEqual(entry[key], want, f"history lost {key}")
+        self.assertEqual(written["measurement"]["python_line_percent"], 61.27)
+        self.assertEqual(written["measurement"]["python_provenance"]["revision"], "a" * 40)
+
+    def test_recording_python_coverage_leaves_the_native_scope_unmeasured(self):
+        # The native figure is a separate scope: gcov runs over one C translation unit in
+        # `.github/workflows/verify-native-core.yml` with no threshold, so a Python
+        # bootstrap must not imply anything about it.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "coverage-floor.json"
+            path.write_text(json.dumps({"schema": gate.FLOOR_SCHEMA, "status": "NOT MEASURED",
+                                        "line_floor": None, "history": [],
+                                        "measurement": {"native_gcov_percent": "NOT MEASURED",
+                                                        "python_line_percent": "NOT MEASURED"}}),
+                            encoding="utf-8")
+            gate.ratchet(path, gate.load_floor(path), measurement(61.27), "bootstrap")
+            written = json.loads(path.read_text("utf-8"))
+        self.assertEqual(written["measurement"]["native_gcov_percent"], "NOT MEASURED")
+        self.assertEqual(written["measurement"]["python_line_percent"], 61.27)
+
+    def test_a_measurement_without_provenance_records_unknown_not_zero(self):
+        # `measurement()` below omits the provenance fields on purpose: the record must
+        # say `unknown` rather than invent a revision or a skip count.
+        with tempfile.TemporaryDirectory() as tmp:
+            floor = floor_file(Path(tmp))
+            gate.ratchet(floor, gate.load_floor(floor), measurement(61.27), "bootstrap")
+            entry = json.loads(floor.read_text("utf-8"))["history"][-1]
+        self.assertEqual(entry["revision"], "unknown")
+        self.assertEqual(entry["python_version"], "unknown")
+        self.assertEqual(entry["skipped"], 0)
+
 
 class BoundedSelectionTests(unittest.TestCase):
     """The gate is a claim about named modules, so the names must be real."""
@@ -376,6 +531,50 @@ class BoundedSelectionTests(unittest.TestCase):
         document = json.loads((ROOT / gate.FLOOR_REL).read_text(encoding="utf-8"))
         self.assertEqual(document["selected_test_modules"],
                          "engineering.tooling.quality.measure_coverage.SELECTED_TESTS")
+
+
+class AdmittedInvocationTests(unittest.TestCase):
+    """The ratchet must stay wired into the environment that runs the tests.
+
+    Every case above proves the gate's arithmetic. None of them proves that anything
+    invokes it: the finding this module exists to close was a policy with no admitted
+    measurement behind it, and a gate wired to nothing looks exactly like a gate that
+    passes. These assertions read the workflow text, the same way
+    `tests/test_offline_gate_selection_parity.py` pins the shared workflow's selection,
+    so deleting the leg fails a test rather than quietly restoring the old state.
+    """
+
+    WORKFLOW = ROOT / ".github" / "workflows" / "verify-offline-review-gates.yml"
+    CONSOLIDATED = ROOT / ".github" / "workflows" / "main-verification.yml"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = cls.WORKFLOW.read_text(encoding="utf-8")
+        cls.job = cls.text.split("  verify-coverage-ratchet:", 1)
+        assert len(cls.job) == 2, "the coverage ratchet leg is absent from the shared workflow"
+        cls.body = cls.job[1].split("\n  verify-", 1)[0]
+
+    def test_the_leg_runs_the_ratchet_in_check_mode(self):
+        self.assertIn("engineering.tooling.quality.measure_coverage --check", self.body)
+        self.assertIn("inputs.selection == 'verify-coverage-ratchet'", self.text)
+
+    def test_the_leg_installs_the_pinned_lock_as_its_only_version_authority(self):
+        # The version authority is the committed lock, never an unpinned index pull.
+        self.assertIn("-r .github/dependencies/verification-requirements.txt", self.body)
+        self.assertIn("--require-hashes", self.body)
+        install = [line for line in self.body.splitlines() if "pip install" in line]
+        self.assertTrue(install, "the leg installs no coverage tool at all")
+
+    def test_the_leg_does_not_swallow_a_refusal(self):
+        # `|| true` here would relocate the failure into silence, which is the exact
+        # defect `verify-priority-batch.yml` documents for its own CAN step.
+        self.assertNotIn("|| true", self.body)
+        self.assertNotIn("continue-on-error", self.body)
+        self.assertIn("exit 1", self.body)
+
+    def test_the_leg_is_reachable_from_the_consolidated_run(self):
+        self.assertIn("verify-offline-review-gates.yml",
+                      self.CONSOLIDATED.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

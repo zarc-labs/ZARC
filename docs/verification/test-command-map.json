@@ -361,8 +361,8 @@
       "suites": 1
     },
     "tests/test_coverage_measurement_gate.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_data_subject_inventory.py": {
@@ -1300,6 +1300,14 @@
       "pattern": "test_socketcan_frame_dimensions.py",
       "source": ".github/workflows/verify-offline-review-gates.yml",
       "start": "tests/simulation",
+      "top": ""
+    },
+    {
+      "command": "run: python3 -B -m unittest discover -s tests -t . -p test_coverage_measurement_gate.py -v",
+      "kind": "unittest-discover",
+      "pattern": "test_coverage_measurement_gate.py",
+      "source": ".github/workflows/verify-offline-review-gates.yml",
+      "start": "tests",
       "top": ""
     },
     {
@@ -3392,7 +3400,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_coverage_measurement_gate.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
     ],
     "tests/test_data_subject_inventory.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3920,12 +3929,12 @@
   },
   "totals": {
     "ci_source_files": 129,
-    "discovery_rules": 52,
+    "discovery_rules": 53,
     "suites": 634,
-    "suites_only_in_aggregate_campaign": 243,
+    "suites_only_in_aggregate_campaign": 242,
     "suites_under_tests": 588,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 263
+    "suites_with_one_executor": 262
   },
   "uncovered_unexempt": []
 }
