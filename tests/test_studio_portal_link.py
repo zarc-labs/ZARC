@@ -7,14 +7,23 @@ from unittest.mock import patch
 
 from website import build, studio_page
 
+from tests.test_site_verification import make_site
+
+# Commit 9b0922b4d made the portal cite every repository path at the revision it
+# was built from, so `studio_page.studio` now reads the builder's required
+# `Site.checkout` field (website/data.py). A bare object() no longer stands in
+# for a site: it raised AttributeError before any markup was produced.
+CHECKOUT = "0123456789abcdef0123456789abcdef01234567"
+
 
 class StudioPortalLinkTests(unittest.TestCase):
     def test_external_workspace_and_legacy_compatibility(self):
         with patch.object(studio_page, "status_tags", return_value=""), \
                 patch.object(studio_page, "page", side_effect=lambda *args, **kwargs: kwargs["body"]):
-            markup = studio_page.studio(object())
+            markup = studio_page.studio(make_site(checkout=CHECKOUT))
         self.assertIn('href="https://github.com/zarc-labs/ZARC-Studio"', markup)
         self.assertIn("/legacy/portal", markup)
+        self.assertIn(f"ZARC/blob/{CHECKOUT}/simulation/virtual-lab", markup)
         self.assertNotIn('id="workspace-editor"', markup)
         self.assertNotIn('id="studio-project"', markup)
         self.assertNotIn("studio-workspace.js", markup)
