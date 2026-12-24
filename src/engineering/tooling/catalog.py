@@ -189,6 +189,7 @@ TOOLS = {
     # when it is absent rather than reporting a vacuous pass.
     "check_tooling_surface": Tool("quality", "engineering.tooling.quality.check_tooling_surface", True),
     "measure_coverage": Tool("quality", "engineering.tooling.quality.measure_coverage", True),
+    "skip_budget": Tool("quality", "engineering.tooling.quality.skip_budget", True),
 }
 
 # Explicit aliases for the common developer operations; no arbitrary module execution.
