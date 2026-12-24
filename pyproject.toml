@@ -48,6 +48,17 @@ include = ["engineering*", "website*"]
 exclude = ["runtime*"]
 namespaces = false
 
+[tool.setuptools.package-data]
+# PEP 561: type checkers read a package's annotations only when the installed
+# distribution carries an in-package `py.typed` marker. The surface roots are
+# annotated in bulk (measured: 146 modules under src/ carry
+# `from __future__ import annotations`; src/engineering/oaif2/ is 94 of 94), so
+# the markers ship with them. Package data is declared per root because the
+# default build installs .py files only. Tests:
+# tests/test_distribution_packaging.py (PackagingBoundaryTests, WheelContentTests).
+engineering = ["py.typed"]
+website = ["py.typed"]
+
 [tool.coverage.run]
 branch = true
 source = ["engineering"]

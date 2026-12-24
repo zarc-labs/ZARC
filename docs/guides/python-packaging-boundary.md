@@ -87,9 +87,16 @@ distribution and asserts:
    `engineering/platform/__init__.py`.
 4. Nothing else is installed: the installed roots are exactly `engineering` and
    `website`, no `tests/`, `docs/`, `simulation/`, `interfaces/` or
-   `src/runtime/` content, the installed entries are Python modules only, and
-   the `zarc` console script target resolves inside the wheel.
-5. The source distribution contains the same package tree, excludes
+   `src/runtime/` content, every installed entry is a Python module or one of
+   the two declared PEP 561 markers, and the `zarc` console script target
+   resolves inside the wheel.
+5. The installed surface is typed surface. `src/engineering/py.typed` and
+   `src/website/py.typed` exist, are named by `[tool.setuptools.package-data]`,
+   appear in the built wheel and in its `RECORD`, and are empty files. A type
+   checker reads a wheel's annotations only through that marker, so the
+   annotated modules in the checkout would otherwise reach a consumer as
+   untyped; the declaration is what makes `pip install` carry the annotations.
+6. The source distribution contains the same package tree, excludes
    `src/runtime/`, and adds nothing beyond the documented allowance. The
    source archive may include `LICENSE-MIT`, the retained notice for legacy
    material distributed under the original MIT grant; it is not an installed

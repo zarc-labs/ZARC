@@ -122,6 +122,38 @@ def repo_find_table():
     return find_table((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
 
+def package_data_table():
+    """The [tool.setuptools.package-data] mapping, read the way the build reads it.
+
+    Parsed from the declaration rather than from a built artifact so the claim is
+    checkable without a build backend; ``WheelContentTests`` proves the same
+    mapping against the built wheel. The fallback mirrors ``find_table`` because
+    CPython 3.10 ships no TOML reader.
+    """
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    if tomllib is not None:
+        table = tomllib.loads(text).get("tool", {}).get("setuptools", {})
+        return table.get("package-data", {})
+    block = re.search(r"^\[tool\.setuptools\.package-data\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    if block is None:
+        return {}
+    found = {}
+    for line in block.group(1).splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip()
+        if key:
+            found[key] = ast.literal_eval(value)
+    return found
+
+
+# A PEP 561 in-package marker: the only mechanism by which an installed package
+# may advertise its annotations. Without it mypy and pyright treat the
+# distribution as untyped no matter how many modules carry annotations.
+TYPED_MARKERS = tuple(f"{name}/py.typed" for name in SURFACE_ROOTS)
+
+
 def discover(where, find):
     """The packages the configured build would install from a source root."""
     return set(find_packages(where=where, include=tuple(find.get("include", ())),
@@ -375,6 +407,24 @@ class PackagingBoundaryTests(unittest.TestCase):
                 self.assertFalse([package for package in discover(SRC, repo_find_table())
                                   if package.split(".")[0] == name])
 
+    def test_typed_markers_exist_for_both_surface_roots(self):
+        """PEP 561: a marker file inside the top-level package, or no typing at all."""
+        for path in TYPED_MARKERS:
+            with self.subTest(marker=path):
+                marker = SRC / path
+                self.assertTrue(marker.is_file(),
+                                f"src/{path} is absent, so the installed {path.split('/')[0]} "
+                                "package advertises no type information to mypy or pyright")
+                self.assertEqual(marker.stat().st_size, 0,
+                                 f"src/{path} must stay an empty PEP 561 marker")
+        declared = package_data_table()
+        for path in TYPED_MARKERS:
+            package, _, name = path.partition("/")
+            with self.subTest(package=package):
+                self.assertEqual(declared.get(package), [name],
+                                 f"[tool.setuptools.package-data] does not declare {path}, so the "
+                                 "build ships only .py files and the marker stays in the checkout")
+
 
 class WheelContentTests(unittest.TestCase):
     """What the built install artifact actually contains."""
@@ -417,9 +467,16 @@ class WheelContentTests(unittest.TestCase):
         with zipfile.ZipFile(artifact("wheel")) as archive:
             entries = set(archive.namelist())
         installed = {name for name in entries if ".dist-info" not in name}
-        self.assertTrue(all(name.endswith(".py") for name in installed),
-                        "the wheel installs content that is not a Python module: "
-                        + ", ".join(sorted(n for n in installed if not n.endswith(".py"))))
+        # Non-module content is allowed only as a declared PEP 561 marker; anything
+        # else that entered the wheel arrived by accident rather than by declaration.
+        unexpected = sorted(name for name in installed
+                            if not name.endswith(".py") and name not in TYPED_MARKERS)
+        self.assertEqual(unexpected, [],
+                         "the wheel installs content that is neither a Python module nor a "
+                         "declared PEP 561 marker: " + ", ".join(unexpected))
+        self.assertTrue(set(TYPED_MARKERS) <= installed,
+                        "the wheel dropped its PEP 561 typing markers; the declared package data "
+                        "is not reaching the install artifact")
         # The two documents inside src/engineering/services stay checkout-only;
         # no package data is declared for them.
         self.assertNotIn("engineering/services/README.md", installed)
@@ -429,6 +486,15 @@ class WheelContentTests(unittest.TestCase):
         shipped = wheel_modules(artifact("wheel"))
         self.assertTrue(shipped <= wheel_record(artifact("wheel")),
                         "RECORD does not list every installed module")
+
+    def test_record_lists_the_typed_markers(self):
+        """pip installs what RECORD names, so a marker outside RECORD never lands on disk."""
+        record = wheel_record(artifact("wheel"))
+        for path in TYPED_MARKERS:
+            with self.subTest(marker=path):
+                self.assertIn(path, record,
+                              f"{path} is not in the wheel RECORD, so an installed tree has no "
+                              "type information even though the checkout does")
 
 
 class SdistContentTests(unittest.TestCase):
