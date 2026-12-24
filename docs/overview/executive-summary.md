@@ -36,10 +36,17 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 | Aspect | Status | Notes |
 |--------|--------|-------|
 | Requirements | **PENDING** approval | 382 requirements, 46 clauses |
-| Architecture | **DRAFT** | 30 chapters, 20 ADRs |
+| Architecture | **DRAFT** | 28 numbered chapters, 20 ADRs |
 | Implementation | **CANDIDATE** | H0 prototype exists; see [integration status](../verification/integration-status.md) |
 | Product acceptance | **NOT RUN** | Development results are not recipient acceptance |
 | Conformance | **C0** | Candidate level |
+
+The architecture counts above are the inventory under `docs/architecture/`: 28 numbered chapter files
+(the sequence skips 18 and 19) and 20 decision records under `adr/`. The deliverable register in the
+[architecture README](../architecture/README.md) lists 30 rows `ARC-001`–`ARC-030` because `ARC-018` and
+`ARC-019` name the `adr/` and `traceability/` directories instead of numbered chapter files; a register
+row is not a chapter. `tests/test_architecture_verification.py` asserts the chapter and ADR counts stated
+here against the tree.
 
 This baseline is suitable for:
 - Architecture review and feedback
@@ -84,7 +91,7 @@ ZARC provides:
 ┌─────────────────────────────────────────────────────────────┐
 │                    ZARC 3.0.0 Baseline                       │
 ├─────────────────────────────────────────────────────────────┤
-│  Requirements (380)  │  Architecture (30 chapters, 20 ADRs) │
+│  Requirements (380)  │  Architecture (28 chapters, 20 ADRs) │
 ├─────────────────────────────────────────────────────────────┤
 │              Engineering Services (Python)                   │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
