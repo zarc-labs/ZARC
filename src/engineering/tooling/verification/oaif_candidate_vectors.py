@@ -14,6 +14,12 @@ import pathlib
 from engineering.tooling.verification import oaif_candidate_authority as A
 
 ROOT = A.authority_root()
+def require(condition, message):
+    """Non-removable invariant guard: `assert` vanishes under `python -O`, which would
+    leave this module reporting a census it never checked. The exception type matches
+    what the statement already raised, so only removability changes (PRD-326)."""
+    if not condition:
+        raise AssertionError(message)
 REPO = pathlib.Path(__file__).resolve().parents[4]
 OUT = REPO / "tests/fixtures/oaif-200/vectors.json"
 VECTOR_REL = OUT.relative_to(REPO).as_posix()
@@ -322,7 +328,8 @@ def build_document() -> dict:
         if entry["state"] == "EXECUTABLE_SLICE":
             kinds[entry["exercise_kind"]] = kinds.get(entry["exercise_kind"], 0) + 1
         else:
-            assert entry["exercise_kind"] is None and entry["profile"] is None, entry["id"]
+            require(entry["exercise_kind"] is None and entry["profile"] is None,
+                    f"non-executable catalog entry {entry['id']} carries a kind or profile")
     catalog_bytes = (ROOT / "bindings/catalog.json").read_bytes()
     vectors.append({
         "id": "T-01", "class": "truthfulness", "rules": ["R-CATALOG"],
@@ -360,13 +367,14 @@ def build_document() -> dict:
     for rule_id, rule in RULES.items():
         if rule["source"].startswith("specification/"):
             number = int(rule["source"].rsplit(":", 1)[1])
-            assert rule["quote"] in line(number), (rule_id, rule["source"])
+            require(rule["quote"] in line(number), f"{rule_id}: quote not at {rule['source']}")
         else:
             document = A.loads((ROOT / rule["source"]).read_text(encoding="utf-8"))
             pointer = rule["fact"]
             for index in range(0, len(pointer), 2):
                 got = resolve(document, pointer[index])
-                assert got == pointer[index + 1], (rule_id, pointer[index], got)
+                require(got == pointer[index + 1],
+                        f"{rule_id}: pointer {pointer[index]!r} resolves to {got!r}")
 
     document = {
         "schema": "oaif.candidate-vectors/1",

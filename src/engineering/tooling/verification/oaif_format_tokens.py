@@ -51,6 +51,12 @@ from engineering.tooling.verification import oaif_candidate_authority as A
 from engineering.tooling.verification import oaif_candidate_vectors as V
 
 ROOT = A.authority_root()
+def require(condition, message):
+    """Non-removable invariant guard: `assert` vanishes under `python -O`, which would
+    leave this module reporting a census it never checked. The exception type matches
+    what the statement already raised, so only removability changes (PRD-326)."""
+    if not condition:
+        raise AssertionError(message)
 REPO = pathlib.Path(__file__).resolve().parents[4]
 FIXTURE_OUT = REPO / "tests" / "fixtures" / "oaif-200" / "format-tokens.json"
 FIXTURE_REL = FIXTURE_OUT.relative_to(REPO).as_posix()
@@ -482,12 +488,13 @@ def scan_census() -> dict:
         token, _document = schema_const("schemas/" + name.name)
         if isinstance(token, str):
             schema_tokens[token] = "schemas/" + name.name
-    assert frozenset(instances) == EXPECTED_INSTANCE_TOKENS, (
-        "vendored instance format tokens moved away from the ten this record covers: "
-        + repr(sorted(set(instances) ^ EXPECTED_INSTANCE_TOKENS)))
+    require(frozenset(instances) == EXPECTED_INSTANCE_TOKENS,
+            "vendored instance format tokens moved away from the ten this record covers: "
+            + repr(sorted(set(instances) ^ EXPECTED_INSTANCE_TOKENS)))
     only = frozenset(schema_tokens) - frozenset(instances)
-    assert only == EXPECTED_SCHEMA_ONLY_TOKENS, (
-        "schema-declared tokens without instances moved: " + repr(sorted(only ^ EXPECTED_SCHEMA_ONLY_TOKENS)))
+    require(only == EXPECTED_SCHEMA_ONLY_TOKENS,
+            "schema-declared tokens without instances moved: "
+            + repr(sorted(only ^ EXPECTED_SCHEMA_ONLY_TOKENS)))
     tokens = []
     for token in sorted(instances):
         paths = instances[token]
@@ -644,8 +651,9 @@ def _authored_text(token: str) -> tuple[dict, str]:
     document = dict(SYNTHETIC_DOCS[token])
     text = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
     canonical_order = sorted(document, key=lambda key: [ord(ch) for ch in key])
-    assert list(document) != canonical_order, token + " authored order is already canonical"
-    assert '"format":"' + token + '"' in text, token
+    require(list(document) != canonical_order,
+            token + " authored order is already canonical")
+    require('"format":"' + token + '"' in text, token)
     return document, text
 
 
