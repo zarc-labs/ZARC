@@ -10,7 +10,7 @@ from .generate_independent_review_pack import ROOT, pack
 from .generate_implementation_register import make, make_bidirectional_trace, make_test_trace
 from .reconcile_completion import reconcile
 from ..tooling.pipeline.assess_implementation import (
-    ASSESSMENT_PATH, review_trees, reviewed_rows, tracked_blobs,
+    ASSESSMENT_PATH, rename_lineage_resolver, review_trees, reviewed_rows, tracked_blobs,
 )
 from ..tooling.pipeline.deep_obligation_trace import audit
 
@@ -39,7 +39,8 @@ def main():
     allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
     blobs = tracked_blobs(ROOT)
     document = json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8"))
-    reviews = reviewed_rows(result, document, blobs, review_trees(ROOT, document))
+    reviews = reviewed_rows(result, document, blobs, review_trees(ROOT, document),
+                            lineage=rename_lineage_resolver(ROOT))
     completion = None
     if args.execution:
         completion = reconcile(result, json.loads(args.execution.read_text(encoding="utf-8")))

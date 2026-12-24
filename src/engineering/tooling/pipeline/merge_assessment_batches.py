@@ -98,7 +98,8 @@ def merge_batches(register, current, batches, blobs, validate, supersede=(), anc
 
 
 def main():
-    from .assess_implementation import ASSESSMENT_PATH, reviewed_rows, tracked_blobs, review_trees
+    from .assess_implementation import (ASSESSMENT_PATH, rename_lineage_resolver, reviewed_rows,
+                                        tracked_blobs, review_trees)
     # Absolute targets for the two pipeline modules: neither exists in this package, and the only
     # import of them in this directory is already absolute (assess_implementation.py:13). Measured
     # before this change, `python -m <this module> --help` raised ModuleNotFoundError for
@@ -120,8 +121,9 @@ def main():
     inputs = [load_document(path) for path in args.batch]
     trees = review_trees(root, {"records": [record for document in [current, *[item[0] for item in inputs]]
                                              for record in document["records"]]})
+    lineage = rename_lineage_resolver(root)
     def validate(register, document, blobs):
-        return reviewed_rows(register, document, blobs, trees)
+        return reviewed_rows(register, document, blobs, trees, lineage=lineage)
     def ancestry(before, after):
         return subprocess.run(["git", "merge-base", "--is-ancestor", before, after], cwd=root,
                               capture_output=True, check=False).returncode == 0
