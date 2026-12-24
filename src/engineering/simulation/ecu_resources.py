@@ -10,6 +10,16 @@ import subprocess
 
 from engineering.local_exchange.serialization import load_json, sha256_object, write_json
 
+# Every external process this gate starts is bounded [PRD-333]; see the same note in
+# ecu_coverage.py for why engineering.tooling.run_bounded cannot be imported here.
+GIT_TIMEOUT_SECONDS = 60
+
+
+def git_output(arguments, root):
+    """Bounded `git` read returning stripped stdout; a stall raises subprocess.TimeoutExpired."""
+    return subprocess.run(arguments, cwd=root, text=True, capture_output=True,
+                          check=True, timeout=GIT_TIMEOUT_SECONDS).stdout.strip()
+
 MAX_ELF = 16 * 1024 * 1024
 HEADER = struct.Struct("<16sHHIIIIIHHHHHH")
 PROGRAM = struct.Struct("<IIIIIIII")
@@ -226,10 +236,9 @@ def main():
         if (args.output.exists() or not args.output.resolve().is_relative_to(root / "build")
                 or args.output.resolve().is_relative_to(args.bundle.resolve())):
             raise ValueError("output must be a new build record outside the bundle")
-        if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
-                                   cwd=root, text=True):
+        if git_output(["git", "status", "--porcelain", "--untracked-files=no"], root):
             raise ValueError("tracked checkout changes")
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        commit = git_output(["git", "rev-parse", "HEAD"], root)
         report = measure_bundle(args.bundle, args.expected_digest, commit)
         if (args.allocation is None) != (args.allocation_sha256 is None):
             raise ValueError("allocation and expected fingerprint must be supplied together")
@@ -238,9 +247,8 @@ def main():
                     args.allocation.stat().st_size > 1024 * 1024):
                 raise ValueError("allocation file outside input bounds")
             report = apply_allocations(report, load_json(args.allocation), args.allocation_sha256)
-        if (subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip() != commit
-                or subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
-                                           cwd=root, text=True)):
+        if (git_output(["git", "rev-parse", "HEAD"], root) != commit
+                or git_output(["git", "status", "--porcelain", "--untracked-files=no"], root)):
             raise ValueError("checkout changed during measurement")
         write_json(args.output, report)
     except (OSError, ValueError, KeyError, TypeError) as exc:

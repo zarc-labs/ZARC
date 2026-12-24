@@ -28,9 +28,17 @@ import argparse
 import datetime
 import hashlib
 import json
-import subprocess
 import tempfile
 from pathlib import Path
+
+from engineering.tooling import run_bounded
+
+# Every external process this gate starts is bounded: a hung git or ssh-keygen must
+# surface as a named timeout inside this run, not as an unexplained stall.
+GIT_TIMEOUT_SECONDS = 120
+SIGNATURE_TIMEOUT_SECONDS = 120
+# The requirements verifier is itself a gate, so it gets the largest budget here.
+VERIFIER_TIMEOUT_SECONDS = 1800
 
 APPROVAL = Path("docs/requirements/approval.json")
 MANIFEST = Path("docs/requirements/manifest.json")
@@ -60,8 +68,9 @@ def utc_now():
 
 
 def git(root, *arguments):
-    return subprocess.run(["git", *arguments], cwd=root, text=True,
-                          capture_output=True, check=True).stdout.strip()
+    return run_bounded(["git", *arguments], cwd=root, text=True,
+                       capture_output=True, check=True,
+                       timeout=GIT_TIMEOUT_SECONDS).stdout.strip()
 
 
 def verify_signature(decision, signature, signers):
@@ -69,10 +78,11 @@ def verify_signature(decision, signature, signers):
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "decision.sig"
         path.write_text(signature, encoding="utf-8")
-        check = subprocess.run(
+        check = run_bounded(
             ["ssh-keygen", "-Y", "verify", "-f", str(signers), "-I", decision["signer"],
              "-n", NAMESPACE, "-s", str(path)],
-            check=False, input=canonical(decision), capture_output=True)
+            check=False, input=canonical(decision), capture_output=True,
+            timeout=SIGNATURE_TIMEOUT_SECONDS)
     return check
 
 
@@ -100,8 +110,9 @@ def status(root):
         # The verifier is the authority; it recomputes digests as well as the signature.
         verifier = root / VERIFIER
         if verifier.is_file():
-            run = subprocess.run(["python", str(verifier), "--require-approved"], cwd=root,
-                                 check=False, capture_output=True)
+            run = run_bounded(["python", str(verifier), "--require-approved"], cwd=root,
+                              check=False, capture_output=True,
+                              timeout=VERIFIER_TIMEOUT_SECONDS)
             result["signature_verification"] = "PASS" if run.returncode == 0 else "FAIL"
     baseline = root / BASELINE_RECORD
     if baseline.is_file():
@@ -151,9 +162,9 @@ def sign(root, key, signer, scope, approved_at=None):
     with tempfile.TemporaryDirectory() as temp:
         payload = Path(temp) / "decision.json"
         payload.write_bytes(canonical(decision))
-        signed = subprocess.run(
+        signed = run_bounded(
             ["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", NAMESPACE, str(payload)],
-            check=False, capture_output=True, text=True)
+            check=False, capture_output=True, text=True, timeout=SIGNATURE_TIMEOUT_SECONDS)
         require(signed.returncode == 0, "ssh-keygen could not sign: " + signed.stderr.strip())
         signature = Path(str(payload) + ".sig").read_text(encoding="utf-8")
         check = verify_signature(decision, signature, signers)
@@ -175,10 +186,10 @@ def freeze(root, tag):
     require(result["formal_freeze"] == "NOT RECORDED", "the baseline record already names a tag")
     require(git(root, "status", "--porcelain") == "",
             "the tree is not clean; a freeze binds one exact commit")
-    existing = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}"],
-                              cwd=root, check=False, capture_output=True)
+    existing = run_bounded(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}"],
+                           cwd=root, check=False, capture_output=True)
     require(existing.returncode != 0, f"tag {tag} already exists")
-    created = subprocess.run(
+    created = run_bounded(
         ["git", "tag", "-s", tag, "-m", f"{tag}: signed requirements baseline"],
         check=False, cwd=root, capture_output=True, text=True)
     require(created.returncode == 0,

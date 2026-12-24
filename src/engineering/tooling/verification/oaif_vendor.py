@@ -10,9 +10,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import subprocess
 import sys
 from pathlib import Path
+
+from engineering.tooling import run_bounded
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 PIN_RELATIVE = "docs/oaif-2.0.0-candidate-pin.json"
@@ -38,7 +39,7 @@ def sha256(data: bytes) -> str:
 
 
 def read_blob(checkout: str, commit: str, rel: str) -> bytes:
-    out = subprocess.run(["git", "-C", checkout, "cat-file", "blob", f"{commit}:{rel}"], capture_output=True)
+    out = run_bounded(["git", "-C", checkout, "cat-file", "blob", f"{commit}:{rel}"], capture_output=True)
     if out.returncode != 0:
         raise SystemExit(f"cannot read {rel} at {commit}: {out.stderr.decode(errors='replace').strip()}")
     return out.stdout
@@ -67,10 +68,10 @@ def selected(pin: dict, paths: list[str]) -> list[str]:
 
 def write(pin: dict, checkout: str) -> int:
     commit = pin["candidate_commit"]
-    resolved = subprocess.run(["git", "-C", checkout, "rev-parse", commit], capture_output=True, text=True)
+    resolved = run_bounded(["git", "-C", checkout, "rev-parse", commit], capture_output=True, text=True)
     if resolved.returncode != 0 or resolved.stdout.strip() != commit:
         raise SystemExit(f"source checkout does not contain the pinned commit {commit}")
-    tree = subprocess.run(
+    tree = run_bounded(
         ["git", "-C", checkout, "rev-parse", f"{commit}^{{tree}}"], capture_output=True, text=True
     )
     if tree.stdout.strip() != pin["candidate_tree"]:
@@ -200,7 +201,7 @@ def verify_upstream(pin: dict, checkout: str) -> int:
     """
     failures: list[str] = []
     commit = pin["candidate_commit"]
-    listed = subprocess.run(
+    listed = run_bounded(
         ["git", "-C", checkout, "ls-tree", "-r", "--format=%(objectname) %(objectsize) %(path)", commit],
         capture_output=True,
         text=True,

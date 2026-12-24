@@ -231,7 +231,7 @@ class ResourceReportBoundaryTests(unittest.TestCase):
     def test_cli_refuses_changed_revision(self):
         with cwd(self.root):
             output = self.root / "build" / "changed.json"
-            with patch.object(resources.subprocess, "check_output", side_effect=["", COMMIT, "c" * 40]), \
+            with patch.object(resources, "git_output", side_effect=["", COMMIT, "c" * 40]), \
                     patch.object(resources, "measure_bundle", return_value={"record": {}}):
                 refused(self, resources, "--bundle", self.bundle, "--expected-digest", "b" * 64,
                         "--output", output, message="checkout changed")
@@ -275,7 +275,7 @@ class EcuCoverageCliBoundaryTests(unittest.TestCase):
         with cwd(self.root), patch.object(coverage, "presentation", side_effect=ValueError("upstream refused")):
             refused(self, coverage, "--output", "build/refused.json", "--bundle", "vehicle",
                     "--expected-digest", "b" * 64, message="upstream refused")
-        with cwd(self.root), patch.object(coverage.subprocess, "check_output", side_effect=["", self.commit, "", "c" * 40]):
+        with cwd(self.root), patch.object(coverage, "git_output", side_effect=["", self.commit, "", "c" * 40]):
             refused(self, coverage, "--output", "build/changed.json", message="checkout changed")
         self.assertFalse((self.root / "build" / "changed.json").exists())
 

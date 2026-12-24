@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check tool inventory and the unified command routing without running campaigns."""
 import ast
+import collections
 import importlib
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 from engineering import cli
+from engineering.tooling import (DEFAULT_PROCESS_TIMEOUT_SECONDS, output_bounded, run_bounded)
 from engineering.tooling.catalog import ALIASES, TOOLS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +94,180 @@ class ToolingLayoutTests(unittest.TestCase):
             self.assertEqual(cli.main(["bogus", "run"]), 2)
             execute.assert_not_called()
 
+
+
+class BoundedProcessTests(unittest.TestCase):
+    """Every external process a gate starts has to be bounded [PRD-333].
+
+    `engineering.tooling.run_bounded` / `output_bounded` supply a positive default timeout and
+    refuse `timeout=None`; the two tooling files the finding names use them
+    (`tooling/governance/baseline_approval.py` 6 sites, `tooling/verification/oaif_vendor.py` 4).
+    The two simulation files carry the same bound at their own call site
+    (`simulation/ecu_coverage.py` 4, `simulation/ecu_resources.py` 4) because
+    `docs/architecture/package-layering.json` admits no `simulation -> tooling` edge while
+    `tooling -> simulation` exists: importing the helper there would create a mutual pair the
+    model has not acknowledged, so the wrapper is not available to that package. 18 sites total.
+    The remaining direct sites are recorded below as measured debt: the ledger is asserted to
+    be *exactly* the unguarded set, so a new direct `subprocess.run/check_output/check_call/
+    call` without a timeout fails here, and so does quietly closing one without removing its
+    row. `tooling/__init__.py` is excluded because it is the wrapper that injects the keyword.
+
+    Census, measured with an AST walk over src/engineering (same keyword test as below):
+    at `origin/main` 27994bcd the package has 160 `run/Popen/check_output/check_call` sites of
+    which 102 pass no timeout — the figures the finding quotes reproduce exactly. Top unguarded
+    files there are baseline_approval 6, ecu_coverage 4, ecu_resources 4, oaif_vendor 4, matching
+    the named set. On this tree: 137 `run`-family sites, 61 bounded, 75 unguarded in 50 files.
+
+    `Popen` takes no `timeout=` keyword, so a started child is bounded at its teardown instead.
+    The `STREAMING` ledger enumerates those 9 sites exactly, for the same reason: a new
+    long-lived child must be reviewed here. Each row's bound was read at the call site.
+    """
+
+    CALLS = {"run", "check_output", "check_call", "call"}
+    WRAPPER = "tooling/__init__.py"
+    MIGRATED = (
+        "tooling/governance/baseline_approval.py",
+        "tooling/verification/oaif_vendor.py",
+        "simulation/ecu_coverage.py",
+        "simulation/ecu_resources.py",
+    )
+    UNGUARDED = {
+        "cli.py": 1,
+        "local_exchange/studio_project.py": 2,
+        "local_exchange/studio_review.py": 1,
+        "pipeline/generate_implementation_register.py": 1,
+        "pipeline/generate_independent_review_pack.py": 3,
+        "pipeline/record_unit_execution.py": 2,
+        "simulation/native_networks.py": 1,
+        "tooling/architecture/check_detailed_design_trace.py": 3,
+        "tooling/architecture/gen_architecture_traceability.py": 1,
+        "tooling/architecture/package_layering.py": 1,
+        "tooling/dependencies/export_native_workspace_sbom.py": 1,
+        "tooling/dependencies/report_native_dependency_cycles.py": 1,
+        "tooling/dependencies/report_python_dependency_cycles.py": 1,
+        "tooling/dependencies/run_commonapi_qualification.py": 1,
+        "tooling/evidence/collect_vhl_evidence.py": 1,
+        "tooling/evidence/configuration_snapshot.py": 1,
+        "tooling/evidence/execution_evidence.py": 1,
+        "tooling/evidence/execution_ledger.py": 1,
+        "tooling/evidence/generate_build_manifest.py": 1,
+        "tooling/evidence/native_evidence.py": 1,
+        "tooling/evidence/quality_measurements.py": 1,
+        "tooling/evidence/verdict_surface.py": 1,
+        "tooling/evidence/verify_binary_identity.py": 2,
+        "tooling/governance/ownership_registry.py": 3,
+        "tooling/governance/reconcile_master_task_register.py": 3,
+        "tooling/governance/review_register.py": 1,
+        "tooling/pipeline/assess_implementation.py": 3,
+        "tooling/pipeline/merge_assessment_batches.py": 1,
+        "tooling/pipeline/reconcile_assessment_identities.py": 1,
+        "tooling/pipeline/reconcile_assessment_pins.py": 1,
+        "tooling/pipeline/reconcile_h0.py": 3,
+        "tooling/pipeline/source_discovery_inventory.py": 2,
+        "tooling/pipeline/verify_assessment_pins.py": 3,
+        "tooling/publication/check_terminology.py": 1,
+        "tooling/publication/verify_review_inventory.py": 2,
+        "tooling/requirements/generate_validation_plan.py": 2,
+        "tooling/simulation/simulation_evidence_claims.py": 2,
+        "tooling/simulation/vhl_orchestrator.py": 1,
+        "tooling/studio/install_studio.py": 3,
+        "tooling/studio/studio_portable.py": 1,
+        "tooling/verification/aggregate_verification.py": 1,
+        "tooling/verification/check_oaif_governed_history.py": 1,
+        "tooling/verification/check_verification_commit_pins.py": 1,
+        "tooling/verification/migration_references.py": 1,
+        "tooling/verification/oaif200_cross_repo_inventory.py": 3,
+        "tooling/verification/oaif200_reference_sweep.py": 1,
+        "tooling/verification/oaif200_token_census.py": 1,
+        "tooling/verification/oaif_format_tokens.py": 1,
+        "tooling/verification/source_quality.py": 1,
+        "tooling/verification/verify_source_syntax.py": 1,
+    }
+
+    # Long-lived children: `Popen` has no `timeout=` keyword, so the bound sits on the
+    # teardown wait. Measured at each call site, newest debt last.
+    STREAMING = {
+        "integration/e07_reference_host.py": 1,        # terminate, wait(timeout=60), kill, wait(timeout=60)
+        "services/planner.py": 1,                      # wait(timeout=NATIVE_STEP_TIMEOUT_SECONDS), then wait(timeout=5)
+        "simulation/distributed_topology_build.py": 1,  # wait(timeout=180)
+        "simulation/lockstep_native_campaign.py": 2,   # worker.wait(timeout=timeout); stop_group killpg + wait(3)/wait(5)
+        "simulation/native_ecu_live.py": 1,            # terminate + wait(timeout=3), then kill
+        "simulation/p01_demo.py": 1,                   # poll loop against self.timeout deadline
+        "simulation/p01_project_build.py": 1,          # wait(timeout=remaining)
+        "tooling/publication/check_terminology.py": 1,  # __exit__ calls wait() with NO timeout: measured debt
+    }
+
+    def streaming_sites(self):
+        found = collections.Counter()
+        for path in sorted((ROOT / "src" / "engineering").rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            aliases = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module == "subprocess":
+                    aliases.update(alias.asname or alias.name for alias in node.names)
+                elif isinstance(node, ast.Import):
+                    aliases.update((alias.asname or alias.name)
+                                   for alias in node.names if alias.name == "subprocess")
+            for node in ast.walk(tree):
+                if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                        and isinstance(node.func.value, ast.Name)
+                        and node.func.value.id in aliases and node.func.attr == "Popen"):
+                    rel = path.relative_to(ROOT / "src" / "engineering").as_posix()
+                    found[rel] += 1
+        return found
+
+    def test_the_streaming_ledger_is_exactly_the_started_children(self):
+        self.assertEqual(dict(self.STREAMING), dict(self.streaming_sites()),
+                         "Popen sites moved: bound the teardown or review the ledger")
+
+    def unguarded_sites(self):
+        found = collections.Counter()
+        for path in sorted((ROOT / "src" / "engineering").rglob("*.py")):
+            try:
+                tree = ast.parse(path.read_text(encoding="utf-8"))
+            except SyntaxError:
+                self.fail(f"unparsable source: {path}")
+            aliases = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module == "subprocess":
+                    aliases.update(alias.asname or alias.name for alias in node.names)
+                elif isinstance(node, ast.Import):
+                    aliases.update((alias.asname or alias.name)
+                                   for alias in node.names if alias.name == "subprocess")
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                    continue
+                call = node.func
+                if (isinstance(call.value, ast.Name) and call.value.id in aliases
+                        and call.attr in self.CALLS
+                        and not any(keyword.arg == "timeout" for keyword in node.keywords)):
+                    rel = path.relative_to(ROOT / "src" / "engineering").as_posix()
+                    if rel != self.WRAPPER:
+                        found[rel] += 1
+        return found
+
+    def test_the_ledger_is_exactly_the_measured_debt(self):
+        self.assertEqual(dict(self.UNGUARDED), dict(self.unguarded_sites()),
+                         "unbounded subprocess sites moved: bound the site or review the ledger")
+
+    def test_a_closed_ledger_entry_is_not_left_behind(self):
+        for rel, count in self.UNGUARDED.items():
+            with self.subTest(path=rel):
+                self.assertGreater(count, 0, f"{rel} is bounded; drop it from the ledger")
+                self.assertTrue((ROOT / "src" / "engineering" / rel).is_file(), rel)
+
+    def test_the_migrated_gate_files_are_fully_bounded(self):
+        sites = self.unguarded_sites()
+        for rel in self.MIGRATED:
+            with self.subTest(path=rel):
+                self.assertNotIn(rel, sites, f"{rel} still starts an unbounded process")
+
+    def test_the_shared_wrapper_refuses_to_run_unbounded(self):
+        with self.assertRaises(ValueError):
+            run_bounded(["git", "status"], timeout=None)
+        with self.assertRaises(ValueError):
+            output_bounded(["git", "status"], timeout=0)
+        self.assertGreater(DEFAULT_PROCESS_TIMEOUT_SECONDS, 0)
 
 if __name__ == "__main__":
     unittest.main()
