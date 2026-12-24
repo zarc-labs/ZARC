@@ -420,6 +420,44 @@ class FloorAndRatchetTests(unittest.TestCase):
         self.assertNotIn("reviewer", document)
         self.assertNotIn("approved", document)
 
+    def test_the_floor_reason_cannot_disagree_with_the_status(self):
+        """The live prose field must agree with the machine field beside it.
+
+        `reason` claimed "No number is recorded because no accepted measurement exists"
+        and "While line_floor is null ..." after adoption_2026_12_24 had put 2.6 and
+        MEASURED in the same file, and commit e0f7a06ed edited this very field to satisfy
+        the terminology gate without removing the false claim. The rule is directional, so
+        it fails over the pre-rewording file: a recorded floor may not describe absence.
+        A rewording supersedes the old claim, it does not erase it -- the superseded text
+        has to survive as a dated sibling.
+        """
+        document = json.loads((ROOT / gate.FLOOR_REL).read_text(encoding="utf-8"))
+        measurement = document["measurement"]
+        reason = measurement["reason"]
+        status = document["status"]
+        absence_claims = ("no number is recorded", "no accepted measurement exists",
+                          "line_floor is null", "while this file says NOT MEASURED")
+        if status == "MEASURED":
+            recorded = document["line_floor"]
+            self.assertIsNotNone(recorded, "status MEASURED with a null floor contradicts itself")
+            for claim in absence_claims:
+                self.assertNotIn(claim, reason.lower(),
+                                 f"status MEASURED at floor {recorded} while reason still says {claim!r}")
+            self.assertIn(f"{recorded}", reason,
+                          "reason must describe the floor this file actually records")
+            self.assertIn("SELECTED_TESTS", reason,
+                          "a scoped measurement must stay stated as scoped")
+        else:
+            self.assertEqual(status, "NOT MEASURED", f"unknown status {status!r}")
+            self.assertIsNone(document["line_floor"],
+                              "an unrecorded floor cannot carry a number either way")
+        dated = [key for key in measurement
+                 if re.match(r"^reason_before_.+_\d{4}_\d{2}_\d{2}$", key)]
+        self.assertEqual(len(dated), 1, f"expected one dated superseded reason, found {dated}")
+        superseded = measurement[dated[0]]
+        self.assertTrue(any(claim in superseded.lower() for claim in absence_claims),
+                        f"{dated[0]} does not preserve the claim the rewording replaced")
+
     def test_assumed_percent_cannot_write_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
