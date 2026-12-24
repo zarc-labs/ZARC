@@ -16,6 +16,8 @@ import subprocess
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
+from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
+
 ROOT = Path(__file__).resolve().parents[4]
 POLICY = "docs/standards/terminology.json"
 EXCEPTIONS = "docs/standards/naming-exceptions.json"
@@ -938,24 +940,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", default="HEAD", help="revision whose tree and bytes are scanned")
     parser.add_argument("--out", type=Path, default=Path("build/terminology-audit.json"))
+    add_read_only_option(parser)
     parser.add_argument("--enforce", action="store_true",
                         help="fail on naming violations, mapped review terms, or incomplete extraction")
     parser.add_argument("--require-review-complete", action="store_true",
                         help="also fail while contextual, acronym or predicate candidates are unresolved")
     args = parser.parse_args()
     report = scan(ROOT, args.revision)
-    out = (args.out if args.out.is_absolute() else ROOT / args.out).resolve()
-    require_root = Path(ROOT).resolve()
-    if require_root not in out.parents:
-        raise SystemExit("the audit report must be written inside the scanned repository")
-    if str(out.relative_to(require_root).as_posix()) in {row["path"] for row in report["files"]}:
+    out = resolve_report_path(args.out, ROOT, usage=parser.error)
+    try:
+        relative = out.relative_to(Path(ROOT).resolve()).as_posix()
+    except ValueError:
+        relative = None
+    if relative in {row["path"] for row in report["files"]}:
         raise SystemExit("refusing to overwrite a tracked file: " + str(out))
     if out.exists():
         raise SystemExit("refusing to overwrite an existing audit report: " + str(out))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("x", encoding="utf-8") as handle:
-        json.dump(report, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
+    if not dry_run_notice(out, dry_run=args.dry_run):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8") as handle:
+            json.dump(report, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
     print(json.dumps({key: report[key] for key in ("commit", "tracked_files",
                      "scanned_files", "scanned_lines", "counts", "unresolved_findings",
                      "directories_with_unrecorded_members", "review_status", "errors")}, indent=2))

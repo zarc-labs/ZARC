@@ -122,6 +122,24 @@ but the catalog flagged it `executable=False`, so the dispatcher answered
 `tests/test_tooling_catalog_reachability.py` now reconciles every flag against
 the guard that actually exists, in both directions.
 
+## Report destinations
+
+Catalogued commands that write a report take an explicit destination, resolve a
+relative destination against the repository root rather than the working directory,
+accept a destination outside the working tree, and refuse a destination only when it
+is a tracked file or a new file inside a tracked directory; `build/` stays open, and
+every command that writes a single report file has a route that writes nothing.
+
+`engineering.output_policy` carries that rule once, and
+`tests/test_output_policy.py` measures it over the catalog. Before it, seventeen
+commands each refused every destination outside `<tree>/build`, several of them against
+`Path.cwd()`, so an audit checkout, a read-only worktree or two revisions reported in
+parallel could not run them; `pipeline generate-implementation-register`,
+`pipeline merge-assessment-batches`, `pipeline reconcile-assessment-identities`,
+`pipeline reconcile-assessment-pins` and `quality source-quality` still write a register
+directory as soon as their destination is parsed, and are recorded as the remaining
+debt in that test rather than as commands that honour the rule silently.
+
 `engineering.tooling.governance.review_register` decides whether a content change needs a
 follow-up commit, because the register rows every tracked path. A **commit-bound**
 register reproduces a named commit, so it can only be published *after* the content it

@@ -25,6 +25,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from engineering.output_policy import resolve_report_path
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 ASSESSMENTS_REL = "docs/design/engineering-services/implementation-assessments.json"
 LINKS_REL = "docs/design/engineering-services/candidate-implementation-links.json"
@@ -386,9 +388,7 @@ def main(argv=None) -> int:
                         help="dry-run report directory, under build/ (default: build/reconcile-assessment-pins)")
     args = parser.parse_args(argv)
     root = REPO_ROOT
-    out = (root / args.out).resolve()
-    if not out.is_relative_to((root / "build").resolve()):
-        parser.error("output must be under build/")
+    out = resolve_report_path(args.out, root, usage=parser.error)
     head = current_head(root)
     blobs = committed_blob_identities(root)
     records, links = load_controlled(root)

@@ -10,6 +10,7 @@ from pathlib import Path
 from .generate_independent_review_pack import CLAUSE_ROWS, REGISTER_ROWS
 from .generate_implementation_register import make, make_test_trace
 from .record_unit_execution import checkout_identity, development_verdict, join_outcomes
+from ..output_policy import add_read_only_option, dry_run_notice, resolve_report_path
 
 # Controlled inventory constants (docs/requirements).
 _TOTAL_ROWS = REGISTER_ROWS + CLAUSE_ROWS
@@ -90,20 +91,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execution", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    add_read_only_option(parser)
     args = parser.parse_args()
     root = Path.cwd().resolve()
-    out = args.out.resolve()
-    if not out.is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    out = resolve_report_path(args.out, Path(__file__).resolve().parents[3],
+                              usage=parser.error)
     revision = checkout_identity(root)
     execution = json.loads(args.execution.read_text(encoding="utf-8"))
     report = reconcile(make(root), execution)
     if report["source_commit"] != revision or checkout_identity(root) != revision:
         raise ValueError("checkout changed during reconciliation")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("x", encoding="utf-8") as handle:
-        json.dump(report, handle, sort_keys=True, indent=2)
-        handle.write("\n")
+    if not dry_run_notice(out, dry_run=args.dry_run):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8") as handle:
+            json.dump(report, handle, sort_keys=True, indent=2)
+            handle.write("\n")
     print(f"{len(report['rows'])} controlled rows reconciled; semantic review and acceptance remain open")
     return 0
 

@@ -12,6 +12,7 @@ import subprocess
 
 from engineering.pipeline.generate_implementation_register import make
 from engineering.pipeline.record_unit_execution import checkout_identity
+from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
 from engineering.pipeline.reconcile_completion import reconcile
 
 ASSESSMENT_PATH = Path("docs/design/engineering-services/implementation-assessments.json")
@@ -388,12 +389,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execution", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    add_read_only_option(parser)
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[4]
-    out = (root / args.out).resolve()
-    if not out.is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    out = resolve_report_path(args.out, root, usage=parser.error)
     revision = checkout_identity(root)
     register = make(root)
     anchor_summary = check_interface_anchors(register, json.loads((root / ANCHOR_PATH).read_text(encoding="utf-8")))
@@ -404,7 +404,8 @@ def main():
     if report["source_commit"] != revision or checkout_identity(root) != revision:
         raise ValueError("checkout changed during assessment")
     report["interface_anchor_reconciliation"] = anchor_summary
-    write_reports(report, out)
+    if not dry_run_notice(out, dry_run=args.dry_run):
+        write_reports(report, out)
     print(json.dumps({"recorded_reviews": report["recorded_reviews"],
                       "pending_reviews": report["pending_reviews"],
                       "technical_reviews_recorded": report["technical_reviews_recorded"],

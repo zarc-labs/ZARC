@@ -16,6 +16,7 @@ except ImportError:  # tomllib is 3.11+; pyproject.toml declares a lower floor
 from pathlib import Path
 
 from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
+from engineering.output_policy import resolve_report_path
 from engineering.tooling.architecture.verify_architecture_views import diagram_errors
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -466,9 +467,7 @@ def main():
     args = parser.parse_args()
     errors = verify()
     if args.out is not None:
-        out = args.out.resolve()
-        if not out.is_relative_to((ROOT / "build").resolve()):
-            parser.error("output must be under build/")
+        out = resolve_report_path(args.out, ROOT, usage=parser.error)
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("x", encoding="utf-8") as handle:
             json.dump({"count": len(errors), "errors": errors, "acceptance": "NOT RUN"}, handle, indent=2)

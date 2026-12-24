@@ -10,6 +10,8 @@ import tempfile
 import shutil
 from pathlib import Path
 
+from engineering.output_policy import resolve_report_path
+
 SCHEMA = "zarc.implementation-assessments/2"
 
 
@@ -112,9 +114,8 @@ def main():
     parser.add_argument("--supersede", action="append", default=[], metavar="IDENTITY")
     args = parser.parse_args()
     root = Path.cwd().resolve()
-    out = args.out.resolve()
-    if not out.is_relative_to(root / "build"):
-        parser.error("draft output must be under build/")
+    out = resolve_report_path(args.out, Path(__file__).resolve().parents[4],
+                              phrase="draft output must be under build/", usage=parser.error)
     revision = checkout_identity(root)
     current, current_digest = load_document(root / ASSESSMENT_PATH)
     inputs = [load_document(path) for path in args.batch]
