@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[4]
 
 sys.path.insert(0, str(ROOT / "src"))
 
-from website.build import build as build_site, verify_baseline  # noqa: E402
+from website.build import build as build_site, verify_baseline  # late import: the path is prepared above
 
 
 def build(output: Path) -> None:

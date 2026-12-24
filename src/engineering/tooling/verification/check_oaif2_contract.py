@@ -16,7 +16,7 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from engineering.oaif2.crosscheck import PASS, crosscheck, render  # noqa: E402
+from engineering.oaif2.crosscheck import PASS, crosscheck, render  # late import: the path is prepared above
 
 
 def main(argv=None):

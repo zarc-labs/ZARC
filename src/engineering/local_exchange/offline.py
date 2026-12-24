@@ -12,7 +12,7 @@ class NetworkBlockedError(RuntimeError):
 
 
 class _BlockedSocket:
-    def __init__(self, *args, **kwargs):  # noqa: D401 - raised immediately
+    def __init__(self, *args, **kwargs):  # no docstring: the constructor raises immediately
         raise NetworkBlockedError("network access is blocked during H0 execution")
 
 

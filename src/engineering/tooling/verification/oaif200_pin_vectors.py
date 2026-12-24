@@ -63,7 +63,7 @@ import sys
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from engineering.local_exchange.serialization import (  # noqa: E402
+from engineering.local_exchange.serialization import (  # late import: the path is prepared above
     git_blob_sha1, sha256_bytes, sha256_input_set)
 
 # parents: verification -> tooling -> engineering -> src -> repository root

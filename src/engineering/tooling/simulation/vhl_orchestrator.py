@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
-from engineering.local_exchange.serialization import sha256_file  # noqa: E402  (path is prepared above)
+from engineering.local_exchange.serialization import sha256_file  # late import: the path is prepared above
 
 WORKFLOW = "VHL-HOST-WORKFLOW"
 LIMITATION = ("Host model workflow only. No emulator was started, no target instruction "

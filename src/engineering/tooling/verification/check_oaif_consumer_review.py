@@ -24,7 +24,7 @@ from tempfile import TemporaryDirectory
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from engineering.tooling.verification.oaif_provider_graph_native import verify_native_graph  # noqa: E402
+from engineering.tooling.verification.oaif_provider_graph_native import verify_native_graph  # late import: the path is prepared above
 
 ZARC_SOURCE = "b4def253042963a69392ce7fc6810441f5b57d59"
 OAIF_SOURCE = "3ccaa7a41f660ab4ba79da8fa35d23bc502d4b01"

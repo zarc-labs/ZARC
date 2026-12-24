@@ -219,7 +219,7 @@ def _extract_totals(document: dict[str, object]) -> tuple[float, int, int]:
 def import_coverage_module() -> object:
     """Import coverage.py or refuse loudly; an absent tool must not read as green."""
     try:
-        import coverage  # noqa: PLC0415 (deliberately lazy: CI installs it, dev hosts may not)
+        import coverage  # deliberately lazy: CI installs it, dev hosts may not
     except ImportError as error:
         raise Refused(
             "coverage.py is not importable, so no coverage number can be measured. "

@@ -737,7 +737,7 @@ def run_zarc_exercises(fixture: dict) -> dict:
         text = block["input_text"]
         try:
             parsed = A.loads(text)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # broad by design: the refusal is recorded, not the type
             parsed, legs = None, [{"id": block["id"], "kind": "parse", "status": "FAIL",
                                    "detail": str(exc)}]
         if parsed is not None:
@@ -759,7 +759,7 @@ def run_zarc_exercises(fixture: dict) -> dict:
                 try:
                     A.loads(refusal["input_text"])
                     detail = "accepted an input the read clause forbids"
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:  # broad by design: the needle check below decides
                     message = str(exc)
                     if refusal["expect_refusal_needle"] in message:
                         status, detail = "PASS", message
