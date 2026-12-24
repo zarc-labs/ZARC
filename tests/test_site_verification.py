@@ -326,6 +326,61 @@ class DeployedPortalFreshnessTests(unittest.TestCase):
         self.assertIn('method="GET"', source)
         self.assertNotIn("data=", source)
 
+class PublishedTreeBoundaryTests(unittest.TestCase):
+    """The two published trees and the root rule that joins them are one declared boundary.
+
+    `src/website/` generates the site and reads its static assets out of the repository-root
+    `website/` tree, which is deliberately not packaged. Nothing in a wheel can express that, so
+    the connection is arithmetic: three files at three different depths each walk up to the
+    checkout root. These cases pin the arithmetic, the single input manifest and the guide that
+    records it, so moving a file changes a test instead of silently redefining `ROOT`.
+    """
+
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_the_three_root_derivations_reach_the_same_directory(self):
+        from engineering.tooling.publication import build_requirements_site, verify_site
+        from website.data import ROOT as package_root
+        self.assertEqual(package_root, verify_site.ROOT)
+        self.assertEqual(verify_site.ROOT, build_requirements_site.ROOT)
+        self.assertEqual(package_root, self.ROOT)
+        self.assertTrue((package_root / "website" / "vendor").is_dir(),
+                        "the static tree the generator reads is gone from the root")
+
+    def test_the_depth_is_load_bearing_not_decoration(self):
+        from engineering.tooling.publication import verify_site
+        shallower = Path(verify_site.__file__).resolve().parents[3]
+        self.assertNotEqual(shallower, verify_site.ROOT,
+                            "one level off and ROOT names src/, not the checkout")
+        self.assertTrue((shallower / "website").is_dir() or shallower.name == "src")
+
+    def test_the_copy_list_is_one_declared_manifest_of_inputs_that_exist(self):
+        self.assertGreaterEqual(len(portal.DOWNLOADS), 20)
+        for source, relative in portal.DOWNLOADS:
+            with self.subTest(source=str(source)):
+                self.assertTrue(source.is_file(), f"declared input is absent: {source}")
+                self.assertNotIn("..", Path(relative).parts,
+                                 f"{relative} publishes outside the site")
+        destinations = [relative for _source, relative in portal.DOWNLOADS]
+        self.assertEqual(len(destinations), len(set(destinations)),
+                         "two declared inputs claim one published path")
+
+    def test_the_publication_gate_keeps_no_second_asset_list(self):
+        # The list above must stay the only statement of what is copied: a second one in the
+        # gate is how the two trees start disagreeing.
+        text = (self.ROOT / "src" / "engineering" / "tooling" / "publication" /
+                "verify_site.py").read_text(encoding="utf-8")
+        for token in ("vendor/", "style.css", "app.js", "lab.js", "assets/", "executive.js"):
+            self.assertNotIn(token, text, f"the gate duplicates the manifest: {token}")
+        self.assertIn('sys.path.insert(0, str(ROOT / "src"))', text,
+                      "the gate no longer imports the same website package the build uses")
+
+    def test_the_boundary_is_written_where_a_moving_a_file_would_read_it(self):
+        guide = (self.ROOT / "docs" / "guides" / "python-packaging-boundary.md").read_text("utf-8")
+        for claim in ("src/website/", "`website/`", "parents[2]", "parents[4]",
+                      "DOWNLOADS", "sys.path.insert", "Not packaged"):
+            self.assertIn(claim, guide, f"the guide no longer states: {claim}")
+
 
 if __name__ == "__main__":
     unittest.main()

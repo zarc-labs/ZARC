@@ -69,10 +69,45 @@ def utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def external(command, **kwargs):
+    """Run an external command, turning its failure shapes into this tool's refusals.
+
+    `git` and OpenSSH are documented prerequisites of the repository (README.md), not
+    guaranteed programs, and every act here is supposed to answer with a refusal it
+    owns: `main` prints `refused: ...` and exits 2 for anything raised as a ValueError.
+    Two failure shapes escaped that contract and dropped a traceback into the middle of
+    an approval act - the tool being absent (`FileNotFoundError`), and `git` exiting
+    non-zero under `check=True` (`subprocess.CalledProcessError`). Both are mapped here
+    to a named refusal that states which command is missing or failed, so nothing about
+    the refusal depends on the host having a particular program installed.
+
+    The run itself is the shared bound wrapper from engineering.tooling (PRD-333): a child that
+    never exits must not hang an approval act either, so a timeout is mandatory and
+    TimeoutExpired joins the mapped failure shapes rather than surfacing as a traceback.
+    """
+    name = Path(command[0]).name
+    try:
+        return run_bounded(command, **kwargs)
+    except FileNotFoundError as error:
+        raise ValueError(
+            f"{name} is not installed or not on PATH, so this act cannot run it "
+            f"(needed for: {' '.join(str(part) for part in command[:3])})") from error
+    except subprocess.CalledProcessError as error:
+        detail = error.stderr.strip() if isinstance(error.stderr, str) else ""
+        raise ValueError(
+            f"{name} exited {error.returncode} for: "
+            f"{' '.join(str(part) for part in command[1:3])}"
+            + (f" - {detail}" if detail else "")) from error
+    except subprocess.TimeoutExpired as error:
+        raise ValueError(
+            f"{name} did not finish inside {error.timeout} seconds, so this act cannot "
+            f"answer from it: {' '.join(str(part) for part in command[:3])}") from error
+
+
 def git(root, *arguments):
-    return run_bounded(["git", *arguments], cwd=root, text=True,
-                       capture_output=True, check=True,
-                       timeout=GIT_TIMEOUT_SECONDS).stdout.strip()
+    return external(["git", *arguments], cwd=root, text=True,
+                    capture_output=True, check=True,
+                    timeout=GIT_TIMEOUT_SECONDS).stdout.strip()
 
 
 def verify_signature(decision, signature, signers):
@@ -80,7 +115,7 @@ def verify_signature(decision, signature, signers):
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "decision.sig"
         path.write_text(signature, encoding="utf-8")
-        check = run_bounded(
+        check = external(
             ["ssh-keygen", "-Y", "verify", "-f", str(signers), "-I", decision["signer"],
              "-n", NAMESPACE, "-s", str(path)],
             check=False, input=canonical(decision), capture_output=True,
@@ -112,9 +147,9 @@ def status(root):
         # The verifier is the authority; it recomputes digests as well as the signature.
         verifier = root / VERIFIER
         if verifier.is_file():
-            run = run_bounded(["python", str(verifier), "--require-approved"], cwd=root,
-                              check=False, capture_output=True,
-                              timeout=VERIFIER_TIMEOUT_SECONDS)
+            run = external(["python", str(verifier), "--require-approved"], cwd=root,
+                         check=False, capture_output=True,
+                         timeout=VERIFIER_TIMEOUT_SECONDS)
             result["signature_verification"] = "PASS" if run.returncode == 0 else "FAIL"
     baseline = root / BASELINE_RECORD
     if baseline.is_file():
@@ -164,7 +199,7 @@ def sign(root, key, signer, scope, approved_at=None):
     with tempfile.TemporaryDirectory() as temp:
         payload = Path(temp) / "decision.json"
         payload.write_bytes(canonical(decision))
-        signed = run_bounded(
+        signed = external(
             ["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", NAMESPACE, str(payload)],
             check=False, capture_output=True, text=True, timeout=SIGNATURE_TIMEOUT_SECONDS)
         require(signed.returncode == 0, "ssh-keygen could not sign: " + signed.stderr.strip())
@@ -188,10 +223,10 @@ def freeze(root, tag):
     require(result["formal_freeze"] == "NOT RECORDED", "the baseline record already names a tag")
     require(git(root, "status", "--porcelain") == "",
             "the tree is not clean; a freeze binds one exact commit")
-    existing = run_bounded(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}"],
-                           cwd=root, check=False, capture_output=True)
+    existing = external(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}"],
+                        cwd=root, check=False, capture_output=True)
     require(existing.returncode != 0, f"tag {tag} already exists")
-    created = run_bounded(
+    created = external(
         ["git", "tag", "-s", tag, "-m", f"{tag}: signed requirements baseline"],
         check=False, cwd=root, capture_output=True, text=True)
     require(created.returncode == 0,

@@ -73,6 +73,44 @@ Namespace discovery is disabled (`namespaces = false`). An unmarked directory is
 never installed by surprise, and the gate fails when an unmarked directory
 appears inside a declared root.
 
+## The two published trees and the root-derivation rule
+
+The published portal is built from two trees, and the split is deliberate rather than
+historical:
+
+| Tree | Content | Packaging |
+| --- | --- | --- |
+| `src/website/` | 14 Python modules that generate the published surface (`build.py`, `layout.py`, `data.py`, `architecture_sections.py`, the page modules and `website/locales/`). | Packaged: the `website` and `website.locales` roots of the table above. |
+| `website/` | The static assets those modules copy into the site: `style.css`, `app.js`, `lab.js`, `executive.css`, `executive.js`, `experience.js`, `assets/` and the three `vendor/` files. | Not packaged: excluded at the `Deliberately excluded` table above, because a wheel has no use for bytes the generator reads from the checkout. |
+
+Because the asset tree sits *outside* `src/`, no module can reach it as package data. Each one
+therefore derives the checkout root from its own position and walks out to it, and the number of
+levels is load-bearing — it is what makes `ROOT` the repository root instead of the package root:
+
+| File | Declaration | Reaches |
+| --- | --- | --- |
+| `src/website/data.py` | `ROOT = Path(__file__).resolve().parents[2]` | `src/website/data.py` → `website` → `src` → repository root. Every `website.*` module imports this `ROOT`. |
+| `src/engineering/tooling/publication/verify_site.py` | `ROOT = Path(__file__).resolve().parents[4]` | the same repository root, from a tool four levels below it. |
+| `src/engineering/tooling/publication/build_requirements_site.py` | `ROOT = Path(__file__).resolve().parents[4]` | the same repository root, and the same depth reason. |
+
+Three different depths, one directory: `tests/test_site_verification.py` asserts the three
+derived roots are equal, so moving a file a level changes a test rather than silently changing
+what `ROOT` means to the publication gate. The corollary is a rule: a file in either tree is not
+moved without re-deriving its `parents[n]`, and the gate is not given its own root arithmetic.
+
+`verify_site.py` additionally runs `sys.path.insert(0, str(ROOT / "src"))` before importing
+`website.*`. That is the same consequence, not a second mechanism: the tool lives in the
+`engineering` root and imports the sibling `website` root by module name, which is true in the
+wheel and true from a checkout only while `src` is importable (`PYTHONPATH=src`). The insert makes
+the publication gate read the same modules the build reads instead of a re-implementation of the
+layout — which is the point of the gate.
+
+The copy list has exactly one home: `DOWNLOADS` in `src/website/build.py` (declared at the module
+level, consumed by the single loop that writes the published tree). It is where a static asset is
+added. `verify_site.py` holds no parallel asset list — measured: no `vendor/`, `style.css`,
+`app.js`, `lab.js` or `assets/` reference appears in it — so the gate validates the generated
+pages, and the manifest of inputs is not stated twice.
+
 ## Enforcement
 
 `tests/test_distribution_packaging.py` builds the wheel and the source

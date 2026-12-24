@@ -131,6 +131,10 @@ class BoundedProcessTests(unittest.TestCase):
     MIGRATED = (
         "tooling/governance/baseline_approval.py",
         "tooling/verification/oaif_vendor.py",
+        # Bounded at the merge of fixw/zarc.mixed: its three read-only git probes now go
+        # through engineering.tooling.run_bounded, and a timeout keeps the finding it already
+        # reported rather than turning an unanswered question into a pass.
+        "tooling/verification/check_verification_commit_pins.py",
         "simulation/ecu_coverage.py",
         "simulation/ecu_resources.py",
     )
@@ -177,7 +181,6 @@ class BoundedProcessTests(unittest.TestCase):
         "tooling/studio/studio_portable.py": 1,
         "tooling/verification/aggregate_verification.py": 1,
         "tooling/verification/check_oaif_governed_history.py": 1,
-        "tooling/verification/check_verification_commit_pins.py": 1,
         "tooling/verification/migration_references.py": 1,
         "tooling/verification/oaif200_cross_repo_inventory.py": 3,
         "tooling/verification/oaif200_reference_sweep.py": 1,
