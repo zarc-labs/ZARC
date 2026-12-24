@@ -30,7 +30,10 @@ this module answers it with a machine-readable record derived from live runs:
   a mutable ref, not a pin and not an authority: the literals are derived from the object store by
   ``measure_upstream_dialects()``, which the record build never calls, so a clean clone with no
   sibling OAIF anywhere reproduces this block byte-for-byte. Its purpose is to let a refusal name a
-  foreign generation instead of calling it a malformed token.
+  foreign generation instead of calling it a malformed token. Scope, added 2026-12-24 and measured in
+  ``docs/governance/oaif-upstream-dialect-claim-2026-12-23.json``: the observed revision predates the
+  upstream owner decisions that moved that layout, so this block enumerates a frozen generation and is
+  not a description of OAIF ``main``.
 
 Honesty limits, stated in the record itself: this is representative coverage of the
 format vocabulary, not certification, qualification, target interoperability or
@@ -134,6 +137,22 @@ ANCHORED_TOKENS = frozenset({
 # only authority, and it is unchanged by this observation. Accepting any token below would advance
 # that pin, which upstream's ``consumer_cutover`` gate has not authorized and which is an owner
 # decision, not a consumer act.
+#
+# Scope of the literals below, written 2026-12-24 after two audit rows read this table as a statement about
+# the live branch. The revision bound here is an ANCESTOR of the commits that executed OAIF's 2026-12-23
+# owner decisions: d3a2be1 (G-1, which retokened ``schemas/interface.schema.json`` from ``oaif/4.0.0`` to
+# the compatibility identity ``oaif/3.0.0`` and added the ``x-oaif-normative-status``,
+# ``x-oaif-grammar-identity`` and ``x-oaif-successor`` keys that the observation records as absent) and
+# 5982410 (G-2 part 1, which renamed the version-bearing lane root ``collection-4.0.0/`` to ``collection/``,
+# so the dialect lane is ``collection/dialect4/`` on the later tree and ``collection-4.0.0/dialect4/`` in
+# the declaration sites enumerated here). Every ``UPSTREAM_OBSERVED_*`` value is therefore a FROZEN LAYOUT
+# BY DESIGN: "what that revision published", never "what OAIF main publishes". Measured at the live tip, the
+# ``oaif/4.0.0`` const is no longer under ``schemas/`` and ``collection-4.0.0`` holds zero tracked files
+# where the observed revision held 102. That is this record being dated, not this record being wrong, and
+# the full measurements with their commands are in ``UPSTREAM_DIALECT_CLAIM_RECORD``. Nothing here changes
+# a predicate: the re-measure leg in ``tests/test_oaif200_dialect_refusal.py`` still targets the bound
+# revision, still refuses a difference, and still raises SkipTest when no sibling object store is present,
+# because re-measuring a mutable branch cannot refute a saved measurement of a fixed commit.
 
 UPSTREAM_OBSERVATION_REPOSITORY = "zarc-labs/OAIF"
 UPSTREAM_OBSERVATION_REF = "refs/heads/main"

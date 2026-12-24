@@ -26,6 +26,109 @@
     "environment": "OAIF_REPO",
     "measured_on": "2026-12-23"
   },
+  "scope_note_2026-12-24": {
+    "added": "2026-12-24",
+    "class": "SCOPE_CLARIFICATION - it changes no measured value, records no reviewer or review decision, and accepts nothing",
+    "why_written": [
+      "Audit rows PRD-012 and PRD-013 were raised by measuring zarc-labs/OAIF's live main against this",
+      "record and reporting the mismatch as a defect. The mismatch is real and is not a defect: this is",
+      "a dated observation of one commit, and that commit predates the upstream owner decisions that",
+      "moved the layout. Writing the scope down here is what stops the same comparison being read as a",
+      "contradiction again."
+    ],
+    "statement": [
+      "The observation revision named in observed_at is an ancestor of the two commits that executed",
+      "OAIF's 2026-12-23 owner decisions G-1 and G-2, so every UPSTREAM_OBSERVED_* value carried by",
+      "src/engineering/tooling/verification/oaif_format_tokens.py describes a frozen layout by design",
+      "and is not a description of OAIF main at any later time. A difference between this record and a",
+      "live checkout of that branch is the expected shape of a dated observation, not evidence that",
+      "either the record or the measurement is wrong.",
+      "Concretely: at the observed revision schemas/interface.schema.json closes format on oaif/4.0.0",
+      "and carries no x-oaif-* key, and the dialect lane lives under collection-4.0.0/. Owner decision",
+      "G-1, implemented in d3a2be1, retokened that schema to the compatibility identity oaif/3.0.0 and",
+      "added the x-oaif-normative-status, x-oaif-grammar-identity and x-oaif-successor keys. Owner",
+      "decision G-2 part 1, implemented in 5982410, renamed the lane root from collection-4.0.0/ to",
+      "collection/, so the dialect lane path became collection/dialect4/. Both acts postdate this",
+      "record, and so does the filing of the decisions themselves (de50148). G-2's second part is",
+      "recorded upstream as not yet executed, so OAIF main is mid-migration rather than a settled",
+      "target state.",
+      "The scope statement does not narrow the record's force:",
+      "tests/test_oaif200_dialect_refusal.py re-measures at THIS revision and fails on any difference,",
+      "and that leg keeps its skip-if-absent guard for a machine holding no OAIF object store.",
+      "Re-measuring against the live branch is the drift question this record already routes to a skip",
+      "naming the live commit; it is disclosure, never a reason to rewrite the values below."
+    ],
+    "measured_2026-12-24": {
+      "instrument": [
+        "Object-store reads in a sibling OAIF clone (git show, git ls-tree, git merge-base, git log)",
+        "and the module's own re-measure legs: python -m engineering verification oaif-format-tokens",
+        "plus measure_upstream_dialects() at the bound revision and at the remote tip. No OAIF",
+        "working tree was consulted and nothing in that repository was written."
+      ],
+      "ancestry": [
+        "git merge-base --is-ancestor from the observed revision to X is true for X = d3a2be1,",
+        "5982410 and the OAIF remote main tip e3056f4. git rev-list --count over the same span is 208.",
+        "git log --oneline 06a29483..d3a2be1 returns exactly de50148 then d3a2be1, and d3a2be1 is an",
+        "ancestor of 5982410."
+      ],
+      "commit_subjects": [
+        "d3a2be1 (2026-12-23 17:55:57 +0100) grammar: implement the G-1 identity split and repair",
+        "what it broke. 5982410 (2026-12-23 19:02:23 +0100) collection: relocate the version-bearing",
+        "lane root to collection/ (owner decision G-2, part 1). de50148 (2026-12-23 15:46:25 +0100)",
+        "governance: file the 2026-12-23 owner decisions G-1..G-4. The observed revision 06a2948",
+        "(2026-12-23 14:29:16 +0100) manifest: re-pin the freeze manifest for the citation guard."
+      ],
+      "diff_at_d3a2be1": [
+        "git show d3a2be1 -- schemas/interface.schema.json removes the format const naming",
+        "oaif/4.0.0, adds the const naming oaif/3.0.0, and adds x-oaif-normative-status,",
+        "x-oaif-grammar-identity and x-oaif-successor."
+      ],
+      "diff_at_5982410": [
+        "git show --summary 5982410 reports rename {collection-4.0.0 => collection}/... across 117",
+        "files and rewrites x-oaif-successor to collection/dialect4/schema.json."
+      ],
+      "files_per_lane_root": [
+        "git ls-tree -r --name-only of collection-4.0.0 counts 102 files at the observed revision and",
+        "0 from 5982410 onward; collection/dialect4 counts 0 at the observed revision and 45 from",
+        "5982410 onward; the moved lane root collection/ holds 102 files there."
+      ],
+      "interface_schema_const": [
+        "oaif/4.0.0 at 06a29483; oaif/3.0.0 at d3a2be1, at 5982410 and at the live tip. The file's",
+        "$id is the same site-namespace URL at every one of them, which is the G-1 split itself: a",
+        "$id major segment is a publication namespace, a format const is a grammar identity."
+      ],
+      "reproduction_at_the_observed_revision": [
+        "measure_upstream_dialects() with its default target returns the recorded schema_consts",
+        "mapping, the recorded document format token list, the recorded near-miss set and the",
+        "recorded VERSION. The saved literals are a measurement that reproduces from the object",
+        "store, not a hand-list."
+      ],
+      "drift_at_the_live_tip": [
+        "The same projection at OAIF's main tip e3056f4 reports no oaif/4.0.0 const anywhere under",
+        "schemas/, an oaif/3.0.0 const at schemas/interface.schema.json, one gained document format",
+        "token (oaif.conformance.statement-index/1) and none lost, and upstream's own",
+        "normative_admission token in governance/release-gates.json reads differently there than the",
+        "value carried above; release_authorization and consumer_cutover are unchanged. The drift",
+        "leg of tests/test_oaif200_dialect_refusal.py names the live commit and the drifting fields",
+        "on a machine holding the clone. All of this is disclosed drift: the values above stay as",
+        "measured at the revision this record names."
+      ],
+      "reading_rule": [
+        "Read every UPSTREAM_OBSERVED_* value as what OAIF published at observed_at, never as what",
+        "OAIF publishes. A finding that contradicts this record was measured against a different",
+        "generation, so the scope error belongs to the finding and not to this file."
+      ]
+    },
+    "what_this_does_not_do": [
+      "It moves no value, no pin and no accepted set: release, upstream_gates and observed_at still",
+      "report the observed revision, the UPSTREAM_OBSERVED_* tables are unchanged, and ZARC still reads",
+      "exactly one contract dialect (oaif/2.0.0) and refuses the observed band under rule OAIF2-005.",
+      "It does not restate OAIF main. Asking what the branch publishes now is a different question with",
+      "a different target, and the re_check block above says how to ask it.",
+      "It records no reviewer, review date, approval, qualification, signature or disposition. No gate",
+      "state quoted here, upstream's or this record's, is ZARC's decision."
+    ]
+  },
   "release": {
     "VERSION": "4.0.0",
     "GRAMMAR_IDENTITY": "4.0.0",
