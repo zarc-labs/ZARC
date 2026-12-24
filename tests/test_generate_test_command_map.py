@@ -10,7 +10,9 @@ non-suites must be exactly the files that are genuinely unmapped.
 """
 from pathlib import Path
 import json
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from engineering.tooling.verification import generate_test_command_map as gen
 
@@ -41,6 +43,44 @@ class TestCommandMapTests(unittest.TestCase):
                          "file was added without stating why it is not a suite")
         for path, reason in gen.NAMED_NOT_SUITE.items():
             self.assertGreaterEqual(len(reason), 60, f"{path} needs a substantive exemption reason")
+
+    def test_coverage_paragraph_is_derived_from_the_floor_record(self):
+        # PRD-215. The coverage bullet was three literals - "still has no floor",
+        # "No floor is committed yet", "records `NOT MEASURED`" - while only the
+        # version pin was derived. Commit cd2619e3b adopted a measured floor, so the
+        # published map went on asserting an unmeasured state, and the staleness test
+        # could not see it because it compares the file against the same template.
+        # The paragraph must now be a function of coverage-floor.json, in both
+        # directions: a real record yields its figure, a perturbed record flips the
+        # prose instead of leaving a stale sentence behind.
+        floor = gen.declared_coverage_floor()
+        document = json.loads((ROOT / gen.COVERAGE_FLOOR_REL).read_text(encoding="utf-8"))
+        self.assertEqual(floor["status"], document.get("status"))
+        self.assertEqual(floor["line_floor"], document.get("line_floor"))
+        rendered = gen.render_markdown(self.data)
+        if floor["line_floor"] is not None:
+            self.assertIn(f"committed floor of {floor['line_floor']} percent", rendered)
+            self.assertNotIn("No floor is committed yet", rendered)
+        else:
+            self.assertIn("still has no floor", rendered)
+        with tempfile.TemporaryDirectory() as root:
+            staged = Path(root) / Path(gen.COVERAGE_FLOOR_REL).parent
+            staged.mkdir(parents=True)
+            target = staged / Path(gen.COVERAGE_FLOOR_REL).name
+            unmeasured = dict(document, status="NOT MEASURED", line_floor=None)
+            target.write_text(json.dumps(unmeasured, sort_keys=True), encoding="utf-8")
+            with patch.object(gen, "REPO_ROOT", Path(root)):
+                prose = "\n".join(gen.coverage_floor_prose())
+            self.assertIn("still has no floor", prose)
+            self.assertIn("NOT MEASURED", prose)
+            self.assertNotIn("committed floor of", prose)
+            adopted = dict(document, status="MEASURED", line_floor=9.9)
+            target.write_text(json.dumps(adopted, sort_keys=True), encoding="utf-8")
+            with patch.object(gen, "REPO_ROOT", Path(root)):
+                prose = "\n".join(gen.coverage_floor_prose())
+            self.assertIn("committed floor of 9.9 percent", prose)
+            self.assertNotIn("No floor is committed yet", prose)
+            self.assertNotIn("bootstraps one", prose)
 
     def test_map_discloses_the_single_executor_dependency(self):
         totals = self.data["totals"]
