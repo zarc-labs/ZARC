@@ -11,6 +11,16 @@ Use the [active 3.0.0 requirements revision](docs/requirements/README.md) as the
 
 Target `pre-main` with focused candidate pull requests. Before integration, record the problem or measurable improvement, applicable requirements and design scope, independently derived regression tests, and actual test results (including unexecuted tests). Preserve existing negative-test coverage, verify all renamed paths and workflow callers, and resolve conflicts against current integration without reverting newer work. Do not wait for redundant automatic CI on each feature branch; respect any configured required checks and never interpret queued, skipped, missing or failed checks as passes. Promote the reviewed integrated `pre-main` revision to `main` through one PR. The consolidated main-push workflow executes the existing verification jobs in one run; standalone manual entry points and publication remain available. Review exact-main development evidence separately from recipient acceptance.
 
+What is actually enforced on the platform, measured 2026-12-24: `main` requires one status check context, `Required consolidated verification verdict`, with `strict: true` and `enforce_admins: false`. `pre-main` requires **no** status checks at all — its `required_status_checks.contexts` list is empty — and both repository rulesets, `Protect default branch` and `Immutable release and baseline tags`, are `enforcement: disabled` with no rules attached. The `pre-main` flow above is therefore **advisory, not enforced**: a candidate pull request into `pre-main` can be merged today without any check passing, and "respect any configured required checks" has no configured check to respect on that branch. Never interpret queued, skipped, missing or failed checks as passes is a contributor obligation, not a platform guarantee. Re-measure the current state before relying on it:
+
+```sh
+gh api repos/zarc-labs/ZARC/branches/main/protection --jq '{contexts: .required_status_checks.contexts, strict: .required_status_checks.strict, enforce_admins: .enforce_admins.enabled}'
+gh api repos/zarc-labs/ZARC/branches/pre-main/protection --jq '.required_status_checks.contexts'
+gh api repos/zarc-labs/ZARC/rulesets --jq '.[] | {name, target, enforcement}'
+```
+
+Enabling `pre-main` protection, attaching required contexts, or turning ruleset enforcement on is an owner platform decision; this document records the measured state and does not change it.
+
 For repository cleanup, record the purpose of each affected file, the reason for removal or consolidation, the replacement path if any, and the checked callers, imports, build and test dependencies, workflow references, publication links and evidence pins. Keep controlled requirements, published tags, commit history, unique evidence and required test coverage. Do not remove a file merely because its content matches another file or its requirement link is absent. Use the existing [source quality inventory](docs/design/source-quality-verification.md) to detect tracked local outputs and review identical content. Keep generated working outputs in the ignored build directory. Require applicable exact-revision regression results before merging cleanup.
 
 Run the [workspace checks](README.md#verify-the-workspace) before submitting changes. Use [private reporting](SECURITY.md) for suspected vulnerabilities.

@@ -28,6 +28,7 @@ CLAUSES_CSV = ROOT / "docs/requirements/clauses.csv"
 LICENSE = ROOT / "LICENSE"
 LICENSING_POLICY = ROOT / "LICENSING.md"
 EVIDENCE_CLAIMS = ROOT / "simulation/evidence-claims.json"
+CONTRIBUTING = ROOT / "CONTRIBUTING.md"
 VHL_REVIEW = ROOT / "docs/verification/vhl-physical-replacement-review.md"
 
 # `│  Requirements (382)  │` in the architecture diagram, and the prose form
@@ -218,6 +219,29 @@ class LicensingCountConventionTest(unittest.TestCase):
         self.assertEqual([p for p in uncovered if not p.endswith(".py")], [])
         self.assertLessEqual(len([p for p in uncovered if p.startswith("src/")]),
                              len(uncovered))
+
+
+class ContributionEnforcementTest(unittest.TestCase):
+    """CONTRIBUTING.md must state what the platform actually enforces."""
+
+    def setUp(self):
+        self.text = CONTRIBUTING.read_text(encoding="utf-8")
+
+    def test_names_the_enforced_context_and_the_disabled_rulesets(self):
+        self.assertIn("Required consolidated verification verdict", self.text)
+        self.assertIn("enforcement: disabled", self.text)
+
+    def test_records_that_pre_main_is_advisory(self):
+        pre_main = [row for row in self.text.splitlines() if "pre-main" in row]
+        self.assertTrue(pre_main)
+        self.assertTrue(any("advisory" in row for row in pre_main),
+                        "the document must say the pre-main flow is not enforced")
+
+    def test_publishes_remeasurement_commands_not_a_frozen_state(self):
+        for target in ("branches/main/protection", "branches/pre-main/protection", "rulesets"):
+            self.assertIn(target, self.text,
+                          "branch protection is mutable; the file must carry the command "
+                          "that re-reads " + target)
 
 
 if __name__ == "__main__":
