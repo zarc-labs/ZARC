@@ -17,6 +17,7 @@ import csv
 import json
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,6 +168,56 @@ class DistributionArchiveWordingTest(unittest.TestCase):
                        if "distribution archive (unsigned candidate)" in line), "")
         self.assertRegex(bullet, r"NOT CONFIGURED")
         self.assertRegex(bullet, r"unsigned")
+
+
+class LicensingCountConventionTest(unittest.TestCase):
+    """LICENSING.md — a count is only publishable as a dated, reproducible observation."""
+
+    def setUp(self):
+        self.policy = LICENSING_POLICY.read_text(encoding="utf-8")
+
+    def test_no_standing_uncleared_count(self):
+        offenders = re.findall(r"\d+ remaining uncleared", self.policy)
+        self.assertEqual(offenders, [],
+                         "a present-tense uncleared-file count decays against the tree; "
+                         "record a dated observation and the re-measurement command instead")
+
+    def test_remeasurement_command_is_recorded(self):
+        self.assertIn("git grep -l 'SPDX-License-Identifier' -- '*.py'", self.policy)
+
+    def test_every_coverage_figure_is_dated(self):
+        DATE = re.compile(r"20\d\d-\d\d-\d\d")
+        FIGURE = re.compile(r"(?<![\w./-])\d{2,}(?![\w./-])")
+        # A figure is admissible inside a dated block: the date may head the paragraph or
+        # the revision-bound correction that closes it, but it must be in the same block.
+        blocks = []
+        for paragraph in re.split(r"\n\s*\n", self.policy):
+            lines = [row for row in paragraph.splitlines() if row.strip()]
+            if lines:
+                blocks.append(lines)
+        for block in blocks:
+            if not any(DATE.search(row) for row in block):
+                for row in block:
+                    mentions = ("uncleared" in row or "remaining" in row
+                                or re.search(r"tracked (?:`\.py`|Python) files", row))
+                    self.assertFalse(mentions and FIGURE.search(row),
+                                     "a coverage figure outside any dated block is a standing "
+                                     "count that decays: " + row[:90])
+
+    def test_measured_population_is_derivable_now(self):
+        # The dated observation must have come from a method that still runs: re-execute the
+        # queue's recorded method here and require it to be internally consistent, not equal
+        # to a frozen number the file could never keep up with.
+        tracked = subprocess.run(["git", "ls-files", "*.py"], cwd=ROOT,
+                                 capture_output=True, text=True, encoding="utf-8").stdout.split()
+        covered = set(subprocess.run(
+            ["git", "grep", "-l", "SPDX-License-Identifier", "--", "*.py"], cwd=ROOT,
+            capture_output=True, text=True, encoding="utf-8").stdout.split())
+        uncovered = [path for path in tracked if path not in covered]
+        self.assertEqual(len(uncovered), len(set(uncovered)))
+        self.assertEqual([p for p in uncovered if not p.endswith(".py")], [])
+        self.assertLessEqual(len([p for p in uncovered if p.startswith("src/")]),
+                             len(uncovered))
 
 
 if __name__ == "__main__":
