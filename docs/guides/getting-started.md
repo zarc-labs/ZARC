@@ -215,11 +215,42 @@ python -m unittest tests.simulation.test_twin
 
 ### Check Test Coverage
 
+The number the repository enforces comes from a gate over a **named selection**, not from a discovery
+run. Reproduce the gate as CI runs it:
+
 ```bash
-# Install coverage
+# Install the hash-pinned toolchain (the lock is the only version authority for coverage.py)
 python -m pip install --require-hashes --only-binary=:all: --no-deps -r .github/dependencies/verification-requirements.txt
 
-# Run with coverage
+# Run the gate exactly as the verify-coverage-ratchet job does (PYTHONPATH must include src)
+PYTHONPATH=src python -m engineering.tooling.quality.measure_coverage --check
+```
+
+What that command measures, and what it does not:
+
+- **Selection.** `SELECTED_TESTS` in `src/engineering/tooling/quality/measure_coverage.py` is a literal
+  tuple of seventeen test modules. Nothing else is counted, a selected module that cannot be imported is
+  a refusal rather than a skip, and a selection that executes zero tests fails.
+- **Floor scope.** The floor in `src/engineering/tooling/quality/coverage-floor.json` is a statement
+  about that selection only. As read on 2026-12-24 it holds `status: MEASURED`, `line_floor: 2.6` against
+  `python_line_percent: 2.64` — 1,484 of 56,609 statements, 17 modules, 151 tests, coverage.py 7.16.2 on
+  CPython 3.12.3, Linux-x86_64, measured at revision `40ff458f`. The floor may rise and may never fall;
+  read the file rather than this sentence, because both move with the selection.
+- **Clean checkout.** A measurement needs a clean tracked tree: `tests.test_licensing_inventory` errors on
+  a dirty one, the gate refuses, and a refused run writes a verdict but no number.
+- **Where it is enforced.** The `verify-coverage-ratchet` job of
+  `.github/workflows/verify-offline-review-gates.yml` checks out with `fetch-depth: 0`, installs the lock
+  with `--require-hashes`, runs `tests/test_coverage_measurement_gate.py`, then enforces the committed floor.
+- **Native coverage is a separate question.** That same record states
+  `native_gcov_percent: "NOT MEASURED"`: the Python line floor says nothing about the C core. A gcov run
+  does exist (`.github/workflows/verify-native-core.yml` compiles with `--coverage` and retains
+  `gcov -b -c` output under `build/core-evidence/`), but no gcov percentage has been admitted as a floor,
+  so quoting the Python number as native coverage is wrong in both directions.
+
+A plain discovery run still works for exploration and measures a larger population than the gate, so its
+percentage is **not** comparable with the floor and no gate reads it:
+
+```bash
 python -m coverage run -m unittest discover -s tests -t .
 python -m coverage report
 ```
