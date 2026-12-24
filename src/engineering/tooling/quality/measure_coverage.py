@@ -69,8 +69,9 @@ import argparse
 from dataclasses import dataclass
 import importlib
 import json
-import platform
+import math
 from pathlib import Path
+import platform
 import subprocess
 import sys
 import unittest
@@ -349,6 +350,19 @@ class _QuietStream:
         return
 
 
+def floor_step(percent: float) -> float:
+    """The largest 0.1 step that a measurement actually reaches.
+
+    A floor is a claim of achievement, so it is rounded *down* to the step. Rounding
+    to the nearest step would let `--bootstrap` record a figure higher than the
+    measurement that produced it -- measured 2.65346 would publish 2.7 -- and the
+    next `--check` of the same unchanged tree would then report a regression. That is
+    an invented number wearing the costume of a measured one, which is what this gate
+    exists to refuse.
+    """
+    return math.floor(percent * 10 + 1e-9) / 10
+
+
 def decide(floor: dict[str, object], measured: Measurement) -> dict[str, object]:
     """Compare the measurement with the floor without ever mutating it."""
     status = floor.get("status")
@@ -363,7 +377,7 @@ def decide(floor: dict[str, object], measured: Measurement) -> dict[str, object]
         "floor_percent": floor_percent,
         "measured_percent": round(measured.percent, 2),
         "breaches_floor": measured.percent + 1e-9 < floor_percent,
-        "floor_may_rise_to": round(measured.percent, 1),
+        "floor_may_rise_to": floor_step(measured.percent),
         "headroom_above_floor": round(measured.percent - floor_percent, 2),
     }
 
@@ -373,7 +387,7 @@ def ratchet(path: Path, floor: dict[str, object], measured: Measurement,
     """Raise the floor or establish it once. Lowering it is not an available mode."""
     if mode == "check":
         return {"changed": False, "mode": mode}
-    candidate = round(measured.percent, 1)
+    candidate = floor_step(measured.percent)
     current = floor.get("line_floor")
     if mode == "bootstrap":
         if current is not None or floor.get("status") != "NOT MEASURED":
@@ -481,7 +495,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
         if mode == "bootstrap":
             verdict = {"floor_percent": None, "measured_percent": round(measured.percent, 2),
                        "breaches_floor": False,
-                       "floor_may_rise_to": round(measured.percent, 1),
+                       "floor_may_rise_to": floor_step(measured.percent),
                        "headroom_above_floor": None}
         else:
             verdict = decide(floor, measured)

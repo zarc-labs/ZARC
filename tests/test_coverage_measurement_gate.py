@@ -349,10 +349,26 @@ class FloorAndRatchetTests(unittest.TestCase):
             floor = floor_file(Path(tmp), "MEASURED", 30.0)
             outcome = gate.ratchet(floor, gate.load_floor(floor), measurement(61.27), "ratchet")
             self.assertTrue(outcome["changed"])
-            self.assertEqual(json.loads(floor.read_text("utf-8"))["line_floor"], 61.3)
+            self.assertEqual(json.loads(floor.read_text("utf-8"))["line_floor"], 61.2,
+                             "a ratchet records the step the measurement reached, not the nearest one")
             again = gate.ratchet(floor, gate.load_floor(floor), measurement(12.0), "ratchet")
             self.assertFalse(again["changed"], "a lower measurement must not rewrite the floor")
-            self.assertEqual(json.loads(floor.read_text("utf-8"))["line_floor"], 61.3)
+            self.assertEqual(json.loads(floor.read_text("utf-8"))["line_floor"], 61.2)
+
+    def test_a_floor_never_rises_above_what_was_measured(self):
+        # A floor is a claim of achievement, so the step it records is the one it reached.
+        # Rounding to the nearest step published 61.3 from 61.27, and the next --check of
+        # the same unchanged tree then reported a regression no change had caused.
+        for percent, want in ((61.27, 61.2), (61.29999, 61.2), (61.3, 61.3), (12.04, 12.0)):
+            with tempfile.TemporaryDirectory() as tmp:
+                floor = floor_file(Path(tmp), "MEASURED", 1.0)
+                gate.ratchet(floor, gate.load_floor(floor), measurement(percent), "ratchet")
+                written = json.loads(floor.read_text("utf-8"))["line_floor"]
+                self.assertEqual(written, want, f"{percent} recorded {written}")
+                self.assertLessEqual(written, percent, f"floor {written} exceeds measurement {percent}")
+                verdict = gate.decide(gate.load_floor(floor), measurement(percent))
+                self.assertFalse(verdict["breaches_floor"],
+                                 f"the same tree reports a breach against the floor this ratchet wrote")
 
     def test_bootstrap_only_fills_an_unrecorded_slot(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -474,7 +490,9 @@ class MeasurementProvenanceTests(unittest.TestCase):
             self.assertTrue(outcome["changed"])
             written = json.loads(floor.read_text("utf-8"))
         entry = written["history"][-1]
-        self.assertEqual(entry["line_floor"], 61.3)
+        self.assertEqual(entry["line_floor"], 61.2, "the recorded floor is the step it measured")
+        self.assertLessEqual(entry["line_floor"], 61.27,
+                             "no recorded floor may exceed the measurement that produced it")
         for key, want in (("covered_lines", 85), ("num_statements", 200), ("skipped", 3),
                           ("revision", "a" * 40), ("python_version", "3.12.11"),
                           ("runner_platform", "Linux-x86_64"), ("coverage_version", "7.16.2")):
