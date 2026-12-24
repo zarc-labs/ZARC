@@ -6,7 +6,7 @@ ZARC-VER-022 / ARC-027 F14. It is intentionally unsigned and records no verdict.
 conflict-free human reviewer can. Until it is completed and signed, the architecture
 remains `3.0.0-draft.1` and independent review is **NOT RECORDED**.
 
-Reference: [review-record.md](review-record.md) §4, §10, §11; [ARC-027](27-readiness.md) F14.
+Reference: [review-record.md](../review-record.md) §4, §10, §11; [ARC-027](../27-readiness.md) F14.
 
 ## 1. Reviewed identity (fill from the exact candidate revision)
 
@@ -105,7 +105,7 @@ Select exactly one.
 
 ## 8. Post-conditions when a valid verdict exists
 
-1. Record the verdict and signed evidence reference back into [review-record.md](review-record.md) §4 and `27-readiness.md` F14.
+1. Record the verdict and signed evidence reference back into [review-record.md](../review-record.md) §4 and `27-readiness.md` F14.
 2. Update `baseline.json` `maintainer_approval.independent_review` from `NOT RECORDED` to the signed verdict with reviewer identity and commit.
 3. Only then may ARC-027 F1/F15 freeze and an immutable tag be applied by the accountable owner.
 4. Profile acceptance and conformance (L7) remain separate and are decided by the accredited path in [physical-hil-conformance-campaign](../../verification/physical-hil-conformance-campaign.md).

@@ -11,7 +11,13 @@ import re
 import subprocess
 import sys
 
-from simulation.renode.lab import CASES, case_plan, digest, robot_case_names, robot_result
+# The native lab module lives under `simulation/`, which the wheel does not ship
+# (pyproject.toml packages only `engineering*` and `website*`). It is therefore
+# imported inside the functions that need it, exactly as `simulation.native_ecu`,
+# `simulation.native_ecu_renode` and `simulation.qemu_provider` already do, so
+# that importing this module from an installed distribution cannot raise
+# ModuleNotFoundError. Running a command that reaches the lab still needs the
+# checkout that README.md names.
 
 from .serialization import canonical_bytes
 
@@ -44,6 +50,7 @@ def read(path):
 
 
 def project(value):
+    from simulation.renode.lab import CASES
     require(type(value) is dict and set(value) == {"schema", "name", "source_commit", "cases", "timeout"},
             "Invalid project fields")
     require(value["schema"] == SCHEMA, "Unsupported project schema")
@@ -64,6 +71,7 @@ def git_head(root):
 
 
 def plan(value):
+    from simulation.renode.lab import case_plan
     p = project(value)
     rows = []
     for case in p["cases"]:
@@ -77,6 +85,7 @@ def verify_native(value, output, source_root):
     """Check declared native reports and retained test XML against the pinned source.
     This checks local consistency, not authenticity or independent conformance.
     """
+    from simulation.renode.lab import case_plan, digest, robot_case_names, robot_result
     p = project(value)
     output, source_root = Path(output), Path(source_root)
     require(git_head(source_root) == p["source_commit"], "Source revision mismatch")
@@ -175,6 +184,7 @@ def execute(value, root, output, workspace, renode, sdk):
 
 
 def main():
+    from simulation.renode.lab import CASES
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     init = sub.add_parser("init")

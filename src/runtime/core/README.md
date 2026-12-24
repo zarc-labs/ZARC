@@ -25,10 +25,18 @@ The installed [ZarcNative package scope](package-scope.md) identifies the
 portable C interfaces and separates package verification from host fixtures.
 
 Configure and run the host fixture suite with the same CMake entry point
-used by smoke CI:
+used by smoke CI. The `--config` and `-C` flags name the build configuration on
+a multi-config generator (Visual Studio, Xcode), where `-DCMAKE_BUILD_TYPE` is
+ignored; a single-config generator such as Unix Makefiles or Ninja — the one
+`smoke-test.yml` gets on its Linux runner — accepts both flags and takes the
+configuration from `-DCMAKE_BUILD_TYPE`:
 
     cmake -S src/runtime/core/tests -B build/native-host -DCMAKE_BUILD_TYPE=Release
-    cmake --build build/native-host --parallel 2
-    ctest --test-dir build/native-host --output-on-failure --no-tests=error --timeout 120
+    cmake --build build/native-host --config Release --parallel 2
+    ctest --test-dir build/native-host -C Release --output-on-failure --no-tests=error --timeout 120
+
+Without `-C Release` the third line reports `Test not available without
+configuration`, runs none of the host tests and exits non-zero on a multi-config
+generator, even after a successful build.
 
 Product acceptance NOT RUN; C0 unchanged.

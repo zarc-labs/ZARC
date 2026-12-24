@@ -9,7 +9,11 @@ import hashlib
 import json
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+# `jsonschema` is a CI verification-environment package, not a declared install
+# requirement of `zarc-engineering` (pyproject.toml declares no runtime
+# dependencies; see the same posture recorded in engineering/oaif2/validate.py).
+# Imported inside `run_suite` so that loading this module from an installed wheel
+# does not raise ModuleNotFoundError; the runner still needs the library to work.
 
 SCHEMA_ID = "zarc.conformance/1.0.0"
 SUITE_ID = "zarc.declaration-structure-fixtures/1"
@@ -75,6 +79,7 @@ def run_suite(schema_path, suite_path, *, schema_sha256, suite_sha256, profile=S
             or schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema"):
         raise ValueError("unsupported schema identity")
     _reject_references(schema)
+    from jsonschema import Draft202012Validator
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
     if (type(suite) is not dict or set(suite) != {"schema", "profile", "cases"}

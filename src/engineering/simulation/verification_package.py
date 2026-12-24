@@ -10,7 +10,12 @@ from xml.etree import ElementTree as ET
 from pathlib import Path
 from engineering.local_exchange.serialization import load_json, sha256_file, write_json
 from engineering.local_exchange.verify_package import verify_package
-from simulation.vehicle.verify_stream import verify_stream
+# `simulation.vehicle.verify_stream` is checkout fixture code that the wheel does
+# not ship (pyproject.toml packages only `engineering*` and `website*`), so the
+# import is deferred to `evaluate`, the one function that calls it. Importing this
+# module from an installed distribution must not raise ModuleNotFoundError; the
+# other modules here that reach the same tree already defer it the same way
+# (`native_ecu.py`, `native_ecu_renode.py`, `qemu_provider.py`).
 from .provider import ROLES, VARIANTS, RenodeArtifactProvider, compare_replays, change_impact
 
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -88,6 +93,7 @@ def evaluate(root: Path) -> dict:
             any(t.find("status") is None or t.find("status").get("status") != "PASS" for t in tests)):
             raise ValueError("native Robot tests did not both pass")
         provenance_records[variant] = record
+        from simulation.vehicle.verify_stream import verify_stream
         verify_stream(folder, variant)
         a, b = [provider.observe(folder / run, variant) for run in ("a", "b")]
         observations[variant] = {"first": a, "second": b, "replay": compare_replays(a,b)}

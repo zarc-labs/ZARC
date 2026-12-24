@@ -31,7 +31,14 @@ version = "4.0.0"
 # unsupported; raising the floor instead requires a CI interpreter matrix, which is
 # an owner decision.
 requires-python = ">=3.10"
-description = "Automotive software engineering reference implementation"
+# The Summary is the one metadata line `pip show` and an index page always render, so
+# the checkout boundary lives where a person who only ever meets this distribution
+# through pip will see it (finding X1-027): README.md states twice that standalone
+# wheel installation is not supported because the candidate reads controlled schemas
+# and fixtures from the checkout, and that statement must not stop at the repository.
+# tests.test_distribution_packaging.InstalledImportClosureTests fails if the two
+# claims separate.
+description = "Automotive software engineering reference implementation. An installed wheel supports the console surface only; commands that read controlled schemas, fixtures and repository documents need a full Git checkout."
 
 [project.scripts]
 zarc = "engineering.cli:main"

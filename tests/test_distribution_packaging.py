@@ -17,6 +17,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -453,6 +454,146 @@ class WheelContentTests(unittest.TestCase):
         shipped = wheel_modules(artifact("wheel"))
         self.assertTrue(shipped <= wheel_record(artifact("wheel")),
                         "RECORD does not list every installed module")
+
+
+def declared_runtime_requirements():
+    """The distributions a fresh install is allowed to provide, from pyproject.toml.
+
+    Text scan, like the rest of this module: the certified build environment runs
+    these tests on the declared Python floor with only the backend installed, and
+    CPython 3.10 ships no TOML reader. Only the ``[project]`` table counts, so an
+    ``[project.optional-dependencies]`` group or an unrelated ``dependencies`` key
+    cannot widen the allowance.
+    """
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    block = re.search(r"^\[project\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    if block is None:
+        return set()
+    entry = re.search(r"^dependencies\s*=\s*\[(.*?)\]", block.group(1), re.M | re.S)
+    if entry is None:
+        return set()
+    names = set()
+    for spec in re.findall(r"['\"]([^'\"]+)['\"]", entry.group(1)):
+        match = re.match(r"\s*([A-Za-z0-9._-]+)", spec)
+        if match:
+            names.add(match.group(1).lower().replace("-", "_"))
+    return names
+
+
+def module_scope_imports(path):
+    """The absolute top-level names a module file imports when it is loaded.
+
+    Only statements in the file body count. A function that reaches a checkout
+    tree, or a library that only the CI verification environment provides, imports
+    it when called; that costs the caller a feature, not the module. A body-level
+    import costs the installed artifact its ability to be imported at all.
+    """
+    tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+    names = set()
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            names |= {alias.name.split(".")[0] for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.add(node.module.split(".")[0])
+    return names
+
+
+def installed_import_gaps(where, packages):
+    """``(module, top-level)`` pairs a clean install of the wheel cannot satisfy."""
+    root = Path(where)
+    allowed = (set(sys.stdlib_module_names) | set(SURFACE_ROOTS)
+               | {name.replace("-", "_") for name in declared_runtime_requirements()})
+    gaps = []
+    for package in sorted(packages):
+        directory = root.joinpath(*package.split("."))
+        for module in sorted(directory.glob("*.py")):
+            gaps += [(module.relative_to(root).as_posix(), name)
+                     for name in sorted(module_scope_imports(module)) if name not in allowed]
+    return gaps
+
+
+# The wording README.md and the wheel Summary have to share. It is deliberately NOT "Standalone wheel
+# installation is not supported": PackagingBoundaryTests
+# .test_documents_do_not_deny_the_surface_this_workflow_installs forbids that sentence because
+# .github/workflows/verify-distribution-packaging.yml installs the certified wheel on the interpreter
+# floor and runs its console script, so prose that denies the install contradicts the job that performs
+# it. What is unsupported is the checkout-reading command class, which is what both surfaces state.
+CHECKOUT_BOUNDARY_PHRASE = "An installed wheel supports the console surface only"
+
+
+class DistributionMetadataTests(unittest.TestCase):
+    """The install-time contract is stated where an installing user reads it.
+
+    Audit finding X1-027. ``README.md`` states the checkout boundary twice, yet
+    the artifact a ``pip`` user can reach carries no such statement: the person who
+    never opens the checkout was the only one left uninformed. The wheel's ``Summary`` — the one
+    metadata line ``pip show`` and any index page always render — must now say it, in the same words
+    the README uses. Those words describe what an installation cannot do rather than denying the
+    installation, which is the distinction the boundary test above exists to keep.
+    """
+
+    def test_the_readme_and_the_wheel_metadata_make_the_same_statement(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(CHECKOUT_BOUNDARY_PHRASE, readme,
+                      "README.md no longer states the boundary the metadata must match")
+        summary = re.search(r"^Summary: (.*)$",
+                            wheel_text(artifact("wheel"), ".dist-info/METADATA"), re.M)
+        self.assertIsNotNone(summary, "the built wheel declares no Summary")
+        self.assertIn(CHECKOUT_BOUNDARY_PHRASE, summary.group(1),
+                      "the published wheel metadata hides the checkout requirement that "
+                      f"README.md states: {summary.group(1)!r}")
+
+
+class InstalledImportClosureTests(unittest.TestCase):
+    """Every shipped module must import from the installed artifact alone.
+
+    Audit finding X2-001. The wheel packages the ``engineering`` and ``website``
+    trees only, and the distribution declares no runtime dependencies, so a
+    body-level ``import simulation.…`` or ``import jsonschema`` inside a shipped
+    module is an import that no install can satisfy: ``pip install`` succeeds, the
+    console script runs, and the module raises ModuleNotFoundError. The repair is
+    to defer those imports to the call that needs the checkout or the optional
+    library, which is the pattern ``engineering.simulation.native_ecu``,
+    ``native_ecu_renode`` and ``qemu_provider`` already use.
+    """
+
+    def test_no_shipped_module_imports_outside_the_installed_surface(self):
+        gaps = installed_import_gaps(SRC, discover(SRC, repo_find_table()))
+        self.assertEqual(gaps, [],
+                         "wheel modules import a top-level the install does not provide: "
+                         + ", ".join(f"{name}:{module}" for module, name in gaps))
+
+    def test_the_census_reads_the_shipped_module_set(self):
+        """A census that silently inspected nothing would pass forever."""
+        packages = discover(SRC, repo_find_table())
+        self.assertEqual(packages, set(EXPECTED_PACKAGES),
+                         "the discovered package set and the recorded surface diverged")
+        checked = sum(len(list(SRC.joinpath(*package.split(".")).glob("*.py")))
+                      for package in packages)
+        self.assertEqual(checked, len(module_paths(SRC, packages)),
+                         "the import census did not walk every shipped module")
+        self.assertGreaterEqual(checked, 400,
+                                f"the import census read only {checked} modules; the certified "
+                                "wheel ships hundreds, so the gate is not covering the artifact")
+
+    def test_the_census_reports_a_body_level_import_of_an_unshipped_tree(self):
+        """Negative control: the shape that broke the wheel must be detected."""
+        root = Path(tempfile.mkdtemp(prefix="zarc-import-closure-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "product").mkdir()
+        (root / "product" / "__init__.py").write_text("# Fixture package marker.\n", encoding="utf-8")
+        (root / "product" / "shipped.py").write_text(
+            "import json\nfrom pathlib import Path\n", encoding="utf-8")
+        (root / "product" / "broken.py").write_text(
+            "import simulation.vehicle.verify_stream\nfrom jsonschema import Draft202012Validator\n",
+            encoding="utf-8")
+        # A call-time import is the repaired shape: the module loads, the feature
+        # needs the checkout, so it must not be reported here.
+        (root / "product" / "deferred.py").write_text(
+            "def run():\n    import simulation.renode.lab\n    return simulation.renode.lab\n",
+            encoding="utf-8")
+        self.assertEqual(installed_import_gaps(root, {"product"}),
+                         [("product/broken.py", "jsonschema"), ("product/broken.py", "simulation")])
 
 
 class SdistContentTests(unittest.TestCase):

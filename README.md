@@ -16,8 +16,9 @@ and refuse a non-Poppler front-end by name: Xpdf and mupdf-tools do not accept t
 input forms and disagree at wrapped table cells, so a different front-end earlier on
 `PATH` would silently change the extracted text and therefore the verdict. The `zarc-engineering`
 wheel installs on the declared interpreter floor and the packaging gate executes its installed
-console surface (`zarc --help`, `zarc list`), but the verification commands below read controlled
-schemas, fixtures and repository documents that no wheel ships, so run them from a checkout; see
+console surface (`zarc --help`, `zarc list`). An installed wheel supports the console surface only;
+the verification commands below read controlled schemas, fixtures and repository documents that no
+wheel ships, so run them from a checkout; see
 [the packaging boundary](docs/guides/python-packaging-boundary.md). Some advertised surfaces are
 Linux-only and need a pinned toolchain: see [Surface prerequisites and platform reach](docs/guides/surface-prerequisites.md)
 before assuming a command runs on your host.
@@ -90,8 +91,9 @@ campaign needs beyond these, including the Linux-only Renode and full Python cam
 repository root set the source path before running engineering workflows. In a POSIX shell use
 `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. An installed
 wheel gives the importable `engineering` and `website` packages and the `zarc` command surface, which is
-what the packaging gate installs and executes; the commands that read controlled schemas, fixtures and
-repository documents still need the checkout, because no wheel ships them. The software version
+what the packaging gate installs and executes. An installed wheel supports the console surface only;
+the commands that read controlled schemas, fixtures and repository documents still need the checkout,
+because no wheel ships them. The software version
 (`zarc-engineering 4.0.0`, declared in `pyproject.toml`) is independent of the requirements revision
 (`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
