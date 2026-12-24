@@ -30,6 +30,7 @@ import io
 import json
 from pathlib import Path
 import platform
+import re
 import sys
 import tempfile
 import unittest
@@ -382,13 +383,42 @@ class FloorAndRatchetTests(unittest.TestCase):
             with self.assertRaises(gate.Refused):
                 gate.ratchet(floor, gate.load_floor(floor), measurement(90.0), "bootstrap")
 
-    def test_shipped_floor_makes_no_claim(self):
+    def test_shipped_floor_claims_only_its_admitted_measurement(self):
+        """The committed floor may state nothing beyond the run that measured it.
+
+        Written while the file said NOT MEASURED, when the only honest claim was absence.
+        Issue #1663 admitted a measurement, so the pin moved with the fact rather than
+        being dropped: every value must still be re-derivable from the artifact the gate
+        itself produced, and nothing may claim a native figure, a review or an approval.
+        """
         document = json.loads((ROOT / gate.FLOOR_REL).read_text(encoding="utf-8"))
         self.assertEqual(document["schema"], gate.FLOOR_SCHEMA)
-        self.assertEqual(document["status"], "NOT MEASURED")
-        self.assertIsNone(document["line_floor"])
-        self.assertEqual(document["history"], [])
-        self.assertEqual(document["measurement"]["python_line_percent"], "NOT MEASURED")
+        self.assertEqual(document["status"], "MEASURED")
+        history = document["history"]
+        self.assertEqual(len(history), 1, "one bootstrap entry is the whole adoption record")
+        entry, provenance = history[0], document["measurement"]["python_provenance"]
+        floor = document["line_floor"]
+        self.assertIsInstance(floor, float)
+        # The floor is the step the measurement reached, never a round-up of it.
+        self.assertEqual(floor, gate.floor_step(entry["measured_percent"]))
+        self.assertLessEqual(floor, entry["measured_percent"],
+                             "a floor above its own measurement would make the next honest run red")
+        self.assertGreater(entry["covered_lines"], 0)
+        self.assertEqual(entry["tests_run"], provenance["tests_run"])
+        self.assertEqual(entry["skipped"], 0, "a skipped selection is not a coverage baseline")
+        self.assertEqual(entry["mode"], "bootstrap")
+        # The provenance must name the admitted environment, not a developer host.
+        self.assertEqual(provenance["runner_platform"], "Linux-x86_64")
+        pinned = re.search(r"^coverage==([0-9.]+)",
+                           (ROOT / ".github/dependencies/verification-requirements.txt").read_text("utf-8"),
+                           re.M).group(1)
+        self.assertEqual(provenance["coverage_version"], pinned,
+                         "the floor was measured with a coverage.py other than the locked one")
+        self.assertGreaterEqual(provenance["selected_test_modules"], 1)
+        # A Python line floor says nothing about native coverage or about review.
+        self.assertEqual(document["measurement"]["native_gcov_percent"], "NOT MEASURED")
+        self.assertNotIn("reviewer", document)
+        self.assertNotIn("approved", document)
 
     def test_assumed_percent_cannot_write_the_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
