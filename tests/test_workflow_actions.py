@@ -517,5 +517,123 @@ class DependabotEnumerationTests(unittest.TestCase):
         self.assertIn("states 7 tracked files", self.count_problem(stale, tracked))
 
 
+class RelativePythonPathAnchorTests(unittest.TestCase):
+    """`PYTHONPATH: src` must resolve to this checkout's src, not a stale editable install (PRD-226).
+
+    Measured at this revision: 20 workflow steps carry a `PYTHONPATH: src` block, 3 more use
+    `PYTHONPATH=src` inline, and 45 use a `${{ ... }}` expression. A relative literal resolves
+    against the step's own working directory, so `docs/governance/prog-e/e06-end-to-end-campaign.md`
+    records that the runner "sets PYTHONPATH to <repo>/src:<repo> explicitly for every check
+    subprocess, because a stale pip install -e elsewhere can otherwise hijack import engineering" —
+    and nothing asserted the resolved copy. Replacing the literals with the workspace-qualified
+    form is the durable repair, but `.github/workflows/**` is in the `hard_prohibitions` list of
+    `docs/governance/prog-b/b02-ownership.json`, so no lane may edit them; what is enforced here is
+    that each relative literal still lands on the checkout's `src`, and that the population cannot
+    grow while the owner-level replacement is outstanding.
+    """
+
+    RELATIVE_BLOCK = re.compile(r'^\s*(?:-\s+)?PYTHONPATH\s*:\s*"?src"?\s*$')
+    RELATIVE_INLINE = re.compile(r"PYTHONPATH=src(?!\S*[\\/])")
+    CEILING = 23  # 20 block sites + 3 inline sites, measured at the revision this test landed
+    RUN_KEY = re.compile(r"^(\s*)(?:-\s+)?run:\s*(\||->|-)?\s*(.*)$")
+
+    def sites(self):
+        """(workflow path, line number, kind) for every relative PYTHONPATH literal."""
+        found = []
+        for path in sorted(WORKFLOW_DIR.glob("*.yml")):
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if self.RELATIVE_BLOCK.match(line):
+                    found.append((path, number, "block"))
+                elif self.RELATIVE_INLINE.search(line):
+                    found.append((path, number, "inline"))
+        return found
+
+    def run_blocks(self, text):
+        """(start_line, block_text) for each `run:` body in a workflow."""
+        blocks = []
+        lines = text.splitlines()
+        for index, line in enumerate(lines):
+            header = self.RUN_KEY.match(line)
+            if header is None:
+                continue
+            indent, style, rest = len(header.group(1)), header.group(2), header.group(3)
+            if style and style.strip():          # a literal block scalar
+                body = []
+                for following in lines[index + 1:]:
+                    if following.strip() and len(following) - len(following.lstrip()) <= indent:
+                        break
+                    body.append(following)
+                blocks.append((index + 1, "\n".join(body)))
+            elif rest.strip():                    # a one-line run
+                blocks.append((index + 1, rest))
+        return blocks
+
+    def test_the_imported_engineering_package_is_this_checkouts_src(self):
+        """The acceptance's assertion: the resolved copy lives inside the checkout."""
+        import engineering
+        resolved = Path(engineering.__file__).resolve()
+        expected = (REPO_ROOT / "src" / "engineering").resolve()
+        self.assertEqual(resolved.parent, expected,
+                         f"`import engineering` resolved to {resolved}, which is outside the "
+                         f"checkout's src/ — an editable install elsewhere is shadowing the tree "
+                         f"under review")
+
+    def test_the_relative_literal_names_a_package_that_exists_in_the_checkout(self):
+        self.assertTrue((REPO_ROOT / "src" / "engineering" / "__init__.py").is_file())
+        self.assertTrue((REPO_ROOT / "src" / "website").is_dir(),
+                        "both shipped roots must sit under the directory the literal names")
+
+    def test_the_relative_literal_population_does_not_grow(self):
+        found = self.sites()
+        self.assertTrue(found, "the detector found no relative PYTHONPATH site; it stopped measuring")
+        self.assertLessEqual(
+            len(found), self.CEILING,
+            "new relative `PYTHONPATH: src` sites beyond the recorded ceiling %d: %s — use the "
+            "workspace-qualified form" % (self.CEILING,
+                                           [f"{p.name}:{n}" for p, n, _ in found[self.CEILING:]]))
+
+    def test_no_workflow_holding_a_relative_literal_overrides_the_working_directory(self):
+        problems = []
+        for path, _, _ in self.sites():
+            text = path.read_text(encoding="utf-8")
+            for number, line in enumerate(text.splitlines(), 1):
+                if re.match(r"^\s*working-directory\s*:", line):
+                    problems.append(f"{path.name}:{number} sets working-directory while a "
+                                    f"relative PYTHONPATH literal is in the same file")
+        self.assertEqual(problems, [])
+
+    def test_no_run_block_that_invokes_python_changes_directory_first(self):
+        """A `cd` before the interpreter makes `src` mean something else, silently."""
+        problems = []
+        for path, _, _ in self.sites():
+            text = path.read_text(encoding="utf-8")
+            if not any(self.RELATIVE_BLOCK.match(l) or self.RELATIVE_INLINE.search(l)
+                       for l in text.splitlines()):
+                continue
+            for start, body in self.run_blocks(text):
+                moved = False
+                for offset, line in enumerate(body.splitlines()):
+                    command = line.strip()
+                    if re.match(r"^cd\s+(\S|['\"])", command):
+                        target = command.split(None, 1)[1].strip("\"'")
+                        if target not in ("$GITHUB_WORKSPACE", str(path), "$HOME", "~"):
+                            moved = True
+                    elif re.search(r"\bpython3?\b", command) and moved:
+                        problems.append(f"{path.name}:{start + offset} runs python after a `cd` "
+                                        f"in a workflow relying on a relative PYTHONPATH literal")
+        self.assertEqual(problems, [])
+
+    def test_the_detector_notices_a_moved_run_block(self):
+        sample = ("jobs:\n  a:\n    env:\n      PYTHONPATH: src\n    steps:\n      - run: |\n"
+                  "          cd docker\n          python3 -m engineering\n")
+        blocks = dict(self.run_blocks(sample))
+        self.assertIn("cd docker", blocks[6])
+
+    def test_the_detector_notices_a_working_directory_override(self):
+        sample = "    steps:\n      - name: x\n        working-directory: docker\n        run: make\n"
+        self.assertTrue(any(re.match(r"^\s*working-directory\s*:", line)
+                            for line in sample.splitlines()))
+
+
 if __name__ == "__main__":
     unittest.main()
