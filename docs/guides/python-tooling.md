@@ -67,16 +67,39 @@ under `src/engineering/tooling/<domain>/` must carry a catalog entry -- the same
 the two -- and a module deeper in a nested package under a domain must at least sit inside
 the transitive import closure of a registered command. That catches a newly added
 `tooling/<domain>/*.py` file even when it carries no `__main__` guard and would therefore
-be invisible to the guard census. The rule needs no exemption list: measured here, all 111
+be invisible to the guard census. The rule needs no exemption list: measured at `27994bcd`, all 128
 modules under the tree qualify, and no entry of the exclusion register names a module under
 `engineering.tooling.`. The census keys are `tooling_modules` and
 `tooling_modules_unregistered`.
 
-Measured in this branch at `d22d54fa`: the catalog holds 115 entries of which 95
-are executable; `src/engineering/` holds 155 modules with a real `__main__` guard,
-leaving 60 excluded by the register. At base `38927068` the catalog held 112 entries;
+The census is emitted, not remembered. From the checkout root with `PYTHONPATH=src`:
+
+```sh
+python -m engineering.tooling.quality.check_tooling_surface
+```
+
+```json
+{
+  "catalog_entries": 132,
+  "catalog_executable": 109,
+  "exclusion_register_entries": 60,
+  "guarded_and_catalogued": 109,
+  "guarded_modules": 169,
+  "schema": "zarc.uncatalogued-modules/1",
+  "tooling_modules": 128,
+  "tooling_modules_unregistered": 0
+}
+```
+
+Output above measured at `27994bcd` on 2026-12-24 (the gate also prints `scan_root`, the absolute
+path of the checkout, which is elided here). Read as: the catalog holds 132 entries of which 109 are
+executable; `src/engineering/` holds 169 modules with a real `__main__` guard, 109 of them catalogued
+and 60 excluded by the register. The same paragraph was written at `d22d54fa` with 115 entries, 95
+executable and 155 guarded modules; that figure is kept in the branch history rather than restated as
+current. At base `38927068` the catalog held 112 entries;
 the three added here are `review_register`, `check_tooling_surface` and
-`measure_coverage`, and `src/engineering/` held 467 Python files against 470 now. The
+`measure_coverage`, and `src/engineering/` held 467 Python files against 470 at that revision and 545
+at `27994bcd`. The
 guarded census at base was not re-measured, so no before/after is claimed for it.
 Those 60 sit in
 `src/engineering/simulation/` (37), `src/engineering/platform/` (9),
@@ -85,8 +108,8 @@ Those 60 sit in
 launcher. Those five script-holding trees plus the launcher account for every
 entry. The four product packages `src/engineering/platform/`,
 `src/engineering/services/`, `src/engineering/simulation/` and
-`src/engineering/integration/` hold 286 modules and 38,890 lines of Python
-between them. The gate prints the live census; treat the numbers above as the
+`src/engineering/integration/` hold 335 modules and 49,058 lines of Python
+between them at `27994bcd`. The gate prints the live census; treat the numbers above as the
 measurement behind this paragraph, not as an invariant.
 
 ## Developer interface
