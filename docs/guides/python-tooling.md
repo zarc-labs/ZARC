@@ -106,6 +106,15 @@ python -m engineering quality verify
 python -m engineering exchange --help
 ```
 
+A `-h`/`--help` request is answered without running anything. The dispatcher
+forwards the flag when the target module builds its own `argparse` parser, so you
+see that module's real option list, and prints the command's usage itself when the
+module declares no parser, because such a module would otherwise read `--help` as an
+ordinary argument and return a gate verdict nobody asked for. Tokens after a `--`
+separator are data for the command and are forwarded untouched.
+`tests/test_tooling_catalog_reachability.py` measures the rule over the whole
+executable catalog.
+
 `dependencies check-campaign-pins` is listed here on purpose. The module has
 always had a `__main__` guard and CI has always invoked it by raw module path,
 but the catalog flagged it `executable=False`, so the dispatcher answered
