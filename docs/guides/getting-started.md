@@ -243,9 +243,9 @@ What that command measures, and what it does not:
   with `--require-hashes`, runs `tests/test_coverage_measurement_gate.py`, then enforces the committed floor.
 - **Native coverage is a separate question.** That same record states
   `native_gcov_percent: "NOT MEASURED"`: the Python line floor says nothing about the C core. A gcov run
-  does exist (`.github/workflows/verify-native-core.yml` compiles with `--coverage` and retains
-  `gcov -b -c` output under `build/core-evidence/`), but no gcov percentage has been admitted as a floor,
-  so quoting the Python number as native coverage is wrong in both directions.
+  does exist (`.github/workflows/verify-native-core.yml` compiles with `--coverage`, runs `gcov -b -c` and
+  retains the report from that run), but no gcov percentage has been admitted as a floor, so quoting the
+  Python number as native coverage is wrong in both directions.
 
 A plain discovery run still works for exploration and measures a larger population than the gate, so its
 percentage is **not** comparable with the floor and no gate reads it:
