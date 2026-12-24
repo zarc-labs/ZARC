@@ -4,17 +4,41 @@
 
 Every requirements baseline revision gets exactly one file here, named by the
 `BASELINE` constant of the snapshot's verifier
-(`docs/verify_requirements.py`). For the active revision that is
-`requirements-v3.0.0-terminology-draft.1`. The resolver is
+(`docs/verify_requirements.py`). For the revision this tree carries that is
+`requirements`, so the resolver reads `.github/allowed-signers/requirements`:
+the version-identity unification set `BASELINE` to the unversioned snapshot
+name, and `decision.baseline` in `docs/requirements/approval.json` carries the
+same value. The baseline *revision* that file anchors is still
+`requirements-v3.0.0-terminology-draft.1`; that revision string is not, and never
+was, a filename here. The resolver is
 `docs/verify_requirements.py:default_signers_path()`; the same convention is
 used by `src/engineering/tooling/governance/baseline_approval.py` and by
 `src/engineering/tooling/pipeline/verify_freeze_readiness.py`.
 
+<!-- anchor-path: .github/allowed-signers/requirements -->
+
 One file per revision is the security property, not bookkeeping: a public key
 admitted here authorizes the signature check for that revision's approval and for
 no other. `requirements-v3.0.0` is the historical file for the earlier tagged
-release; it is deliberately not consulted for the active revision
-(finding SIG-01 of `docs/governance/formal-approval-mechanism-2026-12-12.json`).
+3.0.0 release; it is deliberately not consulted for the revision this tree
+carries, because the resolver derives its path from `BASELINE` (finding SIG-01 of
+`docs/governance/formal-approval-mechanism-2026-12-12.json`). No record in this
+repository extends that file's authority to any later release.
+
+## Anchor files present now
+
+Measured with `docs/verify_requirements.py:anchor_state()` at this revision, so a
+reviewer can see which file the verifier consults and what each one admits:
+
+| File | Anchor state | Admitted principals | Consulted for this revision |
+| --- | --- | --- | --- |
+| `requirements` | `EMPTY` | none | yes -- this is the path the resolver reads, and it admits no key, so an `APPROVED` record fails closed with "admits no key" |
+| `requirements-v3.0.0` | `PRESENT` | `zarc-release-delegate-3.0.0` | no -- historical anchor for the earlier tagged 3.0.0 release |
+
+The active anchor being `EMPTY` is the recorded state of the live approval, not an
+omission to work around: `docs/requirements/approval.json` is `PENDING` with
+`signer` null, and admitting a key here is an owner act (see "How a key gets
+admitted").
 
 ## File format
 

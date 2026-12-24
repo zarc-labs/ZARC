@@ -16,6 +16,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "test-requirements-anchor"
+SIGNERS_DIR = ROOT / ".github" / "allowed-signers"
 
 spec = importlib.util.spec_from_file_location(
     "verify_requirements", ROOT / "docs/verify_requirements.py")
@@ -113,6 +115,64 @@ class AnchorFormatTests(unittest.TestCase):
                        + base64.b64encode(b"y" * 48).decode()]))
             self.assertEqual(state["state"], "EMPTY")
             self.assertEqual(len(state["problems"]), 2)
+
+
+ANCHOR_PATH_MARKER = re.compile(r"^<!-- anchor-path: (\S+) -->$", re.M)
+
+class AnchorDocumentationTests(unittest.TestCase):
+    """The written procedure must name the path the resolver actually reads.
+
+    PRD-175: after the version-identity unification `BASELINE` is the unversioned
+    snapshot name, so `default_signers_path()` is `.github/allowed-signers/
+    requirements`. The README and the anchor header previously described the
+    revision string `requirements-v3.0.0-terminology-draft.1` as the filename, and
+    a reviewer following them would create an anchor the verifier never consults
+    while believing a trust root exists.
+    """
+
+    def documented_path(self):
+        """The single path the README declares, or a test failure."""
+        found = ANCHOR_PATH_MARKER.findall((SIGNERS_DIR / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual(len(found), 1, f"README must declare exactly one anchor path, found {found}")
+        return found[0]
+
+    def test_readme_declares_the_derived_anchor_path(self):
+        self.assertEqual(self.documented_path(), check.display(check.default_signers_path()))
+        self.assertEqual(self.documented_path(), ".github/allowed-signers/requirements")
+
+    def test_documented_anchor_path_exists_in_the_repository(self):
+        """A procedure that points at an absent file cannot be followed safely."""
+        self.assertTrue((ROOT / self.documented_path()).is_file(),
+                        f"README names {self.documented_path()}, which does not exist")
+
+    def test_anchor_header_names_the_same_path(self):
+        header = (ROOT / self.documented_path()).read_text(encoding="utf-8")
+        self.assertIn(self.documented_path(), header)
+        self.assertIn(check.BASELINE, header)
+
+    def test_revision_string_is_never_documented_as_an_anchor_path(self):
+        forbidden = "allowed-signers/requirements-v3.0.0-terminology-draft"
+        offenders = [path.name for path in sorted(SIGNERS_DIR.iterdir())
+                     if path.is_file() and forbidden in path.read_text(encoding="utf-8")]
+        self.assertEqual([], offenders)
+        self.assertFalse((SIGNERS_DIR / "requirements-v3.0.0-terminology-draft.1").exists())
+
+    def test_readme_reports_the_measured_anchor_state_of_every_anchor(self):
+        """Each anchor file present here is listed with the state the verifier sees."""
+        readme = (SIGNERS_DIR / "README.md").read_text(encoding="utf-8")
+        rows = {line.split("|")[1].strip().strip("`"): line
+                for line in readme.splitlines() if line.startswith("| `")}
+        anchors = sorted(p.name for p in SIGNERS_DIR.iterdir()
+                         if p.is_file() and p.name != "README.md")
+        self.assertTrue(anchors)
+        for name in anchors:
+            self.assertIn(name, rows, f"README table has no row for {name}")
+            state = check.anchor_state(SIGNERS_DIR / name)["state"]
+            self.assertIn(f"`{state}`", rows[name],
+                          f"README row for {name} does not state anchor state {state}")
+            consulted = name == check.BASELINE
+            self.assertEqual(consulted, "| yes" in rows[name],
+                             f"README disagrees with the resolver on whether {name} is consulted")
 
 
 class AnchorVerificationTests(unittest.TestCase):
