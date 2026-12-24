@@ -1,28 +1,33 @@
-"""The executive summary must restate the controlled records it quotes.
+"""The advertised claim surfaces must restate the records they quote.
 
 ``docs/overview/executive-summary.md`` is the document a vendor or supplier reads
-for risk and licensing. Every figure and licence posture it prints is a restatement
-of a controlled record — the requirements register for the counts, ``LICENSE`` plus
-``LICENSING.md`` for the licensing posture — and nothing regenerated the page, so an
+for risk and licensing, and ``README.md`` is the document that states the project's
+claim boundaries. Every figure and posture they print is a restatement of a
+controlled record — the requirements register for the counts, ``LICENSE`` plus
+``LICENSING.md`` for the licensing posture, ``simulation/evidence-claims.json`` for
+the virtual-verification evidence state — and nothing regenerated either page, so an
 authored figure could drift from its authority without any gate noticing.
 
-This gate reads the overview text and re-derives each quoted value from its own
-authority: the register CSVs for the counts, the license files for the posture. It
-deliberately does not hardcode a number; it compares the document to the register,
-so the test stays correct when the baseline legitimately grows.
+This gate reads the two surfaces and re-derives each quoted value from its own
+authority. It deliberately does not hardcode a number: it compares the document to
+the register, so the test stays correct when the baseline legitimately grows.
 """
 # SPDX-License-Identifier: Apache-2.0
 import csv
+import json
 from pathlib import Path
 import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERVIEW = ROOT / "docs/overview/executive-summary.md"
+README = ROOT / "README.md"
 REQUIREMENTS_CSV = ROOT / "docs/requirements/requirements.csv"
 CLAUSES_CSV = ROOT / "docs/requirements/clauses.csv"
 LICENSE = ROOT / "LICENSE"
 LICENSING_POLICY = ROOT / "LICENSING.md"
+EVIDENCE_CLAIMS = ROOT / "simulation/evidence-claims.json"
+VHL_REVIEW = ROOT / "docs/verification/vhl-physical-replacement-review.md"
 
 # `│  Requirements (382)  │` in the architecture diagram, and the prose form
 # `382 requirements, 46 clauses` in the current-status table.
@@ -99,6 +104,69 @@ class LicensingPostureTest(unittest.TestCase):
         # The wording must be the posture the policy records, not a new claim.
         self.assertIn("Apache-2.0", licensing)
         self.assertIn("LICENSE-MIT", licensing)
+
+
+class VirtualVerificationEvidenceTest(unittest.TestCase):
+    """README.md:29,52,55 — the fixture claim and its evidence state stay together."""
+
+    def setUp(self):
+        self.readme = README.read_text(encoding="utf-8")
+        with EVIDENCE_CLAIMS.open(encoding="utf-8") as handle:
+            self.claims = json.load(handle)
+
+    def test_fixture_sentences_name_the_measured_evidence_state(self):
+        claim_count = len(self.claims["claims"])
+        bound = self.claims["retention_summary"]["in_tree_artifact_bindings"]
+        runners = self.claims["retention_summary"]["external_ci_run_bindings"]
+        quoted = [line for line in self.readme.splitlines() if "Renode, QEMU and SIL Kit" in line]
+        self.assertTrue(quoted, "README must keep naming the virtual fixture families")
+        for line in quoted:
+            self.assertIn(str(claim_count), line,
+                          "the fixture claim must state how many claims the register holds")
+            self.assertIn(str(bound), line,
+                          "the fixture claim must state the in-tree artifact binding count")
+            self.assertIn(str(runners), line,
+                          "the fixture claim must state the external CI run binding count")
+
+    def test_unresolved_blocker_is_named(self):
+        self.assertTrue(self.claims["unresolved_blockers"],
+                        "the register must still carry its blockers for the README to cite")
+        self.assertIn("has not been demonstrated once with retained evidence",
+                      self.readme)
+
+    def test_candidate_test_row_carries_its_limits(self):
+        row = next((line for line in self.readme.splitlines()
+                    if line.startswith("| Run candidate virtual tests")), "")
+        self.assertTrue(row, "the explore table must keep the virtual test row")
+        self.assertIn("simulation/renode/README.md", row)
+        self.assertRegex(row, r"Linux only")
+        self.assertRegex(row, r"no retained execution evidence")
+
+    def test_no_completion_figure_is_claimed_as_run(self):
+        # The VHL dashboard figure README quotes is a zero, and the review is the source.
+        self.assertIn("0/12", self.readme)
+        self.assertTrue(VHL_REVIEW.is_file(),
+                        "README cites the physical replacement review for that figure")
+
+
+class DistributionArchiveWordingTest(unittest.TestCase):
+    """README.md:27 — the release asset is not described as certified."""
+
+    def test_archive_is_named_as_unsigned_candidate(self):
+        self.assertIn("distribution archive (unsigned candidate)",
+                      README.read_text(encoding="utf-8"))
+
+    def test_no_certification_word_attaches_to_the_archive(self):
+        # "certified" is barred outright from the README release wording; a
+        # disclaimer is written as a negation, never as an adjective on the asset.
+        self.assertNotIn("certified", README.read_text(encoding="utf-8").lower())
+        self.assertNotIn("certifying", README.read_text(encoding="utf-8").lower())
+
+    def test_unsigned_state_is_stated_where_the_asset_is_listed(self):
+        bullet = next((line for line in README.read_text(encoding="utf-8").splitlines()
+                       if "distribution archive (unsigned candidate)" in line), "")
+        self.assertRegex(bullet, r"NOT CONFIGURED")
+        self.assertRegex(bullet, r"unsigned")
 
 
 if __name__ == "__main__":
