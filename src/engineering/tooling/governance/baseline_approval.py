@@ -28,10 +28,12 @@ import argparse
 import datetime
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
-from engineering.tooling import run_bounded
+from engineering.tooling import diagnostics, run_bounded
 
 # Every external process this gate starts is bounded: a hung git or ssh-keygen must
 # surface as a named timeout inside this run, not as an unexplained stall.
@@ -205,6 +207,7 @@ def freeze(root, tag):
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("status", "sign", "freeze"), nargs="?", default="status")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[4])
@@ -215,19 +218,31 @@ def main(argv=None):
     parser.add_argument("--scope", default=None, help="the scope the signer is approving")
     parser.add_argument("--approved-at", default=None, help="UTC timestamp; defaults to now")
     parser.add_argument("--tag", default=None, help="tag name for a freeze")
+    parser.add_argument("--json-report", type=Path, default=None,
+                        help="emit the zarc.gate-result/1 sidecar for this run to PATH")
     args = parser.parse_args(argv)
+    run = diagnostics.begin("baseline-approval", argv, root=args.root)
+
+    def seal(verdict, codes, detail, code):
+        if args.json_report is not None:
+            diagnostics.write(diagnostics.finish(run, verdict, codes, detail), args.json_report)
+        return code
+
     try:
         if args.action == "sign":
             require(args.key and args.signer and args.scope,
                     "sign needs --key, --signer and --scope")
             decision = sign(args.root, args.key, args.signer, args.scope, args.approved_at)
             print(render(status(args.root)))
-            return 0 if decision["status"] == "APPROVED" else 1
+            approved = decision["status"] == "APPROVED"
+            return seal("PASS" if approved else "FAIL",
+                        () if approved else ("RECORDS_NOT_RECORDED",),
+                        "decision status " + decision["status"], 0 if approved else 1)
         if args.action == "freeze":
             require(args.tag, "freeze needs --tag")
             tag, commit = freeze(args.root, args.tag)
             print(f"froze {tag} at {commit}")
-            return 0
+            return seal("PASS", (), f"froze {tag} at {commit}", 0)
         result = status(args.root)
         print(render(result))
         if args.require_recorded:
@@ -236,11 +251,17 @@ def main(argv=None):
                        if result[act] not in ("RECORDED", "PASS")]
             if missing:
                 print("not recorded: " + ", ".join(missing))
-                return 1
-        return 0
+                return seal("FAIL", ("RECORDS_NOT_RECORDED",),
+                            "not recorded: " + ", ".join(missing), 1)
+        return seal("PASS", (), None, 0)
     except ValueError as error:
         print(f"refused: {error}")
-        return 2
+        return seal("REFUSED", (diagnostics.classify(error),), error, 2)
+    except subprocess.TimeoutExpired as stalled:
+        # The bound is the point: a hung git or ssh-keygen reports as a named reason code
+        # inside this run instead of a job that never finishes.
+        print("refused: an external process exceeded its bound: " + str(stalled.cmd))
+        return seal("ERROR", ("PROCESS_TIMEOUT",), stalled.cmd, 3)
 
 
 if __name__ == "__main__":
