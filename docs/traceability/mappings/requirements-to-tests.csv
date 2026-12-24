@@ -2753,6 +2753,9 @@ ZARC-TEC-001.1,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_cbor_schema.h,.gi
 ZARC-TEC-001.1,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_core.c,.github/workflows/native-review.yml
 ZARC-TEC-001.1,CANDIDATE_TEST_PATH,src/runtime/core/zephyr-tests/rt-002/src/main.c,.github/workflows/native-review.yml
 ZARC-TEC-001.1,WORKFLOW_TEST_REF,src/runtime/core/tests/test_core.c,.github/workflows/native-review.yml
+ZARC-TEC-001.1,WORKFLOW_TEST_REF,src/runtime/core/tests/test_cbor_schema.h,.github/workflows/native-review.yml
+ZARC-TEC-001.1,WORKFLOW_TEST_REF,src/runtime/core/zephyr-tests/rt-002/src/main.c,.github/workflows/native-review.yml
+ZARC-TEC-001.1,WORKFLOW_TEST_REF,src/runtime/core/tests/test_core.c,.github/workflows/native-review.yml
 ZARC-TEC-002,CANDIDATE_TEST_PATH,tests/test_technology_change_review.py,.github/workflows/native-review.yml
 ZARC-TEC-002,UNIT_SELECTOR,tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions,.github/workflows/native-review.yml
 ZARC-TEC-002,UNIT_SELECTOR,tests.test_technology_change_review.TechnologyChangeTests.test_missing_review_and_missing_trigger,.github/workflows/native-review.yml

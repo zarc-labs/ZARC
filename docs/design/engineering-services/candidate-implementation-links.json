@@ -14766,7 +14766,7 @@
         "src/runtime/core/zephyr-tests/rt-002/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations.",
+      "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated. Traceability mapping pass 2026-12-18: the cited workflow is the mapped CI home for the linked selectors; the native-review full-python-campaign job runs `python -m unittest discover -s tests -t .` over this repository, so each linked tests/ module is scheduled there. Discovery is a wiring statement, not an executed result, a skip outcome or an acceptance claim; physical validation and independent review remain separate obligations. G6-01 CI-reality (W5b): the native-review.yml host job CTest scope (L49) compiles and runs this portable core fixture, so the link now names the current workflow and carries the explicit workflow_test_ref; linkage records CI wiring, not executed acceptance.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -14785,11 +14785,7 @@
           "test_path": "src/runtime/core/zephyr-tests/rt-002/src/main.c",
           "selector": "ZTEST(rt002,test_generated_descriptor_drives_real_thread)",
           "scope": "Second existing runtime (Zephyr native_sim) builds the same portable core and drives real threads; two toolchains, no shared proprietary runtime."
-        }
-      ],
-      "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated. G6-01 CI-reality (W5b): the native-review.yml host job CTest scope (L49) compiles and runs this portable core fixture, so the link now names the current workflow and carries the explicit workflow_test_ref; linkage records CI wiring, not executed acceptance.",
-      "workflow_test_refs": [
+        },
         {
           "job": "host",
           "test_path": "src/runtime/core/tests/test_core.c",

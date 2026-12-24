@@ -460,6 +460,96 @@ class MasterRtmFreshnessTests(unittest.TestCase):
         self.assertIn("master_rtm", TOOLS)
 
 
+class MasterRtmDuplicateKeyTests(unittest.TestCase):
+    """Issue #1660: duplicate JSON keys must not silently drop trace links.
+
+    The ZARC-TEC-001.1 candidate record carried a second ``workflow``,
+    ``scope`` and ``workflow_test_refs`` trio inside one object. Plain JSON
+    loading keeps only the last value per key, so the three workflow test
+    references under the first ``workflow_test_refs`` (host decode boundary,
+    host CBOR schema, native_sim generated-descriptor Zephyr test) were lost
+    from every derived register while the record still looked traceable.
+    """
+
+    ZARC_TEC_001_1 = "ZARC-TEC-001.1"
+    RECORDED_SELECTORS = {
+        "CHECK(zarc_decode(b,sizeof b-1,&decoded)==ZARC_INVALID);",
+        "void test_cbor_schema(void)",
+        "ZTEST(rt002,test_generated_descriptor_drives_real_thread)",
+        ("CHECK(zarc_invocation_open(&v,7,11,10,&f,invoke_clock,"
+         "invoke_policy,invoke_handler)==ZARC_OK);"),
+    }
+
+    def setUp(self):
+        self.data = collect(ROOT)
+
+    def _link(self, data=None):
+        link = {(link["requirement_id"]): link
+                for link in (data or self.data)["links"]}[self.ZARC_TEC_001_1]
+        return link
+
+    def test_the_candidate_links_register_carries_no_duplicate_keys(self):
+        # Byte-level check on the record itself: a last-value-wins parse would
+        # read the same dict for a file with or without duplicated keys, so the
+        # pairs are inspected directly.
+        repeats = []
+
+        def watch(pairs):
+            seen = set()
+            for key, _value in pairs:
+                if key in seen:
+                    repeats.append(key)
+                seen.add(key)
+            return dict(pairs)
+
+        json.loads((ROOT / master_rtm.LINKS).read_text(encoding="utf-8"),
+                   object_pairs_hook=watch)
+        self.assertEqual(repeats, [], "duplicate JSON keys in the candidate link register")
+
+    def test_ingestion_refuses_a_duplicate_key_register(self):
+        # Negative fixture on purpose: this is the defect shape, reproduced in
+        # a temporary copy, not a claim that the committed register repeats it.
+        text = (ROOT / master_rtm.LINKS).read_text(encoding="utf-8")
+        marker = '"requirement_id": "ZARC-TEC-001.1",'
+        self.assertEqual(text.count(marker), 1)
+        tampered = text.replace(marker,
+                                marker + '\n      "workflow": "a",\n      "workflow": "b",', 1)
+        with TemporaryDirectory() as directory:
+            broken = Path(directory) / "links.json"
+            broken.write_text(tampered, encoding="utf-8")
+            with self.assertRaises(ValueError) as caught:
+                master_rtm.read_json(broken)
+            self.assertIn("duplicate JSON key 'workflow'", str(caught.exception))
+
+    def test_zarc_tec_001_1_retains_every_recorded_workflow_test_ref(self):
+        link = self._link()
+        selectors = [ref["selector"] for ref in link["workflow_test_refs"]]
+        self.assertEqual(len(selectors), len(set(selectors)),
+                         "workflow_test_refs must hold each recorded reference")
+        self.assertEqual(set(selectors), self.RECORDED_SELECTORS)
+
+    def test_previously_discarded_refs_reach_the_derived_registers(self):
+        # The three references that collapsed away under the duplicate key must
+        # appear in the derived test-mapping population, not just in the link.
+        mappings = build_mappings(self.data)
+        ref_rows = [row for row in mappings["requirements-to-tests.csv"]
+                    if row["Obligation_ID"] == self.ZARC_TEC_001_1
+                    and row["Kind"] == "WORKFLOW_TEST_REF"]
+        self.assertEqual(len(ref_rows), 4)
+        self.assertEqual({row["Value"] for row in ref_rows},
+                         set(self._link()["test_paths"]))
+        committed = [row for row in self.data["mapping_tests"]
+                     if row["Obligation_ID"] == self.ZARC_TEC_001_1
+                     and row["Kind"] == "WORKFLOW_TEST_REF"]
+        self.assertEqual(len(committed), 4,
+                         "the published mapping register dropped refs that the "
+                         "candidate record carries; regenerate with "
+                         "`python -m engineering evidence master-rtm`")
+        for path in ("src/runtime/core/tests/test_cbor_schema.h",
+                     "src/runtime/core/zephyr-tests/rt-002/src/main.c"):
+            self.assertIn(path, {row["Value"] for row in committed})
+
+
 class MasterRtmRegisterValidationTests(unittest.TestCase):
     def test_validation_refuses_a_drifted_baseline(self):
         data = collect(ROOT)

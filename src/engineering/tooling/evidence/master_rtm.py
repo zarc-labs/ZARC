@@ -157,7 +157,23 @@ def read_csv(path):
 
 
 def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    """Parse a controlled register, refusing repeated object keys.
+
+    Plain json parsing lets the last duplicate key win, which silently dropped
+    three of the four workflow test references recorded under the duplicate
+    ``workflow_test_refs`` keys of the ZARC-TEC-001.1 candidate link
+    (issue #1660). Ingestion fails closed on any duplicate instead, so no
+    recorded trace link can collapse again without being reported.
+    """
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key {key!r} in {path}")
+            result[key] = value
+        return result
+
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
 def digest_of(root, paths):
