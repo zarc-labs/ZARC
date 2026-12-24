@@ -10,6 +10,8 @@ This guide helps new contributors and external reviewers navigate the ZARC repos
 - **Poppler** (`pdftotext`) for PDF verification
 - **Node.js** (optional) for website development
 
+These four cover the workspace, publication and governance gates only. The virtual-lab campaigns need more and some run on Linux alone: the Renode and P01 campaign needs `bash`, `git`, `ip`, `sudo`, `sha256sum`, `renode`, `renode-test`, `qemu-system-aarch64`, `python3`, SIL Kit 5.0.8, Buildroot and `west`, and the full Python campaign needs a provisioned Linux x86-64 runner. See [Surface prerequisites and platform reach](surface-prerequisites.md).
+
 ## Repository Tour
 
 ### Key Directories

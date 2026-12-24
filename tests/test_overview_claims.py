@@ -29,6 +29,8 @@ LICENSE = ROOT / "LICENSE"
 LICENSING_POLICY = ROOT / "LICENSING.md"
 EVIDENCE_CLAIMS = ROOT / "simulation/evidence-claims.json"
 CONTRIBUTING = ROOT / "CONTRIBUTING.md"
+MATRIX = ROOT / "docs/guides/surface-prerequisites.md"
+GETTING_STARTED = ROOT / "docs/guides/getting-started.md"
 VHL_REVIEW = ROOT / "docs/verification/vhl-physical-replacement-review.md"
 
 # `│  Requirements (382)  │` in the architecture diagram, and the prose form
@@ -242,6 +244,45 @@ class ContributionEnforcementTest(unittest.TestCase):
             self.assertIn(target, self.text,
                           "branch protection is mutable; the file must carry the command "
                           "that re-reads " + target)
+
+
+class SurfacePlatformMatrixTest(unittest.TestCase):
+    """docs/guides/surface-prerequisites.md — per-surface OS, versions and privilege."""
+
+    def setUp(self):
+        self.matrix = MATRIX.read_text(encoding="utf-8")
+
+    def test_matrix_exists_and_is_linked_where_users_read(self):
+        self.assertIn("Surface prerequisites and platform reach",
+                      README.read_text(encoding="utf-8"))
+        self.assertIn("Surface prerequisites and platform reach",
+                      GETTING_STARTED.read_text(encoding="utf-8"))
+
+    def test_declared_prerequisites_are_named_in_the_matrix(self):
+        readme = README.read_text(encoding="utf-8")
+        for token in ("Git", "Python 3.10+", "OpenSSH", "Poppler"):
+            self.assertIn(token, readme.splitlines()[10] + self.matrix)
+        for tool in ("renode-test", "qemu-system-aarch64", "SIL Kit 5.0.8", "Buildroot",
+                     "west", "sha256sum", "sudo"):
+            self.assertIn(tool, self.matrix,
+                          "the Renode campaign needs " + tool + " and the matrix must say so")
+        self.assertIn("Linux only", self.matrix)
+        self.assertIn("Linux x86-64 only", self.matrix)
+
+    def test_every_platform_guarded_module_has_an_entry(self):
+        # A new Linux-only command cannot appear without an entry in the matrix.
+        guarded = set(subprocess.run(
+            ["git", "grep", "-l", "-e", 'sys.platform.startswith("linux")',
+             "-e", 'sys.platform != "linux"', "--", "src"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.split())
+        self.assertTrue(guarded, "the platform guard scan found nothing; the scan is broken")
+        missing = [path for path in guarded if Path(path).name not in self.matrix]
+        self.assertEqual(missing, [],
+                         "Linux-guarded modules absent from the matrix: " + ", ".join(missing))
+
+    def test_matrix_does_not_claim_execution(self):
+        self.assertIn("NOT RUN", self.matrix)
+        self.assertIn("a skipped test is not a passed test", self.matrix)
 
 
 if __name__ == "__main__":

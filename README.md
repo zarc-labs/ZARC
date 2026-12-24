@@ -8,7 +8,7 @@
 
 ## Quickstart
 
-A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout.
+A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. Some advertised surfaces are Linux-only and need a pinned toolchain: see [Surface prerequisites and platform reach](docs/guides/surface-prerequisites.md) before assuming a command runs on your host.
 
 ```sh
 export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$PWD"
@@ -72,7 +72,7 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
-Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 4.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
+Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. The table in [Surface prerequisites and platform reach](docs/guides/surface-prerequisites.md) names what each additional campaign needs beyond these, including the Linux-only Renode and full Python campaigns. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The software version (`zarc-engineering 4.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
 python -m engineering requirements verify
