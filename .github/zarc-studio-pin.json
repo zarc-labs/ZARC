@@ -4,5 +4,17 @@
   "max_commits_behind_main": 50,
   "frozen_baselines": {
     "verify-studio-journeys.yml:legacy-browser": "9ba97ed85997a7c002fce5f4be40e25dc737a5fb"
+  },
+  "frozen_baseline_dispositions": {
+    "//": "Dated record of why each frozen_baselines revision is exempt from max_commits_behind_main and what re-anchoring it on depends on. Read by nothing: .github/scripts/verify_studio_pin_green.py:365-367 takes only studio_commit, and .github/workflows/verify-studio-journeys.yml:44 takes only frozen_baselines[<id>]. This key states the exemption the enforcement already implements at .github/scripts/verify-studio-pin.sh:61 (a ::warning:: for a frozen baseline) as opposed to :58 (an ::error:: for studio_commit overshoot). It moves no pin and changes no threshold.",
+    "recorded": "2026-12-24",
+    "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-24",
+    "verify-studio-journeys.yml:legacy-browser": {
+      "commit": "9ba97ed85997a7c002fce5f4be40e25dc737a5fb",
+      "exemption": "Deliberately fixed historical revision whose content no longer exists on Studio main, so it drifts by design and its workflow warns instead of failing (this file's own \"//\" note; enforced at .github/scripts/verify-studio-pin.sh:61). max_commits_behind_main bounds studio_commit only and is not a budget for this revision.",
+      "measured": "2026-12-24 against ZARC-Studio main 0ae7930308a437a42ac9bb1716f83c4b0bed94cb: git merge-base --is-ancestor 9ba97ed8 main -> 0 (reachable); git rev-list --count 9ba97ed8..main -> 2780 commits behind. Sibling studio_commit c738e7ca measured the same way: reachable, 18 behind, inside max_commits_behind_main 50.",
+      "re_anchor_on": "An owner re-pin, when the legacy-browser journey's fixtures exist again at a Studio main revision: re-anchor this entry onto that revision, at which point the live studio_commit budget comparison at .github/scripts/verify-studio-pin.sh:56 becomes the applicable check and this disposition record is superseded. Until then the warning at :61 is the intended state, not a failure to repair. No agent may move this revision: it is the comparison basis of .github/workflows/verify-studio-journeys.yml, and re-anchoring it changes what that workflow measures.",
+      "re_anchor_owner": "Repository owner (human); see docs/governance/studio-frozen-baseline-lag-2026-12-24.md"
+    }
   }
 }
