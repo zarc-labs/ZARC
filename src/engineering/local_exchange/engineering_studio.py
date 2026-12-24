@@ -27,11 +27,19 @@ def build_preview(workspace, profiles_path, case_path, repeats=3):
             or record["conformance"] != "C0"):
         raise ValueError("unexpected campaign scope")
     pin = record["profile_file_sha256"]
-    if sha256_file(profiles_path) != pin:
-        raise ValueError("profile identity changed")
+    digest = sha256_file(profiles_path)
+    if digest != pin:
+        raise ValueError(
+            f"profile identity changed before load: {profiles_path} hashes to {digest} but the "
+            f"campaign record's profile_file_sha256 is {pin}; pass the profile file the campaign "
+            f"ran against, or re-run the campaign")
     profiles = {p["recipient_id"]: p for p in _profiles(load_json(profiles_path))}
-    if sha256_file(profiles_path) != pin:
-        raise ValueError("profile identity changed")
+    digest = sha256_file(profiles_path)
+    if digest != pin:
+        raise ValueError(
+            f"profile identity changed while loading: {profiles_path} hashed to {pin} before the "
+            f"read and to {digest} after it; the file moved under the run, so repeat it against a "
+            f"profile that is not being written")
     producer = record["result"]["producer_evidence"]
     if not verify_record(producer):
         raise ValueError("producer digest mismatch")

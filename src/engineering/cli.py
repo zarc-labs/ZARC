@@ -170,6 +170,7 @@ def _help(domain: str | None = None) -> None:
             print(f"  {name}")
         return
     print("Usage: python -m engineering DOMAIN COMMAND [ARGS]")
+    print("       python -m engineering doctor [--json] [--check]")
     print("       python -m engineering exchange [ARGS]")
     print("       python -m engineering list")
     print("       python -m engineering --version [--json]")
@@ -246,6 +247,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if domain == "exchange":
         return _execute(["-m", "engineering.local_exchange"], args)
+    if domain == "doctor":
+        # The prerequisite self-check named in the README quickstart. It is a top-level verb
+        # rather than a domain command because the person who needs it has not yet worked out
+        # which domain failed them.
+        return _execute(["-m", "engineering.tooling.quality.prerequisite_doctor"], args)
     if domain not in {tool.domain for tool in TOOLS.values()}:
         print(f"Unknown ZARC domain: {domain}", file=sys.stderr)
         return 2

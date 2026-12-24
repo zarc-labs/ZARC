@@ -152,7 +152,12 @@ def service_registry(dependencies) -> dict:
         ready = {s for s, d in dependencies.items()
                  if s not in resolved and set(d) <= resolved}
         if not ready:
-            raise ValueError("dependency cycle")
+            stuck = sorted(set(dependencies) - resolved)
+            raise ValueError(
+                f"dependency cycle: no service is ready to resolve among "
+                f"{stuck[:5]}{'...' if len(stuck) > 5 else ''} of "
+                f"{len(dependencies) - len(resolved)} unresolved entries; expected an acyclic "
+                f"`dependencies` map where every listed dependency resolves before its service")
         resolved |= ready
     return {s: "STOPPED" for s in dependencies}
 
