@@ -16,13 +16,13 @@ tools wrote.
 ## Quick start
 
 ```bash
-docker/build-lab-image.sh                     # resolves the revision for any checkout
+bash docker/build-lab-image.sh                # resolves the revision for any checkout
 docker run --rm zarc-lab:local doctor         # toolchain identity first
 docker run --rm zarc-lab:local quick          # fast campaign, ~10 min
 docker run --rm zarc-lab:local all            # complete campaign, about an hour
 ```
 
-`docker/build-lab-image.sh` is the same `docker build -f docker/dockerfile -t
+`bash docker/build-lab-image.sh` is the same `docker build -f docker/dockerfile -t
 zarc-lab:local .` with the revision and timestamp handed to the recipe as build
 arguments; see [Source revision and worktrees](#source-revision-and-worktrees) for
 why a plain `docker build` only works from a full clone.
@@ -57,7 +57,7 @@ A linked git worktree is not such a context: `git worktree add` leaves a ~50-byt
 *pointer file* whose `gitdir:` target stays in the parent clone, and BuildKit
 copies the file without the directory it names. The copied tree is therefore not
 a repository, `git -C /lab/repo rev-parse HEAD` fails, and the revision has to be
-handed to the build. `docker/build-lab-image.sh` resolves it on the host and
+handed to the build. `bash docker/build-lab-image.sh` resolves it on the host and
 passes `--build-arg SOURCE_REV=<revision>` (plus `SOURCE_DATE_EPOCH`) to
 `docker/dockerfile`; building from a worktree-created context is what
 `--worktree-context DIR` sets up, and `--print-command` shows the exact
