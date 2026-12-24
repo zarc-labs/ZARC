@@ -8,6 +8,7 @@ Status: candidate; quality and verification owners must approve thresholds for s
 | --- | --- | --- | --- |
 | Python structural coverage | Executed statements and branch opportunities / measured opportunities from pinned coverage.py JSON; missing lines/branches retained | Software verification | Every required verify run |
 | Native host coverage | GCC gcov line and branch report of portable C core host fixture; separate from native target | Platform verification | Every native-core host run |
+| Native compiler matrix | Which workflows configure each native CMake package, on which runner, with which compiler; branches no CI configure selects stay untested rather than absent | Platform verification | Every native workflow change |
 | Requirement implementation links | Number of distinct requirement/clauses with candidate links / all 428; distinguish assessed and accepted | Quality | Every implementation-register run |
 | Requirement-to-test trace | Exact test-case links, broader candidate references and unassessed rows from requirement-test-trace.json | Software verification | Every implementation-register run |
 | Interface observations | Scoped per-ID results and raw artifact digests for the baseline and revised native SIL fixture | Integration verification | Each native vehicle workflow run |
@@ -18,6 +19,22 @@ Status: candidate; quality and verification owners must approve thresholds for s
 | Review effectiveness | Findings by review stage, repeated defects and verified closure; compare equivalent scope, no invented rates | Quality | Weekly and gate |
 | Requirement volatility | Added, removed, modified controlled requirement/clauses between identified revisions; signed decision separately | Requirements | Each revision |
 | Timing and resources | Per allocated NFR, latency/deadline sample count, max and uncertainty; flash/RAM/stack/queue occupancy using declared denominator | Platform verification | Each approved configuration |
+
+## Native toolchain boundary, measured 2026-12-24
+
+Three workflows configure `src/runtime/core/tests` — `native-review.yml` (its `host` job over the
+gcc/clang matrix, plus the package-consumer step), `smoke-test.yml` and `verify-priority-batch.yml` —
+and each runs on an ubuntu image. The repository's only Windows leg is `portable-sdk-release` in
+`.github/workflows/verify-distribution-packaging.yml` (`os: [ubuntu-24.04, windows-2025]`), which builds
+`src/runtime/core` and its SDK consumer through `src/runtime/core/sdk/verify_install.py` and never
+configures the tests package. Measured against `27994bcd`, `src/runtime/core/tests/CMakeLists.txt` holds
+the single `elseif(MSVC)` branch in the whole native tree, applying `/W4 /WX /UNDEBUG` to
+`test_execution`, `benchmark_execution` and `test_link_session`. No CI job compiles it.
+
+The boundary is therefore stated, not hidden: a native result produced from an MSVC configure is a local
+observation until a workflow records it, so it cannot be quoted as CI-covered, and the compiler strictness
+above is unenforced rather than passing. Closing it needs either a Windows native job in the matrix or a
+recorded decision to leave the branch compile-only.
 
 ## Development baseline
 

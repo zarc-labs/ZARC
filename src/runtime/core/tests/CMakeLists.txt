@@ -13,13 +13,20 @@ foreach(target test_execution benchmark_execution test_link_session)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
   elseif(MSVC)
-    # MD-D1-F13: this branch is conditional-reachable only, never executed. The
-    # package's proven host matrix is GNU + Clang on Linux (native-review.yml
-    # "host" job, gcc/clang matrix) and no workflow in this repository selects a
-    # Windows runner or an MSVC compiler, so /W4 /WX has never run and cannot be
-    # evidenced here. It is kept rather than deleted because removing it would
-    # silently drop strictness for anyone who does configure with cl.exe; if that
-    # matrix is ever added, this line needs a real executed job behind it.
+    # MD-D1-F13: no CI job compiles this branch, so /W4 /WX has never been
+    # enforced for it. The proven host matrix for these targets is GNU + Clang on
+    # Linux: the only workflows that configure src/runtime/core/tests
+    # (native-review.yml "host" job with its gcc/clang matrix, smoke-test.yml,
+    # verify-priority-batch.yml) run on ubuntu runners. The repository does have
+    # a Windows leg -- verify-distribution-packaging.yml "portable-sdk-release"
+    # over os [ubuntu-24.04, windows-2025] -- but it builds src/runtime/core and
+    # its SDK consumer through src/runtime/core/sdk/verify_install.py and never
+    # this tests directory. Anyone who configures this package with cl.exe does
+    # select this branch; that it compiles and passes there has not been
+    # demonstrated by any run recorded here. The line is kept rather than deleted
+    # so such a configure inherits the strictness instead of silently losing it,
+    # and the untested-by-CI boundary is recorded in
+    # docs/verification/measurement-plan.md.
     target_compile_options(${target} PRIVATE /W4 /WX /UNDEBUG)
   endif()
 endforeach()
