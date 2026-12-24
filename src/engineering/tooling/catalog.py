@@ -195,6 +195,10 @@ TOOLS = {
     "check_tooling_surface": Tool("quality", "engineering.tooling.quality.check_tooling_surface", True),
     "measure_coverage": Tool("quality", "engineering.tooling.quality.measure_coverage", True),
     "skip_budget": Tool("quality", "engineering.tooling.quality.skip_budget", True),
+    # `zarc doctor`: reports the prerequisites the README advertises (git history depth,
+    # Python floor, OpenSSH, the pdftotext front-end, Node) instead of letting a gate fail
+    # opaquely on a missing host package [Z3-009]. Guarded, so it is a real command.
+    "prerequisite_doctor": Tool("quality", "engineering.tooling.quality.prerequisite_doctor", True),
 }
 
 # Explicit aliases for the common developer operations; no arbitrary module execution.
