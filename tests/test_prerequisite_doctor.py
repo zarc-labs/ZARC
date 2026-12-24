@@ -50,7 +50,7 @@ class ReportShapeTests(unittest.TestCase):
 
     def test_json_form_is_the_same_document(self):
         with patch("builtins.print") as printed:
-            self.assertEqual(doctor.main(["--json"]), 0)
+            doctor.main(["--json"])
         document = json.loads(printed.call_args[0][0])
         self.assertEqual(document["schema"], doctor.SCHEMA)
         self.assertEqual([c["name"] for c in document["checks"]],
@@ -139,13 +139,21 @@ class DispatchTests(unittest.TestCase):
         source = module.read_text(encoding="utf-8")
         self.assertIn('if __name__ == "__main__":', source)
 
-    def test_check_flag_decides_the_exit_code_not_the_json_flag(self):
-        with patch.object(doctor, "build_report",
-                          return_value={"schema": doctor.SCHEMA, "verdict": "FAIL",
-                                        "gaps": ["pdftotext"], "checks": []}), \
+    def test_a_gap_is_a_non_zero_exit_on_every_form(self):
+        failing = {"schema": doctor.SCHEMA, "verdict": "FAIL", "gaps": ["pdftotext"],
+                   "checks": []}
+        with patch.object(doctor, "build_report", return_value=failing), \
                 patch("builtins.print"):
-            self.assertEqual(doctor.main(["--json"]), 0)
+            self.assertEqual(doctor.main([]), 1)
+            self.assertEqual(doctor.main(["--json"]), 1)
             self.assertEqual(doctor.main(["--json", "--check"]), 1)
+
+    def test_a_clean_host_exits_zero_in_every_form(self):
+        passing = {"schema": doctor.SCHEMA, "verdict": "PASS", "gaps": [], "checks": []}
+        with patch.object(doctor, "build_report", return_value=passing), \
+                patch("builtins.print"):
+            self.assertEqual(doctor.main([]), 0)
+            self.assertEqual(doctor.main(["--json", "--check"]), 0)
 
     def test_cli_routes_the_verb_without_spawning_a_domain(self):
         from engineering import cli

@@ -191,7 +191,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Check the prerequisites the README advertises")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     parser.add_argument("--check", action="store_true",
-                        help="exit non-zero when a prerequisite is unsatisfied (CI form)")
+                        help="CI form: the run is a gate, so a gap is a non-zero exit")
     args = parser.parse_args(argv)
     report = build_report()
     if args.json:
@@ -204,7 +204,10 @@ def main(argv=None) -> int:
                   f"{check['required_by']}")
             if check["remediation"]:
                 print(f"               remediation: {check['remediation']}")
-    return 1 if args.check and report["verdict"] != "PASS" else 0
+    # A doctor that always exits zero is a print statement. A gap is a non-zero exit on
+    # every form; `--check` is the flag a workflow names when it wants the refusal to be
+    # explicit about being a gate.
+    return 1 if report["verdict"] != "PASS" else 0
 
 
 if __name__ == "__main__":
