@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 import csv
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
+from engineering.tooling.publication import verify_deployed_site as deployed_site
 from engineering.tooling.publication import verify_site as site_check
 from website import architecture_sections as atlas
 from website import build as portal
@@ -224,6 +227,104 @@ class AtlasRegisterCompletenessTests(unittest.TestCase):
                   / "components.csv").read_text(encoding="utf-8-sig").splitlines()[0]
         self.assertEqual(tuple(next(csv.reader([header]))), self.COLUMNS,
                          "a register column needs a published field and this list")
+
+
+class DeployedPortalFreshnessTests(unittest.TestCase):
+    """The gate that compares the deployed Pages artifact to main (PRD-238).
+
+    Nothing in `.github/workflows` read the deployed site, so a green main proved nothing
+    about the public portal. The live measurement this class is built on, taken
+    2026-12-24 by `GET https://zarc-labs.github.io/ZARC/`: HTTP 200, 40949 bytes, carrying
+    the meta tag reproduced verbatim below and naming a revision 292 commits behind `main`
+    (`python -m engineering.tooling.publication.verify_deployed_site` printed exactly that).
+    Those are recorded bytes, not a stand-in for a comparison that was never run.
+    """
+
+    REPO = Path(__file__).resolve().parents[1]
+    MEASURED_TAG = ('<meta name="zarc-source-revision" '
+                    'content="f1ce97117f89cc1e6fb2eee16fb7063dde36ca5a">')
+    MEASURED_REVISION = "f1ce97117f89cc1e6fb2eee16fb7063dde36ca5a"
+
+    def test_the_measured_marker_parses_to_the_measured_revision(self):
+        self.assertEqual(deployed_site.parse_source_revision(
+            "<!doctype html><html><head>" + self.MEASURED_TAG + "</head>"), self.MEASURED_REVISION)
+
+    def test_attribute_order_does_not_hide_the_revision(self):
+        swapped = '<meta content="%s" name="zarc-source-revision">' % self.MEASURED_REVISION
+        self.assertEqual(deployed_site.parse_source_revision(swapped), self.MEASURED_REVISION)
+
+    def test_an_artifact_without_the_marker_is_refused_not_guessed(self):
+        with self.assertRaises(deployed_site.DeploymentCheckError):
+            deployed_site.parse_source_revision("<html><head><title>portal</title></head>")
+        with self.assertRaises(deployed_site.DeploymentCheckError):
+            deployed_site.parse_source_revision('<meta name="zarc-source-revision" content="">')
+        with self.assertRaises(deployed_site.DeploymentCheckError):
+            deployed_site.parse_source_revision(
+                '<meta name="zarc-source-revision" content="main">')
+
+    def test_relation_measures_history_line_and_distance(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            def run(*arguments):
+                return subprocess.run(("git", "-C", str(root), *arguments), check=True,
+                                       capture_output=True, text=True).stdout.strip()
+            run("init", "-q")
+            for name in ("a", "b", "c"):
+                (root / f"{name}.txt").write_text(name, encoding="utf-8")
+                run("add", "-A")
+                run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", name)
+            head, first = run("rev-parse", "HEAD"), run("rev-parse", "HEAD~2")
+            self.assertEqual(deployed_site.relation(root, first, head),
+                             {"on_main_line": True, "commits_behind": 2, "reason": ""})
+            self.assertEqual(deployed_site.relation(root, head, head),
+                             {"on_main_line": True, "commits_behind": 0, "reason": ""})
+            run("checkout", "-q", "-b", "side", first)
+            (root / "side.txt").write_text("side", encoding="utf-8")
+            run("add", "-A")
+            run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "side")
+            self.assertFalse(deployed_site.relation(root, run("rev-parse", "HEAD"),
+                                                    head)["on_main_line"])
+            self.assertEqual(deployed_site.relation(root, "f" * 40, head)["on_main_line"], None)
+
+    def test_verdicts_separate_drift_from_foreign_bytes(self):
+        head = "1" * 40
+        self.assertEqual(deployed_site.classify(head, head, {"on_main_line": True,
+                                                            "commits_behind": 0}), "current")
+        self.assertEqual(deployed_site.classify("2" * 40, head, {"on_main_line": True,
+                                                                "commits_behind": 5}),
+                         "within-recorded-drift")
+        self.assertEqual(deployed_site.classify("2" * 40, head, {"on_main_line": True,
+                                                                "commits_behind": 5},
+                                                ceiling=4), "drift")
+        self.assertEqual(deployed_site.classify("2" * 40, head, {"on_main_line": False,
+                                                                "commits_behind": None}), "foreign")
+        self.assertEqual(deployed_site.classify("2" * 40, head, {"on_main_line": None,
+                                                                "commits_behind": None}), "unavailable")
+
+    def test_the_recorded_drift_is_a_ratchet_that_new_drift_breaks(self):
+        self.assertEqual(deployed_site.classify(
+            self.MEASURED_REVISION, "2" * 40,
+            {"on_main_line": True, "commits_behind": deployed_site.DRIFT_CEILING}),
+            "within-recorded-drift")
+        self.assertEqual(deployed_site.classify(
+            self.MEASURED_REVISION, "2" * 40,
+            {"on_main_line": True, "commits_behind": deployed_site.DRIFT_CEILING + 1}), "drift")
+
+    def test_exit_codes_separate_fresh_from_stale_from_unreachable(self):
+        with mock.patch.object(deployed_site, "check", return_value={"verdict": "current"}):
+            self.assertEqual(deployed_site.main(["--root", str(self.REPO)]), 0)
+        with mock.patch.object(deployed_site, "check", return_value={"verdict": "drift"}):
+            self.assertEqual(deployed_site.main(["--root", str(self.REPO)]), 1)
+        with mock.patch.object(deployed_site, "check",
+                               side_effect=deployed_site.DeploymentCheckError("no route to host")):
+            self.assertEqual(deployed_site.main(["--root", str(self.REPO)]), 2)
+
+    def test_the_fetch_is_read_only_and_bounded(self):
+        self.assertEqual(deployed_site.PORTAL_URL, "https://zarc-labs.github.io/ZARC/")
+        self.assertLessEqual(deployed_site.MAX_BYTES, 4 * 1024 * 1024)
+        source = Path(deployed_site.__file__).read_text(encoding="utf-8")
+        self.assertIn('method="GET"', source)
+        self.assertNotIn("data=", source)
 
 
 if __name__ == "__main__":
