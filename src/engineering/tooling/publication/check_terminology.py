@@ -949,9 +949,18 @@ def main():
     if require_root not in out.parents:
         raise SystemExit("the audit report must be written inside the scanned repository")
     if str(out.relative_to(require_root).as_posix()) in {row["path"] for row in report["files"]}:
-        raise SystemExit("refusing to overwrite a tracked file: " + str(out))
+        raise SystemExit(
+            "refusing to overwrite a tracked file: " + str(out)
+            + " -- the audit report must not land on a tracked path; pass --out with an "
+               "untracked path under build/, for example "
+               "--out build/terminology-audit-<revision>.json")
     if out.exists():
-        raise SystemExit("refusing to overwrite an existing audit report: " + str(out))
+        raise SystemExit(
+            "refusing to overwrite an existing audit report: " + str(out)
+            + " -- this run keeps every audit report it writes, so repeat runs need a new "
+               "path: pass --out build/terminology-audit-<revision>.json (or delete the "
+               "previous report under build/ first) and pass the same --out to any reader "
+               "of the report")
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, ensure_ascii=False)

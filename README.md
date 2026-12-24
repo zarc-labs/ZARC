@@ -15,8 +15,10 @@ export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$P
 python -m engineering requirements verify
 python -m engineering architecture trace --check
 python -m engineering architecture verify
-python -m engineering publication check-terminology --enforce
+python -m engineering publication check-terminology --enforce --out "build/terminology-audit-$(git rev-parse --short HEAD).json"
 ```
+
+The terminology audit never overwrites an existing report or a tracked path, so give each run its own `--out`; the refusal message names the remedy. Use a new file name when you re-run at the same revision.
 
 The full workspace-verification, publication-build and local-portal commands are under [Verify the workspace](#verify-the-workspace); the full Python test campaign is under [Full Python verification campaign](#full-python-verification-campaign).
 
@@ -76,7 +78,7 @@ Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From 
 python -m engineering requirements verify
 python -m engineering architecture trace --check
 python -m engineering architecture verify
-python -m engineering publication check-terminology --enforce
+python -m engineering publication check-terminology --enforce --out "build/terminology-audit-$(git rev-parse --short HEAD).json"
 python -m engineering publication verify-publications
 python -m engineering publication build --output build/requirements-site
 python -m engineering publication verify build/requirements-site

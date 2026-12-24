@@ -420,5 +420,74 @@ class InheritedVendorPathRetentionTests(unittest.TestCase):
             self.assertNotIn("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json", mapped)
 
 
+class AuditReportPathTests(unittest.TestCase):
+    """A repeat run must be possible in one tree, and the refusal must name the remedy.
+
+    `README.md` puts this command in the four-command Quickstart. The default report path
+    is fixed, the tool keeps every report it writes, and it will not touch a tracked path:
+    the second run in the same tree therefore used to fail with a bare refusal that told the
+    reader nothing about how to proceed.
+    """
+
+    @staticmethod
+    def _report(tracked=("README.md",)):
+        return {"commit": "0" * 40, "tracked_files": len(tracked),
+                "scanned_files": len(tracked), "scanned_lines": 0,
+                "counts": {"acronym-review": 0, "predicate-review": 0, "identifier-review": 0},
+                "unresolved_findings": 0, "semantic_review_complete": True,
+                "directories_with_unrecorded_members": [], "review_status": {},
+                "errors": [], "findings": [],
+                "files": [{"path": path} for path in tracked]}
+
+    def _run(self, root, out):
+        with patch.object(terminology, "ROOT", root), \
+                patch.object(terminology, "scan", return_value=self._report()), \
+                patch.object(sys, "argv", ["check_terminology", "--out", out]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return terminology.main()
+
+    def test_first_run_writes_and_second_run_refuses_with_remediation(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            out = "build/terminology-audit.json"
+            self.assertEqual(self._run(root, out), 0)
+            self.assertTrue((root / out).is_file())
+            with self.assertRaises(SystemExit) as caught:
+                self._run(root, out)
+            message = str(caught.exception)
+            self.assertIn("refusing to overwrite an existing audit report", message)
+            self.assertIn("--out", message,
+                          "the refusal must name the flag that resolves it")
+            self.assertIn("new", message.lower(),
+                          "the refusal must say a new path is required")
+
+    def test_tracked_target_refusal_names_an_untracked_path(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            with self.assertRaises(SystemExit) as caught:
+                self._run(root, "README.md")
+            message = str(caught.exception)
+            self.assertIn("refusing to overwrite a tracked file", message)
+            self.assertIn("untracked path under build/", message)
+
+    def test_a_run_scoped_out_path_is_repeatable(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            first = "build/terminology-audit-aaaaaaa.json"
+            second = "build/terminology-audit-bbbbbbb.json"
+            self.assertEqual(self._run(root, first), 0)
+            self.assertEqual(self._run(root, second), 0)
+            self.assertTrue((root / first).is_file() and (root / second).is_file())
+
+    def test_report_is_still_confined_to_the_repository(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            outside = str(Path(raw).parent / "elsewhere.json")
+            with self.assertRaises(SystemExit) as caught:
+                self._run(root, outside)
+            self.assertIn("inside the scanned repository", str(caught.exception),
+                          "an out path outside the repository must stay refused")
+
+
 if __name__ == "__main__":
     unittest.main()
