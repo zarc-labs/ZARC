@@ -57,8 +57,8 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 180,
-      "suites": 180
+      "specialized": 181,
+      "suites": 181
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -545,6 +545,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_gate_diagnostics.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_gate_restoration.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -573,6 +578,11 @@
     "tests/test_hosting_capacity.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_identity_grammar_census.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_implementation_assessment.py": {
@@ -613,6 +623,11 @@
     "tests/test_interfaces_schema_package.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_lab_entrypoint_preamble.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_licensing_inventory.py": {
@@ -790,9 +805,19 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_output_policy.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_outreach_gate.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_overview_claims.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_owner_decisions.py": {
@@ -931,6 +956,11 @@
       "suites": 1
     },
     "tests/test_site_verification.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_skip_budget.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -3031,6 +3061,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_simulation_utilities.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_socketcan_frame_dimensions.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)",
@@ -3517,6 +3551,9 @@
     "tests/test_gap_analysis_report.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_gate_diagnostics.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_gate_restoration.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3536,6 +3573,9 @@
     "tests/test_hosting_capacity.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
+    ],
+    "tests/test_identity_grammar_census.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_implementation_assessment.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
@@ -3563,6 +3603,9 @@
     "tests/test_interfaces_schema_package.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-h1-candidate-rehearsal.yml (module)"
+    ],
+    "tests/test_lab_entrypoint_preamble.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_licensing_inventory.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
@@ -3684,9 +3727,15 @@
     "tests/test_offline_gate_selection_parity.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_output_policy.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_outreach_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
+    ],
+    "tests/test_overview_claims.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_owner_decisions.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
@@ -3783,6 +3832,9 @@
       ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_site_verification.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_skip_budget.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_source_discovery_inventory.py": [
@@ -3928,13 +3980,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 129,
+    "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 634,
-    "suites_only_in_aggregate_campaign": 242,
-    "suites_under_tests": 588,
+    "suites": 641,
+    "suites_only_in_aggregate_campaign": 248,
+    "suites_under_tests": 595,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 262
+    "suites_with_one_executor": 268
   },
   "uncovered_unexempt": []
 }

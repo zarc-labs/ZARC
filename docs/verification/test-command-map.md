@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 634 |
-| of those, under `tests/` | 588 |
+| `test_*.py` files in the tree | 641 |
+| of those, under `tests/` | 595 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 262 |
-| suites whose only command is the aggregate Python campaign | 242 |
+| suites reached by exactly one command | 268 |
+| suites whose only command is the aggregate Python campaign | 248 |
 | suites with no CI command | 1 |
-| CI source files parsed | 129 |
+| CI source files parsed | 131 |
 
 ## How discovery is rooted
 
@@ -38,7 +38,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/engineering_services` | 47 | 47 | 0 |
 | `tests/local_exchange` | 47 | 47 | 0 |
 | `tests/platform` | 98 | 7 | 91 |
-| `tests/simulation` | 180 | 180 | 0 |
+| `tests/simulation` | 181 | 181 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 1 | 0 |
@@ -136,12 +136,14 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_free_quota_gate.py` | 1 | 1 | 0 |
 | `tests/test_freeze_readiness_gate.py` | 1 | 1 | 0 |
 | `tests/test_gap_analysis_report.py` | 1 | 0 | 1 |
+| `tests/test_gate_diagnostics.py` | 1 | 0 | 1 |
 | `tests/test_gate_restoration.py` | 1 | 0 | 1 |
 | `tests/test_generate_test_command_map.py` | 1 | 0 | 1 |
 | `tests/test_governance_review.py` | 1 | 0 | 1 |
 | `tests/test_h0_reconciliation.py` | 1 | 0 | 1 |
 | `tests/test_header_status_surface.py` | 1 | 1 | 0 |
 | `tests/test_hosting_capacity.py` | 1 | 1 | 0 |
+| `tests/test_identity_grammar_census.py` | 1 | 0 | 1 |
 | `tests/test_implementation_assessment.py` | 1 | 1 | 0 |
 | `tests/test_implementation_register.py` | 1 | 0 | 1 |
 | `tests/test_independence_declaration_pin.py` | 1 | 1 | 0 |
@@ -150,6 +152,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_interfaces_coverage_integrity.py` | 1 | 0 | 1 |
 | `tests/test_interfaces_delivery_contract.py` | 1 | 0 | 1 |
 | `tests/test_interfaces_schema_package.py` | 1 | 1 | 0 |
+| `tests/test_lab_entrypoint_preamble.py` | 1 | 0 | 1 |
 | `tests/test_licensing_inventory.py` | 1 | 1 | 0 |
 | `tests/test_master_rtm.py` | 1 | 1 | 0 |
 | `tests/test_master_task_register_bootstrap.py` | 1 | 0 | 1 |
@@ -185,7 +188,9 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
 | `tests/test_oaif_vendor_subset.py` | 1 | 0 | 1 |
 | `tests/test_offline_gate_selection_parity.py` | 1 | 0 | 1 |
+| `tests/test_output_policy.py` | 1 | 0 | 1 |
 | `tests/test_outreach_gate.py` | 1 | 1 | 0 |
+| `tests/test_overview_claims.py` | 1 | 0 | 1 |
 | `tests/test_owner_decisions.py` | 1 | 1 | 0 |
 | `tests/test_package_layering.py` | 1 | 1 | 0 |
 | `tests/test_physical_sourcing_inventory.py` | 1 | 1 | 0 |
@@ -214,6 +219,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_review_provenance_truth.py` | 1 | 0 | 1 |
 | `tests/test_review_register_currency.py` | 1 | 1 | 0 |
 | `tests/test_site_verification.py` | 1 | 0 | 1 |
+| `tests/test_skip_budget.py` | 1 | 0 | 1 |
 | `tests/test_source_discovery_inventory.py` | 1 | 0 | 1 |
 | `tests/test_source_quality.py` | 1 | 0 | 1 |
 | `tests/test_source_quality_screening.py` | 1 | 1 | 0 |
@@ -328,16 +334,16 @@ per-suite executor list is in `test-command-map.json`.
 - Reaching a suite is not the same as executing it: the heavyweight aggregate campaign job is
   the only executor for the count shown above, so its prerequisites bound how much of the
   inventory produces evidence in a given run.
-- Coverage is measured, and still has no floor. `pyproject.toml` declares
-  `[tool.coverage.run]` and
+- Coverage is measured and carries a committed floor of 2.6 percent.
+  `pyproject.toml` declares `[tool.coverage.run]` and
   `.github/dependencies/verification-requirements.txt` pins `coverage==7.16.2`.
   The `verify-coverage-ratchet` job of `verify-offline-review-gates.yml` installs
   that lock and runs `engineering.tooling.quality.measure_coverage --check`, so a
-  committed floor that drops is a red consolidated run. No floor is committed yet:
-  `src/engineering/tooling/quality/coverage-floor.json` records `NOT MEASURED` and
-  the gate refuses rather than inventing a number, so no Python statement or branch
-  coverage figure exists to publish until an admitted run bootstraps one. Nothing in
-  `.github/` runs the `coverage` CLI directly (`-m coverage`, `pytest-cov`, `--cov`)
-  because the measurement is driven through that module, and the one `--coverage`
-  occurrence in `verify-native-core.yml` is the C `gcov` compiler flag over a single
-  translation unit — a separate scope with no threshold asserted.
+  committed floor that drops is a red consolidated run.
+  `src/engineering/tooling/quality/coverage-floor.json` records status `MEASURED` with
+  a floor of `2.6` percent adopted from a measured `2.64` percent; the gate refuses rather than inventing a number, so the published
+  figure moves only when an admitted run ratchets the floor upward.
+Nothing in `.github/` runs the `coverage` CLI directly (`-m coverage`, `pytest-cov`,
+`--cov`) because the measurement is driven through that module, and the one
+`--coverage` occurrence in `verify-native-core.yml` is the C `gcov` compiler flag
+over a single translation unit — a separate scope with no threshold asserted.
