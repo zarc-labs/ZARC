@@ -17,6 +17,7 @@ be measured where it is published.
 # SPDX-License-Identifier: Apache-2.0
 import json
 import re
+from importlib import metadata
 from pathlib import Path
 import tempfile
 from unittest import mock
@@ -134,6 +135,64 @@ class ReleaseVersionConsistencyTests(unittest.TestCase):
                              encoding="utf-8")
             with mock.patch.object(local_exchange, "_AUTHORITY", decoy):
                 self.assertRaises(RuntimeError, local_exchange._from_authority)
+
+    def test_absent_and_corrupt_authority_are_classified_apart(self):
+        # One broad handler made "no checkout here" and "the authority is present but
+        # unreadable" a single indistinguishable path. test_authority_table_identity_is_checked
+        # above shows a corrupt authority raises RuntimeError out of _from_authority; this
+        # shows the resolver keeps that fact instead of dropping it.
+        missing = Path(tempfile.gettempdir()) / "zarc-no-such-pyproject.toml"
+        self.assertFalse(missing.exists())
+        for authority, expected, reason in (
+                ("absent", "absent", "FileNotFoundError"),
+                ("corrupt", "unreadable", "RuntimeError")):
+            with self.subTest(authority=authority):
+                readers = {"_from_installed_metadata":
+                           mock.Mock(return_value=self.declared)}
+                if authority == "absent":
+                    readers["_AUTHORITY"] = missing
+                    readers["_from_authority"] = mock.Mock(
+                        side_effect=FileNotFoundError(2, "No such file or directory"))
+                else:
+                    readers["_from_authority"] = mock.Mock(
+                        side_effect=RuntimeError("no [project] version in pyproject.toml"))
+                with mock.patch.multiple(local_exchange, **readers):
+                    self.assertEqual(local_exchange._resolve_version(), self.declared)
+                provenance = local_exchange.version_provenance()
+                self.assertEqual(provenance["version"], self.declared)
+                self.assertEqual(provenance["source"], "installed-metadata")
+                first = provenance["attempts"][0]
+                self.assertEqual(first["source"], "pyproject-authority")
+                self.assertEqual(first["outcome"], expected)
+                self.assertEqual(first["reason"], reason)
+                self.assertTrue(first["detail"])
+                self.assertNotEqual(
+                    [attempt["outcome"] for attempt in provenance["attempts"]],
+                    ["absent", "accepted"] if expected == "unreadable" else ["unreadable"],
+                    "a corrupt authority must not read as an absent one")
+
+    def test_refusal_names_every_source_that_failed(self):
+        with mock.patch.multiple(
+                local_exchange,
+                _AUTHORITY=Path(tempfile.gettempdir()) / "zarc-no-such-pyproject.toml",
+                _from_authority=mock.Mock(side_effect=FileNotFoundError(2, "missing")),
+                _from_installed_metadata=mock.Mock(
+                    side_effect=metadata.PackageNotFoundError("zarc-engineering"))):
+            with self.assertRaises(RuntimeError) as caught:
+                local_exchange._resolve_version()
+        message = str(caught.exception)
+        self.assertIn("pyproject-authority=absent(FileNotFoundError)", message)
+        self.assertIn("installed-metadata=absent(PackageNotFoundError)", message)
+        provenance = local_exchange.version_provenance()
+        self.assertIsNone(provenance["version"])
+        self.assertIsNone(provenance["source"])
+        self.assertEqual([attempt["outcome"] for attempt in provenance["attempts"]],
+                         ["absent", "absent"])
+        # The accessor hands out a copy, never the live record.
+        provenance["attempts"].clear()
+        self.assertEqual(
+            [attempt["outcome"] for attempt in local_exchange.version_provenance()["attempts"]],
+            ["absent", "absent"])
 
     def test_module_version_remains_overridable(self):
         # The recipient-review and H1 rehearsal suites tamper with the recorded

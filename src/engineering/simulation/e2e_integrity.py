@@ -2,15 +2,15 @@
 """ZARC synthetic E2E reference, not AUTOSAR E2E or a safety/security claim."""
 import struct
 from zlib import crc32
+from ._utilities import require_bounded_integer
 
 HEADER = struct.Struct('!IIIH')
 MAX_PAYLOAD = 256
 
 
 def uint32(n):
-    if type(n) is not int or not 0 <= n <= 0xffffffff:
-        raise ValueError('identifier or counter')
-    return n
+    return require_bounded_integer(n, 0, 4294967295, 'identifier or counter')
+
 
 
 def encode(data_id, epoch, sequence, payload):

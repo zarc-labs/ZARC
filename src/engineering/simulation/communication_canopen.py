@@ -1,15 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Selected passive CANopen CC heartbeat observation; never sends NMT commands."""
 from dataclasses import dataclass
+from ._utilities import require_bounded_integer
 
 STATES = {0: 'BOOTUP', 4: 'STOPPED', 5: 'OPERATIONAL', 127: 'PRE_OPERATIONAL'}
 MAX_TICK = 2**63 - 1
 
 
 def integer(value, low, high):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError('integer range')
-    return value
+    return require_bounded_integer(value, low, high, 'integer range')
 
 
 def decode(identifier, payload):

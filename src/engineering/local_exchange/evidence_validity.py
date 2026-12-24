@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from .serialization import sha256_object
+from .serialization import is_digest, sha256_object
 
 CLASSES = {"requirement", "interface", "configuration", "implementation",
            "toolchain", "resource", "timing", "authority"}
@@ -16,10 +16,6 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def digest(value):
-    return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) is not None
-
-
 def identifier(value):
     return isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_.:-]{1,120}", value) is not None
 
@@ -27,7 +23,7 @@ def identifier(value):
 def validate_snapshot(snapshot):
     require(isinstance(snapshot, dict) and set(snapshot) == {"configuration_sha256", "dependencies"},
             "invalid snapshot shape")
-    require(digest(snapshot["configuration_sha256"]), "invalid configuration pin")
+    require(is_digest(snapshot["configuration_sha256"]), "invalid configuration pin")
     dependencies = snapshot["dependencies"]
     require(isinstance(dependencies, dict) and 0 < len(dependencies) <= 10000,
             "invalid dependency inventory")
@@ -35,7 +31,7 @@ def validate_snapshot(snapshot):
         require(identifier(key) and isinstance(row, dict) and set(row) == {"kind", "semantic_sha256"},
                 "invalid dependency declaration")
         require(isinstance(row["kind"], str) and row["kind"] in CLASSES
-                and (row["semantic_sha256"] is None or digest(row["semantic_sha256"])),
+                and (row["semantic_sha256"] is None or is_digest(row["semantic_sha256"])),
                 "invalid dependency kind or identity")
 
 
@@ -73,8 +69,8 @@ def assess_dependency_change(baseline, active, checks):
         require(isinstance(deps, list) and all(identifier(dep) for dep in deps)
                 and len(set(deps)) == len(deps), "invalid check dependency list")
         require(type(row["mandatory"]) is bool and isinstance(row["source_result"], str)
-                and row["source_result"] in RESULTS and digest(row["source_configuration_sha256"])
-                and (row["source_evidence_sha256"] is None or digest(row["source_evidence_sha256"])),
+                and row["source_result"] in RESULTS and is_digest(row["source_configuration_sha256"])
+                and (row["source_evidence_sha256"] is None or is_digest(row["source_evidence_sha256"])),
                 "invalid source observation")
         reasons = []
         if config_changed or row["source_configuration_sha256"] != baseline["configuration_sha256"]:
@@ -167,8 +163,8 @@ def _scope_fields(scope, configuration, dependencies, evidence=None, source=Fals
     if scope.keys() - expected:
         issues.append(("$scope", "UNKNOWN_FIELDS"))
     validators = {
-        "configuration_sha256": lambda v: digest(v) and v == configuration,
-        "workload_sha256": digest,
+        "configuration_sha256": lambda v: is_digest(v) and v == configuration,
+        "workload_sha256": is_digest,
         "method_id": identifier,
         "method_version": identifier,
         "assumptions": lambda v: isinstance(v, list) and 0 < len(v) <= 256
@@ -180,7 +176,7 @@ def _scope_fields(scope, configuration, dependencies, evidence=None, source=Fals
         and len(set(v)) == len(v) and set(v) == set(dependencies),
     }
     if source:
-        validators["evidence_sha256"] = lambda v: digest(v) and v == evidence
+        validators["evidence_sha256"] = lambda v: is_digest(v) and v == evidence
     for field in sorted(expected & scope.keys()):
         if not validators[field](scope[field]):
             issues.append((field, "INVALID_OR_UNBOUND"))
@@ -246,8 +242,8 @@ def assess_scoped_dependency_change(baseline, active, checks, scopes):
 # ZARC-ENG-005: evidence package integration above the declaration interface.
 PACKAGE_FIELDS = {"schema", "package_id", "owner", "declaration", "files"}
 PACKAGE_DECLARATION_CHECKS = {
-    "configuration_sha256": digest,
-    "workload_sha256": digest,
+    "configuration_sha256": is_digest,
+    "workload_sha256": is_digest,
     "method_id": identifier,
     "method_version": identifier,
     "assumptions": lambda v: isinstance(v, list) and 0 < len(v) <= 256
@@ -282,7 +278,7 @@ def inspect_evidence_package(package):
     paths = set()
     for entry in files:
         require(isinstance(entry, dict) and set(entry) == {"path", "sha256"}
-                and _scope_text(entry["path"]) and digest(entry["sha256"]),
+                and _scope_text(entry["path"]) and is_digest(entry["sha256"]),
                 "invalid package file declaration")
         require(entry["path"] not in paths, "duplicate package file path")
         paths.add(entry["path"])
@@ -329,7 +325,7 @@ def record_reuse_decision(package, decision, *, expected_package_sha256):
     software boundary.
     """
     inspection = inspect_evidence_package(package)
-    require(digest(expected_package_sha256), "invalid expected package digest")
+    require(is_digest(expected_package_sha256), "invalid expected package digest")
     require(inspection["package_sha256"] == expected_package_sha256,
             "package pin mismatch")
     require(inspection["state"] == "SCOPE_COMPLETE",

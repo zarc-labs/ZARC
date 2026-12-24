@@ -15,6 +15,7 @@ from engineering.simulation.host_domain_observations import (
 # authority record a future re-pin lands on is named by
 # src/engineering/tooling/verification/oaif_revision_authority.py.
 from engineering.simulation.oaif_review import _identifier, _integer, _result
+from ._utilities import require_bounded_integer
 
 CONTRACT = "draft.oaif.resource-measurement/1"
 
@@ -25,9 +26,8 @@ def _fields(value, fields):
 
 
 def _uint(value, maximum=MAX_COUNTER):
-    if type(value) is not int or not 0 <= value <= maximum:
-        raise ValueError("invalid host counter or timestamp")
-    return value
+    return require_bounded_integer(value, 0, maximum, 'invalid host counter or timestamp')
+
 
 
 def _pin(value):

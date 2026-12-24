@@ -4,7 +4,8 @@ import platform
 import unittest
 from unittest.mock import patch
 
-from engineering.platform.inference_provider import AdvisoryProvider, admit_model
+from engineering.platform.inference_provider import (
+    AdvisoryProvider, FAILURE_CLASSES, admit_model, _worker)
 from engineering.platform.virtual_mobility import digest
 
 
@@ -159,6 +160,78 @@ class InferenceProviderTests(unittest.TestCase):
                 self.provider.stop()
         finally:
             self.provider._lock.release()
+
+class WorkerCauseTests(unittest.TestCase):
+    """The child handler must carry the caught exception out, not collapse it to None."""
+    samples = [{"input": [1, 2], "expected": 9}]
+
+    class StubConnection:
+        def __init__(self):
+            self.sent = []
+            self.closed = False
+
+        def send(self, payload):
+            self.sent.append(payload)
+
+        def close(self):
+            self.closed = True
+
+    def test_two_injected_failures_are_distinguishable(self):
+        rejected = self.StubConnection()
+        _worker(rejected, "python-reference",
+                {"version": "fixture-1", "weights": [], "bias": 1}, self.samples, "0")
+        unavailable = self.StubConnection()
+        with patch("engineering.platform.inference_runtime.evaluate_cpu",
+                   side_effect=ImportError("No module named 'torch'")):
+            _worker(unavailable, "pytorch-cpu",
+                    {"version": "fixture-1", "weights": [2], "bias": 1}, self.samples, "2.13.0+cpu")
+        self.assertEqual([call[0] for call in (rejected.sent[0], unavailable.sent[0])],
+                         ["PROVIDER_FAILED", "PROVIDER_FAILED"])
+        shape, import_failure = rejected.sent[0][1], unavailable.sent[0][1]
+        self.assertEqual(
+            (shape["classification"], shape["exception_type"]),
+            ("evaluation-rejected", "ValueError"))
+        self.assertEqual(
+            (import_failure["classification"], import_failure["exception_type"]),
+            ("runtime-import-failed", "ImportError"))
+        self.assertNotEqual(shape, import_failure)
+        for record in (shape, import_failure):
+            self.assertIn(record["classification"], FAILURE_CLASSES)
+            self.assertTrue(record["message"])
+            self.assertLessEqual(len(record["message"]), 256)
+            self.assertEqual(set(record), {"classification", "exception_type", "message"})
+        self.assertTrue(rejected.closed and unavailable.closed)
+
+    def test_refusal_carries_the_reported_cause(self):
+        model = {"version": "fixture-1", "weights": [2, 3], "bias": 1}
+        manifest = {"schema": "zarc.linear-model-admission/1", "model_id": "linear",
+                    "model_version": "fixture-1", "model_sha256": digest(model),
+                    "input_width": 2, "input_schema": "linear-vector/1",
+                    "output_schema": "linear-scalar/1", "preprocessing": "identity/1",
+                    "precision": "float64", "runtime": "python-reference",
+                    "runtime_version": platform.python_version(), "provenance_sha256": "a" * 64}
+        provider = AdvisoryProvider()
+        provider.start(model, manifest, expected_manifest_sha256=digest(manifest), limits=limits())
+        cause = {"classification": "memory-exhausted", "exception_type": "MemoryError",
+                 "message": "CUDA out of memory"}
+        with patch("engineering.platform.inference_provider._execute",
+                   return_value=("PROVIDER_FAILED", cause)):
+            refusal = provider.evaluate(self.samples,
+                                        expected_samples_sha256=digest(self.samples),
+                                        timeout_ms=10000, validity_ms=10000)
+        self.assertEqual(refusal["reason"], "PROVIDER_FAILED")
+        self.assertEqual(refusal["provider_failure"], cause)
+        self.assertFalse(refusal["execution_authority"])
+        self.assertEqual(refusal["acceptance"], "NOT RUN")
+        # A cause-less transport failure keeps the previous refusal shape.
+        with patch("engineering.platform.inference_provider._execute",
+                   return_value=("PROVIDER_FAILED", None)):
+            self.assertEqual(provider.evaluate(self.samples,
+                                               expected_samples_sha256=digest(self.samples),
+                                               timeout_ms=10000, validity_ms=10000),
+                             {"decision": "UNAVAILABLE", "reason": "PROVIDER_FAILED",
+                              "execution_authority": False, "acceptance": "NOT RUN"})
+
 
 if __name__ == "__main__":
     unittest.main()

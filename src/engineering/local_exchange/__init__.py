@@ -63,21 +63,100 @@ def _from_installed_metadata() -> str:
     return metadata.version(_DISTRIBUTION)
 
 
+# Readers in precedence order: the checkout authority first, then the metadata
+# copy that a wheel build inherits from it.
+_AUTHORITY_SOURCE = "pyproject-authority"
+_INSTALLED_SOURCE = "installed-metadata"
+_VERSION_READERS = ((_AUTHORITY_SOURCE, "_from_authority"),
+                    (_INSTALLED_SOURCE, "_from_installed_metadata"))
+
+
+def _readers():
+    """Yield (source, callable) in precedence order, resolving names at call time.
+
+    The names are looked up when a resolution runs so a reader replaced on this
+    module — as the version-consistency gate does to simulate an installed wheel —
+    is the one actually consulted.
+    """
+    for source, reader_name in _VERSION_READERS:
+        yield source, globals()[reader_name]
+
+
+# Only these exceptions mean "this source is not present here". Everything else
+# means the source is present and could not be read or trusted, which is a
+# different fact and must not collapse into the same silent path.
+_ABSENT_SOURCE_ERRORS = (FileNotFoundError, NotADirectoryError, IsADirectoryError,
+                         PermissionError, metadata.PackageNotFoundError)
+_DETAIL_LIMIT = 200
+
+# Provenance of the most recent resolution, read through version_provenance().
+VERSION_PROVENANCE = {"version": None, "source": None, "attempts": []}
+
+
+def _reader_attempt(source, outcome, error=None, detail=None):
+    """One machine-readable classification of what a version reader returned."""
+    attempt = {"source": source, "outcome": outcome}
+    if error is not None:
+        attempt["reason"] = type(error).__name__
+        detail = " ".join(str(error).split())
+    if detail is not None:
+        attempt["detail"] = detail[:_DETAIL_LIMIT]
+    return attempt
+
+
+def version_provenance():
+    """Copy of the last resolution: chosen version, chosen source, per-reader attempts."""
+    return {"version": VERSION_PROVENANCE["version"],
+            "source": VERSION_PROVENANCE["source"],
+            "attempts": [dict(attempt) for attempt in VERSION_PROVENANCE["attempts"]]}
+
+
+def _record_resolution(version, source, attempts):
+    VERSION_PROVENANCE["version"] = version
+    VERSION_PROVENANCE["source"] = source
+    VERSION_PROVENANCE["attempts"] = attempts
+
+
 def _resolve_version() -> str:
-    for read in (_from_authority, _from_installed_metadata):
+    """Resolve the product version, recording why each reader did or did not supply it.
+
+    An absent source is a legitimate miss and the loop moves on. A source that is
+    present but unreadable is recorded as a failed read instead of being dropped:
+    the authority is the source of truth, so a corrupt or tampered
+    ``pyproject.toml`` has to stay distinguishable from "this is an installed
+    wheel with no checkout", in the provenance record and in the refusal text.
+    """
+    attempts = []
+    for source, read in _readers():
         try:
             value = read()
-        except Exception:  # not installed, or no readable authority
+        except _ABSENT_SOURCE_ERRORS as error:
+            attempts.append(_reader_attempt(source, "absent", error))
+            continue
+        except Exception as error:  # present but unreadable or untrusted
+            attempts.append(_reader_attempt(source, "unreadable", error))
             continue
         # ``interfaces/schemas/engineering-exchange/delivery.json`` and the
         # recipient verifier both require a plain three-part version; a
         # suffixed value is refused rather than propagated into a record.
         if _PLAIN_VERSION_RE.fullmatch(value):
+            attempts.append(_reader_attempt(source, "accepted"))
+            _record_resolution(value, source, attempts)
             return value
+        attempts.append(_reader_attempt(
+            source, "rejected", detail=f"value {value!r} is not a plain X.Y.Z version"))
+        _record_resolution(None, None, attempts)
         raise RuntimeError(
             f"zarc-engineering version {value!r} is not a plain X.Y.Z product "
             "version; the authority is pyproject.toml [project] version")
-    raise RuntimeError("could not resolve the zarc-engineering product version")
+    _record_resolution(None, None, attempts)
+    refused = ", ".join(
+        f"{attempt['source']}={attempt['outcome']}"
+        + (f"({attempt['reason']})" if "reason" in attempt else "")
+        for attempt in attempts)
+    raise RuntimeError(
+        "could not resolve the zarc-engineering product version; sources tried: "
+        + (refused or "none configured"))
 
 
 __version__ = _resolve_version()

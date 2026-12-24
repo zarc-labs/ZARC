@@ -5,9 +5,9 @@ import json
 from fractions import Fraction
 
 from .benchmark_compare import (
-    WORKFLOWS, PARTIES, TASKS, DIRECT, bounded_integer, compare_matched, digest, require,
+    WORKFLOWS, PARTIES, TASKS, DIRECT, bounded_integer, compare_matched, require,
 )
-from .serialization import sha256_object
+from .serialization import is_digest, sha256_object
 
 MAX_EVIDENCE_BYTES = 16384
 MAX_RECORDS = len(WORKFLOWS) * len(PARTIES) * len(TASKS) * 30
@@ -27,7 +27,7 @@ def _nonfinite(value):
 
 def _parse(raw, pin):
     require(type(raw) is bytes and 0 < len(raw) <= MAX_EVIDENCE_BYTES
-            and digest(pin) and hashlib.sha256(raw).hexdigest() == pin,
+            and is_digest(pin) and hashlib.sha256(raw).hexdigest() == pin,
             "evidence bytes or fingerprint mismatch")
     try:
         record = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
@@ -61,10 +61,10 @@ def validate_attribution(measurement):
         seen.add(segment)
         require(part["category"] in ATTRIBUTIONS
                 and type(part["role"]) is str and 1 <= len(part["role"].strip()) <= 128
-                and len(part["role"]) <= 128 and digest(part["task_boundary_sha256"]),
+                and len(part["role"]) <= 128 and is_digest(part["task_boundary_sha256"]),
                 "invalid work owner or boundary")
         pin = part["reused_capability_sha256"]
-        require(pin is None or digest(pin), "invalid reused capability identity")
+        require(pin is None or is_digest(pin), "invalid reused capability identity")
         require(all(bounded_integer(part[k], 10**9) for k in EFFORT_FIELDS),
                 "invalid attributed effort")
         for field in EFFORT_FIELDS:
@@ -117,8 +117,8 @@ def compare_evidenced(plan, evidence, *, expected_plan_sha256, expected_evidence
     require(isinstance(plan, dict) and set(plan) ==
             {"schema", "protocol", "baselines", "equivalence_review_sha256"}
             and plan["schema"] == "zarc.evidenced-benchmark-plan/1"
-            and digest(expected_plan_sha256) and sha256_object(plan) == expected_plan_sha256
-            and digest(plan["equivalence_review_sha256"]), "invalid benchmark plan or pin")
+            and is_digest(expected_plan_sha256) and sha256_object(plan) == expected_plan_sha256
+            and is_digest(plan["equivalence_review_sha256"]), "invalid benchmark plan or pin")
     protocol = plan["protocol"]
     require(isinstance(protocol, dict) and type(protocol.get("trials")) is int
             and 1 <= protocol["trials"] <= 30, "invalid trial inventory")
@@ -137,7 +137,7 @@ def compare_evidenced(plan, evidence, *, expected_plan_sha256, expected_evidence
         require(isinstance(baseline, dict) and set(baseline) ==
                 {"tool_sha256", "hardware_sha256", "compiler_sha256",
                  "instrumentation_sha256", "lawful_access_review_sha256"}
-                and all(digest(v) for v in baseline.values()), "invalid baseline identity")
+                and all(is_digest(v) for v in baseline.values()), "invalid baseline identity")
     for field in ("hardware_sha256", "compiler_sha256", "instrumentation_sha256"):
         require(baselines["INCUMBENT"][field] == baselines["ZARC"][field],
                 "unmatched hardware, compiler or instrumentation")

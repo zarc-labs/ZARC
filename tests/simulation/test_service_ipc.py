@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import abc
 import multiprocessing as mp
 from importlib.metadata import PackageNotFoundError
 from pathlib import Path
@@ -6,7 +7,7 @@ import socket
 import struct
 import tempfile
 import unittest
-from engineering.simulation.service_ipc import LocalAdapter, serve, MAX_EVENTS, MAX_SUBSCRIPTIONS, MAX_FRAME, MAX_SERVICES, Registry, receive, GrpcAdapter, serve_grpc, grpc_dependencies
+from engineering.simulation.service_ipc import Client, LocalAdapter, serve, MAX_EVENTS, MAX_SUBSCRIPTIONS, MAX_FRAME, MAX_SERVICES, Registry, receive, GrpcAdapter, serve_grpc, grpc_dependencies
 
 
 class RegistryOutstandingWorkTests(unittest.TestCase):
@@ -187,6 +188,38 @@ class GrpcService(unittest.TestCase):
                 server.terminate()
                 server.join(3)
         self.assertEqual(server.exitcode, 0)
+
+
+class ClientAbstractBaseTests(unittest.TestCase):
+    """The bare NotImplementedError must not leave Client directly instantiable."""
+
+    def test_client_cannot_be_instantiated_without_exchange(self):
+        self.assertTrue(issubclass(Client, abc.ABC))
+        self.assertIn('exchange', Client.__abstractmethods__)
+        with self.assertRaises(TypeError) as caught:
+            Client()
+        self.assertIn('abstract', str(caught.exception))
+        self.assertIn('exchange', str(caught.exception))
+
+    def test_transport_subclass_supplying_exchange_is_constructible(self):
+        class StubClient(Client):
+            def exchange(self, request):
+                return {'ok': True, 'op': request['op'], 'seen': request}
+
+        client = StubClient()
+        self.assertIsNone(client.epoch)
+        hello = client.request('hello')
+        self.assertTrue(hello['ok'])
+        self.assertEqual(hello['seen']['op'], 'hello')
+        self.assertEqual(hello['seen']['wire'], 1)
+
+    def test_incomplete_subclass_still_refuses_construction(self):
+        class HalfClient(Client):
+            def describe(self):
+                return 'no exchange supplied'
+
+        with self.assertRaises(TypeError):
+            HalfClient()
 
 
 if __name__ == '__main__':

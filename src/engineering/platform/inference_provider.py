@@ -82,6 +82,33 @@ def admit_model(model, manifest, *, expected_manifest_sha256):
             "model": deepcopy(model), "deployment_authority": False}
 
 
+FAILURE_CLASSES = ("runtime-import-failed", "memory-exhausted", "operand-shape-mismatch",
+                   "evaluation-rejected", "worker-channel-closed", "provider-error")
+
+
+def _failure_class(error):
+    """Map one caught child-process exception onto a machine-readable failure class."""
+    if isinstance(error, ImportError):
+        return "runtime-import-failed"
+    if isinstance(error, MemoryError):
+        return "memory-exhausted"
+    if isinstance(error, (EOFError, ConnectionError)):
+        return "worker-channel-closed"
+    if isinstance(error, (AttributeError, IndexError, KeyError, TypeError)):
+        return "operand-shape-mismatch"
+    if isinstance(error, ValueError):
+        return "evaluation-rejected"
+    return "provider-error"
+
+
+def _failure_record(error):
+    """Bounded plain-text cause record: only these three string fields cross the pipe."""
+    message = " ".join(str(error).split())[:256]
+    return {"classification": _failure_class(error),
+            "exception_type": type(error).__name__,
+            "message": message or "no exception message"}
+
+
 def _worker(connection, runtime, model, samples, runtime_version):
     """Only these built-in declarative evaluators can execute in the child."""
     try:
@@ -97,8 +124,8 @@ def _worker(connection, runtime, model, samples, runtime_version):
         else:
             raise ValueError("unsupported runtime")
         connection.send(("COMPLETED", report))
-    except Exception:
-        connection.send(("PROVIDER_FAILED", None))
+    except Exception as error:
+        connection.send(("PROVIDER_FAILED", _failure_record(error)))
     finally:
         connection.close()
 
@@ -118,8 +145,8 @@ def _execute(runtime, model, samples, timeout_ms, runtime_version):
             return "TIMEOUT", None
         try:
             status, report = receive.recv()
-        except (EOFError, OSError):
-            return "PROVIDER_FAILED", None
+        except (EOFError, OSError) as error:
+            return "PROVIDER_FAILED", _failure_record(error)
         if time.monotonic_ns() - start > timeout_ms * 1000000:
             return "TIMEOUT", None
         return status, report
@@ -224,7 +251,8 @@ class AdvisoryProvider:
                 raise ValueError("sample identity mismatch")
             status, report = _execute(manifest["runtime"], model, deepcopy(samples), timeout_ms, manifest["runtime_version"])
             if status != "COMPLETED":
-                return self._refusal(status)
+                cause = report if status == "PROVIDER_FAILED" and isinstance(report, dict) else None
+                return self._refusal(status, provider_failure=cause)
             if (not isinstance(report, dict) or report.get("model_sha256") != manifest["model_sha256"]
                     or report.get("samples_sha256") != expected_samples_sha256
                     or report.get("runtime_version") != manifest["runtime_version"]
@@ -265,6 +293,9 @@ class AdvisoryProvider:
             self._lock.release()
 
     @staticmethod
-    def _refusal(reason):
-        return {"decision": "UNAVAILABLE", "reason": reason,
-                "execution_authority": False, "acceptance": "NOT RUN"}
+    def _refusal(reason, provider_failure=None):
+        record = {"decision": "UNAVAILABLE", "reason": reason,
+                  "execution_authority": False, "acceptance": "NOT RUN"}
+        if provider_failure is not None:
+            record["provider_failure"] = deepcopy(provider_failure)
+        return record

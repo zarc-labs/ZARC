@@ -6,7 +6,9 @@ P01 Renode/QEMU runner; it does not substitute host observations for guest data.
 Full acceptance remains governed by simulation/virtual-lab/verification/p01_gate.py.
 """
 # SPDX-License-Identifier: Apache-2.0
+import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -176,7 +178,13 @@ class VirtualHardwareLab:
                 "product_acceptance": "NOT RUN", "acceptance": "NOT RUN"}
 
 
-def host_main():
+def host_main(out=None, firmware_dir=None, dry_run=False):
+    """Walk the host workflow; write only where the caller pointed the evidence.
+
+    Without options the historical in-checkout location is kept so the published
+    walkthrough stays reproducible. ``--out`` relocates the run and namespaces it
+    per run id, ``--dry-run`` writes nothing at all.
+    """
     print(f"=== ZARC Virtual Hardware Lab - {WORKFLOW} ===")
     print(f"{LIMITATION}\n")
     vhl = VirtualHardwareLab(ROOT / "simulation/virtual-lab/inventory/ecu-instances.json")
@@ -184,7 +192,17 @@ def host_main():
     for ecu in vhl.ecus.values():
         print(f"  - {ecu.ecu_id}: {ecu.role} ({ecu.processor})")
 
-    staged = vhl.stage_firmware(ROOT / "build/vhl-firmware")
+    # The random suffix keeps two runs inside the same second in separate
+    # namespaces, so an evidence directory can never be silently overwritten.
+    run_id = f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{os.urandom(3).hex()}"
+    evidence_root = Path(out) if out is not None else ROOT / "build"
+    staged_from = Path(firmware_dir) if firmware_dir is not None else ROOT / "build/vhl-firmware"
+    # A caller-chosen --out is namespaced per run so two runs over the same
+    # revision cannot overwrite each other's evidence.
+    run_directory = evidence_root / run_id if out is not None else evidence_root
+    target = run_directory / "vhl-evidence.json"
+
+    staged = vhl.stage_firmware(staged_from)
     print(f"\nFirmware staged: {sum(staged.values())}/{len(vhl.ecus)} (host staging only)")
     for ecu_id, ok in staged.items():
         print(f"  {'[STAGED]' if ok else '[NOT STAGED]'} {ecu_id}")
@@ -202,25 +220,59 @@ def host_main():
     criteria = vhl.criteria()
     for name in CRITERIA:
         print(f"  {'[EXERCISED]' if criteria[name] else '[NOT ESTABLISHED]'} {name}")
-    out = ROOT / "build/vhl-evidence.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
     report = vhl.report()
-    out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"\nWorkflow record: {out}")
+    report["run_id"] = run_id
+    report["dry_run"] = bool(dry_run)
+    report["firmware_directory"] = str(staged_from)
+    report["evidence_path"] = str(target)
+    if dry_run:
+        print(f"\nDRY RUN (nothing written): would write {target}")
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
+        print(f"\nWorkflow record: {target}")
     print("Virtual execution NOT RUN; full virtual acceptance BLOCKED; "
           "physical acceptance NOT RUN.")
     # A run that executed no target software cannot exit as success.
     return 1 if report["virtual_execution"] == "NOT RUN" else 0
 
 
+HOST_USAGE = ("VHL: [host] [--out DIR] [--firmware-dir DIR] [--dry-run]"
+              " | native-p01 --source PATH --commit SHA --output PATH "
+              "[--second-output PATH] [--scenario PATH | --project PATH] [--timeout SECONDS]")
+
+
+def host_options(argv):
+    """Parse the host-mode options, returning only what the caller explicitly chose.
+
+    An empty option set means ``host_main()`` with no arguments, which is the
+    dispatch shape the regression tests pin for a bare `host` invocation.
+    """
+    parser = argparse.ArgumentParser(prog="VHL host", description=HOST_USAGE, add_help=False)
+    parser.add_argument("--out", metavar="DIR", default=None)
+    parser.add_argument("--firmware-dir", metavar="DIR", default=None)
+    parser.add_argument("--dry-run", action="store_true")
+    options, unknown = parser.parse_known_args(list(argv))
+    fail(not unknown, f"unknown host options: {' '.join(unknown)}")
+    supplied = {"out": options.out, "firmware_dir": options.firmware_dir,
+                "dry_run": options.dry_run if options.dry_run else None}
+    return {name: value for name, value in supplied.items() if value is not None}
+
+
 def main(argv=None):
     """No implicit native execution or fallback after a native-mode failure."""
     args = list(sys.argv[1:] if argv is None else argv)
-    if not args or args == ["host"]:
-        return host_main()
+    if not args or args[0] == "host":
+        try:
+            options = host_options(args[1:])
+        except ValueError as error:
+            print(f"VHL: {error}", file=sys.stderr)
+            return 2
+        return host_main(**options)
     if args in (["-h"], ["--help"]):
-        print("VHL: [host] | native-p01 --source PATH --commit SHA --output PATH "
-              "[--second-output PATH] [--scenario PATH | --project PATH] [--timeout SECONDS]")
+        print(HOST_USAGE)
+        print("--out namespaces the evidence document per run id; --dry-run writes nothing.")
         print("Host is staging only; native-p01 requires the existing provisioned, isolated native runner.")
         return 0
     if args[0] == "native-p01":

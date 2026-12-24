@@ -1,14 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Consume trusted clock-provider observations; no PTP clock discipline."""
 from dataclasses import dataclass
+from ._utilities import require_bounded_integer
 
 LIMIT = 2**63 - 1
 
 
 def integer(n, low=0, high=LIMIT):
-    if type(n) is not int or not low <= n <= high:
-        raise ValueError('clock field')
-    return n
+    return require_bounded_integer(n, low, high, 'clock field')
 
 
 @dataclass(frozen=True)

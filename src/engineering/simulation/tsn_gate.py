@@ -11,14 +11,13 @@ queue contention, switch behaviour and physical timing are not modelled, so this
 module produces no latency bound and makes no conformance claim.
 """
 from dataclasses import dataclass
+from ._utilities import require_bounded_integer
 
 MAX_NS = 2**63 - 1
 
 
 def integer(n, lo, hi):
-    if type(n) is not int or not lo <= n <= hi:
-        raise ValueError('gate field')
-    return n
+    return require_bounded_integer(n, lo, hi, 'gate field')
 
 
 @dataclass(frozen=True)

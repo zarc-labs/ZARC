@@ -9,6 +9,7 @@ from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object
 from engineering.simulation.diagnostic_identity import reconcile_records
 from engineering.simulation.runtime_memory import summarize_runtime_memory
+from ._utilities import require_bounded_integer
 
 # The three identifiers below are a historical attestation of the review base
 # this projection family measured. They are not the current authority and must
@@ -32,9 +33,8 @@ def _identifier(value):
 
 
 def _integer(value):
-    if type(value) is not int or not 0 <= value <= MAX_REVIEW_INTEGER:
-        raise ValueError("integer not representable in OAIF review profile")
-    return value
+    return require_bounded_integer(value, 0, MAX_REVIEW_INTEGER, 'integer not representable in OAIF review profile')
+
 
 
 def _result(contract, records, provenance, source_summary):

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum
 from itertools import islice
+from ._utilities import require_bounded_integer
 
 MAX_SCHEDULE_SLOTS = 1024
 
@@ -24,9 +25,8 @@ class ChecksumMode(Enum):
 
 
 def _integer(value, low, high, name):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError(f"invalid {name}")
-    return value
+    return require_bounded_integer(value, low, high, f'invalid {name}')
+
 
 
 def protected_identifier(frame_id):

@@ -119,5 +119,137 @@ class StudioInstallTests(unittest.TestCase):
                 install(root, base / "install")
 
 
+from pathlib import Path
+import hashlib
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from engineering.tooling.studio import install_studio as installer
+from engineering.tooling.studio.install_studio import REQUIRED, install
+
+
+def cli(module, root, *argv):
+    """Run the installer command line against a patched ROOT; return (code, stderr)."""
+    error = io.StringIO()
+    with patch.object(module, "ROOT", root), \
+            patch.object(sys, "argv", ["install_studio.py", *argv]), \
+            patch.object(sys, "stderr", error):
+        try:
+            code = module.main()
+        except SystemExit as exit:
+            code = exit.code
+    return code, error.getvalue()
+
+
+class StudioInstallUpgradeTests(unittest.TestCase):
+    def setUp(self):
+        self.holder = tempfile.TemporaryDirectory()
+        self.base = Path(self.holder.name)
+        self.root = StudioInstallTests.fixture(self, self.base)
+        self.target = self.base / "installed"
+
+    def tearDown(self):
+        self.holder.cleanup()
+
+    def test_second_install_names_the_path_and_the_next_action(self):
+        install(self.root, self.target)
+        with self.assertRaises(FileExistsError) as caught:
+            install(self.root, self.target)
+        message = str(caught.exception)
+        self.assertIn(str(self.target.resolve()), message)
+        self.assertIn("--upgrade", message)
+        # Platform-neutral wording: no raw OSError text may reach the operator.
+        self.assertNotIn("WinError", message)
+        self.assertNotIn("Errno", message)
+
+    def test_cli_refusal_is_actionable_and_exit_two(self):
+        install(self.root, self.target)
+        code, text = cli(installer, self.root, str(self.target))
+        self.assertEqual(code, 2)
+        self.assertIn("Installation refused:", text)
+        self.assertIn(str(self.target.resolve()), text)
+        self.assertIn("Re-run with --upgrade", text)
+        self.assertNotIn("WinError", text)
+
+    def test_upgrade_replaces_launcher_and_writes_a_versioned_manifest(self):
+        first = install(self.root, self.target)
+        second = install(self.root, self.target, upgrade=True)
+        self.assertEqual(second["source_commit"], first["source_commit"])
+        self.assertTrue(second["replaced_install"])
+        self.assertEqual(second["previous_source_commit"], first["source_commit"])
+        manifest = json.loads((self.target / "installation.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["manifest_version"], 2)
+        self.assertEqual(sorted(manifest["files"]), ["launch.cmd", "launch.py", "launch.sh"])
+        for name, digest in manifest["files"].items():
+            self.assertEqual(digest,
+                             hashlib.sha256((self.target / name).read_bytes()).hexdigest(),
+                             f"manifest digest for {name} does not describe the installed file")
+        self.assertEqual(manifest["source_commit"], second["source_commit"])
+        self.assertEqual(manifest["acceptance"], "NOT RUN")
+        run = subprocess.run([sys.executable, str(self.target / "launch.py")],
+                             capture_output=True, text=True, timeout=15)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("fixture launcher invoked", run.stdout)
+
+    def test_upgrade_of_a_foreign_directory_needs_force_and_preserves_entries(self):
+        self.target.mkdir()
+        (self.target / "notes.md").write_text("operator notes", encoding="utf-8")
+        with self.assertRaises(FileExistsError) as caught:
+            install(self.root, self.target, upgrade=True)
+        self.assertIn("--force", str(caught.exception))
+        record = install(self.root, self.target, force=True)
+        self.assertEqual(record["preserved_entries"], ["notes.md"])
+        self.assertEqual((self.target / "notes.md").read_text(encoding="utf-8"), "operator notes")
+
+    def test_corrupt_manifest_is_reported_not_treated_as_absent(self):
+        install(self.root, self.target)
+        (self.target / "installation.json").write_text("{not json", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "not readable JSON"):
+            install(self.root, self.target, upgrade=True)
+        self.assertTrue((self.target / "launch.py").is_file())
+
+    def test_uninstall_removes_the_owned_launcher_files(self):
+        install(self.root, self.target)
+        record = installer.uninstall(self.target)
+        self.assertEqual(record["removed"],
+                         ["installation.json", "launch.cmd", "launch.py", "launch.sh"])
+        self.assertTrue(record["directory_removed"])
+        self.assertFalse(self.target.exists())
+
+    def test_uninstall_refuses_to_delete_foreign_content(self):
+        install(self.root, self.target)
+        (self.target / "keep-me.txt").write_text("mine", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "does not own") as caught:
+            installer.uninstall(self.target)
+        self.assertIn("keep-me.txt", str(caught.exception))
+        self.assertTrue((self.target / "launch.py").is_file())
+        record = installer.uninstall(self.target, force=True)
+        self.assertEqual(record["preserved_entries"], ["keep-me.txt"])
+        self.assertFalse(record["directory_removed"])
+        self.assertFalse((self.target / "launch.py").exists())
+        self.assertTrue((self.target / "keep-me.txt").is_file())
+
+    def test_uninstall_of_an_unmanaged_directory_is_refused(self):
+        other = self.base / "documents"
+        other.mkdir()
+        (other / "report.md").write_text("keep", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "no readable installation.json"):
+            installer.uninstall(other)
+        self.assertTrue((other / "report.md").is_file())
+
+    def test_uninstall_cli_reports_a_refusal_and_exits_two(self):
+        other = self.base / "documents"
+        other.mkdir()
+        code, text = cli(installer, self.root, str(other), "--uninstall")
+        self.assertEqual(code, 2)
+        self.assertIn("Uninstall refused:", text)
+        self.assertIn("--force", text)
+
+
 if __name__ == "__main__":
     unittest.main()

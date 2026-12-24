@@ -1,6 +1,7 @@
 """Summarize supplied stack, heap and pool high-water observations for ZARC-RT-012."""
 # SPDX-License-Identifier: Apache-2.0
 from engineering.local_exchange.serialization import sha256_object
+from ._utilities import require_bounded_integer
 
 MAX_BYTES = 2**32
 MAX_TIME = 2**63 - 1
@@ -14,9 +15,8 @@ def _fields(value, expected):
 
 
 def _integer(value, low, high):
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError("observation integer outside bounds")
-    return value
+    return require_bounded_integer(value, low, high, 'observation integer outside bounds')
+
 
 
 def _digest(value, length=64):

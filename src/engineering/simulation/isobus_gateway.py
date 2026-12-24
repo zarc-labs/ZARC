@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Synthetic read-only ISOBUS gateway mappings; no implement control or bus I/O."""
 from dataclasses import dataclass
+from ._utilities import require_bounded_integer
 
 
 def integer(n, low, high):
-    if type(n) is not int or not low <= n <= high:
-        raise ValueError('gateway integer bounds')
-    return n
+    return require_bounded_integer(n, low, high, 'gateway integer bounds')
 
 
 @dataclass(frozen=True)
