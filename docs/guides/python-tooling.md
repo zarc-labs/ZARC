@@ -239,8 +239,8 @@ codes without flattening them.
 * `>=2` -- refused, meaning nothing was measured. With a floor already committed this is
   a hard failure (a red selection, an absent tool, an unparsable report). With no floor
   committed it is the correct state, so the job instead writes a `--bootstrap`
-  **candidate** under `build/coverage/` and uploads it in the
-  `zarc-coverage-ratchet-evidence` artifact.
+  **candidate** under `build/coverage/` and uploads it under the run-upload name
+  `zarc-coverage-ratchet-evidence`.
 
 That candidate is the whole bootstrap path. The number in it was written by the gate from
 its own measurement on the pinned toolchain, so adopting a floor means committing that
