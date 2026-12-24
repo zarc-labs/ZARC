@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from engineering.tooling import diagnostics, run_bounded
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 PIN_RELATIVE = "docs/oaif-2.0.0-candidate-pin.json"
 VENDOR_ROOT = "docs/upstream/oaif-2.0.0"
@@ -38,7 +40,7 @@ def sha256(data: bytes) -> str:
 
 
 def read_blob(checkout: str, commit: str, rel: str) -> bytes:
-    out = subprocess.run(["git", "-C", checkout, "cat-file", "blob", f"{commit}:{rel}"], capture_output=True)
+    out = run_bounded(["git", "-C", checkout, "cat-file", "blob", f"{commit}:{rel}"], capture_output=True)
     if out.returncode != 0:
         raise SystemExit(f"cannot read {rel} at {commit}: {out.stderr.decode(errors='replace').strip()}")
     return out.stdout
@@ -67,10 +69,10 @@ def selected(pin: dict, paths: list[str]) -> list[str]:
 
 def write(pin: dict, checkout: str) -> int:
     commit = pin["candidate_commit"]
-    resolved = subprocess.run(["git", "-C", checkout, "rev-parse", commit], capture_output=True, text=True)
+    resolved = run_bounded(["git", "-C", checkout, "rev-parse", commit], capture_output=True, text=True)
     if resolved.returncode != 0 or resolved.stdout.strip() != commit:
         raise SystemExit(f"source checkout does not contain the pinned commit {commit}")
-    tree = subprocess.run(
+    tree = run_bounded(
         ["git", "-C", checkout, "rev-parse", f"{commit}^{{tree}}"], capture_output=True, text=True
     )
     if tree.stdout.strip() != pin["candidate_tree"]:
@@ -200,7 +202,7 @@ def verify_upstream(pin: dict, checkout: str) -> int:
     """
     failures: list[str] = []
     commit = pin["candidate_commit"]
-    listed = subprocess.run(
+    listed = run_bounded(
         ["git", "-C", checkout, "ls-tree", "-r", "--format=%(objectname) %(objectsize) %(path)", commit],
         capture_output=True,
         text=True,
@@ -253,7 +255,21 @@ def verify_upstream(pin: dict, checkout: str) -> int:
     return 0 if not failures else 1
 
 
+def refusal_code(message: str) -> str:
+    """Map a refusal string onto a declared reason code. Identity disagreement is a pin
+    mismatch; anything that stops the gate reading upstream bytes is a checkout failure."""
+    text = str(message).lower()
+    if "requires" in text:
+        return "PRECONDITION_REFUSED"
+    if "cannot read" in text or "does not contain" in text or "cannot list" in text:
+        return "CHECKOUT_UNREADABLE"
+    if "absent" in text:
+        return "RECORDS_NOT_RECORDED"
+    return "PIN_MISMATCH"
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="regenerate the vendored subset from a pinned checkout")
@@ -264,13 +280,34 @@ def main(argv: list[str] | None = None) -> int:
         help="re-derive every recorded identity from upstream git objects",
     )
     parser.add_argument("--oaif-root", help="clone of OAIF containing the pinned revision")
+    parser.add_argument("--json-report", help="write the zarc.gate-result/1 sidecar for this run")
     args = parser.parse_args(argv)
-    pin = load_pin()
-    if args.write or args.verify_upstream:
-        if not args.oaif_root:
-            raise SystemExit(f"--{('write' if args.write else 'verify-upstream')} requires --oaif-root")
-        return write(pin, args.oaif_root) if args.write else verify_upstream(pin, args.oaif_root)
-    return check(pin)
+    run = diagnostics.begin("oaif-vendor", argv, root=REPO_ROOT)
+
+    def seal(verdict: str, codes, detail, code: int) -> int:
+        if args.json_report:
+            diagnostics.write(diagnostics.finish(run, verdict, codes, detail), Path(args.json_report))
+        return code
+
+    try:
+        pin = load_pin()
+        if args.write or args.verify_upstream:
+            if not args.oaif_root:
+                raise SystemExit(f"--{('write' if args.write else 'verify-upstream')} requires --oaif-root")
+            code = write(pin, args.oaif_root) if args.write else verify_upstream(pin, args.oaif_root)
+        else:
+            code = check(pin)
+        return seal("PASS", (), None, code) if code == 0 else seal(
+            "FAIL", ("PIN_MISMATCH",),
+            f"exit code {code} from mode "
+            + ("write" if args.write else "verify-upstream" if args.verify_upstream else "check"), code)
+    except SystemExit as refusal:
+        if not isinstance(refusal.code, str):
+            raise  # argparse usage errors and deliberate exits pass through untouched
+        seal("REFUSED", (refusal_code(refusal.code),), refusal.code, 2)
+        raise
+    except (OSError, KeyError, subprocess.TimeoutExpired) as error:
+        return seal("ERROR", (diagnostics.classify(error),), error, 2)
 
 
 if __name__ == "__main__":

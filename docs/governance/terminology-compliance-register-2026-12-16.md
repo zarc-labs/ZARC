@@ -6,6 +6,32 @@
 **Pinned revision:** `9b8d306a2a410421c0cf31d96795259f9c6de06c`
 **Worktree:** CLEAN
 
+## 0. Class of control
+
+This census is a **wording control, not a quality control**. `check-terminology
+--enforce` compares text against the term pairs in `docs/standards/terminology.json`;
+it reads bytes, and it cannot see whether the behaviour those bytes describe works.
+
+Consequences a reader must not infer past:
+
+- A green terminology gate is **not** evidence of correctness, verification,
+  qualification or readiness. It says the tracked text avoided the discouraged pairs on
+  the day the audit was taken.
+- A refusal can be cleared by rewording, and rewording is a legitimate remedy — the
+  census targets the term, not the substance. It is legitimate **only** where the
+  reworded text still states the same measured fact. Commit `e0f7a06ed` is the reference
+  shape: it changed two note phrases inside
+  `src/engineering/tooling/quality/coverage-floor.json`, the file's measured fields
+  (`status`, `line_floor`, `selected_test_modules`, `python_provenance`) stayed
+  byte-identical, no exemption was widened and no disposition was added.
+- Because the gate reads machine-readable artifacts too, a finding can land in a
+  generated or evidence record where the wording is not authored prose. Such a finding
+  is still a wording finding: it does not lower, raise or otherwise change the verdict
+  the artifact carries, and it must not be closed by editing a measured value.
+- Where the honest reading is that the term *is* the domain name, the remedy is the
+  reviewed disposition, not a reword. Section 3 and the `not a substitute for the
+  accountable review` line at the foot of this register govern that.
+
 ## 1. Current audit state
 
 | Metric | Value |

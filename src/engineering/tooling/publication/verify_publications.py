@@ -7,6 +7,20 @@ import re
 import subprocess
 import unicodedata
 
+# The front-end comparison below normalises wrapped-cell whitespace precisely because
+# `pdftotext` implementations differ, so which one ran belongs to the result rather than
+# to an assumption. It is probed through the census's own helper so the two gates cannot
+# report different front-ends for the same host.
+from engineering.tooling.publication.check_terminology import (frontend_limitations,
+                                                               pdftotext_frontend)
+
+
+def frontend_identity():
+    """One-line front-end disclosure for prose output; never raises."""
+    record = pdftotext_frontend()
+    return (f"{record['front_end']} {record.get('version') or 'version unknown'}, "
+            f"validated against Poppler {record.get('validated_version') or 'lock unreadable'}")
+
 ROOT = Path(__file__).resolve().parents[4]
 REQ = ROOT / "docs/requirements"
 REQ_ID = r"ZARC-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]+"
@@ -88,7 +102,8 @@ def extract(mode):
         )
     except subprocess.TimeoutExpired as error:
         raise RuntimeError(
-            f"pdftotext {mode} did not finish within {EXTRACT_TIMEOUT_SECONDS} seconds"
+            f"pdftotext {mode} did not finish within {EXTRACT_TIMEOUT_SECONDS} seconds "
+            f"(front end on PATH: {frontend_identity()})"
         ) from error
 
 
@@ -220,6 +235,11 @@ def main():
         f"{len(needs)} needs, {len(vocabulary)} vocabulary entries and the approval label"
     )
     print(f"Limits: typography, diagrams and other tables require separate inspection; {COVER_LIMIT}.")
+    # The verdict is front-end sensitive by construction: the authority tables bind the
+    # character sequence and let the front-ends differ on separation. Record which one
+    # produced it so a green run is reproducible in the environment that earned it.
+    for limitation in frontend_limitations():
+        print(f"Front end: {limitation}")
     return 0
 
 

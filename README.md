@@ -8,7 +8,15 @@
 
 ## Quickstart
 
-A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. The `zarc-engineering` wheel installs on the declared interpreter floor and the packaging gate executes its installed console surface (`zarc --help`, `zarc list`), but the verification commands below read controlled schemas, fixtures and repository documents that no wheel ships, so run them from a checkout. See [the packaging boundary](docs/guides/python-packaging-boundary.md).
+full Git checkout of the history, Python 3.10+, OpenSSH and Poppler — the publication
+gates were validated against the `poppler-utils 24.02.0-1ubuntu9.11` build CI installs
+from `.github/dependencies/verification-poppler-lock.txt`, and `tests/test_terminology_inventory.py`
+fails if this line drifts from that lock. The gates record which `pdftotext` actually ran
+and refuse a non-Poppler front-end by name: Xpdf and mupdf-tools do not accept the same
+input forms and disagree at wrapped table cells, so a different front-end earlier on
+`PATH` would silently change the extracted text and therefore the verdict. Standalone
+wheel installation is not supported because the candidate reads controlled schemas and
+fixtures from the checkout. A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. The `zarc-engineering` wheel installs on the declared interpreter floor and the packaging gate executes its installed console surface (`zarc --help`, `zarc list`), but the verification commands below read controlled schemas, fixtures and repository documents that no wheel ships, so run them from a checkout. See [the packaging boundary](docs/guides/python-packaging-boundary.md).
 
 ```sh
 export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$PWD"

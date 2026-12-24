@@ -12,6 +12,19 @@ from ._utilities import require
 from .provider import ROLES, VARIANTS
 from .vehicle_presentation import presentation
 
+# Every external process this gate starts is bounded [PRD-333]. The shared wrapper lives in
+# engineering.tooling and cannot be imported here: docs/architecture/package-layering.json
+# admits no `simulation -> tooling` edge while `tooling -> simulation` exists, so the import
+# would create a new mutual pair the model has not acknowledged. The bound is applied at the
+# call site instead, with the same refusal of an unbounded wait.
+GIT_TIMEOUT_SECONDS = 60
+
+
+def git_output(arguments, root):
+    """Bounded `git` read returning stripped stdout; a stall raises subprocess.TimeoutExpired."""
+    return subprocess.run(arguments, cwd=root, text=True, capture_output=True,
+                          check=True, timeout=GIT_TIMEOUT_SECONDS).stdout.strip()
+
 CATALOG = "simulation/vehicle/coverage-matrix.json"
 SCENARIO = "simulation/vehicle/scenario.json"
 
@@ -97,18 +110,17 @@ def main():
     root = Path.cwd().resolve()
     try:
         require(bool(args.bundle) == bool(args.expected_digest), "bundle and digest must be supplied together")
-        require(not subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
-                                             cwd=root, text=True), "tracked checkout is not clean")
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        require(not git_output(["git", "status", "--porcelain", "--untracked-files=no"], root),
+                "tracked checkout is not clean")
+        commit = git_output(["git", "rev-parse", "HEAD"], root)
         require(args.output.resolve().is_relative_to(root / "build") and not args.output.exists(),
                 "output must be a new build record")
         if args.bundle:
             require(not args.output.resolve().is_relative_to(args.bundle.resolve()), "output within evidence source")
         data = presentation(args.bundle, args.expected_digest) if args.bundle else None
         report = matrix(load_json(root / CATALOG), load_json(root / SCENARIO), commit, data)
-        require(not subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
-                                             cwd=root, text=True)
-                and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip() == commit,
+        require(not git_output(["git", "status", "--porcelain", "--untracked-files=no"], root)
+                and git_output(["git", "rev-parse", "HEAD"], root) == commit,
                 "checkout changed")
         write_json(args.output, {"record": report, "record_sha256": sha256_object(report)})
     except (OSError, ValueError, KeyError, TypeError) as exc:

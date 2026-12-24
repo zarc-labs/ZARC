@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -418,6 +419,110 @@ class InheritedVendorPathRetentionTests(unittest.TestCase):
                          if rel.startswith("src/engineering/integration/oaif_candidate/")]
             self.assertTrue(candidate)
             self.assertNotIn("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json", mapped)
+
+
+class PdftotextFrontEndTests(unittest.TestCase):
+    """A pdftotext front-end decides the scanned bytes, so the census must name it."""
+
+    POPPLER_BANNER = ("pdftotext version 24.02.0\nCopyright 2005-2024 The Poppler "
+                      "Developers - http://poppler.freedesktop.org\n"
+                      "Copyright 1996-2011, 2022 Glyph & Cog, LLC")
+    XPDF_BANNER = ("pdftotext version 4.06 [www.xpdfreader.com]\n"
+                   "Copyright 1996-2025 Glyph & Cog, LLC")
+    MuPDF_BANNER = "mupdf version 1.23.9"
+
+    @contextlib.contextmanager
+    def front_end(self, banner=None, error=None):
+        """The probe against a substituted `pdftotext -v`, with the memo restored."""
+        def fake_run(*args, **kwargs):
+            if error is not None:
+                raise error
+            return subprocess.CompletedProcess(args, 0, b"", (banner or "").encode("utf-8"))
+        terminology._frontend_cache.clear()
+        try:
+            with patch.object(terminology.subprocess, "run", fake_run):
+                yield
+        finally:
+            terminology._frontend_cache.clear()
+
+    def test_each_family_is_keyed_on_its_own_marker(self):
+        # Poppler's banner also credits Glyph & Cog, so a shared-string rule would
+        # misreport the validated front-end as Xpdf and refuse a correct environment.
+        self.assertEqual(terminology.classify_frontend(self.POPPLER_BANNER), "poppler")
+        self.assertEqual(terminology.classify_frontend(self.XPDF_BANNER), "xpdf")
+        self.assertEqual(terminology.classify_frontend(self.MuPDF_BANNER), "mupdf")
+        self.assertEqual(terminology.classify_frontend("something unrecognised"), "unknown")
+        self.assertEqual(terminology.classify_frontend(""), "absent")
+
+    def test_the_validated_version_is_read_from_the_lock_not_duplicated(self):
+        text = Path(terminology.FRONT_END_LOCK).read_text(encoding="utf-8")
+        version = terminology.locked_poppler_version()
+        self.assertTrue(version, "the poppler lock yielded no version")
+        self.assertTrue(re.search(rf"poppler-utils_{re.escape(version)}_", text), version)
+        self.assertRegex(version, r"^\d+\.\d+\.\d+")
+
+    def test_a_foreign_front_end_is_refused_by_name(self):
+        with self.front_end(banner=self.XPDF_BANNER):
+            with self.assertRaises(ValueError) as caught:
+                terminology.pdf_text(b"%PDF-1.4\n")
+        message = str(caught.exception)
+        self.assertIn(terminology.FRONT_END_REFUSAL, message)
+        self.assertIn("4.06", message)
+        self.assertIn(terminology.locked_poppler_version(), message)
+
+    def test_the_validated_front_end_is_not_refused(self):
+        with self.front_end(banner=self.POPPLER_BANNER):
+            with patch.object(terminology.subprocess, "run",
+                              lambda *a, **k: subprocess.CompletedProcess(a, 0, b"ok\n", b"")):
+                self.assertEqual(terminology.pdf_text(b"%PDF-1.4\n"), ["ok"])
+
+    def test_the_probe_itself_is_bounded(self):
+        self.assertGreater(terminology.FRONT_END_TIMEOUT_SECONDS, 0)
+        self.assertLess(terminology.FRONT_END_TIMEOUT_SECONDS, terminology.PDF_TIMEOUT_SECONDS)
+        stalled = subprocess.TimeoutExpired(cmd="pdftotext", timeout=1)
+        with self.front_end(error=stalled):
+            record = terminology.pdftotext_frontend()
+        self.assertEqual(record["probe"], "TIMEOUT")
+        self.assertEqual(record["front_end"], "unknown")
+
+    def test_a_missing_front_end_is_named_as_absent(self):
+        with self.front_end(error=FileNotFoundError("no pdftotext")):
+            record = terminology.pdftotext_frontend()
+            with self.assertRaises(ValueError) as caught:
+                terminology.pdf_text(b"%PDF-1.4\n")
+        self.assertEqual(record["probe"], "NOT INSTALLED")
+        self.assertEqual(record["front_end"], "absent")
+        self.assertIn("not installed", str(caught.exception))
+
+    def test_the_stated_limits_name_the_front_end_and_the_lock(self):
+        with self.front_end(banner=self.XPDF_BANNER):
+            limits = terminology.frontend_limitations()
+        self.assertGreaterEqual(len(limits), 2)
+        self.assertIn("xpdf", limits[0])
+        self.assertIn(terminology.locked_poppler_version(), limits[0])
+        self.assertTrue(limits[1].startswith("NOT THE VALIDATED FRONT-END"), limits[1])
+        with self.front_end(banner=self.POPPLER_BANNER):
+            poppler_limits = terminology.frontend_limitations()
+        self.assertEqual(len(poppler_limits), 1, poppler_limits)
+        self.assertIn("poppler", poppler_limits[0])
+
+    def test_the_readme_prerequisite_does_not_drift_from_the_lock(self):
+        """README names a tested Poppler version, so the claim is bound to its source."""
+        version = terminology.locked_poppler_version()
+        readme = Path("README.md").read_text(encoding="utf-8")
+        self.assertTrue(version, "no locked poppler-utils version to check against")
+        self.assertIn(version, readme, "README states a Poppler version the lock no longer pins")
+
+    def test_the_identity_is_part_of_the_disclosed_summary(self):
+        self.assertIn("pdftotext", terminology.SUMMARY_KEYS)
+        terminology._frontend_cache.clear()
+        try:
+            record = terminology.pdftotext_frontend()
+        finally:
+            terminology._frontend_cache.clear()
+        for field in ("program", "front_end", "version", "banner", "probe", "validated_version"):
+            self.assertIn(field, record)
+        self.assertIn(record["front_end"], ("poppler", "xpdf", "mupdf", "unknown", "absent"))
 
 
 if __name__ == "__main__":
