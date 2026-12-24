@@ -86,7 +86,9 @@ class QualityGateCliTests(unittest.TestCase):
                             for row in report["static_analysis"].values()))
 
     def test_quality_rejects_invalid_cli_scope(self):
-        for args in (("--out", self.root / "outside"),
+        # PRD-202: the destination rule refuses a path the repository controls, not a path
+        # outside build/, so the refused case is a tracked file in the scanned tree.
+        for args in (("--out", self.root / "example.py"),
                      ("--out", self.root / "build" / "review", "--require-attestations")):
             with self.subTest(args=args), self.assertRaises(SystemExit) as error:
                 self.invoke(source_quality, *args)

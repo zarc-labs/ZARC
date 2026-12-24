@@ -57,13 +57,24 @@ class BinaryIdentityTests(unittest.TestCase):
             self.assertIn("MISMATCH", data["revision_binding"])
             self.assertEqual(data["checkout_revision"], HEAD)
 
-    def test_output_outside_build_is_refused(self):
+    def test_controlled_destination_is_refused(self):
+        """PRD-202 replaced the build/ confinement with a controlled-path refusal."""
         with tempfile.TemporaryDirectory() as directory:
             manifest = Path(directory) / "manifest.json"
             manifest.write_text(json.dumps({"artifacts": []}), encoding="utf-8")
-            result = self.run_tool(manifest, Path("../outside-identity.json"))
-            self.assertEqual(result.returncode, 2)
+            result = self.run_tool(manifest, Path("docs/outside-identity.json"))
+            self.assertEqual(result.returncode, 2, result.stderr)
             self.assertIn("must be under build/", result.stderr)
+            self.assertFalse((ROOT / "docs" / "outside-identity.json").exists())
+
+    def test_destination_outside_the_working_tree_is_written(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            manifest.write_text(json.dumps({"artifacts": []}), encoding="utf-8")
+            report = Path(directory) / "reports" / "outside-tree.json"
+            result = self.run_tool(manifest, report)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertTrue(report.exists())
 
     def test_matching_hashes_pass(self):
         passed, message = verify_identity("abc123", "abc123", "abc123")
