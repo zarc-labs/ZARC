@@ -19,6 +19,7 @@ import json
 import re
 from importlib import metadata
 from pathlib import Path
+import subprocess
 import tempfile
 from unittest import mock
 import unittest
@@ -328,6 +329,73 @@ class PortalEditionLabelTests(unittest.TestCase):
                 self.assertNotIn(product_label, rendered[page],
                                  f"{page} labels an edition-axis thing with the product "
                                  f"release {self.declared!r}")
+
+
+class PortalLinkPinningTests(unittest.TestCase):
+    """Every GitHub link the portal emits must name the revision it was built from.
+
+    Three live portal links returned 404 because they pointed at an unpinned branch
+    path inside a namespace the tree later removed: the portal is not rebuilt on every
+    documentation move, so a floating `/main/` href silently decays into a dead
+    citation. The builder already carries the build revision as `site.checkout` and
+    uses it on other links, so a floating href is an oversight rather than a design.
+    """
+
+    FLOATING = re.compile(r"github\.com/zarc-labs/ZARC/(?:blob|tree)/main/")
+    PINNED = re.compile(r"github\.com/zarc-labs/ZARC/(?:blob|tree)/(?P<rev>[0-9a-f]{7,40})/")
+
+    def test_no_website_source_emits_a_floating_branch_link(self):
+        offenders = []
+        for path in sorted((ROOT / "src/website").glob("*.py")):
+            text = path.read_text(encoding="utf-8")
+            if self.FLOATING.search(text):
+                offenders.append(path.name)
+        self.assertEqual(offenders, [],
+                         "portal sources must interpolate site.checkout, not `main`")
+
+    def test_rendered_pages_pin_every_repository_link(self):
+        from website import data, overview, project_pages
+
+        site = data.load()
+        rendered = {"index.html": overview.automotive_home(site),
+                    "participate.html": project_pages.participate(site)}
+        self.assertFalse(any(not page for page in rendered.values()),
+                         "a portal page rendered empty")
+        for name, page in rendered.items():
+            self.assertIsNone(self.FLOATING.search(page),
+                              name + " links against a floating branch")
+            revisions = self.PINNED.findall(page)
+            self.assertTrue(revisions, name + " emits no repository link at all")
+            for rev in revisions:
+                self.assertTrue(site.checkout.startswith(rev),
+                                f"{name} pins {rev}, which is not the build revision "
+                                f"{site.checkout}")
+
+    def test_pinned_target_resolves_at_a_published_revision(self):
+        # The claim a reader acts on is that the citation resolves. Checked over HTTP against
+        # the published tip rather than this local commit, which the remote cannot know yet.
+        ls = subprocess.run(["git", "ls-remote", "origin", "refs/heads/main"],
+                            capture_output=True, text=True, timeout=60)
+        remote = ls.stdout.split()[0]
+        paths = ["LICENSE", "LICENSING.md", "docs/architecture",
+                 "docs/architecture/26-commercial.md",
+                 "docs/architecture/29-external-alignment.md",
+                 "simulation/virtual-lab/native-project-execution.md",
+                 "docs/governance/engineering-work-packages.md",
+                 "docs/governance/engineering-closure-status.md"]
+        for path in paths:
+            kind = "tree" if "." not in path.rsplit("/", 1)[-1] else "blob"
+            url = f"https://github.com/zarc-labs/ZARC/{kind}/{remote}/{path}"
+            done = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                                   "-L", url], capture_output=True, text=True, timeout=60)
+            self.assertEqual(done.stdout.strip(), "200", url)
+        # And the failure mode this pinning removes: a floating path into a retired namespace.
+        dead = subprocess.run(
+            ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-L",
+             "https://github.com/zarc-labs/ZARC/tree/main/docs/architecture/5.0.0"],
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(dead.stdout.strip(), "404",
+                         "the retired namespace is back, so a floating link is live again")
 
 
 if __name__ == "__main__":

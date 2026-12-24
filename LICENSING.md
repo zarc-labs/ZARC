@@ -12,11 +12,34 @@ The owner declaration and exclusions are recorded in [the 2026-12-12 licensing c
 
 ## Dual-posture reconciliation (issue #1370, disposition 2026-12-17)
 
-The `REUSE.toml` MIT aggregate annotation over `src/**` (and peer directories) is an intentional dual posture, not a conflict with the Apache-2.0 root license. REUSE precedence resolves per file: cleared, newly authored or owner-approved material carries an inline `SPDX-License-Identifier: Apache-2.0` header and/or an Apache-2.0 `override` annotation; the MIT aggregate is the fallback that applies only to legacy first-party files not yet cleared through the LC-01-B/C provenance screening, whose applicable grant is the preserved original MIT notice in `LICENSE-MIT`. Redistributions must therefore carry both the Apache-2.0 root license and the preserved MIT notice for applicable legacy material. The 63 remaining uncleared `src/**/*.py` files stay under the aggregate until individually cleared; blanket header insertion without per-file provenance review is prohibited by the recorded migration constraints. Full reasoning, measured inventory and decision provenance: [license aggregate disposition record](docs/governance/license-aggregate-disposition-2026-12-17.md).
+The `REUSE.toml` MIT aggregate annotation over `src/**` (and peer directories) is an intentional dual posture, not a conflict with the Apache-2.0 root license. REUSE precedence resolves per file: cleared, newly authored or owner-approved material carries an inline `SPDX-License-Identifier: Apache-2.0` header and/or an Apache-2.0 `override` annotation; the MIT aggregate is the fallback that applies only to legacy first-party files not yet cleared through the LC-01-B/C provenance screening, whose applicable grant is the preserved original MIT notice in `LICENSE-MIT`. Redistributions must therefore carry both the Apache-2.0 root license and the preserved MIT notice for applicable legacy material. The remaining uncleared `src/**/*.py` files stay under the aggregate until individually cleared; no standing count is published here because a count decays with every commit — use the re-measurement command in "Coverage posture" below and record a dated observation instead. Blanket header insertion without per-file provenance review is prohibited by the recorded migration constraints. Full reasoning, measured inventory and decision provenance: [license aggregate disposition record](docs/governance/license-aggregate-disposition-2026-12-17.md).
 
 ## Coverage posture
 
 Re-measured 2026-12-17 at revision `27edbbcb`: 1035 of 1109 tracked Python files (93.3%) carry an inline `SPDX-License-Identifier`; the 74 remaining files stay under the aggregate MIT annotation pending per-file LC-01-B/C clearance. The [license clearance queue](docs/governance/license-clearance-queue.md) is the generated register of those files, with the measurement method and the clearance rules it inherits. The [NOTICE](NOTICE) file carries the Apache-2.0 grant together with the preserved MIT notice so that both postures travel with redistributions, as the dual-posture rule above requires.
+
+## Re-measuring the coverage figure
+
+The values in "Coverage posture" are dated observations for revision `27edbbcb`, not a
+standing count this file maintains. Re-measure at any revision with the clearance queue's own
+recorded method — a tracked `*.py` file counts as covered when its contents contain an
+`SPDX-License-Identifier` line — by taking the set difference:
+
+```sh
+comm -13 <(git ls-files '*.py' | sort) <(git grep -l 'SPDX-License-Identifier' -- '*.py' | sort)
+```
+
+That prints the uncleared population; restrict it to `src/**/*.py` with
+`| grep -c '^src/'` and count the whole tree with `| wc -l`.
+
+Dated observation, 2026-12-24 at revision `27994bcd`: 1212 of 1286 tracked `.py` files carry
+the marker, 74 do not, and 62 of those 74 are `src/**/*.py`.
+
+Dated observation, 2026-12-24 at the same revision: the whole-tree uncleared count equals the
+74 the register published for `27edbbcb`, because the tree gained 177 tracked `.py` files
+between those revisions and every one of them carries the marker, so the population left to
+clear did not grow. The `src/**/*.py` figure moved from 63 to 62 as files were individually
+cleared.
 
 ## GitHub license detection vs the measured dual posture (recorded 2026-12-18, revision-bound)
 
@@ -35,6 +58,11 @@ inventory. Measured at this policy's revision:
 - Earlier informal claims of an approximately 63/37 measured split are wrong at this
   revision: 63 is the count of remaining uncleared `src/**/*.py` files held under the MIT
   aggregate (see "Dual-posture reconciliation" above), not a percentage of the corpus.
+  - Correction recorded 2026-12-24 at revision `27994bcd`: the 63 above was a present-tense
+    count and re-measures to 62 at this revision; the conclusion this bullet defends — that
+    the number is a file count and not a percentage of the corpus — is unchanged. The
+    "Dual-posture reconciliation" section now refuses to carry a standing count at all; see
+    "Re-measuring the coverage figure" for the command.
 
 Why GitHub infers a single license, and what would change that: GitHub's detection reads
 the root `LICENSE` file text; it does not evaluate `REUSE.toml`, `.gitattributes` or

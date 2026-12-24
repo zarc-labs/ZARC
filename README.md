@@ -8,23 +8,29 @@
 
 ## Quickstart
 
-full Git checkout of the history, Python 3.10+, OpenSSH and Poppler — the publication
+A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler — the publication
 gates were validated against the `poppler-utils 24.02.0-1ubuntu9.11` build CI installs
 from `.github/dependencies/verification-poppler-lock.txt`, and `tests/test_terminology_inventory.py`
 fails if this line drifts from that lock. The gates record which `pdftotext` actually ran
 and refuse a non-Poppler front-end by name: Xpdf and mupdf-tools do not accept the same
 input forms and disagree at wrapped table cells, so a different front-end earlier on
-`PATH` would silently change the extracted text and therefore the verdict. Standalone
-wheel installation is not supported because the candidate reads controlled schemas and
-fixtures from the checkout. A full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. The `zarc-engineering` wheel installs on the declared interpreter floor and the packaging gate executes its installed console surface (`zarc --help`, `zarc list`), but the verification commands below read controlled schemas, fixtures and repository documents that no wheel ships, so run them from a checkout. See [the packaging boundary](docs/guides/python-packaging-boundary.md).
+`PATH` would silently change the extracted text and therefore the verdict. The `zarc-engineering`
+wheel installs on the declared interpreter floor and the packaging gate executes its installed
+console surface (`zarc --help`, `zarc list`), but the verification commands below read controlled
+schemas, fixtures and repository documents that no wheel ships, so run them from a checkout; see
+[the packaging boundary](docs/guides/python-packaging-boundary.md). Some advertised surfaces are
+Linux-only and need a pinned toolchain: see [Surface prerequisites and platform reach](docs/guides/surface-prerequisites.md)
+before assuming a command runs on your host.
 
 ```sh
 export PYTHONPATH="$PWD/src:$PWD"   # PowerShell: $env:PYTHONPATH = "$PWD/src;$PWD"
 python -m engineering requirements verify
 python -m engineering architecture trace --check
 python -m engineering architecture verify
-python -m engineering publication check-terminology --enforce
+python -m engineering publication check-terminology --enforce --out "build/terminology-audit-$(git rev-parse --short HEAD).json"
 ```
+
+The terminology audit never overwrites an existing report or a tracked path, so give each run its own `--out`; the refusal message names the remedy. Use a new file name when you re-run at the same revision.
 
 The full workspace-verification, publication-build and local-portal commands are under [Verify the workspace](#verify-the-workspace); the full Python test campaign is under [Full Python verification campaign](#full-python-verification-campaign).
 
@@ -32,9 +38,9 @@ The full workspace-verification, publication-build and local-portal commands are
 
 This section is the single record of the project's claim boundaries; the sections below link here.
 
-- **Software version.** The packaging metadata declares the product version of the frozen engineering baseline: `zarc-engineering 4.0.0` in `pyproject.toml`, the single authoritative product-version declaration that every other display derives from or is validated against. That number is a declaration only: no tag, GitHub Release or distribution artifact is asserted by it. The one published release remains `v1.0.0` — the annotated tag and a GitHub Release carrying eight assets, among them `zarc_engineering-1.0.0-py3-none-any.whl`, an sdist, a certified distribution archive, a dependency SBOM and checksum sums, recorded on 2026-12-18. The Release is titled an unsigned engineering candidate: it is not a code review, not an independent assessment and not a product acceptance, and no reviewer, review date or approval disposition is claimed for it. The software version (`zarc-engineering 4.0.0`) is independent of the requirements revision (`3.0.0`); see the [changelog](CHANGELOG.md) and the [release baseline record](docs/governance/release-1.0.0-baseline-2026-12-18.md) for the earlier declaration that was actually published.
+- **Software version.** The packaging metadata declares the product version of the frozen engineering baseline: `zarc-engineering 4.0.0` in `pyproject.toml`, the single authoritative product-version declaration that every other display derives from or is validated against. That number is a declaration only: no tag, GitHub Release or distribution artifact is asserted by it. The one published release remains `v1.0.0` — the annotated tag and a GitHub Release carrying eight assets, among them `zarc_engineering-1.0.0-py3-none-any.whl`, an sdist, a distribution archive (unsigned candidate), a dependency SBOM and checksum sums, recorded on 2026-12-18. The Release is titled an unsigned engineering candidate: it is not a code review, not an independent assessment and not a product acceptance, and no reviewer, review date or approval disposition is claimed for it. The distribution archive carries no certification: [verify-distribution-packaging.yml](.github/workflows/verify-distribution-packaging.yml) records signing, provenance attestation and publication as NOT CONFIGURED and states that the retained digests are unsigned. The software version (`zarc-engineering 4.0.0`) is independent of the requirements revision (`3.0.0`); see the [changelog](CHANGELOG.md) and the [release baseline record](docs/governance/release-1.0.0-baseline-2026-12-18.md) for the earlier declaration that was actually published.
 - **Approval state.** The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08 ([maintainer decision](docs/architecture/baseline.json), [review record](docs/architecture/review-record.md)). Formal requirements signing, independent review and formal freeze remain outstanding.
-- **Product acceptance.** Product acceptance remains `NOT RUN` and conformance C0. This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. See the [integration status](docs/verification/integration-status.md).
+- **Product acceptance.** Product acceptance remains `NOT RUN` and conformance C0. This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Those virtual fixtures are unexecuted candidates: `simulation/evidence-claims.json` holds 43 claims with `retention_summary.in_tree_artifact_bindings` 0 and `external_ci_run_bindings` 2, its first unresolved blocker records that the Linux lab campaign for ZARC-REV-000006 has not been demonstrated once with retained evidence, and the paired VHL review records 0 of 12 completion on a Linux-only path. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. See the [integration status](docs/verification/integration-status.md) and the [physical replacement review](docs/verification/vhl-physical-replacement-review.md).
 - **OAIF.** The [OAIF 2.0.0 frozen review candidate](https://github.com/zarc-labs/OAIF/tree/932cdee7d47ff94adbf844ca27daca90bb932a30/specification) is recorded at the immutable revision `932cdee7d47ff94adbf844ca27daca90bb932a30`, not at a floating branch, and its status is `FROZEN_REVIEW_CANDIDATE`. It is not a normative specification or an approved production release. No industry recognition, interoperability qualification or product acceptance is asserted. See the [consumer pin](docs/oaif-2.0.0-candidate-pin.json) and the [cross-repository migration register](docs/governance/oaif-200-candidate-migration-register-2026-12-19.md).
 - **ZARC-Studio.** Existing executable Studio-related paths remain available during migration until their replacement and regression evidence are established. No product acceptance status changes.
 - **Verification campaigns.** A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. The full Python campaign command is not a substitute for the dedicated native and provider campaigns or for independent qualification. The selected five-node native project execution is an engineering candidate, not product qualification.
@@ -57,10 +63,10 @@ For visual vehicle engineering, synthetic vehicle simulation and signal explorat
 | Review confirmed strategic decisions and their boundaries | [Owner decision register](docs/architecture/owner-decisions.json) |
 | Review implementation and design | [Development plan](docs/overview/development-plan.md) · [Engineering work packages](docs/design/engineering-services/work-packages.md) · [H0 detailed design](docs/design/local-engineering/README.md) · [Contributing](CONTRIBUTING.md) |
 | Review paired virtual engineering verification | [Engineering closure snapshots](docs/governance/engineering-closure-status.md) |
-| Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
+| Run candidate virtual tests (Linux only; no retained execution evidence) | [Renode verification](simulation/renode/README.md) |
 | Operate the public portal | [Website operations](docs/guides/website-guide.md) |
 
-This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development; product acceptance remains `NOT RUN` and conformance C0, and the full claim boundary is recorded in [Status and claims](#status-and-claims). See the [integration status](docs/verification/integration-status.md).
+This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. The virtual fixtures are candidates in the strict sense: none of the 43 claims in `simulation/evidence-claims.json` has an in-tree artifact binding, only two have an external CI run binding, and the paired VHL review records `0/12` completion for a Linux-only path. Their integration into main is for development; product acceptance remains `NOT RUN` and conformance C0, and the full claim boundary is recorded in [Status and claims](#status-and-claims). See the [integration status](docs/verification/integration-status.md).
 
 ## OAIF and interface authority
 
@@ -78,13 +84,22 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
-Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. An installed wheel gives the importable `engineering` and `website` packages and the `zarc` command surface, which is what the packaging gate installs and executes; the commands that read controlled schemas, fixtures and repository documents still need the checkout, because no wheel ships them. The software version (`zarc-engineering 4.0.0`, declared in `pyproject.toml`) is independent of the requirements revision (`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
+Use a full Git checkout of the history, Python 3.10+, OpenSSH and Poppler. The table in
+[Surface prerequisites and platform reach](docs/guides/surface-prerequisites.md) names what each additional
+campaign needs beyond these, including the Linux-only Renode and full Python campaigns. From the
+repository root set the source path before running engineering workflows. In a POSIX shell use
+`export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. An installed
+wheel gives the importable `engineering` and `website` packages and the `zarc` command surface, which is
+what the packaging gate installs and executes; the commands that read controlled schemas, fixtures and
+repository documents still need the checkout, because no wheel ships them. The software version
+(`zarc-engineering 4.0.0`, declared in `pyproject.toml`) is independent of the requirements revision
+(`3.0.0`). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
 python -m engineering requirements verify
 python -m engineering architecture trace --check
 python -m engineering architecture verify
-python -m engineering publication check-terminology --enforce
+python -m engineering publication check-terminology --enforce --out "build/terminology-audit-$(git rev-parse --short HEAD).json"
 python -m engineering publication verify-publications
 python -m engineering publication build --output build/requirements-site
 python -m engineering publication verify build/requirements-site

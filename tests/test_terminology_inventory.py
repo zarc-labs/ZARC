@@ -524,6 +524,110 @@ class PdftotextFrontEndTests(unittest.TestCase):
             self.assertIn(field, record)
         self.assertIn(record["front_end"], ("poppler", "xpdf", "mupdf", "unknown", "absent"))
 
+class AuditReportPathTests(unittest.TestCase):
+    """A repeat run must be possible in one tree, and the refusal must name the remedy.
+
+    `README.md` puts this command in the four-command Quickstart. The default report path
+    is fixed, the tool keeps every report it writes, and two components refuse a destination the
+    repository controls: the shared output policy (PRD-202) and, for paths the policy cannot see,
+    the audit's own inventory. Every one of those refusals has to name the way out.
+    """
+
+    @staticmethod
+    def _report(tracked=("README.md",)):
+        return {"commit": "0" * 40, "tracked_files": len(tracked),
+                "scanned_files": len(tracked), "scanned_lines": 0,
+                "counts": {"acronym-review": 0, "predicate-review": 0, "identifier-review": 0},
+                "unresolved_findings": 0, "semantic_review_complete": True,
+                "directories_with_unrecorded_members": [], "review_status": {},
+                "errors": [], "findings": [],
+                "files": [{"path": path} for path in tracked]}
+
+    def _run(self, root, out, tracked=("README.md",)):
+        with patch.object(terminology, "ROOT", root), \
+                patch.object(terminology, "scan", return_value=self._report(tracked)), \
+                patch.object(sys, "argv", ["check_terminology", "--out", out]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return terminology.main()
+
+    def _refusal(self, root, out, tracked=("README.md",)):
+        """Return the text of the refusal main() raises for this destination.
+
+        A refusal raised as SystemExit("...") carries its own message, but a refusal routed through
+        the shared output policy comes back as parser.error, whose SystemExit is only an exit code
+        and whose explanation goes to stderr, so both are returned together.
+        """
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as caught:
+                self._run(root, out, tracked)
+        return str(caught.exception) + "\n" + err.getvalue()
+
+    def test_first_run_writes_and_second_run_refuses_with_remediation(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            out = "build/terminology-audit.json"
+            self.assertEqual(self._run(root, out), 0)
+            self.assertTrue((root / out).is_file())
+            with self.assertRaises(SystemExit) as caught:
+                self._run(root, out)
+            message = str(caught.exception)
+            self.assertIn("refusing to overwrite an existing audit report", message)
+            self.assertIn("--out", message,
+                          "the refusal must name the flag that resolves it")
+            self.assertIn("new", message.lower(),
+                          "the refusal must say a new path is required")
+
+    def test_a_tracked_destination_is_refused_and_names_where_output_belongs(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            (root / "README.md").write_text("placeholder\n", encoding="utf-8")
+            text = self._refusal(root, "README.md")
+            # PRD-202 moved this decision into engineering.output_policy, so the wording is the
+            # policy's; it must still name build/ as the untracked place an audit report may go.
+            self.assertIn("outside the controlled tree", text)
+            self.assertIn("build/", text,
+                          "the refusal must name the untracked directory that resolves it")
+
+    def test_a_run_scoped_out_path_is_repeatable(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            first = "build/terminology-audit-aaaaaaa.json"
+            second = "build/terminology-audit-bbbbbbb.json"
+            self.assertEqual(self._run(root, first), 0)
+            self.assertEqual(self._run(root, second), 0)
+            self.assertTrue((root / first).is_file() and (root / second).is_file())
+
+    def test_the_command_still_refuses_a_path_its_own_inventory_calls_tracked(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            # The shared policy decides by the git census and permits free output under build/,
+            # so a destination there that the audit itself reports as tracked is caught only by
+            # this command. The refusal must name the remedy, not just the rejection.
+            text = self._refusal(root, "build/cache-notes.md", tracked=("build/cache-notes.md",))
+            self.assertIn("refusing to overwrite a tracked file", text)
+            self.assertIn("untracked path under build/", text)
+
+    def test_the_shared_output_policy_admits_an_out_of_tree_destination(self):
+        """PRD-202 replaced this command's inline confinement with the shared output policy.
+
+        The rule the merged branch asserted here -- every destination must live inside the scanned
+        repository -- is the restriction audit row Z3-017 asked to remove, and
+        tests/test_output_policy.py pins the opposite behaviour estate-wide ("destination outside
+        the working tree accepted"), which is what the merged command now ships.
+        """
+        # The sibling directory is its own TemporaryDirectory rather than "the parent of raw", which
+        # is the shared system temp folder: a report written there outlives the test and makes the
+        # next run see an existing audit report.
+        with tempfile.TemporaryDirectory() as raw, \
+                tempfile.TemporaryDirectory() as elsewhere:
+            root = Path(raw)
+            outside = str(Path(elsewhere) / "elsewhere.json")
+            self.assertEqual(self._run(root, outside), 0)
+            self.assertTrue(Path(outside).is_file(),
+                            "an out-of-tree destination is the capability PRD-202 admitted")
+
+
 
 if __name__ == "__main__":
     unittest.main()

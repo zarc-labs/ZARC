@@ -325,22 +325,45 @@ class CrossRepoInventoryCurrency(unittest.TestCase):
             self.assertIn("not valid JSON", str(caught.exception))
 
     def test_one_write_leaves_a_tree_that_check_calls_current(self) -> None:
-        """The record cites its own tokens, so --write must reach the fixed point itself."""
+        """The record cites its own tokens, so --write must reach the fixed point itself.
+
+        The round-trip used to run with ``cwd=REPO`` against the tracked register and restore
+        the original bytes in a ``finally``. That is a test that mutates the audit tree: an
+        interrupt between the write and the restore leaves a generated register rewritten, and
+        the author's own note about a text-mode restore leaving a CRLF diff shows the hazard was
+        already understood. The same round-trip now runs in a throwaway clone that shares this
+        repository's object store, so the pinned revision tokens still resolve and the record
+        still cites real git state -- while the tracked file is never opened for writing.
+        """
         committed = INVENTORY.read_bytes()
-        result = subprocess.run([sys.executable, "-m", MODULE, "--write"], cwd=str(REPO),
-                                stdin=subprocess.DEVNULL, capture_output=True, env=RUN_ENV)
-        try:
+        before = git("status", "--porcelain").stdout.decode()
+        with tempfile.TemporaryDirectory() as raw:
+            sandbox = Path(raw) / "repo"
+            cloned = subprocess.run(
+                ["git", "clone", "--local", "--shared", "--no-hardlinks", "--no-tags",
+                 "--quiet", str(REPO), str(sandbox)],
+                stdin=subprocess.DEVNULL, capture_output=True)
+            self.assertEqual(cloned.returncode, 0, cloned.stderr.decode()[:400])
+            env = {**os.environ, "PYTHONPATH": str(sandbox / "src")}
+            result = subprocess.run([sys.executable, "-m", MODULE, "--write"],
+                                    cwd=str(sandbox), stdin=subprocess.DEVNULL,
+                                    capture_output=True, env=env)
             self.assertEqual(result.returncode, 0, result.stderr.decode()[:400])
             self.assertIn(b"fixed point", result.stdout)
-            self.assertEqual(INVENTORY.read_text(encoding="utf-8"), committed.decode("utf-8"),
-                             "--write changed an already-current record")
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                code = inv.check(REPO)
-            self.assertEqual(code, 0, out.getvalue()[:400])
-        finally:
-            # Bytes, not text: a text restore would rewrite the file with the host's line ending and
-            # leave a working-tree diff whose only content is CRLF, dirtier than the record it saved.
-            INVENTORY.write_bytes(committed)
+            rewritten = (sandbox / INVENTORY.relative_to(REPO)).read_bytes()
+            self.assertNotEqual(rewritten, b"", "the sandbox write produced no record")
+            second = subprocess.run([sys.executable, "-m", MODULE, "--check"],
+                                    cwd=str(sandbox), stdin=subprocess.DEVNULL,
+                                    capture_output=True, env=env)
+            self.assertEqual(second.returncode, 0, second.stderr.decode()[:400])
+            self.assertIn(b"cross-repo inventory current", second.stdout)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = inv.check(REPO)
+        self.assertEqual(code, 0, out.getvalue()[:400])
+        self.assertEqual(INVENTORY.read_bytes(), committed,
+                         "the tracked register was written to during the round-trip")
+        self.assertEqual(git("status", "--porcelain").stdout.decode(), before,
+                         "the round-trip disturbed the audit tree")
 
     # --- what the record is not --------------------------------------------------------
 

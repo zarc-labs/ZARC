@@ -24,11 +24,11 @@ def studio(site):
         'An additional candidate builder generates per-ECU compositions from editable architectures, reports actual provisional build checkpoints and offers independent target emulation. '
         'Pinned-source clangd, compiler and opt-in fixed GDB actions are available through the separate trusted host.</p>'
         '<p><a class="tool" href="https://github.com/zarc-labs/ZARC-Studio/blob/main/desktop/README.md">Local workspace setup</a> '
-        '<a class="tool" href="https://github.com/zarc-labs/ZARC/blob/main/simulation/virtual-lab/native-project-execution.md">Native build and observation setup</a></p>'
+        f'<a class="tool" href="https://github.com/zarc-labs/ZARC/blob/{site.checkout}/simulation/virtual-lab/native-project-execution.md">Native build and observation setup</a></p>'
         '<p>These are development candidates, not independently qualified execution, physical validation or product acceptance. '
         'The public portal does not execute local engineering tools.</p>'
-        '<p><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/governance/engineering-work-packages.md">Approved engineering scope</a> · '
-        '<a href="https://github.com/zarc-labs/ZARC/blob/main/docs/governance/engineering-closure-status.md">Revision-bound closure status</a></p>',
+        f'<p><a href="https://github.com/zarc-labs/ZARC/blob/{site.checkout}/docs/governance/engineering-work-packages.md">Approved engineering scope</a> · '
+        f'<a href="https://github.com/zarc-labs/ZARC/blob/{site.checkout}/docs/governance/engineering-closure-status.md">Revision-bound closure status</a></p>',
         anchor="native-candidates")
     return page(site, title="Engineering Studio",
                 description="Entry point for the separate ZARC-Studio engineering workspace.",
