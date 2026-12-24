@@ -6,6 +6,7 @@ Works from a source checkout and from an installed wheel surface; see
 """
 from __future__ import annotations
 
+import ast
 import os
 from pathlib import Path
 import subprocess
@@ -97,6 +98,58 @@ def _help(domain: str | None = None) -> None:
         print(f"  {name}")
 
 
+def _help_requested(args: list[str]) -> bool:
+    """True when the caller asked for usage instead of passing a value that looks like a flag.
+
+    Tokens after a ``--`` separator are data for the command, never help requests.
+    """
+    for index, token in enumerate(args):
+        if token == "--":
+            return False
+        if token in ("-h", "--help"):
+            return True
+    return False
+
+
+def _module_source(module: str) -> Path | None:
+    """Locate a catalogued module's file without importing it.
+
+    Importing here would execute the gate's module body during a help request, which is
+    the behaviour this route exists to avoid.
+    """
+    relative = Path(*module.split("."))
+    for base in dict.fromkeys((ROOT / "src", Path(__file__).resolve().parent.parent)):
+        candidate = base / (str(relative) + ".py")
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _declares_argument_parser(module: str) -> bool:
+    """True when the target module builds its own ``argparse`` parser.
+
+    A module with a parser answers ``--help`` itself and its real option list is better
+    than anything the dispatcher could print. A module without one consumes ``--help`` as
+    an ordinary argument and runs the gate, so the dispatcher must answer instead.
+    """
+    source = _module_source(module)
+    if source is None:
+        return False
+    tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "ArgumentParser"):
+            return True
+    return False
+
+
+def _command_help(domain: str, command: str, module: str) -> None:
+    """Print usage for a command whose module parses no arguments."""
+    print(f"Usage: python -m engineering {domain} {command} [ARGS]")
+    print(f"  {module} declares no option parser, so the dispatcher answers the help "
+          "request without running the gate. Read the module source for its arguments.")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("-h", "--help"):
@@ -123,8 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     if tool is None or tool.domain != domain or not tool.executable:
         print(f"Unknown ZARC command: {domain} {command}", file=sys.stderr)
         return 2
-    if name in {"verify_architecture", "verify_clause_review",
-                "verify_component_delegation"} and args == ["--help"]:
-        print(f"Usage: python -m engineering {domain} {command} (no arguments)")
+    if _help_requested(args) and not _declares_argument_parser(tool.module):
+        _command_help(domain, command, tool.module)
         return 0
     return _execute(["-m", tool.module], args)

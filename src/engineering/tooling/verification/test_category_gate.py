@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
 from engineering.local_exchange.serialization import sha256_object
 
 CATEGORIES = ("positive", "negative", "boundary")
@@ -143,10 +144,11 @@ def main():
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--plan-sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    add_read_only_option(parser)
     args = parser.parse_args()
     root = Path.cwd().resolve()
-    if not args.out.resolve().is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    args.out = resolve_report_path(args.out, Path(__file__).resolve().parents[4],
+                               usage=parser.error)
     revision = checkout_identity(root)
     register = make(root)
     execution = json.loads(args.execution.read_text(encoding="utf-8"))
@@ -155,10 +157,11 @@ def main():
                               args.plan_sha256)
     if checkout_identity(root) != revision or report["source_commit"] != revision:
         raise ValueError("checkout changed during category review")
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("x", encoding="utf-8") as handle:
-        json.dump(report, handle, sort_keys=True, indent=2)
-        handle.write("\n")
+    if not dry_run_notice(args.out, dry_run=args.dry_run):
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        with args.out.open("x", encoding="utf-8") as handle:
+            json.dump(report, handle, sort_keys=True, indent=2)
+            handle.write("\n")
     return int(report["development_verdict"] != "PASS")
 
 

@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -374,6 +375,29 @@ class PackagingBoundaryTests(unittest.TestCase):
                                 f"src/{name} is named as an exclusion but does not exist")
                 self.assertFalse([package for package in discover(SRC, repo_find_table())
                                   if package.split(".")[0] == name])
+
+
+    def test_documents_do_not_deny_the_surface_this_workflow_installs(self):
+        # The packaging gate installs the certified wheel on the interpreter floor and executes
+        # its console script, so prose that says wheel installation "is not supported" contradicts
+        # the very job that runs it. What stays unsupported is the checkout-reading command class;
+        # the documents must say that instead of denying the install.
+        self.assertIn("bin/zarc --help", PACKAGING_WORKFLOW.read_text(encoding="utf-8"),
+                      "the workflow no longer executes the installed console script; "
+                      "re-read this claim before editing the documents")
+        documents = {
+            "README.md": (ROOT / "README.md").read_text(encoding="utf-8"),
+            "docs/guides/python-packaging-boundary.md":
+                (ROOT / "docs" / "guides" / "python-packaging-boundary.md").read_text(
+                    encoding="utf-8"),
+        }
+        for name, text in documents.items():
+            with self.subTest(document=name):
+                self.assertNotIn("Standalone wheel installation is not supported", text,
+                                 name + " denies an installation this workflow performs")
+        readme = documents["README.md"]
+        self.assertIn("zarc --help", readme, "README must name what the wheel does support")
+        self.assertIn("schemas", readme, "README must still name what needs the checkout")
 
 
 class WheelContentTests(unittest.TestCase):
@@ -886,6 +910,153 @@ class ContainerEvidenceStepTests(unittest.TestCase):
                         "the step must fail when the dpkg query did not run in the image")
         self.assertTrue("dpkg rows" in text,
                         "the host inventory must be counted, not just created")
+
+
+class LabImageWorktreeContextTests(unittest.TestCase):
+    """The lab image must build from a checkout whose `.git` is a pointer file.
+
+    `docker/dockerfile` copied the whole build context and then read the revision from the
+    repository inside it. In a linked git worktree the checkout holds a ~50-byte `.git` file
+    saying `gitdir: <parent>/.git/worktrees/<name>`, and BuildKit copies that file without the
+    directory it points at, so the copied tree is not a repository: `git -C /lab/repo rev-parse
+    HEAD` exits non-zero and the build aborts. CI never saw this because `actions/checkout`
+    produces a full clone. The revision is now supplied to the layer and only discovered from
+    the tree when the tree can answer for itself.
+    """
+
+    DOCKERFILE = ROOT / "docker" / "dockerfile"
+    RESOLVER = ROOT / "docker" / "resolve-source-rev.sh"
+    BUILDER = ROOT / "docker" / "build-lab-image.sh"
+
+    @staticmethod
+    def _shell_candidates():
+        """Every POSIX shell worth trying, in PATH order, then Git-for-Windows' own bash.
+
+        `shutil.which("bash")` on Windows can resolve to the WSL launcher, which is a `bash`
+        that cannot start when no distro is installed. The recipe is a shell script, so the
+        probe below decides which interpreter is actually usable rather than trusting PATH.
+        """
+        candidates = [shutil.which(name) for name in ("bash", "sh")]
+        git = shutil.which("git")
+        if git:
+            install = Path(git).resolve().parents[1]
+            candidates += [str(install / "bin" / "bash.exe"),
+                           str(install / "usr" / "bin" / "sh.exe")]
+        return dict.fromkeys(candidate for candidate in candidates if candidate)
+
+    @classmethod
+    def posix_shell(cls):
+        """A shell that really runs `printf`, or None when this host has none."""
+        for candidate in cls._shell_candidates():
+            try:
+                probe = subprocess.run([candidate, "-c", "printf ok"], capture_output=True,
+                                       text=True, timeout=60)
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+            if probe.returncode == 0 and probe.stdout.strip() == "ok":
+                return candidate
+        return None
+
+    def run_shell(self, script, *arguments, **environment):
+        shell = self.posix_shell()
+        if shell is None:
+            self.fail("the lab image recipe is a POSIX shell script and no usable bash or sh "
+                      "could be started on this host; install a POSIX shell rather than "
+                      "letting this check pass unrun")
+        env = {**os.environ, **environment}
+        return subprocess.run([shell, str(script), *arguments], capture_output=True,
+                              text=True, env=env)
+
+    def test_recipe_no_longer_requires_a_repository_in_the_context(self):
+        text = self.DOCKERFILE.read_text(encoding="utf-8")
+        self.assertNotIn('git -C "${LAB_REPO}" rev-parse HEAD > /opt/source-commit.txt', text,
+                         "the unguarded rev-parse is the aborting layer this row removed")
+        self.assertIn("ARG SOURCE_REV", text, "the revision must be an input, not a tree fact")
+        self.assertIn("resolve-source-rev.sh", text,
+                      "the layer must delegate to the resolver the tests exercise")
+
+    def test_pointer_file_context_is_refused_by_name_and_writes_nothing(self):
+        # Reproduces the reported state: .git is a gitfile whose target was never copied.
+        with tempfile.TemporaryDirectory() as root:
+            tree = Path(root) / "tree"
+            tree.mkdir()
+            (tree / "f.txt").write_text("x\n", encoding="utf-8")
+            (tree / ".git").write_text(
+                "gitdir: " + str(Path(root) / "absent-parent" / ".git" / "worktrees" / "t") + "\n",
+                encoding="utf-8")
+            out = Path(root) / "source-commit.txt"
+            result = self.run_shell(self.RESOLVER, str(tree), str(out), SOURCE_REV="")
+            self.assertNotEqual(0, result.returncode,
+                                "a context with no repository and no SOURCE_REV must refuse")
+            self.assertIn("SOURCE_REV", result.stderr)
+            self.assertFalse(out.exists(), "a refused layer must not write a revision file")
+
+    def test_explicit_revision_resolves_a_pointer_file_context(self):
+        # Positive control for the refusal above: the same tree builds once the revision is given.
+        with tempfile.TemporaryDirectory() as root:
+            tree = Path(root) / "tree"
+            tree.mkdir()
+            (tree / ".git").write_text("gitdir: " + str(Path(root) / "absent") + "\n",
+                                       encoding="utf-8")
+            out = Path(root) / "source-commit.txt"
+            result = self.run_shell(self.RESOLVER, str(tree), str(out),
+                                    SOURCE_REV="1234567890abcdef1234567890abcdef12345678")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual("1234567890abcdef1234567890abcdef12345678",
+                             out.read_text(encoding="utf-8").strip())
+            self.assertIn("no .git directory", result.stdout,
+                          "the message must say the clean-tree check moved to the host")
+
+    def test_a_real_repository_still_resolves_without_the_build_argument(self):
+        # The other half of the contract: a full checkout keeps working with no extra input.
+        if not shutil.which("git"):
+            self.fail("git is required to build the lab image; it is missing on this host")
+        with tempfile.TemporaryDirectory() as root:
+            repo = Path(root) / "repo"
+            repo.mkdir()
+            for argv in (["init", "-q"], ["config", "user.email", "t@example.com"],
+                         ["config", "user.name", "t"]):
+                subprocess.run(["git", *argv], cwd=repo, check=True)
+            (repo / "a.txt").write_text("x\n", encoding="utf-8")
+            subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "-qm", "x"], cwd=repo, check=True)
+            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True,
+                                  text=True, check=True).stdout.strip()
+            out = Path(root) / "source-commit.txt"
+            result = self.run_shell(self.RESOLVER, str(repo), str(out), SOURCE_REV="")
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(head, out.read_text(encoding="utf-8").strip())
+            self.assertIn("context is a repository", result.stdout)
+
+    def test_builder_hands_the_revision_and_timestamp_to_the_recipe(self):
+        # `--print-command` proves the wiring without a daemon; it runs in the real checkout,
+        # which is exactly the state whose revision the image must record.
+        declared = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
+                                  text=True).stdout.strip()
+        shell = self.posix_shell()
+        if shell is None:
+            self.fail("no usable POSIX shell on this host to run the lab image builder")
+        printed = subprocess.run([shell, str(self.BUILDER), "--print-command"], cwd=ROOT,
+                                 capture_output=True, text=True)
+        self.assertEqual(0, printed.returncode, printed.stdout + printed.stderr)
+        command = printed.stdout
+        self.assertIn("--build-arg", command)
+        self.assertIn(f"SOURCE_REV={declared}", command,
+                      "the builder must pass the checkout revision the recipe cannot read")
+        self.assertIn("SOURCE_DATE_EPOCH=", command,
+                      "the reproducible-build timestamp must survive the wrapper")
+        self.assertIn("docker/dockerfile", command)
+        text = self.BUILDER.read_text(encoding="utf-8")
+        self.assertIn("git worktree add --detach", text,
+                      "the worktree-context mode is what a CI job builds from")
+        self.assertIn("git worktree remove", text, "a throwaway context must be cleaned up")
+
+    def test_readme_states_the_worktree_caveat_and_the_builder(self):
+        # The documented local build is what a reviewer follows; it used to promise a clean
+        # tracked tree from an image layer that could not read one.
+        text = (ROOT / "docker" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("docker/build-lab-image.sh", text)
+        self.assertIn("worktree", text.lower())
 
 
 if __name__ == "__main__":

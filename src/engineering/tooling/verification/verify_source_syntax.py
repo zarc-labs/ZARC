@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
 from engineering.local_exchange.serialization import git_blob_sha1
 
 LANGUAGES = {".py": "python", ".js": "javascript", ".sh": "shell"}
@@ -149,15 +150,18 @@ def write_report(path, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("build/syntax-audit.json"))
+    add_read_only_option(parser)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[4]
-    if not args.output.resolve().is_relative_to((root / "build").resolve()):
-        parser.error("output must be under build/")
+    args.output = resolve_report_path(args.output, root, usage=parser.error)
     report = inspect(root)
-    try:
-        recorded = write_report(args.output, report)
-    except ValueError as exc:
-        parser.error(str(exc))
+    if dry_run_notice(args.output, dry_run=args.dry_run):
+        recorded = "NOT_RECORDED"
+    else:
+        try:
+            recorded = write_report(args.output, report)
+        except ValueError as exc:
+            parser.error(str(exc))
     skipped = report["statuses"].get("SKIP", 0)
     print(f'{report["development_verdict"]}: {report["checked"]} tracked syntax checks'
           + (f", {skipped} skipped for want of a usable parser" if skipped else "")

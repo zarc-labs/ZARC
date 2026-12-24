@@ -11,6 +11,18 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
+
+REPO = Path(__file__).resolve().parents[4]
+for directory in (REPO, REPO / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
+
+from engineering.output_policy import (  # noqa: E402  (path is prepared above)
+    add_read_only_option,
+    dry_run_notice,
+    resolve_report_path,
+)
 
 ITEMS = 12
 UNVERIFIED = "UNVERIFIED"
@@ -316,11 +328,11 @@ def main():
     parser.add_argument("--vhl-dir", type=Path, required=True,
                         help="Virtual lab root directory")
     parser.add_argument("--out", type=Path, required=True,
-                        help="Output status dashboard JSON under build/")
+                        help="Status dashboard JSON destination: under build/ or anywhere "
+                             "outside the controlled tree")
+    add_read_only_option(parser)
     args = parser.parse_args()
-    root = Path.cwd().resolve()
-    if not args.out.resolve().is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    out = resolve_report_path(args.out, REPO, usage=parser.error)
 
     checks = build_checks(args.vhl_dir)
     counts = {status: sum(1 for row in checks if row["status"] == status)
@@ -348,8 +360,10 @@ def main():
     if len(checks) != ITEMS:
         raise ValueError(f"dashboard inventory changed: {len(checks)} items")
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(dashboard, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if not dry_run_notice(out, dry_run=args.dry_run):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(dashboard, indent=2, ensure_ascii=False) + "\n",
+                       encoding="utf-8")
     print(f"VHL Completion: {dashboard['completion']}")
     for check in checks:
         # An unverified item is not established; it is never reported as a determinate

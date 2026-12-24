@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 
+from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
 from engineering.pipeline.generate_implementation_register import make
 from engineering.pipeline.record_unit_execution import checkout_identity
 from engineering.services.configuration_applicability import CLAUSE_ROWS, REGISTER_ROWS
@@ -207,13 +208,12 @@ def candidate_preflight(candidate, entries, revision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    add_read_only_option(parser)
     parser.add_argument("--candidate-preflight", action="store_true",
                         help="report missing raw candidate references before strict register generation")
     args = parser.parse_args()
     root = Path.cwd().resolve()
-    out = args.out.resolve()
-    if not out.is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    out = resolve_report_path(args.out, Path(__file__).resolve().parents[4], usage=parser.error)
     revision = checkout_identity(root)
     if args.candidate_preflight:
         candidate = json.loads(subprocess.check_output(
@@ -230,10 +230,11 @@ def main():
         report = inventory(register, tracked_blobs(root, revision))
     if checkout_identity(root) != revision:
         raise ValueError("checkout changed during discovery")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("x", encoding="utf-8") as handle:
-        json.dump(report, handle, sort_keys=True, indent=2)
-        handle.write("\n")
+    if not dry_run_notice(out, dry_run=args.dry_run):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8") as handle:
+            json.dump(report, handle, sort_keys=True, indent=2)
+            handle.write("\n")
     if args.candidate_preflight:
         print(f'{report["affected_records"]} candidate records have missing paths; semantic review remains open')
         return int(bool(report["missing_paths"] or report["unassigned_primary_workflow_records"]))

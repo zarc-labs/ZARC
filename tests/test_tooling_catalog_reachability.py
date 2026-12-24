@@ -18,7 +18,7 @@ and side-effect free.
 from __future__ import annotations
 
 import ast
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 import io
 import os
 from pathlib import Path
@@ -232,6 +232,66 @@ class InstalledSurfaceTests(unittest.TestCase):
         self.assertEqual(calls[0][0][:3],
                          [sys.executable, "-m",
                           "engineering.tooling.dependencies.check_campaign_pins"])
+
+
+class HelpRequestRoutingTests(unittest.TestCase):
+    """A help request must never be handed to a module that parses no arguments.
+
+    The dispatcher used to intercept `-h`/`--help` only at domain level and for three
+    hard-coded command names, so the remaining executable commands whose modules build no
+    `argparse` parser consumed the flag as an ordinary argument and ran the real gate: asking
+    for usage could return a PASS or HOLD exit code nobody requested. Routing is now decided
+    by what the target module actually declares, so a module with a parser keeps its own
+    richer usage text and a module without one is answered by the dispatcher.
+    """
+
+    def test_the_population_under_this_rule_is_not_empty(self):
+        # Positive control for the measurement below: without parserless commands the
+        # assertion in the next test would be vacuously true.
+        parserless = [name for name, tool in TOOLS.items()
+                      if tool.executable and not cli._declares_argument_parser(tool.module)]
+        self.assertTrue(parserless, "every catalogued module now declares a parser; "
+                                    "this rule and its test should be revisited")
+        self.assertNotIn("check_campaign_pins", parserless,
+                         "PRD-062 gave the campaign-pin gate a real parser")
+
+    def test_no_parserless_command_spawns_on_help(self):
+        for name, tool in sorted(TOOLS.items()):
+            if not tool.executable or cli._declares_argument_parser(tool.module):
+                continue
+            with self.subTest(command=f"{tool.domain} {name}"):
+                with capturing_call(0) as calls:
+                    code = cli.main([tool.domain, name.replace("_", "-"), "--help"])
+                self.assertEqual([], calls, "a help request spawned the gate process")
+                self.assertEqual(0, code, "a help request must not carry a gate verdict")
+
+    def test_parserless_help_names_the_command_and_says_why(self):
+        with capturing_call(0) as calls:
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                code = cli.main(["architecture", "verify-clause-review", "-h"])
+        self.assertEqual(0, code)
+        self.assertEqual([], calls)
+        text = stream.getvalue()
+        self.assertIn("Usage: python -m engineering architecture verify-clause-review", text)
+        self.assertIn("no option parser", text)
+
+    def test_module_with_a_parser_still_answers_its_own_help(self):
+        # Dropping the parser-aware branch would print dispatcher text for every command and
+        # hide the real option lists; this pins the forwarding half of the rule.
+        module = "engineering.tooling.verification.aggregate_verification"
+        self.assertTrue(cli._declares_argument_parser(module))
+        with capturing_call(0) as calls:
+            code = cli.main(["verification", "aggregate-verification", "--help"])
+        self.assertEqual(0, code)
+        self.assertEqual([sys.executable, "-m", module, "--help"], calls[0][0][:4])
+
+    def test_help_token_after_a_double_dash_is_data(self):
+        # `-- --help` is an argument for the command, not a usage request: the dispatcher must
+        # still dispatch, otherwise this rule would swallow values the gate is meant to read.
+        with capturing_call(0) as calls:
+            cli.main(["architecture", "verify-clause-review", "--", "--help"])
+        self.assertEqual(1, len(calls), "the separator must end help interception")
 
 
 class GateModuleIsSelfConsistentTests(unittest.TestCase):

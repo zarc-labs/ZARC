@@ -19,6 +19,7 @@ for directory in (ROOT, ROOT / "src"):
         sys.path.insert(0, str(directory))
 
 from engineering.local_exchange.serialization import sha256_file  # noqa: E402  (path is prepared above)
+from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path  # noqa: E402  (path is prepared above)
 
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
@@ -72,13 +73,14 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True,
                         help="Binary manifest JSON with artifact records")
     parser.add_argument("--out", type=Path, required=True,
-                        help="Output verification report JSON under build/")
+                        help="Verification report JSON destination: under build/ or "
+                             "anywhere outside the controlled tree")
+    add_read_only_option(parser)
     parser.add_argument("--force", action="store_true",
                         help="replace an existing report instead of refusing")
     args = parser.parse_args()
     root = Path.cwd().resolve()
-    if not args.out.resolve().is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    args.out = resolve_report_path(args.out, ROOT, usage=parser.error)
     if args.out.exists() and not args.force:
         parser.error(f"{args.out} exists; an earlier report is retained evidence, pass --force to replace it")
 
@@ -154,9 +156,10 @@ def main():
         "acceptance": "NOT RUN"
     }
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("w" if args.force else "x", encoding="utf-8") as handle:
-        handle.write(json.dumps(report, indent=2) + "\n")
+    if not dry_run_notice(args.out, dry_run=args.dry_run):
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        with args.out.open("w" if args.force else "x", encoding="utf-8") as handle:
+            handle.write(json.dumps(report, indent=2) + "\n")
     print(f"Binary identity verification: {len(results)} artifacts, all_pass={all_pass}, "
           f"revision_binding={binding}; acceptance NOT RUN")
     return 0 if all_pass else 1

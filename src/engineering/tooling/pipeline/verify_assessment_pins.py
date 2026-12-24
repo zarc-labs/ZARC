@@ -32,6 +32,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+from engineering.output_policy import resolve_report_path
 from pathlib import Path
 import re
 import subprocess
@@ -399,9 +400,7 @@ def main(argv=None):
     print(json.dumps({key: value for key, value in result.items()
                      if key not in {"findings", "failures"}}, sort_keys=True))
     if args.out:
-        out = (ROOT / args.out).resolve() if not args.out.is_absolute() else args.out.resolve()
-        if not out.is_relative_to((ROOT / "build").resolve()):
-            parser.error("output must be under build/")
+        out = resolve_report_path(args.out, ROOT, usage=parser.error)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes((json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False)
                          + "\n").encode("utf-8"))

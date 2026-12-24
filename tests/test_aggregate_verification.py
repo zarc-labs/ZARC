@@ -6,6 +6,7 @@ import unittest
 import io
 import json
 import re
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -902,6 +903,75 @@ class PromotionAuditTests(unittest.TestCase):
         self.assertEqual([command[:2] for command in issued],
                          [["git", "merge-base"], ["git", "rev-list"], ["gh", "api"]])
         self.assertTrue(all(command[2:5] != ["repos"] or "-X" in command for command in issued))
+
+
+class CIInputRefusalTests(unittest.TestCase):
+    """Outside the runner the command must refuse by name, not crash or fake a verdict.
+
+    `main()` read `os.environ["GITHUB_SHA"]` unconditionally, so the documented discovery route
+    `python -m engineering verification aggregate-verification --out ...` ended in a KeyError
+    traceback. A refusal names the missing inputs, states where the command does run, and exits
+    with a code that cannot be mistaken for a gate result.
+    """
+
+    def run_main(self, environment, out):
+        # `--wait-minutes 0` keeps the probe honest without a long poll: a refusal returns before
+        # the deadline is computed, and a non-refusing main() exits after one pass.
+        argv = ["aggregate-verification", "--out", str(out), "--wait-minutes", "0"]
+        with patch.object(module.sys, "argv", argv), \
+                patch.dict("os.environ", environment, clear=True):
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                code = module.main()
+        return code, stream.getvalue()
+
+    def test_cleared_environment_refuses_by_name(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root) / "report.json"
+            code, text = self.run_main({}, out)
+            self.assertEqual(module.ENVIRONMENT_REFUSAL_EXIT, code)
+            self.assertNotIn(code, (0, 1), "a refusal must not look like a verdict")
+            for name in module.CI_INPUTS:
+                self.assertIn(name, text, "the refusal must name every missing input")
+            self.assertIn("REFUSED", text)
+            self.assertFalse(out.exists(), "a refused run must not write a report")
+
+    def test_partial_environment_names_only_the_missing_inputs(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root) / "report.json"
+            code, text = self.run_main(
+                {"GITHUB_SHA": "0" * 40, "GITHUB_REPOSITORY": "zarc-labs/ZARC"}, out)
+            self.assertEqual(module.ENVIRONMENT_REFUSAL_EXIT, code)
+            self.assertIn("Missing CI inputs: GITHUB_TOKEN", text)
+            self.assertNotIn("Missing CI inputs: GITHUB_SHA", text)
+            self.assertFalse(out.exists())
+
+    def test_complete_environment_is_not_refused(self):
+        # Positive control: the refusal branch is reachable but does not fire when the inputs
+        # exist, so a real runner invocation keeps aggregating.
+        environment = dict(zip(module.CI_INPUTS, ("0" * 40, "zarc-labs/ZARC", "t")))
+        self.assertIsNone(module.environment_refusal(environment))
+
+    def test_help_states_the_environment_requirement(self):
+        stream = io.StringIO()
+        with patch.object(module.sys, "argv", ["aggregate-verification", "--help"]), \
+                redirect_stdout(stream):
+            with self.assertRaises(SystemExit) as raised:
+                module.main()
+        self.assertEqual(0, raised.exception.code)
+        usage = stream.getvalue()
+        self.assertIn("GITHUB_SHA", usage)
+        self.assertIn(str(module.ENVIRONMENT_REFUSAL_EXIT), usage)
+
+    def test_empty_and_whitespace_values_count_as_absent(self):
+        # `GITHUB_TOKEN: ""` is exported by a job that forgot its permissions block; treating it
+        # as present would return to the unhandled-failure behaviour this row removed.
+        refusal = module.environment_refusal(
+            {"GITHUB_SHA": " ", "GITHUB_REPOSITORY": "zarc-labs/ZARC", "GITHUB_TOKEN": ""})
+        self.assertIsNotNone(refusal)
+        self.assertIn("GITHUB_SHA", refusal)
+        self.assertIn("GITHUB_TOKEN", refusal)
+        self.assertNotIn("GITHUB_REPOSITORY:", refusal or "")
 
 
 if __name__ == "__main__":

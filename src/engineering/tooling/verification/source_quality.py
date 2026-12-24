@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import subprocess
+from engineering.output_policy import resolve_report_path
 from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
 import sys
 
@@ -288,9 +289,7 @@ def main():
     if args.require_attestations and not args.analyze:
         parser.error("completion gate requires --analyze")
     root = Path(__file__).resolve().parents[4]
-    out = args.out.resolve()
-    if not out.is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    out = resolve_report_path(args.out, root, usage=parser.error)
     revision, files = inventory(root)
     supplied = load_json(args.attestations) if args.attestations else {"source_commit": revision}
     review = attestations(revision, files, supplied)

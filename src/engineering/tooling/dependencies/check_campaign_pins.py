@@ -1,9 +1,28 @@
 # SPDX-License-Identifier: Apache-2.0
 """Fail before full discovery when a declared verification pin is absent or wrong."""
+import argparse
 from importlib import metadata
 from pathlib import Path
 import re
 import sys
+
+
+def _parser() -> argparse.ArgumentParser:
+    """Declare the command's argv surface so a help request cannot reach the check.
+
+    Without a parser the dispatcher forwards `--help` here and it is consumed as a manifest
+    name, so the documented discovery route failed with FileNotFoundError instead of usage.
+    """
+    parser = argparse.ArgumentParser(
+        prog="python -m engineering dependencies check-campaign-pins",
+        description=(__doc__.strip()
+                     + " Each argument is a hash-pinned or version-pinned requirements manifest; "
+                       "every declared pin is compared against the interpreter's installed version."))
+    parser.add_argument(
+        "manifest", nargs="+", metavar="REQUIREMENTS-MANIFEST",
+        help="path to a pinned requirements manifest, e.g. "
+             ".github/dependencies/native-verification-requirements.txt")
+    return parser
 
 _PIN = re.compile(r"([a-z0-9][a-z0-9-]*)==([A-Za-z0-9.!+_-]+)(?: --hash=sha256:[0-9a-f]{64})*")
 
@@ -37,8 +56,9 @@ def check_pins(paths):
     return errors
 
 
-def main(argv):
-    errors = check_pins(argv)
+def main(argv=None):
+    args = _parser().parse_args(sys.argv[1:] if argv is None else list(argv))
+    errors = check_pins(args.manifest)
     for error in errors:
         print(error, file=sys.stderr)
     return int(bool(errors))

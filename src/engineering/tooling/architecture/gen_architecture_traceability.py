@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 from collections import Counter, OrderedDict
+from engineering.output_policy import resolve_report_path
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -513,13 +514,11 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if args.check and (args.apply or args.report):
         ap.error("--check is read-only; it accepts neither --apply nor --report")
-    report_path = (ROOT / args.report).resolve() if args.report else REPORT
-    out_dir = (ROOT / args.out).resolve()
-    build_root = (ROOT / "build").resolve()
-    if args.report and not report_path.is_relative_to(build_root):
-        ap.error("--report must write under build/; the controlled report needs --apply")
-    if not out_dir.is_relative_to(build_root):
-        ap.error("--out must be under build/")
+    report_path = (resolve_report_path(args.report, ROOT,
+                                       phrase="--report must write under build/",
+                                       usage=ap.error) if args.report else REPORT)
+    out_dir = resolve_report_path(args.out, ROOT, phrase="--out must be under build/",
+                                  usage=ap.error)
 
     try:
         rows, cl_rows, stats = build()

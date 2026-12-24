@@ -3,8 +3,11 @@
 # Trust anchor for the active requirements baseline revision.
 #
 # The file name is the BASELINE constant of docs/verify_requirements.py and the
-# decision.baseline value of docs/requirements/approval.json:
-#     requirements-v3.0.0-terminology-draft.1
+# decision.baseline value of docs/requirements/approval.json, both of which are
+# the unversioned snapshot name after the version-identity unification:
+#     .github/allowed-signers/requirements
+# The revision anchored here is requirements-v3.0.0-terminology-draft.1; that
+# revision name is not part of the path, and no anchor file carries it.
 #
 # One admitted public key per line, OpenSSH allowed_signers grammar:
 #     principal namespaces="zarc-requirements-approval" <key-type> <base64-key>
@@ -14,4 +17,6 @@
 # The code owner admits a real key here by reviewed change; see README.md in this
 # directory for the procedure and for what each anchor state means.
 #
-# The sibling file requirements-v3.0.0 authorizes the earlier tagged release only.
+# The sibling file requirements-v3.0.0 holds the one-time delegated key of the
+# earlier tagged 3.0.0 release. It is not read for this revision, and no record
+# extends it to any later release.

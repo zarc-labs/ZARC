@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 
 from engineering.pipeline.generate_implementation_register import make, make_test_trace
+from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
 from engineering.local_exchange.serialization import git_blob_sha1_file
 from engineering.pipeline.record_unit_execution import join_outcomes
 
@@ -115,18 +116,18 @@ def build(root, execution=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    add_read_only_option(parser)
     parser.add_argument("--execution", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[4]
-    out = (root / args.out).resolve()
-    if not out.is_relative_to(root / "build"):
-        parser.error("output must be under build/")
+    out = resolve_report_path(args.out, root, usage=parser.error)
     execution = json.loads(args.execution.read_text(encoding="utf-8")) if args.execution else None
     report = build(root, execution)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("x", encoding="utf-8") as target:
-        json.dump(report, target, indent=2, sort_keys=True)
-        target.write("\n")
+    if not dry_run_notice(out, dry_run=args.dry_run):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8") as target:
+            json.dump(report, target, indent=2, sort_keys=True)
+            target.write("\n")
     print(f"H0 review inventory reconciled: {report['h0_parents']} H0 parents and "
           f"{report['related_clauses']} related clauses from the controlled register; acceptance NOT RUN")
     return 0

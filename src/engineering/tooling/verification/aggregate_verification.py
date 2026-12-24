@@ -1170,11 +1170,46 @@ def premerge_admissibility_main(argv=None):
     return 1 if findings else 0
 
 
+#: The GitHub Actions inputs this command reads before it can aggregate anything.
+#: `GITHUB_SHA` and `GITHUB_REPOSITORY` were read with a bare subscript, so outside the runner
+#: the command died in a KeyError traceback; a missing input is a refusal about the
+#: environment, never a gate result.
+CI_INPUTS = ("GITHUB_SHA", "GITHUB_REPOSITORY", "GITHUB_TOKEN")
+
+#: Exit code for "this command cannot run in this environment". Kept clear of 0 (verdict PASS),
+#: 1 (a gate failed or the verdict is not PASS) and argparse's 2 for a malformed invocation.
+ENVIRONMENT_REFUSAL_EXIT = 3
+
+
+def environment_refusal(environment=None):
+    """Return the named refusal for missing CI inputs, or None when all are present."""
+    values = os.environ if environment is None else environment
+    # An empty or whitespace value is absent: a job that declares `GITHUB_TOKEN: ""` cannot call
+    # the API any more than one that omits it, and treating it as present returns to a crash.
+    missing = [name for name in CI_INPUTS if not (values.get(name) or "").strip()]
+    if not missing:
+        return None
+    return ("This command aggregates the Actions runs of one exact main commit, so it only runs "
+            "where GitHub Actions exports its inputs (" + CONSOLIDATED_FILE + ", or a "
+            "`workflow_dispatch` of it, or an environment that exports the same variables). "
+            "Missing CI inputs: " + ", ".join(missing) + ". This is an environment refusal, not "
+            "a gate verdict; no workflow run was queried and no report was written.")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=("Requires the GitHub Actions inputs " + ", ".join(CI_INPUTS) + ". Outside that "
+                "environment the command refuses and exits "
+                + str(ENVIRONMENT_REFUSAL_EXIT) + ", which is distinct from exit 1 (a gate "
+                "failed or the verdict is not PASS)."))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--wait-minutes", type=int, default=75)
     args = parser.parse_args()
+    refusal = environment_refusal()
+    if refusal is not None:
+        print("REFUSED: " + refusal)
+        return ENVIRONMENT_REFUSAL_EXIT
     commit, repo = os.environ["GITHUB_SHA"], os.environ["GITHUB_REPOSITORY"]
     deadline = time.monotonic() + args.wait_minutes * 60
     args.out.parent.mkdir(parents=True, exist_ok=True)

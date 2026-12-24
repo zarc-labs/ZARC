@@ -16,11 +16,16 @@ tools wrote.
 ## Quick start
 
 ```bash
-docker build -f docker/dockerfile -t zarc-lab:local .
-docker run --rm zarc-lab:local doctor        # toolchain identity first
-docker run --rm zarc-lab:local quick         # fast campaign, ~10 min
-docker run --rm zarc-lab:local all           # complete campaign, about an hour
+bash docker/build-lab-image.sh                # resolves the revision for any checkout
+docker run --rm zarc-lab:local doctor         # toolchain identity first
+docker run --rm zarc-lab:local quick          # fast campaign, ~10 min
+docker run --rm zarc-lab:local all            # complete campaign, about an hour
 ```
+
+`bash docker/build-lab-image.sh` is the same `docker build -f docker/dockerfile -t
+zarc-lab:local .` with the revision and timestamp handed to the recipe as build
+arguments; see [Source revision and worktrees](#source-revision-and-worktrees) for
+why a plain `docker build` only works from a full clone.
 
 Or with Compose:
 
@@ -40,11 +45,28 @@ Then open <http://localhost:8080/> for the run report. Open the retained trace o
 | Zephyr SDK | `0.17.2` (`arm-zephyr-eabi` + host tools, so the Xilinx R5 QEMU is SDK-provided) | `simulation/renode/install-sdk.sh` |
 | Renode | `1.17.1` linux-portable, sha256 pinned | release tarball, digest checked in the Dockerfile |
 | west / cmake | `1.4.0` / `3.27.7` | virtual environment at `/opt/lab-venv` |
-| Source | the revision in the build context | `COPY . /lab/repo` |
+| Source | the revision in the build context | `COPY . /lab/repo`, recorded by `docker/resolve-source-rev.sh` |
 
 The repository is committed inside the image, so the lab's "clean tracked
 tree" precondition is satisfied by the image itself rather than by the host
-working directory.
+working directory — when the context really carries a repository.
+
+## Source revision and worktrees
+
+A linked git worktree is not such a context: `git worktree add` leaves a ~50-byte `.git`
+*pointer file* whose `gitdir:` target stays in the parent clone, and BuildKit
+copies the file without the directory it names. The copied tree is therefore not
+a repository, `git -C /lab/repo rev-parse HEAD` fails, and the revision has to be
+handed to the build. `bash docker/build-lab-image.sh` resolves it on the host and
+passes `--build-arg SOURCE_REV=<revision>` (plus `SOURCE_DATE_EPOCH`) to
+`docker/dockerfile`; building from a worktree-created context is what
+`--worktree-context DIR` sets up, and `--print-command` shows the exact
+invocation without contacting a daemon. Building from an exported tree
+(`git archive`, no `.git` at all) needs the same `SOURCE_REV`.
+
+In these cases the clean tracked tree precondition is checked on the host
+checkout the context came from, not inside the image; the build layer says which
+of the two it observed.
 
 ## Commands
 
@@ -163,7 +185,8 @@ docker build -f docker/dockerfile -t zarc-lab:local .
 ```
 
 The image records its revision in `/opt/image-version` and the report shows
-`source_commit` from `git rev-parse HEAD` inside the image.
+`source_commit`, read from `/opt/source-commit.txt` — the revision the resolver recorded
+at build time, which is the host checkout's revision when the context carried a gitfile.
 
 ## What the local campaign does not run
 

@@ -172,12 +172,20 @@ RUN "${LAB_VENV}/bin/pip" freeze > /opt/lab-python-lock.txt \
 
 # 6. The repository at the build revision. Nothing after this layer is large,
 #    so editing a file does not invalidate the toolchain layers above.
+#
+# A linked git worktree keeps its administrative directory in the parent
+# checkout and leaves a `.git` pointer file in the tree. BuildKit copies that
+# pointer as a plain file with nothing behind it, so inside the image `git -C`
+# fails for every subcommand and the revision was unreadable: the build aborted
+# at the rev-parse layer. The revision therefore comes from the explicit
+# SOURCE_REV build argument first, and only then from a real repository in the
+# context. docker/build-lab-image.sh resolves it for any checkout, worktree
+# included, and passes it here.
 COPY . "${LAB_REPO}"
-RUN git -C "${LAB_REPO}" config core.fileMode false \
-    && git -C "${LAB_REPO}" config core.autocrlf false \
-    && git -C "${LAB_REPO}" update-index --refresh >/dev/null 2>&1 || true
-RUN git -C "${LAB_REPO}" rev-parse HEAD > /opt/source-commit.txt \
-    && printf 'zarc-lab-local\n%s\n' "$(cat /opt/source-commit.txt)" > /opt/image-version
+ARG SOURCE_REV=""
+COPY docker/resolve-source-rev.sh /lab/resolve-source-rev.sh
+RUN SOURCE_REV="${SOURCE_REV}" bash /lab/resolve-source-rev.sh "${LAB_REPO}" /opt/source-commit.txt
+RUN printf 'zarc-lab-local\n%s\n' "$(cat /opt/source-commit.txt)" > /opt/image-version
 
 # 7. Lab driver and report writer live outside the checkout so a bind-mounted
 #    repository can never shadow them.

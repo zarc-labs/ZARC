@@ -9,6 +9,7 @@ from pathlib import Path
 from .generate_independent_review_pack import ROOT, pack
 from .generate_implementation_register import make, make_bidirectional_trace, make_test_trace
 from .reconcile_completion import reconcile
+from ..output_policy import resolve_report_path
 from ..tooling.pipeline.assess_implementation import (
     ASSESSMENT_PATH, review_trees, reviewed_rows, tracked_blobs,
 )
@@ -21,10 +22,7 @@ def main():
     parser.add_argument("--execution",type=Path,help="Exact-revision unit execution report")
     args=parser.parse_args()
     result=make(ROOT)
-    out = args.out.resolve()
-    if not out.is_relative_to((ROOT / "build").resolve()):
-        parser.error("output must be under build/")
-    args.out = out
+    args.out = resolve_report_path(args.out, ROOT, usage=parser.error)
     args.out.mkdir(parents=True,exist_ok=False)
     (args.out/"implementation-register.json").write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     trace = make_test_trace(result)

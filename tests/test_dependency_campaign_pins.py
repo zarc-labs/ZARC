@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
+from contextlib import redirect_stderr, redirect_stdout
 from importlib import metadata
 from pathlib import Path
+import io
 import re
 import tempfile
 import unittest
@@ -53,6 +55,45 @@ class CampaignPinsTests(unittest.TestCase):
                     path.write_text(contents)
                     with self.assertRaises(ValueError):
                         pins.check_pins([path])
+
+
+class CampaignPinsArgvSurfaceTests(unittest.TestCase):
+    """`--help` is a documented discovery route, so it must never reach the pin check.
+
+    docs/guides/python-tooling.md tells a reviewer to run
+    `python -m engineering dependencies check-campaign-pins --help`. The module read every argv
+    entry as a manifest path, so that route aborted with FileNotFoundError on the literal
+    `--help` before a single pin was compared. These assertions fail if the parser is dropped:
+    with no parser, `main(["--help"])` raises FileNotFoundError instead of SystemExit, and the
+    no-argument refusal becomes the "No verification pins declared" ValueError.
+    """
+
+    def test_help_prints_usage_and_exits_zero(self):
+        stream = io.StringIO()
+        with redirect_stdout(stream), self.assertRaises(SystemExit) as raised:
+            pins.main(["--help"])
+        self.assertEqual(0, raised.exception.code, "--help must not carry a gate verdict")
+        usage = stream.getvalue()
+        self.assertIn("usage:", usage)
+        self.assertIn("REQUIREMENTS-MANIFEST", usage)
+
+    def test_missing_manifest_refuses_before_the_check_runs(self):
+        stream = io.StringIO()
+        with redirect_stderr(stream), self.assertRaises(SystemExit) as raised:
+            pins.main([])
+        self.assertEqual(2, raised.exception.code)
+        self.assertIn("required", stream.getvalue())
+
+    def test_declared_manifests_still_drive_the_check(self):
+        # Positive control for the same parser: real argv reaches check_pins untouched.
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "pins.txt"
+            path.write_text("jsonschema==4.26.0\n", encoding="utf-8")
+            with patch.object(pins.metadata, "version", return_value="4.26.0"):
+                self.assertEqual(0, pins.main([str(path)]))
+            with patch.object(pins.metadata, "version", return_value="4.25.0"):
+                with redirect_stderr(io.StringIO()):
+                    self.assertEqual(1, pins.main([str(path)]))
 
 
 class CryptographyGuardVersionTests(unittest.TestCase):

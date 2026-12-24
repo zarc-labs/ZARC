@@ -129,11 +129,21 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(dashboard["full_scope_verdict"], "BLOCKED")
         self.assertEqual(dashboard["acceptance"], "NOT RUN")
 
-    def test_output_outside_build_is_a_usage_error(self):
-        result = self.run_dashboard(Path("../not-allowed-dashboard.json"))
-        self.assertEqual(result.returncode, 2)
+    def test_controlled_destination_is_a_usage_error(self):
+        """PRD-202: the refusal protects the controlled tree, not the working directory."""
+        controlled = Path(__file__).resolve().parents[1] / "docs" / "not-allowed-dashboard.json"
+        result = self.run_dashboard(Path("docs/not-allowed-dashboard.json"))
+        self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("must be under build/", result.stderr)
-        self.assertFalse((self.root.parent / "not-allowed-dashboard.json").exists())
+        self.assertFalse(controlled.exists())
+
+    def test_destination_outside_the_working_tree_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "outside-tree-dashboard.json"
+            result = self.run_dashboard(destination)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertTrue(destination.exists())
+            self.addCleanup(destination.unlink, missing_ok=True)
 
     def test_missing_inventories_are_not_established(self):
         empty = self.root / "empty"

@@ -42,6 +42,7 @@ import re
 import subprocess
 import sys
 
+from engineering.output_policy import OutputPolicyError, resolve_report_path
 from engineering.local_exchange.serialization import git_blob_sha1, sha256_bytes
 from engineering.tooling.verification import verify_requirement_review as semantic
 
@@ -792,13 +793,11 @@ def render(report: dict, stream=None) -> None:
 
 
 def write_out(root: Path, path: Path, report: dict) -> Path:
-    """Machine-readable report; --out stays under build/ like every other pipeline report."""
-    destination = Path(path)
-    destination = (Path(root) / destination).resolve() if not destination.is_absolute() \
-        else destination.resolve()
-    build = (Path(root) / "build").resolve()
-    if not destination.is_relative_to(build):
-        raise Refused(f"--out must be under build/, got {destination}")
+    """Machine-readable report; --out follows the shared output-destination policy."""
+    try:
+        destination = resolve_report_path(path, root, phrase="--out must be under build/")
+    except OutputPolicyError as error:
+        raise Refused(str(error)) from error
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes((json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False)
                             + "\n").encode("utf-8"))

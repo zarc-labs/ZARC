@@ -5,6 +5,7 @@ from collections import Counter
 from copy import deepcopy
 import hashlib
 import json
+from engineering.output_policy import resolve_report_path
 from pathlib import Path
 import re
 import subprocess
@@ -132,10 +133,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
-    out = (ROOT / args.out).resolve()
-    build = (ROOT / "build").resolve()
-    if out == build or not out.is_relative_to(build):
-        parser.error("output must be a new directory below build/")
+    out = resolve_report_path(args.out, ROOT,
+                              phrase="output must be a new directory below build/",
+                              usage=parser.error)
     raw = (ROOT / REGISTER).read_bytes()
     head = git(ROOT, "rev-parse", "HEAD").decode().strip()
     candidate, report = reconcile(ROOT, json.loads(raw, object_pairs_hook=unique))
