@@ -135,5 +135,96 @@ class LiveTest(unittest.TestCase):
                 self.assertNotIn("campaign_sha256", value)
 
 
+    def test_transient_transport_failure_is_counted_in_the_snapshot(self):
+        frame = {"outputs": {"body": {"demand": 1}, "power": {"demand": 0}}}
+
+        class Demo:
+            scenario = {"demands": [1]}
+            polls = 0
+
+            def snapshot(self):
+                Demo.polls += 1
+                if Demo.polls == 1:
+                    raise OSError("capture device busy")
+                return {"quality": "NATIVE_CAPTURE_MATCHED", "frames": [frame]}
+
+            def run(self):
+                deadline = time.monotonic() + 2
+                while Demo.polls < 2 and time.monotonic() < deadline:
+                    time.sleep(.005)
+                return {"state": "COMPLETED"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.json"
+            self.assertEqual(run_observed(Demo(), path, "a" * 64, .01), {"state": "COMPLETED"})
+            value = json.loads(path.read_text())
+            self.assertEqual(value["frames"], [frame])
+            self.assertEqual(value["observation"]["failed_transient"], 1)
+            self.assertGreaterEqual(value["observation"]["polls"], 2)
+            self.assertEqual(value["last_transient_failure"]["exception_type"], "OSError")
+            self.assertEqual(value["last_transient_failure"]["message"], "capture device busy")
+            self.assertNotIn("campaign_sha256", value)
+
+    def test_zero_frame_run_states_that_it_saw_no_frames(self):
+        class Demo:
+            scenario = {"demands": [1]}
+
+            def snapshot(self):
+                return {"quality": "WAITING", "frames": []}
+
+            def run(self):
+                return {"state": "COMPLETED"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.json"
+            self.assertEqual(run_observed(Demo(), path, "a" * 64, 5), {"state": "COMPLETED"})
+            value = json.loads(path.read_text())
+            self.assertEqual(value["frames"], [])
+            self.assertEqual(value["observation"]["published"], 0)
+            self.assertGreaterEqual(value["observation"]["polls"], 1)
+            self.assertEqual(value["observation"]["skipped_incomplete"],
+                             value["observation"]["polls"])
+            self.assertEqual(value["acceptance"], "NOT RUN")
+
+    def test_malformed_frame_structure_is_not_a_transient_gap(self):
+        # KeyError on a missing outputs/body key is a programming error, not an
+        # incomplete capture, so it has to reach the caller instead of passing.
+        class Demo:
+            scenario = {"demands": [1]}
+
+            def snapshot(self):
+                return {"quality": "NATIVE_CAPTURE_MATCHED", "frames": [{"outputs": {}}]}
+
+            def run(self):
+                return {"state": "COMPLETED"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.json"
+            with patch("engineering.simulation.p01_live.threading.excepthook", lambda info: None):
+                with self.assertRaises(KeyError):
+                    run_observed(Demo(), path, "a" * 64, 5)
+            self.assertFalse(path.exists())
+
+    def test_changed_publish_signature_is_not_a_transient_gap(self):
+        class Demo:
+            scenario = {"demands": [1]}
+
+            def snapshot(self):
+                return {"quality": "NATIVE_CAPTURE_MATCHED",
+                        "frames": [{"outputs": {"body": {"demand": 1}, "power": {"demand": 0}}}]}
+
+            def run(self):
+                return {"state": "COMPLETED"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.json"
+            with patch("engineering.simulation.p01_live.publish",
+                       side_effect=TypeError("publish() takes no keyword arguments")), \
+                 patch("engineering.simulation.p01_live.threading.excepthook", lambda info: None):
+                with self.assertRaises(TypeError):
+                    run_observed(Demo(), path, "a" * 64, 5)
+            self.assertFalse(path.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

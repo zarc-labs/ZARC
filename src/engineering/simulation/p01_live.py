@@ -39,27 +39,58 @@ def run_observed(demo, path, input_sha256, interval=.5):
     done = threading.Event()
 
     previous = []
+    counters = {"polls": 0, "published": 0, "skipped_incomplete": 0,
+                "failed_transient": 0, "observer_aborted": 0}
+    last_failure = []
+
+    def describe(error):
+        return {"exception_type": type(error).__name__,
+                "message": " ".join(str(error).split())[:200]}
+
+    def document(frames, published):
+        """Provisional snapshot: the frames seen so far plus how the polling went."""
+        record = {"schema": "zarc.p01-live-observation/1",
+                  "project_input_sha256": input_sha256,
+                  "requested_grants": count, "frames": frames,
+                  "observation": {**counters, "published": published},
+                  "acceptance": "NOT RUN"}
+        if last_failure:
+            record["last_transient_failure"] = last_failure[-1]
+        return record
 
     def observe_once():
         nonlocal previous
+        counters["polls"] += 1
         try:
             view = demo.snapshot()
             frames = view.get("frames", [])
             if view.get("quality") == "NATIVE_CAPTURE_MATCHED" and (
                     len(previous) < len(frames) <= count and frames[:len(previous)] == previous
                     and all(f["outputs"]["body"] and f["outputs"]["power"] for f in frames)):
-                publish(path, {"schema": "zarc.p01-live-observation/1",
-                               "project_input_sha256": input_sha256,
-                               "requested_grants": count, "frames": frames,
-                               "acceptance": "NOT RUN"})
+                publish(path, document(frames, counters["published"] + 1))
                 previous = frames
-        except (OSError, ValueError, TypeError, KeyError):
-            # Temporary incomplete captures must not fabricate a frame.
-            pass
+                counters["published"] += 1
+            else:
+                # A projection that has not extended the published prefix is a skipped
+                # poll. It is counted rather than dropped so an empty run is explainable.
+                counters["skipped_incomplete"] += 1
+        except (OSError, ValueError) as error:
+            # Temporary incomplete captures must not fabricate a frame. This covers the
+            # capture transport and decode surface only; TypeError and KeyError mean the
+            # frame structure or the publish API changed, and those propagate as
+            # programming errors instead of being logged as a transient gap.
+            counters["failed_transient"] += 1
+            last_failure[:] = [describe(error)]
 
     def follow():
         while not done.is_set():
-            observe_once()
+            try:
+                observe_once()
+            except (KeyError, TypeError):
+                # The observer stops on a programming error; it is recorded here and the
+                # post-run drain re-raises it into the caller's thread.
+                counters["observer_aborted"] += 1
+                raise
             done.wait(interval)
 
     observer = threading.Thread(target=follow, name="p01-provisional-observer", daemon=True)
@@ -73,4 +104,11 @@ def run_observed(demo, path, input_sha256, interval=.5):
     # projection only after the observer has stopped, without sealing evidence.
     if result.get("state") == "COMPLETED":
         observe_once()
+    if not counters["published"]:
+        # A completed run that never produced a matched frame has to say so in the
+        # evidence instead of leaving the provisional file absent and unexplained.
+        try:
+            publish(path, document([], counters["published"]))
+        except (OSError, ValueError) as error:
+            last_failure[:] = [describe(error)]
     return result
