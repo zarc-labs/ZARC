@@ -130,3 +130,22 @@ neither, so the open population is unchanged in count by this act.
 - Nothing here was built or executed as a native campaign locally, per §1: the two Studio native legs
   and the full ZARC matrix are delegated to remote CI, and this record cites no in-flight run as
   verification of anything.
+
+## 8. Two things this record corrects after publication
+
+- **Concurrent-lane content integrated, not overwritten.** `origin/main` reached `34de5535b` while the
+  re-key lane still held five commits on `owner/assessment-rekey` that were never pushed. Four of them
+  (`6448f64fd`, `3b9538afd`, `3f2de2f3e`, `cfa38d1ae`) are recomputations of the same two generated
+  surfaces this record already re-derived over newer bytes, and the supersession is measured rather than
+  assumed: that lane's register holds 2,991 rows dated `2026-12-18` while `main` holds 2,992 rows dated
+  `2026-12-24`, and its RTM commit moved only the input-digest line where `d3f95f3b5` moved the digest
+  line and the report rows. Its fifth commit, `46384cac9`, is unique prose that names the generators that
+  wave re-ran, and it was carried into this line of history as cherry-pick `3e7af9df0` rather than
+  dropped. The lane's branch and worktree are left in place; nothing of it was deleted.
+- **One attribution in the published commit bodies is wrong.** `d3f95f3b5` says the disposition counts
+  (`NOT_DEMONSTRATED 103 -> 86`, `PARTIAL 317 -> 334`) moved in
+  `docs/traceability/reports/traceability-metrics.md`. They did not: `git diff d3f95f3b5^ d3f95f3b5`
+  shows that file changed only its `Input digest` line, and the counts are rows of
+  `docs/verification/requirements-gap-analysis.md`, the other artifact of the same regeneration. The
+  numbers themselves are right and are the register's own population; the filename was wrong. Correction
+  stated here because the commit is already on `main` and history is not rewritten under this delegation.
