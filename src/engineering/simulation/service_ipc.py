@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Local, trusted-host service fixture; proposed adapter, not a wire standard."""
+import abc
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -224,15 +225,18 @@ def serve(path, ready, requests):
                     pass
 
 
-class Client:
+class Client(abc.ABC):
+    """Transport-independent request surface; a subclass supplies the exchange."""
     def __init__(self):
         self.epoch = None
 
     def request(self, operation, **fields):
         return self.exchange({**fields, 'wire': 1, 'op': operation, 'epoch': self.epoch})
 
+    @abc.abstractmethod
     def exchange(self, request):
-        raise NotImplementedError
+        """Deliver one encoded request to the provider and return its reply."""
+        raise NotImplementedError('Client.exchange must be supplied by a transport subclass')
 
     def reconnect(self):
         result = self.request('hello')
