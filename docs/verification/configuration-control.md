@@ -14,6 +14,34 @@ That last point is the limit of the new gate, and it is deliberate. Because the 
 
 Verification of record is consolidated rather than per-pull-request. Measured at `3057002d` on 2026-12-18 and re-verified identical at `b8a66652` the same day, by parsing each workflow's trigger block with a YAML parser (not by grepping the word `pull_request`, which also matches prose and fixtures elsewhere in the tree): of the **58** workflow files, **50** declare `workflow_call` plus `workflow_dispatch`, **8** declare `workflow_dispatch` only (`main-verification.yml`, `premerge-verification.yml`, `publish-engineering-portal.yml`, `verify-free-quota-gate.yml`, `verify-hosting-capacity.yml`, `verify-outreach-review.yml`, `verify-physical-readiness-inventory.yml`, `verify-profiling-capture-integration.yml`), exactly **one** declares `push` (`main-verification.yml`, `branches: [main]`) and exactly **one** declares `pull_request` (`premerge-verification.yml`, `branches: [pre-main]`). At `main 38927068` the same parse gives 57 files, 50 and 7, and no `pull_request` trigger, because the pre-merge workflow has not reached `main` yet. Re-measured the same day at `9f1cc630`, which is `pre-main 824d7930` plus the commit classifying the adopted advisory review: **59** files, **50** with `workflow_call` and **9** without it, the two additions over `main` being `premerge-verification.yml` and `shared-free-quality-review.yml`, still exactly one `push` and one `pull_request`. `9f1cc630` is named as the basis rather than the tip carrying this sentence because the only later commit in that change republishes the exact-revision review register and touches no file under `.github/workflows/`, so the census cannot move between them; the classification itself is recorded in `MANUAL_ONLY_WORKFLOWS` in `src/engineering/tooling/verification/aggregate_verification.py` and in §10 of `docs/governance/ci-workflow-duplication-audit-2026-12-18.md`. The superseded counts of 57 / 51 / 6 recorded here earlier were a keyword-grep census and matched neither ref; they are replaced by per-ref measurements because these totals move with every workflow file. A change is therefore evidenced by the exact-`main` aggregate run, not by checks on an open pull request, so no path-filter omission can hide a required check — `premerge-verification.yml` declares no `paths:` filter, and `tests/test_workflow_triggers.py` fails on a filtered workflow whose referenced files it does not cover. Before relying on development evidence, inspect the completed run for the exact commit, including the configuration-specific jobs. A failed or incomplete exact-main aggregate requires investigation before relying on the affected development evidence. Use the [problem-resolution process](problem-resolution.md) to record the disposition.
 
+## Workflows outside the consolidated gate graph
+
+Measured at `27994bcd` by parsing each file's trigger block: **59** workflow files, **50**
+admitted as consolidated gates (47 called directly by `main-verification.yml`, 3 reached
+nested), and **9** that declare no `workflow_call`. Those 9 are the whole of the automation
+surface that a green `main` does not by itself exercise, so each is labelled here with the
+reason it sits outside the graph. The classifications agree with `MANUAL_ONLY_WORKFLOWS` in
+`src/engineering/tooling/verification/aggregate_verification.py`, and
+`tests/test_workflow_actions.py` refuses a file that is dispatched-only without an in-file
+`ZARC-DISPATCH-ONLY` / `ZARC-DISPATCH-EXECUTES` declaration; the same test refuses a
+divergence between that set and this table.
+
+| File | Triggers | Classification | Reason |
+| --- | --- | --- | --- |
+| `main-verification.yml` | `push` on `main`, `workflow_dispatch` | required | The only producer of the protected context `Required consolidated verification verdict`. |
+| `premerge-verification.yml` | `pull_request` on `pre-main`, `workflow_dispatch` | required for its own context, not for `main` | Publishes `Required pre-merge verification verdict (subset)`, a different context name, so a green run here never satisfies the protected `main` context; the selection is machine-checked against the consolidated inventory. |
+| `publish-engineering-portal.yml` | `workflow_dispatch` | not a verdict at all — a release action | It builds the portal, verifies the built site with `engineering publication verify` and only then uploads, but its purpose is publication, not gating. Admitting it to the consolidated graph would let the consolidated verdict publish an external page. The portal *content* checks are admitted gates elsewhere. |
+| `shared-free-quality-review.yml` | `workflow_dispatch` | advisory | Delegates to the organisation-owned reusable review in `zarc-labs/.github` at a pinned revision. Its findings gate nothing, record no approval and cannot move the consolidated verdict; it also cannot be resolved by the call parser as a local gate. |
+| `verify-free-quota-gate.yml` | `workflow_dispatch` | advisory entry point to a required gate | Single-selection wrapper of `verify-offline-review-gates.yml` (`selection: verify-free-quota-gate`). That reusable already runs with `selection: all` inside the consolidated graph, so the evidence is required; only this manual re-run route is not. |
+| `verify-hosting-capacity.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-hosting-capacity`; the hosting-capacity candidate check runs in the consolidated offline review set. |
+| `verify-outreach-review.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-outreach-review`; the outreach review check runs in the consolidated offline review set. |
+| `verify-physical-readiness-inventory.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-physical-readiness-inventory`; the physical readiness inventory runs in the consolidated offline review set. |
+| `verify-profiling-capture-integration.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-profiling-capture-integration`; the profiling capture comparison integration runs in the consolidated offline review set. |
+
+No file is unclassified: `aggregate_verification.py` refuses a reached-workflow inventory it
+cannot reproduce, and the census above is the same 50/9 partition the pin register derives its
+reached surface from.
+
 ## Identify the evidence
 
 | Record | Identifier and control |

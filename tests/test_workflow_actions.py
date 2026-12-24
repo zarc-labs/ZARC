@@ -403,6 +403,36 @@ class DispatchOnlyWorkflowDeclarationTests(unittest.TestCase):
             for marker in self.MARKERS:
                 self.assertIn(marker, text, f"{path.name} does not declare {marker}")
 
+    def test_the_documented_classification_covers_every_dispatch_only_file(self):
+        # Audit finding Z4-005: the in-file markers say a file is dispatch-only, they do not say
+        # whether its result counts. docs/verification/configuration-control.md carries that
+        # label per file, so a new dispatch-only workflow must be classified there too instead
+        # of joining the unmeasured surface silently.
+        document = (REPO_ROOT / "docs" / "verification"
+                    / "configuration-control.md").read_text(encoding="utf-8")
+        rows = {}
+        for line in document.splitlines():
+            if not line.startswith("| `") or line.count("|") < 4:
+                continue
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            name = cells[0].strip("`")
+            if name.endswith(".yml"):
+                rows.setdefault(name, []).append(cells)
+        for path in self.isolated():
+            with self.subTest(workflow=path.name):
+                self.assertEqual(1, len(rows.get(path.name, [])),
+                                 "configuration-control.md must classify this file exactly once")
+                cells = rows[path.name][0]
+                self.assertTrue(cells[2], "the classification column is empty")
+                self.assertTrue(re.search(r"required|advisory|not a verdict", cells[2], re.I),
+                                "the label must say whether the result counts: " + cells[2])
+                self.assertTrue(cells[3], "the reason column is empty")
+        callable_files = {path.name for path in WORKFLOW_DIR.glob("*.yml")
+                          if "workflow_call" in self.triggers(path.read_text(encoding="utf-8"))}
+        mislabelled = sorted(set(rows) & callable_files)
+        self.assertEqual([], mislabelled,
+                         "these files are reached gates and must not be listed as dispatch-only")
+
     def test_the_advisory_delegation_stays_inert_and_pinned(self):
         # 2026-12-18: of the isolated files, shared-free-quality-review.yml is the one whose job is
         # a delegation to the organisation-owned review, so the exemption granted to it is asserted
