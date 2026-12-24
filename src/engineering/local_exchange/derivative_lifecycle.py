@@ -74,7 +74,11 @@ def project_lifecycle(events, *, expected_head, authorized_actors, now):
                     raise ValueError("existing current decision requires supersession")
             else:
                 if not _pin(target) or current.get(original) != target:
-                    raise ValueError("supersession target not current")
+                    raise ValueError(
+                        f"supersession target not current: disposition row for package "
+                        f"{package!r} names target {target!r}, but current[{original!r}] is "
+                        f"{current.get(original)!r}; SUPERSEDE must name the package that is "
+                        f"currently approved for that original")
                 state[target]["state"] = "SUPERSEDED"
                 state[target]["successor"] = package
                 state[target]["disposition_actor"] = row["actor"]

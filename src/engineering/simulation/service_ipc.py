@@ -66,7 +66,9 @@ def decode(data):
         obj = {}
         for k, v in pairs:
             if k in obj:
-                raise ValueError('duplicate key')
+                raise ValueError(
+                    f"duplicate key {k!r} in an IPC JSON object frame; the protocol expects each "
+                    f"member name once per object, so the peer must not repeat it")
             obj[k] = v
         return obj
     value = json.loads(data, object_pairs_hook=unique,

@@ -88,7 +88,10 @@ def _decode(raw, expected_sha256):
                      "archive byte budget exceeded")
             return {member.filename: archive.read(member) for member in members}
     except (zipfile.BadZipFile, NotImplementedError, RuntimeError) as error:
-        raise ValueError("unreadable archive") from error
+        raise ValueError(
+            f"unreadable archive: the member list could not be read "
+            f"({type(error).__name__}: {error}); expected a stored (uncompressed) ZIP archive "
+            f"whose members total at most {MAX_BYTES} bytes") from error
 
 
 def _report(files, expected_manifest_sha256):

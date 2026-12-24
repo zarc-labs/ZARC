@@ -32,7 +32,9 @@ def _pairs(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("duplicate key")
+            raise ValueError(
+                f"duplicate key {key!r} in the scenario object being read; each member name must "
+                f"appear once, so remove the repeated entry before re-importing the scenario")
         result[key] = value
     return result
 
