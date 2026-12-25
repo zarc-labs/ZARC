@@ -17,11 +17,14 @@ What this gate holds:
    here become census work and must be re-planned rather than committed blind.
 3. The converted subset actually refuses with field paths and expectations when driven with bad
    input -- behaviour, not a text grep.
-4. The remaining population is measured and can only shrink: `REACHABLE_CEILING` and `TREE_CEILING`
-   are this revision's census reading, and the reachable figure is cross-checked against the ceiling
-   `raise-message-census.json` records, so the two numbers cannot drift apart.
+4. The remaining population is measured and can only shrink: the reachable count is checked against
+   the ceiling `raise-message-census.json` records (not duplicated here), the tree-wide count against
+   `TREE_CEILING`, and the population the raise-statement rule cannot see at all -- short refusal
+   texts routed through a `require(cond, "...")`/`fail(cond, "...")` guard helper instead of a
+   `raise` -- against `GUARD_REACHABLE_CEILING` / `GUARD_TREE_CEILING`.
 """
 from pathlib import Path
+import ast
 import sys
 import unittest
 
@@ -34,14 +37,64 @@ from engineering.tooling.quality import raise_message_census as census  # noqa: 
 CENSUS_PIN = ROOT / "src" / "engineering" / "tooling" / "quality" / "raise-message-census.json"
 
 # Measured at this revision, after `simulation/interchange.py` was converted: 26 counted sites left
-# that module (333 -> 307 reachable, 1433 -> 1407 tree-wide). These are ceilings: a conversion must
-# re-record them downward, never upward.
-REACHABLE_CEILING = 307
+# that module (333 -> 307 reachable, 1433 -> 1407 tree-wide). Ceiling: a conversion re-records it
+# downward, nothing raises it. The reachable figure is pinned by raise-message-census.json and is
+# checked against that pin rather than duplicated here.
 TREE_CEILING = 1407
 
-# The module this lane converted, and the count it contributed before the conversion. Recorded so a
-# regression to the short-message style in this file is a decision, not an accident.
+# The population the raise-statement census cannot see, measured at this revision over the same tree:
+# refusal texts of three words or fewer routed through a guard helper instead of a `raise`.
+GUARD_REACHABLE_CEILING = 290
+GUARD_TREE_CEILING = 938
+
+# Guard-helper names this repository uses for "refuse unless", measured over src/engineering.
+GUARDS = frozenset(("require", "_require", "fail", "_fail", "check", "_check", "deny", "refuse",
+                    "_assert", "verify", "_verify", "guard", "_guard", "need", "_need",
+                    "assert_true"))
+
+# Measured at this revision: a call site that passes a location plus a reason (the shared pattern) is
+# not counted, so converting a guard cannot silently lower the number by changing its shape.
 CONVERTED = {"src/engineering/simulation/interchange.py": 26}
+
+
+def scan_guard_style(path):
+    """Short refusal texts handed to a guard helper in one file (no `raise` statement involved)."""
+    tree = census.parse(path)
+    if tree is None:
+        return []
+    found = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        if getattr(node.func, "id", getattr(node.func, "attr", None)) not in GUARDS:
+            continue
+        if len(node.args) != 2 or not isinstance(node.args[1], ast.Constant):
+            continue
+        message = node.args[1].value
+        if not isinstance(message, str) or not message.strip():
+            continue
+        lowered = message.lower()
+        if len(message.split()) > 3 or any(c in lowered for c in census.CUES) \
+                or ":" in message or "'" in message:
+            continue
+        if any(k.arg in ("expected", "rule") for k in node.keywords):
+            continue
+        found.append((str(path), node.lineno, message))
+    return found
+
+
+def guard_style_refusals():
+    """(reachable count, tree-wide count) of guard-routed short refusal texts under src/engineering."""
+    reachable = {census._display(p) for p in census.reachable_modules()}
+    total = 0
+    reach = 0
+    for path in census.tracked_python("src/engineering"):
+        hits = scan_guard_style(path)
+        total += len(hits)
+        if census._display(path) in reachable:
+            reach += len(hits)
+    return reach, total
+
 
 CONVERTED_MODULES = ("engineering.simulation.interchange",)
 
@@ -146,35 +199,42 @@ class ConvertedSubsetTests(unittest.TestCase):
 
 
 class RemainderPopulationTests(unittest.TestCase):
-    """The debt left after this increment, measured rather than asserted."""
+    """The debt left after this increment, measured rather than asserted.
+
+    Two populations are counted, because the acceptance's rule (a single-argument, <=3-word raise
+    message) is blind to the second one: a refusal routed through a `require(cond, "bad state")` /
+    `fail(cond, "invalid HEAD")` guard helper is not an `ast.Raise` at all, so a module can drive the
+    census to zero while an engineer still meets a bare three-word message. Counting it here is what
+    keeps that from becoming the fix of record.
+    """
 
     @classmethod
     def setUpClass(cls):
         cls.measured = census.census()
+        cls.guard_reachable, cls.guard_tree = guard_style_refusals()
 
-    def test_the_reachable_remainder_is_recorded_and_can_only_shrink(self):
-        self.assertLessEqual(self.measured["unactionable_reachable"], REACHABLE_CEILING,
-                             "the reachable remainder rose; convert the new message instead of "
-                             "raising the ceiling in this test")
-        self.assertEqual(self.measured["unactionable_reachable"], REACHABLE_CEILING,
-                         "the reachable count moved off its recorded value: re-record both this "
-                         "ceiling and raise-message-census.json in the same commit")
-
-    def test_the_tree_wide_remainder_is_recorded_and_can_only_shrink(self):
-        self.assertLessEqual(self.measured["unactionable_tree"], TREE_CEILING,
-                             "non-actionable messages were added outside the command surface; "
-                             "name the field and the expectation instead of raising the ceiling")
-
-    def test_the_two_ceiling_numbers_agree_with_the_census_pin(self):
-        """This test and the census tool must not hold different pictures of the same debt."""
+    def test_the_reachable_population_matches_the_recorded_pin(self):
         import json
         recorded = json.loads(CENSUS_PIN.read_text(encoding="utf-8"))
-        self.assertEqual(recorded["recorded_ceiling"], self.measured["unactionable_reachable"])
-        self.assertEqual(REACHABLE_CEILING, recorded["recorded_ceiling"])
+        self.assertEqual(recorded["recorded_ceiling"], self.measured["unactionable_reachable"],
+                         "raise-message-census.json no longer equals the tree: re-record it with "
+                         "the tool's --record, never by editing the number")
+
+    def test_the_tree_wide_raise_population_is_counted_and_can_only_shrink(self):
+        self.assertLessEqual(self.measured["unactionable_tree"], TREE_CEILING,
+                             "non-actionable raise messages were added outside the command surface; "
+                             "name the field and the expectation instead of raising the ceiling")
+
+    def test_the_guard_style_population_is_counted_and_can_only_shrink(self):
+        self.assertGreater(self.guard_tree, 0, "the guard-helper counter measured nothing")
+        self.assertLessEqual(self.guard_reachable, GUARD_REACHABLE_CEILING,
+                             "short refusal texts routed through a guard helper rose above the "
+                             "recorded figure; carry the field path and the expectation in the call")
+        self.assertLessEqual(self.guard_tree, GUARD_TREE_CEILING,
+                             "short refusal texts routed through a guard helper rose tree-wide")
 
     def test_the_counter_is_live(self):
         """A gate that measures nothing proves nothing; feed it one known short message."""
-        import ast
         import tempfile
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "probe.py"
@@ -186,6 +246,14 @@ class RemainderPopulationTests(unittest.TestCase):
                               encoding="utf-8")
             self.assertEqual(census.unactionable(source), [],
                              "a two-argument structured refusal was counted as unactionable")
+            source.write_text('def f(x):\n    require(x > 0, "bare state")\n', encoding="utf-8")
+            self.assertEqual(len(scan_guard_style(source)), 1,
+                             "the guard-helper counter stopped seeing routed refusals")
+            source.write_text('def f(x):\n    require(x > 0, "field.path", "bad value", '
+                              'expected="a number")\n', encoding="utf-8")
+            self.assertEqual(scan_guard_style(source), [],
+                             "the counter flagged a refusal that carries a location and an "
+                             "expectation")
             self.assertIsNotNone(ast.parse(source.read_text(encoding="utf-8")))
 
 
