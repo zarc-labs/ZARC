@@ -115,9 +115,11 @@ pages, and the manifest of inputs is not stated twice.
 
 `zarc-engineering` declares **no required runtime dependency**: `[project]` carries no
 `dependencies` key, so installing the wheel pulls the wheel. That is a measurement, not
-an aspiration. An AST walk over the 559 tracked modules under `src/engineering` and
-`src/website` finds 24 top-level import names outside the standard library and the two
-roots, and exactly two **third-party libraries** among them are reachable at module scope:
+an aspiration. The census is a search result, not a memory: the command
+`git ls-files 'src/engineering/*.py' 'src/website/*.py' | wc -l` returns 570 tracked modules
+under `src/engineering` and `src/website`, and an AST walk over them finds 24 top-level import
+names outside the standard library and the two roots, and exactly two **third-party libraries**
+among them are reachable at module scope:
 
 * `jsonschema`, imported at the top of
   `src/engineering/tooling/verification/declaration_conformance_fixtures.py`; and

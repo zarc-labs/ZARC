@@ -858,6 +858,21 @@ def installed_import_names():
             if name not in stdlib and name not in SURFACE_ROOTS and not name.startswith("_")}
 
 
+CENSUS_COMMAND = "git ls-files 'src/engineering/*.py' 'src/website/*.py' | wc -l"
+
+
+def tracked_surface_modules():
+    """Every tracked Python module under the two installed roots, from ``git ls-files``.
+
+    This is the census the packaging guide and the ``[project.optional-dependencies]`` comment
+    state: the same command they name, run here rather than remembered. ``git`` is used instead of
+    a filesystem walk so an untracked scratch file cannot inflate a published figure.
+    """
+    completed = subprocess.run(["git", "ls-files", "src/engineering/*.py", "src/website/*.py"],
+                               cwd=str(ROOT), capture_output=True, text=True, check=True)
+    return sorted(name.replace("\\", "/") for name in completed.stdout.split())
+
+
 # Import names the checkout provides but the wheel does not install: ``simulation`` and
 # its generated ROS/observability modules live outside ``src/`` (see the packaging
 # boundary above), so reaching them is a checkout-only capability.
@@ -1124,6 +1139,98 @@ class DeclaredDependencyAgreementTests(unittest.TestCase):
                 self.assertIn(path.name, guide,
                               f"{path.name} is provisioned by CI but the dependency map in "
                               "docs/guides/python-packaging-boundary.md does not name it")
+
+    GUIDE_CENSUS = re.compile(r"returns (\d+) tracked\s+modules")
+    GUIDE_IMPORT_NAMES = re.compile(r"finds (\d+) top-level\s+import\s+names")
+    PYPROJECT_CENSUS = re.compile(r"returns (\d+) modules under src/engineering and")
+
+    def documented_census_drift(self, guide=None, pyproject=None):
+        """Every way a published module-census figure drifted from what this tree derives.
+
+        Both derivations are cheap and neither is a remembered number: the tracked list comes from
+        the command the guide itself names, and the build list comes from the package discovery the
+        build performs. ``pyproject.toml`` restates the census in a comment, so it is read here too
+        rather than left to decay beside the guide.
+        """
+        guide = self.GUIDE.read_text(encoding="utf-8") if guide is None else guide
+        pyproject = ((ROOT / "pyproject.toml").read_text(encoding="utf-8")
+                     if pyproject is None else pyproject)
+        tracked = tracked_surface_modules()
+        built = sorted(module_paths(SRC, discover(SRC, repo_find_table())))
+        problems = []
+        # ``git ls-files`` speaks from the repository root, ``module_paths`` from the source root.
+        under_src = sorted(name[len("src/"):] if name.startswith("src/") else name
+                           for name in tracked)
+        if under_src != built:
+            problems.append(
+                f"the two derivations of the module census disagree: {CENSUS_COMMAND} returns "
+                f"{len(tracked)} modules, the build discovers {len(built)}; "
+                f"git-only {sorted(set(under_src) - set(built))[:5]}, "
+                f"build-only {sorted(set(built) - set(under_src))[:5]}")
+        stated = [int(value) for value in self.GUIDE_CENSUS.findall(guide)]
+        if stated != [len(tracked)]:
+            problems.append(f"the guide states {stated} tracked modules where the tree derives "
+                            f"{len(tracked)}")
+        declared = [int(value) for value in self.PYPROJECT_CENSUS.findall(pyproject)]
+        if declared != [len(tracked)]:
+            problems.append(f"pyproject.toml states {declared} modules where the census command "
+                            f"returns {len(tracked)}")
+        if CENSUS_COMMAND not in guide:
+            problems.append("the guide no longer names the command its census comes from: "
+                            + CENSUS_COMMAND)
+        return problems
+
+    def test_the_documented_module_census_is_derived(self):
+        self.assertEqual(self.documented_census_drift(), [],
+                         "the published module census stopped describing this tree; re-run "
+                         + CENSUS_COMMAND + " and restate the guide and the pyproject comment")
+
+    def test_a_stale_module_census_is_reported(self):
+        """Negative control: a remembered or shifted figure has to be refused, not restated."""
+        guide = self.GUIDE.read_text(encoding="utf-8")
+        baseline = self.documented_census_drift()
+        self.assertEqual(baseline, [], "the published census is already adrift; fix that first")
+
+        def introduced(text=None, pyproject=None):
+            return [problem for problem
+                    in self.documented_census_drift(guide=text, pyproject=pyproject)
+                    if problem not in baseline]
+
+        shifted = self.GUIDE_CENSUS.sub(
+            lambda hit: f"returns {int(hit.group(1)) + 1} tracked modules", guide)
+        found = introduced(text=shifted)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("tracked modules where the tree derives", found[0])
+
+        # The literal this row was raised over: the gate must reject it, not merely differ from it.
+        retro = self.GUIDE_CENSUS.sub("returns 559 tracked modules", guide)
+        self.assertIn("tracked modules where the tree derives",
+                      "\n".join(introduced(text=retro)))
+
+        unnamed = guide.replace(CENSUS_COMMAND, "git ls-files src/engineering")
+        self.assertIn("no longer names the command", "\n".join(introduced(text=unnamed)))
+
+        stale_manifest = self.PYPROJECT_CENSUS.sub(
+            lambda hit: f"returns {int(hit.group(1)) - 1} modules under src/engineering and",
+            (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        found = introduced(pyproject=stale_manifest)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("pyproject.toml states", found[0])
+
+    def test_the_documented_import_name_count_is_derived(self):
+        """The second figure in the same guide sentence is a walk result, not a recollection.
+
+        ``installed_import_names()`` is the census the guide describes, so the sentence it publishes
+        is compared to that set here; the module count beside it is pinned by
+        ``test_the_documented_module_census_is_derived``.
+        """
+        guide = self.GUIDE.read_text(encoding="utf-8")
+        measured = len(installed_import_names())
+        stated = [int(value) for value in self.GUIDE_IMPORT_NAMES.findall(guide)]
+        self.assertEqual(stated, [measured],
+                         "docs/guides/python-packaging-boundary.md states a top-level import-name "
+                         f"count of {stated} where the walk over the installed surface finds "
+                         f"{measured}")
 
     def test_a_stale_or_invented_extra_pin_is_reported(self):
         """Negative control: the agreement check must fail on a drifted or invented pin."""
