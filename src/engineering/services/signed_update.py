@@ -1,23 +1,19 @@
 """Admit signed candidate update metadata without granting actual flash authority."""
 # SPDX-License-Identifier: Apache-2.0
 import json
-from engineering.local_exchange.serialization import sha256_bytes
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_bytes
 from .composition import validate_exact_fields,is_bounded_integer,is_valid_identifier
 from .deployment import stage,valid_digest
 from .trust import verify_detached
 
+_unique_metadata_key = duplicate_key_rejector("duplicate JSON key")
+
 def _strict_json(raw):
-    def unique(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("duplicate JSON key")
-            result[key] = value
-        return result
     def invalid_constant(value):
         raise ValueError("nonfinite JSON value")
     try:
-        return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
+        return json.loads(raw, object_pairs_hook=_unique_metadata_key,
+                          parse_constant=invalid_constant)
     except (UnicodeError, RecursionError) as exc:
         raise ValueError("invalid JSON") from exc
 

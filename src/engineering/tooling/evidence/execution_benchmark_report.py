@@ -8,9 +8,11 @@ import platform
 import re
 import statistics
 import subprocess
-from engineering.local_exchange.serialization import sha256_bytes, sha256_file
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_bytes, sha256_file
 
 FIELDS = {"object_bytes", "grants", "queue_high_water", "elapsed_ns", "ns_per_submit_grant"}
+
+_unique_budget_field = duplicate_key_rejector("duplicate benchmark budget field")
 
 
 def parse_output(raw):
@@ -137,15 +139,7 @@ def assess_budget(report, budget_bytes, expected_sha256):
             or sha256_bytes(budget_bytes) != expected_sha256):
         raise ValueError("benchmark budget identity mismatch")
 
-    def unique(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("duplicate benchmark budget field")
-            result[key] = value
-        return result
-
-    budget = json.loads(budget_bytes.decode("utf-8"), object_pairs_hook=unique)
+    budget = json.loads(budget_bytes.decode("utf-8"), object_pairs_hook=_unique_budget_field)
     identity_fields = ("source_commit", "configuration_sha256", "binary_sha256", "host")
     if (type(budget) is not dict
             or set(budget) != {"schema", *identity_fields, "min_samples", "max_median_ns", "max_sample_ns"}

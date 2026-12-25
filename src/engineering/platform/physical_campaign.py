@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 
-from engineering.local_exchange.serialization import sha256_object
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_object
 from engineering.services.observation_catalog import observation_catalog
 
 from .continuous_indicators import compare_stream
@@ -15,6 +15,9 @@ from .resource_high_water import reconcile
 
 DAY_NS = 86_400_000_000_000
 DOMAINS = {"cpu", "memory", "task", "communication", "io", "power", "storage", "update", "health"}
+
+_unique_placement_field = duplicate_key_rejector("duplicate placement observation field",
+                                                 guard=require)
 
 
 def placement_binding(plan, evidence, observation):
@@ -37,14 +40,7 @@ def placement_binding(plan, evidence, observation):
     require(observed_pin == evidence.get("placement_observation_sha256"),
             "placement observation fingerprint mismatch")
 
-    def unique_fields(pairs):
-        fields = {}
-        for key, value in pairs:
-            require(key not in fields, "duplicate placement observation field")
-            fields[key] = value
-        return fields
-
-    observed = json.loads(observation.decode("utf-8"), object_pairs_hook=unique_fields)
+    observed = json.loads(observation.decode("utf-8"), object_pairs_hook=_unique_placement_field)
     exact(observed, ("schema", "target", "board_serial", "firmware_sha256", "source_commit",
                      "configuration_sha256", "plan_sha256", "campaign_epoch", "start_ns", "stop_ns", "services"))
     require(observed["schema"] == "zarc.g1-target-placement-observation/1"
