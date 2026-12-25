@@ -99,7 +99,7 @@ jobs:
           fetch-depth: 1
       - name: Require the declared pre-merge subset to succeed
         env:
-          PYTHONPATH: src
+          PYTHONPATH: ${{ github.workspace }}/src
         run: |
           python3 - <<'PY'
           import json
