@@ -100,11 +100,13 @@ LEDGER = {
 }
 
 # Modules that route a duplicate-key refusal through the canonical helper. Floor, not a ceiling.
-# Left at 14: this floor counts modules that import the helper itself, and wave-8 lane
-# `zarc.errmsg` added none (it reused a helper-backed hook inside `tooling`). Measured at this base
-# both before and after that lane's conversion: 15 modules, so the recorded floor is stale-low --
-# tightening it is the next helper-import's job, not this one's.
-SHARED_USERS = 14
+# 14 until 2026-12-25, when the wave-8 integration measured it against this census rather than
+# carrying the older reading: `census()` returns 15 helper-routing modules over the tracked `src/`
+# tree at this revision. `zarc.errmsg` added none of its own -- it routed four byte-identical bodies
+# through the already-helper-backed `tooling.verification.source_quality.strict_object`, same-package,
+# which is why the hand-body ledger fell 41 -> 38 while this figure held at 15 on both sides of that
+# lane. Raising a floor is the direction this constant only travels.
+SHARED_USERS = 15
 
 # Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
 LITERAL_BASELINE = 41
