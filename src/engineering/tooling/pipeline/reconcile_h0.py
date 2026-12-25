@@ -9,7 +9,8 @@ from pathlib import Path
 import subprocess
 
 from engineering.pipeline.generate_implementation_register import make, make_test_trace
-from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
+from engineering.output_policy import (Refusal, add_read_only_option, dry_run_notice, is_checkout,
+                                       resolve_report_path)
 from engineering.local_exchange.serialization import git_blob_sha1_file
 from engineering.pipeline.record_unit_execution import join_outcomes
 
@@ -120,6 +121,13 @@ def main():
     parser.add_argument("--execution", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[4]
+    if not is_checkout(root):
+        raise Refusal("docs/requirements", "the H0 reconciliation reads the controlled requirements "
+                      "register and review notes out of the repository, which the installed wheel "
+                      "does not ship",
+                      expected="a run from a source checkout holding docs/requirements and "
+                               "docs/design/local-engineering, or "
+                               "engineering.output_policy.CHECKOUT_ROOT set to one")
     out = resolve_report_path(args.out, root, usage=parser.error)
     execution = json.loads(args.execution.read_text(encoding="utf-8")) if args.execution else None
     report = build(root, execution)

@@ -25,6 +25,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from engineering.local_exchange.serialization import sha256_file  # late import: the path is prepared above
+from engineering.output_policy import Refusal, is_checkout
 
 WORKFLOW = "VHL-HOST-WORKFLOW"
 LIMITATION = ("Host model workflow only. No emulator was started, no target instruction "
@@ -47,8 +48,24 @@ def digest(path):
 
 
 def head_commit():
-    value = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
-                                    text=True).strip()
+    """The commit the evidence is bound to, refused namingly when there is no repository to bind to.
+
+    ``ROOT`` is layout-derived, so on an installed wheel it names a directory that holds no Git index;
+    the raw ``CalledProcessError`` from ``git rev-parse`` was what `zarc simulation run` printed there.
+    """
+    if not is_checkout(ROOT):
+        raise Refusal("simulation/virtual-lab", "the run binds its evidence to a repository commit "
+                      "and reads simulation/virtual-lab/inventory from the repository, which the "
+                      "installed wheel does not ship",
+                      expected="a full Git checkout of ZARC run from its root, or "
+                               "engineering.output_policy.CHECKOUT_ROOT set to one")
+    try:
+        value = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                                        text=True).strip()
+    except subprocess.CalledProcessError as error:
+        raise Refusal("simulation/virtual-lab", "git rev-parse HEAD failed in " + str(ROOT),
+                      expected="a Git checkout the README.md quickstart describes; git answered "
+                               + str(error.stderr or error.returncode)) from error
     fail(len(value) == 40 and all(c in "0123456789abcdef" for c in value), "invalid HEAD")
     return value
 

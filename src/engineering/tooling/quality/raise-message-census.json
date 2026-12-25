@@ -1,13 +1,9 @@
 {
-  "reachable_sources": 224,
-  "recorded_ceiling": 333,
+  "reachable_sources": 225,
+  "recorded_ceiling": 307,
   "schema": "zarc.raise-message-census/1",
-  "sources_scanned": 551,
+  "sources_scanned": 552,
   "top_reachable": [
-    {
-      "count": 26,
-      "file": "src/engineering/simulation/interchange.py"
-    },
     {
       "count": 17,
       "file": "src/engineering/simulation/ldf.py"
@@ -43,8 +39,12 @@
     {
       "count": 9,
       "file": "src/engineering/simulation/communication_uart.py"
+    },
+    {
+      "count": 9,
+      "file": "src/engineering/simulation/verification_package.py"
     }
   ],
-  "unactionable_reachable": 333,
-  "unactionable_tree": 1435
+  "unactionable_reachable": 307,
+  "unactionable_tree": 1407
 }
