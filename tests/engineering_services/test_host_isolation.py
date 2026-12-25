@@ -17,9 +17,20 @@ class HostIsolationTests(unittest.TestCase):
             self.assertEqual(group.submit("independent", "work", 4), "OK")
             independent = group.collect("independent")
             self.assertEqual((independent["status"], independent["value"]), ("OK", 6))
-            self.assertLessEqual(independent["elapsed_ns"], independent["deadline_ns"])
+            # Was: assertLessEqual(independent["elapsed_ns"], independent["deadline_ns"]).
+            # Measured at src/engineering/services/host_isolation.py:117-119: a completion
+            # past the deadline is rewritten to status TIMEOUT by collect() itself, so the
+            # inequality is a restatement of the status assertion on the line above and
+            # couples this suite to the runner's speed for no coverage in return. The
+            # isolation property it was meant to show is stated directly: the record carries
+            # THIS service's own allocated deadline, not the neighbour's.
+            self.assertEqual(independent["deadline_ns"], 5_000_000_000)
+            self.assertGreaterEqual(independent["elapsed_ns"], 0)
             failed = group.collect("affected")
             self.assertEqual(failed["status"], "TIMEOUT")
+            self.assertEqual(failed["deadline_ns"], 300_000_000,
+                             "the timed-out unit is bounded by its own allocation, which is "
+                             "what makes the other service's completion isolation evidence")
             self.assertNotEqual(failed["pid"], independent["pid"])
             self.assertEqual(group.submit("affected", "work", 1), "UNAVAILABLE")
             self.assertEqual(group.start("affected"), 2)
@@ -43,7 +54,11 @@ class HostIsolationTests(unittest.TestCase):
                                  ("RESOURCE_EXHAUSTED", generation))
                 independent = group.collect("independent")
                 self.assertEqual((independent["status"], independent["value"]), ("OK", 120))
-                self.assertLessEqual(independent["elapsed_ns"], independent["deadline_ns"])
+                # Same conversion as above: the deadline a record states is the isolation
+                # contract, and it is a property of the allocation rather than of the runner.
+                self.assertEqual(independent["deadline_ns"], 5_000_000_000)
+                self.assertGreaterEqual(independent["elapsed_ns"], 0)
+                self.assertEqual(result["deadline_ns"], 300_000_000)
                 if generation < 3:
                     self.assertEqual(group.start("affected"), generation + 1)
             with self.assertRaises(ValueError):
