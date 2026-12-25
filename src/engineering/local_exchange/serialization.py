@@ -127,6 +127,45 @@ def duplicate_key_rejector(message, *, guard=require_or_raise):
     return reject
 
 
+_UNIQUENESS_REFUSAL = "duplicate JSON key"
+_NONFINITE_REFUSAL = "nonfinite JSON value"
+_NOT_AN_OBJECT_REFUSAL = "expected JSON object"
+_UNDECODABLE_REFUSAL = "invalid JSON"
+_strict_pairs = duplicate_key_rejector(_UNIQUENESS_REFUSAL)
+
+
+def _refuse_constant(token: str) -> Any:
+    """Refuse ``NaN``/``Infinity``/``-Infinity`` instead of parsing them as numbers."""
+    raise ValueError(_NONFINITE_REFUSAL)
+
+
+def strict_json_object(raw: Any) -> dict:
+    """Parse a JSON document that must be an object with unique keys and finite numbers.
+
+    The refusal contract of the exchange readers, composed from this package's own
+    :func:`duplicate_key_rejector`: a repeated key is refused while the object is being
+    accumulated, ``NaN``/``Infinity``/``-Infinity`` are refused rather than silently
+    parsed, a document whose top level is not an object is refused, and a decode that
+    trips the interpreter's depth or encoding limits surfaces as ``ValueError`` with the
+    shared text. ``json.loads`` already raises ``JSONDecodeError``, a ``ValueError``
+    subclass, for malformed input, so no extra branch is needed for that case.
+
+    The texts are the ones the readers already produce, so replacing the previous
+    cross-package call into :mod:`engineering.platform.oci_layout` changes no observable
+    behaviour for any caller; that call was the whole ``local_exchange`` -> ``platform``
+    package edge and is recorded as debt in
+    [docs/architecture/package-layering.md](../../../docs/architecture/package-layering.md).
+    """
+    try:
+        value = json.loads(raw, object_pairs_hook=_strict_pairs,
+                           parse_constant=_refuse_constant)
+    except (UnicodeError, RecursionError) as error:
+        raise ValueError(_UNDECODABLE_REFUSAL) from error
+    if not isinstance(value, dict):
+        raise ValueError(_NOT_AN_OBJECT_REFUSAL)
+    return value
+
+
 def load_json(path: Path) -> Any:
     with Path(path).open("r", encoding="utf-8") as handle:
         return json.load(handle)

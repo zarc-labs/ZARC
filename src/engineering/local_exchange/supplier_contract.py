@@ -5,8 +5,8 @@ The caller supplies externally trusted identities and actual artifact bytes.
 A signature demonstrates agreement to the bound record, not legal enforceability
 or qualification of the underlying production build.
 """
-from engineering.local_exchange.serialization import sha256_bytes, sha256_object
-from engineering.platform.oci_layout import json_object
+from engineering.local_exchange.serialization import (sha256_bytes, sha256_object,
+                                                     strict_json_object)
 from engineering.services.composition import validate_exact_fields, is_valid_identifier
 from engineering.services.deployment import valid_digest
 from engineering.services.trust import verify_detached
@@ -28,7 +28,7 @@ def verify_contract(contract, supplier_signature, supplier_key, customer_signatu
         raise ValueError("invalid or unpinned contract trust allocation")
     verify_detached(contract, supplier_signature, supplier_key, policy["supplier_key_sha256"])
     proof = verify_detached(contract, customer_signature, customer_key, policy["customer_key_sha256"])
-    record = json_object(contract)
+    record = strict_json_object(contract)
     fields = ("supplier", "customer", "scope", "contract_sha256",
               "ip_schedule_sha256", "build_policy_sha256")
     validate_exact_fields(record, ("schema", "contract_id", *fields))
@@ -62,7 +62,7 @@ def verify_build_acceptance(contract, supplier_signature, supplier_key, customer
                                customer_key, policy, contract_artifacts,
                                expected_policy_sha256=expected_policy_sha256)
     proof = verify_detached(decision, decision_signature, customer_key, policy["customer_key_sha256"])
-    record = json_object(decision)
+    record = strict_json_object(decision)
     bound = ("contract_id", "contract_record_sha256", "policy_sha256",
              "customer", "scope", "build_policy_sha256")
     evidence = ("binary_sha256", "build_log_sha256", "ip_review_sha256", "test_report_sha256")
