@@ -748,8 +748,11 @@ class ReciprocitySemanticsTests(unittest.TestCase):
                          {k: v["role"] for k, v in committed["edges"].items()})
         self.assertEqual(sorted(p["status"] for p in rendered["mutual_pairs"]),
                          sorted(p["status"] for p in committed["mutual_pairs"]))
+        # 12 until 2026-12-25, when `services` -> `simulation` stopped being reciprocal: one pair
+        # leaves the census, and a pair is two directional edges, so 12 -> 10 with `downward` 8 -> 10.
+        # Read from the same render the identity assertions above use, not from the prose.
         self.assertEqual(sum(1 for v in rendered["edges"].values()
-                             if v["role"] == gate.MUTUAL_DEBT), 12)
+                             if v["role"] == gate.MUTUAL_DEBT), 10)
         self.assertEqual(sum(1 for v in rendered["edges"].values()
                              if v["role"] == gate.MUTUAL_UNACKNOWLEDGED), 0)
 
@@ -770,14 +773,21 @@ class RetiredPairTests(unittest.TestCase):
     `ReciprocitySemanticsTests`: the generator now writes `mutual_unacknowledged` for reciprocity no
     record admits, and `--check` refuses it. These assertions therefore fail against a tree that
     re-forms the direction, and the last one shows the re-publish cannot launder its own finding.
+
+    A second pair retired on 2026-12-25, `services` -> `simulation`, in `RetiredServicesToSimulationTests`
+    below; it moved the band figures this class pins, and those are recorded at each leg rather than here,
+    so this paragraph stays the account of the pair it names.
     """
 
     RETIRED = gate.edge_key("local_exchange", "platform")
     MUTUAL_BAND = ("local_exchange", "platform", "services", "simulation")
-    # Measured after the retirement: 20 package-level cycles of length <=4 over the four packages
-    # became 15. A ceiling, because lowering it is the desired direction; the register's number was
-    # 20 and any new reciprocal edge anywhere in this band pushes it back up.
-    CYCLE_CEILING = 15
+    # Measured after the retirements: 20 package-level cycles of length <=4 over the four packages
+    # became 15 when `local_exchange` -> `platform` went, and 11 on 2026-12-25 when `services` ->
+    # `simulation` went with the Renode provider family moving to
+    # src/engineering/simulation/renode_provider.py. Re-measured here rather than carried: the same
+    # census over this tree returns 11. A ceiling, because lowering it is the desired direction; the
+    # register's number was 20 and any new reciprocal edge anywhere in this band pushes it back up.
+    CYCLE_CEILING = 11
 
     @classmethod
     def cycles(cls, counts):
@@ -831,7 +841,11 @@ class RetiredPairTests(unittest.TestCase):
                              f"{len(measured)}; the retired pair is re-forming")
         self.assertLess(len(measured), 20,
                         "the census is back at the pre-retirement count of 20")
-        self.assertEqual(len(self.cycles(dict(counts, **{self.RETIRED: 1}))), 20,
+        # 20 until 2026-12-25, when the second retirement removed four rings of its own; re-adding
+        # THIS retired edge over the current tree restores four rings and lands on 15, which is the same
+        # number the first retirement left behind without being the same graph -- so the control is read
+        # here as what it measures now, and the leg still refuses a census that cannot see the edge.
+        self.assertEqual(len(self.cycles(dict(counts, **{self.RETIRED: 1}))), 15,
                          "the negative control no longer distinguishes the retired edge: the "
                          "cycle census measures nothing")
 

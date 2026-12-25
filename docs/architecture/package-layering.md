@@ -123,6 +123,16 @@ generated table and the controlled model; that is a generator change, not a docu
   acknowledged technical debt tracked by this repository, not a permitted pattern to extend. New
   edges inside an acknowledged pair still require a model update and a review; a new reciprocal
   pair is rejected until it is deliberately declared.
+- `mutual unacknowledged` (`mutual_unacknowledged` in the record): the pair is reciprocal in the
+  measured tree and no committed decision admits it. The class arrived 2026-12-25 with the repair of
+  the write path, because `build_model` used to derive the direction class from measurement alone:
+  re-running `--update` over a tree that had re-formed a retired pair rewrote it as
+  `acknowledged_debt`, so the write path cleared its own finding and `--check` then passed against a
+  record the same command had just broken. `--check` refuses the class, and `--update` prints a
+  FINDING and exits non-zero rather than publishing unadmitted reciprocity, so admission takes a
+  recorded decision instead of a regeneration. No edge carries it at this revision -- the census above
+  holds 10 `downward` and 10 `mutual debt` rows over 5 pairs, counted from the rendered record rather
+  than the table -- and `tests/test_package_layering.py::ReciprocitySemanticsTests` holds both halves.
 
 No package may import a package that is absent from the table. There is no wildcard allowance.
 
