@@ -149,7 +149,7 @@ def reconcile_timed_memory_runtime(review, *, expected_review_sha256, expected_s
     must contain the same per-region sample sequences. This is a scoped
     accounting check, not verification of the collector or clock.
     """
-    from engineering.simulation.runtime_memory import summarize_runtime_memory
+    from .runtime_memory_summary import summarize_runtime_memory
 
     fields(review, {"schema", "runtime_review", "sampling_plan_sha256",
                     "observations_sha256"}, "timed runtime review")
