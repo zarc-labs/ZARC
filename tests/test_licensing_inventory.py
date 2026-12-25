@@ -319,10 +319,25 @@ class CoverageTests(unittest.TestCase):
                         "so a file that states no licence would be certified only after merge")
 
 
+# Every vendored bundle this suite holds to a revision claim. `three.min.js` is the UMD build the
+# portal used to script-tag; it is still vendored because the reference-studio scene serves it, so it
+# stays inside the provenance legs even though it left the published load path (see
+# `test_the_published_page_loads_no_vendor_bundle_that_warns_on_load`).
+VENDORED_BUNDLES = ("website/vendor/three.min.js", "website/vendor/three.module.min.js",
+                    "website/vendor/gltf-loader.min.js")
+# The bundles the published portal actually loads, in load order: lab.js imports the ES-module build
+# eagerly and `vendor/gltf-loader.min.js` only when a visitor requests the R35 model.
+PORTAL_LOADED_BUNDLES = ("website/vendor/three.module.min.js", "website/vendor/gltf-loader.min.js")
+# The exact text of the upstream UMD deprecation notice, measured at byte offset 0 of three.min.js.
+UMD_DEPRECATION_TEXT = "deprecated with r150"
+# The bundles that are upstream build output, and so carry the upstream SPDX banner verbatim.
+SPDX_BANNER_BUNDLES = ("website/vendor/three.min.js", "website/vendor/three.module.min.js")
+
+
 class VendoredAssetProvenanceTests(unittest.TestCase):
     """The vendored web bundles must be identified by their own bytes (PRD-188).
 
-    The OpenChain candidate inventory carried these three paths with a git blob and
+    The OpenChain candidate inventory carried these vendored paths with a git blob and
     `resolved_inventory: "NOT ESTABLISHED"` and nothing else: no upstream release, no
     download origin, no digest of the shipped bytes. Two of those gaps are closable from
     the files themselves — `three.min.js` declares `const e="160"` and exports it as
@@ -330,11 +345,17 @@ class VendoredAssetProvenanceTests(unittest.TestCase):
     pins the record to the bytes. The upstream comparison was made on 2026-12-25 by downloading the
     three@0.160.0 assets read-only into a temporary directory: the committed three.min.js is
     byte-identical to the upstream r160 build, and no upstream file corresponds to the locally
-    assembled gltf-loader.min.js, so each row states which of those two situations it is in. The
-    deprecation warning the published page emits is still recorded rather than fixed here, because
-    silencing it means replacing the UMD bundle with an ES-module build -- a change to the only
-    third-party binary in the published surface, which needs a site build and a publication this lane
-    may not run.
+    assembled gltf-loader.min.js, so each row states which of those two situations it is in.
+
+    Wave 9 closed the remaining limb for the published page: the portal no longer loads the UMD
+    bundle that printed its own deprecation `console.warn` on every visit. It loads
+    `website/vendor/three.module.min.js`, the ES-module build of the same r160 release, which this
+    suite pins to its bytes the same way (`test_the_published_page_loads_no_vendor_bundle_that_warns_on_load`).
+    The UMD bundle stays vendored — `src/engineering/simulation/reference_studio.py` serves it to the
+    local reference-studio scene — so its warning record is kept and re-pointed at that surface rather
+    than deleted. What this suite still cannot assert is browser behaviour: it refuses load-time
+    deprecation text in the shipped bytes and in the published load path, which is the strongest
+    statement available without an instrument; no portal build and no browser run is performed here.
     """
 
     ROOT = Path(__file__).resolve().parents[1]
@@ -367,7 +388,7 @@ class VendoredAssetProvenanceTests(unittest.TestCase):
             self.assertEqual(row["blob"], blob, f"{path} blob id drifted")
 
     def test_recorded_revision_string_is_present_inside_each_bundle(self):
-        for path in ("website/vendor/three.min.js", "website/vendor/gltf-loader.min.js"):
+        for path in VENDORED_BUNDLES:
             row = self.entries[path]
             self.assertRegex(row["upstream_release"], r"^r[0-9]+$", path)
             self.assertTrue(row["revision_strings_in_file"],
@@ -382,7 +403,7 @@ class VendoredAssetProvenanceTests(unittest.TestCase):
                           f"{digits} anywhere; the pin was not read from the file")
 
     def test_the_revision_claim_states_where_it_came_from(self):
-        for path in ("website/vendor/three.min.js", "website/vendor/gltf-loader.min.js"):
+        for path in VENDORED_BUNDLES:
             row = self.entries[path]
             self.assertTrue(row.get("upstream_release_basis"),
                             f"{path} asserts {row['upstream_release']} with no basis")
@@ -427,7 +448,7 @@ class VendoredAssetProvenanceTests(unittest.TestCase):
                         self.assertIn("r160", source["release"], path)
 
     def test_upstream_byte_identity_is_still_declared_unverified(self):
-        for path in ("website/vendor/three.min.js", "website/vendor/gltf-loader.min.js"):
+        for path in VENDORED_BUNDLES:
             claim = self.entries[path]["origin_verification"]
             self.assertTrue(claim.startswith("NOT VERIFIED") or "verified" in claim.lower(),
                             f"{path} made an unverifiable claim about its origin")
@@ -444,26 +465,81 @@ class VendoredAssetProvenanceTests(unittest.TestCase):
         self.assertRegex(text, r"Copyright[^\n]*2010-2023",
                          "the notice no longer carries the 2010-2023 range this record quotes")
 
-    def test_spdx_banner_accompanies_the_bundle(self):
-        text = (self.ROOT / "website/vendor/three.min.js").read_text(encoding="utf-8")
-        self.assertIn("SPDX-License-Identifier: MIT", text)
+    def test_spdx_banner_accompanies_each_upstream_bundle(self):
+        # The two upstream builds carry the machine-readable tag; the locally assembled loader
+        # carries the human form of the same grant ("MIT. See three-license.txt."), which is what
+        # its inventory record quotes, so the two are checked in their own shapes.
+        for path in SPDX_BANNER_BUNDLES:
+            with self.subTest(path=path):
+                text = (self.ROOT / path).read_text(encoding="utf-8")
+                self.assertIn("SPDX-License-Identifier: MIT", text)
+        loader = (self.ROOT / "website/vendor/gltf-loader.min.js").read_text(encoding="utf-8")
+        self.assertIn("MIT. See three-license.txt.", loader.splitlines()[0],
+                      "the vendored loader no longer points at the MIT notice published beside it")
 
-    def test_published_deprecation_warning_is_recorded_while_the_bundle_is_loaded(self):
+    def test_the_published_page_loads_no_vendor_bundle_that_warns_on_load(self):
+        """The portal load path must not print a third-party deprecation notice (PRD-201 / Z2-001).
+
+        The leg this replaces ran in the opposite direction: it asserted `build.py` still copied
+        `vendor/three.min.js`, and only recorded the load-time `console.warn` because the published
+        page emitted it. Wave 9 moved the portal onto the ES-module build of the same r160 release, so
+        this leg refuses a regression instead of documenting one: the deprecated bundle may not re-enter
+        the published tree or the home route, every bundle the portal loads must be free of that
+        load-time notice in its own bytes, and the MIT notice must still ship beside them.
+        """
         builder = (self.ROOT / "src/website/build.py").read_text(encoding="utf-8")
         home = (self.ROOT / "src/website/overview.py").read_text(encoding="utf-8")
-        bundle = self.entries["website/vendor/three.min.js"]
-        self.assertIn('"vendor/three.min.js"', builder,
-                      "build.py no longer copies the bundle; update the inventory's "
-                      "published_surface statement instead of leaving this leg asserting a lie")
-        if "vendor/three.min.js" in home:
-            first = (self.ROOT / "website/vendor/three.min.js").read_text(encoding="utf-8")
-            self.assertTrue(first.startswith("console.warn("),
-                            "the bundle's first statement changed; the recorded console_warning "
-                            "field is now stale")
-            self.assertIn("console_warning", bundle,
-                          "the published page loads a bundle that warns on load, and the "
-                          "dependency inventory does not say so")
-            self.assertIn("deprecated", bundle["console_warning"])
+        lab = (self.ROOT / "website/lab.js").read_text(encoding="utf-8")
+        umd = self.entries["website/vendor/three.min.js"]
+        # 1. The UMD bundle is out of the published surface: not copied, not script-tagged.
+        self.assertNotIn('"vendor/three.min.js"', builder,
+                         "build.py publishes the deprecated UMD bundle again; the portal page would "
+                         "print its load-time console.warn on every visit")
+        self.assertNotIn("vendor/three.min.js", home,
+                         "overview.py script-tags the deprecated UMD bundle again")
+        # 2. The ES-module build of the same release is what is published and imported.
+        self.assertIn('"vendor/three.module.min.js"', builder,
+                      "build.py no longer publishes the ES-module three.js build the portal imports")
+        self.assertIn('<script type="module" src="lab.js">', home,
+                      "lab.js is the module entry that imports the vendored three.js build; loading it "
+                      "as a classic deferred script would break the import")
+        self.assertIn('import * as THREE from "./vendor/three.module.min.js"', lab,
+                      "lab.js no longer takes THREE from the vendored ES-module build")
+        # 3. The gltf-loader contract survives the swap: it is a lazily imported ES module that
+        #    destructures window.THREE, so the namespace has to be published before it loads.
+        self.assertIn('import("./vendor/gltf-loader.min.js")', lab,
+                      "lab.js no longer imports the vendored loader its attribution record describes")
+        self.assertIn("window.THREE=THREE", lab,
+                      "vendor/gltf-loader.min.js reads window.THREE at import time; dropping this "
+                      "binding would fail the R35 model load with no warning in this suite")
+        loader = (self.ROOT / "website/vendor/gltf-loader.min.js").read_text(encoding="utf-8")
+        self.assertIn("=window.THREE", loader,
+                      "the vendored loader no longer reads the global this suite binds for it")
+        # 4. Nothing the portal loads carries the load-time deprecation notice, in its bytes or in
+        #    the record the inventory keeps for it.
+        for path in PORTAL_LOADED_BUNDLES:
+            with self.subTest(path=path):
+                text = (self.ROOT / path).read_text(encoding="utf-8")
+                self.assertNotIn(UMD_DEPRECATION_TEXT, text,
+                                 f"{path} is loaded by the portal and carries the UMD deprecation text")
+                self.assertFalse(text.lstrip().startswith("console.warn("),
+                                 f"{path}'s first statement is a console.warn; the published page would "
+                                 f"print it on every visit")
+                self.assertIn("NONE AT LOAD TIME", self.entries[path]["console_warning"],
+                              f"{path} is loaded by the portal but its console_warning record does not "
+                              f"state the measured load-time behaviour")
+        # 5. The retained UMD record keeps its own warning and names what still loads it.
+        first = (self.ROOT / "website/vendor/three.min.js").read_text(encoding="utf-8")
+        self.assertTrue(first.startswith("console.warn("),
+                        "the UMD bundle's first statement changed; the recorded console_warning "
+                        "field is now stale")
+        self.assertIn("deprecated", umd["console_warning"])
+        self.assertIn("reference_studio.py", umd["published_surface"],
+                      "the UMD bundle is still vendored; its record has to say which surface loads it "
+                      "now that the portal no longer does")
+        # 6. Attribution travels with the asset it covers.
+        self.assertIn('"vendor/three-license.txt"', builder,
+                      "the MIT notice is no longer published beside the vendored three.js builds")
 
     def test_resolved_inventory_does_not_overstate(self):
         for path, row in self.entries.items():

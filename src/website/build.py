@@ -76,7 +76,12 @@ DOWNLOADS = [
     (ROOT / "website/executive.js", "executive.js"),
     (ROOT / "website/experience.js", "experience.js"),
     (ROOT / "website/lab.js", "lab.js"),
-    (ROOT / "website/vendor/three.min.js", "vendor/three.min.js"),
+    # The portal loads the ES-module build of the same r160 release: the UMD build's
+    # first statement is its own deprecation console.warn, so every visitor of the
+    # published page would otherwise see it. website/vendor/three.min.js stays in the
+    # repository because src/engineering/simulation/reference_studio.py serves it to the
+    # local reference-studio scene; it is no longer a portal asset.
+    (ROOT / "website/vendor/three.module.min.js", "vendor/three.module.min.js"),
     (ROOT / "website/vendor/gltf-loader.min.js", "vendor/gltf-loader.min.js"),
     (ROOT / "website/vendor/three-license.txt", "vendor/three-license.txt"),
 ]

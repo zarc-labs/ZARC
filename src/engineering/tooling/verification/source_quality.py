@@ -13,7 +13,8 @@ import sys
 
 CODE = {".py", ".c", ".cpp", ".h", ".hpp", ".js", ".mjs", ".cjs", ".sh", ".S", ".ld", ".css"}
 NATIVE = {".c", ".cpp", ".h", ".hpp"}
-VENDOR = {"website/vendor/gltf-loader.min.js", "website/vendor/three.min.js"}
+VENDOR = {"website/vendor/gltf-loader.min.js", "website/vendor/three.min.js",
+          "website/vendor/three.module.min.js"}
 MISRA = {"MISRA C:2025", "MISRA C++:2023 TC1:2026"}
 
 
