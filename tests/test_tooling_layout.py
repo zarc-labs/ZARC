@@ -326,30 +326,45 @@ class BoundedProcessTests(unittest.TestCase):
                          "the census figures in this class docstring stopped describing the tree; "
                          "re-run the walk and restate them from its output")
 
+    def drift_introduced_by(self, baseline, text):
+        """The findings a doctored docstring adds to the ones the real one already reports."""
+        return [problem for problem in self.prose_census_drift(text) if problem not in baseline]
+
     def test_a_drifted_prose_census_is_reported(self):
-        """Negative control: the comparison fails on each shape of drift it is meant to catch."""
-        census = self.CENSUS_SENTENCE.search(self.__doc__).group(0)
-        stale_figures = tuple(int(value) + 1 for value in
-                              self.CENSUS_SENTENCE.search(self.__doc__).groups())
+        """Negative control: perturb a stated figure and show the comparison notices.
+
+        Each case compares a doctored docstring against the real one, so the control stays
+        meaningful whichever way the tree moves: it demands that the perturbation introduce exactly
+        the finding it describes, not merely that something is wrong.
+        """
+        baseline = self.prose_census_drift()
+        census = self.CENSUS_SENTENCE.search(self.__doc__)
+        self.assertIsNotNone(census, "the docstring carries no census sentence for the walk to pin")
+        stale_figures = tuple(int(value) + 1 for value in census.groups())
         stale_census = (f"Census at this revision: {stale_figures[0]} `run`-family sites, "
                         f"{stale_figures[1]} bounded, {stale_figures[2]} unguarded in "
                         f"{stale_figures[3]} files")
-        self.assertNotEqual(stale_census, census, "the perturbation changed nothing")
-        problems = self.prose_census_drift(self.__doc__.replace(census, stale_census))
-        self.assertEqual(len(problems), 1, problems)
-        self.assertIn("not what the walk measures", problems[0])
+        self.assertNotEqual(stale_census, census.group(0), "the perturbation changed nothing")
+        found = self.drift_introduced_by(
+            baseline, self.__doc__.replace(census.group(0), stale_census))
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("not what the walk measures", found[0])
 
+        self.assertIsNotNone(self.POPEN_SENTENCE.search(self.__doc__),
+                             "the docstring states no `Popen` count for the walk to pin")
         stale_popen = self.POPEN_SENTENCE.sub(
-            lambda found: f"enumerates those {int(found.group(1)) + 1} `Popen` sites exactly",
+            lambda hit: f"enumerates those {int(hit.group(1)) + 1} `Popen` sites exactly",
             self.__doc__)
-        problems = self.prose_census_drift(stale_popen)
-        self.assertEqual(len(problems), 1, problems)
-        self.assertIn("`Popen` sites", problems[0])
+        found = self.drift_introduced_by(baseline, stale_popen)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("`Popen` sites", found[0])
 
-        self.assertIn("no longer carries", self.prose_census_drift(
-            self.CENSUS_SENTENCE.sub("", self.__doc__))[0])
-        self.assertIn("no longer states", self.prose_census_drift(
-            self.POPEN_SENTENCE.sub("", self.__doc__))[0])
+        removed = self.drift_introduced_by(baseline, self.CENSUS_SENTENCE.sub("", self.__doc__))
+        self.assertEqual(len(removed), 1, removed)
+        self.assertIn("no longer carries", removed[0])
+        silent = self.drift_introduced_by(baseline, self.POPEN_SENTENCE.sub("", self.__doc__))
+        self.assertEqual(len(silent), 1, silent)
+        self.assertIn("no longer states", silent[0])
 
     def test_the_ledger_is_exactly_the_measured_debt(self):
         self.assertEqual(dict(self.UNGUARDED), dict(self.unguarded_sites()),
