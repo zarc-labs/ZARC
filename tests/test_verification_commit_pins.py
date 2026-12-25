@@ -8,15 +8,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from unittest.mock import patch
+
 from engineering.tooling.verification.check_verification_commit_pins import (
+    CHURN_PINS,
     EXEMPTIONS,
     PIN_MARKER,
     STATED_MARKER,
+    churn_pin_debt,
     history_available,
     last_edited,
     main,
     pin_of,
+    pins_that_postdate_the_report,
     reports,
+    self_certifying_details,
     sense_conflicts,
     senses_of,
     stale_exemptions,
@@ -196,8 +202,135 @@ class VerificationCommitPinTests(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             self.assertEqual(main(["--root", str(root)]), 1)
-        self.assertIn("stated revision postdates the report itself: docs/verification/good.md",
+        self.assertIn("pinned revision postdates the report itself: docs/verification/good.md",
                       err.getvalue())
+
+    def test_a_bare_commit_pin_may_not_name_a_revision_after_its_own_last_edit(self):
+        """The ancestor rule now governs the bare form too, not only the explicit one.
+
+        Measured at this base: every one of the 28 governed reports uses the bare form, and
+        the module exempted that form from every history question, so a bare pin to a commit
+        on a branch that never merged -- or to a commit that did not exist when the report was
+        written -- passed with nothing to say about it.
+        """
+        directory, root, _base, tip = committed({"a.md": "# A\n\n" + PIN_MARKER + "{base}\n"})
+        self.addCleanup(directory.cleanup)
+        self.assertEqual(main(["--root", str(root)]), 0)
+        git(root, "checkout", "-q", "-b", "side")
+        (root / "side.md").write_text("side\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "side work")
+        side = git(root, "rev-parse", "HEAD")
+        git(root, "checkout", "-q", "main")
+        (root / "docs" / "verification" / "a.md").write_text(
+            "# A\n\n" + PIN_MARKER + side + "\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "pin a revision that never merged")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["--root", str(root)]), 1)
+        self.assertIn("pinned revision postdates the report itself: docs/verification/a.md",
+                      err.getvalue())
+
+    def test_a_republished_report_re_pinned_by_the_documented_recipe_is_caught(self):
+        """The register's concrete case: a churn commit republishes, the recipe re-pins, and
+        every rule this module had before the narrowing passes it.
+
+        Sequence: the report is written pinned to a real estate revision; a later commit
+        regenerates its body; a third commit sets the pin to what
+        `git log -1 --format=%H -- docs/verification/a.md` returned at that moment -- the
+        regeneration commit. The pin resolves, is not the report's own last edit, and is an
+        ancestor-or-self of that last edit, so nothing objected: the report re-certified
+        itself to a churn commit with no re-verification.
+        """
+        directory, root, base, _tip = committed({"a.md": "# A\n\n" + PIN_MARKER + "{base}\n"})
+        self.addCleanup(directory.cleanup)
+        target = root / "docs" / "verification" / "a.md"
+        # (2) register churn: the report's numbers move, no one re-verifies anything.
+        target.write_text("# A (republished)\n\nMeasured values changed.\n\n"
+                          + PIN_MARKER + base + "\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "regenerate the report")
+        churn = git(root, "rev-parse", "HEAD")
+        self.assertEqual(git(root, "log", "-1", "--format=%H", "--",
+                             "docs/verification/a.md"), churn,
+                         "the documented recipe returns the churn commit, which is the defect")
+        # (3) re-pin with that recipe's answer, in a commit of its own.
+        target.write_text("# A (republished)\n\nMeasured values changed.\n\n"
+                          + PIN_MARKER + churn + "\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "re-pin to what the recipe returned")
+        repin = git(root, "rev-parse", "HEAD")
+        # Every pre-existing rule passes, stated as measured facts rather than as prose.
+        self.assertEqual(pin_of(target), churn)
+        self.assertEqual(last_edited(root)["docs/verification/a.md"], repin)
+        self.assertNotEqual(churn, repin, "the pin is not the last edit, so that rule is silent")
+        self.assertEqual(unpinned(root), [])
+        self.assertEqual(sense_conflicts(root), [])
+        self.assertEqual(pins_that_postdate_the_report(root), [],
+                         "the churn commit is an ancestor of the re-pin, so the ancestor rule "
+                         "cannot see the defect either")
+        self.assertEqual(self_certifying_details(root), {"docs/verification/a.md": churn},
+                         "only the narrowing -- the pin names a revision of the report itself "
+                         "-- separates a reconciliation pin from a churn pin")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["--root", str(root)]), 1)
+        self.assertIn("undeclared pin naming a revision of the report itself: "
+                      "docs/verification/a.md", err.getvalue())
+
+    def test_the_churn_ledger_is_shrink_only_in_both_directions(self):
+        """A recorded debt stays recorded only while it is exactly what was measured."""
+        directory, root, base, _tip = committed({"a.md": "# A\n\n" + PIN_MARKER + "{base}\n"})
+        self.addCleanup(directory.cleanup)
+        target = root / "docs" / "verification" / "a.md"
+        churn = git(root, "rev-parse", "HEAD")  # this very commit wrote the report down
+        target.write_text("# A\n\n" + PIN_MARKER + churn + "\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "pin the report to the commit that wrote it")
+        self.assertEqual(churn_pin_debt(root),
+                         (["docs/verification/a.md"], []),
+                         "an unrecorded churn pin is undeclared; the other entries name reports "
+                         "this fixture has no file for, and absence is not evidence of payment")
+        with patch.dict(CHURN_PINS, {"docs/verification/a.md": churn}, clear=False):
+            self.assertEqual(churn_pin_debt(root), ([], []),
+                             "recording the debt clears the failure")
+            # Re-anchoring onto a real estate revision must force the entry to be deleted.
+            target.write_text("# A\n\n" + PIN_MARKER + base + "\n", encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "re-anchor onto the verified revision")
+            undeclared, stale = churn_pin_debt(root)
+            self.assertEqual(undeclared, [])
+            self.assertEqual(stale, ["docs/verification/a.md"],
+                             "a cleared pin leaves a stale ledger entry: the debt may only "
+                             "shrink by being paid, never by reappearing elsewhere")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.assertEqual(main(["--root", str(root)]), 1)
+            self.assertIn("stale churn-pin ledger entry", err.getvalue())
+
+    def test_the_committed_tree_carries_exactly_the_recorded_churn_debt_and_no_more(self):
+        """The narrowing bites 26 of 28 committed reports, and the ledger says so by name.
+
+        This is the measurement, not a waiver: every listed report pins a commit whose own
+        diff rewrote that report, so none of them attests to a revision the statements were
+        reconciled against. Re-anchoring them is an act of verification this lane did not
+        perform, so the debt is recorded instead of hidden.
+        """
+        details = self_certifying_details(REPO)
+        self.assertEqual(sorted(details), sorted(CHURN_PINS),
+                         "the churn-pin ledger is exact: it neither names a clean pin nor "
+                         "omits an offender")
+        self.assertEqual(churn_pin_debt(REPO), ([], []))
+        self.assertEqual(len(details), 26)
+        self.assertEqual(len(reports(REPO)) - len(EXEMPTIONS), 28)
+
+    def test_no_churn_verdict_is_reached_where_history_cannot_be_asked(self):
+        root, directory = staged({"a.md": "# A\n\n" + PIN_MARKER + "f" * 40 + "\n"})
+        self.addCleanup(directory.cleanup)
+        self.assertEqual(self_certifying_details(root), {})
+        self.assertEqual(churn_pin_debt(root), ([], []),
+                         "a bare directory must not turn 26 ledger entries into 26 failures")
 
     def test_the_committed_reports_state_a_revision_their_last_edit_is_not(self):
         """The false recipe, kept as a measured fact rather than restated in prose.
