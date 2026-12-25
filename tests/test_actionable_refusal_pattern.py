@@ -25,6 +25,7 @@ What this gate holds:
 """
 from pathlib import Path
 import ast
+import struct
 import sys
 import unittest
 
@@ -36,11 +37,12 @@ from engineering.tooling.quality import raise_message_census as census  # noqa: 
 
 CENSUS_PIN = ROOT / "src" / "engineering" / "tooling" / "quality" / "raise-message-census.json"
 
-# Measured at this revision, after `simulation/interchange.py` was converted: 26 counted sites left
-# that module (333 -> 307 reachable, 1433 -> 1407 tree-wide). Ceiling: a conversion re-records it
-# downward, nothing raises it. The reachable figure is pinned by raise-message-census.json and is
-# checked against that pin rather than duplicated here.
-TREE_CEILING = 1407
+# Measured at this revision, after two modules were converted: 43 counted sites left them
+# (333 -> 290 reachable, 1433 -> 1390 tree-wide: 26 in `simulation/interchange.py`, 17 in
+# `simulation/service_ipc.py`). Ceiling: a conversion re-records it downward, nothing raises it. The
+# reachable figure is pinned by raise-message-census.json and is checked against that pin rather than
+# duplicated here.
+TREE_CEILING = 1390
 
 # The population the raise-statement census cannot see, measured at this revision over the same tree:
 # refusal texts of three words or fewer routed through a guard helper instead of a `raise`.
@@ -54,7 +56,8 @@ GUARDS = frozenset(("require", "_require", "fail", "_fail", "check", "_check", "
 
 # Measured at this revision: a call site that passes a location plus a reason (the shared pattern) is
 # not counted, so converting a guard cannot silently lower the number by changing its shape.
-CONVERTED = {"src/engineering/simulation/interchange.py": 26}
+CONVERTED = {"src/engineering/simulation/interchange.py": 26,
+             "src/engineering/simulation/service_ipc.py": 17}
 
 
 def scan_guard_style(path):
@@ -96,7 +99,7 @@ def guard_style_refusals():
     return reach, total
 
 
-CONVERTED_MODULES = ("engineering.simulation.interchange",)
+CONVERTED_MODULES = ("engineering.simulation.interchange", "engineering.simulation.service_ipc")
 
 
 def counted(rel):
@@ -149,6 +152,15 @@ class PatternPlacementTests(unittest.TestCase):
                 self.assertIn("from engineering.output_policy import", text)
                 self.assertIn("Refusal", text)
 
+    def test_the_converted_modules_share_one_helper_definition(self):
+        """A local copy of the pattern would satisfy the census and defeat the row."""
+        from importlib import import_module
+        for name in CONVERTED_MODULES:
+            with self.subTest(module=name):
+                module = import_module(name)
+                self.assertIs(module.Refusal, Refusal, name + " redefined the refusal type")
+                self.assertIs(module.require, require, name + " redefined the guard")
+
 
 class ConvertedSubsetTests(unittest.TestCase):
     """The conversions must behave, not merely read differently."""
@@ -188,6 +200,41 @@ class ConvertedSubsetTests(unittest.TestCase):
     def test_numeric_refusal_quotes_the_value_it_was_given(self):
         from engineering.simulation import interchange
         self.assert_refusal(interchange._number, "abc", "numeric field", "'abc'")
+
+    def test_the_three_ipc_frame_bounds_no_longer_read_alike(self):
+        """PRD-191's own worked example: three identical "frame size" messages, one per check."""
+        from engineering.simulation import service_ipc
+
+        class Peer:
+            """A socket that hands back a canned buffer, so `receive` reads a whole prefix."""
+
+            def __init__(self, payload):
+                self.payload = payload
+
+            def settimeout(self, _timeout):
+                pass
+
+            def recv(self, count):
+                out, self.payload = self.payload[:count], self.payload[count:]
+                return out
+
+        texts = [
+            self.assert_refusal(service_ipc.encode, "x" * 9000, "outgoing IPC frame", "8192"),
+            self.assert_refusal(service_ipc.receive, Peer(struct.pack("!I", 0)),
+                                "IPC frame length prefix", "declared 0"),
+            self.assert_refusal(service_ipc.decode, b"", "IPC frame payload", "got 0"),
+        ]
+        self.assertEqual(3, len(set(texts)), "the frame checks still share one bare message")
+        for text in texts:
+            self.assertNotIn(": frame size", text, "the bare message is back: " + text)
+
+    def test_the_ipc_parser_names_the_constant_and_the_key_it_rejected(self):
+        from engineering.simulation import service_ipc
+        self.assert_refusal(service_ipc.decode, b'{"a": NaN}', "non-finite", "NaN")
+        # The retained strings below are what the peer-facing handlers match on; the census rule is
+        # satisfied because each message now also carries a location and an expectation.
+        self.assert_refusal(service_ipc.decode, b'{"a": 1, "a": 2}', "duplicate key", "'a'")
+        self.assert_refusal(service_ipc.decode, b'[1, 2]', "not an object", "got list")
 
     def test_the_converted_module_contributes_no_counted_message(self):
         for rel, before in sorted(CONVERTED.items()):

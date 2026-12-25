@@ -12,6 +12,7 @@ from time import monotonic
 from typing import Protocol
 from uuid import uuid4
 from ._utilities import require_bounded_integer
+from engineering.output_policy import Refusal, require
 
 MAX_FRAME = 8192
 MAX_SERVICES = 8
@@ -34,8 +35,9 @@ class ServiceAdapter(Protocol):
 
 def encode(value):
     data = json.dumps(value, allow_nan=False, separators=(',', ':')).encode()
-    if not 0 < len(data) <= MAX_FRAME:
-        raise ValueError('frame size')
+    require(0 < len(data) <= MAX_FRAME, "outgoing IPC frame", "encoded payload is outside the "
+            "frame bound",
+            expected="1 to " + str(MAX_FRAME) + " bytes of JSON, got " + str(len(data)))
     return struct.pack('!I', len(data)) + data
 
 
@@ -46,35 +48,45 @@ def receive(sock):
         while len(data) < n:
             remaining = deadline - monotonic()
             if remaining <= 0:
-                raise TimeoutError('frame deadline')
+                raise TimeoutError("frame deadline: the peer delivered " + str(len(data)) + " of "
+                                   + str(n) + " bytes inside 2 s; expected a local loopback peer "
+                                   "that answers within the fixture's read window")
             sock.settimeout(remaining)
             part = sock.recv(n - len(data))
             if not part:
-                raise EOFError('truncated frame')
+                raise EOFError("truncated frame: the peer closed the socket after " + str(len(data))
+                               + " of " + str(n) + " bytes; expected the whole length-prefixed frame")
             data.extend(part)
         return bytes(data)
     n, = struct.unpack('!I', read(4))
-    if not 0 < n <= MAX_FRAME:
-        raise ValueError('frame size')
+    require(0 < n <= MAX_FRAME, "IPC frame length prefix", "declared payload size is outside the "
+            "frame bound",
+            expected="1 to " + str(MAX_FRAME) + " bytes; the prefix declared " + str(n))
     return decode(read(n))
 
 
 def decode(data):
-    if not 0 < len(data) <= MAX_FRAME:
-        raise ValueError('frame size')
+    require(0 < len(data) <= MAX_FRAME, "IPC frame payload", "payload is outside the frame bound",
+            expected="1 to " + str(MAX_FRAME) + " bytes, got " + str(len(data)))
     def unique(pairs):
         obj = {}
         for k, v in pairs:
             if k in obj:
-                raise ValueError(
-                    f"duplicate key {k!r} in an IPC JSON object frame; the protocol expects each "
-                    f"member name once per object, so the peer must not repeat it")
+                raise Refusal(
+                    "IPC JSON object frame", "duplicate key " + repr(k),
+                    expected="each member name once per object, so the peer must not repeat it; "
+                             "the second value for " + repr(k) + " is " + repr(v))
             obj[k] = v
         return obj
-    value = json.loads(data, object_pairs_hook=unique,
-                       parse_constant=lambda _: (_ for _ in ()).throw(ValueError('nonfinite')))
-    if type(value) is not dict:
-        raise ValueError('object required')
+    def reject_nonfinite(token):
+        raise Refusal("IPC frame payload", "non-finite JSON constant",
+                      expected="a finite number; " + repr(token) + " has no place in a frame, and "
+                               "allow_nan is off on the encode side")
+
+    value = json.loads(data, object_pairs_hook=unique, parse_constant=reject_nonfinite)
+    require(type(value) is dict, "IPC frame payload", "the decoded value is not an object",
+            expected="a JSON object, because every frame is a request or a result, got "
+                     + type(value).__name__)
     return value
 
 
@@ -83,8 +95,11 @@ def integer(value, low=0, high=MAX_TICK):
 
 
 def name(value):
-    if type(value) is not str or not 1 <= len(value) <= 48 or not value.isascii() or not all(c.isalnum() or c in '-_.' for c in value):
-        raise ValueError('identifier')
+    require(type(value) is str and 1 <= len(value) <= 48 and value.isascii()
+            and all(c.isalnum() or c in '-_.' for c in value), "service name",
+            "not an admitted identifier",
+            expected="1 to 48 ASCII characters, alphanumeric with '-', '_' and '.' allowed, got "
+                     + repr(value))
     return value
 
 
@@ -115,8 +130,10 @@ class Registry:
         op = req.get('op')
         if op == 'hello':
             return {'stamp': self.stamp(), 'qos': 'bounded-replay-detect-gap'}
-        if integer(req.get('epoch'), 1) != self.epoch:
-            raise ValueError('stale epoch')
+        require(integer(req.get('epoch'), 1) == self.epoch, "request@epoch", "stale epoch",
+                expected="the provider's current epoch " + str(self.epoch) + ", got "
+                         + repr(req.get('epoch')) + "; read the new stamp after a restart instead "
+                         "of replaying the old one")
         if op == 'advance':
             self.tick = integer(req.get('tick'), self.tick)
             self.subscriptions = {k: v for k, v in self.subscriptions.items() if v[2] > self.tick}
@@ -137,8 +154,9 @@ class Registry:
             self.services[service] = (major, minor)
         elif op == 'unregister':
             service = name(req.get('service'))
-            if service not in self.services:
-                raise ValueError('unknown service')
+            require(service in self.services, "request@service", "no such service is registered",
+                    expected="one of " + (", ".join(sorted(self.services)) or "none: the registry "
+                            "is empty"))
             del self.services[service]
             self.subscriptions = {k: v for k, v in self.subscriptions.items() if v[0] != service}
         elif op == 'discover':
@@ -152,14 +170,18 @@ class Registry:
             if actual is None or actual[0] != version[0] or actual[1] < version[1]:
                 raise ValueError('service unavailable or incompatible')
             if op == 'call':
-                if req.get('method') != 'echo':
-                    raise ValueError('unknown method')
+                require(req.get('method') == 'echo', "request@method", "no such method",
+                        expected="the only method this fixture offers, 'echo', got "
+                                 + repr(req.get('method')))
                 return {'value': integer(req.get('value')), 'stamp': self.stamp()}
             if op == 'subscribe':
                 ttl = integer(req.get('ttl'), 1, 1000)
                 expiry = integer(self.tick + ttl)
-                if len(self.subscriptions) >= MAX_SUBSCRIPTIONS:
-                    raise ValueError('subscription capacity')
+                require(len(self.subscriptions) < MAX_SUBSCRIPTIONS, "subscriptions",
+                        "subscription capacity reached",
+                        expected="fewer than " + str(MAX_SUBSCRIPTIONS) + " live subscriptions; "
+                                 + str(len(self.subscriptions)) + " are open, so unsubscribe or let "
+                                 "the expired ones age out first")
                 sub = self.next_sub
                 self.next_sub = integer(sub + 1, 1)
                 self.subscriptions[sub] = (service, self.sequence, expiry)
@@ -171,8 +193,13 @@ class Registry:
             sub = integer(req.get('subscription'), 1)
             if sub not in self.subscriptions:
                 if sub in self._stale_subscriptions:
-                    raise ValueError('STALE_OUTSTANDING_WORK')
-                raise ValueError('unknown or expired subscription')
+                    raise Refusal("request@subscription", "STALE_OUTSTANDING_WORK: the provider "
+                                  "epoch advanced and dropped this subscription",
+                                  expected="a live subscription id; re-subscribe against the new "
+                                           "epoch, got " + repr(sub))
+                raise Refusal("request@subscription", "no such subscription",
+                              expected="one of the " + str(len(self.subscriptions))
+                                       + " live subscription ids, got " + repr(sub))
             service, cursor, expiry = self.subscriptions[sub]
             if op == 'unsubscribe':
                 del self.subscriptions[sub]
@@ -182,7 +209,9 @@ class Registry:
                 self.subscriptions[sub] = (service, self.sequence, expiry)
                 return {'events': events, 'gap': gap, 'stamp': self.stamp()}
         else:
-            raise ValueError('unknown operation')
+            raise Refusal("request@op", "unknown operation",
+                          expected="one of hello, advance, reset, unregister, discover, call, "
+                                   "subscribe, poll or unsubscribe, got " + repr(op))
         return {'stamp': self.stamp()}
 
 
@@ -242,7 +271,9 @@ class Client(abc.ABC):
     def reconnect(self):
         result = self.request('hello')
         if not result.get('ok'):
-            raise RuntimeError('handshake refused')
+            raise RuntimeError("handshake refused on reconnect: the provider answered hello with "
+                               "ok=" + repr(result.get('ok')) + "; expected a provider that accepts "
+                               "hello before any other operation")
         self.epoch = result['stamp']['epoch']
         return result
 
@@ -256,7 +287,10 @@ class IncarnationClient(Client):
     def exchange(self, request):
         hello = request.get('op') == 'hello'
         if not hello and self.incarnation is None:
-            raise RuntimeError('provider handshake required')
+            raise RuntimeError("provider handshake required: no incarnation is bound to this client "
+                               "and the request was op=" + repr(request.get('op')) + "; expected a "
+                               "successful hello exchange first, so a restarted provider cannot be "
+                               "confused with the one that was replaced")
         try:
             result = self._exchange({**request, 'incarnation': self.incarnation})
             incarnation = result.get('incarnation')
@@ -269,8 +303,10 @@ class IncarnationClient(Client):
                     return result
                 raise RuntimeError('provider restarted; outcome unknown')
             if hello:
-                if result.get('ok') is not True:
-                    raise RuntimeError('handshake refused')
+                require(result.get('ok') is True, "exchange response@ok",
+                        "handshake refused by the provider",
+                        expected="ok=true from the hello exchange, got " + repr(result.get('ok'))
+                                 + "; the provider identity stays unbound until it answers")
                 self.incarnation = incarnation
             return result
         except BaseException:
@@ -323,7 +359,9 @@ def serve_grpc(ready, stop):
             'zarc.communication.v1.ServiceFixture', {'Exchange': handler}),))
         port = server.add_insecure_port('127.0.0.1:0')
         if not port:
-            raise RuntimeError('loopback bind failed')
+            raise RuntimeError("loopback bind failed: add_insecure_port('127.0.0.1:0') returned "
+                               + repr(port) + "; expected the server to choose an ephemeral "
+                               "loopback port")
         server.start()
         try:
             ready.send(port)
