@@ -49,7 +49,7 @@
     "BLOCKED_PENDING_APPROVAL": 0,
     "CANDIDATE_REPOINT": 14,
     "HISTORICAL_IMMUTABLE": 37,
-    "MIGRATED_CANDIDATE": 29,
+    "MIGRATED_CANDIDATE": 30,
     "PRESERVE_AUTHORIZED_PATH": 5,
     "RETIRE_AFTER_AUTHORIZATION": 2,
     "UNCLASSIFIED": 0
@@ -68,10 +68,10 @@
       "d5e841f8",
       "f235db18"
     ],
-    "files_naming_a_declared_prefix": 76,
+    "files_naming_a_declared_prefix": 77,
     "method": "the register's own: git ls-files, each declared 8-hex prefix searched as a byte substring of the file, and the register's own rule for 'named' (the full path, or its parent directory and basename inside one row)",
     "of_those_named_by_a_row": 31,
-    "of_those_named_by_no_row": 45,
+    "of_those_named_by_no_row": 46,
     "question": "RC-1 measured 58 tracked files naming one of the eleven declared prefixes at tip f59ae727 with 26 named by no row; the register's sweep_scope.coverage_claim_after_repair asserts that every tracked file naming an OAIF revision is named by a row",
     "unnamed_paths": [
       "NOTICE",
@@ -107,6 +107,7 @@
       "src/engineering/integration/oaif_candidate/vectors/oaif200-vector-index.json",
       "src/engineering/tooling/governance/ownership_registry.py",
       "src/engineering/tooling/verification/oaif200_cross_repo_inventory.py",
+      "src/engineering/tooling/verification/oaif200_inventory/claims.py",
       "src/engineering/tooling/verification/oaif200_pin_vectors.py",
       "tests/fixtures/oaif-200/format-tokens.json",
       "tests/fixtures/oaif-200/vectors.json",
@@ -126,9 +127,9 @@
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
       "RETIRED_LAYOUT": 27,
-      "REVISION_PREFIX": 82
+      "REVISION_PREFIX": 83
     },
-    "closed_by_this_inventory": 52,
+    "closed_by_this_inventory": 53,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
     "named_by_a_stale_reference_row": 35,
     "out_of_scope_classes_measured": [
@@ -154,10 +155,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 3026,
-    "row_count": 87,
+    "paths_read": 3031,
+    "row_count": 88,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 3026,
+    "tracked_paths": 3031,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
@@ -190,6 +191,7 @@
     "declared_instruments": [
       "AUTHORITY_SHAPE_FIXTURE",
       "BOUND_REVISION_AUTHORITY_MAP",
+      "CROSS_REPO_INVENTORY_CLAIM_DATA",
       "MEASUREMENT_TOOL_SOURCE_PIN",
       "RETIRED_LAYOUT_ASSERTION",
       "RETIRED_LAYOUT_CHECKER",
@@ -3915,12 +3917,51 @@
       "basis": "rule",
       "disposition": "MIGRATED_CANDIDATE",
       "hit_classes": [
-        "REVISION_PREFIX",
-        "RETIRED_LAYOUT"
+        "REVISION_PREFIX"
       ],
       "named_by_stale_reference_row": false,
       "path": "src/engineering/tooling/verification/oaif200_cross_repo_inventory.py",
       "reason": "part of the additive OAIF 2.0.0 candidate consumption surface; it names the frozen revision deliberately and supersedes nothing",
+      "retired_roots": [],
+      "revisions": [
+        {
+          "full": "73d355b2482d28bbabbd282f162abfd85e93f979",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "73d355b2",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared adjacent token"
+        },
+        {
+          "full": "7f8a8f6c1c0f5b8771669bcde989529844f79cf4",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "7f8a8f6c",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "derived from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json subject.remote_state_measured.origin_main"
+        },
+        {
+          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+          "oaif_revision": true,
+          "object_kind": "commit",
+          "prefix": "932cdee7",
+          "resolves_in": "zarc-labs/OAIF",
+          "source": "declared floor"
+        }
+      ],
+      "stale_reference_rows": []
+    },
+    {
+      "basis": "explicit adjudication",
+      "disposition": "MIGRATED_CANDIDATE",
+      "hit_classes": [
+        "REVISION_PREFIX",
+        "RETIRED_LAYOUT"
+      ],
+      "instrument": "CROSS_REPO_INVENTORY_CLAIM_DATA",
+      "named_by_stale_reference_row": false,
+      "path": "src/engineering/tooling/verification/oaif200_inventory/claims.py",
+      "reason": "The claim data lifted verbatim out of oaif200_cross_repo_inventory.py for the PRD-186 claim/logic seam: DECLARED_FLOOR, DECLARED_ADJACENT, PROSE_CLAIM_ADJUDICATIONS, UNMATCHED_ROOTS, SUBJECT_STATE_POINTERS and the retired-root vocabulary are the revision identities and layout names this gate adjudicates, so the file names them on purpose and derives nothing on its own. It is the generator's own input, not stale prose: the inventory reads these bytes through the importing module. Adjudicated by name here rather than left to the oaif200_ location rule, because a claim-data file is exactly the site a glob must not be trusted to classify.",
       "retired_roots": [
         "registry",
         "specifications",
