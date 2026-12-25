@@ -26,6 +26,11 @@ import tempfile
 from unittest import mock
 import unittest
 
+# Added below the existing block rather than inside it: a governance register cites this
+# file's import lines by number, and a line inserted above it would move that citation.
+import copy
+import datetime as dt
+
 import engineering.local_exchange as local_exchange
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -451,6 +456,176 @@ class PortalLinkPinningTests(unittest.TestCase):
             capture_output=True, text=True, timeout=60)
         self.assertEqual(dead.stdout.strip(), "404",
                          "the retired namespace is back, so a floating link is live again")
+
+
+class PublishedReleaseIdentityTests(unittest.TestCase):
+    """The declared version must also face the published tag namespace (PRD-059).
+
+    Every other test in this file compares the authority against repo-internal displays,
+    which is why a 4.0.0 authority, a v1.0.0 tag and an artifact three versions behind
+    could all be green at once. This class reads the committed release identity record
+    (`docs/governance/release-identity-2026-12-25.json`) and reconciles it against the
+    live tag namespace over `git ls-remote --tags origin`, the same command the record
+    names as its source. It compares NAME SETS, not counts: the rescue `archive/...` refs
+    on this remote outnumber the release tags, and a count has already been misread here.
+
+    A disagreement is survivable only while an explicitly recorded exception carries it,
+    and an expired or now-false exception is itself a finding. The Releases-API leg of the
+    reconciliation is deliberately not a test leg — it runs through
+    `python -m engineering.tooling.verification.verify_release_identity --live`, which is
+    read-only and whose output the record's freshness ceiling bounds.
+    """
+
+    RECORD = ROOT / "docs" / "governance" / "release-identity-2026-12-25.json"
+
+    def setUp(self):
+        from engineering.tooling.verification import verify_release_identity as identity
+        self.identity = identity
+        self.declared = authority()
+        self.record = json.loads(self.RECORD.read_text(encoding="utf-8"))
+        self.today = dt.date.today()
+
+    def live_tags(self):
+        return self.identity.live_release_tags()
+
+    def test_record_reconciles_against_the_live_tag_namespace(self):
+        tags = self.live_tags()
+        self.assertTrue(tags, "the remote carries no release-shaped tag at all, so the "
+                              "published identity cannot be reconciled with anything")
+        findings = self.identity.check(copy.deepcopy(self.record), tags, self.today)
+        self.assertEqual(findings, [],
+                         "release identity is unreconciled: " + "; ".join(findings))
+        self.assertEqual(sorted(self.record["tag_namespace"]["release_tags"]), sorted(tags))
+        # The record must state the ref listing it could have been fooled by.
+        self.assertGreater(self.record["tag_namespace"]["unfiltered_ref_count"],
+                           len(self.record["tag_namespace"]["release_tags"]))
+
+    def test_authority_must_equal_the_recorded_declared_version(self):
+        self.assertEqual(self.record["authority"]["declared_version"], self.declared)
+        drifted = copy.deepcopy(self.record)
+        drifted["authority"]["declared_version"] = "0.0.1"
+        findings = self.identity.check(drifted, self.live_tags(), self.today)
+        self.assertTrue(any("pyproject.toml" in f for f in findings), findings)
+
+    def test_filtering_ignores_rescue_refs_and_peeled_objects(self):
+        listing = "\n".join([
+            "aaaa" * 10 + "\trefs/tags/v1.0.0",
+            "bbbb" * 10 + "\trefs/tags/v1.0.0^{}",
+            "cccc" * 10 + "\trefs/tags/archive/2026-12-18/zarc-residual-final/07-5c5c6932",
+            "dddd" * 10 + "\trefs/tags/rescue/wfdecl-56b07541",
+            "eeee" * 10 + "\trefs/tags/v4.0.0",
+        ])
+        self.assertEqual(self.identity.release_tag_names(listing), ["v1.0.0", "v4.0.0"])
+
+    def test_tagging_the_declared_version_makes_the_exception_stale(self):
+        # The exception exists because no v4.0.0 tag was published. Should the owner tag
+        # it, keeping the exception is a defect the gate must report rather than tolerate.
+        self.assertNotIn(f"v{self.declared}", self.live_tags())
+        findings = self.identity.check(copy.deepcopy(self.record),
+                                       ["v1.0.0", f"v{self.declared}"], self.today)
+        self.assertTrue(any("stale" in f for f in findings), findings)
+
+    def test_dropping_the_exception_without_a_tag_is_a_finding(self):
+        stripped = copy.deepcopy(self.record)
+        stripped["deviations"] = [d for d in stripped["deviations"]
+                                  if d["kind"] != "declared_version_ahead_of_tag_namespace"]
+        findings = self.identity.check(stripped, self.live_tags(), self.today)
+        self.assertTrue(any("declared_version_ahead_of_tag_namespace" in f for f in findings),
+                        findings)
+        resolved = copy.deepcopy(self.record)
+        for row in resolved["deviations"]:
+            if row["kind"] == "declared_version_ahead_of_tag_namespace":
+                row["status"] = "CLOSED_BY_OWNER"
+        findings = self.identity.check(resolved, self.live_tags(), self.today)
+        self.assertTrue(any("only an OPEN/OWNER-pending exception" in f for f in findings),
+                        findings)
+
+    def test_expired_exception_is_a_finding_not_a_waiver(self):
+        stale = copy.deepcopy(self.record)
+        stale["deviations"][0]["recheck_by"] = "2026-01-01"
+        findings = self.identity.check(stale, self.live_tags(), self.today)
+        self.assertTrue(any("expired" in f for f in findings), findings)
+        old = copy.deepcopy(self.record)
+        old["measured_at"] = (self.today - dt.timedelta(days=400)).isoformat()
+        findings = self.identity.check(old, self.live_tags(), self.today)
+        self.assertTrue(any("days ago" in f for f in findings), findings)
+
+    def test_new_or_retired_release_tag_reds_the_record(self):
+        moved = self.live_tags() + ["v4.0.0"]
+        findings = self.identity.check(copy.deepcopy(self.record), moved, self.today)
+        self.assertTrue(any("tag namespace on origin" in f for f in findings), findings)
+
+    def test_manifest_must_cover_every_asset_or_record_the_omission(self):
+        names = [a["name"] for a in self.record["published_release"]["assets"]]
+        self.assertEqual(len(names), len(set(names)))
+        covered = self.record["release_sha256sums"]["covers"]
+        omitted = [o["name"] for o in self.record["release_sha256sums"]["omissions"]]
+        self.assertEqual(sorted(covered + omitted), sorted(names))
+        self.assertNotIn("BUILD_SHA", covered,
+                         "BUILD_SHA is digested by the published manifest after a re-cut; "
+                         "until then the record must not claim it is")
+        self.assertIn("BUILD_SHA", omitted)
+        # Every published asset is accounted for either way; a silent gap is a finding.
+        dropped = copy.deepcopy(self.record)
+        dropped["release_sha256sums"]["covers"] = covered[:-1]
+        findings = self.identity.check(dropped, self.live_tags(), self.today)
+        self.assertTrue(any("neither covered by the manifest nor recorded" in f
+                            for f in findings), findings)
+        # The rule for the next cut: a manifest that does digest BUILD_SHA satisfies it too.
+        full = copy.deepcopy(self.record)
+        full["release_sha256sums"]["covers"] = [n for n in names
+                                                if n != "RELEASE-SHA256SUMS.txt"]
+        full["release_sha256sums"]["entries"] = len(full["release_sha256sums"]["covers"])
+        full["release_sha256sums"]["omissions"] = [
+            {"name": "RELEASE-SHA256SUMS.txt", "reason": "a manifest cannot digest itself"}]
+        self.assertEqual(self.identity.check(full, self.live_tags(), self.today), [])
+
+    def test_asset_digest_move_is_detected_without_rewriting_history(self):
+        live = {a["name"]: a["sha256"] for a in self.record["published_release"]["assets"]}
+        self.assertEqual(self.identity.check_platform(self.record, live), [])
+        live["certified-distribution.zip"] = "0" * 64
+        findings = self.identity.check_platform(self.record, live)
+        self.assertTrue(any("digest moved" in f for f in findings), findings)
+        del live["BUILD_SHA"]
+        findings = self.identity.check_platform(self.record, live)
+        self.assertTrue(any("no longer carries an asset named BUILD_SHA" in f
+                            for f in findings), findings)
+
+    def test_shipped_manifest_may_only_be_declared_fixed_with_evidence(self):
+        claimed = copy.deepcopy(self.record)
+        block = claimed["certified_distribution_manifest"]
+        self.assertEqual(block["entries_verifiable_from_extraction_root"], 0)
+        self.assertEqual(block["unreadable_entries_measured"], block["manifest_entries"])
+        block["entries_verifiable_from_extraction_root"] = block["manifest_entries"]
+        block["unreadable_entries_measured"] = 0
+        findings = self.identity.check(claimed, self.live_tags(), self.today)
+        self.assertTrue(any("PRD-055 deviation must be CLOSED" in f for f in findings),
+                        findings)
+        for row in claimed["deviations"]:
+            if row["id"].startswith("PRD-055"):
+                row["status"] = "CLOSED_BY_OWNER_RUN"
+        findings = self.identity.check(claimed, self.live_tags(), self.today)
+        self.assertEqual([f for f in findings if "extraction" in f], [], findings)
+
+    def test_sdist_non_reproducibility_stays_stated(self):
+        sdist = self.record["reproducibility"]["sdist"]
+        self.assertFalse(sdist["identical"])
+        self.assertNotEqual(sdist["certified_sha256"], sdist["repeat_sha256"])
+        self.assertEqual(sdist["delta_bytes"],
+                         sdist["repeat_bytes"] - sdist["certified_bytes"])
+        self.assertTrue(sdist["cause"])
+        self.assertTrue(sdist["state_surfaces"])
+        silent = copy.deepcopy(self.record)
+        silent["reproducibility"]["sdist"].pop("cause")
+        silent["reproducibility"]["sdist"].pop("state_surfaces")
+        findings = self.identity.check(silent, self.live_tags(), self.today)
+        self.assertTrue(any("no cause is recorded" in f for f in findings), findings)
+        self.assertTrue(any("no surface states it" in f for f in findings), findings)
+
+    def test_recorded_digests_are_digests(self):
+        for asset in self.record["published_release"]["assets"]:
+            self.assertRegex(asset["sha256"], r"^[0-9a-f]{64}$")
+            self.assertGreater(asset["size_bytes"], 0)
 
 
 if __name__ == "__main__":
