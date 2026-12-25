@@ -149,3 +149,109 @@ exist inside functions and are outside what it measures.
 
 No review, approval or review_date is recorded here, and nothing in this addendum asserts
 product acceptance.
+
+---
+
+## Addendum (2026-12-25) — a justification entry for every surviving duplicate-key rejector [PRD-194]
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-25`, lane `zarc.dx`, row PRD-194 (cross-referenced as
+PRD-189 by the earlier lane). The 2026-12-24 addendum above adjudicated the survivor class in bulk --
+"the justification that carried the original groups ... still holds for them" -- and the row's
+acceptance asks for more than a bulk sentence: *"each surviving copy carries an explicit justification
+entry"*. This section is that entry per file. It records no review, approval or `review_date`, and
+asserts no product acceptance.
+
+Re-measured at ZARC `5bb8aab0c`, over `src/`:
+
+- `tests/test_duplicate_key_rejector_ledger.py` (finding Z2-007) measures **41 hand-written rejector
+  bodies in 41 modules**, **14** modules routed through
+  `engineering.local_exchange.serialization.duplicate_key_rejector`, and **41** distinct refusal
+  wordings. The register's "40 lines across ~34 modules" and "57 files use `object_pairs_hook`"
+  reproduce at the same order of magnitude on this base (45 matching literal lines, 58 hook files).
+- The class the row complained was invisible is **no longer invisible at this base**: the Z2-007
+  ledger counts every `object_pairs_hook` at any nesting depth, pins the survivor set by exact
+  equality with a shrink-only instruction, and its `test_this_ledger_sees_bodies_the_module_level_gate_cannot`
+  proves it catches what `tests/test_duplication_baseline_gate.py::IntraRepoRejectorPopulationTests`
+  (module-level `def <name>(pairs):` only, 25 bodies) cannot. That falsifies the row's premise that
+  "the whole intra-repo duplication class [is] structurally unobservable to the only duplication gate".
+- **No survivor here can be converted inside a lane edit**, and this lane verified the claim rather
+  than inheriting it: for each of the 41 modules above, the module's existing import statements were
+  listed, and none carries an import from `engineering.local_exchange` -- so every conversion adds a
+  cross-package import *statement*, which `tests/test_package_layering.py` compares against the exact
+  per-edge counts committed in `docs/architecture/package-layering.json`. That re-publication is the
+  lead's. A second, independent blocker applies to this lane: converting a body also requires editing
+  the Z2-007 ledger's own `LEDGER`/`SHARED_USERS` tables, and a lane may not edit a test it did not write.
+
+Class key, as used in the ledger's source comments: **B** = conversion needs a new cross-package
+import edge (layering census); **C** = the refusal contract is not "raise on the first repeat";
+**Y** = a non-JSON grammar, or a domain refusal channel the shared helper does not carry.
+
+The three non-B-only survivors, verified by reading them at this base:
+
+- `local_exchange/studio_protocol.py` (`_pairwise`) -- class **C**, and same-package, so it *could*
+  import the helper for free. It does not, correctly: `_pairwise(repeated)` is a factory closing over
+  a report list, and its docstring records that "an exception raised inside a JSON object hook is
+  rewritten by the decoder and the offending field name would be lost". The protocol surface needs
+  `_refuse("repeats the field " + repeated[0])` with the field name intact, which a raising hook
+  cannot deliver. Left as a body on contract grounds, not on import grounds.
+- `integration/oaif_candidate/source.py` (`unique_pairs`) -- class **Y, B**. It takes a `where` scope
+  argument and refuses through `_fail(f"{where}: duplicate member {key!r}",
+  refusal="duplicate-member")`, i.e. a structured candidate refusal with its own refusal code, over a
+  YAML-subset reader whose refusal taxonomy the JSON helper does not own.
+- `oaif2/canonical.py` (`unique_dict`) -- class **Y, B**. Same shape from the other direction: it
+  refuses via `fail("source", f"duplicate key {key!r}")`, the module's own domain-error channel.
+
+The remaining 38 are class **B**: a bounded offline reader, correct idiom, correct wording, and the
+only obstacle is the import edge. Their per-file detail (body, hook binding, refusal route, wording)
+is the table below; the queue is converted by whoever re-publishes the layering census, one import
+statement at a time.
+
+| module (under `src/engineering/`) | hand-written body | hook binding | refusal route today | wording(s) in `src/` |
+|---|---|---|---|---|
+| `integration/oaif_candidate/source.py` | `unique_pairs` | `unique_pairs` | `_fail` | `: duplicate member `; `duplicate key`; `duplicate member`; `duplicate-member` |
+| `local_exchange/studio_protocol.py` | `call@76` | `_pairwise` | direct `raise` | `duplicate key` |
+| `oaif2/canonical.py` | `unique_dict` | `unique_dict` | `fail` | `duplicate key`; `duplicate key ` |
+| `platform/memory_linker_evidence.py` | `unique_fields` | `unique_fields` | `require` | `duplicate inventory field` |
+| `platform/memory_runtime_evidence.py` | `unique_fields` | `unique_fields` | `require` | names the key in an f-string |
+| `platform/mobility_formats.py` | `unique` | `unique` | direct `raise` | `duplicate message field` |
+| `platform/native_inventory_evidence.py` | `unique` | `unique` | direct `raise` | `duplicate expected inventory key` |
+| `platform/oci_layout.py` | `unique` | `unique` | direct `raise` | `Duplicate JSON key`; `duplicate JSON key` |
+| `platform/physical_artifacts.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `platform/runtime_contexts.py` | `unique` | `unique` | direct `raise` | `duplicate context snapshot field` |
+| `simulation/interchange.py` | `pairs` | `pairs` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `simulation/p01_project.py` | `unique` | `unique` | `require` | `duplicate native project key` |
+| `simulation/p01_retained.py` | `unique` | `unique` | `require` | names the key in an f-string |
+| `simulation/p01_vehicle_view.py` | `unique_object` | `unique_object` | `require` | `duplicate JSON field` |
+| `simulation/portable_topology_build.py` | `unique` | `unique` | `require` | `Duplicate topology field` |
+| `simulation/qemu_native_evidence.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `simulation/reference_view_context.py` | `unique_object` | `unique_object` | `require` | `duplicate context key` |
+| `simulation/scenario_interchange.py` | `_pairs` | `_pairs` | direct `raise` | `duplicate key`; `duplicate key ` |
+| `simulation/service_ipc.py` | `unique` | `unique` | direct `raise` | `duplicate key`; `duplicate key ` |
+| `simulation/studio_provider_inputs.py` | `unique` | `unique` | direct `raise` | `duplicate capture key` |
+| `simulation/studio_transport_recording.py` | `_unique` | `_unique` | direct `raise` | `duplicate recording key` |
+| `simulation/synchronized_campaign.py` | `unique` | `unique` | `require` | `duplicate manifest key` |
+| `simulation/transport_budget.py` | `_unique_capture_fields` | `_unique_capture_fields` | direct `raise` | `duplicate capture field` |
+| `simulation/typed_observation.py` | `_pairs` | `_pairs` | direct `raise` | `DUPLICATE_FIELD` |
+| `simulation/vss_release_pair.py` | `_unique` | `_unique` | direct `raise` | names the key in an f-string |
+| `tooling/dependencies/dependency_review.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `tooling/evidence/configuration_snapshot.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `tooling/evidence/quality_measurements.py` | `unique_fields` | `unique_fields` | `require` | `duplicate JSON field`; `duplicate JSON field: ` |
+| `tooling/governance/governance_review.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `tooling/governance/project_work_plan.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `tooling/governance/wp_closure.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key`; `duplicate JSON key: ` |
+| `tooling/pipeline/merge_assessment_batches.py` | `unique_fields` | `unique_fields` | direct `raise` | `duplicate JSON field`; `duplicate JSON field: ` |
+| `tooling/pipeline/reconcile_assessment_identities.py` | `unique` | `unique` | direct `raise` | `duplicate JSON field`; `duplicate JSON field ` |
+| `tooling/pipeline/reconcile_assessment_pins.py` | `strict_object` | `strict_object` | direct `raise` | `duplicate JSON field`; `duplicate JSON field: ` |
+| `tooling/pipeline/review_context_findings.py` | `strict_object` | `strict_object` | direct `raise` | `duplicate JSON field`; `duplicate JSON field: ` |
+| `tooling/publication/check_terminology.py` | `strict_object` | `strict_object` | `require` | `duplicate JSON field`; `duplicate JSON field: ` |
+| `tooling/studio/exchange_recipient_verifier.py` | `unique_pairs` | `unique_pairs` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `tooling/verification/check_release_evidence.py` | `unique_object` | `unique_object` | `require` | `Duplicate JSON key`; `duplicate JSON key` |
+| `tooling/verification/declaration_conformance_fixtures.py` | `_pairs` | `_pairs` | direct `raise` | `Duplicate JSON key`; `duplicate JSON key` |
+| `tooling/verification/migration_references.py` | `strict_object` | `strict_object` | direct `raise` | `duplicate JSON field`; `duplicate JSON field: ` |
+| `tooling/verification/oaif_governed_history.py` | `unique_object` | `unique_object` | `require` | names the key in an f-string |
+
+After conversion each row's wording must be preserved verbatim (module tests assert the refusal text,
+which is why `LITERAL_BASELINE = 41` is pinned by exact equality), and the row is deleted from the Z2-007
+`LEDGER` in the same commit.
+
+Review, approval and review_date: NOT RUN.
