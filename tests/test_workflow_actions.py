@@ -560,23 +560,87 @@ class RelativePythonPathAnchorTests(unittest.TestCase):
     `docs/governance/prog-b/b02-ownership.json`, so no lane may edit them; what is enforced here is
     that each relative literal still lands on the checkout's `src`, and that the population cannot
     grow while the owner-level replacement is outstanding.
+
+    Measured again at 13d08877362038751c19d36312524d0fb9ac77a5 for the wave-8 re-measure (finding
+    LEAD-065): the population this ceiling ratchets is now **1 match, and that match is a prose
+    comment** at `verify-architecture.yml:56` — 0 sites in a position the runner executes. That is
+    what made the class's own anti-staleness guard vacuous, so the guard moved to a probe the test
+    supplies. `CEILING` stays at 23 exactly as recorded and still counts every match including the
+    prose ones; nothing here was widened, and the sweep it ratchets is complete.
     """
 
     RELATIVE_BLOCK = re.compile(r'^\s*(?:-\s+)?PYTHONPATH\s*:\s*"?src"?\s*$')
     RELATIVE_INLINE = re.compile(r"PYTHONPATH=src(?!\S*[\\/])")
+    # Value-based second instrument: every `PYTHONPATH` assignment and what it is set to, so the
+    # relative population is derived from the assignments the corpus makes rather than being a
+    # number typed into this file.
+    ASSIGNMENT = re.compile(r"PYTHONPATH\s*[:=]\s*(?P<value>\S[^\n]*)")
     CEILING = 23  # 20 block sites + 3 inline sites, measured at the revision this test landed
     RUN_KEY = re.compile(r"^(\s*)(?:-\s+)?run:\s*(\||->|-)?\s*(.*)$")
 
+    # A corpus this test owns. Once the sweep finished, the tree holds no executable literal at all,
+    # so a guard that asks the tree for a site can be satisfied by a comment; this probe states one
+    # block site, one inline site, one prose mention and one qualified assignment, and the detector
+    # must report exactly that.
+    PROBE = "\n".join([
+        "jobs:",                                                # 1
+        '  - PYTHONPATH: "src"',                                # 2 block site
+        "    run: make check",                                  # 3
+        "    # PYTHONPATH=src make check",                      # 4 prose only
+        "  - run: PYTHONPATH=src python3 -m foo",                # 5 inline site
+        "  - run: PYTHONPATH=$GITHUB_WORKSPACE/src make check",  # 6 qualified: neither
+    ])
+
+    @staticmethod
+    def is_prose(line, index):
+        """Whether a match at `index` is comment text rather than a command the runner executes."""
+        return line.lstrip().startswith("#") or "#" in line[:index]
+
+    def scan(self, path, lines):
+        """Classify every relative-literal match on these lines as `block`, `inline` or `prose`."""
+        found = []
+        for number, line in enumerate(lines, 1):
+            if self.RELATIVE_BLOCK.match(line) and not self.is_prose(line, 0):
+                found.append((path, number, "block"))
+                continue
+            inline = self.RELATIVE_INLINE.search(line)
+            if inline:
+                kind = "prose" if self.is_prose(line, inline.start()) else "inline"
+                found.append((path, number, kind))
+        return found
+
     def sites(self):
-        """(workflow path, line number, kind) for every relative PYTHONPATH literal."""
+        """(workflow path, line number, kind) for every relative PYTHONPATH literal, run or prose."""
         found = []
         for path in sorted(WORKFLOW_DIR.glob("*.yml")):
-            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if self.RELATIVE_BLOCK.match(line):
-                    found.append((path, number, "block"))
-                elif self.RELATIVE_INLINE.search(line):
-                    found.append((path, number, "inline"))
+            found.extend(self.scan(path, path.read_text(encoding="utf-8").splitlines()))
         return found
+
+    def code_sites(self):
+        """The matches sitting in a position the runner executes: the population the rule governs."""
+        return [site for site in self.sites() if site[2] in ("block", "inline")]
+
+    def prose_sites(self):
+        """The matches that are only text mentioning the form."""
+        return [site for site in self.sites() if site[2] == "prose"]
+
+    def assignment_census(self):
+        """(bare-src executable assignments, every executable assignment) by value, not line anchor.
+
+        Independent of RELATIVE_BLOCK/RELATIVE_INLINE on purpose: an anchor regex that quietly stops
+        matching still has to agree with the census of what each `PYTHONPATH` is actually set to.
+        """
+        relative, executed = [], []
+        for path in sorted(WORKFLOW_DIR.glob("*.yml")):
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                match = self.ASSIGNMENT.search(line)
+                if match is None or self.is_prose(line, match.start()):
+                    continue
+                executed.append((path, number))
+                value = match.group("value").split()[0].strip().strip('"').strip("'")
+                if value.split(":")[0].strip() == "src":
+                    relative.append((path.name, number))
+        return relative, executed
 
     def run_blocks(self, text):
         """(start_line, block_text) for each `run:` body in a workflow."""
@@ -615,12 +679,59 @@ class RelativePythonPathAnchorTests(unittest.TestCase):
 
     def test_the_relative_literal_population_does_not_grow(self):
         found = self.sites()
-        self.assertTrue(found, "the detector found no relative PYTHONPATH site; it stopped measuring")
+        # Wave 8, finding LEAD-065. The next line used to be
+        # `self.assertTrue(found, "the detector found no relative PYTHONPATH site; it stopped
+        # measuring")`. Measured at 13d08877362038751c19d36312524d0fb9ac77a5 that guard passed on a
+        # population of exactly one match, and that match is the comment at
+        # `verify-architecture.yml:56` — so the assertion meant "a comment exists" rather than "the
+        # detector measures". Its job moved to
+        # `test_the_detector_still_measures_a_literal_the_tree_no_longer_has`, which no comment can
+        # satisfy. The ceiling below is unchanged at 23 and still counts every match including the
+        # prose ones, so this test cannot pass by seeing less than it saw before.
+        self.assertEqual(len(found), len(self.code_sites()) + len(self.prose_sites()),
+                         "the code/prose classification does not partition the matches it found")
         self.assertLessEqual(
             len(found), self.CEILING,
             "new relative `PYTHONPATH: src` sites beyond the recorded ceiling %d: %s — use the "
             "workspace-qualified form" % (self.CEILING,
                                            [f"{p.name}:{n}" for p, n, _ in found[self.CEILING:]]))
+
+    def test_the_detector_still_measures_a_literal_the_tree_no_longer_has(self):
+        """Anti-vacuity the corpus cannot satisfy: the probe states sites the detector must find.
+
+        The executable population is 0 at this revision, so "found something in the tree" stopped
+        being a proof of measurement. If either regex or the prose classifier is broken, this fails on
+        the probe regardless of what the workflows say.
+        """
+        probe = self.scan("probe.yml", self.PROBE.splitlines())
+        kinds = sorted((number, kind) for _path, number, kind in probe)
+        self.assertEqual([(2, "block"), (4, "prose"), (5, "inline")], kinds,
+                         "the detector does not measure both relative forms and classify comment "
+                         "text separately; it cannot be trusted to report a zero population: %s"
+                         % (kinds,))
+
+    def test_no_workflow_sets_a_relative_pythonpath_the_runner_executes(self):
+        """The sweep is finished, so the executable population is stated positively as zero.
+
+        The expected value is derived rather than typed: the value-based census of every executable
+        `PYTHONPATH` assignment in `.github/workflows` yields its own bare-`src` subset, and this
+        module's anchor regexes must agree with it site for site. Measured at
+        13d08877362038751c19d36312524d0fb9ac77a5: 59 workflow files, 78 executable assignments, 0 of
+        them a bare `src`, and 1 prose assignment the old guard counted as its whole population. The
+        `executed` assertion is what keeps the walk honest: a scanner pointed at nothing finds no
+        relative literal for the wrong reason.
+        """
+        relative, executed = self.assignment_census()
+        self.assertTrue(executed, "no executable PYTHONPATH assignment was found at all; the workflow "
+                                  "walk stopped measuring and a zero relative count means nothing")
+        code_sites = sorted(f"{path.name}:{number}" for path, number, _kind in self.code_sites())
+        self.assertEqual(sorted(f"{name}:{number}" for name, number in relative), code_sites,
+                         "the anchor-based detector and the value-based census disagree about which "
+                         "relative literals sit in an executable position")
+        self.assertEqual([], code_sites,
+                          "a relative `PYTHONPATH: src` / `PYTHONPATH=src` site is back where the "
+                          "runner executes it: PRD-226's sweep converted them all, so use the "
+                          "workspace-qualified form")
 
     def test_no_workflow_holding_a_relative_literal_overrides_the_working_directory(self):
         problems = []
