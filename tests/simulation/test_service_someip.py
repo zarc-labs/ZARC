@@ -4,7 +4,10 @@ import socket
 import struct
 import time
 import unittest
-from engineering.simulation.service_someip import endpoint, parse, parse_sd, MAX_PACKET
+
+from engineering.simulation import service_someip
+from engineering.simulation.service_someip import parse, parse_sd, MAX_PACKET
+from tests.simulation.someip_child_clock import endpoint_on_virtual_clock
 
 
 # Independent peer encoding/decoding: no use of provider packet constructors.
@@ -20,15 +23,14 @@ def sd(typ, ttl, last, port=None):
 
 
 class SomeIP(unittest.TestCase):
-    # TIMING-DEPENDENT: the endpoint runs in a spawned process, so no in-test fake
-    # clock reaches it, and SOME/IP subscription/TTL expiry is itself a wall-clock
-    # protocol semantic. The 1.15 s wait below proves a ttl=1 subscription expires;
-    # it is the thing under test, not a synchronization shortcut.
     def test_wire_lifecycle(self):
         ctx = mp.get_context('spawn')
         ready, send = ctx.Pipe(False)
         stop = ctx.Event()
-        proc = ctx.Process(target=endpoint, args=(send, stop))
+        # The TTL window is driven from here rather than waited out: `clock` is the child's whole
+        # notion of time, so advancing it is the event that retires a subscription.
+        clock = ctx.Value('d', 0.0)
+        proc = ctx.Process(target=endpoint_on_virtual_clock, args=(send, stop, clock))
         proc.start()
         send.close()
         try:
@@ -59,7 +61,12 @@ class SomeIP(unittest.TestCase):
                 peer.sendto(wire(0x1234, 1, 5, 2, 0, b'\0'*4, 77), service)
                 err, _ = peer.recvfrom(256)
                 self.assertEqual(err[14:], b'\x81\x08')
-                time.sleep(1.15)
+                # TTL expiry, caused rather than waited for. The SubAck above granted one unit of
+                # the child's clock; moving that clock two units past its origin retires the
+                # subscription on the endpoint's next look, which is the same arithmetic the
+                # 1.15 s sleep approximated. On a loaded runner the sleep could lose the race in
+                # either direction; a clock step cannot.
+                clock.value = 2.0
                 peer.sendto(request, service)
                 self.assertEqual(peer.recvfrom(256)[0][14], 128)
                 peer.settimeout(.2)
@@ -69,12 +76,16 @@ class SomeIP(unittest.TestCase):
                 peer.sendto(sd(6, 1, 1, peer.getsockname()[1]), discovery)
                 self.assertEqual(peer.recvfrom(256)[0][24], 7)
                 peer.sendto(sd(6, 0, 1, peer.getsockname()[1]), discovery)
-                # Separate sockets may reorder; wait for stop processing.
-                # TIMING-DEPENDENT: the unsubscribe travels on a different socket than
-                # the requests it must precede, and the endpoint is another process, so
-                # there is no event to await; the pause is the quiet-period the protocol
-                # ordering demands.
-                time.sleep(.1)
+                # Ordering, handed off rather than gambled on. The unsubscribe and this
+                # FindServices leave the same peer socket for the same endpoint discovery socket,
+                # so the endpoint's single-threaded loop dequeues them in that order, and it only
+                # answers the Find after it has popped the subscription. Receiving the Offer is
+                # therefore proof the unsubscribe was processed -- the fact the removed 0.1 s
+                # pause was asserting by probability.
+                peer.sendto(sd(0, 1, 0xffffffff), discovery)
+                offer, addr = peer.recvfrom(256)
+                self.assertEqual(addr, discovery)
+                self.assertEqual(offer[0:4], bytes.fromhex('ffff8100'))
                 peer.sendto(request, service)
                 self.assertEqual(peer.recvfrom(256)[0][14], 128)
                 peer.settimeout(.2)
@@ -91,6 +102,13 @@ class SomeIP(unittest.TestCase):
                 proc.terminate()
                 proc.join(3)
         self.assertEqual(proc.exitcode, 0)
+
+    def test_the_ttl_window_is_read_from_the_monotonic_clock(self):
+        # The 1.15 s wait this suite used to sit through demonstrated one thing about the real
+        # world beyond the arithmetic: that expiry is computed from the module's monotonic source.
+        # Identity says it directly, and reads no clock, so the fake-clock lifecycle above cannot
+        # drift into a test of a clock the product never consults.
+        self.assertIs(service_someip.monotonic, time.monotonic)
 
     def test_decoder_refuses_invalid_size_and_options(self):
         for data in (b'', b'x' * (MAX_PACKET + 1), wire(1, 1, 0, 1, 0, b'')):

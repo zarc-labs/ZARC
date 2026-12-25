@@ -10,7 +10,10 @@ gate holds the two directions of the contract:
   made deterministic must instead become event- or fake-clock driven (the patched
   monotonic-clock pattern of tests/simulation/test_host_processor_observations.py,
   the publication Event of tests/simulation/test_p01_live.py, the first-poll
-  handoff of tests/simulation/test_multi_telemetry.py).
+  handoff of tests/simulation/test_multi_telemetry.py, the unset-Event child of
+  tests/engineering_services/test_native_planner_boundaries.py, and -- for a subject that
+  lives in a spawned process, where an in-test patch cannot reach it -- the child-side clock
+  binding and same-socket request/reply barrier of tests/simulation/test_service_someip.py).
 * A registered path whose sleep was later converted must be removed from the
   registry, so the registration set equals the measured set and never rots.
 
@@ -101,8 +104,6 @@ TIMING_DEPENDENT = {
         "external Mosquitto fixture startup; the loop is condition-driven on the port",
     "simulation/test_host_processor_observations.py":
         "kernel /proc/stat accounting ticks advance on the real clock; no fake clock moves them",
-    "simulation/test_service_someip.py":
-        "SOME/IP TTL expiry and cross-socket ordering inside a spawned endpoint process",
     "simulation/test_service_mqtt.py":
         "broker-startup back-off: the pause is the retry interval inside a condition-driven "
         "deadline loop around an external Mosquitto process",
@@ -224,11 +225,15 @@ class TimingDependencyTests(unittest.TestCase):
         # literal sleep; this is the ratchet half of the registration equality above.
         # `engineering_services/test_native_planner_boundaries.py` joined at wave 9: its child
         # process now blocks on an Event that is never set instead of running a 10 s sleep.
+        # `simulation/test_service_someip.py` joined too, for the same reason in the other
+        # direction: its TTL wait became a clock step inside the spawned child and its ordering
+        # pause became a same-socket request/reply barrier.
         for relative in ("engineering_services/test_native_planner_boundaries.py",
                          "simulation/test_lockstep_native_campaign.py",
                          "simulation/test_multi_telemetry.py",
                          "simulation/test_observation_receiver.py",
-                         "simulation/test_p01_live.py"):
+                         "simulation/test_p01_live.py",
+                         "simulation/test_service_someip.py"):
             with self.subTest(suite=relative):
                 self.assertNotIn(SLEEP_CALL, (TESTS_ROOT / relative).read_text(encoding="utf-8"))
 
