@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Ledger the hand-written duplicate-key rejector population in `src/` [Z2-007].
+
+The register row is right that the duplication is invisible to the existing gate, and the blind
+spot is narrower than the row records. `tests/test_duplication_baseline_gate.py` ratchets
+`^def \\w+\\(pairs\\):` bodies, anchored at column zero, so it sees the 25 module-level copies and
+nothing else; the rejectors written *inside* a reader -- `def unique(pairs):` on an indented line,
+or a lambda passed straight to `json.loads` -- are invisible there, and
+`.github/scripts/check_duplication_baseline.py:7-9` says of itself that "Function-level duplication
+candidates remain under semantic review and are not gated by this baseline". This ledger counts
+those bodies: every `object_pairs_hook=` in `src/`, at any nesting depth, attributed to the module
+where the refusing body is written.
+
+Three numbers are pinned in the exact-equality style of `tests/test_module_size_ledger.py`, which
+is the form that can only shrink: a conversion lowers `LEDGER` and raises `SHARED_USERS`, so the
+diff is deliberate in both directions and a stale excuse cannot survive its own fix.
+
+* `LEDGER` -- hand-written rejector bodies per module. A new hand-written hook, anywhere in `src/`,
+  breaks the equality; the fix is the canonical helper, not a new ledger line.
+* `SHARED_USERS` -- modules that route a refusal through the canonical
+  `engineering.local_exchange.serialization.duplicate_key_rejector`. A floor, so reverting a
+  conversion fails too.
+* `LITERAL_BASELINE` -- the distinct duplicate-key refusal wordings in `src/`. A refusal text is a
+  contract that module tests assert, so converting a body keeps its wording; this number moves only
+  when a whole wording leaves the tree, which is what makes it worth pinning separately.
+
+Why survivors remain: the helper lives in `engineering.local_exchange`, and
+`tests/test_package_layering.py` compares the import tree against the exact per-edge counts in
+`docs/architecture/package-layering.json`, so a fresh cross-package import statement is count drift
+that only a layering re-publication may admit -- and that file is outside this lane. Each survivor
+is therefore class **B** (it would open a new cross-package import edge), class **C** (its refusal
+contract is not "raise on the first repeat": `local_exchange/studio_protocol.py` collects a report
+list because a raise inside a hook is rewritten by the decoder), or class **Y** (it parses a
+non-JSON grammar whose taxonomy of refusals the helper does not own). Class B is the queue a
+layering re-publication converts next; `tests/test_duplication_baseline_gate.py` records the same
+constraint at module level.
+"""
+from pathlib import Path
+import ast
+import re
+import subprocess
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+HELPER = "duplicate_key_rejector"
+HELPER_MODULE = "engineering.local_exchange.serialization"
+INDENTED_REJECTOR = re.compile(r"^\s+def \w+\((pairs|items)\w*\):\s*$")
+
+# Hand-written duplicate-key rejector bodies, keyed by the module that writes the body.
+# Each entry is a survivor of the conversion, in class B (needs a new cross-package import edge,
+# which `docs/architecture/package-layering.json` pins), class C (a refusal contract the helper
+# does not express) or class Y (a non-JSON grammar with its own refusal taxonomy).
+LEDGER = {
+    "src/engineering/integration/oaif_candidate/source.py": 1,           # Y, class B
+    "src/engineering/local_exchange/studio_protocol.py": 1,             # C, same-package and free
+    "src/engineering/oaif2/canonical.py": 1,                            # Y, class B
+    "src/engineering/platform/memory_linker_evidence.py": 1,            # B
+    "src/engineering/platform/memory_runtime_evidence.py": 1,           # B
+    "src/engineering/platform/mobility_formats.py": 1,                  # B
+    "src/engineering/platform/native_inventory_evidence.py": 1,         # B
+    "src/engineering/platform/oci_layout.py": 1,                        # B
+    "src/engineering/platform/physical_artifacts.py": 1,                # B
+    "src/engineering/platform/runtime_contexts.py": 1,                  # B
+    "src/engineering/simulation/interchange.py": 1,                     # B
+    "src/engineering/simulation/p01_project.py": 1,                     # B
+    "src/engineering/simulation/p01_retained.py": 1,                    # B
+    "src/engineering/simulation/p01_vehicle_view.py": 1,                # B
+    "src/engineering/simulation/portable_topology_build.py": 1,         # B
+    "src/engineering/simulation/qemu_native_evidence.py": 1,            # B
+    "src/engineering/simulation/reference_view_context.py": 1,          # B
+    "src/engineering/simulation/scenario_interchange.py": 1,            # B
+    "src/engineering/simulation/service_ipc.py": 1,                     # B
+    "src/engineering/simulation/studio_provider_inputs.py": 1,          # B
+    "src/engineering/simulation/studio_transport_recording.py": 1,      # B
+    "src/engineering/simulation/synchronized_campaign.py": 1,           # B
+    "src/engineering/simulation/transport_budget.py": 1,                # B
+    "src/engineering/simulation/typed_observation.py": 1,               # B
+    "src/engineering/simulation/vss_release_pair.py": 1,                # B
+    "src/engineering/tooling/dependencies/dependency_review.py": 1,     # B
+    "src/engineering/tooling/evidence/configuration_snapshot.py": 1,    # B
+    "src/engineering/tooling/evidence/quality_measurements.py": 1,      # B
+    "src/engineering/tooling/governance/governance_review.py": 1,       # B
+    "src/engineering/tooling/governance/project_work_plan.py": 1,       # B
+    "src/engineering/tooling/governance/wp_closure.py": 1,              # B
+    "src/engineering/tooling/pipeline/merge_assessment_batches.py": 1,  # B
+    "src/engineering/tooling/pipeline/reconcile_assessment_identities.py": 1,  # B
+    "src/engineering/tooling/pipeline/reconcile_assessment_pins.py": 1,        # B
+    "src/engineering/tooling/pipeline/review_context_findings.py": 1,          # B
+    "src/engineering/tooling/publication/check_terminology.py": 1,             # B
+    "src/engineering/tooling/studio/exchange_recipient_verifier.py": 1,        # B
+    "src/engineering/tooling/verification/check_release_evidence.py": 1,       # B
+    "src/engineering/tooling/verification/declaration_conformance_fixtures.py": 1,  # B
+    "src/engineering/tooling/verification/migration_references.py": 1,         # B
+    "src/engineering/tooling/verification/oaif_governed_history.py": 1,        # B
+}
+
+# Modules that route a duplicate-key refusal through the canonical helper. Floor, not a ceiling.
+SHARED_USERS = 14
+
+# Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
+LITERAL_BASELINE = 41
+
+
+def tracked_sources():
+    out = subprocess.run(["git", "ls-files", "src"], capture_output=True, text=True, check=True,
+                         cwd=ROOT).stdout.split()
+    return sorted(rel for rel in out if rel.endswith(".py"))
+
+
+def hook_keywords(tree):
+    return [n for n in ast.walk(tree) if isinstance(n, ast.keyword) and n.arg == "object_pairs_hook"]
+
+
+def bound_to_helper(tree):
+    """Names this module resolves to the canonical helper, by import or by factory assignment."""
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and (node.module or "") == HELPER_MODULE:
+            names.update(alias.asname or alias.name for alias in node.names)
+        elif isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+            func = node.value.func
+            if getattr(func, "id", getattr(func, "attr", None)) == HELPER:
+                names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+    return names
+
+
+def imported_from(tree, name):
+    """The tracked `src/` module a bare imported name was taken from, or None."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and not node.level:
+            for alias in node.names:
+                if (alias.asname or alias.name) == name and (node.module or "").startswith("engineering."):
+                    return "src/" + node.module.replace(".", "/") + ".py"
+    return None
+
+
+def census():
+    """(hand bodies, helper-routing modules, distinct refusal wordings) over tracked `src/`."""
+    trees = {}
+    for rel in tracked_sources():
+        try:
+            trees[rel] = ast.parse((ROOT / rel).read_text(encoding="utf-8"), filename=rel)
+        except SyntaxError:
+            continue
+    bodies, shared, wordings = set(), set(), set()
+    for rel, tree in trees.items():
+        helper_names = bound_to_helper(tree)
+        defs = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+        if HELPER in helper_names:
+            shared.add(rel)
+        for node in hook_keywords(tree):
+            value = node.value
+            if isinstance(value, ast.Lambda):
+                bodies.add((rel, "lambda@%d" % node.lineno))
+            elif isinstance(value, ast.Call):
+                func = value.func
+                if getattr(func, "id", getattr(func, "attr", None)) == HELPER:
+                    shared.add(rel)
+                else:
+                    bodies.add((rel, "call@%d" % node.lineno))
+            elif isinstance(value, ast.Name):
+                if value.id in helper_names and value.id not in defs:
+                    shared.add(rel)
+                elif value.id in defs:
+                    bodies.add((rel, value.id))
+                else:
+                    bodies.add((imported_from(tree, value.id) or rel, value.id))
+            else:
+                bodies.add((rel, "expr@%d" % node.lineno))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                text = node.value.lower()
+                if (len(node.value) <= 120 and "duplicate" in text
+                        and any(k in text for k in ("key", "field", "member", "property"))):
+                    wordings.add(node.value)
+    bodies.discard(("src/engineering/local_exchange/serialization.py", HELPER))
+    return bodies, shared, wordings
+
+
+class DuplicateKeyRejectorLedgerTests(unittest.TestCase):
+    def test_the_census_actually_measures_the_tree(self):
+        bodies, shared, wordings = census()
+        self.assertGreaterEqual(len(bodies) + len(shared), 50, "the hook census measured nothing")
+        self.assertTrue(all((ROOT / rel).is_file() for rel, _ in bodies),
+                        "a rejector body was attributed to a module that does not exist")
+
+    def test_the_survivor_ledger_is_exact_and_can_only_shrink(self):
+        bodies, _, _ = census()
+        measured = {}
+        for rel, _ in bodies:
+            measured[rel] = measured.get(rel, 0) + 1
+        self.assertEqual(measured, LEDGER,
+                         "hand-written duplicate-key rejector bodies moved. If the count fell, "
+                         "tighten LEDGER in this same commit; if it rose or a new module appears, "
+                         "route the hook through "
+                         "engineering.local_exchange.serialization.duplicate_key_rejector instead "
+                         "of adding a ledger line.")
+
+    def test_the_canonical_helper_reaches_at_least_the_recorded_modules(self):
+        _, shared, _ = census()
+        self.assertGreaterEqual(len(shared), SHARED_USERS,
+                                "fewer modules route a duplicate-key refusal through the canonical "
+                                "helper than recorded: " + ", ".join(sorted(shared)))
+        self.assertIn("def %s(" % HELPER,
+                      (ROOT / "src/engineering/local_exchange/serialization.py")
+                      .read_text(encoding="utf-8"))
+
+    def test_the_distinct_wording_census_is_recorded(self):
+        _, _, wordings = census()
+        self.assertEqual(len(wordings), LITERAL_BASELINE,
+                         "distinct duplicate-key wordings: %s" % ", ".join(sorted(wordings)))
+
+    def test_this_ledger_sees_bodies_the_module_level_gate_cannot(self):
+        """The indented `def unique(pairs):` copies are the population this row is about."""
+        indented = 0
+        for rel in LEDGER:
+            if not (ROOT / rel).is_file():
+                continue
+            for line in (ROOT / rel).read_text(encoding="utf-8").splitlines():
+                if line[:1].isspace() and ast_safe_match(line):
+                    indented += 1
+        self.assertGreater(indented, 0, "this ledger duplicates the module-level gate instead of "
+                                       "extending it")
+
+    def test_a_fresh_hand_written_hook_is_noticed(self):
+        tree = ast.parse(
+            "import json\n"
+            "def read(raw):\n"
+            "    def unique(pairs):\n"
+            "        result = {}\n"
+            "        for key, value in pairs:\n"
+            "            if key in result:\n"
+            '                raise ValueError("duplicate JSON key")\n'
+            "            result[key] = value\n"
+            "        return result\n"
+            "    return json.loads(raw, object_pairs_hook=unique)\n")
+        self.assertEqual(len(hook_keywords(tree)), 1)
+        self.assertNotIn("unique", bound_to_helper(tree))
+
+
+def ast_safe_match(line):
+    return INDENTED_REJECTOR.match(line) is not None

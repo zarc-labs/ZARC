@@ -9,11 +9,13 @@ from pathlib import Path
 import re
 import tempfile
 
-from engineering.local_exchange.serialization import canonical_bytes, sha256_object
+from engineering.local_exchange.serialization import canonical_bytes, duplicate_key_rejector, sha256_object
 
 MAX_PAYLOAD = 65536
 MAX_RECORD = 2 * MAX_PAYLOAD + 2048
 MAX_GENERATION = (1 << 31) - 1
+
+_unique_record_field = duplicate_key_rejector("duplicate record field")
 
 
 def _check(condition, reason):
@@ -31,14 +33,7 @@ def _exact(value, fields):
 
 
 def _decode(raw):
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise ValueError("duplicate record field")
-            result[key] = value
-        return result
-    return json.loads(raw.decode("ascii"), object_pairs_hook=pairs)
+    return json.loads(raw.decode("ascii"), object_pairs_hook=_unique_record_field)
 
 
 class PersistentBlock:

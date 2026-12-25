@@ -5,7 +5,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from engineering.local_exchange.serialization import sha256_object
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_object
 from engineering.services.composition import is_valid_identifier
 from engineering.services.deployment import valid_digest
 
@@ -20,6 +20,9 @@ MAX_BYTES = 16 * 1024 * 1024
 def _require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+_unique_pairs = duplicate_key_rejector("duplicate JSON key", guard=_require)
 
 
 def _fields(value, keys):
@@ -171,16 +174,10 @@ def reconcile_identities(plan, evidence, *, expected_plan_sha256,
 
 
 def _read_record(path):
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            _require(key not in result, "duplicate JSON key")
-            result[key] = value
-        return result
     with Path(path).open("rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
     _require(0 < len(raw) <= MAX_BYTES, "invalid local record size")
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=pairs)
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs)
 
 
 def main(argv=None):

@@ -9,7 +9,10 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from engineering.platform.runnable_allocations import validate_runnables
-from engineering.local_exchange.serialization import sha256_file, sha256_object, write_json
+from engineering.local_exchange.serialization import (duplicate_key_rejector, sha256_file,
+                                                      sha256_object, write_json)
+
+_unique_allocation_field = duplicate_key_rejector("duplicate allocation source field")
 
 def compile_source(source):
     with source.open("rb") as stream:
@@ -17,15 +20,7 @@ def compile_source(source):
     if not raw or len(raw)>1024*1024:
         raise ValueError("invalid allocation source size")
 
-    def unique(pairs):
-        result = {}
-        for key,value in pairs:
-            if key in result:
-                raise ValueError("duplicate allocation source field")
-            result[key] = value
-        return result
-
-    data=json.loads(raw,object_pairs_hook=unique)
+    data=json.loads(raw,object_pairs_hook=_unique_allocation_field)
     if type(data) is not dict or set(data)!={"schema","priority_min","priority_max","contexts"} or data["schema"]!="zarc.runnable-allocation-source/1":
         raise ValueError("invalid allocation source")
     source_hash=hashlib.sha256(raw).hexdigest()

@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 
-from engineering.local_exchange.serialization import sha256_object
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_object
 
 MAX = (1 << 63) - 1
 METRICS = {
@@ -31,6 +31,9 @@ ENVIRONMENTS = ("HOST", "SIL", "PHYSICAL")
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+_unique_budget_field = duplicate_key_rejector("duplicate JSON field", guard=require)
 
 
 def digest(value):
@@ -61,13 +64,7 @@ def read_pinned(path, pin):
         raw = stream.read(1024 * 1024 + 1)
     require(len(raw) <= 1024 * 1024 and sha256(raw).hexdigest() == pin,
             "budget input size or digest mismatch")
-    def unique(pairs):
-        obj = {}
-        for key, value in pairs:
-            require(key not in obj, "duplicate JSON field")
-            obj[key] = value
-        return obj
-    return json.loads(raw, object_pairs_hook=unique)
+    return json.loads(raw, object_pairs_hook=_unique_budget_field)
 
 
 def evaluate(plan, approval, measurements):

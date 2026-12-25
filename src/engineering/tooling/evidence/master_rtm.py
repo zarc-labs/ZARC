@@ -35,7 +35,7 @@ Run:  python -m engineering evidence master-rtm [--check]
 import argparse
 import csv
 from collections import Counter
-from engineering.local_exchange.serialization import sha256_bytes, sha256_input_set
+from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_bytes, sha256_input_set
 import json
 from pathlib import Path
 import re
@@ -165,14 +165,7 @@ def read_json(path):
     (issue #1660). Ingestion fails closed on any duplicate instead, so no
     recorded trace link can collapse again without being reported.
     """
-    def unique(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError(f"duplicate JSON key {key!r} in {path}")
-            result[key] = value
-        return result
-
+    unique = duplicate_key_rejector(lambda key: f"duplicate JSON key {key!r} in {path}")
     return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 

@@ -19,7 +19,7 @@ import sys
 # ModuleNotFoundError. Running a command that reaches the lab still needs the
 # checkout that README.md names.
 
-from .serialization import canonical_bytes
+from .serialization import canonical_bytes, duplicate_key_rejector
 
 SCHEMA = "zarc.local-studio-project/1"
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,6 +32,9 @@ def require(ok, message):
         raise ValueError(message)
 
 
+_unique_pairs = duplicate_key_rejector("Duplicate JSON key", guard=require)
+
+
 def seal(value):
     return {"record": value, "record_sha256": hashlib.sha256(canonical_bytes(value)).hexdigest()}
 
@@ -40,13 +43,7 @@ def read(path):
     path = Path(path)
     require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 2_000_000,
             "Missing or oversized local JSON")
-    def unique(pairs):
-        result = {}
-        for key, value in pairs:
-            require(key not in result, "Duplicate JSON key")
-            result[key] = value
-        return result
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_pairs)
 
 
 def project(value):
