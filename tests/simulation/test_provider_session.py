@@ -72,7 +72,7 @@ class ProviderSessionTests(unittest.TestCase):
         for operation in (self.session.start, self.session.step, self.session.reset, self.session.stop):
             with self.assertRaises(ValueError):
                 operation()
-        with patch("engineering.services.planner.execute_native", return_value={"acceptance": "NOT RUN"}) as execute:
+        with patch("engineering.simulation.renode_provider.execute_native", return_value={"acceptance": "NOT RUN"}) as execute:
             result = self.session.run_batch()
             self.assertEqual(result["state"], "COMPLETED")
             self.assertEqual(execute.call_args.kwargs["scenario"], "DEMO-LIGHT-001")
@@ -83,7 +83,7 @@ class ProviderSessionTests(unittest.TestCase):
 
     def test_native_failure_is_not_completion(self):
         self.configure_native()
-        with patch("engineering.services.planner.execute_native", side_effect=ValueError("native failed")):
+        with patch("engineering.simulation.renode_provider.execute_native", side_effect=ValueError("native failed")):
             with self.assertRaisesRegex(ValueError, "native failed"):
                 self.session.run_batch()
         self.assertEqual(self.session.observe()["state"], "FAILED")

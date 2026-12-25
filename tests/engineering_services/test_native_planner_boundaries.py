@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-import hashlib
-import json
+"""Boundaries of the bounded native-step runner and the Z1-001 retired package direction.
+
+The provider classes this file used to exercise live in `engineering.simulation.renode_provider`
+since Z1-001; only the runner, whose `subprocess.Popen` site is tracked by
+`tests/test_tooling_layout.py::BoundedProcessTests`, stays here.
+"""
+import itertools
 import os
 import sys
 import unittest
@@ -9,6 +14,12 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from engineering.services import planner
+from engineering.tooling.architecture import package_layering as gate
+
+ROOT = Path(__file__).resolve().parents[2]
+RETIRED = gate.edge_key("services", "simulation")
+# The four packages the Z1-001 row names; `local_exchange <-> platform` was retired by PRD-063.
+BAND = ("local_exchange", "platform", "services", "simulation")
 
 
 class NativePlannerBoundaryTests(unittest.TestCase):
@@ -16,17 +27,17 @@ class NativePlannerBoundaryTests(unittest.TestCase):
         with TemporaryDirectory() as temp:
             root = Path(temp)
             log = root / 'logs' / 'native.log'
-            planner._run_native_command(
+            planner.run_native_command(
                 [sys.executable, '-c', 'print("synthetic fixture")'], root, os.environ.copy(), log)
             self.assertIn(b'synthetic fixture', log.read_bytes())
             with self.assertRaisesRegex(ValueError, 'failed with exit 7'):
-                planner._run_native_command(
+                planner.run_native_command(
                     [sys.executable, '-c', 'raise SystemExit(7)'], root, os.environ.copy(), log)
             with self.assertRaisesRegex(ValueError, 'could not start'):
-                planner._run_native_command([str(root / 'missing-executable')], root, os.environ.copy(), log)
+                planner.run_native_command([str(root / 'missing-executable')], root, os.environ.copy(), log)
             with patch.object(planner, 'MAX_NATIVE_LOG_BYTES', 4):
                 with self.assertRaisesRegex(ValueError, 'log exceeded'):
-                    planner._run_native_command(
+                    planner.run_native_command(
                         [sys.executable, '-c', 'print("long output")'], root, os.environ.copy(), log)
 
     def test_native_command_timeout_is_reported(self):
@@ -37,107 +48,81 @@ class NativePlannerBoundaryTests(unittest.TestCase):
             root = Path(temp)
             with patch.object(planner, 'NATIVE_STEP_TIMEOUT_SECONDS', 0.1):
                 with self.assertRaisesRegex(ValueError, 'timed out'):
-                    planner._run_native_command(
+                    planner.run_native_command(
                         [sys.executable, '-c', 'import time; time.sleep(10)'],
                         root, os.environ.copy(), root / 'timeout.log')
             self.assertTrue((root / 'timeout.log').is_file())
 
-    def test_native_admission_refuses_incomplete_setup(self):
-        with TemporaryDirectory() as temp:
-            root = Path(temp)
-            source, workspace, output = (root / name for name in ('source', 'workspace', 'output'))
-            provider = planner.NativeRenodeProvider()
-            def execute(out=output, scenario='DEMO-LIGHT-001', variant='baseline'):
-                return provider.execute_native(scenario, variant, source, workspace, out)
-            with self.assertRaisesRegex(ValueError, 'cannot execute'):
-                execute(scenario='unknown')
-            with self.assertRaisesRegex(ValueError, 'unavailable'):
-                execute()
-            source.mkdir()
-            workspace.mkdir()
-            with self.assertRaisesRegex(ValueError, 'west manifest'):
-                execute()
-            (workspace / '.west').mkdir()
-            zephyr = workspace / 'zephyr'
-            with patch.dict(os.environ, {'ZEPHYR_BASE': str(zephyr)}):
-                with self.assertRaisesRegex(ValueError, 'ZEPHYR_BASE'):
-                    execute()
-                zephyr.mkdir()
-                with self.assertRaisesRegex(ValueError, 'outside the source'):
-                    execute(source / 'output')
-                with self.assertRaisesRegex(ValueError, 'outside the Zephyr'):
-                    execute(workspace / 'output')
-                with patch.object(planner.shutil, 'which', return_value=None):
-                    with self.assertRaisesRegex(ValueError, 'must be installed'):
-                        execute()
-                with patch.object(planner.shutil, 'which', return_value='fixture-tool'):
-                    with self.assertRaisesRegex(ValueError, 'board model is missing'):
-                        execute()
-                    (source / 'simulation' / 'vehicle').mkdir(parents=True)
-                    board = source / 'simulation' / 'renode' / 'nucleo_h743zi.repl'
-                    board.parent.mkdir()
-                    board.write_text('fixture', encoding='utf-8')
-                    output.mkdir()
-                    with self.assertRaisesRegex(ValueError, 'already exists'):
-                        execute()
-            self.assertEqual(list(output.iterdir()), [])
 
-    def test_native_plan_retains_artifact_identities_and_refuses_missing_elf(self):
-        with TemporaryDirectory() as temp:
-            root = Path(temp)
-            source, workspace = root / 'source', root / 'workspace'
-            vehicle = source / 'simulation' / 'vehicle'
-            (vehicle / 'firmware').mkdir(parents=True)
-            (vehicle / 'vehicle.robot').write_text('fixture', encoding='utf-8')
-            board = source / 'simulation' / 'renode' / 'nucleo_h743zi.repl'
-            board.parent.mkdir()
-            board.write_text('fixture', encoding='utf-8')
-            (workspace / '.west').mkdir(parents=True)
-            (workspace / 'zephyr').mkdir()
-            output = root / 'output'
-            provider = planner.NativeRenodeProvider()
-            calls = []
+class RetiredServicesToSimulationTests(unittest.TestCase):
+    """Z1-001: the `services` -> `simulation` direction is retired and must stay retired.
 
-            def fixture_command(argv, cwd, env, log_path):
-                calls.append(tuple(argv))
-                log_path.write_text('synthetic process fixture', encoding='utf-8')
-                if 'build' in argv:
-                    elf = Path(argv[argv.index('-d') + 1]) / 'zephyr' / 'zephyr.elf'
-                    elf.parent.mkdir(parents=True)
-                    elf.write_bytes(b'fixture ELF')
-                else:
-                    for run in ('a', 'b'):
-                        capture_dir = Path(cwd) / 'build' / 'vehicle-evidence' / run
-                        capture_dir.mkdir(parents=True)
-                        for role in planner.NATIVE_ROLES:
-                            (capture_dir / (role + '.uart')).write_bytes((run + ':' + role).encode())
+    The pair used to be reciprocal -- 2 measured imports `services` -> `simulation` against 7 the
+    other way -- and the census recorded it as `mutual_debt`. Both statements sat in
+    `services/planner.py` and imported the Renode provider family, which is owned by
+    `engineering.simulation` (where `provider.py`, `native_progress.py`, `qemu_provider.py` and the
+    only production consumer `provider_session.py` already live). The classes moved; the runner
+    stayed, so `simulation` -> `services` remains and `services` -> `simulation` is gone.
 
-            with patch.dict(os.environ, {'ZEPHYR_BASE': str(workspace / 'zephyr')}), \
-                    patch.object(planner.shutil, 'which', return_value='fixture-tool'), \
-                    patch.object(planner, '_run_native_command', return_value=None):
-                with self.assertRaisesRegex(ValueError, 'did not produce the sensor ELF'):
-                    provider.execute_native('DEMO-LIGHT-001', 'baseline', source, workspace, root / 'failed')
-            with patch.dict(os.environ, {'ZEPHYR_BASE': str(workspace / 'zephyr')}), \
-                    patch.object(planner.shutil, 'which', return_value='fixture-tool'), \
-                    patch.object(planner, '_run_native_command', side_effect=fixture_command), \
-                    patch.object(planner.RenodeArtifactProvider, 'observe', return_value={'fixture': True}), \
-                    patch.object(planner, 'compare_replays', return_value={'fixture': True}):
-                report = planner.execute_native(provider, 'DEMO-LIGHT-001', 'baseline', source, workspace, output)
-            self.assertEqual(len(calls), 5)
-            self.assertEqual(report['acceptance'], 'NOT RUN')
-            self.assertEqual(set(report['firmware']), set(planner.NATIVE_ROLES))
-            self.assertEqual(report['firmware']['body']['sha256'], hashlib.sha256(b'fixture ELF').hexdigest())
-            self.assertEqual(report['capture_sha256']['b']['sensor'], hashlib.sha256(b'b:sensor').hexdigest())
-            self.assertEqual(json.loads((output / 'native-execution.json').read_text(encoding='utf-8')), report)
-            unsigned = dict(report)
-            digest = unsigned.pop('execution_sha256')
-            self.assertEqual(digest, planner.sha256_object(unsigned))
+    `build_model` labels every reciprocal pair it measures as `mutual_debt`, so a later
+    `package-layering --update` re-admits a re-formed edge without anyone deciding to. These
+    assertions therefore refuse the edge against the tree before any re-publication.
+    """
 
-    def test_native_dispatch_rejects_non_native_and_invalid_variant(self):
-        with self.assertRaisesRegex(ValueError, 'not admitted'):
-            planner.execute_native(planner.RecordedRenodeProvider(), 'DEMO-LIGHT-001', 'baseline', '.', '.', '.')
-        with self.assertRaisesRegex(ValueError, 'unknown scenario variant'):
-            planner.execute_native(planner.NativeRenodeProvider(), 'DEMO-LIGHT-001', 'invalid', '.', '.', '.')
+    @staticmethod
+    def cycles(counts):
+        """Package-level directed cycles of length <= 4 inside BAND, each ring counted once."""
+        edges = {gate.edge_endpoints(key) for key in counts}
+        nodes = sorted({package for pair in edges for package in pair} & set(BAND))
+        outgoing = {node: {target for source, target in edges if source == node} for node in nodes}
+        found = set()
+        for start in nodes:
+            for length in (2, 3, 4):
+                for tail in itertools.permutations([n for n in nodes if n != start], length - 1):
+                    ring = (start,) + tail
+                    if all(ring[index + 1] in outgoing[ring[index]]
+                           for index in range(len(ring) - 1)):
+                        if start in outgoing[ring[-1]]:
+                            found.add(min(ring[index:] + ring[:index]
+                                          for index in range(len(ring))))
+        return found
+
+    def test_the_retired_direction_is_absent_from_the_tree(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        self.assertEqual(counts.get(RETIRED, 0), 0,
+                         "a new `services` -> `simulation` import statement appeared: "
+                         + ", ".join(sorted(counts)))
+        self.assertNotIn(("services", "simulation"),
+                         [tuple(sorted(pair)) for pair in gate.mutual_pairs(counts)])
+
+    def test_the_documented_model_no_longer_declares_the_pair_as_debt(self):
+        model = gate.load_model(ROOT / gate.MODEL_REL)
+        self.assertNotIn(RETIRED, model["edges"])
+        self.assertNotIn(["services", "simulation"],
+                         [sorted(pair["packages"]) for pair in model["mutual_pairs"]])
+        self.assertNotIn("| `services` | `simulation` |",
+                         "\n".join(gate.extract_block((ROOT / gate.DOC_REL).read_text(
+                             encoding="utf-8"))))
+
+    def test_the_band_cycle_count_is_below_its_pre_retirement_ceiling(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        measured = len(self.cycles(counts))
+        # Measured after the retirement: 15 package-level cycles of length <= 4 over the band
+        # became 11. A ceiling, because lowering it is the desired direction; the pre-retirement
+        # count was 15 and any new reciprocal edge inside the band pushes it back up.
+        self.assertLessEqual(measured, 11,
+                             f"band cycles of length <=4 grew to {measured}; the retired pair is "
+                             "re-forming")
+        forged = dict(counts, **{RETIRED: 1})
+        self.assertGreater(len(self.cycles(forged)), measured,
+                           "the negative control no longer distinguishes the retired edge: the "
+                           "cycle census measures nothing")
+        self.assertIn(("services", "simulation"),
+                      [tuple(sorted(pair)) for pair in gate.mutual_pairs(forged)])
+
+    def test_module_level_graph_remains_acyclic(self):
+        self.assertEqual(gate.module_cycles(gate.module_graph(ROOT / gate.SRC)), [])
+
 
 if __name__ == "__main__":
     unittest.main()
