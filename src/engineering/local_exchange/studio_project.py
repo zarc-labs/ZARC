@@ -20,9 +20,10 @@ import sys
 # checkout that README.md names.
 
 from .serialization import canonical_bytes, duplicate_key_rejector
+from engineering.output_policy import checkout_root
 
 SCHEMA = "zarc.local-studio-project/1"
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = checkout_root(__file__)
 SHA = re.compile(r"[0-9a-f]{40}")
 HASH = re.compile(r"[0-9a-f]{64}")
 

@@ -11,8 +11,9 @@ import tempfile
 from .reference_graph_campaign import run_reference_graph
 from .reference_topology import fingerprint
 from .reference_vehicle_demo import build_demo, run_demo
+from engineering.output_policy import checkout_root
 
-SOURCE = Path(__file__).resolve().parents[3] / "simulation/vehicle/reference_host_model.c"
+SOURCE = checkout_root(__file__) / "simulation/vehicle/reference_host_model.c"
 # Explicit fixed input order; state prefix only for stateful fixture roles.
 STATE = {"motor": ("speed",), "bms": ("soc",)}
 

@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
+from engineering.output_policy import checkout_root
 from engineering.oaif2.canonical import MAX_BYTES, canonical_file, load_document
 
 PIN_SCHEMA_ID = "zarc.oaif-candidate-pin/1"
@@ -40,7 +41,7 @@ FETCH_TIMEOUT_SECONDS = 180
 UNRESOLVED = "UNRESOLVED"
 RESOLVED = "RESOLVED"
 SIBLING_ROOTS = ("../OAIF", "../../OAIF")
-WORKTREE = Path(__file__).resolve().parents[3]
+WORKTREE = checkout_root(__file__)
 PIN_PATH = WORKTREE / "docs" / "governance" / "oaif-2-0-0-candidate-pin.json"
 CANONICAL_RULES = (
     "UTF-8",

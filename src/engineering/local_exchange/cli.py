@@ -21,8 +21,9 @@ from .report import build_execution_record, write_records
 from .trace import build_trace
 from .validate import validate_workspace
 from .verify_package import verify_package
+from engineering.output_policy import checkout_root
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = checkout_root(__file__)
 FIXTURES = ROOT / "tests" / "fixtures" / "local-engineering"
 DEFAULT_WORKSPACE = FIXTURES / "supplier-workspace"
 

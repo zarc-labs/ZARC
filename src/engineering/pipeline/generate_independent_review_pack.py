@@ -11,7 +11,9 @@ import re
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+from engineering.output_policy import checkout_root
+
+ROOT = checkout_root(__file__)
 REQ = Path("docs/requirements")
 ARC = Path("docs/architecture")
 

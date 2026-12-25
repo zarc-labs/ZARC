@@ -9,8 +9,9 @@ import tempfile
 
 from .reference_topology import fingerprint
 from .reference_vehicle_demo import build_demo, run_demo
+from engineering.output_policy import checkout_root
 
-SOURCE = Path(__file__).resolve().parents[3] / "simulation/vehicle/reference_target_vectors.c"
+SOURCE = checkout_root(__file__) / "simulation/vehicle/reference_target_vectors.c"
 ROLES = ("sensor", "brake", "steering", "adas", "vcu", "motor", "bms", "charger", "thermal",
          "zone_fl", "body", "zone_fr", "zone_rr", "zone_rl", "gateway", "diagnostic", "central",
          "infotainment", "cluster", "telematics", "observer")

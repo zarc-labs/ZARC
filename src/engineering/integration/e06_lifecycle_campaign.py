@@ -46,7 +46,9 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from engineering.output_policy import checkout_root
+
+REPO_ROOT = checkout_root(__file__)
 
 PLAN_STAGE_TARGET = 21
 REGISTERED_STAGE_COUNT = 19

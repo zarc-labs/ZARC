@@ -8,12 +8,14 @@ import re
 from importlib import metadata
 from pathlib import Path
 
+from engineering.output_policy import checkout_root
+
 # The single authoritative product-version declaration for ZARC is the
 # ``version`` key of the ``[project]`` table in ``pyproject.toml``. Nothing in
 # this package restates it; the value below is derived. Consumers may override
 # the module attribute (tests do this to prove tamper detection), so it is a
 # plain assignment rather than a read-only property.
-_AUTHORITY = Path(__file__).resolve().parents[3] / "pyproject.toml"
+_AUTHORITY = checkout_root(__file__) / "pyproject.toml"
 _PROJECT_VERSION_RE = re.compile(r"\s*version\s*=\s*[\"'](?P<version>[^\"']*)[\"']\s*$")
 _PROJECT_NAME_RE = re.compile(r"\s*name\s*=\s*[\"'](?P<name>[^\"']*)[\"']\s*$")
 _DISTRIBUTION = "zarc-engineering"
