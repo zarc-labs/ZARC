@@ -31,6 +31,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from engineering.output_policy import Refusal, is_checkout
 from engineering.tooling import output_bounded
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -44,6 +45,17 @@ WORD_LIMIT = 3
 
 
 def tracked_python(directory: str) -> list[Path]:
+    """The tracked sources under ``directory``, refused namingly when there is no repository.
+
+    Outside a checkout ``git ls-files`` answers non-zero, and the raw ``CalledProcessError`` was the
+    whole report an installed surface printed for `zarc quality raise-message-census`.
+    """
+    if not is_checkout(ROOT):
+        raise Refusal("engineering.tooling.quality.raise_message_census",
+                      "the census walks the Git index of this repository, which the installed wheel "
+                      "does not carry",
+                      expected="a run from a full source checkout of ZARC, or "
+                               "engineering.output_policy.CHECKOUT_ROOT set to one")
     out = output_bounded(["git", "ls-files", directory], cwd=ROOT, timeout=GIT_TIMEOUT_SECONDS)
     return [ROOT / item for item in out.split() if item.endswith(".py")]
 
