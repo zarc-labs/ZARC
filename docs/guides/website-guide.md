@@ -151,3 +151,10 @@ R35 model load rest on a loader-time execution check plus a name-by-name API-sur
 UMD notice until this change is folded and published. Whether the UMD bundle leaves the repository at
 all is a reference-studio decision, not a portal one.
 
+One behaviour changes with the packaging: the two deferred classic scripts used to be fetched side by
+side, whereas the bundle is now discovered from `lab.js`, so its download starts one parse later. No
+`<link rel="modulepreload">` was added, because that hop is unmeasured here — if the laboratory's start
+time matters to anyone, measure it against the published page first. A device without WebGL still gets
+the vendored build's own `THREE.WebGLRenderer: Error creating WebGL context.` notice at run time; that
+call site is identical in the UMD build this replaced and is not the deprecation this section is about.
+
