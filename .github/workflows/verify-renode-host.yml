@@ -36,7 +36,7 @@ jobs:
           python -m pip install --disable-pip-version-check --no-deps \
             --report "$RUNNER_TEMP/ci-python-tools-install.json" \
             -r "$GITHUB_WORKSPACE/.github/dependencies/ci-python-tools-requirements.txt"
-          PYTHONPATH=src python -B -m pytest simulation --collect-only -q
+          PYTHONPATH="$GITHUB_WORKSPACE/src" python -B -m pytest simulation --collect-only -q
       - run: python -m unittest discover -s simulation/renode -p 'test_*.py' -v
       # Execution gate for the simulation suites the step above only imports.
       # `pytest simulation --collect-only` constructs the modules and reports
@@ -69,7 +69,7 @@ jobs:
       # installed by the root collection gate step.
       - name: Execute virtual-lab pytest-function suites
         run: |
-          PYTHONPATH=src python -m pytest -q \
+          PYTHONPATH="$GITHUB_WORKSPACE/src" python -m pytest -q \
             simulation/virtual-lab/tests/test_sensor_models.py \
             simulation/virtual-lab/tests/test_actuator_models.py \
             simulation/virtual-lab/tests/test_peripheral_models.py \

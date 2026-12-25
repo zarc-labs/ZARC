@@ -182,7 +182,7 @@ jobs:
           fetch-depth: 1
       - name: Require every admitted verification call to succeed
         env:
-          PYTHONPATH: src
+          PYTHONPATH: ${{ github.workspace }}/src
         run: |
           python3 - <<'PY'
           import json

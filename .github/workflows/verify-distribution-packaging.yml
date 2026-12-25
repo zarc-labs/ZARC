@@ -340,11 +340,33 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/provenance
+          # Full-coverage manifest, workspace-root relative: keeps the sbom digests
+          # that ship in the other artifact, and is verified in place from the build
+          # root exactly as it was before finding X2::X2-003 was filed.
           find build/dist build/dist-repeat build/sbom -type f \
-            | LC_ALL=C sort | xargs -r sha256sum > build/provenance/SHA256SUMS.tmp
+            | LC_ALL=C sort | xargs -r sha256sum > build/provenance/SHA256SUMS.workspace.tmp
+          mv build/provenance/SHA256SUMS.workspace.tmp build/provenance/SHA256SUMS.workspace
+          test -s build/provenance/SHA256SUMS.workspace
+          sha256sum --check --status build/provenance/SHA256SUMS.workspace
+          wc -l < build/provenance/SHA256SUMS.workspace
+          # Artifact-extraction-root relative manifest (finding X2::X2-003). The
+          # certified-distribution upload lists five paths all under build/, so
+          # upload-artifact takes their least common ancestor `build/` as the
+          # artifact root: the unpacked zip carries dist/, dist-repeat/,
+          # provenance/ and the two build-record files at its root. The old
+          # SHA256SUMS named the same members with a `build/` prefix, which no
+          # consumer can resolve after extraction (measured: all 8 listed files
+          # unreadable in the unpacked artifact). SHA256SUMS now names exactly the
+          # members that ship inside the artifact it is shipped in, relative to
+          # that artifact's extraction root, so `sha256sum --check` works from
+          # there; the in-place check below runs from build/, the same root.
+          ( cd build \
+            && { find dist dist-repeat -type f; \
+                 printf '%s\n' certified-build-env-freeze.txt certified-build-env-install.json; } \
+              | LC_ALL=C sort | xargs -r sha256sum > provenance/SHA256SUMS.tmp )
           mv build/provenance/SHA256SUMS.tmp build/provenance/SHA256SUMS
           test -s build/provenance/SHA256SUMS
-          sha256sum --check --status build/provenance/SHA256SUMS
+          ( cd build && sha256sum --check --status provenance/SHA256SUMS )
           wc -l < build/provenance/SHA256SUMS
           ssh-keygen -t ed25519 -N '' -q -C "zarc-ci-ephemeral" -f "$RUNNER_TEMP/ephemeral-signing"
           printf 'zarc-ci %s\n' "$(ssh-keygen -y -f "$RUNNER_TEMP/ephemeral-signing")" \
@@ -411,10 +433,71 @@ jobs:
             echo "Build backend: setuptools ${BUILD_BACKEND_PIN:-unresolved} (declared pin, verified against the certified environment and against every lock under .github/dependencies by tests.test_distribution_packaging.BuildBackendAgreementTests)"
             echo "SOURCE_DATE_EPOCH: ${SOURCE_DATE_EPOCH:-unset}"
             echo "Reproducibility: two PEP 517 builds of this revision; their comparison is the 'Compare the repeated build byte for byte' step (cmp) plus ReproducibleArtifactTests, which runs with ZARC_CERTIFIED_DIST/ZARC_REPEAT_DIST pointing at those two build trees. A failing comparison fails this job; the status line below is the authority for the outcome."
-            echo "Certified artifacts: certified-distribution artifact (wheel built from the sdist by python -m build, built twice for the reproducibility proof), with build/provenance/SHA256SUMS."
+            echo "Certified artifacts: certified-distribution artifact (wheel built from the sdist by python -m build, built twice for the reproducibility proof), with build/provenance/SHA256SUMS (paths relative to the artifact extraction root, verified from the unpacked artifact by the artifact-provenance job) and build/provenance/SHA256SUMS.workspace (full workspace-root coverage including the sbom tree)."
             echo "Dependency inventories: dependency-sbom artifact (CycloneDX 1.5, partial; see sbom-scope.json for what each inventory omits)."
             echo "Signing, provenance attestation, publication: NOT CONFIGURED; the digest manifest is signed only with a key generated and discarded inside this job, so the digests are unsigned. See build/provenance/signature-status.json."
             echo "Installation, runtime behaviour, independent qualification and product acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Finding X2::X2-003: the digest manifest used to be checked only from the build
+  # root, before the artifact was assembled, so nothing ever proved the shipped
+  # provenance/SHA256SUMS matched the shipped bytes. This job fetches the assembled
+  # certified-distribution artifact (actions/download-artifact unpacks the very zip
+  # the download API serves) and checks every manifest entry from the extraction
+  # root. It then proves the check is a gate, not a ceremony, by sabotaging two
+  # scratch copies of the unpacked tree — one member changed by one byte, one member
+  # removed — and demanding both fail the check. Either sabotage passing fails the
+  # job, so a green run has seen this gate reject a broken artifact.
+  artifact-provenance:
+    name: Verify the shipped digest manifest from the unpacked artifact
+    needs: boundary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the assembled certified distribution
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: certified-distribution
+          path: build/unpacked
+      - name: Check the shipped manifest from the extraction root
+        run: |
+          set -euo pipefail
+          test -s build/unpacked/provenance/SHA256SUMS
+          ( cd build/unpacked && sha256sum --check --status provenance/SHA256SUMS )
+          echo "OK: every manifest entry resolves and matches inside the unpacked artifact"
+          wc -l < build/unpacked/provenance/SHA256SUMS
+          for sabotage in corrupt missing; do
+            scratch="$(mktemp -d)"
+            cp -a build/unpacked/. "$scratch/"
+            victim="$(cd "$scratch" && awk 'NR==1 {sub(/^\*/,"",$2); print $2}' provenance/SHA256SUMS)"
+            if [ -z "$victim" ]; then
+              echo "FAIL: the manifest names no members; the sabotage proves nothing" >&2
+              rm -rf "$scratch"
+              exit 1
+            fi
+            if [ "$sabotage" = corrupt ]; then
+              printf x >> "$scratch/$victim"
+            else
+              rm "$scratch/$victim"
+            fi
+            if ( cd "$scratch" && sha256sum --check --status provenance/SHA256SUMS ); then
+              echo "FAIL: the check passed an artifact with a $sabotage member" >&2
+              rm -rf "$scratch"
+              exit 1
+            fi
+            rm -rf "$scratch"
+            echo "OK: the gate rejects a $sabotage artifact member"
+          done
+      - name: Record the post-assembly provenance verification scope
+        if: always()
+        run: |
+          {
+            echo "## Artifact provenance verification (post-assembly)"
+            echo "Artifact: certified-distribution, fetched after the boundary job assembled and uploaded it; the download action unpacks the same zip the REST download serves."
+            echo "Manifest: provenance/SHA256SUMS, paths relative to the artifact extraction root; every entry verified with sha256sum --check --status from that root, which fails on any unreadable or mismatched entry."
+            echo "Negative controls run in this job: a one-byte change and a removed member, each required to fail the check; a passing sabotage fails the job."
+            echo "Unsigned as before: the boundary job still signs and discards its ephemeral key (see provenance/signature-status.json)."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
