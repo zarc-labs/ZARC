@@ -27,7 +27,7 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 | **Integrity Controls** | Cryptographic digests check byte integrity against a trusted reference; authenticity requires an independently trusted signature or provenance |
 | **Scope Boundaries** | Clear separation of producer and recipient authority |
 | **Portable Runtime** | Cross-platform verification without tool lock-in |
-| **Verification Fixtures** | Renode, QEMU, and SIL Kit integration |
+| **Verification Fixtures** | Candidate Renode, QEMU and SIL Kit fixtures; integration for development only — 0 of the 43 claims in `simulation/evidence-claims.json` carry an in-tree artifact binding and 2 carry an external CI run binding, so no retained execution evidence exists |
 
 ## Current Status
 
@@ -40,6 +40,24 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 | Implementation | **CANDIDATE** | H0 prototype exists; see [integration status](../verification/integration-status.md) |
 | Product acceptance | **NOT RUN** | Development results are not recipient acceptance |
 | Conformance | **C0** | Candidate level |
+| Virtual verification | **NOT RUN** | `0/12` VHL completion criteria established; Renode/QEMU/SIL Kit fixtures are Linux-only candidates with no retained execution evidence |
+
+The requirements row above restates `docs/requirements/requirements.csv` and
+`docs/requirements/clauses.csv`, and the register verifier is the authority for the approval
+state. `PYTHONPATH=src python -B -m engineering requirements verify` prints, verbatim:
+
+> Approval: PENDING; trust anchor: EMPTY (anchor at .github/allowed-signers/requirements admits no key for namespace zarc-requirements-approval); signature check: NOT RUN (no signature to check while the approval is pending); acceptance: NOT RUN.
+
+and separately records that "Register and trace Evidence stay NOT RUN in both states, and no
+document text, including an APPROVED record, promotes them".
+
+The virtual-verification row restates
+`python -B -m engineering.tooling.simulation.vhl_completion_dashboard --vhl-dir simulation/virtual-lab`,
+which reports `"completion": "0/12"` and `Full-scope verdict: BLOCKED; acceptance NOT RUN.` at this
+revision, and `simulation/evidence-claims.json`, whose `retention_summary` records
+`in_tree_artifact_bindings: 0` and `external_ci_run_bindings: 2` over 43 claims. Its unresolved blocker
+states that "the Linux lab campaign has not been demonstrated once with retained evidence".
+`tests/test_overview_claims.py` re-derives each of these figures from the same records.
 
 The architecture counts above are the inventory under `docs/architecture/`: 28 numbered chapter files
 (the sequence skips 18 and 19) and 20 decision records under `adr/`. The deliverable register in the
