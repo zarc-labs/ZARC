@@ -319,5 +319,122 @@ class CoverageTests(unittest.TestCase):
                         "so a file that states no licence would be certified only after merge")
 
 
+class VendoredAssetProvenanceTests(unittest.TestCase):
+    """The vendored web bundles must be identified by their own bytes (PRD-188).
+
+    The OpenChain candidate inventory carried these three paths with a git blob and
+    `resolved_inventory: "NOT ESTABLISHED"` and nothing else: no upstream release, no
+    download origin, no digest of the shipped bytes. Two of those gaps are closable from
+    the files themselves — `three.min.js` declares `const e="160"` and exports it as
+    `THREE.REVISION`, and `gltf-loader.min.js` opens with an `r160` header — so this suite
+    pins the record to the bytes. The remaining gap, a byte-for-byte comparison against the
+    upstream download, is stated as NOT VERIFIED in the record: making it VERIFIED requires
+    fetching an upstream asset, and this lane was told not to do that without saying so.
+    The deprecation warning the published page emits is also recorded rather than fixed here,
+    because silencing it means replacing the UMD bundle with an ES-module build.
+    """
+
+    ROOT = Path(__file__).resolve().parents[1]
+    INVENTORY = ROOT / "docs/compliance/openchain/dependency-inventory-candidate.json"
+    VENDOR = ROOT / "website" / "vendor"
+
+    def setUp(self):
+        import hashlib
+        self.hashlib = hashlib
+        document = json.loads(self.INVENTORY.read_text(encoding="utf-8"))
+        self.entries = {e["path"]: e for e in document["entries"]
+                        if e["path"].startswith("website/vendor/")}
+        self.assertTrue(self.entries, "the inventory carries no vendored web asset at all")
+        self.on_disk = sorted((p.relative_to(self.ROOT).as_posix()
+                               for p in self.VENDOR.iterdir()))
+
+    def test_every_vendored_file_has_an_inventory_row(self):
+        self.assertEqual(sorted(self.entries), self.on_disk,
+                         "website/vendor changed population without the dependency "
+                         "inventory changing with it")
+
+    def test_recorded_digests_are_the_shipped_bytes(self):
+        for path, row in self.entries.items():
+            raw = (self.ROOT / path).read_bytes()
+            self.assertEqual(row["sha256"], self.hashlib.sha256(raw).hexdigest(), path)
+            self.assertEqual(row["bytes"], len(raw), path)
+            self.assertRegex(row["sha256"], r"^[0-9a-f]{64}$", path)
+            blob = subprocess.run(["git", "hash-object", path], cwd=self.ROOT,
+                                  capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(row["blob"], blob, f"{path} blob id drifted")
+
+    def test_recorded_revision_string_is_present_inside_each_bundle(self):
+        for path in ("website/vendor/three.min.js", "website/vendor/gltf-loader.min.js"):
+            row = self.entries[path]
+            self.assertRegex(row["upstream_release"], r"^r[0-9]+$", path)
+            self.assertTrue(row["revision_strings_in_file"],
+                            f"{path} names a release with no string a reader can check")
+            text = (self.ROOT / path).read_text(encoding="utf-8")
+            for needle in row["revision_strings_in_file"]:
+                self.assertIn(needle, text,
+                              f"{path} records {needle!r}, which the file no longer contains")
+            digits = row["upstream_release"][1:]
+            self.assertIn(digits, text,
+                          f"{path} is pinned to {row['upstream_release']} but carries no "
+                          f"{digits} anywhere; the pin was not read from the file")
+
+    def test_the_revision_claim_states_where_it_came_from(self):
+        for path in ("website/vendor/three.min.js", "website/vendor/gltf-loader.min.js"):
+            row = self.entries[path]
+            self.assertTrue(row.get("upstream_release_basis"),
+                            f"{path} asserts {row['upstream_release']} with no basis")
+            self.assertTrue(row.get("download_origin"), f"{path} names no upstream origin")
+            self.assertIn(row["upstream_release"], row["download_origin"],
+                          f"{path}: the origin does not name the recorded release")
+
+    def test_upstream_byte_identity_is_still_declared_unverified(self):
+        for path in ("website/vendor/three.min.js", "website/vendor/gltf-loader.min.js"):
+            claim = self.entries[path]["origin_verification"]
+            self.assertTrue(claim.startswith("NOT VERIFIED") or "verified" in claim.lower(),
+                            f"{path} made an unverifiable claim about its origin")
+            if claim.startswith("NOT VERIFIED"):
+                self.assertTrue("download" in claim or "fetch" in claim,
+                                f"{path} says NOT VERIFIED without naming what is missing")
+
+    def test_licence_notice_is_present_and_stays_a_range(self):
+        row = self.entries["website/vendor/three-license.txt"]
+        text = (self.ROOT / "website/vendor/three-license.txt").read_text(encoding="utf-8")
+        self.assertIn("The MIT License", text)
+        self.assertIn("Permission is hereby granted", text)
+        self.assertEqual(row["licence"], "MIT")
+        self.assertRegex(text, r"Copyright[^\n]*2010-2023",
+                         "the notice no longer carries the 2010-2023 range this record quotes")
+
+    def test_spdx_banner_accompanies_the_bundle(self):
+        text = (self.ROOT / "website/vendor/three.min.js").read_text(encoding="utf-8")
+        self.assertIn("SPDX-License-Identifier: MIT", text)
+
+    def test_published_deprecation_warning_is_recorded_while_the_bundle_is_loaded(self):
+        builder = (self.ROOT / "src/website/build.py").read_text(encoding="utf-8")
+        home = (self.ROOT / "src/website/overview.py").read_text(encoding="utf-8")
+        bundle = self.entries["website/vendor/three.min.js"]
+        self.assertIn('"vendor/three.min.js"', builder,
+                      "build.py no longer copies the bundle; update the inventory's "
+                      "published_surface statement instead of leaving this leg asserting a lie")
+        if "vendor/three.min.js" in home:
+            first = (self.ROOT / "website/vendor/three.min.js").read_text(encoding="utf-8")
+            self.assertTrue(first.startswith("console.warn("),
+                            "the bundle's first statement changed; the recorded console_warning "
+                            "field is now stale")
+            self.assertIn("console_warning", bundle,
+                          "the published page loads a bundle that warns on load, and the "
+                          "dependency inventory does not say so")
+            self.assertIn("deprecated", bundle["console_warning"])
+
+    def test_resolved_inventory_does_not_overstate(self):
+        for path, row in self.entries.items():
+            self.assertIn(row["resolved_inventory"],
+                          ("NOT ESTABLISHED", "PARTIALLY RESOLVED FROM THE FILE'S OWN BYTES"),
+                          f"{path} claims a resolution the record does not evidence")
+            if row["resolved_inventory"].startswith("PARTIALLY"):
+                self.assertTrue(row.get("remaining_gap"),
+                                f"{path} is only partially resolved but names no gap")
+
+
 if __name__ == "__main__":
     unittest.main()

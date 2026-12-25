@@ -36,20 +36,58 @@
     {
       "path": "website/vendor/gltf-loader.min.js",
       "blob": "82bc3e04445ae8cff7458656b24d99ed5c77db6a",
-      "resolved_inventory": "NOT ESTABLISHED"
+      "resolved_inventory": "PARTIALLY RESOLVED FROM THE FILE'S OWN BYTES",
+      "sha256": "49112aa6d607963c9717890bce7d3d7b7c1e20276981cc252a099cfa2b6c34b2",
+      "bytes": 52450,
+      "upstream_project": "three.js (mrdoob/three.js)",
+      "upstream_release": "r160",
+      "upstream_release_basis": "the file's own first line: /* three.js r160 GLTFLoader and BufferGeometryUtils, MIT. See three-license.txt. */",
+      "revision_strings_in_file": [
+        "three.js r160 GLTFLoader and BufferGeometryUtils, MIT. See three-license.txt."
+      ],
+      "licence": "MIT",
+      "licence_evidence": "header states MIT; the accompanying notice is website/vendor/three-license.txt",
+      "download_origin": "https://github.com/mrdoob/three.js/tree/r160/build (upstream release r160 build output)",
+      "origin_verification": "NOT VERIFIED - byte-for-byte confirmation against that origin requires fetching an upstream asset, which this lane was instructed not to do; the sha256 above is of the vendored bytes as committed, measured with sha256sum on 2026-12-25",
+      "exported_revision": "REVISION is re-exported from the destructured THREE namespace (REVISION:Wo), so it carries three.min.js's value rather than its own literal",
+      "published_surface": "src/website/build.py copies it to vendor/gltf-loader.min.js in every published page set",
+      "remaining_gap": "no upstream byte comparison, and no notice file naming the GLTFLoader/BufferGeometryUtils example sources"
     },
     {
       "path": "website/vendor/three-license.txt",
       "blob": "d07e209686512b9ac93d7df5481a4a6f622093e7",
-      "resolved_inventory": "NOT ESTABLISHED"
+      "resolved_inventory": "PARTIALLY RESOLVED FROM THE FILE'S OWN BYTES",
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "bytes": 1081,
+      "licence": "MIT",
+      "licence_note": "The notice's copyright line is a range, 'Copyright (c) 2010-2023 three.js authors', which does not by itself identify a release; the release now comes from the two bundles' own self-declared r160 rather than from the notice.",
+      "remaining_gap": "the copyright range still does not name a release; the sha256 recorded here is of the notice bytes as committed, measured 2026-12-25"
     },
     {
       "path": "website/vendor/three.min.js",
       "blob": "0c2f4ba351000d47f413873d8bb9c1a2f18cb37a",
-      "resolved_inventory": "NOT ESTABLISHED"
+      "resolved_inventory": "PARTIALLY RESOLVED FROM THE FILE'S OWN BYTES",
+      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+      "bytes": 669884,
+      "upstream_project": "three.js (mrdoob/three.js)",
+      "upstream_release": "r160",
+      "upstream_release_basis": "the bundle's own UMD factory declares const e=\"160\" and exports it as THREE.REVISION (t.REVISION=e), measured at byte offsets 570 and 657525 of the committed file",
+      "revision_strings_in_file": [
+        "const e=\"160\"",
+        "REVISION=e"
+      ],
+      "licence": "MIT",
+      "licence_evidence": "in-file banner: '@license / Copyright 2010-2023 Three.js Authors / SPDX-License-Identifier: MIT', plus website/vendor/three-license.txt",
+      "download_origin": "https://github.com/mrdoob/three.js/tree/r160/build/three.min.js (upstream release r160 build output)",
+      "origin_verification": "NOT VERIFIED - byte-for-byte confirmation against that origin requires fetching an upstream asset, which this lane was instructed not to do; the sha256 above is of the vendored bytes as committed, measured with sha256sum on 2026-12-25",
+      "published_surface": "src/website/build.py copies it to vendor/three.min.js and src/website/overview.py loads it with <script defer>",
+      "console_warning": "the file's FIRST statement (byte offset 0, line 1) is console.warn('Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. ...'), so every visitor of the published page gets that warning; removing it means replacing the UMD bundle with an ES-module build, which is a new upstream asset and therefore an owner/licensing decision rather than a lane edit",
+      "remaining_gap": "upstream release now self-declared and recorded (r160); byte comparison against the upstream download and the ES-module replacement remain open"
     }
   ],
   "distribution": "HOLD",
   "resolved_sbom": "NOT RUN",
-  "advisory_assessment": "NOT RUN"
+  "advisory_assessment": "NOT RUN",
+  "vendored_assets_measured_at": "2026-12-25",
+  "vendored_asset_method": "sha256sum over the committed files, git hash-object for the blob ids, and a byte-offset reading of each bundle's own self-declared revision; no upstream asset was downloaded in this change"
 }
