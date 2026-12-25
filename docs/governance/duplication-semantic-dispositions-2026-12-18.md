@@ -255,3 +255,57 @@ which is why `LITERAL_BASELINE = 41` is pinned by exact equality), and the row i
 `LEDGER` in the same commit.
 
 Review, approval and review_date: NOT RUN.
+
+---
+
+## Addendum (2026-12-25) — four `duplicate JSON field: ` copies converted by a same-package route
+
+Provenance: `DELEGATED_AGENT_ZARC_W8_ZARC_ERRMSG_2026-12-25`, lane `zarc.errmsg`, row Z2-007. This
+addendum corrects one sentence of the section above — "No survivor here can be converted inside a
+lane edit" — which was measured against *direct* helper imports only. A survivor whose refusal contract
+is already the helper's, and whose package already contains a module that imports the helper, can be
+converted for free by importing that module: the layering census counts cross-package import
+statements, and `tooling` -> `tooling` is one package
+(`tests/test_package_layering.py::test_same_package_relative_and_foreign_imports_are_not_counted`).
+
+Converted, each by deleting its body and importing
+`engineering.tooling.verification.source_quality.strict_object` (which *is*
+`duplicate_key_rejector(lambda key: "duplicate JSON field: " + key)`):
+
+| module | body removed | refusal before | refusal after |
+| --- | --- | --- | --- |
+| `tooling/pipeline/merge_assessment_batches.py` | `unique_fields` | `ValueError(f"duplicate JSON field: {key}")` | identical text, identical type |
+| `tooling/pipeline/reconcile_assessment_pins.py` | `strict_object` | `ValueError("duplicate JSON field: " + key)` | identical |
+| `tooling/pipeline/review_context_findings.py` | `strict_object` | `ValueError("duplicate JSON field: " + key)` | identical |
+| `tooling/verification/migration_references.py` | `strict_object` | `ValueError("duplicate JSON field: " + key)` | identical |
+
+`merge_assessment_batches` renders the key without quotes because JSON object keys are always `str`,
+so `f"{key}"` and `+ key` produce the same bytes; the converted hook was probed and refuses
+`duplicate JSON field: a`, exactly the string the deleted body produced. The four sites now share
+**one** implementation, which is what the row's impact paragraph asked for ("a caller cannot handle it
+uniformly").
+
+Measured with `tests.test_duplicate_key_rejector_ledger.census()` under
+`PYTHONPATH=src python` (host CPython 3.14.10, so a host-local reading): hand-written bodies
+**41 -> 38**, helper-routing modules **15 -> 15** (unchanged: the conversion adds no helper import),
+distinct refusal wordings **41 -> 41** (unchanged: every wording survives in the shared body). The
+shrink-only `LEDGER` table lost the four rows and gained
+`tooling/verification/source_quality.py: 1`, because the ledger attributes an imported hook to the
+module that writes the body. Group 1's 2026-12-18 objection to this exact merge — "coupling the audit
+library to the pipeline package for a seven-line idiom" — was written before the idiom had a canonical
+form; the coupling is now `tooling.pipeline` -> `tooling.verification` for a hook, cannot cycle
+(`source_quality.py` imports no `engineering.tooling` module), and removes four copies rather than
+adding one.
+
+Not converted, and why: the two Group 2 sites in the same wording family
+(`tooling/publication/check_terminology.py`, `tooling/evidence/quality_measurements.py`) refuse through
+a locally defined `require` and are adjudicated above as bounded offline readers, and
+`check_terminology.strict_object` is another module's import (`verify_review_inventory.py`), so it is a
+re-export to retire deliberately. `tooling/pipeline/reconcile_assessment_identities.py` (`unique`)
+refuses `duplicate JSON field {key!r}` — a different text — and is left as class **B**. The 15
+cycle-package survivors (`simulation` 10, `platform` 5) plus `integration/oaif_candidate/source.py`,
+`oaif2/canonical.py` and `local_exchange/studio_protocol.py` remain as recorded: they need either a
+`local_exchange` import statement (layering census, lead re-publication) or a contract the helper does
+not carry.
+
+Review, approval and review_date: NOT RUN.

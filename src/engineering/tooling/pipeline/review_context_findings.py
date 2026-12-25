@@ -8,6 +8,11 @@ import json
 from pathlib import Path
 import subprocess
 
+# [Z2-007] One shared duplicate-key rejection contract for the `tooling` package: `strict_object` is
+# built by engineering.local_exchange.serialization.duplicate_key_rejector and refuses
+# ValueError("duplicate JSON field: " + key), the same text and type as the body it replaces.
+from engineering.tooling.verification.source_quality import strict_object
+
 
 IDENTITY = ("path", "line", "column", "term", "file_sha256", "text_sha256")
 STATES = {"RETAIN", "REVISE", "UNRESOLVED"}
@@ -84,15 +89,6 @@ def reconcile(scan, decisions, revision_date, today):
             "limitations": ["Decision identities do not authenticate reviewers.",
                             "Retained findings do not establish whole-file or visual review.",
                             "Revisions require a new scan and review of changed inputs."]}
-
-
-def strict_object(pairs):
-    seen = {}
-    for key, value in pairs:
-        if key in seen:
-            raise ValueError("duplicate JSON field: " + key)
-        seen[key] = value
-    return seen
 
 
 def revision_date(root, commit, run=subprocess.run):

@@ -26,6 +26,10 @@ import sys
 from pathlib import Path
 
 from engineering.output_policy import resolve_report_path
+# [Z2-007] The duplicate-key rejection contract is shared, not re-written here: `strict_object` is
+# built by engineering.local_exchange.serialization.duplicate_key_rejector and refuses
+# ValueError("duplicate JSON field: " + key), the same text and type as the body it replaces.
+from engineering.tooling.verification.source_quality import strict_object
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 ASSESSMENTS_REL = "docs/design/engineering-services/implementation-assessments.json"
@@ -332,15 +336,6 @@ def build_report(root: Path, head: str, blobs: dict[str, str], records: list, li
 
 def write_json(path: Path, payload) -> None:
     path.write_bytes((json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
-
-
-def strict_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate JSON field: " + key)
-        result[key] = value
-    return result
 
 
 def read_json(path):
