@@ -80,6 +80,7 @@ EXPECTED_PACKAGES = frozenset({
     "engineering.tooling.simulation",
     "engineering.tooling.studio",
     "engineering.tooling.verification",
+    "engineering.tooling.verification.oaif200_inventory",
     "website",
     "website.locales",
 })
