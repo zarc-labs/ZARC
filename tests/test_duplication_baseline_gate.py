@@ -4,11 +4,27 @@
 Proves in both directions that .github/scripts/check_duplication_baseline.py
 fails on unaccounted cross-repository exact duplication and on invalid input,
 and passes on the reviewed baseline of this repository.
+
+The checker reports every refusal with the GitHub Actions workflow-command
+prefix "::error::" (.github/scripts/check_duplication_baseline.py:75,78). A test
+that calls gate.main() with the process stdout attached mints a real job-level
+error annotation on every CI run even though the test itself passes, which is
+how run 51725843215 came to log
+"duplication baseline gate input invalid: duplication report carries parse errors: ZARC/x.py"
+- a string that exists only in this file's negative-path fixture - while the
+verify-cross-repo-duplication job and its gate step were both green. So every
+main() call below is captured, and the captured text is asserted rather than
+discarded: the refusal wording stays pinned, the job log stays clean.
 """
+import contextlib
 import importlib.util
+import io
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -69,22 +85,90 @@ class DuplicationBaselineGateTests(unittest.TestCase):
                                         "parse_errors": []}, self.baseline)
 
     def run_checker(self, scan, baseline):
+        """Return (exit_code, stdout) with the checker's output held out of the job log."""
         with tempfile.TemporaryDirectory() as tmp:
             scan_path = Path(tmp) / "report.json"
             baseline_path = Path(tmp) / "baseline.json"
             scan_path.write_text(json.dumps(scan), encoding="utf-8")
             baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
-            return gate.main(["--report", str(scan_path), "--baseline", str(baseline_path)])
+            captured = io.StringIO()
+            with contextlib.redirect_stdout(captured):
+                code = gate.main(["--report", str(scan_path), "--baseline", str(baseline_path)])
+            return code, captured.getvalue()
 
     def test_main_exit_codes(self):
         accounted = self.baseline["zarc_paths"][0]
-        self.assertEqual(self.run_checker(report([["ZARC/" + accounted, "ZARC-Studio/" + accounted]]),
-                                          self.baseline), 0)
-        self.assertEqual(self.run_checker(
+        code, out = self.run_checker(
+            report([["ZARC/" + accounted, "ZARC-Studio/" + accounted]]), self.baseline)
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "cross-repo duplication baseline gate: within reviewed baseline\n")
+        code, out = self.run_checker(
             report([["ZARC/docs/new-copy.json", "ZARC-Studio/docs/new-copy.json"]]),
-            self.baseline), 1)
-        self.assertEqual(self.run_checker(report([], parse_errors=[{"path": "ZARC/x.py"}]),
-                                          self.baseline), 2)
+            self.baseline)
+        self.assertEqual(code, 1)
+        self.assertIn("::error::new cross-repository exact duplication outside the reviewed baseline",
+                      out)
+        self.assertIn("  docs/new-copy.json\n", out)
+        code, out = self.run_checker(report([], parse_errors=[{"path": "ZARC/x.py"}]),
+                                     self.baseline)
+        self.assertEqual(code, 2)
+        self.assertIn("::error::duplication baseline gate input invalid: "
+                      "duplication report carries parse errors: ZARC/x.py\n", out)
+        # A refusal of the input never also prints an offender list.
+        self.assertNotIn("  docs/new-copy.json", out)
+
+    def test_main_prints_nothing_unasked_for(self):
+        # Nothing may reach the job log except the one deliberate diagnostic line, so a
+        # passing gate run cannot colour the job red.
+        accounted = self.baseline["zarc_paths"][0]
+        code, out = self.run_checker(
+            report([["ZARC/" + accounted, "ZARC-Studio/" + accounted]]), self.baseline)
+        self.assertEqual(code, 0)
+        self.assertNotIn("::error::", out)
+        self.assertEqual(len(out.splitlines()), 1)
+
+
+class DuplicationGateLogHygieneTests(unittest.TestCase):
+    """Prove the gate's own regression cannot colour a green CI job red.
+
+    `::error::` is not decoration: on a GitHub Actions runner anything the test
+    process writes to stdout with that prefix becomes a job-level error
+    annotation, rendered in the log as `##[error]` and counted against the job.
+    Run 51725843215 carried two such annotations from this file's passing tests
+    (see the module docstring), which is what sent a lane hunting for a
+    duplication refusal that the retained artifact
+    `zarc-cross-repo-duplication-evidence` shows never happened
+    (parse_errors == [], both gate steps success).
+
+    This test therefore re-runs this module in a child interpreter and asserts
+    the child's real stdout/stderr carry no workflow command at all. In-process
+    `redirect_stdout` cannot prove that: a future method can call the checker
+    outside the helper. The child is marked with ZARC_DUP_GATE_CHILD so its own
+    copy of this test returns without recursing; everything else the child runs
+    is the same suite the workflow discovers.
+    """
+
+    CHILD_GUARD = "ZARC_DUP_GATE_CHILD"
+
+    def test_the_module_prints_no_workflow_commands_to_the_job_log(self):
+        if os.environ.get(self.CHILD_GUARD):
+            return
+        environment = dict(os.environ, PYTHONPATH=str(ROOT / "src"),
+                           **{self.CHILD_GUARD: "1"})
+        finished = subprocess.run(
+            [sys.executable, "-B", "-m", "unittest", "-v",
+             "tests.test_duplication_baseline_gate"],
+            cwd=ROOT, env=environment, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+            timeout=900, check=False)
+        output = finished.stdout or ""
+        self.assertEqual(finished.returncode, 0,
+                         "the duplication gate suite stopped passing: " + output[-4000:])
+        for command in ("::error::", "::warning::", "::notice::"):
+            self.assertNotIn(command, output,
+                             "this suite emits %s, so every CI run of it manufactures a "
+                             "job-level annotation: " % command + output[-4000:])
+        self.assertIn("OK", output, output[-4000:])
 
 
 class IntraRepoRejectorPopulationTests(unittest.TestCase):
