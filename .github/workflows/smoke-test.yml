@@ -68,6 +68,26 @@ jobs:
           python3 -m engineering publication build --output build/smoke-site
           python3 -m engineering publication verify build/smoke-site
 
+      - name: Compare the deployed portal against the admitted main revision
+        # Finding Z5::Z5-017: every portal check until now verified a site freshly
+        # built inside the job, so a green main said nothing about the public
+        # deployment. This step is `engineering.tooling.publication.verify_deployed_site`
+        # (shipped by 807b560f8, unit-tested in tests.test_site_verification.
+        # DeployedPortalFreshnessTests) first wired into CI. It runs on every push to
+        # main because main-verification.yml calls this workflow, and stays
+        # operator-runnable. The checker fetches the live portal with a bounded
+        # read-only GET, parses the zarc-source-revision meta tag and compares it to
+        # the admitted `origin/main` revision this checkout can see: exit 0 for
+        # `current` or drift inside the recorded 292-commit ratchet, exit 1 when the
+        # deployed revision is not an ancestor of main (foreign bytes) or exceeds the
+        # ratchet, exit 2 when the site or the marker is unreachable. Publication
+        # itself stays workflow_dispatch-only by owner decision (finding L-13); this
+        # gate records and bounds that lag instead of asserting freshness.
+        run: |
+          set -euo pipefail
+          python3 -m engineering.tooling.publication.verify_deployed_site \
+            | tee build/deployed-portal-check.json
+
       - name: Configure and build native host runtime
         run: |
           cmake -S src/runtime/core/tests -B build/smoke -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=OFF
@@ -90,7 +110,7 @@ jobs:
           {
             echo "## ZARC smoke test"
             echo "Revision: $(git rev-parse HEAD)"
-            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests."
+            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests, and one read-only comparison of the deployed portal against the admitted main revision (build/deployed-portal-check.json; foreign bytes, over-ratchet drift or an unreachable marker fail this job)."
             echo "Full requirements verification, virtual target qualification and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
