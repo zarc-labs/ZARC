@@ -108,6 +108,14 @@ TOOLS = {
     "licensing_inventory": Tool("verification", "engineering.tooling.verification.licensing_inventory", True),
     "repository_inventory": Tool("verification", "engineering.tooling.verification.repository_inventory", True),
     "migration_references": Tool("verification", "engineering.tooling.verification.migration_references", True),
+    # Reconciles the `pyproject.toml` declared version against the release-shaped tag
+    # namespace on origin and against the published Release record
+    # (`docs/governance/release-identity-2026-12-25.json`); a disagreement exits 1 unless a
+    # non-expired OPEN/OWNER deviation carries it. It is a record-and-refuse checker, never
+    # a release tool: it cannot tag, edit a Release, upload an asset or sign. The module has
+    # a top-level `__main__` guard and an argparse front end (`--record`, `--live`), so it is
+    # a real command; `--live` only reads the Releases API.
+    "verify_release_identity": Tool("verification", "engineering.tooling.verification.verify_release_identity", True),
     "acceptance_verdict": Tool("verification", "engineering.tooling.verification.acceptance_verdict", False),
     "ai_assessment_review": Tool("verification", "engineering.tooling.verification.ai_assessment_review", False),
     "branch_coverage_gate": Tool("verification", "engineering.tooling.verification.branch_coverage_gate", False),
