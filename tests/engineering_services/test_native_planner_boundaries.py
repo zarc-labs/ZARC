@@ -41,15 +41,18 @@ class NativePlannerBoundaryTests(unittest.TestCase):
                         [sys.executable, '-c', 'print("long output")'], root, os.environ.copy(), log)
 
     def test_native_command_timeout_is_reported(self):
-        # TIMING-DEPENDENT: the subject is that a real child process exceeding
-        # NATIVE_STEP_TIMEOUT_SECONDS is reported as timed out; the child's sleep
-        # is the deadline fixture, so no event or fake clock can replace it.
+        # Converted off the wall clock at Z4::Z4-024. The child used to run a 10 s sleep as its
+        # deadline fixture; it now blocks on an Event nobody ever sets, so it cannot finish before
+        # the timeout for any reason - the sleep's only role was "not yet", and an unset Event is
+        # that property without a clock read. The subject is unchanged: a live child exceeding
+        # NATIVE_STEP_TIMEOUT_SECONDS is reported as timed out, and that bound comes from the
+        # patched constant plus the runner's own bounded wait, not from a waited-out period.
         with TemporaryDirectory() as temp:
             root = Path(temp)
             with patch.object(planner, 'NATIVE_STEP_TIMEOUT_SECONDS', 0.1):
                 with self.assertRaisesRegex(ValueError, 'timed out'):
                     planner.run_native_command(
-                        [sys.executable, '-c', 'import time; time.sleep(10)'],
+                        [sys.executable, '-c', 'import threading; threading.Event().wait()'],
                         root, os.environ.copy(), root / 'timeout.log')
             self.assertTrue((root / 'timeout.log').is_file())
 

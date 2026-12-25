@@ -93,8 +93,6 @@ KERNEL_ACCOUNTING_READS = {
 
 # Relative to tests/. Each reason names what the wall clock is the subject OF.
 TIMING_DEPENDENT = {
-    "engineering_services/test_native_planner_boundaries.py":
-        "the child-process timeout report is the subject; the sleep is the deadline fixture",
     "local_exchange/test_studio_recording_gui.py":
         "opt-in Tk journey; ui.busy clears only while the event loop is pumped",
     "local_exchange/studio_recording_soak.py":
@@ -224,7 +222,10 @@ class TimingDependencyTests(unittest.TestCase):
     def test_converted_waits_stay_converted(self):
         # Suites converted off wall-clock waits at Z4::Z4-024 must not regress to a
         # literal sleep; this is the ratchet half of the registration equality above.
-        for relative in ("simulation/test_lockstep_native_campaign.py",
+        # `engineering_services/test_native_planner_boundaries.py` joined at wave 9: its child
+        # process now blocks on an Event that is never set instead of running a 10 s sleep.
+        for relative in ("engineering_services/test_native_planner_boundaries.py",
+                         "simulation/test_lockstep_native_campaign.py",
                          "simulation/test_multi_telemetry.py",
                          "simulation/test_observation_receiver.py",
                          "simulation/test_p01_live.py"):
