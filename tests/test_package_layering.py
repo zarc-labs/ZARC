@@ -2,6 +2,7 @@
 """Negative and positive cases for the package layering gate against the committed model."""
 import ast
 import functools
+import itertools
 import json
 from pathlib import Path
 import re
@@ -637,6 +638,104 @@ class RootModuleEdgeTests(unittest.TestCase):
                    and dotted.split(".")[1] in set(gate.package_names(self.SRC))),
             sorted(forged),
             "a synthetic second root edge was not distinguishable from the documented one")
+
+
+class RetiredPairTests(unittest.TestCase):
+    """PRD-063: the `local_exchange` -> `platform` direction is retired and must stay retired.
+
+    The pair used to be reciprocal -- 2 measured imports `local_exchange` -> `platform` against 17
+    the other way -- and the census recorded it as `mutual_debt`. Both statements imported the one
+    symbol `engineering.platform.oci_layout.json_object`; the exchange readers now compose the same
+    refusal contract from their own package's canonical duplicate-key helper
+    (`engineering.local_exchange.serialization.strict_json_object`), so the direction is gone,
+    `platform` -> `local_exchange` became `downward`, and no public symbol moved.
+
+    Why this leg exists separately from the census: `build_model` labels every reciprocal pair it
+    measures as `mutual_debt`, so re-running `package-layering --update` re-admits a re-formed edge
+    without anyone deciding to. That is the property PRD-063 reports. These assertions therefore
+    fail against the *tree*, before any re-publication, and the last one demonstrates the
+    re-admission so the weakness stays named rather than quietly relied on.
+    """
+
+    RETIRED = gate.edge_key("local_exchange", "platform")
+    MUTUAL_BAND = ("local_exchange", "platform", "services", "simulation")
+    # Measured after the retirement: 20 package-level cycles of length <=4 over the four packages
+    # became 15. A ceiling, because lowering it is the desired direction; the register's number was
+    # 20 and any new reciprocal edge anywhere in this band pushes it back up.
+    CYCLE_CEILING = 15
+
+    @classmethod
+    def cycles(cls, counts):
+        """Package-level directed cycles of length <= 4 inside the MUTUAL_BAND."""
+        edges = {gate.edge_endpoints(key) for key in counts}
+        nodes = sorted({package for pair in edges for package in pair} & set(cls.MUTUAL_BAND))
+        outgoing = {node: {target for source, target in edges if source == node} for node in nodes}
+        found = set()
+        for start in nodes:
+            for length in (2, 3, 4):
+                for tail in itertools.permutations([n for n in nodes if n != start], length - 1):
+                    ring = (start,) + tail
+                    if all(ring[index + 1] in outgoing[ring[index]]
+                           for index in range(len(ring) - 1)):
+                        if start in outgoing[ring[-1]]:
+                            found.add(min(ring[index:] + ring[:index]
+                                          for index in range(len(ring))))
+        return found
+
+    def test_the_retired_direction_is_absent_from_the_tree(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        self.assertEqual(counts.get(self.RETIRED, 0), 0,
+                         "a new `local_exchange` -> `platform` import statement appeared: "
+                         + ", ".join(sorted(counts)))
+
+    def test_the_documented_model_no_longer_declares_the_pair_as_debt(self):
+        model = gate.load_model(ROOT / gate.MODEL_REL)
+        self.assertNotIn(self.RETIRED, model["edges"])
+        self.assertNotIn(["local_exchange", "platform"],
+                         [sorted(pair["packages"]) for pair in model["mutual_pairs"]])
+        self.assertEqual(model["edges"][gate.edge_key("platform", "local_exchange")]["role"],
+                         gate.DOWNWARD)
+
+    def test_the_generated_census_block_documents_the_retirement(self):
+        _, counts, model = gate.check(ROOT)
+        block = "\n".join(gate.extract_block((ROOT / gate.DOC_REL).read_text(encoding="utf-8")))
+        self.assertEqual(block, "\n".join(gate.render_census_table(counts, model)))
+        self.assertNotIn("| `local_exchange` | `platform` |", block)
+        rows = [line for line in block.splitlines()
+                if line.startswith("| `platform` | `local_exchange` |")]
+        self.assertEqual(len(rows), 1, rows)
+        self.assertTrue(rows[0].endswith("| `downward` |"),
+                        f"the remaining direction is no longer one-directional: {rows[0]}")
+        self.assertNotIn("`local_exchange` <-> `platform`", block)
+
+    def test_the_band_cycle_count_sits_at_its_recorded_ceiling(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        measured = self.cycles(counts)
+        self.assertLessEqual(len(measured), self.CYCLE_CEILING,
+                             f"package-level cycles of length <=4 over {self.MUTUAL_BAND} grew to "
+                             f"{len(measured)}; the retired pair is re-forming")
+        self.assertLess(len(measured), 20,
+                        "the census is back at the pre-retirement count of 20")
+        self.assertEqual(len(self.cycles(dict(counts, **{self.RETIRED: 1}))), 20,
+                         "the negative control no longer distinguishes the retired edge: the "
+                         "cycle census measures nothing")
+
+    def test_module_level_graph_remains_acyclic(self):
+        self.assertEqual(gate.module_cycles(gate.module_graph(ROOT / gate.SRC)), [])
+
+    def test_a_re_formed_edge_is_a_finding_before_it_is_a_republished_pair(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        model = gate.load_model(ROOT / gate.MODEL_REL)
+        forged = dict(counts, **{self.RETIRED: 1})
+        errors = gate.compare(forged, model, [])
+        self.assertIn(f"undeclared import edge {self.RETIRED} (1 statement(s)): the documented "
+                      "model does not permit `local_exchange` to import `platform`", errors)
+        self.assertIn(("local_exchange", "platform"), gate.mutual_pairs(forged))
+        # And this is the weakness the row reports: the generator would classify the same edge as
+        # tolerated debt on the next `--update`, so the ceiling above is what refuses it.
+        rebuilt = gate.build_model(forged, gate.package_names(ROOT / gate.SRC), "fixture")
+        self.assertEqual(rebuilt["edges"][self.RETIRED]["role"], gate.MUTUAL_DEBT)
+        self.assertNotEqual(rebuilt, model)
 
 
 if __name__ == "__main__":

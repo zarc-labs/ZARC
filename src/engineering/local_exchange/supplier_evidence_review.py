@@ -1,7 +1,6 @@
 """Offline scoped supplier evidence and separately signed recipient decisions."""
 # SPDX-License-Identifier: Apache-2.0
-from .serialization import sha256_bytes, sha256_object
-from engineering.platform.oci_layout import json_object
+from .serialization import sha256_bytes, sha256_object, strict_json_object
 from engineering.services.composition import validate_exact_fields, is_valid_identifier
 from engineering.services.deployment import valid_digest
 from engineering.services.trust import verify_detached
@@ -23,7 +22,7 @@ def verify_supplier(data, signature, key, artifacts, policy, *, expected_policy_
             or not all(is_valid_identifier(x) for x in permitted) or len(set(permitted)) != len(permitted)):
         raise ValueError("invalid permitted item inventory")
     proof = verify_detached(data, signature, key, policy["supplier_key_sha256"])
-    package = json_object(data)
+    package = strict_json_object(data)
     validate_exact_fields(package, ("schema", "evidence_id", "supplier", "recipient", "scope",
                                     "source_decision", "competence_sha256", "independence_sha256", "items"))
     if (package["schema"] != "zarc.supplier-evidence/1"
@@ -66,7 +65,7 @@ def review_recipient(supplier_data, supplier_signature, supplier_key, artifacts,
     verified = verify_supplier(supplier_data, supplier_signature, supplier_key, artifacts, policy,
                                expected_policy_sha256=expected_policy_sha256)
     proof = verify_detached(decision_data, decision_signature, recipient_key, policy["recipient_key_sha256"])
-    decision = json_object(decision_data)
+    decision = strict_json_object(decision_data)
     validate_exact_fields(decision, ("schema", "evidence_id", "scope", "recipient",
                                      "package_sha256", "policy_sha256", "decision", "unresolved_gaps"))
     if (decision["schema"] != "zarc.recipient-evidence-decision/1"
