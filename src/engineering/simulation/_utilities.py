@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 import hashlib
 
+from engineering.platform.bounded_values import require_bounded_integer
+
 
 def require(condition, message):
     if not condition:
@@ -23,15 +25,6 @@ def exact(record, fields):
 
 DATA_URI_PREFIX = "data:application/octet-stream;base64,"
 
-
-def require_bounded_integer(value, low, high, message="invalid bounded integer"):
-    """One rule for a bounded integer: exact int type inside [low, high], else ValueError.
-
-    ``type(value) is not int`` is deliberate so a bool never passes as a number.
-    The refused value and the range are stated so the message identifies the field
-    without the caller having to reconstruct them.
-    """
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError(f"{message}: expected an integer in {low}..{high}, "
-                         f"got {repr(value)[:40]}")
-    return value
+# `require_bounded_integer` is imported above rather than defined here: the rule and its refusal
+# text are one contract shared with engineering.platform, so the simulation modules keep their
+# existing import path while a second copy stays out of the tree.

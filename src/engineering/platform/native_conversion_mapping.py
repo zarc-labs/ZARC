@@ -2,12 +2,10 @@
 """Compile the selected rational conversion contract into bounded native C data."""
 from math import gcd, lcm
 
-from engineering.simulation.signal_conversion import (
-    _integer, _ratio, _unit, convert_observation,
+from .signal_conversion_contract import (
+    require_int32 as _integer, require_ratio as _ratio, require_unit as _unit,
+    validate_conversion_mapping,
 )
-
-_FIXTURE = dict(version=1, producer="mapping_check", epoch=1, generation=0,
-                tick=0, value=0, quality=0, origin="fixture")
 
 
 def compile_mapping(mapping, unit_ids):
@@ -18,7 +16,11 @@ def compile_mapping(mapping, unit_ids):
     """
     if not isinstance(mapping, dict) or "source_unit" not in mapping:
         raise ValueError("invalid conversion mapping")
-    convert_observation(_FIXTURE, mapping, source_unit=mapping["source_unit"])
+    # This called convert_observation on a fixed quality-0 fixture. That record is a constant the
+    # observation validator accepts, and a quality-0 record short-circuits before any arithmetic,
+    # so the probe could only ever surface the mapping refusals -- which is exactly what
+    # validate_conversion_mapping performs, in the same order and with the same texts.
+    validate_conversion_mapping(mapping, source_unit=mapping["source_unit"])
     if not isinstance(unit_ids, dict) or not 1 <= len(unit_ids) <= 256:
         raise ValueError("invalid unit registry")
     for name, identity in unit_ids.items():
