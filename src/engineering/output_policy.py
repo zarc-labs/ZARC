@@ -282,3 +282,65 @@ def require_checkout(start=None) -> Path:
     if found is not None:
         return found
     raise CheckoutRequiredError(CHECKOUT_DIAGNOSTIC.format(origin=origin))
+
+
+# ---------------------------------------------------------------------------------------------
+# The actionable-refusal pattern [Z2-004].
+#
+# The register row measured 1,522 raises in `src/engineering` whose whole message is a short noun
+# phrase -- `ValueError('frame size')`, `ValueError('missing system')` -- so the engineer running a
+# refused campaign or an interchange import has to open the source to learn which field was bad and
+# what would have been accepted. `integration/oaif_candidate/contract.py` already had the answer as
+# `ContractRefusal(where, message, rule)`, which renders `facets.trust: unknown facet(s) [...]
+# [OAIF2-004]`; it was written once and used in that one module. This is that pattern lifted to a
+# place every package may adopt.
+#
+# Why it lives in a root module and not in a package: `tests/test_package_layering.py` compares the
+# tree's cross-package import-statement counts against `docs/architecture/package-layering.json`,
+# and a root-level file is outside that census -- `CensusTests.test_files_outside_packages_own_no_edges`
+# fixes the rule and `tests/test_checkout_anchor_ledger.py` relies on the same property for the
+# checkout helper. So importing this from `simulation`, `platform` or `tooling` moves no pinned edge
+# count, which is what makes a wide adoption possible without a census re-publication. (Adding an
+# *import* here would not be free: `RootModuleEdgeTests` pins this file's own import inventory line
+# by line, so the pattern below is built from builtins alone.)
+# ---------------------------------------------------------------------------------------------
+
+
+class Refusal(ValueError):
+    """A refusal that names the location, the reason, the expectation and the rule.
+
+    ``where`` is the field path or document location that was refused (``"SystemStructure.ssd:
+    /System"``, ``"buffers[0].byteLength"``), never the caller's prose. ``reason`` says what was
+    wrong. ``expected`` states the condition that would have been accepted, quoting the offending
+    value where it is bounded and non-secret -- that is the half that makes a message actionable
+    rather than merely locatable. ``rule`` carries a document or schema id when one exists, so the
+    reader can look the constraint up instead of reading this source.
+
+    Subclasses :class:`ValueError` because every short message this replaces was a ``ValueError``,
+    and callers that already handle a bad argument must keep handling it.
+    """
+
+    def __init__(self, where, reason, *, expected="", rule=""):
+        location = str(where or "$")
+        text = f"{location}: {reason}"
+        if expected:
+            text += f"; expected {expected}"
+        if rule:
+            text += f" [{rule}]"
+        super().__init__(text)
+        self.where = location
+        self.reason = str(reason)
+        self.expected = str(expected)
+        self.rule = str(rule)
+
+
+def require(condition, where, reason, *, expected="", rule="") -> None:
+    """Guard form of :class:`Refusal`: pass when ``condition`` holds, refuse namingly when not.
+
+    Matches the repository-wide ``require(condition, detail)`` convention, with the location and the
+    expectation as separate arguments so the rendered text cannot lose either of them. Note that the
+    arguments are evaluated before the call, like every other Python function: a site on an unbounded
+    loop that builds a long ``expected`` should test the condition itself and raise lazily.
+    """
+    if not condition:
+        raise Refusal(where, reason, expected=expected, rule=rule)

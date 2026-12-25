@@ -1,0 +1,193 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Pin the actionable-refusal pattern, the converted subset, and the counted remainder [Z2-004].
+
+The register row (PRD-191) measured 1,522 raises in `src/engineering` whose whole message was a
+short noun phrase with no field, no value and no next step. Two things about that number matter
+here. It is a *family*, so the deliverable is one shared pattern plus a named subset converted plus
+a count of what is left -- not a sweep. And the row's own "worst instances" list has already been
+repaired on this estate: `tests/test_raise_message_census.py::RetiredMessageTests` pins those six
+call sites, so this file does not re-prove them.
+
+What this gate holds:
+
+1. `engineering.output_policy.Refusal` / `require` render the location, the reason, the expectation
+   and (optionally) a rule id, and stay `ValueError`s so existing handlers keep working.
+2. The pattern lives in a root module, which `tests/test_package_layering.py`'s census ignores, so
+   a package adopting it moves no pinned edge count. If that ever stops being true the conversions
+   here become census work and must be re-planned rather than committed blind.
+3. The converted subset actually refuses with field paths and expectations when driven with bad
+   input -- behaviour, not a text grep.
+4. The remaining population is measured and can only shrink: `REACHABLE_CEILING` and `TREE_CEILING`
+   are this revision's census reading, and the reachable figure is cross-checked against the ceiling
+   `raise-message-census.json` records, so the two numbers cannot drift apart.
+"""
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from engineering.output_policy import Refusal, require  # noqa: E402
+from engineering.tooling.quality import raise_message_census as census  # noqa: E402
+
+CENSUS_PIN = ROOT / "src" / "engineering" / "tooling" / "quality" / "raise-message-census.json"
+
+# Measured at this revision, after `simulation/interchange.py` was converted: 26 counted sites left
+# that module (333 -> 307 reachable, 1433 -> 1407 tree-wide). These are ceilings: a conversion must
+# re-record them downward, never upward.
+REACHABLE_CEILING = 307
+TREE_CEILING = 1407
+
+# The module this lane converted, and the count it contributed before the conversion. Recorded so a
+# regression to the short-message style in this file is a decision, not an accident.
+CONVERTED = {"src/engineering/simulation/interchange.py": 26}
+
+CONVERTED_MODULES = ("engineering.simulation.interchange",)
+
+
+def counted(rel):
+    return census.unactionable(ROOT / rel)
+
+
+class RefusalPatternTests(unittest.TestCase):
+    def test_it_renders_location_reason_expectation_and_rule(self):
+        error = Refusal("buffers[0].byteLength", "invalid buffer length",
+                        expected="an integer of at least 1, got None", rule="GLTF-2.0/5.11")
+        text = str(error)
+        self.assertEqual(text, "buffers[0].byteLength: invalid buffer length; expected an integer "
+                               "of at least 1, got None [GLTF-2.0/5.11]")
+        self.assertEqual((error.where, error.reason, error.expected, error.rule),
+                         ("buffers[0].byteLength", "invalid buffer length",
+                          "an integer of at least 1, got None", "GLTF-2.0/5.11"))
+
+    def test_the_rule_id_is_optional_and_a_missing_location_still_reads(self):
+        self.assertNotIn("[", str(Refusal("input", "not a bounded byte string")))
+        self.assertTrue(str(Refusal("", "no location given")).startswith("$: "))
+
+    def test_it_stays_a_value_error_for_existing_handlers(self):
+        self.assertIsInstance(Refusal("x", "y"), ValueError)
+        with self.assertRaises(ValueError):
+            require(False, "x", "y")
+
+    def test_require_is_the_guard_form(self):
+        self.assertIsNone(require(True, "x", "y"))
+        with self.assertRaises(Refusal) as caught:
+            require(False, "road '7'@length", "zero-length road", expected="a length above zero")
+        self.assertIn("road '7'@length: zero-length road; expected a length above zero",
+                      str(caught.exception))
+
+
+class PatternPlacementTests(unittest.TestCase):
+    def test_the_root_module_home_creates_no_layering_edge(self):
+        """Adopting the pattern must stay census-free, which is why it lives at the root."""
+        from engineering.tooling.architecture import package_layering as layering
+        src = ROOT / "src" / "engineering"
+        self.assertNotIn("output_policy", layering.package_names(src))
+        edges = layering.package_census(src)
+        self.assertFalse([key for key in edges if "output_policy" in key],
+                         "a package edge through the refusal helper appeared: "
+                         + ", ".join(k for k in edges if "output_policy" in k))
+
+    def test_the_converted_modules_import_it_from_there(self):
+        for rel in CONVERTED:
+            with self.subTest(module=rel):
+                text = (ROOT / rel).read_text(encoding="utf-8")
+                self.assertIn("from engineering.output_policy import", text)
+                self.assertIn("Refusal", text)
+
+
+class ConvertedSubsetTests(unittest.TestCase):
+    """The conversions must behave, not merely read differently."""
+
+    def assert_refusal(self, function, payload, *fragments):
+        with self.assertRaises(ValueError) as caught:
+            function(payload)
+        text = str(caught.exception)
+        for fragment in fragments:
+            self.assertIn(fragment, text, "message did not name " + repr(fragment) + ": " + text)
+        self.assertIn("expected", text, "refusal still omits the condition: " + text)
+        self.assertIn(":", text.split("expected")[0], "refusal still omits a location: " + text)
+        return text
+
+    def test_gltf_refusals_name_the_member_and_the_offending_value(self):
+        from engineering.simulation import interchange
+        self.assert_refusal(interchange.inspect_gltf, b'{"asset": {"version": "1.0"}}',
+                            "asset@version", "'1.0'")
+        self.assert_refusal(interchange.inspect_gltf,
+                            b'{"asset": {"version": "2.0"}, "buffers": [{"byteLength": 0}]}',
+                            "buffers[0].byteLength", "at least 1")
+        self.assert_refusal(interchange.inspect_gltf,
+                            b'{"asset": {"version": "2.0"}, "meshes": {}}',
+                            "/meshes", "array of objects")
+        self.assert_refusal(interchange.inspect_gltf, b'{"a": 1, "a": 2}',
+                            "duplicate JSON key", "'a'")
+
+    def test_archive_and_bound_refusals_name_the_member_and_the_reader(self):
+        from engineering.simulation import interchange
+        self.assert_refusal(interchange.inspect_fmu, b"not a zip file at all", "archive", "ZIP")
+        self.assert_refusal(interchange.inspect_ssp, b'{"no": "archive"}', "archive", "ZIP")
+        text = self.assert_refusal(interchange._xml, b"<a><b></a>", "XML document",
+                                   "not well-formed")
+        self.assertNotEqual(text, "malformed XML",
+                            "the parser's own report must survive into the message")
+
+    def test_numeric_refusal_quotes_the_value_it_was_given(self):
+        from engineering.simulation import interchange
+        self.assert_refusal(interchange._number, "abc", "numeric field", "'abc'")
+
+    def test_the_converted_module_contributes_no_counted_message(self):
+        for rel, before in sorted(CONVERTED.items()):
+            with self.subTest(module=rel):
+                left = counted(rel)
+                self.assertEqual(left, [], "this module raised a bare short message again: "
+                               + ", ".join("%d:%s" % (h["line"], h["message"]) for h in left))
+                self.assertGreater(before, 0)
+
+
+class RemainderPopulationTests(unittest.TestCase):
+    """The debt left after this increment, measured rather than asserted."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.measured = census.census()
+
+    def test_the_reachable_remainder_is_recorded_and_can_only_shrink(self):
+        self.assertLessEqual(self.measured["unactionable_reachable"], REACHABLE_CEILING,
+                             "the reachable remainder rose; convert the new message instead of "
+                             "raising the ceiling in this test")
+        self.assertEqual(self.measured["unactionable_reachable"], REACHABLE_CEILING,
+                         "the reachable count moved off its recorded value: re-record both this "
+                         "ceiling and raise-message-census.json in the same commit")
+
+    def test_the_tree_wide_remainder_is_recorded_and_can_only_shrink(self):
+        self.assertLessEqual(self.measured["unactionable_tree"], TREE_CEILING,
+                             "non-actionable messages were added outside the command surface; "
+                             "name the field and the expectation instead of raising the ceiling")
+
+    def test_the_two_ceiling_numbers_agree_with_the_census_pin(self):
+        """This test and the census tool must not hold different pictures of the same debt."""
+        import json
+        recorded = json.loads(CENSUS_PIN.read_text(encoding="utf-8"))
+        self.assertEqual(recorded["recorded_ceiling"], self.measured["unactionable_reachable"])
+        self.assertEqual(REACHABLE_CEILING, recorded["recorded_ceiling"])
+
+    def test_the_counter_is_live(self):
+        """A gate that measures nothing proves nothing; feed it one known short message."""
+        import ast
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "probe.py"
+            source.write_text('def f():\n    raise ValueError("dependency cycle")\n',
+                              encoding="utf-8")
+            hits = census.unactionable(source)
+            self.assertEqual([h["message"] for h in hits], ["dependency cycle"])
+            source.write_text('def f():\n    raise Refusal("in.field", "bad", expected="x")\n',
+                              encoding="utf-8")
+            self.assertEqual(census.unactionable(source), [],
+                             "a two-argument structured refusal was counted as unactionable")
+            self.assertIsNotNone(ast.parse(source.read_text(encoding="utf-8")))
+
+
+if __name__ == "__main__":
+    unittest.main()
