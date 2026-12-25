@@ -23,14 +23,17 @@ def audit(trace, allocations, blobs, reviews, completion=None):
     if len(ids) != len(rows) or ids != set(allocations):
         raise ValueError("deep trace allocation inventory mismatch")
     if not set(reviews) <= ids:
-        raise ValueError("unknown technical review")
+        raise ValueError("reviews: unknown technical review; expected every reviewed obligation id to be "
+                         "one of the trace allocation ids")
     executed = {}
     if completion is not None:
         if (completion["schema"] != "zarc.completion-inventory/1"
                 or completion["source_commit"] != trace["source_commit"]
                 or completion["requirements_manifest_sha256"] != trace["requirements_manifest_sha256"]
                 or completion["acceptance"] != "NOT RUN"):
-            raise ValueError("execution identity mismatch")
+            raise ValueError("completion.source_commit / completion.requirements_manifest_sha256: "
+                             "execution identity mismatch; expected the completion inventory to name the "
+                             "trace revision and requirements manifest")
         executed = {row["requirement_id"]: row for row in completion["rows"]}
         if len(executed) != len(completion["rows"]) or set(executed) != ids:
             raise ValueError("execution obligation inventory mismatch")

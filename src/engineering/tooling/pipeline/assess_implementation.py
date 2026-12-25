@@ -50,7 +50,8 @@ def tracked_blobs(root):
         metadata, path = entry.split("\t", 1)
         mode, digest, stage = metadata.split()
         if stage != "0" or path in result:
-            raise ValueError("unmerged checkout index")
+            raise ValueError("git ls-files -s stage: unmerged checkout index for " + path
+                             + "; expected stage 0 for every index entry, resolve the conflict first")
         if mode in {"100644", "100755"}:
             result[path] = digest
     return result
@@ -97,7 +98,9 @@ def review_trees(root, reviews):
     trees = {}
     for revision in revisions:
         if not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision):
-            raise ValueError("invalid review revision")
+            raise ValueError("records[].reviewed_base / records[].allocation_review_base: "
+                             "invalid review revision " + repr(revision)
+                             + "; expected a 40-character lower-case commit id")
         resolved = subprocess.check_output(
             ["git", "rev-parse", "--verify", revision + "^{commit}"], cwd=root,
             stderr=subprocess.PIPE, text=True).strip()
@@ -144,10 +147,12 @@ def base_content_digests(root, reviews, trees):
 def reviewed_rows(register, reviews, blobs, trees=None, base_digests=None):
     """Validate explicit reviews; changed inputs never silently retain a verdict."""
     if reviews.get("schema") != "zarc.implementation-assessments/2":
-        raise ValueError("unsupported assessment schema")
+        raise ValueError("reviews.schema: unsupported assessment schema " + repr(reviews.get("schema"))
+                         + "; expected the register schema 'zarc.implementation-assessments/2'")
     records = reviews.get("records")
     if not isinstance(records, list):
-        raise ValueError("invalid assessment records")
+        raise ValueError("reviews.records: invalid assessment records; expected a JSON list of records, got "
+                         + type(records).__name__)
     controlled = {item["id"]: item for item in register["rows"]}
     output = {}
     fields = {"requirement_id", "requirement", "acceptance_criteria", "disposition",
@@ -301,7 +306,9 @@ def assess(register, execution, reviews, blobs, trees=None, base_digests=None):
             allocated = set(entry["allocated_ids"])
             relevant = [row for row in rows if row["requirement_id"] in allocated]
             if {row["requirement_id"] for row in relevant} != allocated:
-                raise ValueError("unknown design allocation")
+                raise ValueError("design allocation entry " + key + " .allocated_ids: "
+                                 "unknown design allocation; expected every allocated id to name a row "
+                                 "in the requirement register")
             result.append({**entry, "allocation_kind": key,
                            "assessment_counts": dict(Counter(row["disposition"] for row in relevant)),
                            "open_requirement_ids": sorted(row["requirement_id"] for row in relevant

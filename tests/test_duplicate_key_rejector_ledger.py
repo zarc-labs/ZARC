@@ -37,6 +37,7 @@ constraint at module level.
 """
 from pathlib import Path
 import ast
+import importlib
 import re
 import subprocess
 import unittest
@@ -83,19 +84,26 @@ LEDGER = {
     "src/engineering/tooling/governance/governance_review.py": 1,       # B
     "src/engineering/tooling/governance/project_work_plan.py": 1,       # B
     "src/engineering/tooling/governance/wp_closure.py": 1,              # B
-    "src/engineering/tooling/pipeline/merge_assessment_batches.py": 1,  # B
     "src/engineering/tooling/pipeline/reconcile_assessment_identities.py": 1,  # B
-    "src/engineering/tooling/pipeline/reconcile_assessment_pins.py": 1,        # B
-    "src/engineering/tooling/pipeline/review_context_findings.py": 1,          # B
     "src/engineering/tooling/publication/check_terminology.py": 1,             # B
     "src/engineering/tooling/studio/exchange_recipient_verifier.py": 1,        # B
     "src/engineering/tooling/verification/check_release_evidence.py": 1,       # B
     "src/engineering/tooling/verification/declaration_conformance_fixtures.py": 1,  # B
-    "src/engineering/tooling/verification/migration_references.py": 1,         # B
+    # The four `duplicate JSON field: ` copies in `tooling/pipeline` (merge_assessment_batches,
+    # reconcile_assessment_pins, review_context_findings) and `tooling/verification`
+    # (migration_references) were converted by wave-8 lane `zarc.errmsg` to import the hook below.
+    # Their bodies are attributed here because `census()` attributes an imported hook name to the
+    # module that writes the body -- one implementation now serves all four call sites, and the
+    # route cost no cross-package import statement (`tooling` -> `tooling` is same-package).
+    "src/engineering/tooling/verification/source_quality.py": 1,               # shared body
     "src/engineering/tooling/verification/oaif_governed_history.py": 1,        # B
 }
 
 # Modules that route a duplicate-key refusal through the canonical helper. Floor, not a ceiling.
+# Left at 14: this floor counts modules that import the helper itself, and wave-8 lane
+# `zarc.errmsg` added none (it reused a helper-backed hook inside `tooling`). Measured at this base
+# both before and after that lane's conversion: 15 modules, so the recorded floor is stale-low --
+# tightening it is the next helper-import's job, not this one's.
 SHARED_USERS = 14
 
 # Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
@@ -176,6 +184,59 @@ def census():
                     wordings.add(node.value)
     bodies.discard(("src/engineering/local_exchange/serialization.py", HELPER))
     return bodies, shared, wordings
+
+
+CONVERTED_SUBSET = (
+    "src/engineering/tooling/pipeline/merge_assessment_batches.py",
+    "src/engineering/tooling/pipeline/reconcile_assessment_pins.py",
+    "src/engineering/tooling/pipeline/review_context_findings.py",
+    "src/engineering/tooling/verification/migration_references.py",
+)
+
+
+class ConvertedSubsetTests(unittest.TestCase):
+    """Wave-8 `zarc.errmsg`: the first four `duplicate JSON field: ` copies are gone, not relabelled.
+
+    Before the conversion each of these modules wrote its own seven-line hook, so the invariant had
+    four independent implementations; after it, each imports the one hook that
+    :func:`engineering.local_exchange.serialization.duplicate_key_rejector` builds. The refusal text,
+    the exception type and the raise-on-first-repeat order are asserted unchanged, because a module
+    test that pins the wording is part of the contract this consolidation may not quietly edit.
+    """
+
+    def test_no_module_in_the_subset_writes_its_own_body(self):
+        for rel in CONVERTED_SUBSET:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("(pairs):", text, f"{rel} still writes a hand-written rejector body")
+            self.assertNotIn("key in result", text, f"{rel} still accumulates its own duplicate check")
+
+    def test_the_subset_shares_one_implementation_of_the_invariant(self):
+        for rel in CONVERTED_SUBSET:
+            module = importlib.import_module(rel[len("src/"):].replace("/", ".")[:-3])
+            hook = getattr(module, "strict_object")
+            self.assertEqual(hook.__module__, "engineering.local_exchange.serialization",
+                             f"{rel} does not honour the canonical helper")
+
+    def test_the_refusal_text_and_type_are_unchanged(self):
+        for rel in CONVERTED_SUBSET:
+            module = importlib.import_module(rel[len("src/"):].replace("/", ".")[:-3])
+            with self.subTest(module=rel):
+                with self.assertRaises(ValueError) as caught:
+                    module.strict_object([("a", 1), ("a", 2)])
+                self.assertEqual(str(caught.exception), "duplicate JSON field: a")
+                self.assertEqual(module.strict_object([("a", 1), ("b", 2)]), {"a": 1, "b": 2})
+
+    def test_the_route_cost_no_new_cross_package_import_statement(self):
+        """Why this subset was convertible by a lane: `tooling` -> `tooling` is same-package.
+
+        A direct import of the helper from any of these four modules would move the
+        `tooling->local_exchange` statement count that `docs/architecture/package-layering.json`
+        pins, which only a census re-publication may do.
+        """
+        for rel in CONVERTED_SUBSET:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("from engineering.local_exchange", text,
+                             f"{rel} gained a cross-package import; the layering census forbids it")
 
 
 class DuplicateKeyRejectorLedgerTests(unittest.TestCase):

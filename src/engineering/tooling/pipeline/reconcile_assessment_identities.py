@@ -32,7 +32,8 @@ def unique(pairs):
 
 def reviewed_tree(root, revision):
     if not isinstance(revision, str) or not SHA1.fullmatch(revision):
-        raise ValueError("invalid review revision")
+        raise ValueError("reviewed_base: invalid review revision " + repr(revision)
+                         + "; expected a 40-character lower-case commit id")
     if git(root, "rev-parse", "--verify", revision + "^{commit}").decode().strip() != revision:
         raise ValueError("review revision is not an exact commit")
     tree = {}
@@ -71,7 +72,8 @@ def reconcile(root, payload):
         raise ValueError("unsupported controlled register schema")
     rows = payload.get("records")
     if not isinstance(rows, list) or not rows:
-        raise ValueError("invalid assessment records")
+        raise ValueError("records: invalid assessment records; expected a non-empty JSON list, got "
+                         + type(rows).__name__)
     candidate = deepcopy(payload)
     trees, cache, identities = {}, {}, set()
     counts, unresolved = Counter(), []
@@ -83,7 +85,8 @@ def reconcile(root, payload):
         for key in ("reviewed_base", "allocation_review_base"):
             rev = record.get(key)
             if not isinstance(rev, str) or not SHA1.fullmatch(rev):
-                raise ValueError("invalid review revision")
+                raise ValueError("records[].%s for %s: invalid review revision %r; expected a "
+                                 "40-character lower-case commit id" % (key, rid, rev))
             if rev not in trees:
                 trees[rev] = reviewed_tree(root, rev)
         tree = trees[record["reviewed_base"]]
@@ -108,7 +111,8 @@ def reconcile(root, payload):
                     else:
                         content = git(root, "cat-file", "blob", blob)
                         if len(content) != size:
-                            raise ValueError("incomplete reviewed blob")
+                            raise ValueError("git cat-file blob " + blob + ": incomplete reviewed blob; "
+                                             "expected " + str(size) + " bytes, read " + str(len(content)))
                         cache[key] = reproduce(digest, content) or "NOT_REPRODUCED"
                 state = cache[key]
             counts[state] += 1

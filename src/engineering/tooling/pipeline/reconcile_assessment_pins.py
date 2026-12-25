@@ -26,6 +26,10 @@ import sys
 from pathlib import Path
 
 from engineering.output_policy import resolve_report_path
+# [Z2-007] The duplicate-key rejection contract is shared, not re-written here: `strict_object` is
+# built by engineering.local_exchange.serialization.duplicate_key_rejector and refuses
+# ValueError("duplicate JSON field: " + key), the same text and type as the body it replaces.
+from engineering.tooling.verification.source_quality import strict_object
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 ASSESSMENTS_REL = "docs/design/engineering-services/implementation-assessments.json"
@@ -65,7 +69,8 @@ def committed_blob_identities(root: Path) -> dict[str, str]:
         metadata, path = entry.split("\t", 1)
         mode, digest, stage = metadata.split()
         if stage != "0":
-            raise ValueError("unmerged checkout index")
+            raise ValueError("git ls-files -s stage: unmerged checkout index for " + path
+                             + "; expected stage 0 for every index entry, resolve the conflict first")
         if path in identities:
             raise ValueError("duplicate checkout index entry: " + path)
         if mode in {"100644", "100755"}:
@@ -264,7 +269,8 @@ def compare_candidate_mappings(records: list, links: list, blobs: dict[str, str]
     for record in sorted(records, key=lambda row: row["requirement_id"]):
         rid = record["requirement_id"]
         if rid in seen:
-            raise ValueError("duplicate assessment identity")
+            raise ValueError("implementation-assessments.json records[]: duplicate assessment identity "
+                             + repr(rid) + "; expected one record per requirement id")
         seen.add(rid)
         historical = record.get("candidate_link")
         candidate = current.get(rid)
@@ -332,15 +338,6 @@ def build_report(root: Path, head: str, blobs: dict[str, str], records: list, li
 
 def write_json(path: Path, payload) -> None:
     path.write_bytes((json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
-
-
-def strict_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate JSON field: " + key)
-        result[key] = value
-    return result
 
 
 def read_json(path):

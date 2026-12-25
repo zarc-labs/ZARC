@@ -11,22 +11,18 @@ import shutil
 from pathlib import Path
 
 from engineering.output_policy import resolve_report_path
+# [Z2-007] One shared duplicate-key rejection contract for the `tooling` package: this hook is
+# built by engineering.local_exchange.serialization.duplicate_key_rejector in source_quality, and
+# refuses `ValueError("duplicate JSON field: " + key)` on the first repeated key -- the identical
+# text and type this module raised from its own body before the copy was removed.
+from engineering.tooling.verification.source_quality import strict_object
 
 SCHEMA = "zarc.implementation-assessments/2"
 
 
-def unique_fields(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"duplicate JSON field: {key}")
-        result[key] = value
-    return result
-
-
 def load_document(path):
     raw = Path(path).read_bytes()
-    return json.loads(raw, object_pairs_hook=unique_fields), hashlib.sha256(raw).hexdigest()
+    return json.loads(raw, object_pairs_hook=strict_object), hashlib.sha256(raw).hexdigest()
 
 
 def record_index(document):
@@ -37,7 +33,8 @@ def record_index(document):
     result = {}
     for record in document["records"]:
         if not isinstance(record, dict):
-            raise ValueError("invalid assessment record")
+            raise ValueError("records[i]: invalid assessment record; expected a JSON object carrying a "
+                             "requirement_id, got " + type(record).__name__)
         identity = record.get("requirement_id")
         if not isinstance(identity, str) or not identity or identity in result:
             raise ValueError(f"duplicate or missing review identity: {identity}")
@@ -59,7 +56,8 @@ def merge_batches(register, current, batches, blobs, validate, supersede=(), anc
     added, repeated = [], []
     authorized = set(supersede)
     if len(authorized) != len(supersede):
-        raise ValueError("duplicate supersession identity")
+        raise ValueError("--supersede: duplicate supersession identity; expected each requirement id to "
+                         "be authorised for supersession exactly once")
     replaced = {}
     for batch in batches:
         incoming = record_index(batch)

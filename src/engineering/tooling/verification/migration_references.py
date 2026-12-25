@@ -5,20 +5,15 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 
+# [Z2-007] The duplicate-key rejection contract lives in one place in this package: `strict_object`
+# is built by engineering.local_exchange.serialization.duplicate_key_rejector in source_quality.
+from engineering.tooling.verification.source_quality import strict_object
+
 
 ROOT = Path(__file__).resolve().parents[4]
 INVENTORY = Path("docs/governance/zero-legacy-migration-inventory.json")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 REPOSITORIES = ("zarc-labs/ZARC", "zarc-labs/ZARC-Studio", "zarc-labs/OAIF")
-
-
-def strict_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate JSON field: " + key)
-        result[key] = value
-    return result
 
 
 def git(root, *arguments):
