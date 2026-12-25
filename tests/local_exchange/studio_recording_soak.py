@@ -26,6 +26,9 @@ def run(path, revision, seconds, rate, source_count):
             target = started + tick / rate
             remaining = target - time.monotonic()
             if remaining > 0:
+                # TIMING-DEPENDENT: this is the soak's own pacing contract - it measures
+                # recording lateness against a real arrival schedule at a declared rate.
+                # A fake clock would measure nothing about the recorder's timing.
                 time.sleep(remaining)
             max_lateness = max(max_lateness, time.monotonic() - target)
             yield {"source": "synthetic-" + str(index), "provider": "FUNCTIONAL_MODEL",

@@ -21,6 +21,11 @@ class RecordingGUIJourney(unittest.TestCase):
         ui = Desktop(window, studio_project.ROOT)
 
         def finish():
+            # TIMING-DEPENDENT: opt-in Tk journey; the Desktop worker reports progress
+            # only through ui.busy while the event loop runs, so pumping window.update()
+            # with a short pause is the wait itself. Condition-driven: it exits as soon
+            # as ui.busy clears, and the bounded deadline turns any stall into a named
+            # failure instead of a hang.
             deadline = time.monotonic() + 15
             while ui.busy and time.monotonic() < deadline:
                 window.update()

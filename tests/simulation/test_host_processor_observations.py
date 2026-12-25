@@ -51,6 +51,9 @@ class HostProcessorTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform == "linux" and Path("/proc/stat").is_file(), "Linux counters unavailable")
     def test_actual_selected_core(self):
+        # TIMING-DEPENDENT: the kernel accounts CPU time on scheduler ticks, so the
+        # workload below must really span accounting ticks; no fake clock can make
+        # /proc/stat advance. This is the suite's subject, not an artifact of it.
         # Wait across accounting ticks; a quiet or unavailable core must
         # still remain explicitly unavailable, never be represented as 0%.
         result = measure(lambda: time.sleep(0.06), cores=[0])

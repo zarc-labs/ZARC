@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 import unittest
 import threading
-import time
 from tempfile import TemporaryDirectory
 from pathlib import Path
+from unittest.mock import patch
 from tests.simulation.test_provider import synthetic
 from engineering.simulation.provider import ROLES
 from engineering.simulation.multi_telemetry import stream
@@ -27,6 +27,7 @@ class MultiTests(unittest.TestCase):
             with self.assertRaises(ValueError):list(stream(p,"baseline",False))
 
     def test_delayed_partial_gateway_capture(self):
+        from engineering.simulation import multi_telemetry
         with TemporaryDirectory() as tmp:
             p = Path(tmp)
             for role in ROLES:
@@ -34,13 +35,20 @@ class MultiTests(unittest.TestCase):
             gateway = p / "gateway.uart"
             raw = synthetic("gateway")
             gateway.write_bytes(raw[:len(raw)//2])
+            first_wait = threading.Event()
+            def handoff(seconds):
+                # The stream's first idle poll proves the reader observed the
+                # partial capture; completion is released by that event instead
+                # of by a wall-clock race.
+                first_wait.set()
             def complete_capture():
-                time.sleep(.075)
+                self.assertTrue(first_wait.wait(5), "stream never polled the capture")
                 gateway.write_bytes(raw)
             writer = threading.Thread(target=complete_capture)
             writer.start()
             try:
-                rows = list(stream(p, "baseline", True, idle_timeout=2))
+                with patch.object(multi_telemetry.time, "sleep", side_effect=handoff):
+                    rows = list(stream(p, "baseline", True, idle_timeout=2))
                 self.assertEqual(len([r for r in rows if r["observation"] is not None]), 12)
             finally:
                 writer.join()

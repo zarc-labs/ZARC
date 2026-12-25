@@ -30,6 +30,9 @@ class NativePlannerBoundaryTests(unittest.TestCase):
                         [sys.executable, '-c', 'print("long output")'], root, os.environ.copy(), log)
 
     def test_native_command_timeout_is_reported(self):
+        # TIMING-DEPENDENT: the subject is that a real child process exceeding
+        # NATIVE_STEP_TIMEOUT_SECONDS is reported as timed out; the child's sleep
+        # is the deadline fixture, so no event or fake clock can replace it.
         with TemporaryDirectory() as temp:
             root = Path(temp)
             with patch.object(planner, 'NATIVE_STEP_TIMEOUT_SECONDS', 0.1):
