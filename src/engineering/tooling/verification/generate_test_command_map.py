@@ -48,6 +48,15 @@ SCHEMA = "zarc.test-command-map/1"
 MARKDOWN_OUT = "docs/verification/test-command-map.md"
 JSON_OUT = "docs/verification/test-command-map.json"
 
+# The campaign's marker for a suite whose wait is bounded by a wall clock rather than an event
+# [Z4::Z4-024]. tests/test_timing_dependency.py is the authority: it requires the marker on a
+# comment line of every registered suite and holds the registration as an exact set. The map used
+# to be unable to say which suites were timing-dependent - a reader had to open each one - because
+# nothing here derived the label. Deriving it from the marker keeps the published statement a
+# measurement: the map cannot name a suite the gate does not hold, and a suite cannot keep a
+# marker the gate has dropped without this section changing.
+TIMING_MARKER = "TIMING-DEPENDENT:"
+
 DISCOVER_RE = re.compile(r"unittest\s+discover(?P<rest>[^\n]*)")
 MODULE_RE = re.compile(r"-m\s+unittest\s+(?P<mods>[^\n|;&]+)")
 PATH_RE = re.compile(r"(?P<path>(?:tests|simulation|src|examples)/[\w/.\-]+\.py)")
@@ -169,8 +178,43 @@ def collect_rules(root: Path, sources: dict[str, str]) -> tuple[list[dict], dict
     return discoveries, named
 
 
+def timing_dependency_notes(path: Path) -> list[str]:
+    """The `TIMING-DEPENDENT:` reasons a file carries, in order, comment lines only.
+
+    A marker inside a docstring or a string literal is not a label at a use site, which is the
+    rule `tests/test_timing_dependency.py` enforces in the other direction; the same filter here
+    stops that gate's own file - which quotes the marker to explain it - from being published as
+    a timing-dependent suite.
+    """
+    notes = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#") and TIMING_MARKER in stripped:
+            reason = stripped.split(TIMING_MARKER, 1)[1].strip()
+            if reason:
+                notes.append(reason)
+    return notes
+
+
+def timing_dependencies(root: Path) -> list[dict]:
+    """Every file under `tests/` that bounds a wait on the real clock, with its own explanation."""
+    out = []
+    base = root / "tests"
+    if not base.is_dir():
+        return out
+    for path in sorted(base.rglob("*.py")):
+        if SKIP_PARTS.intersection(path.parts):
+            continue
+        notes = timing_dependency_notes(path)
+        if notes:
+            out.append({"path": rel(root, path), "markers": len(notes), "note": notes[0],
+                        "suite": path.name.startswith("test_")})
+    return out
+
+
 def build_map(root: Path) -> dict:
     discoveries, named = collect_rules(root, ci_sources(root))
+    timing = timing_dependencies(root)
     mapping: dict[str, list[str]] = {}
     for suite in suites(root):
         executors = sorted(set(named.get(suite, [])))
@@ -207,6 +251,8 @@ def build_map(root: Path) -> dict:
             "suites_under_tests": sum(1 for s in mapping if s.startswith("tests/")),
             "discovery_rules": len(discoveries),
             "suites_with_no_executor": len(uncovered),
+            "suites_marked_timing_dependent": sum(1 for t in timing if t["suite"]),
+            "files_marked_timing_dependent": len(timing),
             "suites_with_one_executor": sum(1 for e in mapping.values() if len(e) == 1),
             "suites_only_in_aggregate_campaign": sum(
                 1 for e in mapping.values() if len(e) == 1 and "full-python-campaign.sh" in e[0]),
@@ -215,6 +261,9 @@ def build_map(root: Path) -> dict:
         "exemptions": {s: NAMED_NOT_SUITE[s] for s in uncovered if s in NAMED_NOT_SUITE},
         "uncovered_unexempt": [s for s in uncovered if s not in NAMED_NOT_SUITE],
         "discovery_rules": discoveries,
+        # Measured from the suite sources, so a stale label is impossible: the map is published
+        # from the same bytes the timing gate reads.
+        "timing_dependent": timing,
         "by_directory": {k: counts[k] for k in sorted(counts)},
         "suites": mapping,
     }
@@ -328,6 +377,8 @@ def render_markdown(data: dict) -> str:
         ("suites_with_one_executor", "suites reached by exactly one command"),
         ("suites_only_in_aggregate_campaign", "suites whose only command is the aggregate Python campaign"),
         ("suites_with_no_executor", "suites with no CI command"),
+        ("suites_marked_timing_dependent", "suites whose wait is bounded by a real clock"),
+        ("files_marked_timing_dependent", "files under `tests/` carrying that label"),
         ("ci_source_files", "CI source files parsed"),
     ):
         lines.append(f"| {label} | {totals[key]} |")
@@ -372,6 +423,23 @@ def render_markdown(data: dict) -> str:
     else:
         lines.append("Every other `test_*.py` in the tree is reached by at least one command above; the full")
         lines.append("per-suite executor list is in `test-command-map.json`.")
+    lines += [
+        "",
+        "## Files labelled timing-dependent",
+        "",
+        "A suite is timing-dependent when a wait in it is bounded by a real clock rather than by an",
+        "event or a fake clock. The label is read from the `TIMING-DEPENDENT:` comment each such file",
+        "carries at its use site, so this table cannot name a suite the gate does not hold: the exact",
+        "population and the registered reasons live in `tests/test_timing_dependency.py`, which fails",
+        "when a wait is added, converted or removed without both records moving. Waits that can be",
+        "made deterministic are converted instead, so what is listed here is the residual.",
+        "",
+        "| file | labels | discovered suite | what the real clock is the subject of |",
+        "|---|---|---|---|",
+    ]
+    for entry in data["timing_dependent"]:
+        lines.append(f"| `{entry['path']}` | {entry['markers']} | "
+                     f"{'yes' if entry['suite'] else 'no - instrument script'} | {entry['note']} |")
     lines += [
         "",
         "## Limits of this map",

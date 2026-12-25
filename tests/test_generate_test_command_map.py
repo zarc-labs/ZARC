@@ -91,6 +91,54 @@ class TestCommandMapTests(unittest.TestCase):
                       f"{totals['suites_only_in_aggregate_campaign']} |", rendered)
         self.assertIn(f"| suites with no CI command | {totals['suites_with_no_executor']} |", rendered)
 
+    def test_timing_labels_are_measured_from_the_suite_sources(self):
+        # Z4-024's second acceptance branch. The map has to say which suites are bounded by a wall
+        # clock, and it may only say so by reading the suites: the published section must equal a
+        # fresh scan, every entry must exist and quote a reason that is really in the file, and the
+        # totals must be counts of that list rather than numbers carried forward.
+        scanned = gen.timing_dependencies(ROOT)
+        self.assertEqual(self.data["timing_dependent"], scanned,
+                         "the published timing section is not what the tree currently says")
+        self.assertEqual([e["path"] for e in scanned], sorted(e["path"] for e in scanned),
+                         "the timing section is not deterministic")
+        for entry in scanned:
+            path = ROOT / entry["path"]
+            with self.subTest(suite=entry["path"]):
+                self.assertTrue(path.is_file(), f"{entry['path']} vanished")
+                self.assertIn(entry["note"], path.read_text(encoding="utf-8"),
+                              "a published reason that the suite does not state")
+                self.assertGreaterEqual(entry["markers"], 1)
+                self.assertEqual(entry["suite"], path.name.startswith("test_"))
+        totals = self.data["totals"]
+        self.assertEqual(totals["files_marked_timing_dependent"], len(scanned))
+        self.assertEqual(totals["suites_marked_timing_dependent"],
+                         sum(1 for e in scanned if e["suite"]))
+        rendered = gen.render_markdown(self.data)
+        for entry in scanned:
+            self.assertIn(f"| `{entry['path']}` |", rendered,
+                          f"{entry['path']} is registered but not published")
+
+    def test_a_planted_marker_is_published_and_a_quoted_one_is_not(self):
+        # Without this the scan above could pass while being blind, exactly the failure mode the
+        # timing gate's own aliased-clock discovery had to be proved against. Deterministic.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            suites = root / "tests"
+            suites.mkdir()
+            (suites / "test_marked.py").write_text(
+                "# TIMING-DEPENDENT: the fixture waits on a real scheduler tick.\n"
+                "import unittest\n\n\nclass Marked(unittest.TestCase):\n    pass\n", encoding="utf-8")
+            (suites / "test_quoted.py").write_text(
+                '"""Explain the TIMING-DEPENDENT: marker in prose."""\n'
+                "QUOTE = 'TIMING-DEPENDENT: not a comment'\n", encoding="utf-8")
+            (suites / "silent.py").write_text("VALUE = 1\n", encoding="utf-8")
+            found = gen.timing_dependencies(root)
+            self.assertEqual([e["path"] for e in found], ["tests/test_marked.py"],
+                             "the scan saw a file that carries no comment marker, or lost one")
+            self.assertEqual(found[0]["note"], "the fixture waits on a real scheduler tick.")
+            self.assertTrue(found[0]["suite"])
+            self.assertEqual(gen.timing_dependencies(root / "tests"), [])
+
     def test_suite_counts_are_remeasured_not_carried_forward(self):
         measured = len([p for p in ROOT.rglob("test_*.py")
                         if not gen.SKIP_PARTS.intersection(p.parts)])

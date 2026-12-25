@@ -26,12 +26,16 @@ coupled to the sleep ledger by an assertion this gate must not loosen.
 The measured needle is assembled at runtime so this file never matches its own
 wall-clock grep, keeping the campaign's `grep -rln` re-measurement honest.
 """
+import json
 import unittest
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
+from engineering.tooling.verification import generate_test_command_map as GEN
+
 TESTS_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = TESTS_ROOT.parent
 MARKER = "TIMING-DEPENDENT:"
 # Assembled at runtime on purpose: constant folding would plant the full needle in
 # this file's __pycache__ and inflate the campaign's raw `grep -rln` re-measurement.
@@ -165,6 +169,42 @@ class TimingDependencyTests(unittest.TestCase):
             if any(calls_unqualified(text, name) for name in bound):
                 out.add(path.relative_to(TESTS_ROOT).as_posix())
         return out
+
+    def measured_marker_files(self):
+        """Repo-relative paths under tests/ carrying a comment-line `TIMING-DEPENDENT:` label."""
+        out = set()
+        for path in TESTS_ROOT.rglob("*.py"):
+            if "__pycache__" in path.parts:
+                continue
+            for line in path.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if (stripped.startswith("#") and MARKER in stripped
+                        and stripped.split(MARKER, 1)[1].strip()):
+                    out.add(path.relative_to(REPO_ROOT).as_posix())
+                    break
+        return out
+
+    def test_the_published_command_map_labels_the_same_population(self):
+        # The acceptance's second branch is that a suite which genuinely needs the real clock is
+        # labelled timing-dependent in the command map. The map derives that section by reading the
+        # same marker comments this gate holds, so the published label set, the marker set measured
+        # from the sources and the registered ledgers have to be one population. A stale map goes
+        # red here instead of publishing a claim the tree no longer supports.
+        published = REPO_ROOT / GEN.JSON_OUT
+        self.assertTrue(published.is_file(), "no command map is published to label anything")
+        labelled = json.loads(published.read_text(encoding="utf-8"))["timing_dependent"]
+        self.assertEqual(sorted(entry["path"] for entry in labelled),
+                         sorted(self.measured_marker_files()),
+                         "the published timing labels no longer match the markers in the tree")
+        self.assertEqual({entry["path"] for entry in labelled},
+                         {f"tests/{relative}" for relative in
+                          set(TIMING_DEPENDENT) | set(ALIASED_CLOCK_READS)},
+                         "a labelled suite is missing from the timing ledgers, or a ledger entry "
+                         "carries no published label")
+        for entry in labelled:
+            with self.subTest(suite=entry["path"]):
+                self.assertTrue((REPO_ROOT / entry["path"]).is_file(), entry["path"])
+                self.assertTrue(entry["note"], f"{entry['path']} publishes an empty label")
 
     def test_the_aliased_clock_registry_equals_the_measured_set(self):
         measured = self.measured_aliased_clock_files()
