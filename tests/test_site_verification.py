@@ -1,6 +1,8 @@
 """Regression tests for the portal verifier's structural rules."""
 # SPDX-License-Identifier: Apache-2.0
+import contextlib
 import csv
+import io
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -309,6 +311,75 @@ class DeployedPortalFreshnessTests(unittest.TestCase):
         self.assertEqual(deployed_site.classify(
             self.MEASURED_REVISION, "2" * 40,
             {"on_main_line": True, "commits_behind": deployed_site.DRIFT_CEILING + 1}), "drift")
+
+    def test_check_runs_end_to_end_and_stale_bytes_exit_nonzero(self):
+        # The drift limb of the exit-code test above drives a mocked check(), so nothing proved that
+        # a real deployed document, read through fetch and measured against a real commit graph,
+        # reaches a failing exit. This is that limb, deterministic and offline: fetch is the only
+        # patched part, and the revision it reports is a commit this test actually made.
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            def run(*arguments):
+                return subprocess.run(("git", "-C", str(root), *arguments), check=True,
+                                      capture_output=True, text=True).stdout.strip()
+            run("init", "-q")
+            (root / "base.txt").write_text("base", encoding="utf-8")
+            run("add", "-A")
+            run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base")
+            (root / "next.txt").write_text("next", encoding="utf-8")
+            run("add", "-A")
+            run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "next")
+            head, previous = run("rev-parse", "HEAD"), run("rev-parse", "HEAD~1")
+            run("checkout", "-q", "-b", "side", previous)
+            (root / "side.txt").write_text("side", encoding="utf-8")
+            run("add", "-A")
+            run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "side")
+            foreign = run("rev-parse", "HEAD")
+
+            def serve(revision):
+                document = ('<!doctype html><html><head><meta name="zarc-source-revision" '
+                            'content="%s"></head></html>' % revision)
+                return lambda *a, **k: (200, len(document), document)
+
+            def arguments(ceiling):
+                return ["--root", str(root), "--admitted", head, "--ceiling", str(ceiling)]
+
+            for label, revision, ceiling, verdict, code in (
+                    ("current", head, 1, "current", 0),
+                    ("one behind, inside the ratchet", previous, 1, "within-recorded-drift", 0),
+                    ("one behind, ratchet exhausted", previous, 0, "drift", 1),
+                    ("off main's line", foreign, 1, "foreign", 1)):
+                with self.subTest(case=label), \
+                        mock.patch.object(deployed_site, "fetch", serve(revision)), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    report = deployed_site.check(root, admitted=head, ceiling=ceiling)
+                    self.assertEqual(report["verdict"], verdict, report)
+                    self.assertEqual(report["deployed_revision"], revision)
+                    self.assertEqual(report["drift_ceiling"], ceiling)
+                    self.assertEqual(deployed_site.main(arguments(ceiling)), code)
+
+    def test_the_measured_stale_artifact_fails_the_gate_against_this_tip(self):
+        # The register's whole premise: the portal was serving f1ce9711 while main had moved past it.
+        # Those are recorded live bytes, so pushing them through the real check() against this
+        # checkout's own commit graph is a measured verdict, not a mocked one. Only fetch is patched.
+        available = subprocess.run(("git", "-C", str(self.REPO), "cat-file", "-e",
+                                    self.MEASURED_REVISION + "^{commit}"), capture_output=True)
+        if available.returncode != 0:
+            self.skipTest("the deployed revision is not an object in this checkout (shallow clone)")
+        tip = subprocess.run(("git", "-C", str(self.REPO), "rev-parse", "HEAD"), check=True,
+                             capture_output=True, text=True).stdout.strip()
+        document = ("<!doctype html><html><head>" + self.MEASURED_TAG + "</head></html>")
+        with mock.patch.object(deployed_site, "fetch",
+                               lambda *a, **k: (200, len(document), document)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            report = deployed_site.check(self.REPO, admitted=tip)
+            self.assertEqual(report["deployed_revision"], self.MEASURED_REVISION)
+            self.assertTrue(report["on_main_line"], report)
+            self.assertGreater(report["commits_behind"], report["drift_ceiling"],
+                               "the recorded stale artifact is inside the ratchet; either the "
+                               "ceiling moved or this checkout is not descended from it")
+            self.assertEqual(report["verdict"], "drift")
+            self.assertEqual(deployed_site.main(["--root", str(self.REPO), "--admitted", tip]), 1)
 
     def test_exit_codes_separate_fresh_from_stale_from_unreachable(self):
         with mock.patch.object(deployed_site, "check", return_value={"verdict": "current"}):
