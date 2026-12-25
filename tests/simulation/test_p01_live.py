@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 import tempfile
 import threading
-import time
 import unittest
 from unittest.mock import patch
 
@@ -25,6 +24,7 @@ class LiveTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "live.json"
             frame = {"outputs": {"body": {"demand": 1}, "power": {"demand": 0}}}
+            published = threading.Event()
 
             class Demo:
                 scenario = {"demands": [1]}
@@ -33,12 +33,19 @@ class LiveTest(unittest.TestCase):
                     return {"quality": "NATIVE_CAPTURE_MATCHED", "frames": [frame]}
 
                 def run(self):
-                    deadline = time.monotonic() + 2
-                    while not path.exists() and time.monotonic() < deadline:
-                        time.sleep(.005)
+                    # Event-driven handoff replaces the wall-clock poll of the snapshot
+                    # file: the runner returns once the observer's first provisional
+                    # publication is complete, never merely once 5 ms have passed.
+                    if not published.wait(2):
+                        raise AssertionError("observer published no provisional snapshot")
                     return {"state": "FAILED"}
 
-            result = run_observed(Demo(), path, "a" * 64, .01)
+            def record(path, value):
+                publish(path, value)
+                published.set()
+
+            with patch("engineering.simulation.p01_live.publish", side_effect=record):
+                result = run_observed(Demo(), path, "a" * 64, .01)
             self.assertEqual(result["state"], "FAILED")
             value = json.loads(path.read_text())
             self.assertEqual(value["frames"], [frame])
@@ -137,6 +144,7 @@ class LiveTest(unittest.TestCase):
 
     def test_transient_transport_failure_is_counted_in_the_snapshot(self):
         frame = {"outputs": {"body": {"demand": 1}, "power": {"demand": 0}}}
+        polled = threading.Semaphore(0)
 
         class Demo:
             scenario = {"demands": [1]}
@@ -144,14 +152,17 @@ class LiveTest(unittest.TestCase):
 
             def snapshot(self):
                 Demo.polls += 1
+                polled.release()
                 if Demo.polls == 1:
                     raise OSError("capture device busy")
                 return {"quality": "NATIVE_CAPTURE_MATCHED", "frames": [frame]}
 
             def run(self):
-                deadline = time.monotonic() + 2
-                while Demo.polls < 2 and time.monotonic() < deadline:
-                    time.sleep(.005)
+                # The runner waits on the observer's own poll handoff, not a clock:
+                # two releases mean two snapshots have actually been attempted.
+                for _ in range(2):
+                    if not polled.acquire(timeout=2):
+                        break
                 return {"state": "COMPLETED"}
 
         with tempfile.TemporaryDirectory() as tmp:

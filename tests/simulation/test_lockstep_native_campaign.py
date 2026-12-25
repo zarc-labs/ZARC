@@ -31,7 +31,12 @@ class CampaignTests(unittest.TestCase):
         self.renode.mkdir()
         self.registry = self.root / "silkit" / "registry"
         self.output = self.root / "output"
-        self.script(self.registry, "import time\ntime.sleep(120)\n")
+        # The registry fixture stays alive until the campaign's own group shutdown
+        # signals it; the previous fixed 120-second pause put a wall-clock ceiling on
+        # the run and could expire mid-campaign on a loaded host. signal.pause blocks
+        # unbounded and dies on the SIGTERM the campaign already sends (POSIX host
+        # is enforced above).
+        self.script(self.registry, "import signal\nsignal.pause()\n")
         self.script(self.renode / "renode", "raise SystemExit(0)\n")
         self.script(self.source / campaign.BRIDGE, "raise SystemExit(0)\n")
         elf = bytearray(52)

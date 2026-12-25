@@ -39,6 +39,9 @@ class MQTTTests(unittest.TestCase):
             process = subprocess.Popen([binary, '-c', str(config)], stdout=subprocess.DEVNULL,
                                        stderr=subprocess.DEVNULL)
             try:
+                # TIMING-DEPENDENT: startup of the external Mosquitto fixture process.
+                # The loop is condition-driven (it breaks the moment the reserved port
+                # accepts), so the sleep is only the re-check interval, never a wait.
                 deadline = time.monotonic() + 5
                 while True:
                     if process.poll() is not None or time.monotonic() > deadline:

@@ -269,21 +269,23 @@ class ObservationReceiverTests(unittest.TestCase):
         self.assertEqual(self.r.view("a")["value"], 42)
 
     def test_fragmented_stream_and_closed_socket(self):
-        import threading
-        import time
         tx, rx = socket.socketpair()
         raw = frame("snapshot", wire.encode(record(), "json"))
         with tx, rx:
-            def send_fragments():
-                for chunk in (raw[:1], raw[1:3], raw[3:9], raw[9:]):
-                    tx.sendall(chunk)
-                    time.sleep(0.005)
-            worker = threading.Thread(target=send_fragments)
-            worker.start()
-            try:
-                self.assertEqual(receive_frame(rx, self.r, "a", 1), "ACCEPTED")
-            finally:
-                worker.join()
+            # A scripted read transport hands the frame to receive_frame across the
+            # same 1/2/6/rest chunk boundaries the previous sleep-paced sender only
+            # made probable, so the fragmented path is guaranteed, not raced.
+            class ChunkedStream:
+                def __init__(self, sock, chunks):
+                    self.sock, self.chunks = sock, list(chunks)
+                def recv(self, count):
+                    return self.chunks.pop(0)[:count] if self.chunks else b""
+                def settimeout(self, timeout):
+                    self.sock.settimeout(timeout)
+                def gettimeout(self):
+                    return self.sock.gettimeout()
+            chunks = [raw[:1], raw[1:3], raw[3:9], raw[9:]]
+            self.assertEqual(receive_frame(ChunkedStream(rx, chunks), self.r, "a", 1), "ACCEPTED")
             self.assertEqual(self.r.view("a")["value"], 42)
         with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
             receive_frame(rx, self.r, "a", 1)

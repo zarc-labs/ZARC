@@ -20,6 +20,10 @@ def sd(typ, ttl, last, port=None):
 
 
 class SomeIP(unittest.TestCase):
+    # TIMING-DEPENDENT: the endpoint runs in a spawned process, so no in-test fake
+    # clock reaches it, and SOME/IP subscription/TTL expiry is itself a wall-clock
+    # protocol semantic. The 1.15 s wait below proves a ttl=1 subscription expires;
+    # it is the thing under test, not a synchronization shortcut.
     def test_wire_lifecycle(self):
         ctx = mp.get_context('spawn')
         ready, send = ctx.Pipe(False)
@@ -66,6 +70,10 @@ class SomeIP(unittest.TestCase):
                 self.assertEqual(peer.recvfrom(256)[0][24], 7)
                 peer.sendto(sd(6, 0, 1, peer.getsockname()[1]), discovery)
                 # Separate sockets may reorder; wait for stop processing.
+                # TIMING-DEPENDENT: the unsubscribe travels on a different socket than
+                # the requests it must precede, and the endpoint is another process, so
+                # there is no event to await; the pause is the quiet-period the protocol
+                # ordering demands.
                 time.sleep(.1)
                 peer.sendto(request, service)
                 self.assertEqual(peer.recvfrom(256)[0][14], 128)
