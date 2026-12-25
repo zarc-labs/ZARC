@@ -15,6 +15,15 @@ def verify_stream(folder: Path, variant: str):
         if record == "event: done\ndata: {}":
             done += 1
             continue
+        if record == "event: invalid\ndata: {}":
+            # The producer writes exactly this when events() raises ValueError or OSError part-way
+            # through the stream (src/engineering/simulation/telemetry.py:149-151). It is a failure,
+            # so it still refuses the run, but naming it is the difference between a red job that
+            # says "unexpected SSE record" -- which reads as a format defect in the verifier's own
+            # input -- and one that says the capture producer failed. verify_multi_stream.py:15-20
+            # already distinguishes the two for the four-ECU stream; this file was the only one that
+            # collapsed them.
+            raise ValueError("capture producer failed: telemetry.py emitted event: invalid")
         if not record.startswith("data: ") or done:
             raise ValueError("unexpected SSE record")
         value = json.loads(record[6:])
