@@ -1188,8 +1188,11 @@ class DeclaredDependencyAgreementTests(unittest.TestCase):
     def test_a_stale_module_census_is_reported(self):
         """Negative control: a remembered or shifted figure has to be refused, not restated."""
         guide = self.GUIDE.read_text(encoding="utf-8")
+        # Each case is compared against what the undisturbed surfaces already report, so the control
+        # demands that the perturbation introduce its own finding instead of merely that something
+        # fails. The published figures are asserted clean by
+        # ``test_the_documented_module_census_is_derived``, not by this control.
         baseline = self.documented_census_drift()
-        self.assertEqual(baseline, [], "the published census is already adrift; fix that first")
 
         def introduced(text=None, pyproject=None):
             return [problem for problem
