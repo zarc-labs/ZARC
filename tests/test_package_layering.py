@@ -36,11 +36,29 @@ def fixture(root, edges):
     return src
 
 
+def admit(model, *pairs):
+    """Record a decision that admits mutual pairs as debt, the way a reviewed record carries one.
+
+    `build_model` may state measured reciprocity on its own; it may not state that anyone accepted
+    it. A test that needs a settled record says so here instead of relying on the generator to
+    invent the acknowledgement.
+    """
+    wanted = ({tuple(sorted(p)) for p in pairs} or
+              {tuple(sorted(entry["packages"])) for entry in model["mutual_pairs"]})
+    for entry in model["mutual_pairs"]:
+        if tuple(sorted(entry["packages"])) in wanted:
+            a, b = entry["packages"]
+            entry["status"] = gate.ACKNOWLEDGED_DEBT
+            for key in (gate.edge_key(a, b), gate.edge_key(b, a)):
+                model["edges"][key]["role"] = gate.MUTUAL_DEBT
+    return model
+
+
 def checkout(root, src_edges):
     """Materialise a mini repository whose documented model matches `src_edges`."""
     src = fixture(root, src_edges)
     counts = gate.package_census(src)
-    model = gate.build_model(counts, gate.package_names(src), "fixture")
+    model = admit(gate.build_model(counts, gate.package_names(src), "fixture"))
     write(Path(root, *gate.MODEL_REL.split("/")), json.dumps(model, indent=2, sort_keys=True))
     doc = Path(root, *gate.DOC_REL.split("/"))
     write(doc, "# Layering model\n\n## 1. Measured model\n\n%s\n\n## 2. Notes\n"
@@ -156,7 +174,12 @@ class ModelTests(unittest.TestCase):
                                             ("beta", "alpha")])
             self.assertEqual(model["mutual_pairs"], [{"packages": ["alpha", "beta"],
                                                      "counts": [1, 2],
-                                                     "status": "acknowledged_debt"}])
+                                                     "status": gate.UNACKNOWLEDGED}])
+            self.assertEqual({v["role"] for v in model["edges"].values()},
+                             {gate.MUTUAL_UNACKNOWLEDGED})
+            self.assertEqual(admit(model)["mutual_pairs"],
+                             [{"packages": ["alpha", "beta"], "counts": [1, 2],
+                               "status": "acknowledged_debt"}])
             self.assertEqual({v["role"] for v in model["edges"].values()}, {gate.MUTUAL_DEBT})
             counts["beta->alpha"] = 9
             errors = gate.compare(counts, model, [])
@@ -171,7 +194,7 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(cycles, [("engineering.alpha.m0", "engineering.beta.loop")], cycles)
             packages = gate.package_names(src)
             counts = gate.package_census(src, packages)
-            model = gate.build_model(counts, packages, "x")
+            model = admit(gate.build_model(counts, packages, "x"))
             self.assertEqual(gate.compare(counts, model, []), [])
             self.assertEqual(gate.compare(counts, model, cycles),
                              ["module-level import cycle among engineering.alpha.m0, "
@@ -279,7 +302,10 @@ class CommittedModelTests(unittest.TestCase):
         self.assertNotIn("*", dumped)
         self.assertEqual(sorted(model["edges"]), sorted(counts))
         for entry in model["edges"].values():
-            self.assertIn(entry["role"], (gate.DOWNWARD, gate.MUTUAL_DEBT))
+            self.assertIn(entry["role"], gate.DIRECTION_CLASSES)
+            # The published record carries only reciprocity a decision has admitted: an
+            # `mutual_unacknowledged` row would mean a re-publish was merged without a review.
+            self.assertNotEqual(entry["role"], gate.MUTUAL_UNACKNOWLEDGED)
 
     def test_allowlist_is_not_a_blanket_permission(self):
         _, counts, model = real_tree()
@@ -640,6 +666,94 @@ class RootModuleEdgeTests(unittest.TestCase):
             "a synthetic second root edge was not distinguishable from the documented one")
 
 
+class ReciprocitySemanticsTests(unittest.TestCase):
+    """LEAD-048: measured reciprocity and admitted debt are two different facts.
+
+    `build_model` used to derive an edge's direction class from the census alone, so when a retired
+    direction re-formed, the next `--update` wrote `mutual_debt` for both edges and stamped the pair
+    `acknowledged_debt`. The write path manufactured the decision it was supposed to wait for, and
+    `--check` then passed because it compares the tree against the record that same call rewrote.
+    These legs hold the split: the census may state `mutual_unacknowledged`, only a prior committed
+    record may state `mutual_debt`, and re-publishing an unadmitted pair still fails the gate.
+    """
+
+    def test_reciprocity_without_a_recorded_decision_is_not_labelled_debt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta"), ("beta", "alpha")])
+            counts = gate.package_census(src)
+            model = gate.build_model(counts, gate.package_names(src), "fixture")
+            self.assertEqual(
+                {k: v["role"] for k, v in model["edges"].items()},
+                {"alpha->beta": gate.MUTUAL_UNACKNOWLEDGED,
+                 "beta->alpha": gate.MUTUAL_UNACKNOWLEDGED})
+            self.assertEqual([p["status"] for p in model["mutual_pairs"]], [gate.UNACKNOWLEDGED])
+
+    def test_a_pair_the_prior_record_admits_keeps_the_debt_class(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta"), ("beta", "alpha")])
+            counts = gate.package_census(src)
+            packages = gate.package_names(src)
+            prior = admit(gate.build_model(counts, packages, "fixture"))
+            rebuilt = gate.build_model(counts, packages, "fixture", prior)
+            self.assertEqual(rebuilt, prior)
+            self.assertEqual({v["role"] for v in rebuilt["edges"].values()}, {gate.MUTUAL_DEBT})
+            self.assertEqual([p["status"] for p in rebuilt["mutual_pairs"]],
+                             [gate.ACKNOWLEDGED_DEBT])
+
+    def test_republishing_an_unadmitted_pair_still_fails_the_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, _, _ = checkout(tmp, [("beta", "alpha")])
+            self.assertEqual(gate.main(["--check"], repo_root=tmp), 0)
+            write(src / "alpha" / "back.py", "from engineering.beta import thing\n")
+            self.assertTrue(any("new mutual pair" in e for e in gate.check(tmp)[0]))
+            model = gate.update(tmp, "abc123")
+            self.assertEqual({model["edges"][key]["role"] for key in model["edges"]},
+                             {gate.MUTUAL_UNACKNOWLEDGED})
+            self.assertEqual([p["status"] for p in model["mutual_pairs"]], [gate.UNACKNOWLEDGED])
+            errors = gate.check(tmp)[0]
+            self.assertTrue(any("no decision admits it" in e for e in errors), errors)
+            self.assertEqual(gate.main(["--check"], repo_root=tmp), 1,
+                             "the write path must not clear its own finding")
+            self.assertEqual([p["status"] for p in gate.update(tmp, "abc124")["mutual_pairs"]],
+                             [gate.UNACKNOWLEDGED], "a second re-publish may not promote the pair")
+            admitted = admit(gate.load_model(Path(tmp, *gate.MODEL_REL.split("/"))))
+            write(Path(tmp, *gate.MODEL_REL.split("/")),
+                  json.dumps(admitted, indent=2, sort_keys=True) + "\n")
+            # A recorded decision is the only promotion path; re-publishing then honours it.
+            self.assertEqual([p["status"] for p in
+                              gate.update(tmp, "abc125")["mutual_pairs"]],
+                             [gate.ACKNOWLEDGED_DEBT])
+            self.assertEqual(gate.main(["--check"], repo_root=tmp), 0,
+                             "the decision has to be recorded in the committed record")
+
+    def test_a_debt_class_without_an_admission_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta"), ("beta", "alpha")])
+            counts = gate.package_census(src)
+            model = gate.build_model(counts, gate.package_names(src), "fixture")
+            model["edges"]["alpha->beta"]["role"] = gate.MUTUAL_DEBT
+            errors = gate.compare(counts, model, [])
+            self.assertTrue(any("alpha->beta" in e and gate.MUTUAL_DEBT in e for e in errors),
+                            errors)
+
+    def test_republishing_this_checkout_admits_nothing_new(self):
+        committed = gate.load_model(ROOT / gate.MODEL_REL)
+        rendered_text = gate.render_artifacts(ROOT, "provenance-excluded")[gate.MODEL_REL]
+        self.assertEqual(
+            gate._without_provenance(json.dumps(committed, indent=2, sort_keys=True) + "\n"),
+            gate._without_provenance(rendered_text),
+            "the repair must not move a single row of the governed record")
+        rendered = json.loads(rendered_text)
+        self.assertEqual({k: v["role"] for k, v in rendered["edges"].items()},
+                         {k: v["role"] for k, v in committed["edges"].items()})
+        self.assertEqual(sorted(p["status"] for p in rendered["mutual_pairs"]),
+                         sorted(p["status"] for p in committed["mutual_pairs"]))
+        self.assertEqual(sum(1 for v in rendered["edges"].values()
+                             if v["role"] == gate.MUTUAL_DEBT), 12)
+        self.assertEqual(sum(1 for v in rendered["edges"].values()
+                             if v["role"] == gate.MUTUAL_UNACKNOWLEDGED), 0)
+
+
 class RetiredPairTests(unittest.TestCase):
     """PRD-063: the `local_exchange` -> `platform` direction is retired and must stay retired.
 
@@ -650,11 +764,12 @@ class RetiredPairTests(unittest.TestCase):
     (`engineering.local_exchange.serialization.strict_json_object`), so the direction is gone,
     `platform` -> `local_exchange` became `downward`, and no public symbol moved.
 
-    Why this leg exists separately from the census: `build_model` labels every reciprocal pair it
-    measures as `mutual_debt`, so re-running `package-layering --update` re-admits a re-formed edge
-    without anyone deciding to. That is the property PRD-063 reports. These assertions therefore
-    fail against the *tree*, before any re-publication, and the last one demonstrates the
-    re-admission so the weakness stays named rather than quietly relied on.
+    Why this leg exists separately from the census: `build_model` labelled every reciprocal pair it
+    measured as `mutual_debt`, so re-running `package-layering --update` re-admitted a re-formed
+    edge without anyone deciding to. That was the property PRD-063 reported, and it is repaired in
+    `ReciprocitySemanticsTests`: the generator now writes `mutual_unacknowledged` for reciprocity no
+    record admits, and `--check` refuses it. These assertions therefore fail against a tree that
+    re-forms the direction, and the last one shows the re-publish cannot launder its own finding.
     """
 
     RETIRED = gate.edge_key("local_exchange", "platform")
@@ -731,10 +846,17 @@ class RetiredPairTests(unittest.TestCase):
         self.assertIn(f"undeclared import edge {self.RETIRED} (1 statement(s)): the documented "
                       "model does not permit `local_exchange` to import `platform`", errors)
         self.assertIn(("local_exchange", "platform"), gate.mutual_pairs(forged))
-        # And this is the weakness the row reports: the generator would classify the same edge as
-        # tolerated debt on the next `--update`, so the ceiling above is what refuses it.
-        rebuilt = gate.build_model(forged, gate.package_names(ROOT / gate.SRC), "fixture")
-        self.assertEqual(rebuilt["edges"][self.RETIRED]["role"], gate.MUTUAL_DEBT)
+        # The retired direction may not come back as tolerated debt just because a census ran.
+        rebuilt = gate.build_model(forged, gate.package_names(ROOT / gate.SRC), "fixture", model)
+        self.assertEqual(rebuilt["edges"][self.RETIRED]["role"], gate.MUTUAL_UNACKNOWLEDGED)
+        self.assertEqual(rebuilt["edges"][gate.edge_key("platform", "local_exchange")]["role"],
+                         gate.MUTUAL_UNACKNOWLEDGED)
+        self.assertEqual([pair["status"] for pair in rebuilt["mutual_pairs"]
+                          if pair["packages"] == ["local_exchange", "platform"]],
+                         [gate.UNACKNOWLEDGED])
+        self.assertTrue(any("no decision admits it" in e
+                            for e in gate.compare(forged, rebuilt, [])),
+                        "the re-published record must still refuse the re-formed pair")
         self.assertNotEqual(rebuilt, model)
 
 
