@@ -325,6 +325,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_checkout_anchor_ledger.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_clause_review_verifier.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -473,6 +478,11 @@
     "tests/test_distribution_packaging.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_duplicate_key_rejector_ledger.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_duplication_baseline_gate.py": {
@@ -3434,6 +3444,9 @@
     "tests/test_check_release_evidence.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_checkout_anchor_ledger.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_clause_review_verifier.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-clause-review.yml (module)"
@@ -3530,6 +3543,9 @@
     "tests/test_distribution_packaging.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-distribution-packaging.yml (module)"
+    ],
+    "tests/test_duplicate_key_rejector_ledger.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_duplication_baseline_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -4022,11 +4038,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 646,
-    "suites_only_in_aggregate_campaign": 253,
-    "suites_under_tests": 600,
+    "suites": 648,
+    "suites_only_in_aggregate_campaign": 255,
+    "suites_under_tests": 602,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 273
+    "suites_with_one_executor": 275
   },
   "uncovered_unexempt": []
 }

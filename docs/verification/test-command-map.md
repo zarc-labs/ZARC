@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 646 |
-| of those, under `tests/` | 600 |
+| `test_*.py` files in the tree | 648 |
+| of those, under `tests/` | 602 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 273 |
-| suites whose only command is the aggregate Python campaign | 253 |
+| suites reached by exactly one command | 275 |
+| suites whose only command is the aggregate Python campaign | 255 |
 | suites with no CI command | 1 |
 | CI source files parsed | 131 |
 
@@ -92,6 +92,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_build_requirements_site.py` | 1 | 0 | 1 |
 | `tests/test_change_history_migration.py` | 1 | 0 | 1 |
 | `tests/test_check_release_evidence.py` | 1 | 0 | 1 |
+| `tests/test_checkout_anchor_ledger.py` | 1 | 0 | 1 |
 | `tests/test_clause_review_verifier.py` | 1 | 1 | 0 |
 | `tests/test_committee_ballot.py` | 1 | 0 | 1 |
 | `tests/test_compare_release_artifacts.py` | 1 | 1 | 0 |
@@ -122,6 +123,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_dependency_source_identity.py` | 1 | 0 | 1 |
 | `tests/test_detailed_design_trace.py` | 1 | 0 | 1 |
 | `tests/test_distribution_packaging.py` | 1 | 1 | 0 |
+| `tests/test_duplicate_key_rejector_ledger.py` | 1 | 0 | 1 |
 | `tests/test_duplication_baseline_gate.py` | 1 | 0 | 1 |
 | `tests/test_duplication_review.py` | 1 | 0 | 1 |
 | `tests/test_e01_contract_parity.py` | 1 | 1 | 0 |
