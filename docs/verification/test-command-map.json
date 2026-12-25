@@ -1205,6 +1205,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_zero_legacy_inventory_pins.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/traceability": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -4043,6 +4048,9 @@
     "tests/test_zero_legacy_inventory_consistency.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_zero_legacy_inventory_pins.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/traceability/test_publication_governance.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ]
@@ -4050,11 +4058,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 650,
-    "suites_only_in_aggregate_campaign": 256,
-    "suites_under_tests": 604,
+    "suites": 651,
+    "suites_only_in_aggregate_campaign": 257,
+    "suites_under_tests": 605,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 276
+    "suites_with_one_executor": 277
   },
   "uncovered_unexempt": []
 }
