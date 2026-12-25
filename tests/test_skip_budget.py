@@ -8,6 +8,8 @@ an added site turns the check red, and a removed site stays compliant.
 """
 from pathlib import Path
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -105,6 +107,39 @@ class BudgetHygieneTests(unittest.TestCase):
         census = skip_budget.declared_census(ROOT / "tests")
         self.assertEqual(budget["declared"], census["states"])
         self.assertEqual(budget["files_with_skips"], census["files_with_skips"])
+
+    def test_the_revision_the_budget_names_reproduces_its_ceilings(self):
+        """The provenance key must be re-derivable, not merely plausible-looking.
+
+        The two assertions above compare the ceilings with the census of whatever is checked out, so a
+        record whose `measurement_revision` names a different tree passes while being un-auditable: the
+        2026-12-25 addition raised SKIP_CALL to 71 and left the key on 0db40f717, whose tests/ tree
+        counts 70. This takes the census at the revision the record itself cites, through the module's
+        own counter rather than a second implementation, which is the only way the citation carries
+        meaning. Shallow clones and stripped object stores are refused honestly, the way
+        tests/test_site_verification.py refuses a checkout that cannot see the deployed revision.
+        """
+        budget = skip_budget.load_budget()
+        revision = budget["measurement_revision"]
+        probe = subprocess.run(("git", "-C", str(ROOT), "cat-file", "-e", revision + "^{tree}"),
+                               capture_output=True)
+        if probe.returncode != 0:
+            self.skipTest("the cited revision is not an object in this checkout (shallow clone)")
+        if shutil.which("tar") is None:
+            self.skipTest("no tar available to materialise the cited revision")
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = subprocess.run(("git", "-C", str(ROOT), "archive", "--format=tar",
+                                      revision, "tests"), capture_output=True)
+            self.assertEqual(archive.returncode, 0, archive.stderr.decode(errors="replace"))
+            unpack = subprocess.run(("tar", "-x", "-f", "-", "-C", tmp), input=archive.stdout)
+            self.assertEqual(unpack.returncode, 0)
+            census = skip_budget.declared_census(Path(tmp) / "tests")
+        self.assertEqual(budget["declared"], census["states"],
+                         "the ceilings are not the census at the revision the record names: "
+                         + revision + " gives " + repr(census["states"]))
+        self.assertEqual(budget["files_with_skips"], census["files_with_skips"],
+                         "files_with_skips does not match the census at " + revision)
+        self.assertEqual(budget["declared_total"], census["total"])
 
 
 if __name__ == "__main__":
