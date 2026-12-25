@@ -129,14 +129,25 @@ names a document object (TLS, X.509, a review certificate) and is not a certific
 
 ## 5. Not proven by this file
 
-- The post-change full terminology scan was **NOT RUN** in this session. Baseline read from the scan of
-  `5bb8aab0c` with the 17-word policy: `scanned_files 3025` of `tracked_files 3026`, `scanned_lines
-  553726`, `counts` `avoid 23 / review 3 / context-review 60398 / predicate-review 276 /
-  identifier-review 36 / acronym-review 1095`, `unresolved_findings 60398`,
-  `semantic_review_complete false`, `review_status INCOMPLETE`. The expected delta from the five new
-  words is on the order of the 397 whole-word occurrences counted in §4; it was not measured after the
-  change, and the run's exit code was lost to a pipe (`echo rc=$?` after `| tail` reports `tail`), so no
-  pass/fail claim is made for either run.
+- The full terminology scan **was run after the change**, at commit `c30f7f6c3c6955959cbf38e8df2a24202714f7f4`
+  (the tree then contained the policy change but not this file or the overview edit):
+  `PYTHONPATH=src python -B -m engineering publication check-terminology --enforce
+  --out build/wave6-terms-after.json` → printed `counts` `avoid 23 / review 3 / context-review 60868 /
+  predicate-review 276 / identifier-review 36 / acronym-review 1095`,
+  `unresolved_findings 60868`, `candidate_findings 62275`, `scanned_lines 553796` and **exit 1**.
+  The exit is not a regression from the new review words: the report carries one `errors` entry,
+  `PDFTOTEXT_FRONT_END_NOT_POPPLER` on `docs/requirements/software-requirements.pdf` — this host's
+  `PATH` holds xpdf 4.06 while the gate is validated against Poppler 24.02.0-1ubuntu9.11. The same
+  error was present in the baseline scan of `5bb8aab0c`, which is why `coverage.complete` was `false`
+  there too. The enforcement scope of a green run in the qualified environment is unchanged by this
+  lane: `context-review` remains outside `GATING_ACTIONS`.
+  Before → after on the same host: `context-review 60398 → 60868` (+470), and the roll-up prints
+  exactly the five new terms: `UNRESOLVED certification: 277`, `certified: 147`, `certify: 25`,
+  `certifies: 15`, `certifying: 6` — 470 total, matching the delta. The per-term scan counts exceed
+  the `git grep -w` figures in §4 because the scanner also reads extracted Word/PDF text and matches
+  each path line, so it is a different population and both numbers are recorded rather than reconciled.
+- No claim is made about the exit status of the baseline scan run before the change: its code was
+  lost to the pipe trap (`echo rc=$?` after `| tail` reports `tail`, not the command).
 - No lead-owned register was regenerated or hand-edited here. `docs/governance/zero-legacy-migration-inventory.json`
   pins `docs/standards/terminology.json` at blob `d82ae6e8b0be9661ba59496c0a8114ec6ba49379` / 14 review
   words, and the every-file review register pins path digests; both were already stale for this file at
@@ -145,9 +156,22 @@ names a document object (TLS, X.509, a review certificate) and is not a certific
   lead's step.
 - Adding a test class to `tests/test_overview_claims.py` changes that file's digest and the suite set
   the test-command-map derives from; the map was **NOT** regenerated here.
-- The full Python suite was **NOT RUN** in this session. Only
-  `test_overview_claims.py` (28 tests, OK), `test_terminology_inventory.py` (37 tests, OK) and
-  `test_zero_legacy_inventory_consistency.py` (7 tests, OK) were executed here, plus
-  `python -m engineering requirements verify` and the terminology scan of §5.
+- The full Python suite was **NOT RUN** in this session. Executed here:
+  `test_overview_claims.py` (24 → 31 tests, OK), `test_terminology_inventory.py` (37, OK),
+  `test_repository_naming.py` (20, OK), `test_zero_legacy_inventory_consistency.py` (7, OK),
+  `test_reuse_coverage.py` (6, OK), `test_architecture_verification.py` (12, OK),
+  `test_portal_claims.py` (5, OK), plus `requirements verify` and two terminology scans.
+- **Expected drift this lane introduced:** `test_review_register_currency.py` reports
+  `FAILED (failures=7)` at this lane's tip. Every failure names only files this lane edited —
+  `docs/overview/executive-summary.md`, `docs/standards/terminology.json`,
+  `docs/standards/terminology.md`, `tests/test_overview_claims.py` and the new
+  `docs/governance/wave6-claim-honesty-negative-results-2026-12-25.md`
+  ("recorded blob is not the tree's", "TRACKED_PATH_WITHOUT_ROW"). The register was current for those
+  paths at the base revision: for each one, the recorded blob in
+  `docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json` equals
+  `git rev-parse 5bb8aab0c5f5f17c10d768faec03ca9a0db5c258:<path>`. Re-deriving that register is the
+  lead's step; this lane neither regenerated nor hand-edited it, and the register's own
+  `content_accessed` / `semantic_review_complete: false` / `approval: PENDING` metadata is unchanged by
+  a docs edit, so nothing here should be read as the files having been reviewed.
 - Nothing here demonstrates that the virtual fixtures execute, that the requirements baseline is
   approved, or that any artifact is signed. Those states remain as the tool prints them in §1.
