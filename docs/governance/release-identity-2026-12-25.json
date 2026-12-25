@@ -1,0 +1,136 @@
+{
+  "schema": "zarc.release-identity/1",
+  "kind": "MEASURED_RECORD_NOT_AN_APPROVAL",
+  "purpose": "Single place where the declared version, the git tag namespace, the published Release object and its assets are reconciled. Register rows PRD-055, PRD-056, PRD-059 and PRD-177 measured this record; the gate is tests/test_release_version_consistency.py (PublishedReleaseIdentityTests) and the re-measurement command is python -m engineering.tooling.verification.verify_release_identity. Nothing in this file publishes, tags, re-attaches or signs anything: release actions are owner-held.",
+  "measured_at": "2026-12-25",
+  "measured_at_base": "5bb8aab0c5f5f17c10d768faec03ca9a0db5c258",
+  "recheck_by": "2027-03-25",
+  "authority": {
+    "declared_version": "4.0.0",
+    "source": "pyproject.toml [project] version",
+    "command": "grep -n '^version' pyproject.toml"
+  },
+  "tag_namespace": {
+    "command": "git ls-remote --tags origin 'refs/tags/v*'",
+    "release_tags": ["v1.0.0"],
+    "unfiltered_ref_count": 45,
+    "archive_prefixed_refs": 43,
+    "other_non_archive_refs": ["rescue/wfdecl-56b07541"],
+    "v1_0_0_peeled_commit": "30db685b5337e01063f9bcd12db84e5e2d01eb66",
+    "measurement_note": "An unfiltered ref listing floods the page with archive/2026-12-*/... rescue refs and has already been misread in this programme as 'no v1.0.0 tag exists'. A release-tag reading must show that the listing was capable of printing the ref it names or denies."
+  },
+  "published_release": {
+    "repo": "zarc-labs/ZARC",
+    "command": "gh api repos/zarc-labs/ZARC/releases/tags/v1.0.0",
+    "release_id": 488611360,
+    "tag": "v1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-18T23:51:49Z",
+    "assets": [
+      {"name": "BUILD_SHA", "id": 903592383, "size_bytes": 41, "sha256": "797097e39fd7e53ebf84330db2623b4e78d8e7b3043c2e28fa9985e537b8de39", "state": "uploaded"},
+      {"name": "certified-distribution.zip", "id": 903592322, "size_bytes": 5650588, "sha256": "8c1c0a2f30c2723e74363a95fa7b30af7b2f81931af562ccb64e34e18d608dd0", "state": "uploaded"},
+      {"name": "dependency-sbom.zip", "id": 903592327, "size_bytes": 29934, "sha256": "d05a38a4c12f2dc307e823c6569995820bf6be8ccd45527153765feccb1d41ee", "state": "uploaded"},
+      {"name": "portable-sdk-release-ubuntu-24.04.zip", "id": 903592325, "size_bytes": 4809, "sha256": "980c29ab1424124f7fcfc5c6f552538f7aff7429f8864dcfe9aa9a8a95237eff", "state": "uploaded"},
+      {"name": "portable-sdk-release-windows-2025.zip", "id": 903592328, "size_bytes": 4587, "sha256": "77faa159fe9c667470b29d57e2d8545423490acbf052cd8d99f6fda444c89c5d", "state": "uploaded"},
+      {"name": "RELEASE-SHA256SUMS.txt", "id": 903592389, "size_bytes": 589, "sha256": "ea320e403bedabac780b816c8d0477d50f2b86ce81f3f0bcd8a343bf5e39ec62", "state": "uploaded"},
+      {"name": "zarc_engineering-1.0.0-py3-none-any.whl", "id": 903592326, "size_bytes": 1384790, "sha256": "7d8f1401f86c0514ff3ec8be45bc7da3ec69bc076d3ac9b1ca797576539387c9", "state": "uploaded"},
+      {"name": "zarc_engineering-1.0.0.tar.gz", "id": 903592374, "size_bytes": 1485909, "sha256": "e305572e52ab938d6738c0d3afe38ea0a6d13ce906dcb6397716f9e4c39dd638", "state": "uploaded"}
+    ],
+    "identity_statement": "The published Release names v1.0.0 while the pyproject authority declares 4.0.0, and every published artifact is built at revision 30db685b5337e01063f9bcd12db84e5e2d01eb66. Which of the two numbers is the release identity is an owner decision, recorded as an open deviation below; this lane does not retag."
+  },
+  "release_sha256sums": {
+    "command": "curl -sL -o RELEASE-SHA256SUMS.txt https://github.com/zarc-labs/ZARC/releases/download/v1.0.0/RELEASE-SHA256SUMS.txt; wc -l RELEASE-SHA256SUMS.txt",
+    "entries": 6,
+    "covers": [
+      "certified-distribution.zip",
+      "dependency-sbom.zip",
+      "portable-sdk-release-ubuntu-24.04.zip",
+      "portable-sdk-release-windows-2025.zip",
+      "zarc_engineering-1.0.0-py3-none-any.whl",
+      "zarc_engineering-1.0.0.tar.gz"
+    ],
+    "omissions": [
+      {"name": "BUILD_SHA", "reason": "measured absent from the published manifest, although it is the only asset that names the revision the bytes came from"},
+      {"name": "RELEASE-SHA256SUMS.txt", "reason": "a digest manifest cannot carry its own digest"}
+    ],
+    "coverage_rule_for_the_next_release_cut": "List every release asset except the manifest itself, including BUILD_SHA. A manifest that omits a content asset must state the omission inside the manifest, not only in the note.",
+    "recorded_digests_vs_platform_api": "For each of the eight assets the sha256 above equals the `digest` field returned by GET /repos/zarc-labs/ZARC/releases/488611360/assets; the six manifest lines were re-downloaded and match those values."
+  },
+  "certified_distribution_manifest": {
+    "command": "curl -sL -o cd.zip https://github.com/zarc-labs/ZARC/releases/download/v1.0.0/certified-distribution.zip; sha256sum cd.zip; unzip -l cd.zip; unzip -p cd.zip provenance/SHA256SUMS",
+    "asset_sha256": "8c1c0a2f30c2723e74363a95fa7b30af7b2f81931af562ccb64e34e18d608dd0",
+    "members": 10,
+    "member_names": [
+      "certified-build-env-freeze.txt",
+      "certified-build-env-install.json",
+      "dist-repeat/zarc_engineering-1.0.0-py3-none-any.whl",
+      "dist-repeat/zarc_engineering-1.0.0.tar.gz",
+      "dist/zarc_engineering-1.0.0-py3-none-any.whl",
+      "dist/zarc_engineering-1.0.0.tar.gz",
+      "provenance/SHA256SUMS",
+      "provenance/SHA256SUMS.sig",
+      "provenance/build-provenance.json",
+      "provenance/signature-status.json"
+    ],
+    "manifest_entries": 8,
+    "manifest_path_prefix": "build/",
+    "entries_verifiable_from_extraction_root": 0,
+    "unreadable_entries_measured": 8,
+    "detail": "All eight entries are named with a `build/` prefix that the archive root does not have. Four of them resolve once the prefix is stripped; the four `build/sbom/...` entries name files that ship nowhere in this artifact at all. `sha256sum -c provenance/SHA256SUMS` after extraction therefore reports 8 unreadable files and verifies none, which reads as tampering and is a path defect.",
+    "in_tree_correction": ".github/workflows/verify-distribution-packaging.yml now generates two manifests: build/provenance/SHA256SUMS.workspace (workspace-root relative, full coverage including the sbom tree) and build/provenance/SHA256SUMS (names only the members that ship inside the certified-distribution artifact, relative to that artifact's extraction root). The `artifact-provenance` job fetches the assembled artifact with actions/download-artifact and runs `sha256sum --check --status provenance/SHA256SUMS` from the extraction root, then requires a corrupted member and a removed member to both fail the check.",
+    "verifiable_from_extraction_root_after_correction": "Designed in the workflow and not executed by this lane: no build was run locally per the owner instruction, and the attached v1.0.0 asset predates the correction.",
+    "outstanding_owner_action": "Re-cut the release assets from a run of the corrected workflow, or state in the Release body that the attached certified-distribution.zip predates the manifest fix and that its provenance/SHA256SUMS must not be trusted as a passing check."
+  },
+  "reproducibility": {
+    "source_date_epoch": 1797633819,
+    "revision": "30db685b5337e01063f9bcd12db84e5e2d01eb66",
+    "wheel": {
+      "identical": true,
+      "sha256": "7d8f1401f86c0514ff3ec8be45bc7da3ec69bc076d3ac9b1ca797576539387c9",
+      "size_bytes": 1384790
+    },
+    "sdist": {
+      "identical": false,
+      "certified_sha256": "e305572e52ab938d6738c0d3afe38ea0a6d13ce906dcb6397716f9e4c39dd638",
+      "certified_bytes": 1485909,
+      "repeat_sha256": "59d28845d3362d838aa2c22e429da8d75c812da98cc7811c5157a18d76fd01de",
+      "repeat_bytes": 1485961,
+      "delta_bytes": 52,
+      "cause": "A tar member records the filesystem mtime of the file it was packed from, which is the checkout time and not a property of the revision; SOURCE_DATE_EPOCH is pinned and recorded, and the two builds still differ.",
+      "gate_semantics": "The wheel is compared byte for byte (`cmp`, job step 'Compare the repeated build byte for byte' of .github/workflows/verify-distribution-packaging.yml) and the sdist is compared on CONTENT by ReproducibleArtifactTests, so a member-name or payload difference still fails the job while the mtime-derived digest difference is stated rather than hidden.",
+      "state_surfaces": [
+        "docs/governance/release-1.0.0-baseline-2026-12-18.md 9.3 'Reproducibility, as measured rather than as assumed'",
+        "docs/governance/release-1.0.0-baseline-2026-12-18.md 11.1 (this addendum)",
+        ".github/workflows/verify-distribution-packaging.yml comment above the cmp step"
+      ]
+    },
+    "not_claimed": "Nothing here certifies reproducible publication: the artifacts remain unauthenticated (signature-status.json states signed: false because the key is generated and discarded in the job) and build-provenance.json states publication.published: false."
+  },
+  "deviations": [
+    {
+      "id": "PRD-059-version-tag-gap",
+      "kind": "declared_version_ahead_of_tag_namespace",
+      "status": "OPEN_OWNER_DECISION",
+      "detail": "Authority declares 4.0.0; the release-shaped tag namespace contains only v1.0.0 and no v4.0.0 tag exists; the published Release and its wheel are 1.0.0 at revision 30db685b. The version/tag policy is reserved to a human, so this is recorded, not resolved.",
+      "recorded_at": "2026-12-25",
+      "recheck_by": "2027-03-25"
+    },
+    {
+      "id": "PRD-177-manifest-coverage",
+      "kind": "release_manifest_omits_content_asset",
+      "status": "OPEN_OWNER_DECISION",
+      "detail": "The published RELEASE-SHA256SUMS.txt covers six of eight assets and omits BUILD_SHA. Correcting the published asset means re-attaching a file to the v1.0.0 Release, which is a release action outside this lane; the coverage rule for the next cut is recorded in release_sha256sums.coverage_rule_for_the_next_release_cut and the note in docs/governance/release-1.0.0-baseline-2026-12-18.md was corrected.",
+      "recorded_at": "2026-12-25",
+      "recheck_by": "2027-03-25"
+    },
+    {
+      "id": "PRD-055-shipped-manifest-prefix",
+      "kind": "shipped_digest_manifest_paths_unresolvable",
+      "status": "OPEN_OWNER_DECISION",
+      "detail": "The attached certified-distribution.zip still ships the build/-prefixed manifest; the generator and the post-assembly verification job are in-tree at this base. Closing it needs a rebuilt and re-attached artifact (owner release action).",
+      "recorded_at": "2026-12-25",
+      "recheck_by": "2027-03-25"
+    }
+  ]
+}

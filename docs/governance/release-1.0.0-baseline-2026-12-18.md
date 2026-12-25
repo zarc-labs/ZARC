@@ -781,3 +781,115 @@ gh api repos/zarc-labs/ZARC/releases/tags/v1.0.0 --jq '{draft, prerelease, asset
 git ls-remote --tags origin | grep 'v1.0.0'
 gh api repos/zarc-labs/ZARC/pulls/1535 --jq '{merged, merged_at, head: .head.sha}'
 ```
+
+## 11. Dated correction — 2026-12-25: three statements about the release surface that the published bytes do not carry
+
+Same idiom as §10: the earlier prose stays as written and the measurement is appended. All three
+were re-measured against the **published** v1.0.0 assets, not against a local build; nothing here
+retags, re-attaches, re-cuts or signs. The machine-readable companion record is
+`docs/governance/release-identity-2026-12-25.json`, gated by
+`tests/test_release_version_consistency.py::PublishedReleaseIdentityTests`.
+
+### 11.1 The Release body's reproducibility sentence is unqualified in a way §9.3 is not (PRD-056)
+
+The published Release body states "Every asset is a byte-for-byte copy of an artifact produced by
+the certified run above." Read strictly that is about provenance — each attached file was produced
+by run `50404401190` — and it is true. Read as a reproducibility claim it is false, and readers do
+read it that way, because the certified run built twice and the two source distributions differ.
+Re-measured from the attached `certified-distribution.zip`
+(`sha256 8c1c0a2f30c2723e74363a95fa7b30af7b2f81931af562ccb64e34e18d608dd0`, downloaded, not built):
+`provenance/build-provenance.json` records `source_date_epoch 1797633819` at
+`revision 30db685b5337e01063f9bcd12db84e5e2d01eb66` with the wheels identical at
+`7d8f1401f86c0514ff3ec8be45bc7da3ec69bc076d3ac9b1ca797576539387c9` and the sdists not:
+`zarc_engineering-1.0.0.tar.gz` is `e305572e52ab938d6738c0d3afe38ea0a6d13ce906dcb6397716f9e4c39dd638`
+at 1,485,909 bytes in the certified tree and
+`59d28845d3362d838aa2c22e429da8d75c812da98cc7811c5157a18d76fd01de` at 1,485,961 bytes in the repeat
+tree — a 52-byte difference at a pinned epoch.
+
+§9.3 already states the cause: a tar member records the filesystem mtime of the file it was packed
+from, which is the checkout time and not a property of the revision. The correction is therefore not
+"no surface says it" — this record and the workflow's own comment above the `cmp` step both say it —
+it is that the **published body** says the opposite sentence without the qualifier. Editing that body
+is a release action on an owner-held object, so the sentence an owner should publish is recorded here
+rather than applied here: *the wheel is byte-reproducible across the two certified builds; the source
+distribution is not, because tar members carry checkout mtimes, and the gate compares the sdist on
+content (`ReproducibleArtifactTests`) rather than by digest equality.* The CI job that would produce
+the evidence is `verify-distribution-packaging.yml`, step
+"Compare the repeated build byte for byte" (`cmp` over the wheel, digest pair recorded for both
+artifacts), followed by `tests/test_distribution_packaging.py`; no build was run in this lane, per
+the standing instruction to let GitHub Actions do the building.
+
+### 11.2 §9.7's "the release binds that bundle from the inside" is true of the digests and false of the paths (PRD-055)
+
+§9.7 reads the shipped `provenance/SHA256SUMS` and notes that its `7d8f1401…` and `e305572e…`
+values equal the digests of the attached wheel and sdist. That holds. What §9.7 does not say, and
+what a consumer discovers immediately, is that none of its eight entries resolves from the extraction
+root: the archive stores its members at `dist/`, `dist-repeat/`, `provenance/` and two root files,
+while the manifest names all eight with a `build/` prefix, and four of those names
+(`build/sbom/native-workspace-sbom.cdx.json`, `build/sbom/python-environment-sbom.cdx.json`,
+`build/sbom/sbom-scope.json`, `build/sbom/west-checkouts.tsv`) ship nowhere in this artifact at all.
+Measured with `unzip -l` and `unzip -p … provenance/SHA256SUMS` on the downloaded asset: 10 members,
+8 manifest entries, 0 entries verifiable, `sha256sum -c provenance/SHA256SUMS` after extraction
+reports 8 unreadable files. So the flagship asset's own integrity record is unusable as published,
+and the sentence "the release binds that bundle from the inside" must be read as binding the *digest
+values*, not as a check a consumer can run.
+
+The generator is corrected in-tree at `5bb8aab0c`: the "Record and verify the artifact digest
+manifest" step of `.github/workflows/verify-distribution-packaging.yml` now writes
+`build/provenance/SHA256SUMS` naming only the members that ship inside the artifact, relative to
+that artifact's extraction root, plus `SHA256SUMS.workspace` for workspace-root coverage including
+the sbom tree; the `artifact-provenance` job then fetches the assembled artifact with
+`actions/download-artifact` and runs `sha256sum --check --status provenance/SHA256SUMS` from the
+extraction root, requiring a one-byte-corrupted and a removed member to both fail. That is the
+post-build check this finding asked for, and it is a CI leg: this lane ran no build, so the job's
+green state is asserted by its definition and by run records, not by local execution. The attached
+v1.0.0 asset predates the correction and will keep failing its own manifest until an owner re-cuts
+it; consumers must not read that failure as tampering.
+
+### 11.3 The published digest manifest covers six of eight assets and BUILD_SHA is not one of them (PRD-177)
+
+§9.7 says `RELEASE-SHA256SUMS.txt` "carries digests over six of the eight entries (all of them
+except itself and `BUILD_SHA`)" — accurate, and the reason the Release body's shorter phrase
+"digests over the assets above" must not be reused: it implies the revision anchor is checkable and
+it is not. Re-measured: the attached manifest is 589 bytes / 6 lines and names
+`certified-distribution.zip`, `dependency-sbom.zip`, `portable-sdk-release-ubuntu-24.04.zip`,
+`portable-sdk-release-windows-2025.zip`, `zarc_engineering-1.0.0-py3-none-any.whl`,
+`zarc_engineering-1.0.0.tar.gz`. Each of those six equals the platform `digest` field of the same
+asset (`gh api repos/zarc-labs/ZARC/releases/488611360/assets --jq '.[] | [.name,.digest] | @tsv'`),
+so the six that are present are right; the two that are absent are `BUILD_SHA` — the only asset
+tying the bytes to revision `30db685b…`, whose own platform digest is
+`797097e39fd7e53ebf84330db2623b4e78d8e7b3043c2e28fa9985e537b8de39` and whose content is the single
+line `30db685b5337e01063f9bcd12db84e5e2d01eb66` — and the manifest itself, which cannot digest
+itself. No checksum was invented for either: the only new recorded values are the platform's own
+`digest` fields, read over the API.
+
+The rule recorded for any future cut, and the rule the companion record is gated against, is: **list
+every release asset except the manifest itself, including `BUILD_SHA`, and state any exclusion inside
+the manifest rather than only in the note.** Applying it to v1.0.0 means re-attaching
+`RELEASE-SHA256SUMS.txt` (and, for 11.2, `certified-distribution.zip`) to the published Release, which
+is an owner release decision; both are recorded as `OPEN_OWNER_DECISION` deviations.
+
+### 11.4 How to re-measure this section
+
+```bash
+PYTHONPATH=src python -B -m unittest tests.test_release_version_consistency -k PublishedRelease
+PYTHONPATH=src python -B -m engineering.tooling.verification.verify_release_identity --live
+git ls-remote --tags origin 'refs/tags/v*'
+gh api repos/zarc-labs/ZARC/releases/tags/v1.0.0 --jq '{id, tag_name, draft, prerelease,
+  published_at, assets: [.assets[] | {name, size, digest}]}'
+curl -sL -o RELEASE-SHA256SUMS.txt \
+  https://github.com/zarc-labs/ZARC/releases/download/v1.0.0/RELEASE-SHA256SUMS.txt; wc -l RELEASE-SHA256SUMS.txt
+curl -sL -o cd.zip https://github.com/zarc-labs/ZARC/releases/download/v1.0.0/certified-distribution.zip
+unzip -l cd.zip; unzip -p cd.zip provenance/SHA256SUMS
+( cd "$(mktemp -d)" && unzip -q /path/to/cd.zip && sha256sum -c provenance/SHA256SUMS )  # 8 unreadable
+```
+
+### 11.5 What this section deliberately does not do
+
+It publishes nothing. No tag was created, moved or deleted; no Release object was edited, no asset
+re-attached; nothing was signed and no signing material was provisioned; no artifact was built
+locally. The digests recorded above are the platform's own `digest` fields and the digests of files
+downloaded from the published asset URLs, so they authenticate the bytes against GitHub, not against
+an independent signing identity — the shipped `provenance/signature-status.json` still states
+`signed: false`, and this correction inherits that limitation.
+
