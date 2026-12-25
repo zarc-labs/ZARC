@@ -10,6 +10,38 @@ Before migrating an existing artifact, record its origin, applicable license, co
 
 The owner declaration and exclusions are recorded in [the 2026-12-12 licensing closure record](docs/governance/licensing-closure-2026-12-12.json). The existing [REUSE annotations](REUSE.toml) retain MIT coverage for legacy material; explicitly cleared or newly authored files may use Apache-2.0. Both standard license texts are available under `LICENSES/`. The preserved original MIT grant is in `LICENSE-MIT`. The whole-tree licensing inventory is a review queue, not proof of rights or release qualification.
 
+## Package metadata declaration (recorded 2026-12-25, revision-bound)
+
+Measured at revision `13d088773`: `pyproject.toml` now carries
+`license = "Apache-2.0 AND MIT"` with `license-files = ["LICENSE", "LICENSE-MIT", "NOTICE"]`, so the
+built distribution's own metadata names both grants. Before that line the same file declared no
+licence at all — `grep -n -i license pyproject.toml` exited 1 — while the README badge advertised
+"Default license: Apache-2.0", so a reader who only ever met this distribution through `pip show` or
+an index page was told nothing about its terms.
+
+The expression is a conjunction, not a choice. Apache-2.0 is the owner-directed default for cleared
+material; the preserved original MIT grant covers the legacy first-party files the `REUSE.toml`
+aggregate still holds until they pass LC-01-B/C screening (see "Dual-posture reconciliation" above).
+Declaring Apache-2.0 alone would overstate how much of the tree is cleared.
+
+No `License :: OSI Approved :: ...` classifier accompanies the expression: PEP 639 supersedes that
+form and the build backend rejects the two together, measured on this host with setuptools 78.1.0 as
+`setuptools.errors.InvalidConfigError: License classifiers have been superseded by license
+expressions`. Re-measure the declaration with:
+
+```sh
+python -c "from setuptools.config.pyprojecttoml import apply_configuration
+from setuptools.dist import Distribution
+d = Distribution(); apply_configuration(d, 'pyproject.toml')
+print(d.metadata.license_expression, d.metadata.license_files)"
+```
+
+which prints `Apache-2.0 AND MIT` and the three files named above.
+
+Nothing in this section changes what any file is licensed under. `LICENSE`, `LICENSE-MIT`, `NOTICE`,
+`LICENSES/`, `REUSE.toml`, the per-file SPDX headers and the clearance queue remain the authoritative
+per-file record; this adds a distribution-level statement and no clearance, grant or approval.
+
 ## Dual-posture reconciliation (issue #1370, disposition 2026-12-17)
 
 The `REUSE.toml` MIT aggregate annotation over `src/**` (and peer directories) is an intentional dual posture, not a conflict with the Apache-2.0 root license. REUSE precedence resolves per file: cleared, newly authored or owner-approved material carries an inline `SPDX-License-Identifier: Apache-2.0` header and/or an Apache-2.0 `override` annotation; the MIT aggregate is the fallback that applies only to legacy first-party files not yet cleared through the LC-01-B/C provenance screening, whose applicable grant is the preserved original MIT notice in `LICENSE-MIT`. Redistributions must therefore carry both the Apache-2.0 root license and the preserved MIT notice for applicable legacy material. The remaining uncleared `src/**/*.py` files stay under the aggregate until individually cleared; no standing count is published here because a count decays with every commit — use the re-measurement command in "Coverage posture" below and record a dated observation instead. Blanket header insertion without per-file provenance review is prohibited by the recorded migration constraints. Full reasoning, measured inventory and decision provenance: [license aggregate disposition record](docs/governance/license-aggregate-disposition-2026-12-17.md).

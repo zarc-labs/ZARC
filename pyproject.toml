@@ -31,6 +31,35 @@ version = "4.0.0"
 # unsupported; raising the floor instead requires a CI interpreter matrix, which is
 # an owner decision.
 requires-python = ">=3.10"
+# The licence the installed artifact is distributed under, in machine-readable metadata.
+# Measured at 13d088773 before this line existed: `grep -n -i license pyproject.toml`
+# returned nothing (exit 1), so `pip show zarc-engineering` and any index page rendered no
+# licence at all while the front page advertised one (README.md badge "Default license:
+# Apache-2.0") and LICENSING.md records a dual posture. The expression names both grants
+# because declaring Apache-2.0 alone would overstate clearance: LICENSING.md (owner
+# direction 2026-12-15) makes Apache-2.0 the default for eligible first-party material, and
+# the preserved original MIT grant in LICENSE-MIT still covers the legacy files that the
+# aggregate-precedence MIT annotation in REUSE.toml holds until they pass LC-01-B/C screening
+# (docs/governance/license-aggregate-disposition-2026-12-17.md). The three files in
+# license-files are the root redistribution documents: LICENSE carries the Apache-2.0 text,
+# LICENSE-MIT the preserved original notice, and NOTICE the Apache-2.0 section 4(d) notice
+# with the MIT notice alongside, exactly as LICENSING.md requires them to travel together.
+# This is a distribution-level statement only: the per-file SPDX record stays in REUSE.toml,
+# the inline headers and docs/governance/license-clearance-queue.md, and none of those
+# sources is re-measured or narrowed here.
+# No `License :: OSI Approved :: ...` classifier is declared, and that is measured rather than
+# an oversight: PEP 639 supersedes them, and the build backend refuses the combination. Run in
+# this worktree with the host's setuptools 78.1.0:
+# `python -c "from setuptools.config.pyprojecttoml import apply_configuration; from
+# setuptools.dist import Distribution; apply_configuration(Distribution(), 'pyproject.toml')"`
+# on a copy that also carried the two License classifiers raised
+# `setuptools.errors.InvalidConfigError: License classifiers have been superseded by license
+# expressions (see https://peps.python.org/pep-0639/). Please remove: License :: OSI Approved ::
+# Apache Software License / License :: OSI Approved :: MIT License`. Adding the classifier form
+# to satisfy the register verbatim would have failed the wheel the packaging gate builds, so the
+# licence is declared once, in the form the pinned backend accepts.
+license = "Apache-2.0 AND MIT"
+license-files = ["LICENSE", "LICENSE-MIT", "NOTICE"]
 # The Summary is the one metadata line `pip show` and an index page always render, so
 # the checkout boundary lives where a person who only ever meets this distribution
 # through pip will see it (finding X1-027): README.md states twice that standalone
