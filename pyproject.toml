@@ -74,7 +74,8 @@ zarc = "engineering.cli:main"
 
 [project.optional-dependencies]
 # This distribution declares no required runtime dependency. Measured at this
-# revision over the installed surface (559 modules under src/engineering and
+# revision over the installed surface (the tracked-module census the guide
+# publishes returns 570 modules under src/engineering and
 # src/website): two third-party imports are reachable at module scope, the rest sit
 # inside the function that needs them, so `pip install zarc-engineering` pulls
 # nothing but the wheel. What those commands actually need is provisioned from the

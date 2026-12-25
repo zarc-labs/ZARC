@@ -5,6 +5,7 @@ import collections
 import importlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unittest
@@ -15,6 +16,12 @@ from engineering.tooling import (DEFAULT_PROCESS_TIMEOUT_SECONDS, output_bounded
 from engineering.tooling.catalog import ALIASES, TOOLS
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Cached view of the one subprocess-site walk `BoundedProcessTests.process_census` performs.
+# The walk parses every module under `src/engineering`, and four tests in that class read
+# different views of it, so the result is held for the life of the process. The tree does not
+# move underneath a test session; each reader gets its own copy of the counters.
+_PROCESS_CENSUS = {}
 
 
 class ToolingLayoutTests(unittest.TestCase):
@@ -115,15 +122,24 @@ class BoundedProcessTests(unittest.TestCase):
     call` without a timeout fails here, and so does quietly closing one without removing its
     row. `tooling/__init__.py` is excluded because it is the wrapper that injects the keyword.
 
-    Census, measured with an AST walk over src/engineering (same keyword test as below):
+    Census, measured by the single AST walk in `process_census` over src/engineering (the same
+    keyword test as below, and the only source any figure in this paragraph comes from):
     at `origin/main` 27994bcd the package has 160 `run/Popen/check_output/check_call` sites of
-    which 102 pass no timeout — the figures the finding quotes reproduce exactly. Top unguarded
-    files there are baseline_approval 6, ecu_coverage 4, ecu_resources 4, oaif_vendor 4, matching
-    the named set. On this tree: 137 `run`-family sites, 61 bounded, 75 unguarded in 50 files.
+    which 102 pass no timeout — the figures the finding quotes reproduce exactly. That pair is a
+    citation at another revision and cannot be re-derived from this tree, so it stays prose and is
+    not pinned below. Top unguarded files there are baseline_approval 6, ecu_coverage 4,
+    ecu_resources 4, oaif_vendor 4, matching the named set.
+    Census at this revision: 141 `run`-family sites, 67 bounded, 74 unguarded in 49 files.
 
     `Popen` takes no `timeout=` keyword, so a started child is bounded at its teardown instead.
-    The `STREAMING` ledger enumerates those 9 sites exactly, for the same reason: a new
+    The `STREAMING` ledger enumerates those 9 `Popen` sites exactly, for the same reason: a new
     long-lived child must be reviewed here. Each row's bound was read at the call site.
+
+    The current-tree figures above are no longer restatements.
+    `test_the_prose_census_matches_the_walk` reads them back out of this docstring and compares
+    each one to the same walk the two ledgers are asserted against, so a sentence that stops
+    describing the tree fails instead of reading true. Reproduce with
+    `PYTHONPATH=src:. python -m unittest tests.test_tooling_layout.BoundedProcessTests`.
     """
 
     CALLS = {"run", "check_output", "check_call", "call"}
@@ -203,54 +219,152 @@ class BoundedProcessTests(unittest.TestCase):
         "tooling/publication/check_terminology.py": 1,  # __exit__ calls wait() with NO timeout: measured debt
     }
 
+    # The two census sentences this class states in prose, written so they can be read back out of
+    # the docstring and compared to the walk. Each must stay on one line: the patterns are matched
+    # against the raw docstring text, so a wrap in the middle of a figure is a finding, not a pass.
+    CENSUS_SENTENCE = re.compile(
+        r"Census at this revision: (\d+) `run`-family sites, (\d+) bounded, "
+        r"(\d+) unguarded in (\d+) files")
+    POPEN_SENTENCE = re.compile(r"enumerates those (\d+) `Popen` sites exactly")
+
+    def process_census(self):
+        """One AST walk over `src/engineering`, returning every view this class needs.
+
+        Returns `(all_sites, bounded, unguarded, streaming)`, each a `collections.Counter` keyed
+        by a path relative to `src/engineering`. A call is a subprocess site when its function is
+        an attribute of a name bound to the `subprocess` module in that file, by `import
+        subprocess` or `from subprocess import …`, which is the same resolution the two ledgers
+        were cut with. `WRAPPER` is excluded from every view because it injects the keyword rather
+        than starting a process. This is the single source of truth: `UNGUARDED` and `STREAMING`
+        are asserted against it, and so are the figures in the docstring above.
+        """
+        if not _PROCESS_CENSUS:
+            all_sites = collections.Counter()
+            bounded = collections.Counter()
+            unguarded = collections.Counter()
+            streaming = collections.Counter()
+            for path in sorted((ROOT / "src" / "engineering").rglob("*.py")):
+                try:
+                    tree = ast.parse(path.read_text(encoding="utf-8"))
+                except SyntaxError:
+                    self.fail(f"unparsable source: {path}")
+                aliases = set()
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ImportFrom) and node.module == "subprocess":
+                        aliases.update(alias.asname or alias.name for alias in node.names)
+                    elif isinstance(node, ast.Import):
+                        aliases.update((alias.asname or alias.name)
+                                       for alias in node.names if alias.name == "subprocess")
+                rel = path.relative_to(ROOT / "src" / "engineering").as_posix()
+                if rel == self.WRAPPER:
+                    continue
+                for node in ast.walk(tree):
+                    if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                        continue
+                    call = node.func
+                    if not (isinstance(call.value, ast.Name) and call.value.id in aliases):
+                        continue
+                    if call.attr == "Popen":
+                        streaming[rel] += 1
+                    elif call.attr in self.CALLS:
+                        all_sites[rel] += 1
+                        if any(keyword.arg == "timeout" for keyword in node.keywords):
+                            bounded[rel] += 1
+                        else:
+                            unguarded[rel] += 1
+            _PROCESS_CENSUS.update(all_sites=all_sites, bounded=bounded, unguarded=unguarded,
+                                   streaming=streaming)
+        return tuple(collections.Counter(_PROCESS_CENSUS[key]) for key in
+                     ("all_sites", "bounded", "unguarded", "streaming"))
+
     def streaming_sites(self):
-        found = collections.Counter()
-        for path in sorted((ROOT / "src" / "engineering").rglob("*.py")):
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            aliases = set()
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom) and node.module == "subprocess":
-                    aliases.update(alias.asname or alias.name for alias in node.names)
-                elif isinstance(node, ast.Import):
-                    aliases.update((alias.asname or alias.name)
-                                   for alias in node.names if alias.name == "subprocess")
-            for node in ast.walk(tree):
-                if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                        and isinstance(node.func.value, ast.Name)
-                        and node.func.value.id in aliases and node.func.attr == "Popen"):
-                    rel = path.relative_to(ROOT / "src" / "engineering").as_posix()
-                    found[rel] += 1
-        return found
+        """The `Popen` view of `process_census`: the set `STREAMING` records."""
+        return self.process_census()[3]
 
     def test_the_streaming_ledger_is_exactly_the_started_children(self):
         self.assertEqual(dict(self.STREAMING), dict(self.streaming_sites()),
                          "Popen sites moved: bound the teardown or review the ledger")
 
     def unguarded_sites(self):
-        found = collections.Counter()
-        for path in sorted((ROOT / "src" / "engineering").rglob("*.py")):
-            try:
-                tree = ast.parse(path.read_text(encoding="utf-8"))
-            except SyntaxError:
-                self.fail(f"unparsable source: {path}")
-            aliases = set()
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom) and node.module == "subprocess":
-                    aliases.update(alias.asname or alias.name for alias in node.names)
-                elif isinstance(node, ast.Import):
-                    aliases.update((alias.asname or alias.name)
-                                   for alias in node.names if alias.name == "subprocess")
-            for node in ast.walk(tree):
-                if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
-                    continue
-                call = node.func
-                if (isinstance(call.value, ast.Name) and call.value.id in aliases
-                        and call.attr in self.CALLS
-                        and not any(keyword.arg == "timeout" for keyword in node.keywords)):
-                    rel = path.relative_to(ROOT / "src" / "engineering").as_posix()
-                    if rel != self.WRAPPER:
-                        found[rel] += 1
-        return found
+        """The unguarded view of `process_census`: the set `UNGUARDED` records."""
+        return self.process_census()[2]
+
+    def prose_census_drift(self, text=None):
+        """Every way the census sentences in a docstring drift from the walk.
+
+        An empty list means the prose describes this tree. `text` lets the negative control hand a
+        doctored docstring to the same comparison instead of editing the file to prove it works.
+        """
+        text = self.__doc__ if text is None else text
+        all_sites, bounded, unguarded, streaming = self.process_census()
+        problems = []
+        match = self.CENSUS_SENTENCE.search(text)
+        if match is None:
+            problems.append("the docstring no longer carries the \"Census at this revision: …\" "
+                            "sentence this walk pins")
+        else:
+            stated = tuple(int(group) for group in match.groups())
+            measured = (sum(all_sites.values()), sum(bounded.values()),
+                        sum(unguarded.values()), len(unguarded))
+            if stated != measured:
+                problems.append(f"the prose census {stated} is not what the walk measures "
+                                f"{measured}")
+            elif measured[0] != measured[1] + measured[2]:
+                problems.append(f"the walk is not self-consistent: {measured[0]} sites != "
+                                f"{measured[1]} bounded + {measured[2]} unguarded")
+        popen_match = self.POPEN_SENTENCE.search(text)
+        if popen_match is None:
+            problems.append("the docstring no longer states how many `Popen` sites the "
+                            "`STREAMING` ledger enumerates")
+        elif int(popen_match.group(1)) != sum(streaming.values()):
+            problems.append(f"the prose names {popen_match.group(1)} `Popen` sites; the walk "
+                            f"finds {sum(streaming.values())}")
+        return problems
+
+    def test_the_prose_census_matches_the_walk(self):
+        self.assertEqual(self.prose_census_drift(), [],
+                         "the census figures in this class docstring stopped describing the tree; "
+                         "re-run the walk and restate them from its output")
+
+    def drift_introduced_by(self, baseline, text):
+        """The findings a doctored docstring adds to the ones the real one already reports."""
+        return [problem for problem in self.prose_census_drift(text) if problem not in baseline]
+
+    def test_a_drifted_prose_census_is_reported(self):
+        """Negative control: perturb a stated figure and show the comparison notices.
+
+        Each case compares a doctored docstring against the real one, so the control stays
+        meaningful whichever way the tree moves: it demands that the perturbation introduce exactly
+        the finding it describes, not merely that something is wrong.
+        """
+        baseline = self.prose_census_drift()
+        census = self.CENSUS_SENTENCE.search(self.__doc__)
+        self.assertIsNotNone(census, "the docstring carries no census sentence for the walk to pin")
+        stale_figures = tuple(int(value) + 1 for value in census.groups())
+        stale_census = (f"Census at this revision: {stale_figures[0]} `run`-family sites, "
+                        f"{stale_figures[1]} bounded, {stale_figures[2]} unguarded in "
+                        f"{stale_figures[3]} files")
+        self.assertNotEqual(stale_census, census.group(0), "the perturbation changed nothing")
+        found = self.drift_introduced_by(
+            baseline, self.__doc__.replace(census.group(0), stale_census))
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("not what the walk measures", found[0])
+
+        self.assertIsNotNone(self.POPEN_SENTENCE.search(self.__doc__),
+                             "the docstring states no `Popen` count for the walk to pin")
+        stale_popen = self.POPEN_SENTENCE.sub(
+            lambda hit: f"enumerates those {int(hit.group(1)) + 1} `Popen` sites exactly",
+            self.__doc__)
+        found = self.drift_introduced_by(baseline, stale_popen)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("`Popen` sites", found[0])
+
+        removed = self.drift_introduced_by(baseline, self.CENSUS_SENTENCE.sub("", self.__doc__))
+        self.assertEqual(len(removed), 1, removed)
+        self.assertIn("no longer carries", removed[0])
+        silent = self.drift_introduced_by(baseline, self.POPEN_SENTENCE.sub("", self.__doc__))
+        self.assertEqual(len(silent), 1, silent)
+        self.assertIn("no longer states", silent[0])
 
     def test_the_ledger_is_exactly_the_measured_debt(self):
         self.assertEqual(dict(self.UNGUARDED), dict(self.unguarded_sites()),
