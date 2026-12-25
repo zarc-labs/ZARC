@@ -1055,6 +1055,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_timing_dependency.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_tooling_catalog_reachability.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3914,6 +3919,9 @@
     "tests/test_test_category_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_timing_dependency.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_tooling_catalog_reachability.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4014,11 +4022,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 645,
-    "suites_only_in_aggregate_campaign": 252,
-    "suites_under_tests": 599,
+    "suites": 646,
+    "suites_only_in_aggregate_campaign": 253,
+    "suites_under_tests": 600,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 272
+    "suites_with_one_executor": 273
   },
   "uncovered_unexempt": []
 }
