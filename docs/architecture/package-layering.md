@@ -29,13 +29,12 @@ in the absolute module import graph fail the gate.
 | `local_exchange` | `services` | 9 | `mutual debt` |
 | `local_exchange` | `simulation` | 34 | `mutual debt` |
 | `pipeline` | `tooling` | 3 | `mutual debt` |
-| `platform` | `local_exchange` | 17 | `downward` |
+| `platform` | `local_exchange` | 18 | `downward` |
 | `platform` | `services` | 19 | `mutual debt` |
-| `platform` | `simulation` | 4 | `mutual debt` |
 | `services` | `local_exchange` | 32 | `mutual debt` |
 | `services` | `platform` | 6 | `mutual debt` |
-| `simulation` | `local_exchange` | 40 | `mutual debt` |
-| `simulation` | `platform` | 6 | `mutual debt` |
+| `simulation` | `local_exchange` | 39 | `mutual debt` |
+| `simulation` | `platform` | 10 | `downward` |
 | `simulation` | `services` | 7 | `downward` |
 | `tooling` | `integration` | 2 | `downward` |
 | `tooling` | `local_exchange` | 31 | `downward` |
@@ -48,10 +47,9 @@ in the absolute module import graph fail the gate.
 Acknowledged mutual pairs, recorded as debt rather than permission:
 
 - `local_exchange` <-> `services`: 9 measured imports `local_exchange` -> `services`, 32 measured imports `services` -> `local_exchange` (acknowledged_debt).
-- `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 40 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
+- `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 39 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
 - `pipeline` <-> `tooling`: 3 measured imports `pipeline` -> `tooling`, 14 measured imports `tooling` -> `pipeline` (acknowledged_debt).
 - `platform` <-> `services`: 19 measured imports `platform` -> `services`, 6 measured imports `services` -> `platform` (acknowledged_debt).
-- `platform` <-> `simulation`: 4 measured imports `platform` -> `simulation`, 6 measured imports `simulation` -> `platform` (acknowledged_debt).
 <!-- package-layering:census:end -->
 
 ### 1.1 Reciprocal pair outside the measured scope: `engineering` <-> `website`
@@ -131,7 +129,7 @@ generated table and the controlled model; that is a generator change, not a docu
   record the same command had just broken. `--check` refuses the class, and `--update` prints a
   FINDING and exits non-zero rather than publishing unadmitted reciprocity, so admission takes a
   recorded decision instead of a regeneration. No edge carries it at this revision -- the census above
-  holds 10 `downward` and 10 `mutual debt` rows over 5 pairs, counted from the rendered record rather
+  holds 11 `downward` and 8 `mutual debt` rows over 4 pairs, counted from the rendered record rather
   than the table -- and `tests/test_package_layering.py::ReciprocitySemanticsTests` holds both halves.
 
 No package may import a package that is absent from the table. There is no wildcard allowance.

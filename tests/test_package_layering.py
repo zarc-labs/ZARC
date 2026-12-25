@@ -750,9 +750,11 @@ class ReciprocitySemanticsTests(unittest.TestCase):
                          sorted(p["status"] for p in committed["mutual_pairs"]))
         # 12 until 2026-12-25, when `services` -> `simulation` stopped being reciprocal: one pair
         # leaves the census, and a pair is two directional edges, so 12 -> 10 with `downward` 8 -> 10.
+        # 10 -> 8 the same day, when `platform` -> `simulation` went the same way with 4 statements
+        # against 6 (row Z1-001), leaving `simulation` -> `platform` `downward` and 11 `downward` rows.
         # Read from the same render the identity assertions above use, not from the prose.
         self.assertEqual(sum(1 for v in rendered["edges"].values()
-                             if v["role"] == gate.MUTUAL_DEBT), 10)
+                             if v["role"] == gate.MUTUAL_DEBT), 8)
         self.assertEqual(sum(1 for v in rendered["edges"].values()
                              if v["role"] == gate.MUTUAL_UNACKNOWLEDGED), 0)
 
@@ -782,12 +784,15 @@ class RetiredPairTests(unittest.TestCase):
     RETIRED = gate.edge_key("local_exchange", "platform")
     MUTUAL_BAND = ("local_exchange", "platform", "services", "simulation")
     # Measured after the retirements: 20 package-level cycles of length <=4 over the four packages
-    # became 15 when `local_exchange` -> `platform` went, and 11 on 2026-12-25 when `services` ->
+    # became 15 when `local_exchange` -> `platform` went, 11 on 2026-12-25 when `services` ->
     # `simulation` went with the Renode provider family moving to
-    # src/engineering/simulation/renode_provider.py. Re-measured here rather than carried: the same
-    # census over this tree returns 11. A ceiling, because lowering it is the desired direction; the
+    # src/engineering/simulation/renode_provider.py, and 8 the same day when `platform` ->
+    # `simulation` went (row Z1-001) with the ELF, bounded-integer, conversion-mapping and
+    # runtime-memory laws moving down into src/engineering/platform/. Re-measured here rather than
+    # carried: the same census over this tree returns 8. Lowered with each retirement, which is the
+    # permitted direction: the debt this ceiling counts is the debt that was actually removed. The
     # register's number was 20 and any new reciprocal edge anywhere in this band pushes it back up.
-    CYCLE_CEILING = 11
+    CYCLE_CEILING = 8
 
     @classmethod
     def cycles(cls, counts):
@@ -841,11 +846,12 @@ class RetiredPairTests(unittest.TestCase):
                              f"{len(measured)}; the retired pair is re-forming")
         self.assertLess(len(measured), 20,
                         "the census is back at the pre-retirement count of 20")
-        # 20 until 2026-12-25, when the second retirement removed four rings of its own; re-adding
-        # THIS retired edge over the current tree restores four rings and lands on 15, which is the same
-        # number the first retirement left behind without being the same graph -- so the control is read
-        # here as what it measures now, and the leg still refuses a census that cannot see the edge.
-        self.assertEqual(len(self.cycles(dict(counts, **{self.RETIRED: 1}))), 15,
+        # 20 until 2026-12-25, when the second retirement removed four rings of its own; the third
+        # retirement (`platform` -> `simulation`, row Z1-001) removed three more and left 8. Re-adding
+        # THIS retired edge over the current tree restores two rings and lands on 10 -- the count is
+        # read from the graph that exists now, because the retired edge's contribution depends on
+        # which other directions survive -- and the leg still refuses a census that cannot see it.
+        self.assertEqual(len(self.cycles(dict(counts, **{self.RETIRED: 1}))), 10,
                          "the negative control no longer distinguishes the retired edge: the "
                          "cycle census measures nothing")
 
@@ -867,6 +873,116 @@ class RetiredPairTests(unittest.TestCase):
                          gate.MUTUAL_UNACKNOWLEDGED)
         self.assertEqual([pair["status"] for pair in rebuilt["mutual_pairs"]
                           if pair["packages"] == ["local_exchange", "platform"]],
+                         [gate.UNACKNOWLEDGED])
+        self.assertTrue(any("no decision admits it" in e
+                            for e in gate.compare(forged, rebuilt, [])),
+                        "the re-published record must still refuse the re-formed pair")
+        self.assertNotEqual(rebuilt, model)
+
+
+class RetiredPlatformToSimulationTests(unittest.TestCase):
+    """Z1-001: the `platform` -> `simulation` direction is retired and must stay retired.
+
+    The pair was reciprocal -- 4 measured imports `platform` -> `simulation` against 6 the other
+    way, recorded as `mutual debt` -- and the four statements were two ELF program-header reads, one
+    conversion-mapping probe and one runtime-memory summary call. All four laws now live in
+    `engineering.platform` (`elf_load_ranges`, `bounded_values`, `signal_conversion_contract`,
+    `runtime_memory_summary`) and `engineering.simulation` re-exports them, so the direction measures
+    zero, `simulation` -> `platform` is `downward`, and no import path or public symbol moved.
+
+    This class is the leg that refuses the cycle's return. The census gate alone would not: it
+    permits any edge the committed model declares, and the model declared this one as debt for as
+    long as the pair was reciprocal. These assertions pin the retired direction at zero statements,
+    show the generator cannot launder it back into acknowledged debt, and pin that the simulation
+    paths the move preserved still resolve to the same objects -- so neither re-adding an import nor
+    deleting a re-export passes quietly.
+
+    `RetiredPairTests` holds the band's cycle census; its `cycles` helper and `MUTUAL_BAND` are
+    reused here rather than restated, and its ceiling was lowered to 8 with this retirement.
+    """
+
+    RETIRED = gate.edge_key("platform", "simulation")
+    SURVIVING = gate.edge_key("simulation", "platform")
+    # Measured with RetiredPairTests.cycles over {local_exchange, platform, services, simulation}:
+    # 8 package-level cycles of length <= 4 remain (they were 11 with this direction present), and
+    # re-adding the retired edge restores three rings, landing on 11. Both numbers are re-measured
+    # here rather than carried, and the ceiling moves only downward as debt is retired.
+    CYCLE_CEILING = 8
+    REFORMED_CYCLE_COUNT = 11
+
+    def test_the_retired_direction_is_absent_from_the_tree(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        self.assertEqual(counts.get(self.RETIRED, 0), 0,
+                         "a new `platform` -> `simulation` import statement appeared: "
+                         + ", ".join(sorted(counts)))
+
+    def test_the_documented_model_no_longer_declares_the_pair_as_debt(self):
+        model = gate.load_model(ROOT / gate.MODEL_REL)
+        self.assertNotIn(self.RETIRED, model["edges"])
+        self.assertNotIn(["platform", "simulation"],
+                         [sorted(pair["packages"]) for pair in model["mutual_pairs"]])
+        self.assertEqual(model["edges"][self.SURVIVING]["role"], gate.DOWNWARD)
+
+    def test_the_generated_census_block_documents_the_retirement(self):
+        _, counts, model = gate.check(ROOT)
+        block = "\n".join(gate.extract_block((ROOT / gate.DOC_REL).read_text(encoding="utf-8")))
+        self.assertEqual(block, "\n".join(gate.render_census_table(counts, model)))
+        self.assertNotIn("| `platform` | `simulation` |", block)
+        rows = [line for line in block.splitlines()
+                if line.startswith("| `simulation` | `platform` |")]
+        self.assertEqual(len(rows), 1, rows)
+        self.assertTrue(rows[0].endswith("| `downward` |"),
+                        f"the remaining direction is no longer one-directional: {rows[0]}")
+        self.assertNotIn("`platform` <-> `simulation`", block)
+
+    def test_the_band_cycle_count_sits_at_its_recorded_ceiling(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        measured = RetiredPairTests.cycles(counts)
+        self.assertEqual(len(measured), self.CYCLE_CEILING,
+                         f"package-level cycles of length <=4 over {RetiredPairTests.MUTUAL_BAND} "
+                         f"measured {len(measured)}, not the recorded {self.CYCLE_CEILING}")
+        self.assertEqual(
+            len(RetiredPairTests.cycles(dict(counts, **{self.RETIRED: 1}))),
+            self.REFORMED_CYCLE_COUNT,
+            "the negative control no longer distinguishes the retired edge: the cycle census "
+            "measures nothing")
+
+    def test_module_level_graph_remains_acyclic(self):
+        self.assertEqual(gate.module_cycles(gate.module_graph(ROOT / gate.SRC)), [])
+
+    def test_the_preserved_simulation_paths_resolve_to_the_moved_objects(self):
+        """The retirement moved definitions, not names: each historic path still imports."""
+        from engineering.platform import (bounded_values, elf_load_ranges,
+                                          runtime_memory_summary, signal_conversion_contract)
+        from engineering.simulation import _utilities, ecu_resources, runtime_memory
+        from engineering.simulation import signal_conversion
+
+        for name in ("ADDRESS_LIMIT", "HEADER", "MAX_ELF", "PROGRAM", "measure_elf", "union_size"):
+            self.assertIs(getattr(ecu_resources, name), getattr(elf_load_ranges, name),
+                          f"simulation.ecu_resources.{name} is no longer the platform object")
+        self.assertIs(_utilities.require_bounded_integer,
+                      bounded_values.require_bounded_integer)
+        self.assertIs(runtime_memory.summarize_runtime_memory,
+                      runtime_memory_summary.summarize_runtime_memory)
+        self.assertIs(signal_conversion.MIN_I32, signal_conversion_contract.MIN_I32)
+        self.assertIs(signal_conversion.MAX_I32, signal_conversion_contract.MAX_I32)
+        self.assertIs(signal_conversion.validate_conversion_mapping,
+                      signal_conversion_contract.validate_conversion_mapping)
+
+    def test_a_re_formed_edge_is_a_finding_before_it_is_a_republished_pair(self):
+        counts = gate.package_census(ROOT / gate.SRC)
+        model = gate.load_model(ROOT / gate.MODEL_REL)
+        forged = dict(counts, **{self.RETIRED: 1})
+        errors = gate.compare(forged, model, [])
+        self.assertIn(f"undeclared import edge {self.RETIRED} (1 statement(s)): the documented "
+                      "model does not permit `platform` to import `simulation`", errors)
+        self.assertIn(("platform", "simulation"), gate.mutual_pairs(forged))
+        # The retired direction may not come back as tolerated debt just because a census ran.
+        rebuilt = gate.build_model(forged, gate.package_names(ROOT / gate.SRC), "fixture", model)
+        self.assertEqual(rebuilt["edges"][self.RETIRED]["role"], gate.MUTUAL_UNACKNOWLEDGED)
+        self.assertEqual(rebuilt["edges"][self.SURVIVING]["role"], gate.MUTUAL_UNACKNOWLEDGED)
+        self.assertEqual([pair["status"] for pair in rebuilt["mutual_pairs"]
+                          if pair["packages"] == ["platform", "simulation"]],
                          [gate.UNACKNOWLEDGED])
         self.assertTrue(any("no decision admits it" in e
                             for e in gate.compare(forged, rebuilt, [])),
