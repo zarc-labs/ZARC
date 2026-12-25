@@ -151,7 +151,24 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   retired id appear, proving the assertion is not vacuous.
 ### Changed
 
-- The every-file review register can now be bound to a tree, so a content change and its
+- `protobuf` moved 7.37.0 → 7.37.1 in the native verification lock, at every site that restates it.
+  Dependabot's PR #1717 changed only the pin line, and `tests/test_dependency_campaign_pins.py`
+  refuses that: its `ProtobufPinCoherenceTests` docstring names the failure mode being closed — a bump
+  that moves the lock alone "stalls the run twice over", because
+  `.github/scripts/provision-full-python-campaign.sh` validates the accepted pin format before pip
+  runs and `src/engineering/simulation/service_ipc.py` refuses an installed version it does not name,
+  so the cross-language wire comparison never executes. Measured before landing, not assumed:
+  `https://pypi.org/pypi/protobuf/7.37.1/json` publishes 8 files and the lock now carries exactly those
+  8 SHA-256 digests (set equality compared against the API response, not a count), and the release
+  keeps the shape the file's own comment describes — the sdist, the `py3-none-any` wheel and six
+  `cp310-abi3` platform wheels. Moved with the pin: the two comment lines above it, the three runtime
+  guards this gate enumerates (`communication_ipc.py` `PROTOBUF_VERSION`, `service_ipc.py`,
+  `src/runtime/core/tests/test_native_observation_peer.py`), the three `simulation/vehicle/` documents
+  it enumerates, and `docs/guides/python-packaging-boundary.md`, which no gate reads but which states
+  the lock's content. Entries that record 7.37.0 as history (`CHANGELOG.md` #1519 lines) are left as
+  written: they describe what was true at that bump and are not restatements of the current pin.
+  Whether the new peer holds the wire comparison is CI state, not this entry's claim.
+
   register re-publication fit in one commit. `review_register --write --revision` could only
   derive rows from a commit that already existed, and `--check` reads the register back out of
   a commit object, so a re-publish had to be a separate final commit: measured at `dd5561e5`,

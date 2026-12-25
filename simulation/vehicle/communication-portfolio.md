@@ -21,7 +21,7 @@ assertion that every existing artifact has been independently reverified.
 | 17 | Live telemetry and IPC | Actual SSE, WebSocket (including Node.js client), OS shared memory with a separate process; existing multi_telemetry.py provides a separate recorded/live native capture path. Separate recorded-capture HTTP viewer tested with generated capture-format records; actual native capture execution, live integration, browser verification and integrated regression remain open. |
 
 Optional dependencies tested for this candidate: websockets 16.0, grpcio
-1.80.0, protobuf 7.37.0. No required dependency or upstream license approval
+1.80.0, protobuf 7.37.1. No required dependency or upstream license approval
 change. Local model uses one logical clock only. The configuration, selected
 profiles, requirements and independent evidence must be reconciled before
 any conformance claim; requirements 3.0.0 are unchanged.

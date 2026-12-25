@@ -89,7 +89,7 @@ The origin tests above are selected from `tests/simulation/test_typed_observatio
 and `tests/simulation/test_observation_native.py`; `test_no_call_site_claims_an_unearned_origin`
 censuses the repository call sites that build a record, so a new producer cannot omit
 the token or claim a stronger one than its source.
-Local optional runtime versions: protobuf 7.37.0 and jsonschema 4.26.0. No new
+Local optional runtime versions: protobuf 7.37.1 and jsonschema 4.26.0. No new
 mandatory dependency or dependency admission decision. No independent product
 conformance, transport integration, physical tests or acceptance is claimed.
 The generated descriptor is a host binding, not protoc-generated native code.

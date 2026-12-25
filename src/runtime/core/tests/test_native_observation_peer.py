@@ -37,7 +37,7 @@ def run(path):
     decode.argtypes = [c.c_void_p, c.c_size_t, c.POINTER(Observation)]
     decode.restype = c.c_int
     upstream_version = distribution_version("protobuf")
-    if upstream_version != "7.37.0":
+    if upstream_version != "7.37.1":
         raise RuntimeError("Pinned upstream peer version required")
     rng = random.Random(3905)
     for i in range(5000):
