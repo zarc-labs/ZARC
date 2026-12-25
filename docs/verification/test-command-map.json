@@ -75,6 +75,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_actionable_refusal_pattern.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_advisory_drill.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3286,6 +3291,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-distribution-packaging.yml (module)"
     ],
+    "tests/test_actionable_refusal_pattern.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_advisory_drill.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4038,11 +4046,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 648,
-    "suites_only_in_aggregate_campaign": 255,
-    "suites_under_tests": 602,
+    "suites": 649,
+    "suites_only_in_aggregate_campaign": 256,
+    "suites_under_tests": 603,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 275
+    "suites_with_one_executor": 276
   },
   "uncovered_unexempt": []
 }
