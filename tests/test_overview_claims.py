@@ -113,12 +113,53 @@ class LicensingPostureTest(unittest.TestCase):
 
 
 class VirtualVerificationEvidenceTest(unittest.TestCase):
-    """README.md:29,52,55 — the fixture claim and its evidence state stay together."""
+    """README.md:29,52,55 — the fixture claim and its evidence state stay together.
+
+    The same rule binds the executive summary's capability table and status table: a
+    reader of either page gets the fixture families only with the measured evidence state.
+    """
 
     def setUp(self):
         self.readme = README.read_text(encoding="utf-8")
+        self.overview = OVERVIEW.read_text(encoding="utf-8")
         with EVIDENCE_CLAIMS.open(encoding="utf-8") as handle:
             self.claims = json.load(handle)
+
+    def test_overview_fixture_row_carries_the_same_evidence_state(self):
+        # README carries the disclaimer; the overview is the page a decision maker reads,
+        # so the same fixture sentence must not appear there without its evidence state.
+        claim_count = len(self.claims["claims"])
+        bound = self.claims["retention_summary"]["in_tree_artifact_bindings"]
+        runners = self.claims["retention_summary"]["external_ci_run_bindings"]
+        rows = [line for line in self.overview.splitlines()
+                if line.startswith("| **Verification Fixtures**")]
+        self.assertTrue(rows, "the capability table must keep naming the fixture families")
+        for line in rows:
+            self.assertIn(str(claim_count), line)
+            self.assertIn(f"{bound} of", line,
+                          "the overview must state the in-tree artifact binding count")
+            self.assertIn(str(runners), line,
+                          "the overview must state the external CI run binding count")
+            self.assertIn("evidence-claims.json", line,
+                          "the overview must name the register it restates")
+
+    def test_overview_status_table_records_virtual_verification_as_not_run(self):
+        row = next((line for line in self.overview.splitlines()
+                    if line.startswith("| Virtual verification |")), "")
+        self.assertTrue(row, "the status table must carry a virtual-verification row")
+        self.assertIn("**NOT RUN**", row)
+        self.assertIn("0/12", row,
+                      "the row must name the completion figure the dashboard reports")
+        self.assertRegex(row, r"Linux-only")
+
+    def test_overview_quotes_the_verifier_approval_wording(self):
+        # The verifier's own line is the authority; paraphrase drifts. Each clause is
+        # asserted separately because the printed sentence carries parentheticals.
+        for clause in ("Approval: PENDING", "trust anchor: EMPTY",
+                       "signature check: NOT RUN", "acceptance: NOT RUN"):
+            self.assertIn(clause, self.overview,
+                          "the overview must carry the verifier's wording for " + clause)
+        self.assertIn("has not been demonstrated once with retained evidence", self.overview)
 
     def test_fixture_sentences_name_the_measured_evidence_state(self):
         claim_count = len(self.claims["claims"])
