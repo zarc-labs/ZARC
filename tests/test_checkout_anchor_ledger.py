@@ -144,6 +144,7 @@ class CheckoutAnchorLedgerTests(unittest.TestCase):
         if out.returncode not in (0, 1):  # 1 means no match
             self.skipTest("git grep unavailable: " + out.stderr.strip())
         hits = {}
+        prose_only = []
         for line in out.stdout.splitlines():
             # `git grep -n` emits path:N:text. Splitting on the first colon only left the line
             # number glued to the source text, so the comment filter below never saw a "#", and
@@ -152,12 +153,33 @@ class CheckoutAnchorLedgerTests(unittest.TestCase):
             parts = line.split(":", 2)
             if len(parts) < 3:
                 continue
-            rel, rest = parts[0], parts[2]
-            if "parents[3]" in rest and not rest.lstrip().startswith("#"):
-                hits.setdefault(rel.replace("\\", "/"), []).append(rest)
+            rel, rest = parts[0].replace("\\", "/"), parts[2]
+            if "parents[3]" not in rest or rest.lstrip().startswith("#"):
+                continue
+            # Same population as the structural reading, for the reason that reading states:
+            # `parents_subscripts` walks AST "so the census counts arithmetic and not prose", and
+            # `tracked_engineering` restricts to `.py`. The textual side had no such restriction, so
+            # it began to disagree the moment `src/engineering/tooling/quality/skip-budget.json`
+            # recorded a skip condition quoting this very grep command — prose in a generated register,
+            # not a repository-depth expression. Counting it would have made the gate flinch at a
+            # sentence, which is the failure mode this file already documents. The excluded matches are
+            # reported below rather than dropped silently, so a real site in a non-Python file stays
+            # visible instead of becoming an exemption.
+            if not rel.endswith(".py"):
+                prose_only.append(rel)
+                continue
+            hits.setdefault(rel, []).append(rest)
+        self.assertTrue(hits, "the textual reading found no layout site at all: it has stopped measuring")
+        self.assertFalse(set(hits) - set(tracked_engineering()),
+                         "the textual reading counted a file the structural reading never walks, "
+                         "so the two populations have drifted apart again")
         self.assertEqual({k: len(v) for k, v in hits.items()},
                          {k: len(v) for k, v in layout_sites().items()},
                          "the textual and structural readings of the layout census disagree")
+        if prose_only:
+            # Listed, not hidden: an exclusion a reader cannot see is an exemption.
+            print("\nprose matches excluded from the layout census (not repository-depth expressions): "
+                  + ", ".join(sorted(set(prose_only))))
 
     def test_every_converted_module_routes_through_the_helper(self):
         for rel, name in sorted(CONVERTED.items()):
