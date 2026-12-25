@@ -32,6 +32,8 @@ CONTRIBUTING = ROOT / "CONTRIBUTING.md"
 MATRIX = ROOT / "docs/guides/surface-prerequisites.md"
 GETTING_STARTED = ROOT / "docs/guides/getting-started.md"
 VHL_REVIEW = ROOT / "docs/verification/vhl-physical-replacement-review.md"
+TERMINOLOGY_POLICY = ROOT / "docs/standards/terminology.json"
+TERMINOLOGY_STANDARD = ROOT / "docs/standards/terminology.md"
 
 # `│  Requirements (382)  │` in the architecture diagram, and the prose form
 # `382 requirements, 46 clauses` in the current-status table.
@@ -171,6 +173,68 @@ class DistributionArchiveWordingTest(unittest.TestCase):
                        if "distribution archive (unsigned candidate)" in line), "")
         self.assertRegex(bullet, r"NOT CONFIGURED")
         self.assertRegex(bullet, r"unsigned")
+
+
+class CertificationWordingTest(unittest.TestCase):
+    """The certification family is policed on the claim surfaces and in the policy.
+
+    ``README.md`` and ``docs/overview/executive-summary.md`` are where a reader takes a
+    compliance impression. The archive they describe is unsigned
+    (``verify-distribution-packaging.yml`` records signing, provenance attestation and
+    publication as NOT CONFIGURED), so a certification word may appear there only as a
+    negation or inside an explicit exclusion list — never as an adjective on an artifact.
+    """
+
+    FAMILY = re.compile(r"certif(?:ication|ied|y|ies|ying)", re.IGNORECASE)
+    # Every one of these is a review word in the controlled policy; `context-review` is
+    # reported, not gated, because the tree carries hundreds of legitimate negated and
+    # security-vocabulary uses. The claim surfaces get the narrow gate instead.
+    FORMS = ("certification", "certified", "certify", "certifies", "certifying")
+
+    def test_policy_registers_the_certification_family(self):
+        with TERMINOLOGY_POLICY.open(encoding="utf-8") as handle:
+            policy = json.load(handle)
+        for form in self.FORMS:
+            self.assertIn(form, policy["review_words"],
+                          "the audit must keep reporting the certification word " + form)
+        mapped = [entry["term"] for entry in policy["terms"]]
+        self.assertEqual([f for f in self.FORMS if f in mapped], [],
+                         "a certification form in `terms` would make GATING_ACTIONS fail on "
+                         "every legitimate negated use in the corpus; the narrow gate belongs "
+                         "in this test, not in the policy")
+
+    def test_readme_certification_word_is_a_negation(self):
+        lines = [line for line in README.read_text(encoding="utf-8").splitlines()
+                 if self.FAMILY.search(line)]
+        self.assertTrue(lines, "README must keep stating that the archive carries no certification")
+        for line in lines:
+            self.assertRegex(line, r"(?i)\b(?:no|not|never|without)\b[^.]{0,80}certif",
+                             "a certification word on the release surface must be written as a "
+                             "negation, never as a property of the artifact")
+
+    def test_overview_certification_word_is_inside_the_exclusion_list(self):
+        text = OVERVIEW.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        heading = "This baseline is **not** suitable for:"
+        self.assertIn(heading, lines, "the overview must keep its exclusion list")
+        start = lines.index(heading)
+        block = []
+        for line in lines[start + 1:]:
+            if not line.strip():
+                break
+            block.append(line)
+        offenders = [number for number, line in enumerate(lines, 1)
+                     if self.FAMILY.search(line) and line not in block]
+        self.assertEqual(offenders, [],
+                         "the overview may name certification only as something this baseline "
+                         "is not suitable for, at lines " + str(offenders))
+
+    def test_standard_records_the_certification_rule(self):
+        standard = TERMINOLOGY_STANDARD.read_text(encoding="utf-8")
+        self.assertIn("| Certification |", standard)
+        self.assertIn("NOT CONFIGURED", standard)
+        self.assertIn("`certificate`", standard,
+                      "the exclusion of the document-object word is a deliberate boundary")
 
 
 class LicensingCountConventionTest(unittest.TestCase):

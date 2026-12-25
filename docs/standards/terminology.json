@@ -187,6 +187,11 @@
     "admission",
     "evidence",
     "claim ledger",
+    "certification",
+    "certified",
+    "certify",
+    "certifies",
+    "certifying",
     "MIGRATED_CANDIDATE",
     "PRESERVED_AUTHORIZED_PATH",
     "BLOCKED_PENDING_APPROVAL"
