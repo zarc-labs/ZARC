@@ -1,12 +1,12 @@
 {
   "declared": {
     "EXPECTED_FAILURE": 2,
-    "SKIP_CALL": 70,
+    "SKIP_CALL": 71,
     "SKIP_CONDITION": 111,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 184,
-  "files_with_skips": 110,
+  "declared_total": 185,
+  "files_with_skips": 111,
   "measured_at": "0db40f717",
   "measurement": {
     "AVAILABLE": 3,
@@ -34,6 +34,16 @@
       "reason": "Host capability and tool availability, the two dominant classes this budget already documents. Line 145 skips only when `git grep` exits with something other than 0 (match) or 1 (no match), i.e. when the subcommand itself is unavailable or the object store refuses it; the assertion it protects is that git-grep and AST readings of the same census agree, which is meaningless without the grep. Line 236 skips only when changing into a temporary directory raises FileNotFoundError, i.e. when the host offers no writable non-checkout directory to exercise the refusal path in; the product behaviour under test is the refusal message, not the directory. Neither is a product-state exemption, and neither is conditioned on the code under test.",
       "recorded": "2026-12-25",
       "suppresses_failure": "No. Measured two ways. Locally: `PYTHONPATH=src python -m unittest tests.test_checkout_anchor_ledger` runs 12 tests, exit 0, zero skips on this Windows host, so neither guard fired and every assertion executed. On the CI side: the module is absent at 03b53865f, whose native-review leg reported skipped=57, and present at b118f3561, whose native-review leg also reported skipped=57, so adding it changed no runtime skip on the provisioned Linux host. The ceiling therefore records two declared sites, not two hidden failures."
+    },
+    "SKIP_CALL_71": {
+      "condition": "subprocess `git -C <repo> cat-file -e <deployed revision>^{commit}` returns non-zero, i.e. the deployed revision is not an object in this checkout",
+      "file": "tests/test_site_verification.py:368",
+      "measured": "Declared census over tests/ at e48bd24ce is {EXPECTED_FAILURE: 2, SKIP_CALL: 71, SKIP_CONDITION: 111, SKIP_DECORATOR: 1} total 185 over 111 files with skips; the recorded budget was 70 over 110. Diffing declared_census(per_file) between this tree and the budget's own measurement revision 0db40f717 gives exactly one changed entry: tests/test_site_verification.py, None -> {'SKIP_CALL': 1}. No other file moved, and top_conditions is byte-identical (measured, not assumed) because the new guard counts 1 and does not enter the twelve most frequent. The site arrives with the module added by c08ae2e6d 'test(portal): prove the deployed-site gate rejects a stale artifact end to end [PRD-238]'.",
+      "policy_note": "The policy line 'adding a skip means recording why it is unavoidable here, never editing this file to match a new skip' is honoured by this record: the site is named, its origin commit is named, and the evidence that it hides no failure is measured on both the local and the provisioned host rather than asserted.",
+      "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-25",
+      "reason": "Host checkout capability, the same class as the recorded tool-availability and platform guards. The leg pushes recorded live portal bytes through the real deployed-site check against this checkout's own commit graph; when the deployed revision f1ce97117f89cc1e6fb2eee16fb7063dde36ca5a is not an object in the clone (a shallow checkout), there is no graph to check against and the assertion is meaningless rather than failing. The guard is conditioned on the object store, never on the code under test, so it cannot mask a product-state regression: a checkout that does hold the revision executes the refusal path in full.",
+      "recorded": "2026-12-25",
+      "suppresses_failure": "No. Measured two ways. Locally: `PYTHONPATH=src python -m unittest -v tests.test_site_verification` runs 37 tests, exit 0, zero skips on this Windows host, so the guard did not fire and every assertion executed. On the CI side: native-review.yml:282-284 provisions the discovery host with `fetch-depth: 0`, and that same leg's verbose discovery prints `test_the_measured_stale_artifact_fails_the_gate_against_this_tip (tests.test_site_verification.DeployedPortalFreshnessTests...) ... ok`, so the guard did not fire there either; the aggregate reports skipped=57, the count the two previously recorded legs also reported. The ceiling therefore records one declared site, not one hidden failure."
     },
     "SKIP_CONDITION_111": {
       "condition": "shutil.which(\"bash\")",
