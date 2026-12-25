@@ -66,6 +66,9 @@ class MQTTService(unittest.TestCase):
             native = subprocess.Popen([broker, '-c', str(config)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             process = None
             try:
+                # TIMING-DEPENDENT: the sleep below is the retry back-off of a condition-driven wait
+                # for an external Mosquitto process to bind its port, and monotonic() is that wait's
+                # bound. No fake clock can make a real broker start listening.
                 deadline = monotonic() + 5
                 while monotonic() < deadline:
                     if native.poll() is not None:
