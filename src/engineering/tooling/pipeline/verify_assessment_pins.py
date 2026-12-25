@@ -139,7 +139,8 @@ def check_records(records):
     seen = set()
     for record in records:
         if not isinstance(record, dict):
-            raise ValueError("invalid assessment record")
+            raise ValueError("records[i]: invalid assessment record; expected a JSON object, got "
+                             + type(record).__name__)
         for key in REQUIRED_FIELDS:
             if key not in record:
                 raise ValueError("assessment record omits " + key + ": " + str(record.get("requirement_id")))

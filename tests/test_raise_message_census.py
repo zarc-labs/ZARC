@@ -80,6 +80,55 @@ class ReachabilityTests(unittest.TestCase):
                          "never raise the number to make a commit land")
 
 
+class AssessmentReconciliationSubsetTests(unittest.TestCase):
+    """The first converted tranche [Z2-004, wave-8 lane `zarc.errmsg`]: six pipeline tools.
+
+    Before the conversion every module below refused with a bare noun phrase; after it, each carries
+    the offending field path and the expected condition, so the census rule stops counting it. This
+    class is the before/after proof: against the pre-conversion tree the first test fails on all six
+    modules, and the second fails because the enriched messages did not exist yet. It also pins that
+    no refusal was deleted to reach zero -- each original phrase must still be present, because the
+    row permits a message to gain information, never to lose a `raise`.
+    """
+
+    SUBSET = ("assess_implementation", "deep_obligation_trace", "merge_assessment_batches",
+              "reconcile_assessment_identities", "reconcile_assessment_pins",
+              "verify_assessment_pins")
+    KEPT_REFUSALS = {
+        "assess_implementation": ("unmerged checkout index", "invalid review revision",
+                                  "unsupported assessment schema", "invalid assessment records",
+                                  "unknown design allocation"),
+        "deep_obligation_trace": ("unknown technical review", "execution identity mismatch"),
+        "merge_assessment_batches": ("invalid assessment record", "duplicate supersession identity"),
+        "reconcile_assessment_identities": ("invalid review revision", "invalid assessment records",
+                                            "incomplete reviewed blob"),
+        "reconcile_assessment_pins": ("unmerged checkout index", "duplicate assessment identity"),
+        "verify_assessment_pins": ("invalid assessment record",),
+    }
+
+    def _path(self, name):
+        return ROOT / "src" / "engineering" / "tooling" / "pipeline" / (name + ".py")
+
+    def test_the_subset_carries_no_unactionable_raise_left(self):
+        for name in self.SUBSET:
+            self.assertEqual(census.unactionable(self._path(name)), [],
+                             name + " still refuses with a message that names no field")
+
+    def test_every_converted_refusal_still_refuses_with_the_same_words_inside(self):
+        for name, phrases in self.KEPT_REFUSALS.items():
+            text = self._path(name).read_text(encoding="utf-8")
+            for phrase in phrases:
+                self.assertIn(phrase, text,
+                              name + " lost the refusal " + repr(phrase) + "; a message may gain a "
+                              "field path and an expectation, it may not be deleted")
+
+    def test_converted_messages_name_a_field_and_an_expectation(self):
+        for name in self.SUBSET:
+            text = self._path(name).read_text(encoding="utf-8")
+            self.assertIn("; expected", text,
+                          name + " names a field but never says what was expected")
+
+
 class RetiredMessageTests(unittest.TestCase):
     """The six instances the register row names as worst must stay actionable."""
 

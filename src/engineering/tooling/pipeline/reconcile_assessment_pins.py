@@ -69,7 +69,8 @@ def committed_blob_identities(root: Path) -> dict[str, str]:
         metadata, path = entry.split("\t", 1)
         mode, digest, stage = metadata.split()
         if stage != "0":
-            raise ValueError("unmerged checkout index")
+            raise ValueError("git ls-files -s stage: unmerged checkout index for " + path
+                             + "; expected stage 0 for every index entry, resolve the conflict first")
         if path in identities:
             raise ValueError("duplicate checkout index entry: " + path)
         if mode in {"100644", "100755"}:
@@ -268,7 +269,8 @@ def compare_candidate_mappings(records: list, links: list, blobs: dict[str, str]
     for record in sorted(records, key=lambda row: row["requirement_id"]):
         rid = record["requirement_id"]
         if rid in seen:
-            raise ValueError("duplicate assessment identity")
+            raise ValueError("implementation-assessments.json records[]: duplicate assessment identity "
+                             + repr(rid) + "; expected one record per requirement id")
         seen.add(rid)
         historical = record.get("candidate_link")
         candidate = current.get(rid)

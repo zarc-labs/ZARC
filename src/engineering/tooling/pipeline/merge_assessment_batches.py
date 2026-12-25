@@ -33,7 +33,8 @@ def record_index(document):
     result = {}
     for record in document["records"]:
         if not isinstance(record, dict):
-            raise ValueError("invalid assessment record")
+            raise ValueError("records[i]: invalid assessment record; expected a JSON object carrying a "
+                             "requirement_id, got " + type(record).__name__)
         identity = record.get("requirement_id")
         if not isinstance(identity, str) or not identity or identity in result:
             raise ValueError(f"duplicate or missing review identity: {identity}")
@@ -55,7 +56,8 @@ def merge_batches(register, current, batches, blobs, validate, supersede=(), anc
     added, repeated = [], []
     authorized = set(supersede)
     if len(authorized) != len(supersede):
-        raise ValueError("duplicate supersession identity")
+        raise ValueError("--supersede: duplicate supersession identity; expected each requirement id to "
+                         "be authorised for supersession exactly once")
     replaced = {}
     for batch in batches:
         incoming = record_index(batch)

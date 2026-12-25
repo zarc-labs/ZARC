@@ -1,8 +1,8 @@
 {
-  "reachable_sources": 225,
-  "recorded_ceiling": 307,
+  "reachable_sources": 227,
+  "recorded_ceiling": 291,
   "schema": "zarc.raise-message-census/1",
-  "sources_scanned": 552,
+  "sources_scanned": 555,
   "top_reachable": [
     {
       "count": 17,
@@ -45,6 +45,6 @@
       "file": "src/engineering/simulation/verification_package.py"
     }
   ],
-  "unactionable_reachable": 307,
-  "unactionable_tree": 1407
+  "unactionable_reachable": 291,
+  "unactionable_tree": 1391
 }
