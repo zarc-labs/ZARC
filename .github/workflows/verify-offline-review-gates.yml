@@ -342,6 +342,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # Both steps read recorded revisions out of the object store, and the gate refuses to
+          # adjudicate on a truncated one rather than reporting an unfetched commit as absent
+          # ("shallow checkout: unfetched history is indistinguishable from absence",
+          # engineering.tooling.verification.check_verification_commit_pins). A default depth-1
+          # checkout is that truncated case: job 159833948815 of run 51700324945 failed on it.
+          fetch-depth: 0
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests -t . -p test_verification_commit_pins.py -v
       - run: python3 -B -m engineering.tooling.verification.check_verification_commit_pins

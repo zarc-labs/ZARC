@@ -219,20 +219,26 @@ class VerificationCommitPinTests(unittest.TestCase):
                 self.assertNotEqual(pin, edits.get(relative),
                                     "a pin equal to the last edit certifies the churn, not a check")
 
-    def test_the_admitted_ci_leg_has_no_history_so_it_must_see_the_limitation(self):
-        """Why resolution prints a reason instead of failing: the admitted checkout is depth 1.
+    def test_the_admitted_ci_leg_fetches_history_so_the_gate_can_adjudicate(self):
+        """The leg that runs this gate must hand it a checkout that can answer history.
 
-        `verify-offline-review-gates.yml` runs this module with no flags from a default
-        `actions/checkout`, so a shallow fetch is a real operating state, and an unfetched
-        id must never be reported as a dangling pin.
+        Measured 2026-12-25: `verify-offline-review-gates.yml` ran this leg from
+        `actions/checkout`'s default depth of one commit, so `history_available` reported
+        "shallow checkout: unfetched history is indistinguishable from absence" and the gate
+        refused to adjudicate at all - job 159833948815 of run 51700324945. The pairing this
+        test recorded (a depth-1 leg plus a limitation to report) is retired by that fix: the
+        leg now declares `fetch-depth: 0`. An unfetched id is still never reported as a dangling
+        pin, because the guard declines to answer rather than guessing; no fixture in this module
+        builds a shallow clone, so the declaration in the workflow is the only thing keeping the
+        two states apart.
         """
         text = (REPO / ".github" / "workflows" / "verify-offline-review-gates.yml").read_text("utf-8")
         leg = text.split("  verify-verification-pins:", 1)
         self.assertEqual(len(leg), 2, "the pin leg moved out of the shared workflow")
         body = leg[1].split("\n  verify-", 1)[0]
         self.assertIn("check_verification_commit_pins", body)
-        self.assertNotIn("fetch-depth", body, "the leg now fetches history; re-measure the "
-                                             "shallow-checkout limitation stated here")
+        self.assertIn("fetch-depth: 0", body, "the leg runs a history-answering gate from a "
+                                             "truncated checkout; the guard must refuse there")
 
     def test_the_check_sees_every_committed_report_and_exemption_is_not_a_loophole(self):
         committed = {path.relative_to(REPO).as_posix() for path in reports(REPO)}
