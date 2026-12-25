@@ -10,7 +10,7 @@ from pathlib import Path
 from .generate_independent_review_pack import CLAUSE_ROWS, REGISTER_ROWS
 from .generate_implementation_register import make, make_test_trace
 from .record_unit_execution import checkout_identity, development_verdict, join_outcomes
-from ..output_policy import add_read_only_option, dry_run_notice, resolve_report_path
+from ..output_policy import add_read_only_option, dry_run_notice, require_checkout, resolve_report_path
 
 # Controlled inventory constants (docs/requirements).
 _TOTAL_ROWS = REGISTER_ROWS + CLAUSE_ROWS
@@ -94,7 +94,7 @@ def main():
     add_read_only_option(parser)
     args = parser.parse_args()
     root = Path.cwd().resolve()
-    out = resolve_report_path(args.out, Path(__file__).resolve().parents[3],
+    out = resolve_report_path(args.out, require_checkout(__file__),
                               usage=parser.error)
     revision = checkout_identity(root)
     execution = json.loads(args.execution.read_text(encoding="utf-8"))

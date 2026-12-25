@@ -20,8 +20,9 @@ from .offline import network_blocked
 from .permissions import build_view
 from .serialization import load_json, sha256_file, sha256_object, write_json
 from .validate import validate_workspace
+from engineering.output_policy import checkout_root
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = checkout_root(__file__)
 FIXTURES = ROOT / "tests" / "fixtures" / "local-engineering"
 PROFILES = FIXTURES / "one-to-many-profiles.json"
 CHECKS = (

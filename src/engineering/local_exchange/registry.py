@@ -9,6 +9,7 @@ import re
 
 from .serialization import load_json, sha256_file
 from .json_schema import SchemaDefinitionError, validate
+from engineering.output_policy import require_checkout
 
 
 class SchemaError(ValueError):
@@ -29,7 +30,7 @@ class ResolvedSchema:
 
 class SchemaRegistry:
     def __init__(self, root: Path | None = None):
-        self.root = Path(root) if root else Path(__file__).resolve().parents[3] / "interfaces" / "schemas" / "local-engineering"
+        self.root = Path(root) if root else require_checkout(__file__) / "interfaces" / "schemas" / "local-engineering"
         registry_path = self.root / "registry.json"
         if not registry_path.exists():
             raise SchemaError("SCHEMA_REGISTRY_MISSING", f"schema registry not found: {registry_path}")

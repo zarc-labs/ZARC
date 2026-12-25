@@ -40,7 +40,9 @@ import tempfile
 import time
 import tracemalloc
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from engineering.output_policy import checkout_root
+
+REPO_ROOT = checkout_root(__file__)
 
 # Bounded hard caps: every default and every caller-supplied profile stays
 # far below the ~10 minute single-measurement hard bound on a reference host.

@@ -169,3 +169,116 @@ def policy_text() -> str:
         "open, and every command that writes a single report file has a route that writes "
         "nothing."
     )
+
+
+# --------------------------------------------------------------------------- #
+# The checkout anchor: the one place that answers "which repository root is this?"
+# --------------------------------------------------------------------------- #
+#
+# A sibling of the destination rule above, and the same defect class. Modules that needed a
+# repository file wrote ``Path(__file__).resolve().parents[3]`` -- an assertion about where *that
+# file* sits, not about where the repository is. README.md advertises the installed path, and a wheel
+# puts ``engineering`` under ``site-packages``, where that expression names a directory that exists
+# and holds nothing the command reads: the run reports a wrong path instead of an honest refusal.
+# ``engineering.cli`` already classifies its own surface and refuses file-backed commands outside a
+# checkout; the module-level anchors never asked the question at all. Every one of them now calls
+# :func:`checkout_root` / :func:`require_checkout` here.
+#
+# Markers are deliberately the dispatcher's shape -- ``pyproject.toml`` plus a named repository tree
+# -- so the two surfaces cannot disagree about what "a checkout" means.
+CHECKOUT_MARKERS = ("pyproject.toml", "src/engineering")
+
+# The ancestor depth a module at ``src/engineering/<package>/<module>.py`` used before this helper
+# existed. It stays the last-resort answer so a converted site behaves exactly as it did inside a
+# checkout instead of acquiring a new failure mode.
+CHECKOUT_LAYOUT_DEPTH = 3
+
+# The declared override. Set it once, from a runner or a test, to name the repository an installed
+# surface should read: ``engineering.output_policy.CHECKOUT_ROOT = Path("/src/ZARC")``. An
+# environment variable would be the friendlier knob, and is not available here: this module's import
+# inventory is pinned by docs/architecture/package-layering.md section 1.2 and by
+# tests/test_package_layering.py, and reading one would add an import to a root module.
+CHECKOUT_ROOT = None
+
+CHECKOUT_DIAGNOSTIC = (
+    "zarc checkout required: {origin} needs repository files and no source checkout was found above "
+    "it. These commands read the checkout that README.md names as the source of truth; the installed "
+    "wheel ships only the modules under src/. Run from a source checkout, or set "
+    "engineering.output_policy.CHECKOUT_ROOT to one.")
+
+
+class CheckoutRequiredError(FileNotFoundError):
+    """Raised when a checkout-bound read is asked for outside a source checkout.
+
+    ``FileNotFoundError`` rather than ``ValueError``: callers already treat a missing repository file
+    as an I/O refusal, and an installed surface should not be told it passed bad arguments.
+    """
+
+
+def is_checkout(root) -> bool:
+    """True when ``root`` holds the repository files a checkout-bound command reads."""
+    path = Path(root)
+    return all((path / marker).exists() for marker in CHECKOUT_MARKERS)
+
+
+def _declared_root():
+    return None if CHECKOUT_ROOT is None else Path(CHECKOUT_ROOT).expanduser()
+
+
+def _resolved_checkout(start, use_cwd: bool):
+    """The checkout a caller belongs to, as ``declared -> module tree -> working directory``.
+
+    A declared root is a claim about the layout, so an unverified one is reported rather than traded
+    for a different answer. The working directory is consulted only by :func:`require_checkout`: it
+    answers "which checkout is this command running for", not "which repository owns this module",
+    and an import-time anchor must never borrow the documents of whatever directory the process
+    happened to start in.
+    """
+    declared = _declared_root()
+    if declared is not None:
+        return declared if is_checkout(declared) else None
+    if start is not None:
+        for candidate in (lambda base: (base, *base.parents))(Path(start).resolve()):
+            if is_checkout(candidate):
+                return candidate
+    if use_cwd:
+        here = Path.cwd().resolve()
+        for candidate in (here, *here.parents):
+            if is_checkout(candidate):
+                return candidate
+    return None
+
+
+def checkout_root(start=None, *, layout_depth=CHECKOUT_LAYOUT_DEPTH, use_cwd=False) -> Path:
+    """The repository root that owns ``start`` (the caller's ``__file__``).
+
+    Never raises and never looks at the working directory by default: a module constant is evaluated
+    at import, and several packages here are documented as importable from an installed distribution.
+    When nothing verifies, the layout-derived ancestor is returned, which is the answer the literal
+    gave, so routing a site here cannot change what a checkout does. Code about to read repository
+    content calls :func:`require_checkout` instead.
+    """
+    found = _resolved_checkout(start, use_cwd)
+    if found is not None:
+        return found
+    if start is None:
+        return Path.cwd().resolve()
+    try:
+        return Path(start).resolve().parents[layout_depth]
+    except IndexError:  # a shallower tree than the layout assumes; the cwd answer beats a crash
+        return Path.cwd().resolve()
+
+
+def require_checkout(start=None) -> Path:
+    """The fail-fast form: the checkout a command is running for, or a named refusal."""
+    origin = Path(start).name if start is not None else "engineering.output_policy"
+    declared = _declared_root()
+    if declared is not None and not is_checkout(declared):
+        raise CheckoutRequiredError(
+            f"engineering.output_policy.CHECKOUT_ROOT={declared} is set but is not a source "
+            f"checkout (it needs {' and '.join(CHECKOUT_MARKERS)}); not guessing a different root. "
+            + CHECKOUT_DIAGNOSTIC.format(origin=origin))
+    found = _resolved_checkout(start, True)
+    if found is not None:
+        return found
+    raise CheckoutRequiredError(CHECKOUT_DIAGNOSTIC.format(origin=origin))

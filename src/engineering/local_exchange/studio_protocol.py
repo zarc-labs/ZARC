@@ -17,7 +17,9 @@ import json
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[3]
+from engineering.output_policy import checkout_root
+
+ROOT = checkout_root(__file__)
 ADVERTISEMENT_PATH = (ROOT / "interfaces" / "schemas" / "studio-bridge"
                       / "provider-protocol.json")
 MAX_BYTES = 4096

@@ -15,6 +15,7 @@ from .reference_vehicle_view import (VIEW_HTML, VIEW_SCRIPT, view_payload,
 from .reference_vehicle_geometry import export_geometry, read_geometry
 from .reference_view_context import attach_context, load_context
 from .studio_transport_recording import read_recording
+from engineering.output_policy import require_checkout
 from .reference_socket_campaign import run_socket_campaign, verify_delivery
 from .studio_communication import build_report, PROFILES, GRAPH_PROFILES, load_database, database_mapping
 from .studio_virtual_graph import run_virtual_graph, verify_virtual_graph
@@ -234,7 +235,7 @@ def make_server(session, port=0, *, recording=None, trace_provider=None, p01_pro
             elif path in ("/vendor/three.min.js", "/vendor/three-license.txt"):
                 name = path.rsplit("/", 1)[-1]
                 try:
-                    raw = (Path(__file__).resolve().parents[3] / "website/vendor" / name).read_bytes()
+                    raw = (require_checkout(__file__) / "website/vendor" / name).read_bytes()
                 except OSError:
                     self.send_error(404)
                     return
@@ -470,7 +471,7 @@ def main():
     trace_provider = None
     if args.virtual_trace:
         import sys
-        lab = Path(__file__).resolve().parents[3] / "simulation/virtual-lab/visualization"
+        lab = require_checkout(__file__) / "simulation/virtual-lab/visualization"
         sys.path.insert(0, str(lab))
         try:
             from vehicle_observations import TraceProvider
