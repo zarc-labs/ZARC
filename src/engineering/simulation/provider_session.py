@@ -134,7 +134,7 @@ class ProviderSession:
                 from .qemu_provider import execute
                 result = execute(**self._batch_config)
             else:
-                from engineering.services.planner import NativeRenodeProvider, execute_native
+                from .renode_provider import NativeRenodeProvider, execute_native
                 result = execute_native(NativeRenodeProvider(), **self._batch_config)
             require(type(result) is dict and result.get("acceptance") == "NOT RUN",
                     "invalid native batch report or unsupported acceptance claim")

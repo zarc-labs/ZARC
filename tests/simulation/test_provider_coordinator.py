@@ -146,7 +146,7 @@ class CoordinatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 manager.operate("native", "native_stimulus", {"variant": "invalid"})
             manager.operate("native", "native_stimulus", {"variant": "revised"})
-        with patch("engineering.services.planner.execute_native",
+        with patch("engineering.simulation.renode_provider.execute_native",
                    return_value={"acceptance": "NOT RUN"}) as execute:
             manager.operate("native", "run_batch")
             self.assertEqual(execute.call_args.kwargs["variant"], "revised")

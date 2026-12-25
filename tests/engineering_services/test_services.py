@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from engineering.local_exchange.serialization import load_json,write_json,sha256_file
 from engineering.services.composition import resolve_service_configuration, review_component_placements, CompositionRejection
-from engineering.services.planner import create_change_plan,observe,RecordedRenodeProvider
+from engineering.services.planner import create_change_plan
+from engineering.simulation.renode_provider import observe, RecordedRenodeProvider
 from engineering.services.policy import gate
 from engineering.services.deployment import State,stage,activate,health
 from engineering.services.evidence import record,verify
