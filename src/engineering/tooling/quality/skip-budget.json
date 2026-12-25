@@ -1,13 +1,13 @@
 {
   "declared": {
     "EXPECTED_FAILURE": 2,
-    "SKIP_CALL": 71,
+    "SKIP_CALL": 73,
     "SKIP_CONDITION": 111,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 185,
-  "files_with_skips": 111,
-  "measured_at": "0db40f717",
+  "declared_total": 187,
+  "files_with_skips": 112,
+  "measured_at": "d2442abc31b3730edd7deb8e392aec84d400e30a",
   "measurement": {
     "AVAILABLE": 3,
     "CC": 12,
@@ -22,7 +22,7 @@
     "shutil.which('openssl')": 3,
     "sys.platform == 'win32'": 14
   },
-  "measurement_revision": "0db40f717",
+  "measurement_revision": "d2442abc31b3730edd7deb8e392aec84d400e30a",
   "policy": "Ceilings on the declared skip surface of tests/, measured from the source by engineering.tooling.quality.skip_budget. A ceiling may fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file to match a new skip. Dominant conditions are tool availability and host platform rather than product state, which is why the population is bounded rather than accepted.",
   "recorded_additions": {
     "SKIP_CALL_70": {
@@ -44,6 +44,16 @@
       "reason": "Host checkout capability, the same class as the recorded tool-availability and platform guards. The leg pushes recorded live portal bytes through the real deployed-site check against this checkout's own commit graph; when the deployed revision f1ce97117f89cc1e6fb2eee16fb7063dde36ca5a is not an object in the clone (a shallow checkout), there is no graph to check against and the assertion is meaningless rather than failing. The guard is conditioned on the object store, never on the code under test, so it cannot mask a product-state regression: a checkout that does hold the revision executes the refusal path in full.",
       "recorded": "2026-12-25",
       "suppresses_failure": "No. Measured two ways. Locally: `PYTHONPATH=src python -m unittest -v tests.test_site_verification` runs 37 tests, exit 0, zero skips on this Windows host, so the guard did not fire and every assertion executed. On the CI side: native-review.yml:282-284 provisions the discovery host with `fetch-depth: 0`, and that same leg's verbose discovery prints `test_the_measured_stale_artifact_fails_the_gate_against_this_tip (tests.test_site_verification.DeployedPortalFreshnessTests...) ... ok`, so the guard did not fire there either; the aggregate reports skipped=57, the count the two previously recorded legs also reported. The ceiling therefore records one declared site, not one hidden failure."
+    },
+    "SKIP_CALL_73": {
+      "condition": "two environment guards inside one test: `git -C <repo> cat-file -e <cited revision>^{tree}` returns non-zero, or shutil.which('tar') is None",
+      "file": "tests/test_skip_budget.py:127 and tests/test_skip_budget.py:129",
+      "measured": "Declared census over tests/ at d2442abc3 is {'EXPECTED_FAILURE': 2, 'SKIP_CALL': 73, 'SKIP_CONDITION': 111, 'SKIP_DECORATOR': 1} total 187 over 112 files with skips; the recorded budget was {EXPECTED_FAILURE: 2, SKIP_CALL: 71, SKIP_CONDITION: 111, SKIP_DECORATOR: 1} total 185 over 111. Diffing declared_census(per_file) between this tree and 7113db916 gives exactly one changed entry: tests/test_skip_budget.py, None -> {'SKIP_CALL': 2}. No other file moved and top_conditions is byte-identical, asserted by this re-record rather than assumed. The sites arrive with 88152b101 'test(quality): refuse a skip budget whose provenance key names the wrong tree'. The counter is AST-based, so the self.skipTest('no compiler') text inside the synthetic fixture at tests/test_skip_budget.py:59 is not counted: the census rises by 2, not 3.",
+      "policy_note": "Honours 'adding a skip means recording why it is unavoidable here'. The ceiling was set to the measured census and the two conditions are named; nothing in this record relaxes a bound that was already being met, and the same file's new test makes the provenance key auditable, which is the reason the file gained the skips.",
+      "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-25",
+      "reason": "Host tooling and checkout capability, the same recorded class as the SKIP_CALL_71 portal-freshness site and the tool-availability conditions in `measurement`. The test re-materialises the cited revision with `git archive` and unpacks it with `tar` to recount it through the module's own counter; on a shallow clone or a host without tar it cannot do that, and it says so rather than comparing against a tree it did not read. Both guards are NOT taken on this host or on the provisioned one, which is what makes the ceiling auditable rather than aspirational.",
+      "recorded": "2026-12-25",
+      "suppresses_failure": "No. Measured, not argued. On this host (node/git/tar all present, non-shallow clone) the test executes and FAILS on its assertion, which is how the stale measurement_revision 0db40f717 was caught: the run report at C:/workspace/fixw8/tmp-zcp.txt records 'FAIL: test_the_revision_the_budget_names_reproduces_its_ceilings ... gives {'SKIP_CALL': 70}', a failing assertion, not a skipped test. The same revision's tests/ tree is reachable because native-review.yml checks out with fetch-depth: 0, so the first guard does not fire in CI either."
     },
     "SKIP_CONDITION_111": {
       "condition": "shutil.which(\"bash\")",
