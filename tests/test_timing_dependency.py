@@ -14,11 +14,19 @@ gate holds the two directions of the contract:
 * A registered path whose sleep was later converted must be removed from the
   registry, so the registration set equals the measured set and never rots.
 
+Discovery is alias-aware: a suite that binds a clock name through a `from time import ...` line and
+calls it bare counts with the same authority as the qualified form. Measured 2026-12-25, the qualified
+needles alone left two such suites in no ledger at all (see ALIASED_CLOCK_READS). Aliased real-clock
+reads get their own registry instead of being folded into REAL_CLOCK_READS, whose registration is
+coupled to the sleep ledger by an assertion this gate must not loosen.
+
 The measured needle is assembled at runtime so this file never matches its own
 wall-clock grep, keeping the campaign's `grep -rln` re-measurement honest.
 """
 import unittest
 from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
 
 TESTS_ROOT = Path(__file__).resolve().parent
 MARKER = "TIMING-DEPENDENT:"
@@ -36,6 +44,16 @@ SLEEP_CALL = "time." + chr(ord("s")) + "leep("
 #   accounting, which no fake clock can move and which therefore needs naming rather than
 #   converting.
 CLOCK_CALLS = ("time." + "monotonic(", "time." + "time()", "perf_counter(")
+# The qualified needles above only see the module-qualified form (`time.<module name>` + the call).
+# Measured 2026-12-25 at this tip, that made
+# the ledgers blind to the aliased form: tests/simulation/test_service_mqtt.py line 10 is
+# `from time import monotonic, sleep` and line 77 is a real `sleep(.05)` inside a `monotonic()`
+# deadline loop, yet it appeared in neither the sleep set nor the real-clock set. These needles close
+# that hole by resolving what a `from time import ...` actually binds, so a bare call counts.
+FROM_TIME = "from " + "time import"
+SLEEP_NAMES = ("s" + "leep",)
+CLOCK_NAMES = ("mono" + "tonic", "perf_" + "counter", "ti" + "me")
+
 ACCOUNTING_CALLS = ("get" + "rusage", "/" + "proc" + "/")
 
 REAL_CLOCK_READS = {
@@ -45,6 +63,21 @@ REAL_CLOCK_READS = {
         "bounded Tk event-pumping deadline; the pause is the wait for ui.busy to clear",
     "simulation/test_communication_mqtt.py":
         "bounded startup deadline for the external broker fixture process",
+}
+
+# Suites that read the real clock through an aliased import (`from time import monotonic`), which no
+# qualified needle can see. Measured 2026-12-25 over tests/: two files call an unqualified
+# monotonic( bound by a `from time import` line, and neither appears in CLOCK_CALLS' measured set.
+# Held separately from REAL_CLOCK_READS on purpose: that ledger's registration is coupled to the
+# sleep ledger by test_the_real_clock_registries_are_covered_by_no_other_needle, and neither of these
+# two suites sleeps, so folding them in would have meant loosening a working assertion.
+ALIASED_CLOCK_READS = {
+    "simulation/test_communication_uart.py":
+        "the subject is bounded deadline behaviour: receive/transfer/read_exact take a real "
+        "monotonic deadline and the test asserts it expires",
+    "simulation/test_service_mqtt.py":
+        "broker-startup back-off inside a bounded monotonic deadline; the loop is condition-driven "
+        "on the port, so removing the pause would not remove the real-clock read",
 }
 
 # Suites that read kernel accounting rather than a clock. Only the discovered one carries a
@@ -72,7 +105,37 @@ TIMING_DEPENDENT = {
         "kernel /proc/stat accounting ticks advance on the real clock; no fake clock moves them",
     "simulation/test_service_someip.py":
         "SOME/IP TTL expiry and cross-socket ordering inside a spawned endpoint process",
+    "simulation/test_service_mqtt.py":
+        "broker-startup back-off: the pause is the retry interval inside a condition-driven "
+        "deadline loop around an external Mosquitto process",
 }
+
+
+def clock_aliases(text, names):
+    """The local names a `from time import ...` line binds for `names` (alias-aware).
+
+    `from time import sleep` binds `sleep`; `from time import sleep as take_a_breath` binds the
+    alias. Only whole clauses of the import line count, so `from time import monotonic` never
+    contributes `sleep`.
+    """
+    bound = set()
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith(FROM_TIME):
+            continue
+        for clause in stripped[len(FROM_TIME):].split(","):
+            clause = clause.split("#", 1)[0].strip()
+            if not clause:
+                continue
+            parts = [piece.strip() for piece in clause.split(" as ")]
+            if parts[0] in names:
+                bound.add(parts[-1])
+    return bound
+
+
+def calls_unqualified(text, name):
+    """Whether `name(` is called bare, i.e. not as an attribute of something else."""
+    return re.search(r"(?<![.\w])" + re.escape(name) + r"\s*\(", text) is not None
 
 
 class TimingDependencyTests(unittest.TestCase):
@@ -81,9 +144,59 @@ class TimingDependencyTests(unittest.TestCase):
         for path in TESTS_ROOT.rglob("*.py"):
             if "__pycache__" in path.parts:
                 continue
-            if SLEEP_CALL in path.read_text(encoding="utf-8"):
+            text = path.read_text(encoding="utf-8")
+            if SLEEP_CALL in text:
+                out.add(path.relative_to(TESTS_ROOT).as_posix())
+                continue
+            # The aliased form: `from time import sleep` (or `... as name`) plus a bare call.
+            if any(calls_unqualified(text, name)
+                   for name in clock_aliases(text, set(SLEEP_NAMES))):
                 out.add(path.relative_to(TESTS_ROOT).as_posix())
         return out
+
+    def measured_aliased_clock_files(self):
+        """Files whose unqualified clock call is bound by a `from time import ...` line."""
+        out = set()
+        here = Path(__file__).resolve()
+        for path in TESTS_ROOT.rglob("*.py"):
+            if "__pycache__" in path.parts or path.resolve() == here:
+                continue
+            text = path.read_text(encoding="utf-8")
+            bound = clock_aliases(text, set(CLOCK_NAMES))
+            if any(calls_unqualified(text, name) for name in bound):
+                out.add(path.relative_to(TESTS_ROOT).as_posix())
+        return out
+
+    def test_the_aliased_clock_registry_equals_the_measured_set(self):
+        measured = self.measured_aliased_clock_files()
+        self.assertEqual(sorted(measured - set(ALIASED_CLOCK_READS)), [],
+                         "a suite reads the real clock through an aliased time import: name it")
+        self.assertEqual(sorted(set(ALIASED_CLOCK_READS) - measured), [],
+                         "stale aliased-clock registration: the read is gone, drop the entry")
+
+    def test_the_aliased_discovery_actually_sees_what_it_claims_to_see(self):
+        # Without this limb the two registries above could be satisfied by a discovery that had gone
+        # blind again, exactly the failure this change fixes. Deterministic: no clock is read.
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            aliased = root / "test_aliased.py"
+            aliased.write_text("from time import sleep as nap, monotonic\n\n"
+                                "def run():\n    nap(.05)\n    return monotonic()\n",
+                               encoding="utf-8")
+            qualified = root / "test_qualified.py"
+            qualified.write_text("import time\n\n\ndef run():\n    return time.time()\n",
+                                 encoding="utf-8")
+            unrelated = root / "test_unrelated.py"
+            unrelated.write_text("def nap():\n    return 1\n\n\ndef run():\n    return nap()\n",
+                                 encoding="utf-8")
+            texts = {path.name: path.read_text(encoding="utf-8") for path in (aliased, qualified,
+                                                                             unrelated)}
+            self.assertEqual(clock_aliases(texts["test_aliased.py"], set(SLEEP_NAMES)), {"nap"})
+            self.assertTrue(calls_unqualified(texts["test_aliased.py"], "nap"))
+            self.assertEqual(clock_aliases(texts["test_qualified.py"], set(SLEEP_NAMES)), set())
+            # A locally defined function of the same name is not a clock read.
+            self.assertEqual(clock_aliases(texts["test_unrelated.py"], set(SLEEP_NAMES)), set())
+            self.assertTrue((root / "test_aliased.py").name.endswith(".py"))
 
     def test_registration_equals_the_measured_set(self):
         measured = self.measured_sleep_files()
@@ -152,8 +265,8 @@ class TimingDependencyTests(unittest.TestCase):
                         "a real-clock reader with no registered sleep is an unexplained pair")
 
     def test_every_registered_discovered_suite_explains_its_coupling(self):
-        for relative in sorted(set(TIMING_DEPENDENT) | set(REAL_CLOCK_READS)
-                               | set(KERNEL_ACCOUNTING_READS)):
+        for relative in (set(TIMING_DEPENDENT) | set(REAL_CLOCK_READS)
+                         | set(KERNEL_ACCOUNTING_READS) | set(ALIASED_CLOCK_READS)):
             if not Path(relative).name.startswith("test_"):
                 continue  # an instrument script is explained by its registration, not a marker
             with self.subTest(suite=relative):

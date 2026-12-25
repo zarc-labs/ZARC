@@ -95,6 +95,9 @@ class UARTTests(unittest.TestCase):
         self.assertEqual(result['stamp']['epoch'], 1)
 
     def test_bounds_and_deadline(self):
+        # TIMING-DEPENDENT: the subject is the bounded deadline itself — receive/transfer/read_exact
+        # are handed a real monotonic deadline and this asserts it expires (TimeoutError) when the
+        # peer stays silent, so the coupling to the wall clock is what is under test, not an artifact.
         import tty
         master, slave = os.openpty()
         try:
