@@ -20,8 +20,11 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -123,6 +126,49 @@ class DuplicationBaselineGateTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn("::error::", out)
         self.assertEqual(len(out.splitlines()), 1)
+
+
+class DuplicationGateLogHygieneTests(unittest.TestCase):
+    """Prove the gate's own regression cannot colour a green CI job red.
+
+    `::error::` is not decoration: on a GitHub Actions runner anything the test
+    process writes to stdout with that prefix becomes a job-level error
+    annotation, rendered in the log as `##[error]` and counted against the job.
+    Run 51725843215 carried two such annotations from this file's passing tests
+    (see the module docstring), which is what sent a lane hunting for a
+    duplication refusal that the retained artifact
+    `zarc-cross-repo-duplication-evidence` shows never happened
+    (parse_errors == [], both gate steps success).
+
+    This test therefore re-runs this module in a child interpreter and asserts
+    the child's real stdout/stderr carry no workflow command at all. In-process
+    `redirect_stdout` cannot prove that: a future method can call the checker
+    outside the helper. The child is marked with ZARC_DUP_GATE_CHILD so its own
+    copy of this test returns without recursing; everything else the child runs
+    is the same suite the workflow discovers.
+    """
+
+    CHILD_GUARD = "ZARC_DUP_GATE_CHILD"
+
+    def test_the_module_prints_no_workflow_commands_to_the_job_log(self):
+        if os.environ.get(self.CHILD_GUARD):
+            return
+        environment = dict(os.environ, PYTHONPATH=str(ROOT / "src"),
+                           **{self.CHILD_GUARD: "1"})
+        finished = subprocess.run(
+            [sys.executable, "-B", "-m", "unittest", "-v",
+             "tests.test_duplication_baseline_gate"],
+            cwd=ROOT, env=environment, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+            timeout=900, check=False)
+        output = finished.stdout or ""
+        self.assertEqual(finished.returncode, 0,
+                         "the duplication gate suite stopped passing: " + output[-4000:])
+        for command in ("::error::", "::warning::", "::notice::"):
+            self.assertNotIn(command, output,
+                             "this suite emits %s, so every CI run of it manufactures a "
+                             "job-level annotation: " % command + output[-4000:])
+        self.assertIn("OK", output, output[-4000:])
 
 
 class IntraRepoRejectorPopulationTests(unittest.TestCase):
