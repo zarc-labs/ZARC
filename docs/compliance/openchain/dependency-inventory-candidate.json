@@ -47,11 +47,29 @@
       ],
       "licence": "MIT",
       "licence_evidence": "header states MIT; the accompanying notice is website/vendor/three-license.txt",
-      "download_origin": "https://github.com/mrdoob/three.js/tree/r160/build (upstream release r160 build output)",
-      "origin_verification": "NOT VERIFIED - byte-for-byte confirmation against that origin requires fetching an upstream asset, which this lane was instructed not to do; the sha256 above is of the vendored bytes as committed, measured with sha256sum on 2026-12-25",
+      "download_origin": "assembled locally from the three.js r160 example sources https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js and https://unpkg.com/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js; there is no upstream file of this name (measured 2026-12-25: the committed file opens with a hand-written banner and `var{...}=window`, and closes with `export{xt as GLTFLoader};`, which is not any mrdoob/three.js r160 build output)",
+      "origin_verification": "NOT BYTE-IDENTICAL BY DESIGN - verified 2026-12-25 by lane zarc.dx: this bundle has no upstream counterpart to compare against, so the pin is carried by the two r160 example sources it was assembled from, whose upstream digests were fetched read-only into a temporary directory (nothing installed, nothing written into the repository): GLTFLoader.js 108522 bytes sha256 d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3, BufferGeometryUtils.js 31906 bytes sha256 9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+      "upstream_source_modules": [
+        {
+          "module": "examples/jsm/loaders/GLTFLoader.js",
+          "release": "r160 (npm three@0.160.0)",
+          "url": "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js",
+          "sha256": "d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3",
+          "bytes": 108522
+        },
+        {
+          "module": "examples/jsm/utils/BufferGeometryUtils.js",
+          "release": "r160 (npm three@0.160.0)",
+          "url": "https://unpkg.com/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js",
+          "sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+          "bytes": 31906
+        }
+      ],
+      "byte_identity_with_upstream": "NO UPSTREAM COUNTERPART (locally assembled ES module)",
+
       "exported_revision": "REVISION is re-exported from the destructured THREE namespace (REVISION:Wo), so it carries three.min.js's value rather than its own literal",
       "published_surface": "src/website/build.py copies it to vendor/gltf-loader.min.js in every published page set",
-      "remaining_gap": "no upstream byte comparison, and no notice file naming the GLTFLoader/BufferGeometryUtils example sources"
+      "remaining_gap": "no notice file names the GLTFLoader/BufferGeometryUtils example sources alongside three-license.txt, and the local minification step that produced this bundle is not itself recorded as a reproducible command"
     },
     {
       "path": "website/vendor/three-license.txt",
@@ -78,16 +96,23 @@
       ],
       "licence": "MIT",
       "licence_evidence": "in-file banner: '@license / Copyright 2010-2023 Three.js Authors / SPDX-License-Identifier: MIT', plus website/vendor/three-license.txt",
-      "download_origin": "https://github.com/mrdoob/three.js/tree/r160/build/three.min.js (upstream release r160 build output)",
-      "origin_verification": "NOT VERIFIED - byte-for-byte confirmation against that origin requires fetching an upstream asset, which this lane was instructed not to do; the sha256 above is of the vendored bytes as committed, measured with sha256sum on 2026-12-25",
+      "download_origin": "https://unpkg.com/three@0.160.0/build/three.min.js (npm three 0.160.0 == three.js r160 build output; the same asset is published in the mrdoob/three.js r160 release tag)",
+      "origin_verification": "VERIFIED byte-for-byte on 2026-12-25 by lane zarc.dx: curl -sL https://unpkg.com/three@0.160.0/build/three.min.js into a temporary directory (nothing written into the repository, no package installed) gave 669884 bytes with sha256 170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa, identical to the sha256 and byte count above; the neighbouring release was used as a negative control and differs (three@0.159.0 build/three.min.js is 668024 bytes, sha256 7b1c5d75b28d9de15042e2b374f83566d8c7146697af8fdeb4558b0fb528a585), so the recorded release is discriminated by the digest rather than read off the deprecation text",
+      "upstream_asset": "build/three.min.js of three@0.160.0",
+      "upstream_sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+      "upstream_bytes": 669884,
+      "byte_identity_with_upstream": "IDENTICAL",
       "published_surface": "src/website/build.py copies it to vendor/three.min.js and src/website/overview.py loads it with <script defer>",
       "console_warning": "the file's FIRST statement (byte offset 0, line 1) is console.warn('Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. ...'), so every visitor of the published page gets that warning; removing it means replacing the UMD bundle with an ES-module build, which is a new upstream asset and therefore an owner/licensing decision rather than a lane edit",
-      "remaining_gap": "upstream release now self-declared and recorded (r160); byte comparison against the upstream download and the ES-module replacement remain open"
+      "es_module_alternative_measured": "upstream does publish an ES-module build at the same release: curl -sL https://unpkg.com/three@0.160.0/build/three.module.min.js returned 670681 bytes, sha256 3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6, measured 2026-12-25 by lane zarc.dx. Swapping to it is NOT done here: it changes what src/website/overview.py:158 must load (type=\"module\" instead of <script defer src>), it changes the only third-party binary in the published surface, and it cannot be validated by this lane because building the site is forbidden locally; the replacement is an owner decision that CI and a publication would have to carry",
+      "remaining_gap": "the published page still emits the bundle's own console.warn on load, and no browser instrument has been run against a replaced bundle; the upstream release and the byte identity against it are now both recorded and measured"
+
     }
   ],
   "distribution": "HOLD",
   "resolved_sbom": "NOT RUN",
   "advisory_assessment": "NOT RUN",
   "vendored_assets_measured_at": "2026-12-25",
-  "vendored_asset_method": "sha256sum over the committed files, git hash-object for the blob ids, and a byte-offset reading of each bundle's own self-declared revision; no upstream asset was downloaded in this change"
+  "vendored_assets_origin_verified_at": "2026-12-25",
+  "vendored_asset_method": "sha256sum over the committed files, git hash-object for the blob ids, and a byte-offset reading of each bundle's own self-declared revision; the upstream origin was then compared on 2026-12-25 by read-only curl of the three@0.160.0 assets published on unpkg into a temporary directory (no package installed, nothing written into the repository), which made three.min.js byte-identical to the upstream r160 build and showed gltf-loader.min.js to be a locally assembled ES module with no upstream counterpart"
 }

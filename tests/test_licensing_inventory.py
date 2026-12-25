@@ -327,11 +327,14 @@ class VendoredAssetProvenanceTests(unittest.TestCase):
     download origin, no digest of the shipped bytes. Two of those gaps are closable from
     the files themselves — `three.min.js` declares `const e="160"` and exports it as
     `THREE.REVISION`, and `gltf-loader.min.js` opens with an `r160` header — so this suite
-    pins the record to the bytes. The remaining gap, a byte-for-byte comparison against the
-    upstream download, is stated as NOT VERIFIED in the record: making it VERIFIED requires
-    fetching an upstream asset, and this lane was told not to do that without saying so.
-    The deprecation warning the published page emits is also recorded rather than fixed here,
-    because silencing it means replacing the UMD bundle with an ES-module build.
+    pins the record to the bytes. The upstream comparison was made on 2026-12-25 by downloading the
+    three@0.160.0 assets read-only into a temporary directory: the committed three.min.js is
+    byte-identical to the upstream r160 build, and no upstream file corresponds to the locally
+    assembled gltf-loader.min.js, so each row states which of those two situations it is in. The
+    deprecation warning the published page emits is still recorded rather than fixed here, because
+    silencing it means replacing the UMD bundle with an ES-module build -- a change to the only
+    third-party binary in the published surface, which needs a site build and a publication this lane
+    may not run.
     """
 
     ROOT = Path(__file__).resolve().parents[1]
@@ -386,6 +389,42 @@ class VendoredAssetProvenanceTests(unittest.TestCase):
             self.assertTrue(row.get("download_origin"), f"{path} names no upstream origin")
             self.assertIn(row["upstream_release"], row["download_origin"],
                           f"{path}: the origin does not name the recorded release")
+
+    def test_byte_identity_claims_are_backed_by_recorded_digests(self):
+        """An origin claim must be checkable from the record alone, offline, in both directions.
+
+        Measured 2026-12-25 by lane zarc.dx with a read-only download into a temporary directory:
+        `curl -sL https://unpkg.com/three@0.160.0/build/three.min.js` is 669884 bytes whose sha256
+        equals the committed website/vendor/three.min.js, while three@0.159.0 differs (668024 bytes,
+        7b1c5d75...), and no upstream file corresponds to the locally assembled
+        vendor/gltf-loader.min.js. This test does not repeat that download; it holds the two records
+        to the shape that download produced, so a later edit cannot assert identity without a digest
+        or assert a merge without naming its sources.
+        """
+        for path, row in self.entries.items():
+            if "byte_identity_with_upstream" not in row:
+                continue
+            with self.subTest(path=path):
+                claim = row["byte_identity_with_upstream"]
+                if claim == "IDENTICAL":
+                    self.assertEqual(row["upstream_sha256"], row["sha256"],
+                                     f"{path} claims identity with a different upstream digest")
+                    self.assertEqual(row["upstream_bytes"], row["bytes"], path)
+                    self.assertRegex(row["upstream_sha256"], r"^[0-9a-f]{64}$", path)
+                    self.assertIn("VERIFIED", row["origin_verification"], path)
+                    self.assertIn("0.160.0", row["download_origin"],
+                                  f"{path}: the origin must name the release it was compared against")
+                else:
+                    self.assertIn("NO UPSTREAM COUNTERPART", claim, path)
+                    self.assertNotEqual(row.get("upstream_sha256"), row["sha256"],
+                                        f"{path} has no upstream file; it must not record one")
+                    sources = row["upstream_source_modules"]
+                    self.assertTrue(len(sources) >= 2, f"{path} is a merge naming fewer sources")
+                    for source in sources:
+                        self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$", path)
+                        self.assertGreater(source["bytes"], 0, path)
+                        self.assertIn("0.160.0", source["url"], path)
+                        self.assertIn("r160", source["release"], path)
 
     def test_upstream_byte_identity_is_still_declared_unverified(self):
         for path in ("website/vendor/three.min.js", "website/vendor/gltf-loader.min.js"):
