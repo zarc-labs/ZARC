@@ -27,8 +27,11 @@ THRESHOLD = 1000
 # generator of a committed artifact; `surface` means the module is the surface itself.
 LEDGER = {
     "src/engineering/tooling/verification/oaif200_cross_repo_inventory.py": (
-        1532, "generation", "walks the vendored OAIF candidate and emits the cross-repo "
-        "inventory; MIN_ROWS and the governance record path are the claim data the gate compares"),
+        1098, "generation", "walks the vendored OAIF candidate and emits the cross-repo "
+        "inventory; the claim data it compares against (DECLARED_FLOOR, DECLARED_SITES, the "
+        "record paths and the census floors) moved to "
+        "tooling/verification/oaif200_inventory/claims.py at the PRD-186 seam, which took this "
+        "from 1532 measured lines; the remainder is the derivation and the gate"),
     "src/engineering/local_exchange/studio_desktop.py": (
         1477, "surface", "the H0 desktop surface; the row calls for per-concern seams, not a move"),
     "src/engineering/tooling/verification/aggregate_verification.py": (
