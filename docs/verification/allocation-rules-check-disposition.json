@@ -1,0 +1,67 @@
+{
+  "schema": "zarc.verification-artifact-disposition/1",
+  "scope": "NON_NORMATIVE_STATUS_RECORD_NOT_AN_APPROVAL",
+  "finding": "LEAD-039",
+  "subject": "engineering requirements gen_allocation_rules --check",
+  "recorded": "2026-12-25",
+  "stated_at_revision": "13d08877362038751c19d36312524d0fb9ac77a5",
+  "why_this_is_json": "docs/verification is governed by the revision-pin convention, and tests/test_verification_commit_pins.py:326 asserts len(reports(REPO)) - len(EXEMPTIONS) == 28 against the *.md census. Adding a markdown report here would require moving that owner-pinned count, which wave 8 forbids a lane to do, so this record carries no .md suffix and no pin marker.",
+  "measured": [
+    {
+      "instrument": "python -B -m engineering requirements gen_allocation_rules --check (PYTHONPATH=src, at the revision above)",
+      "reading": "exit 1; stderr 'Candidate rules differ from the controlled allocation register.\\n'"
+    },
+    {
+      "instrument": "python -B -m engineering requirements gen_allocation_rules --output <temp>/candidate.csv, compared cell by cell with docs/architecture/traceability/allocation-rules.csv via csv.reader",
+      "reading": "controlled 273 rows, candidate 208 rows, header identical"
+    },
+    {
+      "instrument": "same comparison over rule ids",
+      "reading": "67 ids only in the controlled register (from R-301 upward); 2 ids only in the candidate (R-138, R-139); 35 shared ids with at least one differing field"
+    },
+    {
+      "instrument": "column census over those 35 shared ids",
+      "reading": "differing cells by column: Priority 19, Subsystem 9, Any_Keyword 8, Family 6, Note 1"
+    },
+    {
+      "instrument": "grep -rn \"gen_allocation_rules\" .github/ over *.yml, *.sh, *.json",
+      "reading": "no match: no workflow, script or pinned config invokes the check, so its exit status produces no verdict anywhere"
+    },
+    {
+      "instrument": "python -B -m unittest discover -s tests -t . -p test_allocation_candidate_generator.py (PYTHONPATH=src)",
+      "reading": "Ran 3 tests ... OK; host-local reading on CPython 3.14.x, CI pins 3.12.16"
+    },
+    {
+      "instrument": "the same --check replayed over temporary trees built from git show <rev>:<path> for 5bb8aab0c, b23a2e65cd3a70987d67487b887af9b831c5583d, 167d1a437 and this revision",
+      "reading": "exit 1 with the same 208/273 row counts at all four: the difference is pre-existing, not introduced by recent work"
+    }
+  ],
+  "shape_of_the_difference": "A modelling divergence, not a stray row. The controlled register folds the keyword into the family name and leaves Any_Keyword empty (R-005,80,ZARC-R3-GV,,CAP-01,...); the generator emits the family and the keyword separately (R-005,80,ZARC-R3,GV,CAP-01,...). Priorities and subsystems disagree on 28 further cells.",
+  "why_the_passing_tests_do_not_cancel_the_red": "tests/test_allocation_candidate_generator.py:52-63 (test_check_compares_without_rewriting) seeds the controlled CSV with the placeholder line 'reviewed allocation record', asserts --check is non-zero against it, then copies the generated candidate over that placeholder and asserts zero. It exercises the comparison and the read-only guard; it never loads this repository's register.",
+  "authority_as_measured": "src/engineering/tooling/requirements/gen_allocation_rules.py:2 states 'Candidate allocation rule generator; controlled records are read-only', and :276 refuses any candidate output under docs/. --check (:266-272) loads the controlled CSV as actual and the generator's hard-coded rows as expected, so it demands that a candidate reproduce a record the module says it does not own. Nothing in the tree says which encoding the estate wants.",
+  "disposition": {
+    "state": "deliberate non-gate, recorded with its reason",
+    "reason": "The acceptance for LEAD-039 allows either wiring the check into a leg with its difference resolved from evidence, or recording a deliberate non-gate. Resolution requires an owner decision on which surface is authoritative between docs/architecture/traceability/allocation-rules.csv and src/engineering/tooling/requirements/gen_allocation_rules.py; both are outside this lane's paths and the controlled register is declared read-only by the tool itself. Adding a red step to a leg without that decision would guess at a contract and put a knowingly failing gate on main.",
+    "consequences": [
+      "No CI leg runs gen_allocation_rules --check at this revision, so a requirement-allocation invariant can drift without a verdict. This record replaces the silence, not the missing gate.",
+      "The check's exit 1 is expected while the divergence is undecided. Reading it as a regression, or as already handled, would both be wrong.",
+      "tests/test_verification_commit_pins.py:326 keeps the governed markdown report census pinned at 28; any future markdown record of this disposition must come with that census updated by its owner."
+    ],
+    "what_would_make_it_gateable": [
+      "An owner decision on which surface is authoritative.",
+      "One commit converting the generator to that encoding, or re-baselining the controlled CSV through its own change-control route, proven by python -B -m engineering requirements gen_allocation_rules --check exiting 0.",
+      "A step beside the sibling generator-vs-controlled check already admitted at .github/workflows/verify-architecture.yml:31 (python3 -m engineering architecture gen-architecture-traceability --check). tests/test_aggregate_verification.py:306-314 cross-checks the gate count stated in docs/verification/integration-status.md, so a new leg moves that surface too."
+    ]
+  },
+  "incidental_defect_measured_not_fixed": "src/engineering/tooling/requirements/gen_allocation_rules.py:272 passes 'Candidate rules differ from the controlled allocation register.\\n' with an escaped backslash-n, so a red run prints a literal backslash-n instead of a newline. The file is outside this lane's paths.",
+  "cross_lane_needs": [
+    "LEAD-039: decide authority between docs/architecture/traceability/allocation-rules.csv and src/engineering/tooling/requirements/gen_allocation_rules.py, then resolve and wire the leg.",
+    "LEAD-053: attribution belongs to the producer src/engineering/simulation/telemetry.py:149-151, which swallows ValueError/OSError and writes 'event: invalid' with an empty payload; the sibling producer src/engineering/simulation/multi_telemetry.py:219-227 already logs the error and puts {\"reason\": str(exc)} on the wire. simulation/vehicle/verify_stream.py:18 matches the exact string 'event: invalid\\ndata: {}', so a producer that starts attributing breaks that consumer unless both move together; verify_multi_stream.py:15 already uses a prefix match for that reason."
+  ],
+  "does_not_claim": [
+    "It is not an approval, sign-off, review record or acceptance statement, and it records no reviewer.",
+    "It does not say the check is wrong, nor which of the candidate or controlled register is correct: the 208-row candidate may be the intended future register and the 273-row controlled record the stale one, which is unmeasured here.",
+    "It widens, raises or relaxes no ceiling, budget, threshold, ratchet, pin or owner-pinned census, and it adds no CI leg.",
+    "Every figure is a host-local reading of one worktree at one revision; GitHub Actions remains the arbiter of every status."
+  ]
+}
