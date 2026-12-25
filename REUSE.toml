@@ -41,7 +41,7 @@ SPDX-License-Identifier = "MIT"
 
 # Preserve third-party attribution; these files are not original ZARC material.
 [[annotations]]
-path = ["website/vendor/three.min.js", "website/vendor/gltf-loader.min.js", "website/vendor/three-license.txt"]
+path = ["website/vendor/three.min.js", "website/vendor/three.module.min.js", "website/vendor/gltf-loader.min.js", "website/vendor/three-license.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = "2010-2023 Three.js Authors"
 SPDX-License-Identifier = "MIT"

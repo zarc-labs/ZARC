@@ -155,7 +155,7 @@ def automotive_home(site: Site, lang: str = "en") -> str:
 <meta name="twitter:title" content="ZARC | Software-defined vehicle engineering and verification">
 <meta name="twitter:description" content="Explore automotive engineering requirements, architecture and candidate verification software.">
 <link rel="canonical" href="{public_url('')}"><link rel="alternate" hreflang="de" href="{public_url('de/index.html')}"><link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#080f1b"><link rel="stylesheet" href="executive.css"><script defer src="executive.js"></script><script defer src="experience.js"></script><script defer src="vendor/three.min.js"></script><script defer src="lab.js"></script></head>
+<meta name="theme-color" content="#080f1b"><link rel="stylesheet" href="executive.css"><script defer src="executive.js"></script><script defer src="experience.js"></script><script type="module" src="lab.js"></script></head>
 <body class="executive"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="frame nav"><a class="brand" href="#position"><span class="mark">Z</span>ZARC</a>
 <nav aria-label="Primary"><a href="#position">Welcome</a><a href="#architecture-overview">Architecture</a><a href="engineering-studio.html">Studio</a><a href="#ecosystem">Profiles</a><a href="#future">Future mobility</a><a href="#value">Business value</a><a href="#journey">Roadmap</a></nav>

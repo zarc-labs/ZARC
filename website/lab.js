@@ -1,8 +1,16 @@
 /* Original ZARC concept sedan and laboratory. All vehicle geometry is authored here.
  * SPDX-License-Identifier: Apache-2.0
  * Illustrative placements, candidate bindings and synthetic packets; no vehicle telemetry.
+ *
+ * Loaded as <script type="module"> by src/website/overview.py. The three.js dependency is
+ * the locally vendored ES-module build of the r160 release; the UMD build that used to be
+ * script-tagged here prints its own deprecation console.warn on every page load.
+ * vendor/gltf-loader.min.js destructures its classes off `window.THREE` when it is imported,
+ * so the module namespace is published there as well as used directly.
  */
+import * as THREE from "./vendor/three.module.min.js";
 "use strict";
+window.THREE=THREE;
 (() => {
   const T=window.THREE, $=id=>document.getElementById(id);
   const root=$("vehicle-scene"), canvas=$("vehicle-canvas"), viewport=$("vehicle-viewport");

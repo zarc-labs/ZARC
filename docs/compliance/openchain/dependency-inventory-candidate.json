@@ -67,8 +67,9 @@
       ],
       "byte_identity_with_upstream": "NO UPSTREAM COUNTERPART (locally assembled ES module)",
 
-      "exported_revision": "REVISION is re-exported from the destructured THREE namespace (REVISION:Wo), so it carries three.min.js's value rather than its own literal",
-      "published_surface": "src/website/build.py copies it to vendor/gltf-loader.min.js in every published page set",
+      "exported_revision": "REVISION is re-exported from the destructured THREE namespace (REVISION:Wo), so it carries the value of whichever three.js build is bound to window.THREE: website/vendor/three.min.js while the portal script-tagged that bundle, and website/vendor/three.module.min.js from wave 9 onward (both report \"160\")",
+      "published_surface": "src/website/build.py copies it to vendor/gltf-loader.min.js in every published page set; it is imported lazily by website/lab.js only when a visitor requests the R35 model, never on page load",
+      "console_warning": "NONE AT LOAD TIME, measured 2026-12-25 by lane zarc-vendor: the string 'deprecated with r150' occurs 0 times in this bundle and importing it in Node 26 with console.warn/error/log captured, with window.THREE bound to the r160 namespace it destructures, produced 0 loader-time console events. The file does carry 9 conditional console.warn and 6 console.error call sites for GLTF parsing conditions, which fire only while a model is being read",
       "remaining_gap": "no notice file names the GLTFLoader/BufferGeometryUtils example sources alongside three-license.txt, and the local minification step that produced this bundle is not itself recorded as a reproducible command"
     },
     {
@@ -102,11 +103,38 @@
       "upstream_sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
       "upstream_bytes": 669884,
       "byte_identity_with_upstream": "IDENTICAL",
-      "published_surface": "src/website/build.py copies it to vendor/three.min.js and src/website/overview.py loads it with <script defer>",
-      "console_warning": "the file's FIRST statement (byte offset 0, line 1) is console.warn('Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. ...'), so every visitor of the published page gets that warning; removing it means replacing the UMD bundle with an ES-module build, which is a new upstream asset and therefore an owner/licensing decision rather than a lane edit",
-      "es_module_alternative_measured": "upstream does publish an ES-module build at the same release: curl -sL https://unpkg.com/three@0.160.0/build/three.module.min.js returned 670681 bytes, sha256 3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6, measured 2026-12-25 by lane zarc.dx. Swapping to it is NOT done here: it changes what src/website/overview.py:158 must load (type=\"module\" instead of <script defer src>), it changes the only third-party binary in the published surface, and it cannot be validated by this lane because building the site is forbidden locally; the replacement is an owner decision that CI and a publication would have to carry",
-      "remaining_gap": "the published page still emits the bundle's own console.warn on load, and no browser instrument has been run against a replaced bundle; the upstream release and the byte identity against it are now both recorded and measured"
+      "published_surface": "NOT a portal asset any more (wave 9, measured 2026-12-25): src/website/build.py no longer copies it and src/website/overview.py no longer script-tags it, so no published page loads it. It stays in the repository because src/engineering/simulation/reference_studio.py:235-238 serves /vendor/three.min.js to the local reference-studio scene, asserted by tests/simulation/test_reference_live_scene.py:101-104",
+      "console_warning": "the file's FIRST statement (byte offset 0, line 1) is console.warn('Scripts \"build/three.js\" and \"build/three.min.js\" are deprecated with r150+, and will be removed with r160. ...'), measured again 2026-12-25 by lane zarc-vendor with a Node 26 vm sandbox that captured exactly 1 loader-time console.warn from these bytes. While src/website/overview.py script-tagged this file, every visitor of the published page got that warning; the portal now loads website/vendor/three.module.min.js instead, and the reference-studio scene still loads this bundle as a classic script and still prints the notice there",
+      "es_module_alternative_measured": "REPLACED THE PORTAL LOAD PATH on 2026-12-25 by lane zarc-vendor: curl -sL https://unpkg.com/three@0.160.0/build/three.module.min.js returned 670681 bytes, sha256 3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6, and that asset is now vendored as website/vendor/three.module.min.js with its own row in this inventory; the portal imports it as an ES module from website/lab.js",
+      "remaining_gap": "the bundle itself still warns at load for the one surface that still loads it (the local reference-studio scene), and the published Pages site keeps emitting the warning until this change is folded to main and published - no lane may push or publish"
 
+    },
+    {
+      "path": "website/vendor/three.module.min.js",
+      "blob": "9807b610d02fd0a1833fa7ceae44239652c78f3c",
+      "resolved_inventory": "PARTIALLY RESOLVED FROM THE FILE'S OWN BYTES",
+      "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6",
+      "bytes": 670681,
+      "upstream_project": "three.js (mrdoob/three.js)",
+      "upstream_release": "r160",
+      "upstream_release_basis": "the bundle's own first statement (byte offset 92, immediately after the MIT banner) declares const t=\"160\", and the export list re-exports it under the name REVISION (\"t as REVISION\" at byte offset 667534), both measured 2026-12-25 by lane zarc-vendor on the committed bytes",
+      "revision_strings_in_file": [
+        "const t=\"160\"",
+        "t as REVISION"
+      ],
+      "licence": "MIT",
+      "licence_evidence": "in-file banner at byte offsets 0-91: '@license / Copyright 2010-2023 Three.js Authors / SPDX-License-Identifier: MIT' (Copyright 2010-2023 at offset 19, SPDX-License-Identifier: MIT at offset 59), plus website/vendor/three-license.txt published beside it",
+      "download_origin": "https://unpkg.com/three@0.160.0/build/three.module.min.js (npm three 0.160.0 == three.js r160 ES-module build output; the same asset is published in the mrdoob/three.js r160 release tag)",
+      "origin_verification": "VERIFIED byte-for-byte on 2026-12-25 by lane zarc-vendor: curl -sL https://unpkg.com/three@0.160.0/build/three.module.min.js into a temporary directory (no package installed, nothing written into the repository outside website/vendor/) gave 670681 bytes with sha256 3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6, identical to the sha256 and byte count of the committed file; the neighbouring release was used as a negative control and differs (three@0.159.0/build/three.module.min.js is 668802 bytes, sha256 e8414475393c59a7795d73f4f6e43a0f2ed629aea158774bb88955481a7c816c), so the recorded release is discriminated by the digest and not by its file name",
+      "upstream_asset": "build/three.module.min.js of three@0.160.0",
+      "upstream_sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6",
+      "upstream_bytes": 670681,
+      "byte_identity_with_upstream": "IDENTICAL",
+      "published_surface": "src/website/build.py copies it to vendor/three.module.min.js; website/lab.js is the module entry that imports it (src/website/overview.py loads lab.js with <script type=\"module\" src=\"lab.js\">), and lab.js binds window.THREE from that namespace because vendor/gltf-loader.min.js destructures window.THREE when it is imported",
+      "console_warning": "NONE AT LOAD TIME, measured 2026-12-25 by lane zarc-vendor: the string 'deprecated with r150' occurs 0 times in the file (that notice is specific to the UMD build), and executing the module in Node 26 with console.warn/error/log captured produced 0 loader-time console events. The bundle still contains 91 conditional console.warn call sites for runtime conditions - one fewer than website/vendor/three.min.js carries (92), the removed one being the load-time deprecation notice",
+      "replaces_for_the_portal": "website/vendor/three.min.js at the same r160 release, packaged as an ES module instead of UMD",
+      "api_parity_measured": "every T.<name> identifier website/lab.js reads off the namespace (37 distinct names, extracted from the shipped file) is exported by this build - none missing; the namespace reports REVISION '160' and 416 exports. Measured in Node 26 with document/window/navigator stubs, not in a browser, and no full site build was run by this lane",
+      "remaining_gap": "no browser instrument and no portal build were run by this lane, so the WebGL render path and the lazily imported R35 model load are evidenced by API-surface and loader-time execution only; the resolved inventory stays PARTIALLY RESOLVED because the rights review over the vendored web assets is an owner act this record does not perform"
     }
   ],
   "distribution": "HOLD",
@@ -114,5 +142,6 @@
   "advisory_assessment": "NOT RUN",
   "vendored_assets_measured_at": "2026-12-25",
   "vendored_assets_origin_verified_at": "2026-12-25",
-  "vendored_asset_method": "sha256sum over the committed files, git hash-object for the blob ids, and a byte-offset reading of each bundle's own self-declared revision; the upstream origin was then compared on 2026-12-25 by read-only curl of the three@0.160.0 assets published on unpkg into a temporary directory (no package installed, nothing written into the repository), which made three.min.js byte-identical to the upstream r160 build and showed gltf-loader.min.js to be a locally assembled ES module with no upstream counterpart"
+  "portal_vendor_load_changed_at": "2026-12-25",
+  "vendored_asset_method": "sha256sum over the committed files, git hash-object for the blob ids, and a byte-offset reading of each bundle's own self-declared revision; the upstream origin was then compared on 2026-12-25 by read-only curl of the three@0.160.0 assets published on unpkg into a temporary directory (no package installed, nothing written into the repository), which made three.min.js byte-identical to the upstream r160 build and showed gltf-loader.min.js to be a locally assembled ES module with no upstream counterpart. On the same date lane zarc-vendor re-measured the three@0.160.0 ES-module build, vendored it as three.module.min.js, and captured every loader-time console.warn/error/log call while executing each bundle in Node 26 (vm sandbox for the UMD file, ES-module import with document/window stubs for the module files), which is how the console_warning fields above are stated as measurements rather than as inferences"
 }

@@ -105,30 +105,56 @@ The public landing page uses the existing original procedural concept sedan for 
 
 Three.js and its GLTFLoader retain their separate MIT notice in `website/vendor/three-license.txt`. Exact vendor artifact distribution review remains required. The concept vehicle is illustrative, not live telemetry.
 
-### Vendored Three.js revision, measured 2026-12-24
+### Vendored Three.js revision, measured 2026-12-24; portal load path changed 2026-12-25
 
-`website/vendor/three.min.js` (669,884 bytes) is the upstream **UMD build reporting revision `160`**:
-the bundle defines its revision constant as `"160"` and exports it as `REVISION`. The file's first
-bytes are a live `console.warn` stating that `build/three.js` and `build/three.min.js` are deprecated
-from r150 onward and removed with r160, and the portal loads that file as a classic deferred script
-(`<script defer src="vendor/three.min.js">` in `src/website/overview.py`), so the notice prints in
-every visitor console on the published site.
+`website/vendor/three.min.js` (669,884 bytes, sha256 `170c6789f43217c9…`) is the upstream **UMD build
+reporting revision `160`**: the bundle defines its revision constant as `"160"` and exports it as
+`REVISION`. That file's first bytes are a live `console.warn` stating that `build/three.js` and
+`build/three.min.js` are deprecated from r150 onward and removed with r160. While the portal
+script-tagged it (`<script defer src="vendor/three.min.js">`), that notice printed in every visitor
+console on the published site. **The portal no longer loads it.** It stays vendored because
+`src/engineering/simulation/reference_studio.py` serves `/vendor/three.min.js` to the local
+reference-studio scene, and it keeps its OpenChain provenance row either way.
 
-The vendored pair is internally consistent about version, not about packaging.
+The portal now loads `website/vendor/three.module.min.js` (670,681 bytes, sha256
+`3e690ac7d180b0aa…`): the **ES-module build of the same r160 release**, byte-identical to
+`https://unpkg.com/three@0.160.0/build/three.module.min.js` and discriminated from the neighbouring
+release by that digest (`three@0.159.0` is 668,802 bytes). It carries the same
+`Copyright 2010-2023 Three.js Authors` / `SPDX-License-Identifier: MIT` banner, states its revision as
+`const t="160"` exported `as REVISION`, and contains the deprecation text zero times; the UMD build has
+92 `console.warn` call sites, the module build 91 — the difference is exactly the load-time notice.
+`tests/test_licensing_inventory.py` pins the record to the shipped bytes and refuses a regression back
+to the UMD path.
+
+`src/website/overview.py` loads `website/lab.js` as `<script type="module">`, and `lab.js` is the module
+entry that imports the build (`import * as THREE from "./vendor/three.module.min.js"`); the CSP is
+`script-src 'self'`, so the dependency is vendored rather than fetched — this guide keeps prohibiting
+remote scripts and the portal ships no CDN dependency. The build is not deleted from the repository and
+no licence notice was moved.
+
+The vendored pair remains consistent about version, and packaging is now consistent too:
 `website/vendor/gltf-loader.min.js` labels itself "three.js r160 GLTFLoader and BufferGeometryUtils",
-is an ES module, and reads the global `THREE` that the UMD script installs; `website/lab.js` imports
-it dynamically when a model is requested. The end-of-life item is therefore the **script-tag form**
-the renderer is loaded through — the shipped build carries its own removal notice at the revision it
-reports, so there is no same-shape forward drop-in, and refreshing the pair in place is not available.
-That is an inference from the two measurements above; upstream release notes were not re-checked here.
+is an ES module, and still reads the global `THREE` — which `website/lab.js` now binds from the module
+namespace (`window.THREE=THREE`) before it imports the loader dynamically on a model request. The
+end-of-life item was the **script-tag form** the renderer was loaded through: the UMD build carries its
+own removal notice at the revision it reports, so there is no same-shape forward drop-in for that form,
+and refreshing the pair in place was not available.
 
-Rights are not the gap: `REUSE.toml` overrides all three vendor files with
-`SPDX-License-Identifier: MIT` and `2010-2023 Three.js Authors`, and
+Rights are not the gap: `REUSE.toml` overrides all four vendor files with
+`SPDX-License-Identifier = "MIT"` and `2010-2023 Three.js Authors`, and
 `website/vendor/three-license.txt` is published beside them.
 
-The replacement direction is a locally vendored **ES-module** build loaded with
-`<script type="module">`, with `website/lab.js` taking `THREE` from the module namespace instead of
-`window.THREE`. It has to be vendored rather than fetched because this guide keeps prohibiting remote
-scripts and the portal ships no CDN dependency. No owner decision, scope or date is recorded for that
-change; until it lands, the console notice is the known state of the published portal and is not a
-build or rights failure.
+What remains open is evidence, not the code path: no browser instrument was run against the replaced
+asset and the portal was not rebuilt by the lane that made the change, so the WebGL render path and the
+R35 model load rest on a loader-time execution check plus a name-by-name API-surface comparison of the
+`T.*` identifiers `lab.js` uses (37 names, all exported). The live Pages deployment keeps printing the
+UMD notice until this change is folded and published. Whether the UMD bundle leaves the repository at
+all is a reference-studio decision, not a portal one.
+
+One behaviour changes with the packaging: the two deferred classic scripts used to be fetched side by
+side, whereas the bundle is now discovered from `lab.js`, so its download starts one parse later. No
+`<link rel="modulepreload">` was added, because that hop is unmeasured here — if the laboratory's start
+time matters to anyone, measure it against the published page first. A device without WebGL still gets
+the vendored build's own `THREE.WebGLRenderer: Error creating WebGL context.` notice at run time; that
+call site is identical in the UMD build this replaced and is not the deprecation this section is about.
+
