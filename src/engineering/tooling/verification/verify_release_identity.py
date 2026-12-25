@@ -333,7 +333,13 @@ def main(argv: list[str] | None = None) -> int:
     today = dt.date.today()
     try:
         record = load_record(args.record)
-        findings = check(record, live_release_tags(), today)
+        # Read the published tag namespace exactly once and reuse it. `live_release_tags`
+        # bounds the remote `git ls-remote` with a positive timeout and refuses on a
+        # non-zero exit, so an unreachable origin cannot hang this gate; a second,
+        # unbounded re-query here would both double the network round trip and let the
+        # printed `release_tags` describe a namespace the verdict never measured.
+        tags = live_release_tags()
+        findings = check(record, tags, today)
         if args.live:
             release = record.get("published_release") or {}
             findings += check_platform(
@@ -343,10 +349,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(json.dumps({"record": args.record.name, "checked_at": today.isoformat(),
                       "declared_version": declared_version(),
-                      "release_tags": release_tag_names(
-                          subprocess.run(["git", "ls-remote", "--tags", "origin",
-                                          "refs/tags/v*"], capture_output=True, text=True,
-                                         cwd=ROOT).stdout),
+                      "release_tags": tags,
                       "findings": findings}, indent=2, sort_keys=True))
     if findings:
         print(f"{len(findings)} finding(s); release identity is unreconciled")
