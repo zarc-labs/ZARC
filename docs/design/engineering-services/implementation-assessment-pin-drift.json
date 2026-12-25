@@ -6,7 +6,7 @@
     "ZARC-ADOPT-003": 10,
     "ZARC-ADOPT-004": 2,
     "ZARC-ADOPT-005": 4,
-    "ZARC-ADOPT-006": 2,
+    "ZARC-ADOPT-006": 3,
     "ZARC-ADOPT-007": 3,
     "ZARC-ADOPT-008": 8,
     "ZARC-ADOPT-009": 1,
@@ -53,7 +53,7 @@
     "ZARC-ADOPT-044": 6,
     "ZARC-ADOPT-045": 5,
     "ZARC-ADOPT-046": 11,
-    "ZARC-ADOPT-047": 6,
+    "ZARC-ADOPT-047": 7,
     "ZARC-ADOPT-048": 7,
     "ZARC-ADOPT-049": 6,
     "ZARC-ADOPT-050": 7,
@@ -144,7 +144,7 @@
     "ZARC-ENG-010": 14,
     "ZARC-ENG-011": 11,
     "ZARC-ENG-012": 4,
-    "ZARC-ENG-013": 9,
+    "ZARC-ENG-013": 10,
     "ZARC-ENG-014": 5,
     "ZARC-ENG-015": 6,
     "ZARC-ENG-016": 6,
@@ -248,7 +248,7 @@
     "ZARC-PL-025": 8,
     "ZARC-PRF-001": 6,
     "ZARC-PRF-001.1": 9,
-    "ZARC-PRF-002": 1,
+    "ZARC-PRF-002": 2,
     "ZARC-PRF-003": 10,
     "ZARC-PRF-003.1": 11,
     "ZARC-R3-AD-01": 12,
@@ -373,7 +373,7 @@
     "ZARC-SYS-007": 8,
     "ZARC-SYS-008": 8,
     "ZARC-SYS-009": 1,
-    "ZARC-SYS-010": 1,
+    "ZARC-SYS-010": 2,
     "ZARC-SYS-011": 8,
     "ZARC-SYS-012": 8,
     "ZARC-SYS-014": 6,
@@ -402,7 +402,7 @@
     "ZARC-VER-004": 1,
     "ZARC-VER-005": 4,
     "ZARC-VER-006": 2,
-    "ZARC-VER-008": 3,
+    "ZARC-VER-008": 4,
     "ZARC-VER-009": 2,
     "ZARC-VER-010": 7,
     "ZARC-VER-011": 2,
@@ -419,8 +419,8 @@
     "ZARC-VER-023": 11,
     "ZARC-VER-024": 1
   },
-  "drift_manifest_sha256": "f540c95a31981764c0786fd183e74c9b469bef6afc034ead8d1f6536ffc32a95",
-  "drifted_pins": 2347,
+  "drift_manifest_sha256": "e3beef22af6683cae0d104b89324487a959216e396bea11f54b6eaeb2060fc3f",
+  "drifted_pins": 2353,
   "drifted_records": 417,
   "meaning": "Assessment pins whose recorded bytes differ from this commit. This is an inventory of current content that has NOT been reviewed at these pins, not a verification result, not a pass, and not evidence of readiness.",
   "not_evidence_of": [
@@ -438,7 +438,7 @@
   "records": 428,
   "schema": "zarc.assessment-pin-drift-ledger/1",
   "states": {
-    "CONTENT_CHANGED_AT_HEAD": 1493,
+    "CONTENT_CHANGED_AT_HEAD": 1499,
     "PATH_ABSENT_AT_HEAD": 854
   }
 }
