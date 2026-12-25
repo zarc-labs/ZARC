@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from .memory_linker_evidence import DIGEST, review_digest, reconcile_memory_linker
 from .memory_placement import require
-from engineering.simulation.ecu_resources import ADDRESS_LIMIT, measure_elf, union_size
+from .elf_load_ranges import ADDRESS_LIMIT, measure_elf, union_size
 
 SCHEMA = "zarc.memory-image-review/1"
 

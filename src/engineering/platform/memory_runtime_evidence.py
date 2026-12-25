@@ -5,7 +5,7 @@ import json
 from .memory_image_evidence import reconcile_memory_image
 from .memory_linker_evidence import DIGEST, digest, review_digest, unique_fields
 from .memory_placement import LIMIT, disjoint, extent, fields, number, require, token
-from engineering.simulation.ecu_resources import union_size
+from .elf_load_ranges import union_size
 
 SCHEMA = "zarc.memory-runtime-review/1"
 CAPTURE_SCHEMA = "zarc.memory-watermark-capture/1"
