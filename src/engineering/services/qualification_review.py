@@ -294,24 +294,25 @@ def review_inputs(worklist, campaign, submissions, artifacts, public_keys, *,
     return {**report, "report_sha256": sha256_object(report)}
 
 
-def review_baseline_scope(root, worklist, campaign, submissions, artifacts, public_keys, *,
+def review_baseline_scope(worklist, campaign, submissions, artifacts, public_keys, *,
+                          manifest_bytes, baseline_status,
                           expected_worklist_sha256, expected_campaign_sha256):
     """Report controlled baseline and complete H0 coverage for owner review.
 
-    Use a trusted project checkout. Never turn a campaign subset into acceptance.
+    Supply manifest bytes and baseline_approval.status from the same trusted checkout.
+    Status is reported unchanged and never used to award acceptance.
     """
-    from pathlib import Path
-    from engineering.tooling.governance.baseline_approval import MANIFEST, status
 
     report = review_inputs(worklist, campaign, submissions, artifacts, public_keys,
                            expected_worklist_sha256=expected_worklist_sha256,
                            expected_campaign_sha256=expected_campaign_sha256)
-    require(sha256_bytes((Path(root) / MANIFEST).read_bytes()) == campaign["requirements_manifest_sha256"],
+    require(sha256_bytes(manifest_bytes) == campaign["requirements_manifest_sha256"],
             "campaign baseline mismatch")
-    baseline = status(root)
+    require(type(baseline_status) is dict and baseline_status.get("product_acceptance") == "NOT RUN",
+            "expected baseline review status")
     h0 = {row["id"] for row in worklist if row["gate"] == "H0"}
     require(h0, "missing H0 inventory")
     pending = sorted(row["id"] for row in report["rows"]
                      if row["id"] in h0 and row["state"] != "REVIEW_INPUT_CONSISTENT")
-    return {"baseline": baseline, "h0_count": len(h0), "h0_open": pending,
+    return {"baseline": dict(baseline_status), "h0_count": len(h0), "h0_open": pending,
             "report": report, "acceptance": "NOT RUN"}

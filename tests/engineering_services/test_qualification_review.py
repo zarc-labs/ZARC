@@ -193,11 +193,12 @@ class QualificationReviewTests(unittest.TestCase):
 
     def test_baseline_scope_reports_missing_h0_and_refuses_other_manifest(self):
         from engineering.services.qualification_review import review_baseline_scope
-        from engineering.tooling.governance.baseline_approval import MANIFEST
+        from engineering.tooling.governance.baseline_approval import MANIFEST, status
 
         def coverage():
             return review_baseline_scope(
-                ROOT, self.worklist, self.campaign, [], {}, self.keys,
+                self.worklist, self.campaign, [], {}, self.keys,
+                manifest_bytes=(ROOT / MANIFEST).read_bytes(), baseline_status=status(ROOT),
                 expected_worklist_sha256=sha256_object(self.worklist),
                 expected_campaign_sha256=sha256_object(self.campaign))
 
