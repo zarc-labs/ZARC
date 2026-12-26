@@ -45,6 +45,78 @@ class CyclicExchangeNativeTests(unittest.TestCase):
         self.assertEqual(self.api.zarc_cyclic_init(c.byref(exchange), 10, 5,
             CYCLIC_HOLD), ZARC_CONFLICT)
 
+    def test_counter_domain_and_wrap(self):
+        for period in (0x80000000, 0xffffffff):
+            exchange = CyclicExchange()
+            self.assertEqual(self.api.zarc_cyclic_init(
+                c.byref(exchange), period, 1, CYCLIC_HOLD), ZARC_INVALID)
+            self.assertFalse(exchange.configured)
+        exchange = self.configured(period=0x7fffffff, deadline=1)
+        late = c.c_bool()
+        for now in (0xffffffff, 0x7ffffffe):
+            self.assertEqual(self.api.zarc_cyclic_transmit(
+                c.byref(exchange), now, c.byref(late)), ZARC_OK)
+            self.assertFalse(late.value)
+
+    def test_refused_sample_neither_refreshes_nor_double_counts(self):
+        for policy, unavailable in ((CYCLIC_HOLD, CYCLIC_STALE),
+                                    (CYCLIC_UNAVAILABLE, CYCLIC_ABSENT)):
+            for polls in ((), (11,), (11, 11)):
+                exchange = self.configured(10, 10, policy)
+                ref = c.byref(exchange)
+                accepted = c.c_bool()
+                age = c.c_uint32()
+                self.assertEqual(self.api.zarc_cyclic_receive(
+                    ref, 0, c.byref(accepted)), ZARC_OK)
+                for now in polls:
+                    self.assertEqual(self.api.zarc_cyclic_poll(ref, now), ZARC_OK)
+                self.assertEqual(self.api.zarc_cyclic_receive(
+                    ref, 11, c.byref(accepted)), ZARC_EXPIRED)
+                self.assertFalse(accepted.value)
+                self.assertEqual(self.api.zarc_cyclic_availability(
+                    ref, 11, c.byref(age)), unavailable)
+                self.assertEqual((age.value, exchange.missed, exchange.rx_count),
+                                 (11, 1, 1))
+                self.assertEqual(self.api.zarc_cyclic_receive(
+                    ref, 11, c.byref(accepted)), ZARC_CONFLICT)
+                self.assertEqual(self.api.zarc_cyclic_receive(
+                    ref, 20, c.byref(accepted)), ZARC_OK)
+                self.assertTrue(accepted.value)
+                self.assertEqual(self.api.zarc_cyclic_availability(
+                    ref, 20, c.byref(age)), CYCLIC_VALID)
+                self.assertEqual((age.value, exchange.missed), (0, 1))
+
+    def test_distinct_interarrival_and_sequence_profiles(self):
+        from engineering.simulation.cyclic_signal import CyclicProfile, CyclicSignal
+        from engineering.simulation.transport_freshness import Clock
+
+        clock = Clock("bench", 1)
+        ms = 1_000_000
+        # Identical input times. Native deadline is maximum interarrival,
+        # host deadline is lateness relative to each nominal slot.
+        for deadline in (5, 10):
+            host = CyclicSignal(CyclicProfile("speed", "v1", clock, 0,
+                10 * ms, ms, deadline * ms, 0))
+            native = self.configured(10, deadline)
+            accepted = c.c_bool()
+            for index, (sequence, now) in enumerate(
+                    ((0, 0), (0, 0), (1, 10), (2, 20), (3, 41))):
+                result = self.api.zarc_cyclic_receive(
+                    c.byref(native), now, c.byref(accepted))
+                event = host.receive(sequence, clock=clock, now_ns=now * ms,
+                                     quality="VALID", value=7)
+                if index == 1:
+                    self.assertEqual(result, ZARC_CONFLICT)
+                    self.assertEqual(event["status"], "REFUSED_DUPLICATE")
+                elif sequence == 3:
+                    self.assertEqual(result, ZARC_EXPIRED)
+                    self.assertEqual(event["status"], "REFUSED_LATE_OR_UNCERTAIN")
+                else:
+                    self.assertEqual(event["status"], "RECEIVED")
+                    self.assertEqual(result, ZARC_OK if now == 0 or deadline == 10
+                                     else ZARC_EXPIRED)
+                self.assertEqual(accepted.value, result == ZARC_OK)
+
     def test_transmit_period_accounting(self):
         exchange = self.configured(period=10, deadline=5)
         late = c.c_bool()

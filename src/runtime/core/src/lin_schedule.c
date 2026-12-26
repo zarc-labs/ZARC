@@ -13,7 +13,7 @@ static int valid(const struct zarc_lin_frame *frame)
     if (frame->diagnostic) {
         if (frame->id != ZARC_LIN_DIAGNOSTIC_ID &&
             frame->id != ZARC_LIN_DIAGNOSTIC_ID + 1u) return 0;
-        if (!frame->checksum_enhanced) return 0;
+        if (frame->checksum_enhanced || frame->length != 8u) return 0;
     } else if (frame->id == ZARC_LIN_DIAGNOSTIC_ID ||
         frame->id == ZARC_LIN_DIAGNOSTIC_ID + 1u) {
         return 0;
@@ -95,8 +95,16 @@ enum zarc_result zarc_lin_adopt(struct zarc_lin_binding *binding,
         binding->refusals++;
         return ZARC_INCOMPATIBLE;
     }
-    for (i = 0; i < peer_count; i++)
+    for (i = 0; i < peer_count; i++) {
         if (!valid(&peer_frames[i])) { binding->refusals++; return ZARC_INVALID; }
+        /* Validate the entire schedule before publishing any entry. */
+        for (size_t j = 0; j < i; j++) {
+            if (peer_frames[j].id == peer_frames[i].id) {
+                binding->refusals++;
+                return ZARC_CONFLICT;
+            }
+        }
+    }
     if (binding->frame_count == 0u) {
         memcpy(binding->frames, peer_frames, peer_count * sizeof(peer_frames[0]));
         binding->frame_count = (uint8_t)peer_count;

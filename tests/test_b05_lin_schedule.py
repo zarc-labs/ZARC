@@ -79,12 +79,11 @@ class LinScheduleNativeTests(unittest.TestCase):
             self.assertEqual(self.api.zarc_lin_frame_add(c.byref(binding),
                 c.byref(bad)), ZARC_INVALID)
         self.assertEqual(binding.frame_count, 2)
-        # Diagnostic identifiers are the reserved pair with enhanced checksum.
+        # Diagnostic identifiers are the reserved pair with classic checksum.
         self.assertEqual(self.api.zarc_lin_frame_add(c.byref(binding),
-            c.byref(frame(DIAGNOSTIC_ID, diagnostic=True))), ZARC_INVALID)
+            c.byref(frame(DIAGNOSTIC_ID, diagnostic=True, enhanced=True))), ZARC_INVALID)
         self.assertEqual(self.api.zarc_lin_frame_add(c.byref(binding),
-            c.byref(frame(DIAGNOSTIC_ID, diagnostic=True, enhanced=True))),
-            ZARC_OK)
+            c.byref(frame(DIAGNOSTIC_ID, diagnostic=True))), ZARC_OK)
         self.assertEqual(self.api.zarc_lin_frame_add(c.byref(binding),
             c.byref(frame(DIAGNOSTIC_ID))), ZARC_INVALID)
 
