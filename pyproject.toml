@@ -122,9 +122,11 @@ namespaces = false
 # annotated in bulk (measured: 146 modules under src/ carry
 # `from __future__ import annotations`; src/engineering/oaif2/ is 94 of 94), so
 # the markers ship with them. Package data is declared per root because the
-# default build installs .py files only. Tests:
+# default build installs .py files only. The OAIF offline consumer also needs
+# its four named release authority files; no wildcard data is permitted. Tests:
 # tests/test_distribution_packaging.py (PackagingBoundaryTests, WheelContentTests).
 engineering = ["py.typed"]
+"engineering.integration.oaif4" = ["authority.json", "schema.json", "syntax-classes.json", "UPSTREAM-NOTICE.txt"]
 website = ["py.typed"]
 
 [tool.coverage.run]

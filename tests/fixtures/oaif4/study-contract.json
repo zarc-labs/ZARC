@@ -1,0 +1,341 @@
+{
+  "format": "oaif/4.0.0",
+  "identity": "org.zarc_labs.oaif.offline_calculations",
+  "revision": "4.0.0",
+  "purpose": "Pure offline study calculations. Separate from the prior stateful action contract; no runtime binding.",
+  "types": {
+    "Quantity": {
+      "form": "number",
+      "representation": "rational",
+      "bounds": [
+        "-1000000000000",
+        "1000000000000"
+      ]
+    },
+    "Unit": {
+      "form": "enum",
+      "symbols": {
+        "mm": 0,
+        "m": 1,
+        "km": 2,
+        "g": 3,
+        "kg": 4,
+        "Wh": 5,
+        "kWh": 6,
+        "Cel": 7,
+        "K": 8,
+        "one": 9
+      }
+    },
+    "Conversion": {
+      "form": "struct",
+      "fields": {
+        "value": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "source_unit": {
+          "type": "Unit",
+          "presence": "required"
+        },
+        "target_unit": {
+          "type": "Unit",
+          "presence": "required"
+        }
+      }
+    },
+    "Converted": {
+      "form": "struct",
+      "fields": {
+        "value": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "unit": {
+          "type": "Unit",
+          "presence": "required"
+        }
+      }
+    },
+    "StudyError": {
+      "form": "enum",
+      "symbols": {
+        "invalid_input": 0,
+        "incompatible_unit": 1,
+        "empty_samples": 2,
+        "duplicate_label": 3,
+        "unknown_case": 4,
+        "out_of_range": 5,
+        "invalid_state": 6
+      }
+    },
+    "Samples": {
+      "form": "list",
+      "element": "Quantity",
+      "limit": 128
+    },
+    "SummaryInput": {
+      "form": "struct",
+      "fields": {
+        "samples": {
+          "type": "Samples",
+          "presence": "required"
+        },
+        "unit": {
+          "type": "Unit",
+          "presence": "required"
+        }
+      }
+    },
+    "Summary": {
+      "form": "struct",
+      "fields": {
+        "count": {
+          "type": "uint32",
+          "presence": "required"
+        },
+        "minimum": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "maximum": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "mean": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "unit": {
+          "type": "Unit",
+          "presence": "required"
+        }
+      }
+    },
+    "Comparison": {
+      "form": "struct",
+      "fields": {
+        "baseline": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "candidate": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "unit": {
+          "type": "Unit",
+          "presence": "required"
+        }
+      }
+    },
+    "Difference": {
+      "form": "struct",
+      "fields": {
+        "difference": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "unit": {
+          "type": "Unit",
+          "presence": "required"
+        }
+      }
+    },
+    "Label": {
+      "form": "text",
+      "limit": 128
+    },
+    "Labels": {
+      "form": "list",
+      "element": "Label",
+      "limit": 128
+    },
+    "CoverageInput": {
+      "form": "struct",
+      "fields": {
+        "planned": {
+          "type": "Labels",
+          "presence": "required"
+        },
+        "observed": {
+          "type": "Labels",
+          "presence": "required"
+        }
+      }
+    },
+    "Coverage": {
+      "form": "struct",
+      "fields": {
+        "planned_count": {
+          "type": "uint32",
+          "presence": "required"
+        },
+        "observed_count": {
+          "type": "uint32",
+          "presence": "required"
+        },
+        "fraction": {
+          "type": "Quantity",
+          "presence": "required"
+        },
+        "missing": {
+          "type": "Labels",
+          "presence": "required"
+        }
+      }
+    },
+    "StudyCase": {
+      "form": "struct",
+      "fields": {
+        "label": {
+          "type": "Label",
+          "presence": "required"
+        },
+        "data": {
+          "type": "SummaryInput",
+          "presence": "required"
+        }
+      }
+    },
+    "Cases": {
+      "form": "list",
+      "element": "StudyCase",
+      "limit": 32
+    },
+    "StudyResult": {
+      "form": "struct",
+      "fields": {
+        "label": {
+          "type": "Label",
+          "presence": "required"
+        },
+        "summary": {
+          "type": "Summary",
+          "presence": "required"
+        }
+      }
+    },
+    "Results": {
+      "form": "list",
+      "element": "StudyResult",
+      "limit": 32
+    },
+    "Progress": {
+      "form": "struct",
+      "fields": {
+        "completed": {
+          "type": "uint32",
+          "presence": "required"
+        },
+        "total": {
+          "type": "uint32",
+          "presence": "required"
+        }
+      }
+    },
+    "Axes": {
+      "form": "array",
+      "element": "int32",
+      "length": 3
+    },
+    "MaybeQuantity": {
+      "form": "nullable",
+      "element": "Quantity"
+    },
+    "NamedQuantities": {
+      "form": "map",
+      "element": "Quantity",
+      "limit": 8,
+      "key_limit": 64
+    },
+    "SyntheticPoint": {
+      "form": "struct",
+      "fields": {
+        "index": {
+          "type": "uint32",
+          "presence": "required"
+        },
+        "offset": {
+          "type": "int64",
+          "presence": "required"
+        },
+        "axes": {
+          "type": "Axes",
+          "presence": "required"
+        },
+        "estimate": {
+          "type": "MaybeQuantity",
+          "presence": "required"
+        },
+        "metrics": {
+          "type": "NamedQuantities",
+          "presence": "required"
+        }
+      }
+    }
+  },
+  "interactions": {
+    "convert": {
+      "interaction": "calculation",
+      "purpose": "Convert an exact synthetic engineering quantity within a supported dimension; refuse cross-dimension conversion.",
+      "availability": "required",
+      "request": "Conversion",
+      "result": "Converted",
+      "errors": {
+        "study_error": "StudyError"
+      }
+    },
+    "summarize": {
+      "interaction": "calculation",
+      "purpose": "Compute count, minimum, maximum, arithmetic mean over a nonempty synthetic sample sequence.",
+      "availability": "required",
+      "request": "SummaryInput",
+      "result": "Summary",
+      "errors": {
+        "study_error": "StudyError"
+      }
+    },
+    "compare": {
+      "interaction": "calculation",
+      "purpose": "Subtract baseline from candidate in identical declared units; no ranking or suitability claim.",
+      "availability": "required",
+      "request": "Comparison",
+      "result": "Difference",
+      "errors": {
+        "study_error": "StudyError"
+      }
+    },
+    "coverage": {
+      "interaction": "calculation",
+      "purpose": "Compute exact fraction of unique planned cases present in the observed subset.",
+      "availability": "required",
+      "request": "CoverageInput",
+      "result": "Coverage",
+      "errors": {
+        "study_error": "StudyError"
+      }
+    },
+    "analyze_batch": {
+      "interaction": "local_action",
+      "goal": "Cases",
+      "result": "Results",
+      "feedback": "Progress",
+      "errors": {
+        "study_error": "StudyError"
+      },
+      "availability": "required",
+      "purpose": "Cooperative offline study of exact sample summaries; no background execution.",
+      "lifecycle": "cooperative_study_v1"
+    },
+    "sample_history": {
+      "interaction": "sample_series",
+      "sample": "SyntheticPoint",
+      "capacity": 32,
+      "ordering": "insertion",
+      "overflow": "reject",
+      "availability": "required",
+      "purpose": "Bounded local history of synthetic engineering points; no physical sensor or transport."
+    }
+  }
+}

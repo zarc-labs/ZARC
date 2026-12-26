@@ -66,8 +66,8 @@
       "role": "downward"
     },
     "tooling->integration": {
-      "count": 2,
-      "note": "Two tooling modules reach the same integration layer through one declared edge: the OAIF 2.0.0 format-token census reuses the candidate source loader, and the RI-15 resolution makes oaif_candidate_authority.loads read through engineering.integration.oaif_candidate.source instead of holding a second copy of the core.md:24 rules, so ZARC has one implementation of the read dialect. Both live in engineering.integration.oaif_candidate rather than being duplicated in tooling; integration imports no tooling module, so this pair stays one-directional and the gated module graph acyclic.",
+      "count": 4,
+      "note": "Two tooling modules reach the same integration layer through one declared edge: the OAIF 2.0.0 format-token census reuses the candidate source loader, and the RI-15 resolution makes oaif_candidate_authority.loads read through engineering.integration.oaif_candidate.source instead of holding a second copy of the core.md:24 rules, so ZARC has one implementation of the read dialect. Both live in engineering.integration.oaif_candidate rather than being duplicated in tooling; integration imports no tooling module, so this pair stays one-directional and the gated module graph acyclic. The new release-pinned OAIF declaration command and generated snapshot check reuse the integration consumer; no reverse edge is introduced.",
       "role": "downward"
     },
     "tooling->local_exchange": {
@@ -101,7 +101,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "13d088773",
+  "measured_at_revision": "4499ea7f899fba1f80e57ae24f99e5c060ac90cd",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [

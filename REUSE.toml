@@ -1578,3 +1578,30 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 ZARC contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Scoped OAIF release consumption. New authored material uses the ZARC Apache grant;
+# exact upstream copies retain their source release licensing and notice.
+# This is a declared licence/provenance record, not a rights-clearance decision.
+[[annotations]]
+path = [
+  "docs/oaif4-consumption.md",
+  "src/engineering/integration/oaif4/authority.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 ZARC contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  "src/engineering/integration/oaif4/model.py",
+  "src/engineering/integration/oaif4/schema.json",
+  "src/engineering/integration/oaif4/syntax-classes.json",
+  "src/engineering/integration/oaif4/UPSTREAM-NOTICE.txt",
+  "tests/fixtures/oaif4/study-contract.json",
+  "tests/fixtures/oaif4/engineering-contract.json",
+  "tests/fixtures/oaif4/conformance-corpus.jsonl",
+  "tests/fixtures/oaif4/engineering-conformance-corpus.jsonl",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "OAIF contributors, as recorded in the upstream release NOTICE"
+SPDX-License-Identifier = "Apache-2.0"

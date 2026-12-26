@@ -18,6 +18,7 @@ are marked draft/non-normative. In-process fixtures only; no network, no
 installs, no physical qualification.
 """
 from engineering.integration.oaif_consumer.consumer import OaifConsumer
+from engineering.integration.oaif4 import ConsumerContract
 from engineering.integration.oaif_consumer.contracts import (
     resolve_oaif_root,
     load_surface,
@@ -26,6 +27,7 @@ from engineering.integration.oaif_consumer.contracts import (
 
 __all__ = [
     "OaifConsumer",
+    "ConsumerContract",
     "resolve_oaif_root",
     "load_surface",
     "candidate_comparison",

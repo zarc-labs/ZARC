@@ -1,0 +1,382 @@
+{
+  "format": "oaif/4.0.0",
+  "identity": "oaif.engineering.identifiers",
+  "interactions": {
+    "observeArtifactId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one ArtifactId value; the dialect enforces the measured source pattern ^ART-[A-Z0-9_-]+$ through the closed syntax class artifact_id.",
+      "value": "ArtifactId"
+    },
+    "observeAttributeName": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one AttributeName value; the dialect enforces the measured source pattern ^[a-z][a-z0-9_]*$ through the closed syntax class attribute_name.",
+      "value": "AttributeName"
+    },
+    "observeChangeId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one ChangeId value; the dialect enforces the measured source pattern ^CR-[A-Z0-9-]+$ through the closed syntax class change_id.",
+      "value": "ChangeId"
+    },
+    "observeComponentId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one ComponentId value; the dialect enforces the measured source pattern ^CMP-[0-9]{3}$ through the closed syntax class component_id.",
+      "value": "ComponentId"
+    },
+    "observeConfigurationId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one ConfigurationId value; the dialect enforces the measured source pattern ^CFG-[A-Z0-9-]+$ through the closed syntax class configuration_id.",
+      "value": "ConfigurationId"
+    },
+    "observeDecisionId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one DecisionId value; the dialect enforces the measured source pattern ^DEC-[A-Z0-9-]+$ through the closed syntax class decision_id.",
+      "value": "DecisionId"
+    },
+    "observeDeclarationId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one DeclarationId value; the dialect enforces the measured source pattern ^CD-[A-Z0-9-]+$ through the closed syntax class declaration_id.",
+      "value": "DeclarationId"
+    },
+    "observeDependencyReference": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one DependencyReference value; the dialect enforces the measured source pattern ^[A-Z0-9-]+\\.[a-z][a-z0-9_]*$ through the closed syntax class dependency_reference.",
+      "value": "DependencyReference"
+    },
+    "observeDependencyReferenceCollection": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one unique collection; maps verification:/verifications[]/depends_on - uniqueItems on an unbounded array.",
+      "value": "DependencyReferenceCollection"
+    },
+    "observeDesignId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one DesignId value; the dialect enforces the measured source pattern ^DES-[A-Z0-9-]+$ through the closed syntax class design_id.",
+      "value": "DesignId"
+    },
+    "observeDeviationId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one DeviationId value; the dialect enforces the measured source pattern ^DEV-[A-Z0-9-]+$ through the closed syntax class deviation_id.",
+      "value": "DeviationId"
+    },
+    "observeEvidenceId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one EvidenceId value; the dialect enforces the measured source pattern ^EVD-[A-Z0-9-]+$ through the closed syntax class evidence_id.",
+      "value": "EvidenceId"
+    },
+    "observeFactId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one FactId value; the dialect enforces the measured source pattern ^FACT-[A-Z0-9-]+$ through the closed syntax class fact_id.",
+      "value": "FactId"
+    },
+    "observeFactIdCollection": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one unique collection; maps inventory:/facts[]/derived_from - uniqueItems on an unbounded array.",
+      "value": "FactIdCollection"
+    },
+    "observeInterfaceId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one InterfaceId value; the dialect enforces the measured source pattern ^INT-[0-9]{3}$ through the closed syntax class interface_id.",
+      "value": "InterfaceId"
+    },
+    "observeInterfaceIdCollection": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one unique collection; maps design:/designs[]/interface_ids - uniqueItems on an unbounded array.",
+      "value": "InterfaceIdCollection"
+    },
+    "observeInventoryId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one InventoryId value; the dialect enforces the measured source pattern ^INV-[A-Z0-9-]+$ through the closed syntax class inventory_id.",
+      "value": "InventoryId"
+    },
+    "observeItemId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one ItemId value; the dialect enforces the measured source pattern ^ITM-[A-Z0-9-]+$ through the closed syntax class item_id.",
+      "value": "ItemId"
+    },
+    "observeNeedId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one NeedId value; the dialect enforces the measured source pattern ^NEED-[A-Z0-9-]+$ through the closed syntax class need_id.",
+      "value": "NeedId"
+    },
+    "observePackageId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one PackageId value; the dialect enforces the measured source pattern ^PKG-[A-Z0-9-]+$ through the closed syntax class package_id.",
+      "value": "PackageId"
+    },
+    "observeRequiredTextCollection": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one unique collection; maps the 11 uniqueItems arrays with minItems 1 whose elements the source leaves unconstrained.",
+      "value": "RequiredTextCollection"
+    },
+    "observeRequirementId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one RequirementId value; the dialect enforces the measured source pattern ^REQ-[A-Z0-9-]+$ through the closed syntax class requirement_id.",
+      "value": "RequirementId"
+    },
+    "observeRoleName": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one RoleName value; the dialect enforces the measured source pattern ^[a-z][a-z0-9-]*$ through the closed syntax class role_name.",
+      "value": "RoleName"
+    },
+    "observeSchemaReference": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one SchemaReference value; the dialect enforces the measured source pattern ^zarc\\.[a-z-]+/[0-9]+\\.[0-9]+\\.[0-9]+$ through the closed syntax class schema_reference.",
+      "value": "SchemaReference"
+    },
+    "observeSensitivityCollection": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one unique collection; maps permissions:/roles[]/allowed_sensitivities - minItems 1, uniqueItems, enum elements.",
+      "value": "SensitivityCollection"
+    },
+    "observeSha256Digest": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one Sha256Digest value; the dialect enforces the measured source pattern ^[0-9a-f]{64}$ through the closed syntax class sha256_digest.",
+      "value": "Sha256Digest"
+    },
+    "observeSupplierId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one SupplierId value; the dialect enforces the measured source pattern ^SUP-[A-Z0-9-]+$ through the closed syntax class supplier_id.",
+      "value": "SupplierId"
+    },
+    "observeUnconstrainedTextCollection": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one unique collection; maps the 14 uniqueItems arrays whose elements the source leaves unconstrained.",
+      "value": "UnconstrainedTextCollection"
+    },
+    "observeVerificationId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one VerificationId value; the dialect enforces the measured source pattern ^VER-[A-Z0-9-]+$ through the closed syntax class verification_id.",
+      "value": "VerificationId"
+    },
+    "observeWorkspaceId": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one WorkspaceId value; the dialect enforces the measured source pattern ^WS-[A-Z0-9-]+$ through the closed syntax class workspace_id.",
+      "value": "WorkspaceId"
+    },
+    "observeWorkspacePath": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one WorkspacePath value; the dialect enforces the measured source pattern ^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$ through the closed syntax class workspace_path.",
+      "value": "WorkspacePath"
+    },
+    "observeZarcIssueReference": {
+      "availability": "required",
+      "interaction": "observation",
+      "purpose": "Read one ZarcIssueReference value; the dialect enforces the measured source pattern ^ZARC-[A-Z0-9-]+$ through the closed syntax class zarc_issue_reference.",
+      "value": "ZarcIssueReference"
+    }
+  },
+  "purpose": "Independent OAIF 4.0.0 representation of ordinary engineering document identifier syntax and collection uniqueness, measured from the twelve source schemas on 2026-12-22. Every syntax class resolves against the committed closed vocabulary; every length bound is representational and none is an agreed source limit.",
+  "revision": "4.0.0",
+  "types": {
+    "ArtifactId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "artifact_id"
+    },
+    "AttributeName": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "attribute_name"
+    },
+    "ChangeId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "change_id"
+    },
+    "ComponentId": {
+      "form": "text",
+      "limit": 8,
+      "syntax": "component_id"
+    },
+    "ConfigurationId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "configuration_id"
+    },
+    "DecisionId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "decision_id"
+    },
+    "DeclarationId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "declaration_id"
+    },
+    "DependencyReference": {
+      "form": "text",
+      "limit": 256,
+      "syntax": "dependency_reference"
+    },
+    "DependencyReferenceCollection": {
+      "element": "DependencyReference",
+      "form": "list",
+      "limit": 256,
+      "unique": true
+    },
+    "DesignId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "design_id"
+    },
+    "DeviationId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "deviation_id"
+    },
+    "EngineeringNote": {
+      "form": "text",
+      "limit": 256
+    },
+    "EvidenceId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "evidence_id"
+    },
+    "FactId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "fact_id"
+    },
+    "FactIdCollection": {
+      "element": "FactId",
+      "form": "list",
+      "limit": 256,
+      "unique": true
+    },
+    "InterfaceId": {
+      "form": "text",
+      "limit": 8,
+      "syntax": "interface_id"
+    },
+    "InterfaceIdCollection": {
+      "element": "InterfaceId",
+      "form": "list",
+      "limit": 256,
+      "unique": true
+    },
+    "InventoryId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "inventory_id"
+    },
+    "ItemId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "item_id"
+    },
+    "NeedId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "need_id"
+    },
+    "PackageId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "package_id"
+    },
+    "RequiredTextCollection": {
+      "element": "EngineeringNote",
+      "form": "list",
+      "limit": 256,
+      "min_length": 1,
+      "unique": true
+    },
+    "RequirementId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "requirement_id"
+    },
+    "RoleName": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "role_name"
+    },
+    "SchemaReference": {
+      "form": "text",
+      "limit": 256,
+      "syntax": "schema_reference"
+    },
+    "Sensitivity": {
+      "form": "enum",
+      "symbols": {
+        "contract": 1,
+        "public": 0,
+        "restricted": 2
+      }
+    },
+    "SensitivityCollection": {
+      "element": "Sensitivity",
+      "form": "list",
+      "limit": 256,
+      "min_length": 1,
+      "unique": true
+    },
+    "Sha256Digest": {
+      "form": "text",
+      "limit": 64,
+      "syntax": "sha256_digest"
+    },
+    "SupplierId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "supplier_id"
+    },
+    "UnconstrainedTextCollection": {
+      "element": "EngineeringNote",
+      "form": "list",
+      "limit": 256,
+      "unique": true
+    },
+    "VerificationId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "verification_id"
+    },
+    "WorkspaceId": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "workspace_id"
+    },
+    "WorkspacePath": {
+      "form": "text",
+      "limit": 1024,
+      "syntax": "workspace_path"
+    },
+    "ZarcIssueReference": {
+      "form": "text",
+      "limit": 128,
+      "syntax": "zarc_issue_reference"
+    }
+  }
+}

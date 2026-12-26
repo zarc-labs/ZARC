@@ -60,6 +60,7 @@ NOT_PACKAGED_ROOTS = ("runtime",)
 EXPECTED_PACKAGES = frozenset({
     "engineering",
     "engineering.integration",
+    "engineering.integration.oaif4",
     "engineering.integration.oaif_candidate",
     "engineering.integration.oaif_consumer",
     "engineering.local_exchange",
@@ -147,6 +148,8 @@ def package_data_table():
         key, _, value = line.partition("=")
         key, value = key.strip(), value.strip()
         if key:
+            if key.startswith('"') and key.endswith('"'):
+                key = ast.literal_eval(key)
             found[key] = ast.literal_eval(value)
     return found
 
@@ -155,6 +158,10 @@ def package_data_table():
 # may advertise its annotations. Without it mypy and pyright treat the
 # distribution as untyped no matter how many modules carry annotations.
 TYPED_MARKERS = tuple(f"{name}/py.typed" for name in SURFACE_ROOTS)
+OAIF4_PACKAGE = "engineering.integration.oaif4"
+OAIF4_DATA = tuple(f"engineering/integration/oaif4/{name}" for name in (
+    "authority.json", "schema.json", "syntax-classes.json", "UPSTREAM-NOTICE.txt",
+))
 
 
 def discover(where, find):
@@ -410,6 +417,25 @@ class PackagingBoundaryTests(unittest.TestCase):
                 self.assertFalse([package for package in discover(SRC, repo_find_table())
                                   if package.split(".")[0] == name])
 
+    def test_oaif4_data_declared_and_pinned(self):
+        declared = package_data_table()
+        self.assertEqual(set(declared), set(SURFACE_ROOTS) | {OAIF4_PACKAGE})
+        self.assertEqual(declared[OAIF4_PACKAGE],
+                         [Path(path).name for path in OAIF4_DATA])
+        home = SRC / "engineering/integration/oaif4"
+        pin = json.loads((home / "authority.json").read_text(encoding="utf-8"))
+        for local, source in (
+            ("model.py", "collection/dialect4/model.py"),
+            ("schema.json", "collection/dialect4/schema.json"),
+            ("syntax-classes.json", "collection/dialect4/syntax-classes.json"),
+            ("UPSTREAM-NOTICE.txt", "NOTICE"),
+        ):
+            with self.subTest(file=local):
+                payload = (home / local).read_bytes()
+                self.assertEqual(len(payload), pin["files"][source]["bytes"])
+                self.assertEqual(hashlib.sha256(payload).hexdigest(),
+                                 pin["files"][source]["sha256"])
+
     def test_typed_markers_exist_for_both_surface_roots(self):
         """PEP 561: a marker file inside the top-level package, or no typing at all."""
         for path in TYPED_MARKERS:
@@ -493,16 +519,24 @@ class WheelContentTests(unittest.TestCase):
         with zipfile.ZipFile(artifact("wheel")) as archive:
             entries = set(archive.namelist())
         installed = {name for name in entries if ".dist-info" not in name}
-        # Non-module content is allowed only as a declared PEP 561 marker; anything
-        # else that entered the wheel arrived by accident rather than by declaration.
+        # Only the typing markers and the four exact OAIF authority data files
+        # may be installed in addition to Python modules.
+        allowed_data = set(TYPED_MARKERS) | set(OAIF4_DATA)
         unexpected = sorted(name for name in installed
-                            if not name.endswith(".py") and name not in TYPED_MARKERS)
+                            if not name.endswith(".py") and name not in allowed_data)
         self.assertEqual(unexpected, [],
                          "the wheel installs content that is neither a Python module nor a "
-                         "declared PEP 561 marker: " + ", ".join(unexpected))
+                         "declared package-data file: " + ", ".join(unexpected))
         self.assertTrue(set(TYPED_MARKERS) <= installed,
                         "the wheel dropped its PEP 561 typing markers; the declared package data "
                         "is not reaching the install artifact")
+        self.assertTrue(set(OAIF4_DATA) <= installed,
+                        "the wheel dropped pinned OAIF release authority data")
+        with zipfile.ZipFile(artifact("wheel")) as archive:
+            for path in OAIF4_DATA:
+                with self.subTest(path=path):
+                    self.assertEqual(archive.read(path), (SRC / path).read_bytes())
+        self.assertTrue(set(OAIF4_DATA) <= wheel_record(artifact("wheel")))
         # The two documents inside src/engineering/services stay checkout-only;
         # no package data is declared for them.
         self.assertNotIn("engineering/services/README.md", installed)
@@ -668,7 +702,7 @@ class SdistContentTests(unittest.TestCase):
 
     def test_sdist_carries_the_declared_packages(self):
         members = sdist_members(artifact("sdist"))
-        expected = {f"src/{path}" for path in module_paths(SRC, EXPECTED_PACKAGES)}
+        expected = {f"src/{path}" for path in module_paths(SRC, EXPECTED_PACKAGES) | set(OAIF4_DATA)}
         self.assertEqual(expected - members, set(),
                          "the source distribution dropped declared package modules")
 
