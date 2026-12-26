@@ -131,5 +131,83 @@ class QualificationReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "separately allocated"):
             self.review([])
 
+
+    def profile_case(self, identity, policy, result, environment):
+        self.parent = next(row for row in self.worklist if row["id"] == identity)
+        case = deepcopy(next(iter(self.campaign["cases"].values())))
+        expected, observed = canonical_bytes(policy), canonical_bytes(result)
+        self.expected, self.observed = sha256_bytes(expected), sha256_bytes(observed)
+        self.artifacts = {self.expected: expected, self.observed: observed}
+        case.update(criterion_sha256=sha256_object(self.parent), test_id="profile-observation-v1",
+                    environment=environment, expected_result_sha256=self.expected)
+        self.campaign["cases"] = {identity: case}
+        return self.review([self.signed(environment=environment)])
+
+    def test_timing_uses_physical_edges_and_uncertainty(self):
+        scope = dict(target="board", workload="loaded")
+        policy = dict(**scope, period_ns=100, deadline_ns=20, jitter_ns=3,
+                      max_uncertainty_ns=1, samples=2)
+        data = dict(**scope, uncertainty_ns=1, edges=[[0, 18], [101, 119]])
+
+        def check(env):
+            return self.profile_case("ZARC-ADOPT-053", policy, data, env)
+
+        self.assertEqual(check("PHYSICAL")["selected_input_result"], "REVIEW_REQUIRED")
+        with self.assertRaisesRegex(ValueError, "physical timing"):
+            check("SYNTHETIC_HOST")
+        data["edges"][1] = [102, 120]
+        with self.assertRaisesRegex(ValueError, "jitter exceeded"):
+            check("PHYSICAL")
+        data["edges"][1] = [100, 119]
+        with self.assertRaisesRegex(ValueError, "deadline exceeded"):
+            check("PHYSICAL")
+
+    def test_signed_monitoring_requires_conservation(self):
+        policy = dict(retention_limit_s=30, max_event_bytes=100)
+        row = dict(generated=2, retained=2, dropped=0, refused=0, retention_s=5, peak_event_bytes=42)
+        data = dict(normal=row, overload=dict(row, retained=1, dropped=1),
+                    unavailable=dict(row, retained=0, dropped=2), refused=dict(row, retained=0, refused=2))
+        self.profile_case("ZARC-SEC-002", policy, data, "SIL")
+        data["overload"]["dropped"] = 0
+        with self.assertRaisesRegex(ValueError, "event accounting"):
+            self.profile_case("ZARC-SEC-002", policy, data, "SIL")
+
+    def test_unresolved_safety_scope_cannot_pass(self):
+        data = {"sensor": dict(decision="APPLICABLE", rationale_sha256="a"*64, scenario_sha256="b"*64)}
+        policy = {"functions": ["sensor"]}
+        self.profile_case("ZARC-SAF-002", policy, data, "HIL")
+        data["sensor"]["decision"] = "UNRESOLVED"
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            self.profile_case("ZARC-SAF-002", policy, data, "HIL")
+
+    def test_peer_round_trip_requires_all_consumers(self):
+        pins = dict(oaif_commit="d"*40, studio_commit="e"*40)
+        policy = dict(**pins, canonical_sha256="a"*64, refusal_cases=["unknown"])
+        peer = dict(input_sha256="a"*64, output_sha256="a"*64, refused=["unknown"])
+        data = dict(**pins, peers={name: dict(peer) for name in ("OAIF", "ZARC", "ZARC-Studio")})
+        self.profile_case("ZARC-INT-002", policy, data, "SIL")
+        data["peers"]["ZARC-Studio"]["output_sha256"] = "b"*64
+        with self.assertRaisesRegex(ValueError, "peer round trip"):
+            self.profile_case("ZARC-INT-002", policy, data, "SIL")
+
+
+    def test_baseline_scope_reports_missing_h0_and_refuses_other_manifest(self):
+        from engineering.services.qualification_review import review_baseline_scope
+        from engineering.tooling.governance.baseline_approval import MANIFEST
+
+        def coverage():
+            return review_baseline_scope(
+                ROOT, self.worklist, self.campaign, [], {}, self.keys,
+                expected_worklist_sha256=sha256_object(self.worklist),
+                expected_campaign_sha256=sha256_object(self.campaign))
+
+        with self.assertRaisesRegex(ValueError, "baseline mismatch"):
+            coverage()
+        self.campaign["requirements_manifest_sha256"] = sha256_bytes((ROOT / MANIFEST).read_bytes())
+        report = coverage()
+        self.assertGreater(report["h0_count"], 0)
+        self.assertEqual(len(report["h0_open"]), report["h0_count"])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
 if __name__ == "__main__":
     unittest.main()

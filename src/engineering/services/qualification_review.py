@@ -73,6 +73,100 @@ def validate_worklist(rows):
     return by_id
 
 
+
+def _profile_observation(identity, environment, expected, observed):
+    """Check selected signed measurements. External authority remains necessary."""
+    import json
+
+    def decode(data):
+        value = json.loads(data.decode("utf-8"))
+        require(type(value) is dict and canonical_bytes(value) == data,
+                "expected canonical profile object")
+        return value
+
+    def count(value):
+        return type(value) is int and 0 <= value < 2**63
+
+    policy, result = decode(expected), decode(observed)
+    if identity == "ZARC-SEC-002":
+        exact(policy, ("retention_limit_s", "max_event_bytes"), "monitoring limits")
+        require(all(count(x) for x in policy.values()) and policy["max_event_bytes"] > 0,
+                "invalid monitoring budget")
+        exact(result, ("normal", "overload", "unavailable", "refused"), "monitoring scenarios")
+        for name, row in result.items():
+            exact(row, ("generated", "retained", "dropped", "refused", "retention_s",
+                        "peak_event_bytes"), "monitoring counters")
+            require(all(count(x) for x in row.values()) and row["generated"] > 0
+                    and row["generated"] == row["retained"] + row["dropped"] + row["refused"]
+                    and row["retention_s"] <= policy["retention_limit_s"]
+                    and 0 < row["peak_event_bytes"] <= policy["max_event_bytes"],
+                    "event accounting or budget mismatch")
+            if name == "normal":
+                require(row["retained"] == row["generated"], "normal event loss")
+            if name == "unavailable":
+                require(row["retained"] == 0, "unavailable provider retained data")
+            if name == "refused":
+                require(row["refused"] == row["generated"], "refusal mismatch")
+    elif identity == "ZARC-ADOPT-053":
+        require(environment == "PHYSICAL", "physical timing capture required")
+        exact(policy, ("target", "workload", "period_ns", "deadline_ns", "jitter_ns",
+                       "max_uncertainty_ns", "samples"), "timing allocation")
+        exact(result, ("target", "workload", "uncertainty_ns", "edges"), "timing capture")
+        require(all(identifier(policy[k]) and result[k] == policy[k] for k in ("target", "workload"))
+                and all(count(policy[k]) for k in ("period_ns", "deadline_ns", "jitter_ns",
+                                                   "max_uncertainty_ns", "samples"))
+                and 0 < policy["deadline_ns"] <= policy["period_ns"]
+                and count(result["uncertainty_ns"])
+                and result["uncertainty_ns"] <= policy["max_uncertainty_ns"]
+                and type(result["edges"]) is list
+                and 2 <= len(result["edges"]) == policy["samples"], "timing scope mismatch")
+        previous = None
+        margin = 2 * result["uncertainty_ns"]
+        for pair in result["edges"]:
+            require(type(pair) is list and len(pair) == 2 and all(count(x) for x in pair),
+                    "invalid timing edge")
+            start, end = pair
+            require(start <= end and end - start + margin <= policy["deadline_ns"],
+                    "deadline exceeded")
+            if previous is not None:
+                require(start > previous and abs(start - previous - policy["period_ns"])
+                        + margin <= policy["jitter_ns"], "jitter exceeded")
+            previous = start
+    elif identity == "ZARC-SAF-002":
+        exact(policy, ("functions",), "safety allocation")
+        functions = policy["functions"]
+        require(type(functions) is list and functions and all(identifier(f) for f in functions)
+                and len(functions) == len(set(functions)), "invalid function inventory")
+        exact(result, functions, "incomplete function coverage")
+        for row in result.values():
+            exact(row, ("decision", "rationale_sha256", "scenario_sha256"), "safety disposition")
+            require(pin(row["rationale_sha256"]), "missing applicability rationale")
+            if row["decision"] == "APPLICABLE":
+                require(environment in ("HIL", "PHYSICAL") and pin(row["scenario_sha256"]),
+                        "missing applicable scenario evidence")
+            else:
+                require(row["decision"] == "NOT_APPLICABLE" and row["scenario_sha256"] is None,
+                        "unresolved safety applicability")
+    elif identity == "ZARC-INT-002":
+        exact(policy, ("oaif_commit", "studio_commit", "canonical_sha256",
+                       "refusal_cases"), "interoperability allocation")
+        require(all(pin(policy[k], 40) for k in ("oaif_commit", "studio_commit"))
+                and pin(policy["canonical_sha256"]) and type(policy["refusal_cases"]) is list
+                and policy["refusal_cases"] and all(identifier(x) for x in policy["refusal_cases"])
+                and len(set(policy["refusal_cases"])) == len(policy["refusal_cases"]),
+                "invalid interoperability allocation")
+        exact(result, ("oaif_commit", "studio_commit", "peers"), "peer observation")
+        require(all(result[k] == policy[k] for k in ("oaif_commit", "studio_commit")),
+                "peer revision mismatch")
+        exact(result["peers"], ("OAIF", "ZARC", "ZARC-Studio"), "incomplete peer set")
+        for peer in result["peers"].values():
+            exact(peer, ("input_sha256", "output_sha256", "refused"), "peer result")
+            require(peer["input_sha256"] == peer["output_sha256"] == policy["canonical_sha256"]
+                    and peer["refused"] == policy["refusal_cases"], "peer round trip mismatch")
+    else:
+        raise ValueError("unallocated profile observation")
+
+
 def review_inputs(worklist, campaign, submissions, artifacts, public_keys, *,
                   expected_worklist_sha256, expected_campaign_sha256):
     """Review integrity and declared independence for selected cases.
@@ -170,6 +264,9 @@ def review_inputs(worklist, campaign, submissions, artifacts, public_keys, *,
         require(reviewer_key in public_keys and type(entry["review_signature"]) is bytes,
                 "missing reviewer key or signature")
         verify_detached(canonical_bytes(review), entry["review_signature"], public_keys[reviewer_key], reviewer_key)
+        if case["test_id"] == "profile-observation-v1" and record["source_result"] == "PASS":
+            _profile_observation(identity, record["environment"],
+                                 artifacts[case["expected_result_sha256"]], artifacts[raw[0]])
         # Even concurrence with a failed test cannot produce a positive state.
         state = ("REVIEW_INPUT_CONSISTENT" if record["source_result"] == "PASS"
                  and review["decision"] == "CONCUR" and not record["deviation"].strip() else "HOLD")
@@ -195,3 +292,26 @@ def review_inputs(worklist, campaign, submissions, artifacts, public_keys, *,
               "actual_independence": "NOT VERIFIED", "measurement_authenticity": "NOT VERIFIED",
               "qualification_authority": False, "acceptance": "NOT RUN"}
     return {**report, "report_sha256": sha256_object(report)}
+
+
+def review_baseline_scope(root, worklist, campaign, submissions, artifacts, public_keys, *,
+                          expected_worklist_sha256, expected_campaign_sha256):
+    """Report controlled baseline and complete H0 coverage for owner review.
+
+    Use a trusted project checkout. Never turn a campaign subset into acceptance.
+    """
+    from pathlib import Path
+    from engineering.tooling.governance.baseline_approval import MANIFEST, status
+
+    report = review_inputs(worklist, campaign, submissions, artifacts, public_keys,
+                           expected_worklist_sha256=expected_worklist_sha256,
+                           expected_campaign_sha256=expected_campaign_sha256)
+    require(sha256_bytes((Path(root) / MANIFEST).read_bytes()) == campaign["requirements_manifest_sha256"],
+            "campaign baseline mismatch")
+    baseline = status(root)
+    h0 = {row["id"] for row in worklist if row["gate"] == "H0"}
+    require(h0, "missing H0 inventory")
+    pending = sorted(row["id"] for row in report["rows"]
+                     if row["id"] in h0 and row["state"] != "REVIEW_INPUT_CONSISTENT")
+    return {"baseline": baseline, "h0_count": len(h0), "h0_open": pending,
+            "report": report, "acceptance": "NOT RUN"}
