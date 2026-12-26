@@ -29,7 +29,7 @@ The build discovers packages under `src/` only, and only these two roots:
 
 | Root | Packages | Content |
 | --- | --- | --- |
-| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif_candidate`, `engineering.integration.oaif_consumer`, `engineering.local_exchange`, `engineering.oaif2`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages, plus the nested `engineering.tooling.verification.oaif200_inventory` | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. The nested package is named rather than folded into the collapse because it is a child of a `tooling` subpackage: `oaif200_inventory.claims` holds the revision-bound claim data that `engineering.tooling.verification.oaif200_cross_repo_inventory` imports at module scope, so an install without it ships a verification gate that cannot load. |
+| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif4`, `engineering.integration.oaif_candidate`, `engineering.integration.oaif_consumer`, `engineering.local_exchange`, `engineering.oaif2`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages, plus the nested `engineering.tooling.verification.oaif200_inventory` | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. The nested package is named rather than folded into the collapse because it is a child of a `tooling` subpackage: `oaif200_inventory.claims` holds the revision-bound claim data that `engineering.tooling.verification.oaif200_cross_repo_inventory` imports at module scope, so an install without it ships a verification gate that cannot load. |
 | `website` | `website`, `website.locales` | The portal generation modules used by `engineering publication build`, plus the per-locale page-resource package (`website.locales`, currently the `de` resource module) that `website.build` and `website.layout` import; a locale is added as a resource module there, never as literals inside the builders. |
 
 The relationship between these two roots is reciprocal and is declared here as such: the
@@ -43,10 +43,10 @@ between independently versioned packages. The import census that gates package d
 installed-surface document from implying that `website` is a leaf the engineering root merely
 drives.
 
-That is the whole surface: 25 packages (23 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
+That is the whole surface: 26 packages (24 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states which command classes need the checkout: the verification commands read
-controlled schemas, fixtures and repository documents that no wheel ships. The wheel
+controlled schemas, fixtures and repository documents that the wheel does not ship, except for the four explicitly pinned OAIF offline authority files. The wheel
 mirrors the checkout layout so that `pip install` produces the same importable
 modules that `PYTHONPATH=src` provides, not a second, smaller product
 application programming interface (API).
@@ -67,7 +67,7 @@ the packaging test asserts they never appear in the installed surface:
 | `tests/` | Regression tests. Not installed by the wheel. A source distribution carries the top-level `tests/test_*.py` files because that is the setuptools default for source archives; those files are never installed. |
 | `simulation/`, `interfaces/`, `docs/`, `docker/` | Simulation models, schemas, controlled documents and container inputs. Consumed from the checkout path, not as importable packages. |
 | `website/` (repository root) | Static portal assets and scripts with no Python modules. The packaged `website` package comes from `src/website/`. |
-| Documents inside package directories | `src/engineering/services/README.md` and `src/engineering/services/signed-evidence.md` are engineering guidance read from the checkout. They are not declared as package data, so they stay out of the wheel, and the gate asserts it. The only declared package data is the two PEP 561 markers, `src/engineering/py.typed` and `src/website/py.typed`; installed content is Python modules plus those markers and nothing else. |
+| Documents inside package directories | `src/engineering/services/README.md` and `src/engineering/services/signed-evidence.md` are engineering guidance read from the checkout. They are not declared as package data, so they stay out of the wheel, and the gate asserts it. The declared package data is the two PEP 561 markers, `src/engineering/py.typed` and `src/website/py.typed`, and exactly four files in `engineering.integration.oaif4`: `authority.json`, `schema.json`, `syntax-classes.json` and `UPSTREAM-NOTICE.txt`. These release-pinned offline-consumer inputs are byte-checked in the wheel; no other checkout schemas, fixtures or documents are installed. |
 
 Namespace discovery is disabled (`namespaces = false`). An unmarked directory is
 never installed by surprise, and the gate fails when an unmarked directory
@@ -205,7 +205,7 @@ distribution and asserts:
 4. Nothing else is installed: the installed roots are exactly `engineering` and
    `website`, no `tests/`, `docs/`, `simulation/`, `interfaces/` or
    `src/runtime/` content, every installed entry is a Python module or one of
-   the two declared PEP 561 markers, and the `zarc` console script target
+   the two declared PEP 561 markers or four exact OAIF offline authority files, and the `zarc` console script target
    resolves inside the wheel.
 5. The installed surface is typed surface. `src/engineering/py.typed` and
    `src/website/py.typed` exist, are named by `[tool.setuptools.package-data]`,
