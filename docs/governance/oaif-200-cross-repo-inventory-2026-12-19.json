@@ -47,7 +47,7 @@
   "check_command": "python -m engineering verification oaif200-cross-repo-inventory --check",
   "counts": {
     "BLOCKED_PENDING_APPROVAL": 0,
-    "CANDIDATE_REPOINT": 14,
+    "CANDIDATE_REPOINT": 13,
     "HISTORICAL_IMMUTABLE": 37,
     "MIGRATED_CANDIDATE": 30,
     "PRESERVE_AUTHORIZED_PATH": 5,
@@ -68,9 +68,9 @@
       "d5e841f8",
       "f235db18"
     ],
-    "files_naming_a_declared_prefix": 77,
+    "files_naming_a_declared_prefix": 76,
     "method": "the register's own: git ls-files, each declared 8-hex prefix searched as a byte substring of the file, and the register's own rule for 'named' (the full path, or its parent directory and basename inside one row)",
-    "of_those_named_by_a_row": 31,
+    "of_those_named_by_a_row": 30,
     "of_those_named_by_no_row": 46,
     "question": "RC-1 measured 58 tracked files naming one of the eleven declared prefixes at tip f59ae727 with 26 named by no row; the register's sweep_scope.coverage_claim_after_repair asserts that every tracked file naming an OAIF revision is named by a row",
     "unnamed_paths": [
@@ -127,11 +127,11 @@
     "class_counts": {
       "OAIF_ADJACENT_REVISION": 7,
       "RETIRED_LAYOUT": 27,
-      "REVISION_PREFIX": 83
+      "REVISION_PREFIX": 82
     },
     "closed_by_this_inventory": 53,
     "method": "enumerate git ls-files; read each tracked path as bytes; a path is a row when it contains a revision prefix or full id from revision_set, or a quoted literal naming a root from retired_layout.matched_roots, or a 40-hex token sharing a line with an OAIF mention. row_count equals the number of rows by construction: the rows are the enumeration, not a count taken from elsewhere.",
-    "named_by_a_stale_reference_row": 35,
+    "named_by_a_stale_reference_row": 34,
     "out_of_scope_classes_measured": [
       {
         "class": "OAIF_WORD_ADJACENT_REVISION",
@@ -155,10 +155,10 @@
         "why_out_of_scope": "Measured on this run: the word OAIF names a subject, not a repository, and the token set is dominated by per-task blob and commit identities in docs/governance/master-task-register.csv and the dated audit snapshots, which are ZARC-side and third-repo objects rather than OAIF revisions. Adjudicating them as OAIF revisions would be the RC-5 error in the opposite direction. The enforced class requires the slug on the same line. This is a declared residual, not a claim of completeness."
       }
     ],
-    "paths_read": 3038,
-    "row_count": 88,
+    "paths_read": 3052,
+    "row_count": 87,
     "stale_reference_rows_citing_untracked_paths": [],
-    "tracked_paths": 3038,
+    "tracked_paths": 3052,
     "unreadable_paths": 0
   },
   "disposition_vocabulary": [
@@ -1321,31 +1321,6 @@
         }
       ],
       "stale_reference_rows": []
-    },
-    {
-      "basis": "stale-reference register disposition",
-      "disposition": "CANDIDATE_REPOINT",
-      "hit_classes": [
-        "REVISION_PREFIX"
-      ],
-      "named_by_stale_reference_row": true,
-      "path": "README.md",
-      "reason": "adopted from SR-08, SR-09 in docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json, which adjudicates this site; the citation, its status and its resolution are carried in that record",
-      "retired_roots": [],
-      "revisions": [
-        {
-          "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
-          "oaif_revision": true,
-          "object_kind": "commit",
-          "prefix": "932cdee7",
-          "resolves_in": "zarc-labs/OAIF",
-          "source": "declared floor"
-        }
-      ],
-      "stale_reference_rows": [
-        "SR-08",
-        "SR-09"
-      ]
     },
     {
       "basis": "explicit adjudication",
