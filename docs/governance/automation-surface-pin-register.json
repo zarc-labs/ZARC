@@ -27,7 +27,7 @@
     ".github/workflows/prepare-implementation-register.yml": "c20d8b5ecc0ed1891944e9de79aafabd74c9080551521671461312bf2f8f8104",
     ".github/workflows/prepare-independent-review.yml": "1a3fcc63fce8aad30bb72d5e5c0dd8eb8cc6d2806b34b429593e17dec9f57e30",
     ".github/workflows/record-requirement-execution.yml": "d02b043f51e4697fb8962f1fa762d33c3c7ad9dba06c1b2faf3532258dd52f0d",
-    ".github/workflows/smoke-test.yml": "6bfff03e86768d8d9093718a2f630e51b8e02a079c59e3eed8db40668296fc75",
+    ".github/workflows/smoke-test.yml": "ffd79c2184c7884bc8030e9ee3654dadfb61cc59331a18a5768498e9abe8474b",
     ".github/workflows/terminology-check.yml": "608e6e78e7486ba1e563e07dc6b82678850279d8c56c72a1903928fc1eddf991",
     ".github/workflows/verify-approval-vocabulary.yml": "abafa92fdfd784fe491103e90c4a6c5454e6cab4e934a96986ea6d57dde24692",
     ".github/workflows/verify-architecture.yml": "d000123c6df06419beaba5ca5996e771db2e2eece45f2498d92c5159fa28600d",
