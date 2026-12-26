@@ -17,7 +17,26 @@ profiles, bind native transport and clock/epoch ownership, account for terminal
 loss when no later slot occurs, and measure timing and uncertainty with an
 independent peer on the selected network.
 
+## Select the receive profile explicitly
+
+The host reference above is sequence-based. Its receive deadline bounds
+lateness from a nominal slot start. The native `zarc_cyclic_receive`
+interarrival profile has no sequence, boot epoch, or uncertainty input.
+Its deadline bounds time between observations, independently of transmit
+spacing. Equal timestamps conflict. A late observation moves the admission
+baseline only. Availability still measures age since the last accepted
+observation. Polling and receipt count each crossed deadline once.
+
+For a 10 ms source observed at 0, 10 and 20 ms, a 5 ms slot deadline
+admits all three host observations. A 5 ms interarrival budget instead
+expires the second and third native observations. Select a 10 ms native
+interarrival budget for exact 10 ms spacing. Do not copy a slot deadline
+to that field or claim equivalence of the two profiles. The native state
+layout now includes a separate baseline. Recompile all clients together.
+
 Development verification:
+`PYTHONPATH=src:. python -m unittest -v tests.test_b05_cyclic_exchange`
+and
 `PYTHONPATH=src:. python -m unittest -v tests.simulation.test_cyclic_signal`.
 
 Requirement acceptance: NOT RUN.

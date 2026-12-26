@@ -12,6 +12,11 @@ extern "C" {
  * Differences at or above half the counter range are ambiguous and are
  * refused rather than interpreted as a wrapped interval.
  *
+ * This is the native interarrival profile. It has no slot sequence or
+ * epoch. A deadline shorter than the period requires observations more
+ * often than one transmission per period. Do not select this profile
+ * for the host sequence-based nominal slot gate.
+ *
  * The allocated period bounds transmission spacing: an early transmission
  * is refused and a transmission later than the period plus the receive
  * deadline is counted as late. The allocated receive deadline bounds the
@@ -33,8 +38,9 @@ struct zarc_cyclic_exchange {
     uint32_t tx_count, rx_count, missed, late;
     uint32_t outage;
     bool tx_started, rx_started, configured;
+    uint32_t rx_baseline_ms; /* Admission phase, independent of last acceptance. */
 };
-/* period_ms and deadline_ms are nonzero and deadline_ms <= period_ms.
+/* period_ms and deadline_ms are nonzero and deadline_ms <= period_ms < 2^31.
  * Zero-initialize the object before the first initialization. */
 enum zarc_result zarc_cyclic_init(struct zarc_cyclic_exchange *,
     uint32_t period_ms, uint32_t deadline_ms, enum zarc_cyclic_miss_policy);
@@ -45,7 +51,8 @@ enum zarc_result zarc_cyclic_transmit(struct zarc_cyclic_exchange *,
 /* Records an observation of the cyclic signal. The first call establishes
  * the receive baseline. An observation older than the deadline is refused
  * as ZARC_EXPIRED, counted against the elapsed deadline windows and resets
- * the baseline. accepted is explicitly set. */
+ * only the admission baseline. Equal timestamps return ZARC_CONFLICT.
+ * accepted is explicitly set. */
 enum zarc_result zarc_cyclic_receive(struct zarc_cyclic_exchange *,
     uint32_t now_ms, bool *accepted);
 /* Side-effect-free availability snapshot. age_ms is the time since the last
@@ -54,7 +61,7 @@ enum zarc_result zarc_cyclic_receive(struct zarc_cyclic_exchange *,
 enum zarc_cyclic_availability zarc_cyclic_availability(
     const struct zarc_cyclic_exchange *, uint32_t now_ms, uint32_t *age_ms);
 /* Periodic accounting without an observation: updates missed for every
- * elapsed deadline window since the last accepted observation. */
+ * new deadline window since the current admission baseline. */
 enum zarc_result zarc_cyclic_poll(struct zarc_cyclic_exchange *, uint32_t now_ms);
 #ifdef __cplusplus
 }

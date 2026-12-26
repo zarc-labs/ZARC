@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/cyclic_exchange.h"
 
-/* Half the counter range is the largest unambiguous interval. */
+/* The half-range boundary itself is ambiguous. */
 #define ZARC_CYCLIC_AMBIGUOUS 0x80000000u
 
 static bool elapsed(uint32_t now, uint32_t then, uint32_t *out)
@@ -26,7 +26,8 @@ static void add_saturated(uint32_t *counter, uint32_t value)
 enum zarc_result zarc_cyclic_init(struct zarc_cyclic_exchange *exchange,
     uint32_t period_ms, uint32_t deadline_ms, enum zarc_cyclic_miss_policy on_miss)
 {
-    if (!exchange || !period_ms || !deadline_ms || deadline_ms > period_ms ||
+    if (!exchange || !period_ms || period_ms >= ZARC_CYCLIC_AMBIGUOUS ||
+        !deadline_ms || deadline_ms > period_ms ||
         (on_miss != ZARC_CYCLIC_HOLD && on_miss != ZARC_CYCLIC_UNAVAILABLE))
         return ZARC_INVALID;
     if (exchange->configured) return ZARC_CONFLICT;
@@ -63,6 +64,16 @@ enum zarc_result zarc_cyclic_transmit(struct zarc_cyclic_exchange *exchange,
     return ZARC_OK;
 }
 
+static void account_outage(struct zarc_cyclic_exchange *exchange, uint32_t age)
+{
+    if (age <= exchange->deadline_ms) return;
+    const uint32_t crossed = windows(age, exchange->deadline_ms, exchange->period_ms);
+    if (crossed > exchange->outage) {
+        add_saturated(&exchange->missed, crossed - exchange->outage);
+        exchange->outage = crossed;
+    }
+}
+
 enum zarc_result zarc_cyclic_receive(struct zarc_cyclic_exchange *exchange,
     uint32_t now_ms, bool *accepted)
 {
@@ -71,14 +82,17 @@ enum zarc_result zarc_cyclic_receive(struct zarc_cyclic_exchange *exchange,
     if (!exchange->rx_started) {
         exchange->rx_started = true;
         exchange->rx_last_ms = now_ms;
+        exchange->rx_baseline_ms = now_ms;
         add_saturated(&exchange->rx_count, 1u);
         *accepted = true;
         return ZARC_OK;
     }
     uint32_t age = 0;
-    if (!elapsed(now_ms, exchange->rx_last_ms, &age)) return ZARC_UNAVAILABLE;
+    if (!elapsed(now_ms, exchange->rx_baseline_ms, &age)) return ZARC_UNAVAILABLE;
+    if (!age) return ZARC_CONFLICT;
     if (age <= exchange->deadline_ms) {
         exchange->rx_last_ms = now_ms;
+        exchange->rx_baseline_ms = now_ms;
         exchange->outage = 0;
         add_saturated(&exchange->rx_count, 1u);
         *accepted = true;
@@ -87,9 +101,8 @@ enum zarc_result zarc_cyclic_receive(struct zarc_cyclic_exchange *exchange,
     /* The observation is older than the allocated deadline. It is refused,
      * every crossed deadline window is accounted, and the baseline moves to
      * the refused observation so one outage is not counted repeatedly. */
-    add_saturated(&exchange->missed,
-        windows(age, exchange->deadline_ms, exchange->period_ms));
-    exchange->rx_last_ms = now_ms;
+    account_outage(exchange, age);
+    exchange->rx_baseline_ms = now_ms;
     exchange->outage = 0;
     return ZARC_EXPIRED;
 }
@@ -119,14 +132,7 @@ enum zarc_result zarc_cyclic_poll(struct zarc_cyclic_exchange *exchange,
     if (!exchange || !exchange->configured) return ZARC_INVALID;
     if (!exchange->rx_started) return ZARC_OK;
     uint32_t age = 0;
-    if (!elapsed(now_ms, exchange->rx_last_ms, &age)) return ZARC_UNAVAILABLE;
-    if (age <= exchange->deadline_ms) return ZARC_OK;
-    /* Only newly crossed windows are added, so repeated polls after one
-     * outage do not inflate the count. */
-    const uint32_t crossed = windows(age, exchange->deadline_ms, exchange->period_ms);
-    if (crossed > exchange->outage) {
-        add_saturated(&exchange->missed, crossed - exchange->outage);
-        exchange->outage = crossed;
-    }
+    if (!elapsed(now_ms, exchange->rx_baseline_ms, &age)) return ZARC_UNAVAILABLE;
+    account_outage(exchange, age);
     return ZARC_OK;
 }
