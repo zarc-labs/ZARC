@@ -27,6 +27,7 @@ class Tool:
 # python -m engineering quality check-tooling-surface additionally fails on a
 # guarded module that the catalog omits.
 TOOLS = {
+    "contract": Tool("oaif", "engineering.tooling.verification.oaif4_contract", True),
     "assess_stakeholder_needs": Tool("requirements", "engineering.tooling.requirements.assess_stakeholder_needs", True),
     "check_need_review": Tool("requirements", "engineering.tooling.requirements.check_need_review", True),
     "gen_allocation_rules": Tool("requirements", "engineering.tooling.requirements.gen_allocation_rules", True),

@@ -795,6 +795,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_oaif4_consumer.py": {
+      "aggregate_only": 0,
+      "specialized": 1,
+      "suites": 1
+    },
     "tests/test_oaif_200_cross_product_e2e.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -1956,6 +1961,8 @@
     ],
     "tests/engineering_services/test_qualification_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/smoke-test.yml (module)",
+      ".github/workflows/verify-architecture.yml (module)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_redundant_path.py": [
@@ -3765,6 +3772,11 @@
     "tests/test_oaif2_validate_keywords.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_oaif4_consumer.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/smoke-test.yml (module)",
+      ".github/workflows/verify-architecture.yml (module)"
+    ],
     "tests/test_oaif_200_cross_product_e2e.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4050,9 +4062,9 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 650,
+    "suites": 651,
     "suites_only_in_aggregate_campaign": 256,
-    "suites_under_tests": 604,
+    "suites_under_tests": 605,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 276
   },

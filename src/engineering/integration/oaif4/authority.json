@@ -1,0 +1,234 @@
+{
+  "declarations": [
+    "collection/dialect4/contracts/foundation_oa_01.json",
+    "collection/dialect4/contracts/foundation_oa_02.json",
+    "collection/dialect4/contracts/foundation_za_01.json",
+    "collection/dialect4/contracts/foundation_za_02.json",
+    "collection/dialect4/contracts/foundation_st_01.json",
+    "collection/dialect4/contracts/foundation_st_02.json",
+    "collection/dialect4/contracts/foundation_x_01.json",
+    "collection/dialect4/contracts/vehicle_semantics_01.json",
+    "collection/dialect4/contracts/vehicle_semantics_02.json",
+    "collection/dialect4/contracts/vehicle_semantics_03.json",
+    "collection/dialect4/contracts/vehicle_lifecycle_01.json",
+    "collection/dialect4/contracts/vehicle_lifecycle_02.json",
+    "collection/dialect4/contracts/vehicle_lifecycle_03.json",
+    "collection/dialect4/contracts/engineering_twin_01.json",
+    "collection/dialect4/contracts/engineering_twin_02.json",
+    "collection/dialect4/contracts/engineering_twin_03.json",
+    "collection/dialect4/contracts/engineering_twin_04.json",
+    "collection/dialect4/contracts/ecosystem_01.json",
+    "collection/dialect4/contracts/ecosystem_02.json",
+    "collection/dialect4/contracts/emerging_01.json",
+    "collection/dialect4/contracts/emerging_02.json",
+    "collection/dialect4/contracts/vehicle_domain_01.json",
+    "collection/dialect4/contracts/vehicle_domain_02.json",
+    "collection/dialect4/contracts/vehicle_domain_03.json",
+    "collection/dialect4/contracts/vehicle_domain_04.json",
+    "collection/dialect4/engineering-contract.json",
+    "collection/dialect4/study-contract.json"
+  ],
+  "files": {
+    "LICENSE": {
+      "bytes": 11349,
+      "git_blob": "349cd42133645709a52eade61afa34f82dbee9b8",
+      "sha256": "3ec5c4673d4e3d0589adce31b9c63c11b3eef435443956b49c8b3ffa3a860b2a"
+    },
+    "NOTICE": {
+      "bytes": 5017,
+      "git_blob": "f3edcc7b7c79dadd13b49cf54355aec28be83677",
+      "sha256": "abf712b01c23225fa93b9d54409393f77b1481ec8ec80fa9fbcab46af234b9ef"
+    },
+    "VERSION": {
+      "bytes": 6,
+      "git_blob": "fcdb2e109f68cff5600955a73908885fe8599bb4",
+      "sha256": "e1d49c569ae09b2ede16e2d83820a3809b35eb6c44c13ba9b5330598d6b8f43c"
+    },
+    "collection/dialect4/collection-index.json": {
+      "bytes": 5501,
+      "git_blob": "a6735d9283513f262aa6760aae2ccb5dcc5999b6",
+      "sha256": "512bc7909ae095f8287e885c44474c355441027144fef51f56cf2f498c060f93"
+    },
+    "collection/dialect4/conformance-corpus.jsonl": {
+      "bytes": 12494,
+      "git_blob": "75d7b32958631fa8e98156a73cb7b54b9cffab73",
+      "sha256": "7338793df834a7424e0250e203bfe3c08aae30c33b672baa6286faf451cbcc37"
+    },
+    "collection/dialect4/conformance.py": {
+      "bytes": 11773,
+      "git_blob": "edb3a0b94223bb237cdda085c650862bbf60478d",
+      "sha256": "b342955e7d2e93cd6834a0a8d6636a1c9efd02c8abe6ce414e94cf993bb1cbef"
+    },
+    "collection/dialect4/contracts/ecosystem_01.json": {
+      "bytes": 25701,
+      "git_blob": "66faa35a38014c931310956d8979794a9316520d",
+      "sha256": "afc41601f9261833657067cc98b104285750d35d155ac6b267c88d1cc7dff81f"
+    },
+    "collection/dialect4/contracts/ecosystem_02.json": {
+      "bytes": 13798,
+      "git_blob": "979e25f8d52407a42ecae61ab679fe9c0a61b118",
+      "sha256": "f7df49cc6444ef47c55b22190cf5a1b1315db2fd1dd6fcfe255b5d3c3fc6bad9"
+    },
+    "collection/dialect4/contracts/emerging_01.json": {
+      "bytes": 26960,
+      "git_blob": "dd769e514d70036024114dd782e915a8a793dd79",
+      "sha256": "88f463014d96335c31f195c0e53d0154e7acee7cceede83a9ca0013c5440b877"
+    },
+    "collection/dialect4/contracts/emerging_02.json": {
+      "bytes": 20845,
+      "git_blob": "9445ec8c32b4eafe181298ce2a0f748de3922e0e",
+      "sha256": "255fb7673b468a407a082a2eb3f514b3a1e39be440642d0ddaaf1ae4465a1a7b"
+    },
+    "collection/dialect4/contracts/engineering_twin_01.json": {
+      "bytes": 26618,
+      "git_blob": "b121c167e11813669d9a584bb2a3384ff3fb7b9f",
+      "sha256": "b021d8f8a3e4e1c8c9abbec8dbff8566a313fbd2b33f1345b562b5101711b47b"
+    },
+    "collection/dialect4/contracts/engineering_twin_02.json": {
+      "bytes": 26106,
+      "git_blob": "7567a6c0b36cb5afe1804852524e4c10086867fe",
+      "sha256": "2e8d82a63e1c27cc78eeadbf0c84eec494cffd56e034b70bc294accff99f8672"
+    },
+    "collection/dialect4/contracts/engineering_twin_03.json": {
+      "bytes": 25546,
+      "git_blob": "05a28477b1708182000a01d4112e0ea8b4e6e71a",
+      "sha256": "82aae6d03fdeb4cefbe43008459245c18a190b8f463c27a5fb0d8a53eb8b4e07"
+    },
+    "collection/dialect4/contracts/engineering_twin_04.json": {
+      "bytes": 25820,
+      "git_blob": "9c20b6612692e807854cef2312dcf10917910ff2",
+      "sha256": "38ee0cf7b3277b3ca08b3273e576db63e883a670e06a46efad56714725914dc0"
+    },
+    "collection/dialect4/contracts/foundation_oa_01.json": {
+      "bytes": 29885,
+      "git_blob": "8bd7932be2aca7ddca73102098b3e0e694926ebe",
+      "sha256": "56a43d92937d4c29b8e08bfacb8aa9b1590d56773e63fcbc958df58d2c97ea83"
+    },
+    "collection/dialect4/contracts/foundation_oa_02.json": {
+      "bytes": 7139,
+      "git_blob": "e36aebfad0aa9ba60eee38ac8df736b094785e8c",
+      "sha256": "106a88085de90bf7e34b448a1befa63a3f3ebc41d6c586800766d66698b3704a"
+    },
+    "collection/dialect4/contracts/foundation_st_01.json": {
+      "bytes": 30003,
+      "git_blob": "7c686b2593a2e187ac29e6ee640c20b037ab6096",
+      "sha256": "27bb4f1ebeccf2d691346e5a925bae0e4a7781e60bab77980741bea258b2a71d"
+    },
+    "collection/dialect4/contracts/foundation_st_02.json": {
+      "bytes": 12850,
+      "git_blob": "71752acc99805ae4fc4803ab9d188ad92bb73e2d",
+      "sha256": "0741553c15995560baac0ca803060dbcd667ba82424bda9c62a7ccb18240e21b"
+    },
+    "collection/dialect4/contracts/foundation_x_01.json": {
+      "bytes": 18707,
+      "git_blob": "21a62930128af3449f6fea4309261b9d591d028b",
+      "sha256": "7286df278ed20091914d8d06ff4e0dd9996bc1b8dcec8e26b259f7aa74f5282c"
+    },
+    "collection/dialect4/contracts/foundation_za_01.json": {
+      "bytes": 30307,
+      "git_blob": "36abac1d2d5333438eb44005944bf054dab73dba",
+      "sha256": "fbdab44597c4a879a61979374790df11a12fc405cf62a8ad31f138ba3b89f9eb"
+    },
+    "collection/dialect4/contracts/foundation_za_02.json": {
+      "bytes": 12716,
+      "git_blob": "9344305ee74713bf61e8cd80a384fbb63cef9742",
+      "sha256": "b07bfb62940391d8b0ef1c930b88861d4f52ebd0b25e4bbdf8270acb24a1964f"
+    },
+    "collection/dialect4/contracts/vehicle_domain_01.json": {
+      "bytes": 23233,
+      "git_blob": "3ae202b97c42b42423955032bc1d0930c2ee6f37",
+      "sha256": "a02dc229da4b7a5ad18f992694d160097b3f0a6694ac7d946310f8b4ceaac7a6"
+    },
+    "collection/dialect4/contracts/vehicle_domain_02.json": {
+      "bytes": 24617,
+      "git_blob": "770aef4a64f1dbe8976726c87fcf8855f1db5842",
+      "sha256": "68d2ab5b5ac6515d49dbb10a2497833df605387979e91a47118fd691a15dc2c0"
+    },
+    "collection/dialect4/contracts/vehicle_domain_03.json": {
+      "bytes": 23267,
+      "git_blob": "68fec61e1cb3afe07cd77e2853baf6881134f6d9",
+      "sha256": "052026101cd4620dc8affa10325e22dcb89532725f7fc044928dd89e86273167"
+    },
+    "collection/dialect4/contracts/vehicle_domain_04.json": {
+      "bytes": 23401,
+      "git_blob": "af3d91bd81b418e998925945b395373c6a7d8e41",
+      "sha256": "999a627a6270bae79e079728b2005b942242fe9ac6a1c225827e72f345c9a734"
+    },
+    "collection/dialect4/contracts/vehicle_lifecycle_01.json": {
+      "bytes": 26491,
+      "git_blob": "7de0b62edcf0be0e4b8cf6fd59f0761c7a5e940a",
+      "sha256": "f5171029dfbcdfe3eb2e503632e0057f581823d6bb0165f9bf7718f4921d2e3c"
+    },
+    "collection/dialect4/contracts/vehicle_lifecycle_02.json": {
+      "bytes": 26730,
+      "git_blob": "e78eb415f7079e1ee4c397f96c1643245233cd97",
+      "sha256": "2dd6653f9fa579e8b553844867d824729cb02f1c3e455a879db17e5c958039b4"
+    },
+    "collection/dialect4/contracts/vehicle_lifecycle_03.json": {
+      "bytes": 13806,
+      "git_blob": "da17c70d0f456c58957455f29bcfa687f807dc41",
+      "sha256": "2693923761cb2162c5c426577b0262b7541223daa8b985072a064dcc93458e65"
+    },
+    "collection/dialect4/contracts/vehicle_semantics_01.json": {
+      "bytes": 27418,
+      "git_blob": "0b0bd8391fe42b324f8b432ce2dffd9507fc0e2d",
+      "sha256": "3ef371e492f7ecbe6995bbc650df00e65b3282abd5727a500ae79e34c076c7a9"
+    },
+    "collection/dialect4/contracts/vehicle_semantics_02.json": {
+      "bytes": 27813,
+      "git_blob": "ea290154542e34f99ded3f95f78f57cb24010b3c",
+      "sha256": "68d6b2567a44114ec0539d4e5ffaa1a8956dc93ecf1bda17835ed6e1b5a53b04"
+    },
+    "collection/dialect4/contracts/vehicle_semantics_03.json": {
+      "bytes": 13998,
+      "git_blob": "2e118982ad58af07337baef51a635a1acc9014e7",
+      "sha256": "3e7213b5df43e72787c80202597e2a92a94a9ba9af2c05379e4b76249416dd03"
+    },
+    "collection/dialect4/engineering-conformance-corpus.jsonl": {
+      "bytes": 20653,
+      "git_blob": "ff8da5aea008a165d490525083bc39f65038ffeb",
+      "sha256": "f87c1efee5f32ab2eac03a2781d79d0f72895357208535d7c69188b3f0d4d30a"
+    },
+    "collection/dialect4/engineering-contract.json": {
+      "bytes": 13636,
+      "git_blob": "1e0655f9a795dfc0a2325fb9113e6de36ea69646",
+      "sha256": "2cfec91fdd4bcdc930d51bba82070e68146a506b13e79d17befc358013876a59"
+    },
+    "collection/dialect4/model.py": {
+      "bytes": 23484,
+      "git_blob": "7d93e6672a4d4315e641b7d5ff4079818a19b3cc",
+      "sha256": "9542f946b77622b23c43a56697ea60db359b800c0da9c69555d1d64cfa8ed616"
+    },
+    "collection/dialect4/schema.json": {
+      "bytes": 14478,
+      "git_blob": "dbe3759e60f8b624ab6c436d835f22babbf95125",
+      "sha256": "d75fb2f65b1ccc2712ab856a1cedab2ded183f03d631e6abf5ed9cb738d085b0"
+    },
+    "collection/dialect4/sdk-js-runtime.mjs": {
+      "bytes": 7601,
+      "git_blob": "ec27bfd2460ea793847c9fd69b12e94858098e9e",
+      "sha256": "42ba033c56349c08b1595d9111223fba4512a4bb604cc46a73116b4be61a6bd7"
+    },
+    "collection/dialect4/study-contract.json": {
+      "bytes": 7802,
+      "git_blob": "ff81859a889d42204eb365589ef95deb6fd952b9",
+      "sha256": "757fbf87c94693c6b185621d5b20fe1525a5f16e26eb7addf7c794a2641bb96a"
+    },
+    "collection/dialect4/syntax-classes.json": {
+      "bytes": 19243,
+      "git_blob": "f889774900ff17efe1f65c2e49d379ceb7225250",
+      "sha256": "31085b5b4a56cdd0a4f53b5d8c5081515ef7ba1ab609440beef10e4990fbc5c9"
+    }
+  },
+  "format": "oaif/4.0.0",
+  "limits": {
+    "json_depth": 128,
+    "json_nodes": 200000,
+    "source_bytes": 2097152
+  },
+  "release": "4.0.0",
+  "scope": "Offline declaration and typed value consumption only. No runtime, transport, product cutover or qualification.",
+  "source_commit": "453a17322da7322cc7f901c53063d5ce701bf020",
+  "source_repository": "zarc-labs/OAIF",
+  "source_tree": "3e64d5e4d85bfea08e13c7056b27f864e3484fcd"
+}

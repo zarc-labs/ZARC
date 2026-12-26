@@ -1,0 +1,854 @@
+{
+  "alphabet_vocabulary": {
+    "digit": [
+      [
+        "0",
+        "9"
+      ]
+    ],
+    "kebab_body": [
+      [
+        "a",
+        "z"
+      ],
+      [
+        "0",
+        "9"
+      ],
+      [
+        "-",
+        "-"
+      ]
+    ],
+    "lower": [
+      [
+        "a",
+        "z"
+      ]
+    ],
+    "lower_hex": [
+      [
+        "0",
+        "9"
+      ],
+      [
+        "a",
+        "f"
+      ]
+    ],
+    "lower_kebab": [
+      [
+        "a",
+        "z"
+      ],
+      [
+        "-",
+        "-"
+      ]
+    ],
+    "path_segment": [
+      [
+        "A",
+        "Z"
+      ],
+      [
+        "a",
+        "z"
+      ],
+      [
+        "0",
+        "9"
+      ],
+      [
+        ".",
+        "."
+      ],
+      [
+        "_",
+        "_"
+      ],
+      [
+        "-",
+        "-"
+      ]
+    ],
+    "snake_body": [
+      [
+        "a",
+        "z"
+      ],
+      [
+        "0",
+        "9"
+      ],
+      [
+        "_",
+        "_"
+      ]
+    ],
+    "upper_alnum_dash": [
+      [
+        "A",
+        "Z"
+      ],
+      [
+        "0",
+        "9"
+      ],
+      [
+        "-",
+        "-"
+      ]
+    ],
+    "upper_alnum_us_dash": [
+      [
+        "A",
+        "Z"
+      ],
+      [
+        "0",
+        "9"
+      ],
+      [
+        "_",
+        "_"
+      ],
+      [
+        "-",
+        "-"
+      ]
+    ]
+  },
+  "classes": {
+    "artifact_id": {
+      "parts": [
+        {
+          "literal": "ART-"
+        },
+        {
+          "alphabet": "upper_alnum_us_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "exchange-package:/artifacts[]/artifact_id",
+        "exchange-package:/evidence[]/artifact_id"
+      ],
+      "source_patterns": [
+        "^ART-[A-Z0-9_-]+$"
+      ]
+    },
+    "attribute_name": {
+      "parts": [
+        {
+          "alphabet": "lower",
+          "max": 1,
+          "min": 1
+        },
+        {
+          "alphabet": "snake_body",
+          "max": 1023,
+          "min": 0
+        }
+      ],
+      "source_locations": [
+        "change-request:/changes[]/attribute",
+        "inventory:/facts[]/attribute",
+        "permissions:/field_classification[]/attribute"
+      ],
+      "source_patterns": [
+        "^[a-z][a-z0-9_]*$"
+      ]
+    },
+    "change_id": {
+      "parts": [
+        {
+          "literal": "CR-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "change-request:/change_id"
+      ],
+      "source_patterns": [
+        "^CR-[A-Z0-9-]+$"
+      ]
+    },
+    "component_id": {
+      "parts": [
+        {
+          "literal": "CMP-"
+        },
+        {
+          "alphabet": "digit",
+          "max": 3,
+          "min": 3
+        }
+      ],
+      "source_locations": [
+        "design:/designs[]/component_id"
+      ],
+      "source_patterns": [
+        "^CMP-[0-9]{3}$"
+      ]
+    },
+    "configuration_id": {
+      "parts": [
+        {
+          "literal": "CFG-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "conformance:/configuration_id",
+        "evidence:/evidence[]/configuration_id",
+        "evidence:/evidence[]/scope/configuration_id",
+        "exchange-package:/configuration_id",
+        "requirements:/requirements[]/configuration_id",
+        "verification:/verifications[]/configuration_id",
+        "workspace:/configuration_id"
+      ],
+      "source_patterns": [
+        "^CFG-[A-Z0-9-]+$"
+      ]
+    },
+    "decision_id": {
+      "parts": [
+        {
+          "literal": "DEC-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "exchange-package:/decisions[]/decision_id"
+      ],
+      "source_patterns": [
+        "^DEC-[A-Z0-9-]+$"
+      ]
+    },
+    "declaration_id": {
+      "parts": [
+        {
+          "literal": "CD-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "conformance:/declaration_id"
+      ],
+      "source_patterns": [
+        "^CD-[A-Z0-9-]+$"
+      ]
+    },
+    "dependency_reference": {
+      "parts": [
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1022,
+          "min": 1
+        },
+        {
+          "literal": "."
+        },
+        {
+          "alphabet": "lower",
+          "max": 1,
+          "min": 1
+        },
+        {
+          "alphabet": "snake_body",
+          "max": 1022,
+          "min": 0
+        }
+      ],
+      "source_locations": [
+        "verification:/verifications[]/depends_on[]"
+      ],
+      "source_patterns": [
+        "^[A-Z0-9-]+\\.[a-z][a-z0-9_]*$"
+      ]
+    },
+    "design_id": {
+      "parts": [
+        {
+          "literal": "DES-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "design:/designs[]/design_id"
+      ],
+      "source_patterns": [
+        "^DES-[A-Z0-9-]+$"
+      ]
+    },
+    "deviation_id": {
+      "parts": [
+        {
+          "literal": "DEV-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "conformance:/deviations[]/deviation_id"
+      ],
+      "source_patterns": [
+        "^DEV-[A-Z0-9-]+$"
+      ]
+    },
+    "evidence_id": {
+      "parts": [
+        {
+          "literal": "EVD-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "evidence:/evidence[]/evidence_id",
+        "exchange-package:/evidence[]/evidence_id"
+      ],
+      "source_patterns": [
+        "^EVD-[A-Z0-9-]+$"
+      ]
+    },
+    "fact_id": {
+      "parts": [
+        {
+          "literal": "FACT-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "inventory:/facts[]/derived_from[]",
+        "inventory:/facts[]/fact_id"
+      ],
+      "source_patterns": [
+        "^FACT-[A-Z0-9-]+$"
+      ]
+    },
+    "interface_id": {
+      "parts": [
+        {
+          "literal": "INT-"
+        },
+        {
+          "alphabet": "digit",
+          "max": 3,
+          "min": 3
+        }
+      ],
+      "source_locations": [
+        "design:/designs[]/interface_ids[]"
+      ],
+      "source_patterns": [
+        "^INT-[0-9]{3}$"
+      ]
+    },
+    "inventory_id": {
+      "parts": [
+        {
+          "literal": "INV-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "inventory:/inventory_id"
+      ],
+      "source_patterns": [
+        "^INV-[A-Z0-9-]+$"
+      ]
+    },
+    "item_id": {
+      "parts": [
+        {
+          "literal": "ITM-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "change-request:/changes[]/subject_id",
+        "inventory:/facts[]/subject_id",
+        "inventory:/items[]/item_id",
+        "permissions:/field_classification[]/subject_id"
+      ],
+      "source_patterns": [
+        "^ITM-[A-Z0-9-]+$"
+      ]
+    },
+    "need_id": {
+      "parts": [
+        {
+          "literal": "NEED-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "needs:/needs[]/need_id"
+      ],
+      "source_patterns": [
+        "^NEED-[A-Z0-9-]+$"
+      ]
+    },
+    "package_id": {
+      "parts": [
+        {
+          "literal": "PKG-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "exchange-package:/package_id"
+      ],
+      "source_patterns": [
+        "^PKG-[A-Z0-9-]+$"
+      ]
+    },
+    "requirement_id": {
+      "parts": [
+        {
+          "literal": "REQ-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "requirements:/requirements[]/requirement_id"
+      ],
+      "source_patterns": [
+        "^REQ-[A-Z0-9-]+$"
+      ]
+    },
+    "role_name": {
+      "parts": [
+        {
+          "alphabet": "lower",
+          "max": 1,
+          "min": 1
+        },
+        {
+          "alphabet": "kebab_body",
+          "max": 1023,
+          "min": 0
+        }
+      ],
+      "source_locations": [
+        "case:/stimuli[]/stimulus_id",
+        "permissions:/roles[]/role"
+      ],
+      "source_patterns": [
+        "^[a-z][a-z0-9-]*$"
+      ]
+    },
+    "schema_reference": {
+      "parts": [
+        {
+          "literal": "zarc."
+        },
+        {
+          "alphabet": "lower_kebab",
+          "max": 994,
+          "min": 1
+        },
+        {
+          "literal": "/"
+        },
+        {
+          "alphabet": "digit",
+          "max": 10,
+          "min": 1
+        },
+        {
+          "literal": "."
+        },
+        {
+          "alphabet": "digit",
+          "max": 10,
+          "min": 1
+        },
+        {
+          "literal": "."
+        },
+        {
+          "alphabet": "digit",
+          "max": 10,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "workspace:/files[]/schema"
+      ],
+      "source_patterns": [
+        "^zarc\\.[a-z-]+/[0-9]+\\.[0-9]+\\.[0-9]+$"
+      ]
+    },
+    "sha256_digest": {
+      "parts": [
+        {
+          "alphabet": "lower_hex",
+          "max": 64,
+          "min": 64
+        }
+      ],
+      "source_locations": [
+        "evidence:/evidence[]/artifact_sha256",
+        "exchange-package:/artifacts[]/sha256",
+        "exchange-package:/schema_registry[]/sha256",
+        "exchange-package:/source_manifest_sha256",
+        "workspace:/files[]/sha256"
+      ],
+      "source_patterns": [
+        "^[0-9a-f]{64}$"
+      ]
+    },
+    "supplier_id": {
+      "parts": [
+        {
+          "literal": "SUP-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "inventory:/authority",
+        "inventory:/facts[]/authority",
+        "workspace:/sources[]/source_id"
+      ],
+      "source_patterns": [
+        "^SUP-[A-Z0-9-]+$"
+      ]
+    },
+    "verification_id": {
+      "parts": [
+        {
+          "literal": "VER-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "verification:/verifications[]/verification_id"
+      ],
+      "source_patterns": [
+        "^VER-[A-Z0-9-]+$"
+      ]
+    },
+    "workspace_id": {
+      "parts": [
+        {
+          "literal": "WS-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "exchange-package:/scope/workspace_id",
+        "workspace:/workspace_id"
+      ],
+      "source_patterns": [
+        "^WS-[A-Z0-9-]+$"
+      ]
+    },
+    "workspace_path": {
+      "parts": [
+        {
+          "segmented": {
+            "alphabet": "path_segment",
+            "count_max": 64,
+            "count_min": 1,
+            "max": 1024,
+            "min": 1,
+            "separator": "/"
+          }
+        }
+      ],
+      "source_locations": [
+        "workspace:/files[]/path"
+      ],
+      "source_patterns": [
+        "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$"
+      ]
+    },
+    "zarc_issue_reference": {
+      "parts": [
+        {
+          "literal": "ZARC-"
+        },
+        {
+          "alphabet": "upper_alnum_dash",
+          "max": 1024,
+          "min": 1
+        }
+      ],
+      "source_locations": [
+        "case:/trace[]"
+      ],
+      "source_patterns": [
+        "^ZARC-[A-Z0-9-]+$"
+      ]
+    }
+  },
+  "format": "oaif.syntax-classes/4.0.0",
+  "limitations": [
+    "Equivalence is proved as soundness (a class never admits a value the source pattern refuses) and completeness within the declared per-part caps. It is not proved as language equality: the source patterns are unbounded, so the classes are a deliberate narrowing.",
+    "Pattern text is recorded here, not fetched at verification time. Its identity is pinned by the source schema blob SHA recorded above; re-measure before relying on it.",
+    "No claim of OEM, supplier or regional interoperability."
+  ],
+  "narrowing_policy": {
+    "agreed_upper_bounds": "OPEN - an owner or standards decision; no source schema declares one.",
+    "statement": "Every source pattern in this vocabulary declares a shape with no maximum length. Each class caps its variable parts at the declared per-part maximum, and the referencing text type declares the representational whole-value bound. Both are representation bounds, not operating limits and not agreed source limits."
+  },
+  "provenance": {
+    "distinct_source_patterns": 26,
+    "measured_at": "2026-12-22",
+    "method": "git hash-object over the source schema files in both repositories",
+    "schemas": {
+      "case": {
+        "$id": "zarc.case/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "case_id",
+          "title",
+          "trace",
+          "workspace"
+        ],
+        "studio_blob": "1f03944a062df0488f3e8c4dfa73861f35b57cda",
+        "title": "H0 acceptance case manifest",
+        "zarc_blob": "1f03944a062df0488f3e8c4dfa73861f35b57cda"
+      },
+      "change-request": {
+        "$id": "zarc.change-request/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "change_id",
+          "from_revision",
+          "to_revision",
+          "authority",
+          "rationale",
+          "changes"
+        ],
+        "studio_blob": "47e4c03a6ba968d15441d94aaec9eabe12ecbe50",
+        "title": "Controlled engineering change declaration",
+        "zarc_blob": "47e4c03a6ba968d15441d94aaec9eabe12ecbe50"
+      },
+      "conformance": {
+        "$id": "zarc.conformance/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "declaration_id",
+          "level",
+          "product_revision",
+          "configuration_id",
+          "profiles",
+          "requirement_set",
+          "scope",
+          "disposition",
+          "evidence_ids",
+          "verdicts",
+          "deviations",
+          "limitations"
+        ],
+        "studio_blob": "559cdd946567c53f2bedc4756e23659bdc8481e9",
+        "title": "Machine-readable conformance declaration",
+        "zarc_blob": "559cdd946567c53f2bedc4756e23659bdc8481e9"
+      },
+      "design": {
+        "$id": "zarc.design/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "designs"
+        ],
+        "studio_blob": "5ec8546c6f1ef4d29a7f0741fbf3824496f9327c",
+        "title": "Design allocations",
+        "zarc_blob": "5ec8546c6f1ef4d29a7f0741fbf3824496f9327c"
+      },
+      "evidence": {
+        "$id": "zarc.evidence/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "evidence"
+        ],
+        "studio_blob": "b8eaa4997babd7924fe00042a042efde5a665bd1",
+        "title": "Source evidence records",
+        "zarc_blob": "b8eaa4997babd7924fe00042a042efde5a665bd1"
+      },
+      "exchange-package": {
+        "$id": "zarc.exchange-package/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "package_id",
+          "created_utc",
+          "generator",
+          "configuration_id",
+          "requirement_set",
+          "scope",
+          "source_manifest_sha256",
+          "schema_registry",
+          "artifacts",
+          "conformance",
+          "evidence",
+          "decisions",
+          "open_items",
+          "limitations",
+          "exit",
+          "integrity"
+        ],
+        "studio_blob": "276a4961591da123608ae447278a9d6438f510c4",
+        "title": "ZARC H0 exchange package manifest",
+        "zarc_blob": "276a4961591da123608ae447278a9d6438f510c4"
+      },
+      "inventory": {
+        "$id": "zarc.inventory/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "inventory_id",
+          "revision",
+          "authority",
+          "items",
+          "facts"
+        ],
+        "studio_blob": "de733ac719bfe051e6f94a8def50bc7c2a2e52d7",
+        "title": "Versioned engineering inventory",
+        "zarc_blob": "de733ac719bfe051e6f94a8def50bc7c2a2e52d7"
+      },
+      "needs": {
+        "$id": "zarc.needs/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "needs"
+        ],
+        "studio_blob": "fb3fb9d2dcfa2f4e09bed8fb1d0bcacd1845100e",
+        "title": "Stakeholder needs",
+        "zarc_blob": "fb3fb9d2dcfa2f4e09bed8fb1d0bcacd1845100e"
+      },
+      "permissions": {
+        "$id": "zarc.permissions/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "default_visibility",
+          "roles",
+          "field_classification",
+          "audit"
+        ],
+        "studio_blob": "199c6aee1b8ad14f20065ad0f279ce47c3d09682",
+        "title": "Disclosure rules for synthetic views",
+        "zarc_blob": "199c6aee1b8ad14f20065ad0f279ce47c3d09682"
+      },
+      "requirements": {
+        "$id": "zarc.requirements/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "requirements"
+        ],
+        "studio_blob": "bee4160a66fbaa9b10ae4fc5ec94abf70aac3998",
+        "title": "Requirement catalog with allocation links",
+        "zarc_blob": "bee4160a66fbaa9b10ae4fc5ec94abf70aac3998"
+      },
+      "verification": {
+        "$id": "zarc.verification/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "verifications"
+        ],
+        "studio_blob": "129c3e5da7c8f8cca27d7e068f76902fc4bd67bc",
+        "title": "Verification definitions and dependency declarations",
+        "zarc_blob": "129c3e5da7c8f8cca27d7e068f76902fc4bd67bc"
+      },
+      "workspace": {
+        "$id": "zarc.workspace/1.0.0",
+        "byte_identical": true,
+        "required": [
+          "schema",
+          "workspace_id",
+          "configuration_id",
+          "requirement_set",
+          "profiles",
+          "created_utc",
+          "source_authority",
+          "revisions",
+          "baseline_revision",
+          "active_revision",
+          "sources",
+          "files"
+        ],
+        "studio_blob": "7f7c893f3040c99983e8ecbc12007db19ba6262e",
+        "title": "ZARC H0 supplier workspace manifest",
+        "zarc_blob": "7f7c893f3040c99983e8ecbc12007db19ba6262e"
+      }
+    }
+  },
+  "purpose": "Closed identifier-syntax vocabulary for ordinary engineering document values. Classes declare shape only; length ceilings belong to the referencing text type.",
+  "revision": "4.0.0",
+  "status": "DRAFT_REPRESENTATIONAL"
+}
