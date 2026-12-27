@@ -1,15 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Typed models for OAIF 2.0.0 documents and the semantics schemas cannot state.
+"""Typed models for the pinned OAIF release and the semantics schemas cannot state.
 
-Field sets are transcribed from the pinned `schemas/*.schema.json` at
-`upstream.revision`, NOT from ZARC's own `interfaces/schemas/` directory: those
-sixteen hand-maintained files are a separate, still-authoritative ZARC product
-surface and are neither conformed nor retired by this package. The transcription
-is not taken on trust — `tests/test_oaif2_model_field_tables.py` re-derives 28 of the
-32 module-level tables in this module from the pinned schema bytes and the pinned
-`specification/core.md` tables, and fails on drift in either direction: a member this module
-still carries that the grammar no longer admits, a member the grammar admits that this module
-dropped, and a membership match whose declaration order moved. `DEC_RX`, `RAT_RX` and
+Field sets are transcribed from the `schemas/*.schema.json` bytes the authority record pins,
+NOT from ZARC's own `interfaces/schemas/` directory: those sixteen hand-maintained files are a
+separate, still-authoritative ZARC product surface and are neither conformed nor retired by this
+package. The transcription is not taken on trust — `tests/test_oaif_model_field_tables.py`
+re-derives the derivable module-level tables in this module from the pinned schema bytes and the
+pinned `specification/core.md` tables, and fails on drift in either direction: a member this
+module still carries that the grammar no longer admits, a member the grammar admits that this
+module dropped, and a membership match whose declaration order moved. `DEC_RX`, `RAT_RX` and
 `INT_WIDTH_RX` are patterns rather than field lists, so no pinned table states them; that test
 pins them by lexical differential instead (nothing they let through is refused by the pinned
 range pattern, and `INT_WIDTH_RX` selects exactly the widths `core.md` enumerates). `JSON` is a
@@ -44,8 +43,13 @@ from engineering.integration.oaif.canonical import digest
 from engineering.integration.oaif.validate import ValidationError, validate
 
 JSON = Any
-DEC_RX = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z")
-RAT_RX = re.compile(r"(-?(?:0|[1-9][0-9]*))/([1-9][0-9]*)\Z")
+#: `$defs/exactEndpoint` in the pinned `interface.schema.json` is one alternation over an integer,
+#: a decimal and a rational spelling. These are those three alternatives, split at the slash
+#: because the model needs the numerator and denominator apart, and pinned to the same refusals:
+#: no signed zero, no trailing-zero fraction, no denominator of one. The lexical rule lives here
+#: once, so `exact_value` adds only the reducedness test a pattern cannot express.
+DEC_RX = re.compile(r"(?:0|-?[1-9][0-9]*|-?(?:0|[1-9][0-9]*)\.[0-9]*[1-9])\Z")
+RAT_RX = re.compile(r"(-?[1-9][0-9]*)/((?:[2-9]|[1-9][0-9]+))\Z")
 INT_WIDTH_RX = re.compile(r"(u?)int(8|16|32|64)\Z")
 
 PRIMITIVES = frozenset(
@@ -71,17 +75,23 @@ INTERFACE_FIELDS = (
 INTERFACE_REQUIRED = ("format", "id", "version", "description", "members")
 BINDING_FIELDS = (
     "format", "id", "version", "status", "contract", "technology",
-    "technology_version", "members",
+    "technology_version", "rights", "members",
 )
-BINDING_REQUIRED = BINDING_FIELDS
+#: `rights` is declared by `binding.schema.json` but absent from its `required` list, so this is
+#: the schema's own required tuple rather than an alias of the field tuple.
+BINDING_REQUIRED = ("format", "id", "version", "status", "contract", "technology",
+                    "technology_version", "members")
 BINDING_MEMBER_FIELDS = ("target", "classification", "assumptions", "losses", "evidence_refs")
 COMPOSITION_FIELDS = (
-    "format", "id", "version", "description", "contracts", "components", "connections",
+    "format", "id", "version", "description", "profiles", "contracts", "components",
+    "connections",
 )
-COMPOSITION_REQUIRED = COMPOSITION_FIELDS
+#: `profiles` is declared by `composition.schema.json` and optional there.
+COMPOSITION_REQUIRED = ("format", "id", "version", "description", "contracts", "components",
+                        "connections")
 COMPONENT_FIELDS = ("provides", "requires")
 CONNECTION_FIELDS = ("provider", "consumer", "contract")
-VALUE_FIELDS = ("format", "type", "member", "value")
+VALUE_FIELDS = ("format", "type", "member", "binding", "value")
 VALUE_REQUIRED = ("format", "value")
 REVIEW_FIELDS = ("format", "contract", "document")
 REVIEW_REQUIRED = ("format", "contract", "document")
@@ -116,12 +126,14 @@ NAMED_TYPE_VARIANTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 
 #: variant -> (declared fields, mandatory fields) for `$defs/member.oneOf`.
 MEMBER_VARIANTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    "property": (("kind", "description", "type", "unit", "range", "access", "effect",
+    "property": (("kind", "description", "type", "unit", "range", "access", "effect", "outcomes",
                   "availability"), ("kind", "type", "access")),
     "operation": (("kind", "description", "input", "output", "execution", "effect", "errors",
-                   "availability"), ("kind", "input", "output", "execution", "effect", "errors")),
+                   "outcomes", "availability"),
+                  ("kind", "input", "output", "execution", "effect", "errors")),
     "action": (("kind", "description", "input", "output", "feedback", "effect", "errors",
-                "availability"), ("kind", "input", "output", "feedback", "effect", "errors")),
+                "outcomes", "availability"),
+               ("kind", "input", "output", "feedback", "effect", "errors")),
     "event": (("kind", "description", "type", "unit", "range", "availability"), ("kind", "type")),
     "stream": (("kind", "description", "type", "unit", "range", "availability"), ("kind", "type")),
 }
@@ -162,7 +174,7 @@ def exact_value(text: str, path: str) -> Fraction:
         if value.denominator <= 1 or str(value) != text:
             raise ModelError(f"{path}: rational must be reduced, denominator greater than one")
         return value
-    if not DEC_RX.fullmatch(text) or text == "-0" or ("." in text and text.endswith("0")):
+    if not DEC_RX.fullmatch(text):
         raise ModelError(f"{path}: expected canonical exact decimal or reduced rational string")
     return Fraction(text)
 
