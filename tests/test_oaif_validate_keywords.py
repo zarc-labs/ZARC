@@ -11,20 +11,45 @@ The module also carries the pinned-schema gate: `schema_keywords` walks the
 containers a real schema can hide subschemas in, and this file asserts its footprint
 is inside the implemented subset for every schema artifact ZARC ships or pins. That
 assertion is what `validate.py`'s docstring had long described as existing.
+
+Both schema routes below reach the payload through `engineering.integration.oaif.authority`:
+`authority.CONTRACT` is the directory `authority.json` hashes and `authority.document` refuses
+any path the record does not name. That is deliberate. This file used to glob a hand-built path
+into the OAIF 2.0.0 candidate tree, and when that tree was deleted the glob returned nothing and
+the count assertion reported an empty list instead of a missing directory -- so the census is now
+taken inside the digested payload and compared to the record's own rows.
 """
 from pathlib import Path
-import json
 import unittest
 
 from engineering.integration.oaif import authority
 from engineering.integration.oaif.crosscheck import crosscheck
 from engineering.integration.oaif.validate import (ANNOTATION_KEYWORDS, SUPPORTED_KEYWORDS, SchemaError,
-                                        check_schema, schema_keywords, validate)
+                                        UPSTREAM_EXTENSION_KEYWORDS, check_schema,
+                                        schema_keywords, validate)
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN_PATH = ROOT / "docs" / "governance" / "oaif-2-0-0-candidate-pin.json"
-VENDORED_SCHEMAS = (ROOT / "src" / "engineering" / "integration" / "oaif_candidate" / "vectors" /
-                    "oaif200-candidate" / "schemas")
+#: The schema directory of the single vendored payload (`authority.json` release 5.0.0).
+SCHEMA_DIR = authority.CONTRACT / "schemas"
+#: Measured from the tree: `ls src/engineering/integration/oaif/contract/schemas/*.schema.json`
+#: is 11 files (`baseline, binding-catalog, binding, composition, interface, profiles,
+#: projections, release-gates, review-payload, value, wire-plan`), and `authority.json` pins the
+#: same 11 relative paths under `schemas/`. The two are asserted equal below, so this number is a
+#: cross-check of the census, not a floor the census is allowed to fall under.
+EXPECTED_SCHEMA_FILES = 11
+#: The applicator keywords whose implementation this gate exists to keep honest.
+APPLICATOR_KEYWORDS = frozenset({"allOf", "anyOf", "oneOf", "if", "then", "else", "not"})
+#: Measured with `schema_keywords` over every pinned schema of the 5.0.0 payload: these three
+#: families are the ones that use an applicator, so they are the ones that refused to load before
+#: the applicators existed. `binding-catalog` carries the `allOf`/`if`/`then`/`else`/`not` block,
+#: `interface` the `allOf`/`if`/`then`/`oneOf` block, `value` an `oneOf`.
+APPLICATOR_FAMILIES = ("binding-catalog.schema.json", "interface.schema.json", "value.schema.json")
+
+
+def pinned_schema_paths() -> list[str]:
+    """The `schemas/*.schema.json` rows the authority record pins, as payload-relative paths."""
+    return sorted(rel for rel in authority.authority().files
+                  if rel.startswith("schemas/") and rel.endswith(".schema.json"))
 
 
 class AllOfTests(unittest.TestCase):
@@ -139,31 +164,69 @@ class BooleanSubschemaTests(unittest.TestCase):
 class PinnedSchemaGateTests(unittest.TestCase):
     """Every schema artifact ZARC carries has to load in the subset it claims to honour."""
 
+    def test_the_vendored_schema_directory_resolves_inside_the_payload(self):
+        # Guard for the defect this file had: the payload it globbed was deleted, `Path.glob`
+        # answered with nothing, and the count assertion failed on an empty list that named no
+        # path. A schema directory that is absent or is not the digested payload fails here first.
+        self.assertTrue(authority.CONTRACT.is_dir(),
+                        f"vendored payload root absent: {authority.CONTRACT}")
+        self.assertTrue(SCHEMA_DIR.is_dir(), f"schema directory absent: {SCHEMA_DIR}")
+        self.assertEqual(SCHEMA_DIR.resolve(), (authority.CONTRACT / "schemas").resolve(), SCHEMA_DIR)
+        try:
+            inside_src = SCHEMA_DIR.relative_to(ROOT / "src")
+        except ValueError:
+            self.fail(f"schema payload is not inside this checkout's src tree: {SCHEMA_DIR}")
+        self.assertEqual(inside_src,
+                         Path("engineering") / "integration" / "oaif" / "contract" / "schemas",
+                         inside_src)
+        names = sorted(p.name for p in SCHEMA_DIR.glob("*.schema.json"))
+        self.assertEqual(len(names), EXPECTED_SCHEMA_FILES, names)
+        self.assertEqual(names, [Path(rel).name for rel in pinned_schema_paths()],
+                         "the directory census is not the census authority.json pins")
+
     def test_the_pinned_authority_schemas_load_and_their_footprint_is_supported(self):
-        pin = authority.load_pin(PIN_PATH)
-        for name, path in sorted(authority.SCHEMA_ARTIFACTS.items()):
-            with self.subTest(schema=name):
-                schema = authority.document(pin, path, root="docs/upstream/oaif-2.0.0")
+        for kind, relative in sorted(authority.SCHEMA_ARTIFACTS.items()):
+            with self.subTest(schema=kind):
+                # `authority.document` re-reads the bytes and refuses a length or digest that
+                # moved, so the footprint is measured on the pinned edition and nothing else.
+                schema = authority.document(relative)
                 check_schema(schema)
-                unsupported = schema_keywords(schema) - SUPPORTED_KEYWORDS
-                self.assertEqual(unsupported, set(), f"{path} uses {sorted(unsupported)}")
+                unsupported = (schema_keywords(schema) - SUPPORTED_KEYWORDS
+                               - set(UPSTREAM_EXTENSION_KEYWORDS))
+                self.assertEqual(unsupported, set(), f"{relative} uses {sorted(unsupported)}")
 
     def test_every_vendored_schema_family_loads(self):
-        names = sorted(p.name for p in VENDORED_SCHEMAS.glob("*.schema.json"))
-        self.assertEqual(len(names), 11, names)
+        paths = pinned_schema_paths()
+        self.assertEqual(len(paths), EXPECTED_SCHEMA_FILES, paths)
+        names = sorted(p.name for p in SCHEMA_DIR.glob("*.schema.json"))
+        self.assertEqual(len(names), EXPECTED_SCHEMA_FILES, names)
         loaded = []
-        for name in names:
+        outside_subset: set[str] = set()
+        applicator_families: set[str] = set()
+        for path in paths:
+            name = Path(path).name
             with self.subTest(schema=name):
-                schema = json.loads((VENDORED_SCHEMAS / name).read_text(encoding="utf-8"))
+                schema = authority.document(path)
                 check_schema(schema)
-                unsupported = schema_keywords(schema) - SUPPORTED_KEYWORDS
-                self.assertEqual(unsupported, set(), f"{name} uses {sorted(unsupported)}")
+                footprint = schema_keywords(schema)
+                outside_subset |= footprint - SUPPORTED_KEYWORDS
+                if footprint & APPLICATOR_KEYWORDS:
+                    applicator_families.add(name)
+                allowed = SUPPORTED_KEYWORDS | set(UPSTREAM_EXTENSION_KEYWORDS)
+                self.assertEqual(footprint - allowed, set(),
+                                 f"{name} uses {sorted(footprint - allowed)}")
                 loaded.append(name)
-        # Families that refused to load before the applicators existed: an allOf in
-        # binding-catalog and four anyOf in qualification made `validate` unusable for
-        # them, so ZARC carried their bytes with no structural enforcement behind it.
-        for name in ("binding-catalog.schema.json", "qualification.schema.json"):
+        self.assertEqual(loaded, names, f"{loaded} vs globbed {names}")
+        # Drift in both directions, which is what `validate.py` says this file owes it: the
+        # extension members the vendored bytes actually declare, and no others. An unused member
+        # of `UPSTREAM_EXTENSION_KEYWORDS` fails here as loudly as an undeclared one.
+        self.assertEqual(outside_subset, set(UPSTREAM_EXTENSION_KEYWORDS), sorted(outside_subset))
+        # Families that refused to load before the applicators existed. Measured on the 5.0.0
+        # payload rather than inherited from the deleted 2.0.0 candidate tree, whose equivalent
+        # set named `qualification.schema.json` -- a schema 5.0.0 does not publish.
+        for name in APPLICATOR_FAMILIES:
             self.assertIn(name, loaded)
+        self.assertEqual(applicator_families, set(APPLICATOR_FAMILIES), sorted(applicator_families))
 
     def test_the_gate_would_actually_fire(self):
         # Known-answer control for the assertion above: a schema using an unimplemented
@@ -177,17 +240,36 @@ class PinnedSchemaGateTests(unittest.TestCase):
 
     def test_the_authority_pin_still_verifies_end_to_end(self):
         # Widening the subset must not have changed a single verdict on the pinned
-        # documents: the crosscheck recomputes 26 artifact digests, 13 semantic digests
-        # and the structural validation of every pinned example.
-        payload = crosscheck(root=ROOT / "docs" / "upstream" / "oaif-2.0.0")
+        # documents: the crosscheck recomputes 90 artifact digests over the 124 paths
+        # `authority.json` pins (102 of them executed), structurally validates the 19 documents
+        # that are schema-bearing, and re-runs the 19 interface-semantics checks.
+        payload = crosscheck()
         self.assertEqual(payload["status"], "PASS",
                          {"structural": payload.get("structural"), "semantic": payload.get("semantic"),
                           "diverged": payload.get("diverged"), "unresolved": payload.get("unresolved")})
         self.assertEqual(payload["structural"]["invalid"], {}, payload["structural"])
         self.assertEqual(payload["semantic"]["findings"], {}, payload["semantic"])
-        self.assertEqual(payload["semantic"]["checked"], 13, payload["semantic"])
-        self.assertEqual(payload["artifacts"]["checked"], 26, payload["artifacts"])
-        self.assertEqual(payload["digests"]["diverged"], [], payload["digests"]["diverged"])
+        self.assertEqual(payload["structural"]["checked"], 19, payload["structural"])
+        self.assertEqual(payload["semantic"]["checked"], 19, payload["semantic"])
+        self.assertEqual(payload["digests"]["checked"], 90, payload["digests"])
+        self.assertEqual(payload["diverged"], [], payload["diverged"])
+        self.assertEqual(payload["unresolved"], [], payload["unresolved"])
+        artifacts = payload["artifacts"]
+        self.assertEqual(artifacts["pinned"], 124, artifacts)
+        self.assertEqual(artifacts["verified"], artifacts["pinned"], artifacts)
+        self.assertEqual(artifacts["executed"], 102, artifacts)
+        self.assertEqual(artifacts["not_shipped"], 0, artifacts)
+        self.assertEqual(artifacts["unresolved"], 0, artifacts)
+        # The schema families this gate walks are the families the crosscheck hashed: the census
+        # is tied to the digested corpus, not only to a directory listing.
+        paths = pinned_schema_paths()
+        self.assertEqual(len(paths), EXPECTED_SCHEMA_FILES, paths)
+        hashed = sorted(rel for rel in payload["digests"]["computed"]
+                        if rel.startswith("schemas/") and rel.endswith(".schema.json"))
+        self.assertEqual(hashed, paths, hashed)
+        for rel in paths:
+            with self.subTest(schema=rel):
+                self.assertTrue((authority.CONTRACT / rel).is_file(), authority.CONTRACT / rel)
 
 
 if __name__ == "__main__":
