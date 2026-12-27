@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 93,
+      "aggregate_only": 94,
       "specialized": 7,
-      "suites": 100
+      "suites": 101
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -2164,6 +2164,9 @@
     "tests/platform/test_automotive_binding.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_automotive_stack.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_campaign_journal.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3940,11 +3943,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 638,
-    "suites_only_in_aggregate_campaign": 250,
-    "suites_under_tests": 592,
+    "suites": 639,
+    "suites_only_in_aggregate_campaign": 251,
+    "suites_under_tests": 593,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 270
+    "suites_with_one_executor": 271
   },
   "uncovered_unexempt": []
 }

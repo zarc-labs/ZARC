@@ -26,8 +26,8 @@
       "role": "mutual_debt"
     },
     "platform->integration": {
-      "count": 4,
-      "note": "Four statements, three modules: the SDV, zonal-placement and automotive-binding surfaces read the pinned OAIF conformance corpus through the single consumer rather than holding their own copy of the specification, so a platform claim about OAIF is scored against the vendored release and reports NOT_SHIPPED when the corpus is absent. integration imports no platform module, so this pair stays one-directional and the gated module graph acyclic.",
+      "count": 5,
+      "note": "Five statements, four modules: the SDV, zonal-placement, automotive-binding and automotive-stack surfaces read the pinned OAIF conformance corpus through the single consumer rather than holding their own copy of the specification, so a platform claim about OAIF is scored against the vendored release and reports NOT_SHIPPED when the corpus is absent. integration imports no platform module, so this pair stays one-directional and the gated module graph acyclic.",
       "role": "downward"
     },
     "platform->local_exchange": {
@@ -86,7 +86,7 @@
       "role": "mutual_debt"
     },
     "tooling->platform": {
-      "count": 2,
+      "count": 4,
       "note": "",
       "role": "downward"
     },
@@ -101,7 +101,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "5b556504",
+  "measured_at_revision": "7122c430",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
