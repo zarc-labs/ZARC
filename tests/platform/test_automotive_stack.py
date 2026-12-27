@@ -391,6 +391,20 @@ class VerdictCapTests(unittest.TestCase):
         for line in report["refusals"]:
             self.assertTrue(line.startswith(f"{LIN_SEG}: "), line)
 
+    def test_the_aggregate_never_repeats_a_location_it_already_carries(self) -> None:
+        """A doubled root is the noise the actionable pattern exists to remove, so it is pinned absent.
+
+        Every site in `_segment` roots its own text, and `_member_leg` roots at the pinned contract
+        path, so the aggregate must add a root only where none is present. Unconditional prefixing
+        reads `lin-cabin-temperature: lin-cabin-temperature: …` to the engineer who has to act on it.
+        """
+        report = STACK.review()
+        self.assertTrue(report["refusals"], "no refusal to read; the control is vacuous")
+        for line in report["refusals"]:
+            root = line.split(":", 1)[0]
+            self.assertNotIn(f"{root}: ", line[len(root) + 2:],
+                             "the aggregate named one location twice: " + line)
+
 
 class RefusalLegTests(unittest.TestCase):
     """Each guard is exercised by violating exactly its own condition, and nothing else."""

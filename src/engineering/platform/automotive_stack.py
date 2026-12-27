@@ -318,8 +318,13 @@ def review(declaration: dict[str, Any] | None = None) -> dict[str, Any]:
     placed_names = {row["component"] for row in placement["placements"]}
     segments = [_segment(placement, segment, catalog) for segment in declaration["segments"]]
     replay = {target: BUS.replay(target) for target in BUS.TARGETS}
-    refused = [f"{segment['segment_id']}: {line}" for segment in segments
-               for line in segment["refusals"] + segment["projection_refusals"]]
+    refused = []
+    for row in segments:
+        root = str(row["segment_id"])
+        for line in row["refusals"] + row["projection_refusals"]:
+            # Each site roots its own text, so the aggregate prefixes only what arrives without this
+            # segment's root: a refusal should name its location once, not twice.
+            refused.append(line if line.startswith(root) else f"{root}: {line}")
     admitted = [segment for segment in segments if segment["admitted"]]
     return {
         "schema": REPORT,
