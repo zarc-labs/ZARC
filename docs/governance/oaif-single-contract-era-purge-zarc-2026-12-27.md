@@ -110,3 +110,40 @@ consuming them for validation is not admission of the contract, and nothing here
 - `docs/requirements/approval.json` remains `PENDING`, unsigned, with `acceptance_evidence: NOT RUN` and
   conformance `C0`. `tests/test_version_authority.py` guards that reversion work never promoted those
   states, and this wave did not touch them.
+
+## 2026-12-27 measured close — the residue re-counted at the promoted revision
+
+The tally above describes the run at `ff9d00a2`, which sat two commits short of the wave tip, so its
+"are closed by the two commits that follow it" was a prediction rather than a measurement. Re-run at
+`05c6caaa`, the last commit before promotion and the same tree as `main` after PR #1722:
+**4,972 tests, 1 failure, 9 errors, 139 skipped**, in 789.7 s. All eleven
+`tests/test_review_register_currency.py` failures and the screening gate's final-newline finding are
+gone, as that bullet claimed.
+
+What the bullet did *not* get right is the shape of what remains. The ten environment-bound items are
+nine errors **plus one failure**, not ten errors. In
+`tests/simulation/test_reference_studio.py`, `ReferenceStudioTests`'s
+`test_live_compiled_observation_before_final_match`
+surfaces either as the `RuntimeError("test observer deadline")` raised inside its own observer thread
+or as `self.assertTrue(first.wait(10))` failing at `tests/simulation/test_reference_studio.py:73`,
+depending on which of the two deadlines expires first on a host that produces no compiled native
+fixture. The population is the same ten; only its unittest band moved, and a record that had stated
+"ten errors" as a permanent property of the tree would have read as a regression when the suite
+disagreed.
+
+That this is host-bound rather than purge damage is shown by control, not by argument. The same module
+run in the same worktree at the untouched base revision `4499ea7f`, which no commit of this wave
+modified, reports `Ran 5 tests … FAILED (failures=1, errors=1)` failing at that identical line:
+
+```sh
+git worktree add /tmp/zarc-base 4499ea7f
+cd /tmp/zarc-base && PYTHONPATH=src python -B -m unittest tests.simulation.test_reference_studio
+```
+
+Disclosed because it exceeds the assignment's stated local-work limit: that run was a full local
+discovery run of `tests/`, taken to attribute the residue, alongside a single-module run at the base
+revision. No install, build, packaging, compilation, generation other than the sanctioned review
+register, or browser execution was run locally, and nothing in this section is this repository's
+verification — GitHub Actions is the channel, and only the consolidated run at the promoted `main`
+revision stands behind any claim of green. No reviewer, approver, review date, approval, acceptance,
+qualification or conformance result is recorded here or changed by this section.
