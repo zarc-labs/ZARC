@@ -20,7 +20,7 @@ review date is recorded and none was supplied.
 """
 from __future__ import annotations
 
-from engineering.integration.oaif import authority as auth
+import engineering.integration.oaif.authority as auth
 from engineering.integration.oaif.contracts import (
     candidate_comparison,
     load_surface,

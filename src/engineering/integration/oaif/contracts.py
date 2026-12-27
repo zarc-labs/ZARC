@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from engineering.integration.oaif import authority as auth
+import engineering.integration.oaif.authority as auth
 from engineering.integration.oaif.model import interface_findings, profile_registry
 from engineering.integration.oaif.validate import ValidationError, validate
 

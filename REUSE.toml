@@ -58,6 +58,22 @@ precedence = "override"
 SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream states no explicit copyright line at 932cdee7)"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Verbatim upstream copies of the OAIF 5.0.0 release this repository now consumes, vendored
+# through the single contract package. ZARC asserts no authorship of these bytes; their integrity
+# is fixed by two machine records, docs/upstream/oaif-5.0.0/VENDOR-MANIFEST.json for the
+# documentation mirror and src/engineering/integration/oaif/authority.json for the contract
+# payload, both pinned to source commit f449a2425 and verified by
+# engineering.tooling.verification.oaif5_vendor --check. This is a declared licence/provenance
+# record, not a rights-clearance decision.
+[[annotations]]
+path = [
+  "docs/upstream/oaif-5.0.0/**",
+  "src/engineering/integration/oaif/contract/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream states no explicit copyright line at f449a2425)"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Newly authored first-party licensing policy and its regression test.
 # Retain aggregate MIT annotations on legacy material until artifact-level review.
 [[annotations]]
@@ -1584,24 +1600,9 @@ SPDX-License-Identifier = "Apache-2.0"
 # This is a declared licence/provenance record, not a rights-clearance decision.
 [[annotations]]
 path = [
-  "docs/oaif4-consumption.md",
-  "src/engineering/integration/oaif4/authority.json",
+  "docs/oaif-consumption.md",
+  "src/engineering/integration/oaif/authority.json",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 ZARC contributors"
-SPDX-License-Identifier = "Apache-2.0"
-
-[[annotations]]
-path = [
-  "src/engineering/integration/oaif4/model.py",
-  "src/engineering/integration/oaif4/schema.json",
-  "src/engineering/integration/oaif4/syntax-classes.json",
-  "src/engineering/integration/oaif4/UPSTREAM-NOTICE.txt",
-  "tests/fixtures/oaif4/study-contract.json",
-  "tests/fixtures/oaif4/engineering-contract.json",
-  "tests/fixtures/oaif4/conformance-corpus.jsonl",
-  "tests/fixtures/oaif4/engineering-conformance-corpus.jsonl",
-]
-precedence = "override"
-SPDX-FileCopyrightText = "OAIF contributors, as recorded in the upstream release NOTICE"
 SPDX-License-Identifier = "Apache-2.0"

@@ -24,8 +24,8 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from engineering.integration.oaif import authority as auth
-from engineering.integration.oaif import contracts as surface
+import engineering.integration.oaif.authority as auth
+import engineering.integration.oaif.contracts as surface
 from engineering.integration.oaif.canonical import digest, load_document
 
 REPORT_SCHEMA = "zarc.oaif.crosscheck/2"

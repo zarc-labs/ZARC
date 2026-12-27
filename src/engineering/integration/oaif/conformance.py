@@ -31,7 +31,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from engineering.integration.oaif import authority as _authority
+import engineering.integration.oaif.authority as _authority
 from engineering.integration.oaif.canonical import (
     InvalidContract, canonical, fail, no_number, read_yaml_source, scan_json_depth, strict_int,
     unique_dict,
