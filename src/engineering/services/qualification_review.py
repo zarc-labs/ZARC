@@ -164,7 +164,9 @@ def _profile_observation(identity, environment, expected, observed):
             require(peer["input_sha256"] == peer["output_sha256"] == policy["canonical_sha256"]
                     and peer["refused"] == policy["refusal_cases"], "peer round trip mismatch")
     else:
-        raise ValueError("unallocated profile observation")
+        raise ValueError("case.criterion_identity: unallocated profile observation; expected "
+                         "one of the identities this function allocates (ZARC-SEC-002, "
+                         "ZARC-ADOPT-053, ZARC-SAF-002, ZARC-INT-002)")
 
 
 def review_inputs(worklist, campaign, submissions, artifacts, public_keys, *,
