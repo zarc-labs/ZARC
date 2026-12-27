@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/binding.schema.json",
+  "title": "OAIF 4.0.0 candidate binding review",
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])"
+    },
+    "text": {
+      "description": "One free-text field of the review record: a bounded string, never an inlined document.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "id": {
+      "description": "The reverse-domain identifier of a pinned artifact.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])"
+    },
+    "version": {
+      "description": "One exact semantic version, with no prefix, no prerelease tag and no build metadata.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.binding/4.0.0"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "version": {
+      "$ref": "#/$defs/version"
+    },
+    "status": {
+      "const": "review_only"
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "technology": {
+      "$ref": "#/$defs/text"
+    },
+    "technology_version": {
+      "$ref": "#/$defs/text"
+    },
+    "rights": {
+      "type": "object",
+      "properties": {
+        "edition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "licence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "basis": {
+          "enum": [
+            "declared_expression",
+            "unverified_assertion"
+          ]
+        }
+      },
+      "required": [
+        "edition",
+        "licence",
+        "source_ref",
+        "basis"
+      ],
+      "additionalProperties": false
+    },
+    "members": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "classification": {
+            "enum": [
+              "exact",
+              "conditional",
+              "lossy",
+              "unsupported"
+            ]
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            },
+            "minItems": 0,
+            "maxItems": 128,
+            "uniqueItems": false
+          },
+          "losses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            },
+            "minItems": 0,
+            "maxItems": 128,
+            "uniqueItems": false
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            },
+            "minItems": 0,
+            "maxItems": 128,
+            "uniqueItems": false
+          }
+        },
+        "required": [
+          "target",
+          "classification",
+          "assumptions",
+          "losses",
+          "evidence_refs"
+        ],
+        "additionalProperties": false
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "minProperties": 1,
+      "maxProperties": 128
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "version",
+    "status",
+    "contract",
+    "technology",
+    "technology_version",
+    "members"
+  ],
+  "additionalProperties": false
+}

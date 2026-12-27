@@ -1,0 +1,87 @@
+{
+  "format": "oaif.composition/4.0.0",
+  "id": "org.example.mixed_system",
+  "version": "1.0.0",
+  "description": "Synthetic heterogeneous integration review; no deployment or runtime approval.",
+  "contracts": {
+    "Speed": {
+      "id": "org.example.bench_wheel_speed",
+      "version": "1.0.0",
+      "sha256": "46dde647843da65aa0b3cb88d8cdb14991ed93a235d375f0374effe22938e529"
+    },
+    "Perception": {
+      "id": "org.example.synthetic_detection",
+      "version": "1.0.0",
+      "sha256": "771f685e9e5d142f1cefcb68181564a9e5b8621c4e02560a7787d623638aa776"
+    },
+    "Fleet": {
+      "id": "org.example.fleet_events",
+      "version": "1.0.0",
+      "sha256": "9ad66026140bedc1839004bf6bc5dfb2ba4465ec84f7105d5f293adda157dfe2"
+    },
+    "External": {
+      "id": "org.example.external_observation",
+      "version": "1.0.0",
+      "sha256": "0afaa0310ec331e5a0b1bf8159ed0c839e43d1b744f0e8f0b8471da7661ac738"
+    }
+  },
+  "components": {
+    "Sensor": {
+      "provides": [
+        "Speed"
+      ],
+      "requires": []
+    },
+    "Compute": {
+      "provides": [
+        "Perception"
+      ],
+      "requires": [
+        "Speed"
+      ]
+    },
+    "Gateway": {
+      "provides": [
+        "Fleet"
+      ],
+      "requires": [
+        "Perception",
+        "External"
+      ]
+    },
+    "ExternalProvider": {
+      "provides": [
+        "External"
+      ],
+      "requires": []
+    },
+    "Cloud": {
+      "provides": [],
+      "requires": [
+        "Fleet"
+      ]
+    }
+  },
+  "connections": [
+    {
+      "provider": "Sensor",
+      "consumer": "Compute",
+      "contract": "Speed"
+    },
+    {
+      "provider": "Compute",
+      "consumer": "Gateway",
+      "contract": "Perception"
+    },
+    {
+      "provider": "ExternalProvider",
+      "consumer": "Gateway",
+      "contract": "External"
+    },
+    {
+      "provider": "Gateway",
+      "consumer": "Cloud",
+      "contract": "Fleet"
+    }
+  ]
+}

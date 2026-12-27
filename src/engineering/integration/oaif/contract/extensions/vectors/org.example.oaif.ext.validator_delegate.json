@@ -1,0 +1,78 @@
+{
+  "format": "oaif.extension-vectors/4.0.0",
+  "extension": "org.example.oaif.ext.validator_delegate",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "x-admit-shape-passes",
+      "expect": "ADMIT_PAYLOAD",
+      "rules": ["diagnostics_code_lexical", "diagnostics_edition_declared", "diagnostics_owner_namespaced", "diagnostics_severity_closed", "diagnostics_table_closed"],
+      "note": "The shape this refused record declares is a well-formed coding table. The refusal is about the program its own semantics section names, and nothing about this payload.",
+      "payload": {
+        "closed": true,
+        "codes": {"410": {"owner": "org.zarc_labs.oaif.ext", "severity": "CAUTION"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "shape control for the refused delegation illustration"
+      }
+    },
+    {
+      "id": "x-refuse-open-table",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_table_closed"],
+      "note": "The same near-miss classes the admitted coding-table set exercises, carried here so the refused illustration refuses for its declared reason and not for an unexercised rule.",
+      "payload": {
+        "closed": false,
+        "codes": {"410": {"owner": "org.zarc_labs.oaif.ext", "severity": "CAUTION"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "shape control for the refused delegation illustration"
+      }
+    },
+    {
+      "id": "x-refuse-prefixed-code",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_code_lexical"],
+      "note": "A code written with a letter prefix rather than as one to four digits.",
+      "payload": {
+        "closed": true,
+        "codes": {"X410": {"owner": "org.zarc_labs.oaif.ext", "severity": "CAUTION"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "shape control for the refused delegation illustration"
+      }
+    },
+    {
+      "id": "x-refuse-bare-owner",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_owner_namespaced"],
+      "note": "An allocation whose owner is not a dotted namespace.",
+      "payload": {
+        "closed": true,
+        "codes": {"410": {"owner": "diagnostics", "severity": "CAUTION"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "shape control for the refused delegation illustration"
+      }
+    },
+    {
+      "id": "x-refuse-unknown-severity",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_severity_closed"],
+      "note": "A severity token the closed set does not carry.",
+      "payload": {
+        "closed": true,
+        "codes": {"410": {"owner": "org.zarc_labs.oaif.ext", "severity": "INFO"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "shape control for the refused delegation illustration"
+      }
+    },
+    {
+      "id": "x-refuse-no-edition",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_edition_declared"],
+      "note": "A table naming no edition.",
+      "payload": {
+        "closed": true,
+        "codes": {"410": {"owner": "org.zarc_labs.oaif.ext", "severity": "CAUTION"}},
+        "source": "shape control for the refused delegation illustration"
+      }
+    }
+  ]
+}

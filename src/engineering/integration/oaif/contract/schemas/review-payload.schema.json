@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/review-payload.schema.json",
+  "title": "OAIF offline exact-pinned review envelope",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.review-payload/4.0.0"
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "document": {
+      "description": "The review value document the envelope carries. Its shape is the one value.schema.json declares, referenced whole rather than restated here: the copy this replaced widened document.value to any JSON value, so the envelope admitted a bare number the referenced schema forbids. One declaration keeps the envelope from deciding differently from the schema the checker applies to the same bytes, and it makes value.schema.json part of the set that has to be served together with this file.",
+      "$ref": "value.schema.json"
+    }
+  },
+  "required": [
+    "format",
+    "contract",
+    "document"
+  ],
+  "additionalProperties": false
+}

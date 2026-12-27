@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oaif:artifact/extensions/schemas/record.schema.json",
+  "title": "OAIF extension admission record shape",
+  "description": "The closed shape of one admission record in extensions/records/. Every field is required, so an omission is a refusal rather than an assumed default: a record that says nothing about rights, limitations or what it does not claim is not a weaker claim, it is an incomplete one. The vocabularies (states, kinds, rules, modes, precedence, evidence kinds) are deliberately NOT enum-constrained here. oaif/extensions.py decides each of them and raises the named refusal code for the one that disagrees, so a reader sees which rule fired instead of a generic topology error, and so the normative list in specification/extensions.md, the census in oaif/extensions.py REFUSALS and the tests in tests/test_extensions.py stay the three places one rule lives.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["admission", "approval", "authorization", "claims_no", "compatibility", "dependencies", "description", "evidence", "format", "id", "limitations", "namespace", "qualification", "rights", "schema", "semantics", "specification", "title", "validation", "version"],
+  "properties": {
+    "format": {"type": "string", "minLength": 1, "maxLength": 80},
+    "id": {"type": "string", "minLength": 1, "maxLength": 240},
+    "version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "description": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "namespace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prefix", "owner"],
+      "properties": {
+        "prefix": {"type": "string", "minLength": 1, "maxLength": 240},
+        "owner": {"type": "string", "minLength": 1, "maxLength": 240}
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "basis", "scope", "outstanding", "refusals", "independent_review"],
+      "properties": {
+        "state": {"type": "string", "minLength": 1, "maxLength": 40},
+        "basis": {"type": "string", "minLength": 1, "maxLength": 40},
+        "scope": {"type": "string", "minLength": 1, "maxLength": 40},
+        "outstanding": {"type": "array", "maxItems": 16, "items": {"type": "string", "minLength": 1, "maxLength": 60}},
+        "refusals": {"type": "array", "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 40}},
+        "independent_review": {"type": "string", "minLength": 1, "maxLength": 40}
+      }
+    },
+    "specification": {"$ref": "#/$defs/pin"},
+    "schema": {"$ref": "#/$defs/pin"},
+    "semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "law", "rules"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1, "maxLength": 40},
+        "law": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "rules": {"type": "array", "minItems": 0, "maxItems": 16, "items": {"$ref": "#/$defs/rule"}}
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "core_precedence", "adds_fields", "upgrade", "breaking"],
+      "properties": {
+        "rule": {"type": "string", "minLength": 0, "maxLength": 40},
+        "core_precedence": {"type": "string", "minLength": 1, "maxLength": 40},
+        "adds_fields": {"type": "array", "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 240}},
+        "upgrade": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "breaking": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/breaking"}}
+      }
+    },
+    "dependencies": {"type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/dependency"}},
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "probe", "vectors"],
+      "properties": {
+        "mode": {"type": "string", "minLength": 0, "maxLength": 60},
+        "probe": {"type": "object"},
+        "vectors": {"$ref": "#/$defs/pin"}
+      }
+    },
+    "evidence": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/evidence"}},
+    "limitations": {"type": "array", "maxItems": 16, "items": {"type": "string", "minLength": 1, "maxLength": 4096}},
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["licence", "provenance", "redistribution"],
+      "properties": {
+        "licence": {"type": "string", "minLength": 1, "maxLength": 256},
+        "provenance": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "redistribution": {"type": "string", "minLength": 1, "maxLength": 40}
+      }
+    },
+    "claims_no": {"type": "array", "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 40}},
+    "approval": {"type": "string", "minLength": 1, "maxLength": 40},
+    "qualification": {"type": "string", "minLength": 1, "maxLength": 40},
+    "authorization": {"type": "string", "minLength": 1, "maxLength": 40}
+  },
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "uri", "version"],
+      "properties": {
+        "uri": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "version": {"type": "string", "minLength": 1, "maxLength": 128},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+        "path": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "size": {"type": "integer", "minimum": 0},
+        "media_type": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decidable_by", "id", "statement"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 80},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "decidable_by": {"type": "string", "minLength": 1, "maxLength": 40}
+      }
+    },
+    "breaking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effect", "version"],
+      "properties": {
+        "version": {"type": "string", "minLength": 1, "maxLength": 80},
+        "effect": {"type": "string", "minLength": 1, "maxLength": 4096}
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sha256", "version"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 240},
+        "version": {"type": "string", "minLength": 1, "maxLength": 80},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1, "maxLength": 40},
+        "pointer": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "note": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "uri": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "version": {"type": "string", "minLength": 1, "maxLength": 128},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+        "path": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "size": {"type": "integer", "minimum": 0},
+        "media_type": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    }
+  }
+}

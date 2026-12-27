@@ -1,0 +1,256 @@
+{
+  "admission": {
+    "basis": "EXTERNAL_NEED_OUTSTANDING",
+    "independent_review": "NOT_RECORDED",
+    "outstanding": [
+      "INDEPENDENT_REVIEW",
+      "RIGHTS_EDITION_PROVENANCE"
+    ],
+    "refusals": [],
+    "scope": "SEMANTICS_ONLY",
+    "state": "PROVISIONAL"
+  },
+  "approval": "NOT_ASSESSED",
+  "authorization": "NOT_IMPLIED",
+  "claims_no": [
+    "APPROVAL",
+    "AUTHORIZATION",
+    "IMPLEMENTATION_CONFORMANCE",
+    "INDEPENDENT_REVIEW",
+    "PRODUCTION_READINESS",
+    "QUALIFICATION",
+    "RIGHTS_CLEARANCE"
+  ],
+  "compatibility": {
+    "adds_fields": [
+      "closed",
+      "dimensions",
+      "edition",
+      "units"
+    ],
+    "breaking": [
+      {
+        "effect": "A unit removed from the table stops resolving for any contract that declared it, so the contract's mandatory semantics become unadmitted rather than approximately admitted.",
+        "version": "2.0.0"
+      }
+    ],
+    "core_precedence": "PRESERVED",
+    "rule": "EXACT_VERSION",
+    "upgrade": "A new registry edition arrives as a new version of this extension key, because a contract that pinned the old edition names bytes the new edition does not carry, and a removed or re-factored unit is a breaking change for the version that carried it rather than a quiet correction."
+  },
+  "dependencies": [],
+  "description": "A closed table of dimensions and unit codes, each unit carrying one exact rational factor to its dimension base, so dimensional equivalence and conversion become decidable over bounded integers instead of being left outside the core checker as specification/core.md section 3 leaves them. The shape, the arithmetic and the vectors are all in this tree and are re-hashed on every run; the rights statement and the edition of the external body whose symbols this transcribes are not, so the state is PROVISIONAL with that need named rather than admitted.",
+  "evidence": [
+    {
+      "kind": "ARTIFACT",
+      "note": "The machine-readable surface every vector in this set is re-run against.",
+      "path": "extensions/schemas/unit-registry.schema.json",
+      "sha256": "6e838eb97f7a70d9981a0c77edb8dda16233d1770ea4d2b7287458db15ecd96f",
+      "size": 3977,
+      "uri": "oaif:artifact/extensions/schemas/unit-registry.schema.json",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "ARTIFACT",
+      "note": "The pinned cases that exercise each declared rule in both directions.",
+      "path": "extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json",
+      "sha256": "40fb283544e40ad3385b52e65d3c740f53047861f0dd5a0f5cf8d459f8927bc1",
+      "size": 5149,
+      "uri": "oaif:artifact/extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The obligation census this record is written against.",
+      "pointer": "specification/core.md:106",
+      "quote": "A registered extension needs a public semantic specification, machine-readable schema, validation rules, deterministic interpretation, compatibility policy, rights and provenance, negative and boundary tests, and an independent approval path."
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "Why a blocked mandatory semantics here is a refusal and not a warning.",
+      "pointer": "specification/core.md:85",
+      "quote": "An unsupported profile, unknown required extension, unresolved reference or unpreservable required mapping blocks admission."
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The criteria document this register pins states the provisional state as the honest reading of today's evidence.",
+      "pointer": "specification/extensions.md:325",
+      "quote": "No extension is `ADMITTED` by this contract candidate:"
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The specification's own statement of the outstanding rights and edition need.",
+      "pointer": "extensions/specifications/unit-registry.md:70",
+      "quote": "symbols above are the ones an external standards body defines, and this repository holds no readable"
+    },
+    {
+      "kind": "TEST",
+      "note": "The committed record is re-admitted from its pins on every suite run.",
+      "pointer": "tests/test_extensions.py::test_unit_registry_record_verifies_every_pinned_artifact"
+    },
+    {
+      "kind": "TEST",
+      "note": "The register census and the blocked-mandatory policy are gated beside this row.",
+      "pointer": "tests/test_extensions.py::test_register_lists_no_admitted_row_and_keeps_the_policy_blocked"
+    }
+  ],
+  "format": "oaif.extension-record/4.0.0",
+  "id": "org.zarc_labs.oaif.ext.unit_registry",
+  "limitations": [
+    "It assigns no dimension to a code this table does not declare, so two contracts naming different spellings of one physical quantity stay different, exactly as the core states.",
+    "It declares no offset, no affine shift and no rounding mode, so a temperature code written in this table never converts to another temperature scale.",
+    "It decides nothing about a value, a member, a transport or an implementation: a payload the pinned schema accepts is a payload, not a measurement and not a qualification of anything.",
+    "It does not establish that a code is correct in any external registry, and the edition it transcribes is not pinned, so a reader cannot compare this table against the upstream document from this tree.",
+    "No review from outside this repository is recorded for any part of it."
+  ],
+  "namespace": {
+    "owner": "ZARC Labs",
+    "prefix": "org.zarc_labs.oaif.ext"
+  },
+  "qualification": "NOT_QUALIFIED",
+  "rights": {
+    "licence": "Apache-2.0",
+    "provenance": "The six dimension names, the base codes and the unit symbols transcribed here are the ones an external standards body defines. This repository holds no readable rights statement, no licence text and no edition pin for that source, so the transcription is recorded as unverified and the need is named beside this record instead of resolved by it.",
+    "redistribution": "EXTERNAL_SOURCE_UNVERIFIED"
+  },
+  "schema": {
+    "media_type": "application/json",
+    "path": "extensions/schemas/unit-registry.schema.json",
+    "sha256": "6e838eb97f7a70d9981a0c77edb8dda16233d1770ea4d2b7287458db15ecd96f",
+    "size": 3977,
+    "uri": "oaif:artifact/extensions/schemas/unit-registry.schema.json",
+    "version": "1.0.0"
+  },
+  "semantics": {
+    "kind": "UNIT_REGISTRY",
+    "law": "Two unit codes are convertible exactly when they are declared under one dimension of this registry, and the conversion of a value is that value multiplied by the numerator and divided by the denominator of the rational formed by dividing the source factor by the target factor, every operand a bounded integer, so no reader's rounding, floating-point result or maths library can decide a conversion differently.",
+    "rules": [
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "unit_registry_closed",
+        "statement": "The payload sets closed to the literal true, so the set of codes a reader admits is the set written in the payload and nothing a reader adds to it. Decided by comparing one field against one literal."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "unit_code_lexical",
+        "statement": "Every unit key and every base code is a code the published core unit-code grammar accepts, referenced from the interface schema rather than restated here. Decided by one string match with no case folding and no trimming."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "unit_dimension_declared",
+        "statement": "A unit is filed under one dimension this payload declares, and each declared dimension names one base code. Decided by set membership over the payload's own keys."
+      },
+      {
+        "decidable_by": "ARITHMETIC",
+        "id": "unit_factor_exact",
+        "statement": "A factor is a pair of integers, each at least one and neither above the largest integer a JSON number carries without ambiguity, so a decimal, a fraction written as text or a zero denominator is refused rather than rounded. Decided by two integer comparisons."
+      },
+      {
+        "decidable_by": "ARITHMETIC",
+        "id": "unit_conversion_exact",
+        "statement": "The conversion between two units of one dimension is the rational formed by dividing one bounded factor pair by the other, and a reader that cannot hold it reports the overflow instead of narrowing the value. Decided by integer multiplication of two bounded pairs."
+      }
+    ]
+  },
+  "specification": {
+    "media_type": "text/markdown",
+    "path": "extensions/specifications/unit-registry.md",
+    "sha256": "5a0f6eec7c32e9dd7aeb2b70c9efbb1d1d901f9b0d50b5b8539692ec3938fb34",
+    "size": 5201,
+    "uri": "oaif:artifact/extensions/specifications/unit-registry.md",
+    "version": "1.0.0"
+  },
+  "title": "Unit registry candidate reference (provisional)",
+  "validation": {
+    "mode": "JSON_SCHEMA_2020_12",
+    "probe": {
+      "closed": true,
+      "dimensions": {
+        "electric_current": {
+          "base_code": "A"
+        },
+        "length": {
+          "base_code": "m"
+        },
+        "luminous_intensity": {
+          "base_code": "cd"
+        },
+        "mass": {
+          "base_code": "kg"
+        },
+        "thermodynamic_temperature": {
+          "base_code": "K"
+        },
+        "time": {
+          "base_code": "s"
+        }
+      },
+      "edition": "oaif.units.candidate.1",
+      "units": {
+        "Mg": {
+          "base_code": "kg",
+          "dimension": "mass",
+          "factor": {
+            "denominator": 1,
+            "numerator": 1000
+          },
+          "relation": "DIVIDE"
+        },
+        "g": {
+          "base_code": "kg",
+          "dimension": "mass",
+          "factor": {
+            "denominator": 1000,
+            "numerator": 1
+          },
+          "relation": "MULTIPLY"
+        },
+        "h": {
+          "base_code": "s",
+          "dimension": "time",
+          "factor": {
+            "denominator": 1,
+            "numerator": 3600
+          },
+          "relation": "MULTIPLY"
+        },
+        "km": {
+          "base_code": "m",
+          "dimension": "length",
+          "factor": {
+            "denominator": 1,
+            "numerator": 1000
+          },
+          "relation": "MULTIPLY"
+        },
+        "min": {
+          "base_code": "s",
+          "dimension": "time",
+          "factor": {
+            "denominator": 1,
+            "numerator": 60
+          },
+          "relation": "MULTIPLY"
+        },
+        "ms": {
+          "base_code": "s",
+          "dimension": "time",
+          "factor": {
+            "denominator": 1000,
+            "numerator": 1
+          },
+          "relation": "MULTIPLY"
+        }
+      }
+    },
+    "vectors": {
+      "media_type": "application/json",
+      "path": "extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json",
+      "sha256": "40fb283544e40ad3385b52e65d3c740f53047861f0dd5a0f5cf8d459f8927bc1",
+      "size": 5149,
+      "uri": "oaif:artifact/extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json",
+      "version": "1.0.0"
+    }
+  },
+  "version": "1.0.0"
+}

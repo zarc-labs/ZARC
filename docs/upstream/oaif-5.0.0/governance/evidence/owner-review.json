@@ -1,0 +1,11 @@
+{
+  "version": "5.0.0",
+  "reviewed_revision": "e5d206a2e6024881d46260b118b42f13722ae4b9",
+  "decision": "APPROVED_FOR_RELEASE_PREPARATION",
+  "scope": "Owner review of the submitted candidate and approval to finish engineering and prepare version 5.0.0.",
+  "source": "Project owner instruction in the release preparation session",
+  "limitations": [
+    "Applies to the reviewed revision only",
+    "Does not substitute for independent review, rights clearance or final authorization of a later revision"
+  ]
+}

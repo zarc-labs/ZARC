@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/projections.schema.json",
+  "title": "OAIF declarative projection fidelity records",
+  "type": "array",
+  "minItems": 25,
+  "items": {
+    "type": "object",
+    "required": [
+      "target",
+      "edition",
+      "source",
+      "projection",
+      "refuse",
+      "loss",
+      "classification",
+      "direction",
+      "required_metadata",
+      "applicable_profiles",
+      "semantic_obligations",
+      "conformance_cases",
+      "assessment",
+      "metadata_schema",
+      "fidelity_basis"
+    ],
+    "properties": {
+      "target": {
+        "type": "string",
+        "minLength": 1
+      },
+      "edition": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "projection": {
+        "type": "string",
+        "minLength": 1
+      },
+      "refuse": {
+        "type": "string",
+        "minLength": 1
+      },
+      "loss": {
+        "type": "string",
+        "minLength": 1
+      },
+      "classification": {
+        "enum": [
+          "EXACT",
+          "CONDITIONAL",
+          "LOSSY",
+          "UNSUPPORTED",
+          "UNASSESSED"
+        ]
+      },
+      "direction": {
+        "enum": [
+          "OAIF_TO_TARGET",
+          "TARGET_TO_OAIF",
+          "BIDIRECTIONAL",
+          "NONE"
+        ]
+      },
+      "required_metadata": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true,
+        "minItems": 4
+      },
+      "applicable_profiles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "semantic_obligations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^OAIF2-[0-9]{3}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "conformance_cases": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true,
+        "minItems": 2
+      },
+      "assessment": {
+        "enum": [
+          "DECLARATIVE_REVIEW_ONLY",
+          "PORTABLE_CASES_RECORDED",
+          "INDEPENDENTLY_ASSESSED"
+        ]
+      },
+      "fidelity_basis": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "metadata_schema": {
+        "type": "object",
+        "required": [
+          "type",
+          "properties",
+          "required",
+          "additionalProperties"
+        ],
+        "properties": {
+          "type": {
+            "const": "object"
+          },
+          "properties": {
+            "type": "object",
+            "minProperties": 4
+          },
+          "required": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "additionalProperties": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  }
+}

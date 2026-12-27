@@ -1,0 +1,1147 @@
+[
+  {
+    "id": "R1-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R1-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      },
+      "unknown": true
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R2-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R2-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "85",
+            "-40"
+          ]
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R3-positive",
+    "operation": "canonical",
+    "input": {
+      "source": "{\"b\":2,\"a\":1}"
+    },
+    "result": "{\"a\":1,\"b\":2}"
+  },
+  {
+    "id": "R3-negative",
+    "operation": "canonical",
+    "input": {
+      "source": "{\"a\":1,\"a\":2}"
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R4-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R4-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "unknown",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R5-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R5-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      },
+      "profiles": [
+        "ai"
+      ]
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R6-positive",
+    "operation": "compose",
+    "input": {
+      "format": "oaif.composition/4.0.0",
+      "id": "org.example.mixed_system",
+      "version": "1.0.0",
+      "description": "Synthetic heterogeneous integration review; no deployment or runtime approval.",
+      "contracts": {
+        "Speed": {
+          "id": "org.example.bench_wheel_speed",
+          "version": "1.0.0",
+          "sha256": "46dde647843da65aa0b3cb88d8cdb14991ed93a235d375f0374effe22938e529"
+        },
+        "Perception": {
+          "id": "org.example.synthetic_detection",
+          "version": "1.0.0",
+          "sha256": "771f685e9e5d142f1cefcb68181564a9e5b8621c4e02560a7787d623638aa776"
+        },
+        "Fleet": {
+          "id": "org.example.fleet_events",
+          "version": "1.0.0",
+          "sha256": "9ad66026140bedc1839004bf6bc5dfb2ba4465ec84f7105d5f293adda157dfe2"
+        },
+        "External": {
+          "id": "org.example.external_observation",
+          "version": "1.0.0",
+          "sha256": "0afaa0310ec331e5a0b1bf8159ed0c839e43d1b744f0e8f0b8471da7661ac738"
+        }
+      },
+      "components": {
+        "Sensor": {
+          "provides": [
+            "Speed"
+          ],
+          "requires": []
+        },
+        "Compute": {
+          "provides": [
+            "Perception"
+          ],
+          "requires": [
+            "Speed"
+          ]
+        },
+        "Gateway": {
+          "provides": [
+            "Fleet"
+          ],
+          "requires": [
+            "Perception",
+            "External"
+          ]
+        },
+        "ExternalProvider": {
+          "provides": [
+            "External"
+          ],
+          "requires": []
+        },
+        "Cloud": {
+          "provides": [],
+          "requires": [
+            "Fleet"
+          ]
+        }
+      },
+      "connections": [
+        {
+          "provider": "Sensor",
+          "consumer": "Compute",
+          "contract": "Speed"
+        },
+        {
+          "provider": "Compute",
+          "consumer": "Gateway",
+          "contract": "Perception"
+        },
+        {
+          "provider": "ExternalProvider",
+          "consumer": "Gateway",
+          "contract": "External"
+        },
+        {
+          "provider": "Gateway",
+          "consumer": "Cloud",
+          "contract": "Fleet"
+        }
+      ]
+    },
+    "result": "RESOLVED"
+  },
+  {
+    "id": "R6-negative",
+    "operation": "compose",
+    "input": {
+      "format": "oaif.composition/4.0.0",
+      "id": "org.example.mixed_system",
+      "version": "1.0.0",
+      "description": "Synthetic heterogeneous integration review; no deployment or runtime approval.",
+      "contracts": {
+        "Speed": {
+          "id": "org.example.bench_wheel_speed",
+          "version": "1.0.0",
+          "sha256": "46dde647843da65aa0b3cb88d8cdb14991ed93a235d375f0374effe22938e529"
+        },
+        "Perception": {
+          "id": "org.example.synthetic_detection",
+          "version": "1.0.0",
+          "sha256": "771f685e9e5d142f1cefcb68181564a9e5b8621c4e02560a7787d623638aa776"
+        },
+        "Fleet": {
+          "id": "org.example.fleet_events",
+          "version": "1.0.0",
+          "sha256": "9ad66026140bedc1839004bf6bc5dfb2ba4465ec84f7105d5f293adda157dfe2"
+        },
+        "External": {
+          "id": "org.example.external_observation",
+          "version": "1.0.0",
+          "sha256": "0afaa0310ec331e5a0b1bf8159ed0c839e43d1b744f0e8f0b8471da7661ac738"
+        }
+      },
+      "components": {
+        "Sensor": {
+          "provides": [
+            "Speed"
+          ],
+          "requires": []
+        },
+        "Compute": {
+          "provides": [
+            "Perception"
+          ],
+          "requires": [
+            "Speed"
+          ]
+        },
+        "Gateway": {
+          "provides": [
+            "Fleet"
+          ],
+          "requires": [
+            "Perception",
+            "External"
+          ]
+        },
+        "ExternalProvider": {
+          "provides": [
+            "External"
+          ],
+          "requires": []
+        },
+        "Cloud": {
+          "provides": [],
+          "requires": [
+            "Fleet"
+          ]
+        }
+      },
+      "connections": [
+        {
+          "provider": "Compute",
+          "consumer": "Gateway",
+          "contract": "Perception"
+        },
+        {
+          "provider": "ExternalProvider",
+          "consumer": "Gateway",
+          "contract": "External"
+        },
+        {
+          "provider": "Gateway",
+          "consumer": "Cloud",
+          "contract": "Fleet"
+        }
+      ]
+    },
+    "result": "UNRESOLVED"
+  },
+  {
+    "id": "R7-positive",
+    "operation": "compare",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.1",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "SAME_DECLARATION"
+  },
+  {
+    "id": "R7-negative",
+    "operation": "compare",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.1",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "0",
+            "40"
+          ]
+        }
+      }
+    },
+    "result": "NOT_PROVEN"
+  },
+  {
+    "id": "R8-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      },
+      "extensions": {
+        "org.example.future_semantics": {
+          "new_kind": "synthetic"
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R8-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      },
+      "extensions": {
+        "bad key": {}
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R9-positive",
+    "operation": "compose",
+    "input": {
+      "format": "oaif.composition/4.0.0",
+      "id": "org.example.mixed_system",
+      "version": "1.0.0",
+      "description": "Synthetic heterogeneous integration review; no deployment or runtime approval.",
+      "contracts": {
+        "Speed": {
+          "id": "org.example.bench_wheel_speed",
+          "version": "1.0.0",
+          "sha256": "46dde647843da65aa0b3cb88d8cdb14991ed93a235d375f0374effe22938e529"
+        },
+        "Perception": {
+          "id": "org.example.synthetic_detection",
+          "version": "1.0.0",
+          "sha256": "771f685e9e5d142f1cefcb68181564a9e5b8621c4e02560a7787d623638aa776"
+        },
+        "Fleet": {
+          "id": "org.example.fleet_events",
+          "version": "1.0.0",
+          "sha256": "9ad66026140bedc1839004bf6bc5dfb2ba4465ec84f7105d5f293adda157dfe2"
+        },
+        "External": {
+          "id": "org.example.external_observation",
+          "version": "1.0.0",
+          "sha256": "0afaa0310ec331e5a0b1bf8159ed0c839e43d1b744f0e8f0b8471da7661ac738"
+        }
+      },
+      "components": {
+        "Sensor": {
+          "provides": [
+            "Speed"
+          ],
+          "requires": []
+        },
+        "Compute": {
+          "provides": [
+            "Perception"
+          ],
+          "requires": [
+            "Speed"
+          ]
+        },
+        "Gateway": {
+          "provides": [
+            "Fleet"
+          ],
+          "requires": [
+            "Perception",
+            "External"
+          ]
+        },
+        "ExternalProvider": {
+          "provides": [
+            "External"
+          ],
+          "requires": []
+        },
+        "Cloud": {
+          "provides": [],
+          "requires": [
+            "Fleet"
+          ]
+        }
+      },
+      "connections": [
+        {
+          "provider": "Sensor",
+          "consumer": "Compute",
+          "contract": "Speed"
+        },
+        {
+          "provider": "Compute",
+          "consumer": "Gateway",
+          "contract": "Perception"
+        },
+        {
+          "provider": "ExternalProvider",
+          "consumer": "Gateway",
+          "contract": "External"
+        },
+        {
+          "provider": "Gateway",
+          "consumer": "Cloud",
+          "contract": "Fleet"
+        }
+      ]
+    },
+    "result": "RESOLVED"
+  },
+  {
+    "id": "R9-negative",
+    "operation": "compose",
+    "input": {
+      "format": "oaif.composition/4.0.0",
+      "id": "org.example.mixed_system",
+      "version": "1.0.0",
+      "description": "Synthetic heterogeneous integration review; no deployment or runtime approval.",
+      "contracts": {
+        "Speed": {
+          "id": "org.example.bench_wheel_speed",
+          "version": "1.0.0",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "Perception": {
+          "id": "org.example.synthetic_detection",
+          "version": "1.0.0",
+          "sha256": "771f685e9e5d142f1cefcb68181564a9e5b8621c4e02560a7787d623638aa776"
+        },
+        "Fleet": {
+          "id": "org.example.fleet_events",
+          "version": "1.0.0",
+          "sha256": "9ad66026140bedc1839004bf6bc5dfb2ba4465ec84f7105d5f293adda157dfe2"
+        },
+        "External": {
+          "id": "org.example.external_observation",
+          "version": "1.0.0",
+          "sha256": "0afaa0310ec331e5a0b1bf8159ed0c839e43d1b744f0e8f0b8471da7661ac738"
+        }
+      },
+      "components": {
+        "Sensor": {
+          "provides": [
+            "Speed"
+          ],
+          "requires": []
+        },
+        "Compute": {
+          "provides": [
+            "Perception"
+          ],
+          "requires": [
+            "Speed"
+          ]
+        },
+        "Gateway": {
+          "provides": [
+            "Fleet"
+          ],
+          "requires": [
+            "Perception",
+            "External"
+          ]
+        },
+        "ExternalProvider": {
+          "provides": [
+            "External"
+          ],
+          "requires": []
+        },
+        "Cloud": {
+          "provides": [],
+          "requires": [
+            "Fleet"
+          ]
+        }
+      },
+      "connections": [
+        {
+          "provider": "Sensor",
+          "consumer": "Compute",
+          "contract": "Speed"
+        },
+        {
+          "provider": "Compute",
+          "consumer": "Gateway",
+          "contract": "Perception"
+        },
+        {
+          "provider": "ExternalProvider",
+          "consumer": "Gateway",
+          "contract": "External"
+        },
+        {
+          "provider": "Gateway",
+          "consumer": "Cloud",
+          "contract": "Fleet"
+        }
+      ]
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R10-positive",
+    "operation": "binding",
+    "input": {
+      "format": "oaif.binding/4.0.0",
+      "id": "org.example.temperature_review",
+      "version": "1.0.0",
+      "status": "review_only",
+      "contract": {
+        "id": "org.example.cabin_temperature",
+        "version": "1.0.0",
+        "sha256": "496316193dac6dbb886ddeeb39a16c6898bb10b45c52f14c8d3ed0146c844314"
+      },
+      "technology": "Unimplemented example mapping",
+      "technology_version": "proposal",
+      "members": {
+        "temperature": {
+          "target": null,
+          "classification": "unsupported",
+          "assumptions": [],
+          "losses": [
+            "No implementation or verification campaign"
+          ],
+          "evidence_refs": []
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R10-negative",
+    "operation": "binding",
+    "input": {
+      "format": "oaif.binding/4.0.0",
+      "id": "org.example.temperature_review",
+      "version": "1.0.0",
+      "status": "review_only",
+      "contract": {
+        "id": "org.example.cabin_temperature",
+        "version": "1.0.0",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "technology": "Unimplemented example mapping",
+      "technology_version": "proposal",
+      "members": {
+        "temperature": {
+          "target": null,
+          "classification": "unsupported",
+          "assumptions": [],
+          "losses": [
+            "No implementation or verification campaign"
+          ],
+          "evidence_refs": []
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R11-positive",
+    "operation": "value",
+    "input": {
+      "format": "oaif.value/4.0.0",
+      "member": "temperature",
+      "value": "41a00000"
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R11-negative",
+    "operation": "value",
+    "input": {
+      "format": "oaif.value/4.0.0",
+      "member": "temperature",
+      "value": "xyz"
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R12-positive",
+    "operation": "gates",
+    "input": {
+      "format": "oaif.contract-release/1",
+      "candidate_version": "5.0.0",
+      "status": "CONTRACT_REVIEW_CANDIDATE",
+      "scope": "OAIF portable interface contracts, declarative bindings, schemas, vectors and offline validation",
+      "gates": {
+        "contract_conformance": "LOCAL_PASS",
+        "binding_catalog_integrity": "LOCAL_PASS",
+        "requirements_traceability": "LOCAL_PASS",
+        "design_baseline_freeze": "FROZEN"
+      },
+      "evidence": {
+        "contract_conformance": "governance/evidence/internal-contract-audit.md",
+        "binding_catalog_integrity": "governance/evidence/internal-contract-audit.md",
+        "requirements_traceability": "governance/evidence/internal-contract-audit.md",
+        "design_baseline_freeze": "governance/inventory-policy.json"
+      },
+      "non_claims": [
+        "OAIF does not own runtime, SDK, driver, hardware, product or deployment qualification.",
+        "OAIF does not claim independent review, legal clearance, external interoperability or protocol compatibility.",
+        "This record is not production authorization for ZARC, ZARC-Studio or any other realization."
+      ]
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R12-negative",
+    "operation": "gates",
+    "input": {
+      "format": "oaif.contract-release/1",
+      "candidate_version": "5.0.0",
+      "status": "CONTRACT_REVIEW_CANDIDATE",
+      "scope": "OAIF portable interface contracts, declarative bindings, schemas, vectors and offline validation",
+      "gates": {
+        "contract_conformance": "LOCAL_PASS",
+        "binding_catalog_integrity": "LOCAL_PASS",
+        "requirements_traceability": "LOCAL_PASS",
+        "design_baseline_freeze": "LOCAL_PASS"
+      },
+      "evidence": {
+        "contract_conformance": "governance/evidence/internal-contract-audit.md",
+        "binding_catalog_integrity": "governance/evidence/internal-contract-audit.md",
+        "requirements_traceability": "governance/evidence/internal-contract-audit.md",
+        "design_baseline_freeze": "governance/inventory-policy.json"
+      },
+      "non_claims": [
+        "OAIF does not own runtime, SDK, driver, hardware, product or deployment qualification.",
+        "OAIF does not claim independent review, legal clearance, external interoperability or protocol compatibility.",
+        "This record is not production authorization for ZARC, ZARC-Studio or any other realization."
+      ]
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R2-unit-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel"
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R4-event-unit-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature_changed": {
+          "kind": "event",
+          "type": "float32",
+          "unit": "Cel"
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R4-stream-unit-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature_samples": {
+          "kind": "stream",
+          "type": "float32",
+          "unit": "Cel"
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R2-alias-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "Temperature",
+          "access": "read"
+        }
+      },
+      "types": {
+        "Temperature": {
+          "kind": "scalar",
+          "base": "float32",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R2-alias-unit-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "Temperature",
+          "access": "read"
+        }
+      },
+      "types": {
+        "Temperature": {
+          "kind": "scalar",
+          "base": "float32",
+          "unit": "Cel"
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R2-widen-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "Temperature",
+          "access": "read",
+          "range": [
+            "-41",
+            "85"
+          ]
+        }
+      },
+      "types": {
+        "Temperature": {
+          "kind": "scalar",
+          "base": "float32",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R2-conflict-negative",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "Temperature",
+          "access": "read",
+          "unit": "K",
+          "range": [
+            "0",
+            "40"
+          ]
+        }
+      },
+      "types": {
+        "Temperature": {
+          "kind": "scalar",
+          "base": "float32",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "REFUSE"
+  },
+  {
+    "id": "R2-narrow-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "Temperature",
+          "access": "read",
+          "range": [
+            "-40",
+            "0"
+          ]
+        }
+      },
+      "types": {
+        "Temperature": {
+          "kind": "scalar",
+          "base": "float32",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R2-boundary-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "0",
+            "0"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R4-event-unit-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature_changed": {
+          "kind": "event",
+          "type": "float32",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R4-stream-unit-positive",
+    "operation": "validate",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature_samples": {
+          "kind": "stream",
+          "type": "float32",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "ACCEPT"
+  },
+  {
+    "id": "R7-identity-positive",
+    "operation": "compare",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.2",
+      "description": "Updated wording for the same cabin temperature property.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "result": "SAME_DECLARATION"
+  },
+  {
+    "id": "R7-removed-negative",
+    "operation": "compare",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.1",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read"
+        }
+      }
+    },
+    "result": "NOT_PROVEN"
+  },
+  {
+    "id": "R7-added-negative",
+    "operation": "compare",
+    "input": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.1",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        },
+        "sample": {
+          "kind": "event",
+          "type": "uint32"
+        }
+      }
+    },
+    "result": "NOT_PROVEN"
+  }
+]

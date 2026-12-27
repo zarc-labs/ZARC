@@ -1,0 +1,203 @@
+{
+  "approval": "NOT_ASSESSED",
+  "authorization": "NOT_IMPLIED",
+  "criteria": {
+    "media_type": "text/markdown",
+    "path": "specification/extensions.md",
+    "sha256": "c636aded56af72f14fd3c644290f722f02f6d2181aea26e5c97767c56022b6ec",
+    "size": 26719,
+    "uri": "oaif:artifact/specification/extensions.md",
+    "version": "4.0.0"
+  },
+  "declines": [
+    {
+      "codes": [
+        "EXECUTABLE_REFERENCE",
+        "REMOTE_RETRIEVAL"
+      ],
+      "id": "delegate_backed_semantics",
+      "kind": "EXECUTABLE",
+      "reason": "An extension whose rules are decided by a program the record names, or whose specification has to be fetched, is refused before its identity is read: this checker runs nothing and retrieves nothing, and a description of semantics that carries an action is not that description."
+    },
+    {
+      "codes": [
+        "VALIDATOR_NOT_DECLARATIVE",
+        "SCHEMA_UNCHECKABLE"
+      ],
+      "id": "host_tool_validation",
+      "kind": "VALIDATOR",
+      "reason": "A validation interface other than one declarative schema is refused, including an adapter to a host tool, so the verdict a reader re-derives does not depend on what that tool happens to do on their machine."
+    },
+    {
+      "codes": [
+        "GRANT_CLAIM",
+        "CLAIMS_INCOMPLETE"
+      ],
+      "id": "self_asserting_grant",
+      "kind": "CLAIM",
+      "reason": "A record or register that asserts an approval, a qualification, a certification or an authorization instead of stating its absence is refused rather than trusted, and a record that omits a required disclaimant is treated as making an incomplete claim."
+    },
+    {
+      "codes": [
+        "IDENTITY_NOT_NAMESPACED",
+        "NAMESPACE_UNDECLARED",
+        "OWNER_DISAGREES"
+      ],
+      "id": "ownerless_key",
+      "kind": "IDENTITY",
+      "reason": "A key outside the published grammar, or one no register namespace claims, or one restating an owner the register does not declare, has no publisher answerable for its semantics, and a name alone is not registration."
+    },
+    {
+      "codes": [
+        "VERSION_IMPRECISE",
+        "VERSION_INCOMPATIBLE"
+      ],
+      "id": "movable_reference",
+      "kind": "VERSION",
+      "reason": "A version token naming a set, a branch or a mood, or a version a record's own compatibility rule excludes, cannot be pinned, so the verdict would follow whatever the reference resolves to next."
+    },
+    {
+      "codes": [
+        "RIGHTS_UNNAMED",
+        "PROVENANCE_IMPRECISE"
+      ],
+      "id": "unprovenanced_transcription",
+      "kind": "RIGHTS",
+      "reason": "Content copied from an external source is admitted only with a named licence expression and a provenance statement naming the edition; copying a table into a repository does not clear its rights, and an unverified source is recorded as an outstanding need."
+    },
+    {
+      "codes": [
+        "ARTIFACT_ESCAPE",
+        "ARTIFACT_ABSENT",
+        "DIGEST_DISAGREES"
+      ],
+      "id": "pin_leaving_the_tree",
+      "kind": "ARTIFACT",
+      "reason": "A pin that names a path outside the admitted tree, a file that is not present, or bytes that no longer hash to the recorded digest leaves a verdict resting on artifacts no reader can check, so the whole claim of verifiability goes with them."
+    },
+    {
+      "codes": [
+        "RULES_EMPTY",
+        "SEMANTICS_NOT_DECIDABLE",
+        "LIMITATIONS_EMPTY",
+        "RULE_UNDECLARED",
+        "RULE_UNEXERCISED",
+        "VECTOR_ABSENT",
+        "VECTOR_DISAGREES"
+      ],
+      "id": "unexercised_or_interpreted_rule",
+      "kind": "SEMANTICS",
+      "reason": "A rule decided by interpretation, a runtime or a person, a declared rule no vector exercises in both directions, or a record stating no limitation is not independently verifiable from repository content, and a rule that only ever succeeds proves nothing."
+    },
+    {
+      "codes": [
+        "DEPENDENCY_CYCLE",
+        "DEPENDENCY_DEPTH",
+        "DEPENDENCY_PIN_DISAGREES",
+        "DEPENDENCY_UNLISTED"
+      ],
+      "id": "graph_with_no_base",
+      "kind": "DEPENDENCY",
+      "reason": "A dependency that is unlisted, not admitted, pinned to other bytes, cyclic or deeper than the declared bound leaves nothing admitted at the base of the chain, so there is nothing for the dependent record's verifiability to rest on."
+    },
+    {
+      "codes": [
+        "EVIDENCE_ABSENT",
+        "EVIDENCE_UNVERIFIABLE",
+        "SPECIFICATION_ABSENT"
+      ],
+      "id": "claim_without_ground",
+      "kind": "EVIDENCE",
+      "reason": "A verdict citing no evidence, or evidence whose pointer leaves the tree, names no defined test function or quotes text that is not in the file it cites, is a claim with no ground under it, which is the failure mode the traceability obligations exist to prevent."
+    },
+    {
+      "codes": [
+        "COMPATIBILITY_UNSTATED",
+        "CORE_PRECEDENCE_OVERRIDE",
+        "IDENTITY_DUPLICATE",
+        "STATE_DISAGREES",
+        "RECORD_SHAPE",
+        "REGISTER_SHAPE",
+        "CRITERIA_DISAGREE"
+      ],
+      "id": "overriding_or_disagreeing_record",
+      "kind": "PRECEDENCE",
+      "reason": "A record that relaxes what the core and the profile oblige, lists one identity twice, contradicts its own declared state, or breaks the closed shape of a record or register is refused: the register's rows have to say one thing each, in one shape, about one artifact."
+    }
+  ],
+  "description": "The census of every extension identity this framework has considered, the namespaces that own them, the policy each namespace is admitted under, the classes of extension this framework declines to admit, and the handling of a document that names something unadmitted. Nothing here is an approval, a qualification, an authorization or a review: the checker re-derives every row from the pinned record bytes on each run, so this file states what the rules decide about semantics and nothing else.",
+  "extensions": [
+    {
+      "canonical_sha256": "543c4e428a9fdc3871f5e2a24c66d9d732bae6762d97e4c021c39d85426a8797",
+      "id": "org.example.oaif.ext.validator_delegate",
+      "path": "extensions/records/org.example.oaif.ext.validator_delegate.json",
+      "refusals": [
+        "EXECUTABLE_REFERENCE"
+      ],
+      "sha256": "14bb99cafae1d899ace9127cfbd97d6aef445fdc745e84c34cbb38571115f0a2",
+      "state": "REJECTED",
+      "uri": "oaif:artifact/extensions/records/org.example.oaif.ext.validator_delegate.json",
+      "version": "1.0.0"
+    },
+    {
+      "canonical_sha256": "cdd00c882675eb1934aeba62ed7426421aec43c4b4762491b6cf43e873f9b08e",
+      "id": "org.zarc_labs.oaif.ext.derived_unit_composition",
+      "path": "extensions/records/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+      "refusals": [],
+      "sha256": "5d410c30624001eb350017c83078a1141016d3cb35dd9b678d4a34c7c0fa1ebb",
+      "state": "PROVISIONAL",
+      "uri": "oaif:artifact/extensions/records/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+      "version": "1.0.0"
+    },
+    {
+      "canonical_sha256": "379cc482eb56f262e2cd5eb866c02249ce67dbfebd3d29d927b8b175813441ed",
+      "id": "org.zarc_labs.oaif.ext.diagnostics_coding",
+      "path": "extensions/records/org.zarc_labs.oaif.ext.diagnostics_coding.json",
+      "refusals": [],
+      "sha256": "ec5742d30d3133278618870d190a11a6fd9c4eaf98c08e645d85cb0cbdc35c7c",
+      "state": "PROVISIONAL",
+      "uri": "oaif:artifact/extensions/records/org.zarc_labs.oaif.ext.diagnostics_coding.json",
+      "version": "1.0.0"
+    },
+    {
+      "canonical_sha256": "b5b14363c5a00338c9f9d1cba65121f354d11d34f7a1161f380d05c6e8d81f14",
+      "id": "org.zarc_labs.oaif.ext.unit_registry",
+      "path": "extensions/records/org.zarc_labs.oaif.ext.unit_registry.json",
+      "refusals": [],
+      "sha256": "edeeb733c5ee4e5a5707ebd9dff710047d86932e1c43b0c1373791b8a1a6fecc",
+      "state": "PROVISIONAL",
+      "uri": "oaif:artifact/extensions/records/org.zarc_labs.oaif.ext.unit_registry.json",
+      "version": "1.0.0"
+    }
+  ],
+  "format": "oaif.extension-register/4.0.0",
+  "independent_review": "NOT_RECORDED",
+  "namespaces": [
+    {
+      "basis": "The publisher namespace this repository's own candidate extension references are filed under, admitted for semantics only and never for a grant, an approval or an implementation statement.",
+      "owner": "ZARC Labs",
+      "policy": "CANDIDATE_REFERENCE",
+      "prefix": "org.zarc_labs.oaif.ext"
+    },
+    {
+      "basis": "A reserved documentation namespace, held so a refused shape can be shown rather than described. It carries no owner assertion and admits no state but a refusal.",
+      "owner": "Reserved documentation prefix",
+      "policy": "ILLUSTRATIVE_REFUSAL",
+      "prefix": "org.example.oaif.ext"
+    }
+  ],
+  "qualification": "NOT_QUALIFIED",
+  "title": "OAIF extension admission register",
+  "unsupported": {
+    "code": "UNSUPPORTED_REQUIRED_EXTENSION",
+    "informational": "PRESERVED",
+    "mandatory": "BLOCKED",
+    "never_read_as": [
+      "ADMITTED",
+      "APPROVED",
+      "IMPLEMENTED",
+      "QUALIFIED",
+      "SUPPORTED"
+    ]
+  }
+}

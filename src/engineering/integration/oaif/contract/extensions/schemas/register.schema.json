@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oaif:artifact/extensions/schemas/register.schema.json",
+  "title": "OAIF extension admission register shape",
+  "description": "The closed shape of extensions/register.json: the machine-readable census of every extension identity this framework has considered, the namespaces that own them, the admission policy each namespace is under, the classes of extension this framework declines to admit, and the handling of a document that names something unadmitted. The register lists verdicts; oaif/extensions.py re-derives them from the pinned record bytes on every read, so this file cannot disagree with the checker without a test going red.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["approval", "authorization", "criteria", "declines", "description", "extensions", "format", "independent_review", "namespaces", "qualification", "title", "unsupported"],
+  "properties": {
+    "format": {"type": "string", "minLength": 1, "maxLength": 80},
+    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "description": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "namespaces": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/namespace"}},
+    "extensions": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/entry"}},
+    "declines": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/decline"}},
+    "unsupported": {"$ref": "#/$defs/unsupported"},
+    "criteria": {"$ref": "oaif:artifact/extensions/schemas/record.schema.json#/$defs/pin"},
+    "approval": {"type": "string", "minLength": 1, "maxLength": 40},
+    "qualification": {"type": "string", "minLength": 1, "maxLength": 40},
+    "authorization": {"type": "string", "minLength": 1, "maxLength": 40},
+    "independent_review": {"type": "string", "minLength": 1, "maxLength": 40}
+  },
+  "$defs": {
+    "namespace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prefix", "owner", "policy", "basis"],
+      "properties": {
+        "prefix": {"type": "string", "minLength": 1, "maxLength": 240},
+        "owner": {"type": "string", "minLength": 1, "maxLength": 240},
+        "policy": {"type": "string", "minLength": 1, "maxLength": 40},
+        "basis": {"type": "string", "minLength": 1, "maxLength": 4096}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonical_sha256", "id", "path", "refusals", "sha256", "state", "uri", "version"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 240},
+        "version": {"type": "string", "minLength": 1, "maxLength": 80},
+        "path": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "uri": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+        "canonical_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+        "state": {"type": "string", "minLength": 1, "maxLength": 40},
+        "refusals": {"type": "array", "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 40}}
+      }
+    },
+    "decline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "reason", "codes"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 80},
+        "kind": {"type": "string", "minLength": 1, "maxLength": 40},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "codes": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 40}}
+      }
+    },
+    "unsupported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "informational", "mandatory", "never_read_as"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1, "maxLength": 40},
+        "mandatory": {"type": "string", "minLength": 1, "maxLength": 40},
+        "informational": {"type": "string", "minLength": 1, "maxLength": 40},
+        "never_read_as": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"type": "string", "minLength": 1, "maxLength": 40}}
+      }
+    }
+  }
+}
