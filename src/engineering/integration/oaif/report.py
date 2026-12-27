@@ -11,7 +11,7 @@ serialization digest that ``contracts`` re-exports from
 """
 from __future__ import annotations
 
-from engineering.integration.oaif_consumer.contracts import sha256_object
+from engineering.local_exchange.serialization import sha256_object
 
 REPORT_SCHEMA = "zarc.oaif-draft-consumer-report/1"
 DRAFT_SCOPE = "DRAFT_CONSUMER_REVIEW"

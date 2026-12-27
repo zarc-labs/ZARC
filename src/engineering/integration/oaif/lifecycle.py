@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 import re
 
-from engineering.integration.oaif_consumer.observation import admit_observation
+from engineering.integration.oaif.observation import admit_observation
 
 MAX_INTEGER = 2**53 - 1
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9._-]{0,63}")

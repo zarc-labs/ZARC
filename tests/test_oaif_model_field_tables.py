@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Differential re-derivation of `engineering.oaif2.model`'s hand-transcribed tables.
+"""Differential re-derivation of `engineering.integration.oaif.model`'s hand-transcribed tables.
 
 `src/engineering/oaif2/model.py` states the OAIF 2.0.0 field structure as 32 module-level
 uppercase constants. Before this file existed, `model.py`'s docstring claimed a test re-derived
 "every field table below from the pinned schema bytes and fails on drift in either direction",
-and no such test existed — nothing in `tests/` imported `engineering.oaif2.model` at all. So the
+and no such test existed — nothing in `tests/` imported `engineering.integration.oaif.model` at all. So the
 one module that documented itself as differentially guarded was the one with no guard: a renamed
 or dropped schema field would have left ZARC reading a stale table in silence.
 
@@ -30,7 +30,7 @@ table or a shape mismatch are refused rather than read as agreement — an instr
 fail is not evidence.
 
 Nothing here reaches outside the repository. The schema bytes come from ZARC's own vendored
-mirror at `docs/upstream/oaif-2.0.0/`, resolved through `engineering.oaif2.authority` so every
+mirror at `docs/upstream/oaif-2.0.0/`, resolved through `engineering.integration.oaif.authority` so every
 read is SHA-256 verified against `docs/governance/oaif-2-0-0-candidate-pin.json` before it is
 parsed: a hand-edited copy raises `DigestMismatch` instead of deriving from the tampered bytes.
 No sibling OAIF checkout is consulted, at import time or in a test method (ZARC defect #1662: an
@@ -49,7 +49,7 @@ import tempfile
 import typing
 import unittest
 
-from engineering.oaif2 import authority, model
+from engineering.integration.oaif import authority, model
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN_PATH = ROOT / "docs" / "governance" / "oaif-2-0-0-candidate-pin.json"

@@ -21,7 +21,7 @@ import hashlib
 import json
 from typing import Any
 
-from engineering.oaif2.yaml_subset import (
+from engineering.integration.oaif.yaml_subset import (
     INT_RX, MAX_BYTES, MAX_DEPTH, MAX_NODES, SAFE_INT, InvalidContract, fail,
     parse_yaml, strict_int,
 )
@@ -190,7 +190,7 @@ def read_json_source(text: str) -> Any:
     It is offered in text form, and without the top-level-object rule
     :func:`load_document` layers on, so the same string can be handed to this parser and
     to the designated read-dialect authority
-    (`engineering.integration.oaif_candidate.source.read_json_source`) and the two verdicts
+    (`engineering.integration.oaif.source.read_json_source`) and the two verdicts
     compared case for case by `tests/test_oaif200_read_dialect_differential.py`. That
     comparison is the point: this package rederives the dialect from the specification on
     purpose, so it is the second opinion, not a caller of the first.

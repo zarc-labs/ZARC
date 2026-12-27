@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Applicator and annotation keywords in the OAIF structural subset.
 
-`engineering.oaif2.validate` refuses a schema that reaches for a keyword it does not
+`engineering.integration.oaif.validate` refuses a schema that reaches for a keyword it does not
 implement, so every keyword added to that subset needs two kinds of proof: that a
 document the grammar admits still validates, and that a document it does not still
 refuses. A keyword implemented only in the accepting direction is a silently widened
@@ -16,9 +16,9 @@ from pathlib import Path
 import json
 import unittest
 
-from engineering.oaif2 import authority
-from engineering.oaif2.crosscheck import crosscheck
-from engineering.oaif2.validate import (ANNOTATION_KEYWORDS, SUPPORTED_KEYWORDS, SchemaError,
+from engineering.integration.oaif import authority
+from engineering.integration.oaif.crosscheck import crosscheck
+from engineering.integration.oaif.validate import (ANNOTATION_KEYWORDS, SUPPORTED_KEYWORDS, SchemaError,
                                         check_schema, schema_keywords, validate)
 
 ROOT = Path(__file__).resolve().parents[1]

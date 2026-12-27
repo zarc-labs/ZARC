@@ -27,7 +27,15 @@ class Tool:
 # python -m engineering quality check-tooling-surface additionally fails on a
 # guarded module that the catalog omits.
 TOOLS = {
-    "contract": Tool("oaif", "engineering.tooling.verification.oaif4_contract", True),
+    # The single OAIF release this build consumes is crosschecked from installed package data:
+    # re-hashed corpus bytes, every vendored example against the schema beside it, then the
+    # interface semantics model.py restates. Replaces the retired `contract` entry that read a
+    # 4.0.0 dialect directory the pinned release no longer contains, and `check_oaif2_contract`,
+    # which crosschecked a 2.0.0 pin through a sibling checkout.
+    "contract": Tool("oaif", "engineering.tooling.verification.check_oaif_contract", True),
+    # "Which OAIF is this build against, and do the bytes agree?" -- the consumer-side counterpart
+    # to `oaif5_vendor --check`, which re-derives the record from the upstream commit.
+    "authority": Tool("oaif", "engineering.tooling.verification.check_oaif_authority", True),
     "assess_stakeholder_needs": Tool("requirements", "engineering.tooling.requirements.assess_stakeholder_needs", True),
     "check_need_review": Tool("requirements", "engineering.tooling.requirements.check_need_review", True),
     "gen_allocation_rules": Tool("requirements", "engineering.tooling.requirements.gen_allocation_rules", True),
@@ -51,26 +59,17 @@ TOOLS = {
     "check_oaif_consumer_review": Tool("verification", "engineering.tooling.verification.check_oaif_consumer_review", True),
     "check_oaif_governed_history": Tool("verification", "engineering.tooling.verification.check_oaif_governed_history", True),
     "check_oaif_numeric": Tool("verification", "engineering.tooling.verification.check_oaif_numeric", True),
-    "check_oaif2_contract": Tool("verification", "engineering.tooling.verification.check_oaif2_contract", True),
-    "check_oaif2_pin": Tool("verification", "engineering.tooling.verification.check_oaif2_pin", True),
-    "oaif200_pin_vectors": Tool("verification", "engineering.tooling.verification.oaif200_pin_vectors", True),
     "oaif_governed_history": Tool("verification", "engineering.tooling.verification.oaif_governed_history", False),
     "oaif_provider_graph_native": Tool("verification", "engineering.tooling.verification.oaif_provider_graph_native", False),
     "oaif_vendor": Tool("verification", "engineering.tooling.verification.oaif_vendor", True),
-    "oaif_candidate_authority": Tool("verification", "engineering.tooling.verification.oaif_candidate_authority", True),
-    "oaif_candidate_vectors": Tool("verification", "engineering.tooling.verification.oaif_candidate_vectors", True),
+    # Re-derives the one authority record this build reads -- `authority.json` and the vendored
+    # corpus behind it -- from the pinned upstream commit. `--check` refuses drift and refuses to
+    # vendor from a dirty checkout, so it is a real command rather than a generator script.
+    "oaif5_vendor": Tool("verification", "engineering.tooling.verification.oaif5_vendor", True),
     # A pointer module, not a command: it carries no `__main__` guard, so the flag says False.
     # It still sits at command-shaped depth under tooling/verification/, which is where the
     # surface gate requires an entry.
     "oaif_revision_authority": Tool("verification", "engineering.tooling.verification.oaif_revision_authority", False),
-    # The read-dialect census, not a command: it carries no `__main__` guard, so the flag says
-    # False. It sits at command-shaped depth under tooling/verification/, which is where the
-    # surface gate requires an entry.
-    "oaif_read_dialect_readers": Tool("verification", "engineering.tooling.verification.oaif_read_dialect_readers", False),
-    # The D-15 format-token census: a real command, because `--write` publishes and `--check`
-    # re-derives docs/governance/oaif-200-format-token-coverage-2026-12-19.json from the vendored
-    # authority. Guarded, so the flag says True.
-    "oaif_format_tokens": Tool("verification", "engineering.tooling.verification.oaif_format_tokens", True),
     # The RI-13 legacy format-token census and adjudication gate: a real command, because it
     # prints the census as JSON and `--check` re-derives the adjudication register at
     # docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json. Guarded, so True.
@@ -80,12 +79,6 @@ TOOLS = {
     # command, because it reports dangling relative links and floating branch citations over
     # tracked sources and publishes the JSON inventory with --json. Guarded, so True.
     "oaif200_reference_sweep": Tool("verification", "engineering.tooling.verification.oaif200_reference_sweep", True),
-    # The cross-repo revision inventory behind residual M15/M20/M21: a real command, because
-    # `--write` publishes and `--check` re-derives
-    # docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json from the tracked tree and the
-    # authority records it pins. Guarded, so True. tests/test_oaif200_cross_repo_inventory.py also
-    # imports check() and build() from it.
-    "oaif200_cross_repo_inventory": Tool("verification", "engineering.tooling.verification.oaif200_cross_repo_inventory", True),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),

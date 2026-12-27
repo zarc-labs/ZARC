@@ -51,7 +51,7 @@ DOUBLE_ESCAPES = {
 
 #: The `specification/core.md:24` obligations this module's own wording refuses, named with
 #: the refusal codes of the designated read-dialect authority
-#: (`engineering.integration.oaif_candidate.source`). The package rederives the dialect on
+#: (`engineering.integration.oaif.source`). The package rederives the dialect on
 #: purpose, so it must not be routed through that module; carrying the same clause and code
 #: is what lets `tests/test_oaif200_read_dialect_differential.py` compare the two verdicts
 #: case for case instead of only comparing that both raised. Where the two disagree about

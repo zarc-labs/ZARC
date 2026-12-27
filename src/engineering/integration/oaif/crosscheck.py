@@ -1,265 +1,249 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Independent recomputation of the pinned OAIF 2.0.0 contract digests.
+"""Independent recomputation over the pinned OAIF 5.0.0 contract release.
 
-The pin's `contract_digests` were produced by the reference implementation
-against a verified clean checkout. This module reproduces each one from scratch
-with ZARC's own restricted parser and canonicalizer, so agreement is evidence
-about the format, not evidence that ZARC can import upstream's code: a producer
-claiming a digest can be checked without trusting the producer or the reference.
+The release publishes schemas, examples and a conformance corpus. This module refuses to take
+any of that on trust and re-derives what it can with ZARC's own restricted reader:
 
-Every pinned artifact byte is separately hash-verified through `authority.py`,
-every pinned document is structurally validated against the pinned schema, and
-each interface is re-checked semantically. The report is per-path, and the exit
-status is nonzero on any divergence or unresolved source — a crosscheck that
-cannot reach the pinned content has not verified anything.
+1. **bytes** -- every path in ``authority.json`` is re-hashed from the vendored corpus, so a
+   silent edit to a schema or a vector is a finding here rather than a changed build.
+2. **structure** -- each vendored example is classified by its own ``format`` token and
+   validated against the vendored schema for that kind, so "the examples satisfy the schemas
+   they ship with" is measured, not inherited from upstream's CI.
+3. **semantics** -- each interface example is re-run through `model.py`'s obligations, which are
+   the parts of `specification/core.md` JSON Schema cannot state.
+4. **authorization** -- the consumer-side dispositions are compared against the pinned upstream
+   gate text, and any affirmative-authorisation word trips a finding.
+
+The report is per-path, and the status is nonzero-equivalent on any divergence, refusal or
+unresolved artifact: a crosscheck that could not read the content has verified nothing, and it
+says so instead of degrading to a pass. Nothing here asserts conformance, admission, approval or
+release eligibility; the corpus and the authority record both disclaim more than this can claim.
 """
 from __future__ import annotations
 
 import hashlib
 from typing import Any
 
-# Submodule imports, not `from engineering.oaif2 import authority`: going through the
-# package facade while __init__ imports this module makes the package and crosscheck a
-# module-level cycle that only resolves by __init__ statement order.
-import engineering.oaif2.authority as authority
-import engineering.oaif2.model as model
-from engineering.oaif2.canonical import digest, load_document
-from engineering.oaif2.validate import validate
+from engineering.integration.oaif import authority as auth
+from engineering.integration.oaif import contracts as surface
+from engineering.integration.oaif.canonical import digest, load_document
 
-REPORT_SCHEMA = "zarc.oaif2.crosscheck/1"
+REPORT_SCHEMA = "zarc.oaif.crosscheck/2"
 PASS = "PASS"
 DIVERGENT = "DIVERGENT"
-UNRESOLVED = authority.UNRESOLVED
-DOCUMENT_KINDS = {
-    "oaif/2.0.0": "interface",
-    "oaif.value/2.0.0": "value",
-    "oaif.binding/2.0.0": "binding",
-    "oaif.composition/2.0.0": "composition",
-    "oaif.review-payload/2.0.0": "review_payload",
-}
+UNRESOLVED = "UNRESOLVED"
 
 
-def _entry(pin: authority.Pin, relative: str, root, cache, fetch) -> dict[str, Any]:
+def _pin_sha256(record: auth.Authority) -> str | None:
     try:
-        resolved = authority.resolve_path(pin, relative, root=root, cache=cache, fetch=fetch)
-    except authority.DigestMismatch as exc:
-        return {"path": relative, "state": DIVERGENT, "reason": str(exc)}
-    except authority.AuthorityError as exc:
-        return {"path": relative, "state": UNRESOLVED, "reason": str(exc)}
-    return {"path": relative, "state": authority.RESOLVED, "source": resolved.source,
-            "sha256": resolved.sha256, "size": resolved.size}
-
-
-def crosscheck(
-    *,
-    pin: authority.Pin | None = None,
-    root=None,
-    cache=None,
-    fetch: bool = False,
-) -> dict[str, Any]:
-    """Recompute every pinned digest and report per-path agreement."""
-    try:
-        record = pin or authority.load_pin()
-    except authority.AuthorityError as exc:
-        return {"schema": REPORT_SCHEMA, "status": UNRESOLVED, "reason": str(exc),
-                "pin": {"path": str(authority.PIN_PATH), "sha256": None},
-                "upstream": {"repository": authority.UPSTREAM_REPOSITORY, "revision": None,
-                             "status": None},
-                "findings": [], "diverged": [], "unresolved": [str(authority.PIN_PATH)],
-                "paths": {}}
-
-    artifacts = {relative: _entry(record, relative, root, cache, fetch)
-                 for relative in record.paths()}
-    unresolved = sorted(path for path, item in artifacts.items() if item["state"] != authority.RESOLVED)
-    if unresolved:
-        return {
-            "schema": REPORT_SCHEMA, "status": UNRESOLVED,
-            "upstream": {"repository": record.repository, "revision": record.revision,
-                         "status": record.status},
-            "pin": {"path": str(record.path), "sha256": _pin_sha256(record)},
-            "findings": list(record.findings),
-            "paths": artifacts,
-            "unresolved": unresolved,
-            "diverged": [],
-            "reason": f"{len(unresolved)} pinned artifact(s) have no verifiable source",
-        }
-
-    sources = {path: item["source"] for path, item in sorted(artifacts.items())}
-    diverged: list[dict[str, Any]] = []
-    checked: dict[str, str] = {}
-    for relative, expected in sorted(record.contract_digests.items()):
-        content = authority.resolve(record, relative, root=root, cache=cache, fetch=fetch)
-        try:
-            computed = digest(load_document(content, relative))
-        except Exception as exc:
-            computed = f"REFUSED {type(exc).__name__}: {exc}"[:200]
-        checked[relative] = computed
-        if computed != expected:
-            diverged.append({"path": relative, "expected": expected, "actual": computed})
-
-    schemas = authority.schemas(record, root=root, cache=cache, fetch=fetch)
-    registry = model.profile_registry(authority.profiles(record, root=root, cache=cache, fetch=fetch))
-    structural: dict[str, list[str]] = {}
-    semantic: dict[str, list[str]] = {}
-    for relative in sorted(record.paths("examples/")):
-        content = authority.resolve(record, relative, root=root, cache=cache, fetch=fetch)
-        document = load_document(content, relative)
-        kind = DOCUMENT_KINDS.get(str(document.get("format")))
-        if kind is None:
-            structural[relative] = [f"unmapped format {document.get('format')!r}"]
-            continue
-        errors = validate(document, schemas[kind], location="$")
-        if errors:
-            structural[relative] = errors
-        if kind == "interface":
-            findings = model.interface_findings(document, registry, allow_unadmitted=True)
-            if findings:
-                semantic[relative] = findings
-
-    gates = authority.gate_comparison(record, root=root, cache=cache, fetch=fetch)
-    identity = record.record["canonical_identity"]
-    status = PASS if not diverged and not structural and not semantic else DIVERGENT
-    return {
-        "schema": REPORT_SCHEMA,
-        "status": status,
-        "pin": {"path": str(record.path), "sha256": _pin_sha256(record),
-                "schema_id": record.record["schema"], "recorded": record.record.get("recorded")},
-        "upstream": {"repository": record.repository, "revision": record.revision,
-                     "status": record.status, "contract_format": record.contract_format,
-                     "candidate_version": record.candidate_version},
-        "canonical_identity": {"representation": identity.get("representation"),
-                               "rfc8785_compatible": identity.get("rfc8785_compatible"),
-                               "implementation": "engineering.oaif2",
-                               "rules": list(identity.get("rules") or [])},
-        "findings": list(record.findings),
-        "artifacts": {"checked": len(artifacts), "verified": len(artifacts) - len(unresolved)},
-        "digests": {"checked": len(checked), "agreed": len(checked) - len(diverged),
-                    "diverged": diverged, "computed": checked,
-                    "expected": {key: record.contract_digests[key]
-                                 for key in sorted(record.contract_digests)}},
-        "structural": {"checked": len(record.paths("examples/")), "invalid": structural},
-        "semantic": {"checked": sum(1 for path in record.contract_digests), "findings": semantic},
-        "profiles": {"format": "oaif.profiles/2", "core": "implicit",
-                     "declared": sorted(registry), "obligations": {
-                         name: list(registry[name].required_facets) for name in sorted(registry)}},
-        "gates": {"divergent": gates["divergent"], "only_upstream": gates["only_upstream"],
-                  "only_pin": gates["only_pin"], "consumer_cutover": record.gate("consumer_cutover"),
-                  "release_authorization": record.gate("release_authorization"),
-                  "normative_admission": record.gate("normative_admission")},
-        "sources": sources,
-        "unresolved": unresolved,
-        "diverged": [item["path"] for item in diverged],
-    }
-
-
-def _pin_sha256(pin: authority.Pin) -> str | None:
-    try:
-        return hashlib.sha256(pin.path.read_bytes()).hexdigest()
+        return hashlib.sha256(record.path.read_bytes()).hexdigest()
     except OSError:
         return None
 
 
-def authority_report(
-    *,
-    pin: authority.Pin | None = None,
-    root=None,
-    cache=None,
-    fetch: bool = False,
-    materialize: bool = False,
-) -> dict[str, Any]:
+def authority_report(*, record: auth.Authority | None = None) -> dict[str, Any]:
     """Pin identity, per-artifact resolution state and gate agreement.
 
-    This is the check that answers "is the pinned authority reachable and
-    self-consistent" without recomputing contract digests, and it is the only
-    place the revision-keyed cache is written.
+    Answers "is the pinned authority reachable and self-consistent" without re-validating any
+    document, which is the check a packaging gate wants and the one that used to be the only
+    reason a sibling checkout had to exist.
     """
     try:
-        record = pin or authority.load_pin()
-    except authority.AuthorityError as exc:
+        loaded = record or auth.authority()
+    except auth.AuthorityError as exc:
         return {"schema": REPORT_SCHEMA, "status": UNRESOLVED, "reason": str(exc),
-                "pin": {"path": str(authority.PIN_PATH), "sha256": None},
-                "upstream": {"repository": authority.UPSTREAM_REPOSITORY, "revision": None,
+                "record": {"path": str(auth.AUTHORITY_PATH), "sha256": None},
+                "upstream": {"repository": auth.UPSTREAM_REPOSITORY, "commit": None,
                              "status": None},
-                "findings": [], "artifacts": {"checked": 0, "verified": 0},
-                "paths": {}, "unresolved": [str(authority.PIN_PATH)], "materialized": None}
-    written = None
-    if materialize:
-        try:
-            written = sorted(item.path for item in authority.materialize(
-                record, cache=cache, root=root, fetch=fetch))
-        except authority.AuthorityError as exc:
-            return {**authority_report(pin=record, root=root, cache=cache, fetch=fetch),
-                    "status": UNRESOLVED, "reason": str(exc), "materialized": None}
-    artifacts = {relative: _entry(record, relative, root, cache, fetch)
-                 for relative in record.paths()}
-    blocked = sorted(path for path, item in artifacts.items() if item["state"] != authority.RESOLVED)
-    try:
-        gates = authority.gate_comparison(record, root=root, cache=cache, fetch=fetch)
-    except authority.AuthorityError as exc:
-        gates = {"error": str(exc), "divergent": [], "only_pin": [], "only_upstream": []}
-        blocked.append("governance/release-gates.json")
+                "artifacts": {"checked": 0, "verified": 0}, "paths": {},
+                "unresolved": [str(auth.AUTHORITY_PATH)], "authorization": {}, "gates": {}}
+    corpus = auth.verify_corpus(auth=loaded)
+    gates = auth.gate_comparison(auth=loaded)
+    status = PASS if corpus["status"] == "PASS" and not gates["divergent"] and not loaded.findings \
+        else DIVERGENT if gates["divergent"] or loaded.findings else UNRESOLVED
     return {
         "schema": REPORT_SCHEMA,
-        "status": PASS if not blocked else (DIVERGENT if gates.get("divergent") else UNRESOLVED),
-        "pin": {"path": str(record.path), "sha256": _pin_sha256(record),
-                "schema_id": record.record["schema"], "recorded": record.record.get("recorded")},
-        "upstream": {"repository": record.repository, "revision": record.revision,
-                     "status": record.status, "candidate_version": record.candidate_version,
-                     "contract_format": record.contract_format},
-        "findings": list(record.findings),
-        "cache": {"root": str(cache or authority.default_cache_root()),
-                  "revision_dir": str(authority.cache_dir(record.revision, cache))},
-        "artifacts": {"checked": len(artifacts),
-                      "verified": sum(1 for item in artifacts.values()
-                                      if item["state"] == authority.RESOLVED)},
-        "paths": artifacts,
-        "materialized": sorted(written) if written is not None else None,
-        "gates": {"divergent": gates.get("divergent", []),
-                  "only_upstream": gates.get("only_upstream", []),
-                  "only_pin": gates.get("only_pin", []),
-                  "upstream_status": gates.get("upstream_status"),
-                  "pin_status": record.status},
-        "authorization": {name: record.gates[name] for name in sorted(record.gates)},
-        "unresolved": sorted(set(blocked)),
+        "status": status,
+        "record": {"path": str(loaded.path), "sha256": _pin_sha256(loaded)},
+        "upstream": {"repository": loaded.repository, "commit": loaded.commit,
+                     "tree": loaded.tree, "status": gates["upstream_status"],
+                     "release": loaded.release, "interface_format": loaded.interface_format,
+                     "profile": loaded.profile, "profile_version": loaded.profile_version},
+        "limits": dict(loaded.limits),
+        "findings": list(loaded.findings),
+        "artifacts": corpus["counts"],
+        "paths": corpus["paths"],
+        "unresolved": corpus["unresolved"],
+        "gates": gates,
+        "authorization": dict(loaded.authorization),
+        "scope": loaded.scope,
     }
+
+
+def crosscheck(*, record: auth.Authority | None = None) -> dict[str, Any]:
+    """Re-hash the pinned corpus, re-validate every example, re-run the interface semantics."""
+    loaded = record or auth.authority()
+    base = authority_report(record=loaded)
+    if base["status"] == UNRESOLVED:
+        return {**base,
+                "digests": {"checked": 0, "computed": {}, "refused": {}, "not_documents": {},
+                            "published_expectation": "NOT_REACHED"},
+                "structural": {"checked": 0, "invalid": {}},
+                "semantic": {"checked": 0, "findings": {}, "scope": "not reached"}}
+
+    # Every executable contract document is canonicalised from its own bytes and the result
+    # recorded, so a report names what was measured rather than restating an expectation it never
+    # compared. Two classes of executed path are not contract documents and are reported as
+    # themselves instead: a README beside a corpus directory, and a published case list whose
+    # top level is a JSON array (`bindings/projections.json`, `conformance/semantic-cases.json`,
+    # `conformance/evolution-cases.json`), which the read dialect refuses as a document.
+    computed: dict[str, str] = {}
+    refused: dict[str, str] = {}
+    not_documents: dict[str, str] = {}
+    for relative in loaded.executed_paths:
+        if not relative.endswith((".json", ".yaml", ".yml")):
+            not_documents[relative] = "not a document extension"
+            continue
+        try:
+            value = load_document(auth.artifact_bytes(relative, auth=loaded), relative)
+        except Exception as exc:
+            detail = f"{type(exc).__name__}: {exc}"[:200]
+            if "top-level document must be an object" in detail:
+                not_documents[relative] = "JSON array at the top level; a case list, not a document"
+            else:
+                refused[relative] = detail
+            continue
+        computed[relative] = digest(value)
+
+    structural: dict[str, list[str]] = {}
+    semantic: dict[str, list[str]] = {}
+    checked = 0
+    for relative in loaded.paths("examples/"):
+        if not relative.endswith((".json", ".yaml", ".yml")):
+            continue
+        try:
+            document = auth.document(relative, auth=loaded)
+        except Exception as exc:
+            structural[relative] = [f"unreadable: {type(exc).__name__}: {exc}"[:180]]
+            continue
+        checked += 1
+        admission = surface.validate_declaration(document)
+        if admission["status"] == "REFUSED":
+            structural[relative] = admission["errors"]
+        elif admission["status"] == "INVALID":
+            structural[relative] = admission["errors"]
+        elif admission["findings"]:
+            semantic[relative] = admission["findings"]
+
+    divergent = sorted(base["unresolved"])
+    status = PASS if not divergent and not structural and not semantic and not refused \
+        else DIVERGENT
+    return {
+        "schema": REPORT_SCHEMA,
+        "status": status,
+        "record": base["record"],
+        "upstream": base["upstream"],
+        "limits": base["limits"],
+        "findings": base["findings"],
+        "artifacts": base["artifacts"],
+        "digests": {"checked": len(computed), "refused": refused, "computed": computed,
+                    "not_documents": not_documents,
+                    # The release publishes canonical digests for the 35 conformance vectors, which
+                    # `conformance.py` scores, and no per-file canonical digest map for the rest of
+                    # the corpus. So these values are reported as measured, not scored against a
+                    # published expectation that does not exist.
+                    "published_expectation": "NOT_PUBLISHED_FOR_CORPUS_FILES"},
+        "structural": {"checked": checked, "invalid": structural},
+        "semantic": {"checked": checked, "findings": semantic,
+                     "scope": "interface documents only; other kinds are structural"},
+        "gates": base["gates"],
+        "authorization": base["authorization"],
+        "unresolved": divergent,
+        "diverged": [path for path in divergent],
+        "conformance_claim": "NONE",
+    }
+
+
+def render_authority(report: dict[str, Any]) -> str:
+    """Human-readable form of an :func:`authority_report`, which has no document legs.
+
+    Separate from :func:`render` on purpose: an authority report says nothing about structural or
+    semantic validity, and sharing a renderer is how a bytes-only pass starts being read as a
+    contract pass.
+    """
+    if "upstream" not in report:
+        return "\n".join([f"OAIF authority: {report['status']}",
+                          f"  record       {report['record']['path']}",
+                          f"  reason       {report.get('reason', 'the record is unreadable')}",
+                          f"  unresolved   {', '.join(report['unresolved']) or 'none'}"])
+    upstream = report["upstream"]
+    counts = report["artifacts"]
+    lines = [
+        f"OAIF authority: {report['status']}",
+        f"  record       {report['record']['path']}",
+        f"  upstream     {upstream['repository']}@{upstream['commit']}",
+        f"  tree         {upstream['tree']}",
+        f"  release      {upstream['release']} (interface {upstream['interface_format']}, "
+        f"profile {upstream['profile']}@{upstream['profile_version']})",
+        f"  upstream     {upstream['status']}",
+        f"  limits       source_bytes={report['limits']['source_bytes']} "
+        f"json_depth={report['limits']['json_depth']} "
+        f"json_nodes={report['limits']['json_nodes']}",
+        f"  artifacts    {counts.get('verified')}/{counts.get('pinned')} verified, "
+        f"{counts.get('not_shipped', 0)} not shipped, {len(report['unresolved'])} unresolved",
+        f"  cutover      {report['authorization'].get('consumer_cutover')}",
+        f"  admission    {report['authorization'].get('normative_admission')}",
+        f"  rights       {report['authorization'].get('rights_clearance')}",
+        f"  review       {report['authorization'].get('independent_review')}",
+        f"  scope        {report['scope']}",
+    ]
+    for path in report["unresolved"]:
+        lines.append(f"  UNRESOLVED   {path}")
+    for finding in report["findings"]:
+        lines.append(f"  NOTE         {finding}")
+    return "\n".join(lines)
 
 
 def render(report: dict[str, Any]) -> str:
     if "artifacts" not in report:
-        lines = [f"OAIF 2.0.0 crosscheck: {report['status']}",
-                 f"  pin           {report['pin']['path']}",
-                 f"  upstream      {report['upstream']['repository']}"
-                 f"@{report['upstream']['revision']}",
-                 f"  reason        {report.get('reason', 'no verifiable pinned content')}",
-                 f"  unresolved    {', '.join(report['unresolved']) or 'none'}"]
-        return "\n".join(lines)
+        return "\n".join([
+            f"OAIF {report['schema']} crosscheck: {report['status']}",
+            f"  record          {report['record']['path']}",
+            f"  reason          {report.get('reason', 'the authority record is unreadable')}",
+            f"  unresolved      {', '.join(report['unresolved']) or 'none'}"])
+    upstream = report["upstream"]
     lines = [
-        f"OAIF 2.0.0 crosscheck: {report['status']}",
-        f"  pin           {report['pin']['path']}",
-        f"  upstream      {report['upstream']['repository']}@{report['upstream']['revision']}",
-        f"  candidate     {report['upstream'].get('candidate_version')} "
-        f"({report['upstream']['status']})",
-        f"  artifacts     {report['artifacts']['verified']}/{report['artifacts']['checked']} verified",
-        f"  digests       {report['digests']['agreed']}/{report['digests']['checked']} agreed",
-        f"  structural    {report['structural']['checked'] - len(report['structural']['invalid'])}"
+        f"OAIF crosscheck: {report['status']}",
+        f"  record          {report['record']['path']}",
+        f"  upstream        {upstream['repository']}@{upstream['commit']}",
+        f"  release         {upstream['release']} (interface {upstream['interface_format']}, "
+        f"profile {upstream['profile']}@{upstream['profile_version']})",
+        f"  upstream status {upstream['status']}",
+        f"  artifacts       {report['artifacts'].get('verified')}/"
+        f"{report['artifacts'].get('pinned')} verified",
+        f"  canonicalised   {len(report['digests']['computed'])} document(s), "
+        f"{len(report['digests']['refused'])} refused, "
+        f"{len(report['digests'].get('not_documents') or {})} non-documents",
+        f"  structural      {report['structural']['checked'] - len(report['structural']['invalid'])}"
         f"/{report['structural']['checked']} valid",
-        f"  semantic      {report['semantic']['checked'] - len(report['semantic']['findings'])}"
+        f"  semantic        {report['semantic']['checked'] - len(report['semantic']['findings'])}"
         f"/{report['semantic']['checked']} clean",
-        f"  consumer      cutover={report['gates']['consumer_cutover']} "
-        f"release={report['gates']['release_authorization']}",
+        f"  consumer        cutover={report['authorization'].get('consumer_cutover')} "
+        f"admission={report['authorization'].get('normative_admission')} "
+        f"rights={report['authorization'].get('rights_clearance')}",
     ]
-    for path in report["diverged"]:
-        entry = next(item for item in report["digests"]["diverged"] if item["path"] == path)
-        lines.append(f"  DIVERGED      {path}: expected {entry['expected'][:16]}... "
-                     f"got {entry['actual'][:16]}...")
-    for path, errors in report["structural"]["invalid"].items():
+    for path, error in sorted(report["digests"]["refused"].items()):
+        lines.append(f"  REFUSED       {path}: {error}")
+    for path, errors in sorted(report["structural"]["invalid"].items()):
         lines.append(f"  INVALID       {path}: {errors[0]}")
-    for path, findings in report["semantic"]["findings"].items():
+    for path, findings in sorted(report["semantic"]["findings"].items()):
         lines.append(f"  SEMANTIC      {path}: {findings[0]}")
+    for path in report["unresolved"]:
+        lines.append(f"  UNRESOLVED    {path}")
     for finding in report["findings"]:
         lines.append(f"  NOTE          {finding}")
     return "\n".join(lines)
 
 
-__all__ = ["DIVERGENT", "DOCUMENT_KINDS", "PASS", "REPORT_SCHEMA", "UNRESOLVED",
-           "authority_report", "crosscheck", "render"]
+__all__ = ["DIVERGENT", "PASS", "REPORT_SCHEMA", "UNRESOLVED", "authority_report", "crosscheck",
+           "render", "render_authority"]

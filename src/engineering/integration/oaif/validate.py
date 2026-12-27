@@ -41,7 +41,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from engineering.oaif2.canonical import canonical
+from engineering.integration.oaif.canonical import canonical
 
 SUPPORTED_KEYWORDS = frozenset(
     {
@@ -58,6 +58,21 @@ SUPPORTED_KEYWORDS = frozenset(
 #: weakened by this module, it is using a keyword that means nothing to any
 #: validator.
 ANNOTATION_KEYWORDS = frozenset({"$comment", "default", "description", "title"})
+
+#: Vendor-extension members the pinned OAIF 5.0.0 schemas actually declare. Draft 2020-12
+#: assigns an unrecognised keyword no assertion meaning, so these carry the same posture as
+#: `ANNOTATION_KEYWORDS`: accepted, carried, never enforced.
+#:
+#: They are enumerated one by one rather than matched on the `x-` prefix deliberately. A prefix
+#: rule would silently admit any future `x-oaif-*` member, which is exactly the failure this
+#: module was written to refuse — a schema reaching for a keyword this validator does not
+#: implement. With an explicit list, an added extension keyword fails closed as a `SchemaError`
+#: and has to be read before it is carried.
+#: `tests/test_oaif_validate_keywords.py` re-derives this set from the vendored schema bytes and
+#: fails on drift in both directions, so the list cannot quietly grow stale in either direction.
+#: Measured at the pinned commit: both appear once, at the root of
+#: `schemas/interface.schema.json`, and no 5.0.0 specification text gives either a constraint.
+UPSTREAM_EXTENSION_KEYWORDS = frozenset({"x-oaif-grammar-identity", "x-oaif-normative-status"})
 
 _PRIMITIVES = {
     "object": dict,
@@ -147,7 +162,7 @@ def check_schema(schema: Any, location: str = "$") -> None:
     if not isinstance(schema, dict):
         raise SchemaError(f"{location}: schema must be an object or boolean")
     for keyword in sorted(schema):
-        if keyword not in SUPPORTED_KEYWORDS:
+        if keyword not in SUPPORTED_KEYWORDS and keyword not in UPSTREAM_EXTENSION_KEYWORDS:
             raise SchemaError(f"{location}: unsupported keyword {keyword!r}")
     _schema_type(schema, location)
     if "items" in schema:

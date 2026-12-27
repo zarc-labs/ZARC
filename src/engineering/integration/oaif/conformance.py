@@ -31,10 +31,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-from engineering.oaif2.canonical import (
+from engineering.integration.oaif import authority as _authority
+from engineering.integration.oaif.canonical import (
     InvalidContract, canonical, fail, no_number, read_yaml_source, scan_json_depth, strict_int,
     unique_dict,
 )
+
+#: The corpus lives beside this module and its digest rows live in `authority.json`; both are
+#: owned by `authority.py` so there is one statement of where the pinned bytes are.
+CONTRACT = _authority.CONTRACT
 
 #: `conformance/manifest.json` `profile` -- the dialect this corpus measures.
 PROFILE = "oaif-canonical-json/1"
@@ -50,9 +55,7 @@ NORMALIZATION_RULES = [
 #: Every published refusal is attributed to this stage; the corpus does not distinguish the legs.
 REFUSAL_STAGE = "read-or-canonicalise"
 
-HOME = Path(__file__).resolve().parent
-CONTRACT = HOME / "contract"
-AUTHORITY_PATH = HOME / "authority.json"
+HOME = _authority.HOME
 
 
 class CorpusError(RuntimeError):
@@ -66,7 +69,12 @@ def _load(path: Path) -> bytes:
 
 
 def authority() -> dict[str, Any]:
-    return json.loads(_load(AUTHORITY_PATH).decode("utf-8"))
+    """The pinned record, read through the package's single authority module.
+
+    Re-read from disk on every call: a runner that cached the record could report drift it had
+    already been shown.
+    """
+    return _authority.load().record
 
 
 def source_text(relpath: str) -> str:

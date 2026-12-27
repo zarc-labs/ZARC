@@ -18,10 +18,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from engineering.oaif2 import authority
-from engineering.oaif2.canonical import canonical, canonical_file, digest
-from engineering.oaif2.validate import validate
-from engineering.oaif2.yaml_subset import InvalidContract, parse_yaml
+from engineering.integration.oaif import authority
+from engineering.integration.oaif.canonical import canonical, canonical_file, digest
+from engineering.integration.oaif.validate import validate
+from engineering.integration.oaif.yaml_subset import InvalidContract, parse_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN_PATH = ROOT / "docs" / "governance" / "oaif-2-0-0-candidate-pin.json"

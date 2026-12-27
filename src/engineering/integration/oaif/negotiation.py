@@ -25,7 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from engineering.integration.oaif_consumer.observation import (
+from engineering.integration.oaif.observation import (
     ENVELOPE_CONTRACT, admit_envelope,
 )
 

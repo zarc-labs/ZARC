@@ -127,7 +127,7 @@ def project_clock(projection):
     """Map a clock-quality outcome to an envelope clock object, or ``None``.
 
     ``projection`` is a ``(quality, reference_ms, uncertainty_us)`` triple as
-    produced by :mod:`engineering.integration.oaif_consumer.lifecycle`. LOST
+    produced by :mod:`engineering.integration.oaif.lifecycle`. LOST
     yields a bare ``{"quality": "lost"}`` with no timestamp or uncertainty;
     INVALID (``None`` quality) yields ``None``.
     """

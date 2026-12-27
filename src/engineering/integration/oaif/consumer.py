@@ -1,101 +1,94 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Top-level draft OAIF consumer facade for ZARC (Programme E02).
+"""Top-level OAIF consumer facade for ZARC (Programme E02).
 
-:class:`OaifConsumer` ties together contract-surface resolution, observation
-handling, lifecycle behaviour and negotiation against the draft profile. It is
-a DRAFT, NON-NORMATIVE, consumer-scope scaffold. It never claims qualified-
-consumer status or normative admission; OAIF normative admission is PENDING
-(Programme D).
+:class:`OaifConsumer` ties together pinned-surface resolution, observation handling,
+lifecycle behaviour and negotiation. It is a consumer-scope scaffold over a contract release
+that upstream itself records as a review candidate, so it never claims qualified-consumer
+status, normative admission, cutover or conformance.
 
-Authority resolution is pin-verified (migration decision D3). The consumer no
-longer degrades when the sibling OAIF checkout is absent: ``resolve_pin_verified_root``
-resolves against ``docs/governance/oaif-2-0-0-candidate-pin.json``, the sibling
-checkout is only a cache whose bytes must hash to the pin's recorded digests,
-and an absent, unreadable, malformed or mismatched authority yields an explicit
-named UNRESOLVED state rather than a soft skip. A refusal stays a refusal:
-nothing is fabricated and no unverified sibling content is served.
+Authority resolution is the pinned record, not a checkout. The consumer resolves
+`authority.json`, hash-verifies the vendored corpus behind it, and reports an explicit
+`UNRESOLVED` state when anything disagrees. There is no sibling directory to fall back on and
+no degraded skip to mistake for an answer: a refusal names the paths that failed. Absence of
+verification is never reported as success, and no unverified content is served.
 
-All work is in-process; no network, no installs, no physical qualification.
+All work is in-process over installed package data: no network, no installs, no sibling
+checkout, no physical qualification.
 
-Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-19. Agent-authored; no
-reviewer, approver or review date is recorded and none was supplied.
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-19. Agent-authored; no reviewer, approver or
+review date is recorded and none was supplied.
 """
 from __future__ import annotations
 
-from engineering.integration.oaif_consumer.contracts import (
-    ENVELOPE_CONTRACT,
-    OBSERVATION_CONTRACT,
+from engineering.integration.oaif import authority as auth
+from engineering.integration.oaif.contracts import (
     candidate_comparison,
     load_surface,
-    resolve_pin_verified_root,
+    surface_findings,
 )
-from engineering.integration.oaif_consumer.negotiation import (
+from engineering.integration.oaif.negotiation import (
     consumer_endpoint,
     negotiate_admission,
     registry_pins,
 )
-from engineering.integration.oaif_consumer.observation import (
+from engineering.integration.oaif.observation import (
+    ENVELOPE_CONTRACT,
+    OBSERVATION_CONTRACT,
     admit_envelope,
     admit_observation,
 )
-from engineering.integration.oaif_consumer.report import draft_markers, draft_report
+from engineering.integration.oaif.report import draft_markers, draft_report
 
 
 class OaifConsumer:
-    """A draft, non-normative typed interface adapter for OAIF contracts."""
+    """A non-normative typed interface adapter over the pinned OAIF release."""
 
-    def __init__(self, root=None):
-        self.surface = load_surface(root)
+    def __init__(self, *, verify: bool = True):
+        self.surface = load_surface(verify=verify)
         self.available = self.surface.get("status") == "AVAILABLE"
         self.skip_reason = None if self.available else self.surface.get("reason")
-        # Authority resolution is separate from DRAFT surface resolution and is
-        # never satisfied by an unverified sibling checkout.
-        self.pin_resolution = resolve_pin_verified_root(root)
+        self.findings = list(surface_findings(self.surface))
 
     @property
     def resolution_status(self) -> str:
-        """The named pin-verified resolution state (RESOLVED or UNRESOLVED_*)."""
-        return self.pin_resolution.get("state")
+        """The named resolution state of the pinned authority."""
+        return "RESOLVED" if self.available else "UNRESOLVED"
 
     @property
     def unresolved(self) -> bool:
-        """True when the authority record is absent, malformed or mismatched."""
-        return not self.pin_resolution.get("resolved")
+        """True when the authority record or the corpus behind it does not verify."""
+        return not self.available
 
     @property
     def status(self) -> str:
-        # Absence is an explicit unresolved failure, not a degraded skip.
-        if self.unresolved:
-            return "UNRESOLVED"
-        return "AVAILABLE" if self.available else "SKIPPED"
+        # Absence of verification is an explicit unresolved state, not a degraded skip.
+        return "AVAILABLE" if self.available else "UNRESOLVED"
 
-    # --- observation handling (always available; typed local adapters) ---
+    # --- observation handling (typed local adapters, always available) ---
     def admit_observation(self, record) -> bool:
         return admit_observation(record)
 
     def admit_envelope(self, record) -> bool:
         return admit_envelope(record)
 
-    # --- negotiation against the draft profile ---
+    # --- negotiation ---
     def declare_endpoint(self, contract=ENVELOPE_CONTRACT, revision="1.0.0", *,
                          offered=("observation-admission",), required=()):
-        """Declare this consumer's endpoint for a draft contract, or SKIP."""
+        """Declare this consumer's endpoint for a contract, or the reason it cannot."""
         return consumer_endpoint(self.surface, contract, revision,
                                  offered=offered, required=required)
 
     def negotiate_with_peer(self, peer, *, contract=ENVELOPE_CONTRACT):
-        """Negotiate a peer endpoint against this consumer's draft declaration.
+        """Negotiate a peer endpoint against this consumer's declaration.
 
-        Returns a marked draft report. When the DRAFT surface is unavailable the
-        result is an explicit UNRESOLVED refusal naming both the surface reason
-        and the authority resolution state; no negotiation is fabricated.
+        When the pinned surface does not verify, the result is an explicit UNRESOLVED refusal
+        naming the reason; no negotiation is fabricated from an unreadable authority.
         """
         if not self.available:
             return draft_report("negotiation", {
                 "status": "UNRESOLVED",
                 "reason": self.skip_reason,
                 "resolution_status": self.resolution_status,
-                "resolution_reason": self.pin_resolution.get("reason"),
                 "contract": contract,
             })
         endpoint, reason = self.declare_endpoint(contract)
@@ -118,58 +111,41 @@ class OaifConsumer:
             }),
         })
 
-    # --- candidate comparison ---
-    def compare_candidate(self):
-        return candidate_comparison(self.surface)
+    # --- release comparison ---
+    def compare_candidate(self, other_surface=None):
+        """Compare this build's surface against another surface report."""
+        return candidate_comparison(self.surface,
+                                    other_surface if other_surface is not None else self.surface)
 
     # --- aggregate review ---
     def review(self):
-        """Aggregate a marked draft review of the consumer's current state."""
+        """Aggregate a marked review of the consumer's current state."""
         endpoint, endpoint_reason = self.declare_endpoint()
+        record = auth.authority()
         payload = {
             "surface_status": self.surface.get("status"),
             "surface_reason": self.surface.get("reason"),
-            "oaif_root": self.surface.get("oaif_root"),
-            "oaif_commit": self.surface.get("oaif_commit"),
-            "contracts": sorted(self.surface.get("contracts", {})),
+            "release": record.release,
+            "interface_format": record.interface_format,
+            "profile": {"id": record.profile, "version": record.profile_version},
+            "source_commit": record.commit,
+            "source_tree": record.tree,
+            "pinned_paths": len(record.files),
+            "schemas": sorted(self.surface.get("contracts", {})),
             "endpoint_declared": endpoint is not None,
             "endpoint_reason": endpoint_reason,
             "resolution_status": self.resolution_status,
-            "authority_resolution": self._authority_resolution_record(),
-            "candidate_comparison": self.compare_candidate(),
-            "pending_prerequisites": [
-                "Programme D OAIF normative admission (PENDING)",
-                "Qualified-consumer status (NOT CLAIMED; scaffold evolves toward it)",
-                "OAIF 2.0.0 candidate pin record (depends on PR #1535 landing)",
+            "findings": list(self.findings),
+            "release_comparison": self.compare_candidate(),
+            "authorization": dict(record.authorization),
+            "open_prerequisites": [
+                "normative admission (NOT_APPROVED)",
+                "consumer cutover (NOT_AUTHORIZED)",
+                "rights clearance (NOT_RECORDED)",
+                "independent review (NOT_RUN)",
             ],
         }
         return draft_report("consumer-review", payload)
 
-    def _authority_resolution_record(self) -> dict:
-        """Summarise the pin-verified resolution for the aggregate review record.
 
-        Reports what was and was not verified. The semantic ``contract_digests``
-        are never re-derived here, so ``contract_digests_verified`` stays False
-        with the reason named: a file-digest pass is not a semantic pass.
-        """
-        resolution = self.pin_resolution
-        return {
-            "state": resolution.get("state"),
-            "reason": resolution.get("reason"),
-            "pin_path": resolution.get("pin_path"),
-            "pin_present": resolution.get("pin_present"),
-            "revision": resolution.get("revision"),
-            "candidate_version": resolution.get("candidate_version"),
-            "cache_root": resolution.get("cache_root"),
-            "artifact_count": resolution.get("artifact_count"),
-            "verified_artifact_count": resolution.get("verified_artifact_count"),
-            "mismatch_count": len(resolution.get("mismatches") or []),
-            "missing_artifact_count": len(resolution.get("missing_artifacts") or []),
-            "contract_digest_count": resolution.get("contract_digest_count"),
-            "contract_digests_verified": resolution.get("contract_digests_verified"),
-            "contract_digests_note": resolution.get("contract_digests_note"),
-            "consumer_cutover": resolution.get("consumer_cutover"),
-        }
-
-
-__all__ = ["OaifConsumer", "OBSERVATION_CONTRACT", "ENVELOPE_CONTRACT"]
+__all__ = ["OaifConsumer", "OBSERVATION_CONTRACT", "ENVELOPE_CONTRACT", "draft_markers"]

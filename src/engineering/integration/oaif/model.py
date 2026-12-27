@@ -40,8 +40,8 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any, Iterable, Mapping, Sequence
 
-from engineering.oaif2.canonical import digest
-from engineering.oaif2.validate import ValidationError, validate
+from engineering.integration.oaif.canonical import digest
+from engineering.integration.oaif.validate import ValidationError, validate
 
 JSON = Any
 DEC_RX = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z")
@@ -355,8 +355,8 @@ class Profile:
 
 def profile_registry(record: Mapping[str, Any]) -> dict[str, Profile]:
     """Project `schemas/profiles.json`; `core` is implicit and never listed."""
-    if record.get("format") != "oaif.profiles/2":
-        raise ModelError(f"profiles: format must be 'oaif.profiles/2', got {record.get('format')!r}")
+    if record.get("format") != "oaif.profiles/4.0.0":
+        raise ModelError(f"profiles: format must be 'oaif.profiles/4.0.0', got {record.get('format')!r}")
     if record.get("core") != "implicit":
         raise ModelError(f"profiles: core must be 'implicit', got {record.get('core')!r}")
     raw = record.get("profiles")
