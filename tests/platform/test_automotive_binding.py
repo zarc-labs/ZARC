@@ -109,7 +109,10 @@ class AbiRoundTripTests(unittest.TestCase):
     def test_a_clean_can_fd_projection_survives_the_real_decoder(self) -> None:
         report = AB.project("CAN FD", CAN_OK, 42)
         self.assertEqual(report["refusals"], [], report["refusals"])
-        self.assertEqual(report["payload_hex"], "2a")
+        # The row declares an 8-byte frame, so the payload carries the placed member plus the
+        # bytes the frame still occupies; `payload_hex` is the on-wire octet string, not the value.
+        self.assertEqual(report["payload_hex"], "2a" + "00" * 7)
+        self.assertEqual(report["octets"], 8)
         trip = report["round_trip"]
         self.assertIsNotNone(trip, "no ABI record was built, so nothing was verified")
         self.assertEqual(trip["abi_struct"], "canfd_frame")
@@ -144,7 +147,8 @@ class AbiRoundTripTests(unittest.TestCase):
         report = AB.project("LIN", LIN_OK, 250)
         self.assertEqual(report["refusals"], [], report["refusals"])
         self.assertIsNone(report["round_trip"])
-        self.assertEqual(report["payload_hex"], "fa")
+        # LIN_OK declares a 4-byte frame, so the placed octet is followed by the rest of the slot.
+        self.assertEqual(report["payload_hex"], "fa" + "00" * 3)
         self.assertEqual(report["bit_numbering"], "ZARC convention; the pinned row declares none")
         self.assertEqual(report["declared_loss"], "Scheduling is external")
 
@@ -156,7 +160,9 @@ class AbiRoundTripTests(unittest.TestCase):
             {"name": "flag", "start_bit": 16, "bit_width": 1, "value": 1}])
         self.assertEqual(report["refusals"], [], report["refusals"])
         payload = bytes.fromhex(report["payload_hex"])
-        self.assertEqual(payload[0:3], bytes([0xFF, 0xFF, 0x01]))
+        # Little-endian bit numbering puts speed across bits 0-11, so byte 1 carries its top nibble
+        # (0x0F) AND counter's four bits shifted up (9 << 4 = 0x90): 0x0F | 0x90 = 0x9F, not 0xFF.
+        self.assertEqual(payload[0:3], bytes([0xFF, 0x9F, 0x01]))
         self.assertEqual(payload[2] & 0x01, 1)
         self.assertEqual(AB.extract(payload, AB.positions(0, 12, "little"), "little"), 4095)
         self.assertEqual(AB.extract(payload, AB.positions(12, 4, "little"), "little"), 9)
