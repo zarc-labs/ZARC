@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 651 |
-| of those, under `tests/` | 605 |
+| `test_*.py` files in the tree | 638 |
+| of those, under `tests/` | 592 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 276 |
-| suites whose only command is the aggregate Python campaign | 256 |
+| suites reached by exactly one command | 270 |
+| suites whose only command is the aggregate Python campaign | 250 |
 | suites with no CI command | 1 |
 | CI source files parsed | 131 |
 
@@ -37,7 +37,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `src/runtime` | 3 | 1 | 0 |
 | `tests/engineering_services` | 47 | 47 | 0 |
 | `tests/local_exchange` | 47 | 47 | 0 |
-| `tests/platform` | 98 | 7 | 91 |
+| `tests/platform` | 100 | 7 | 93 |
 | `tests/simulation` | 182 | 182 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
@@ -170,27 +170,12 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_native_source_anchors.py` | 1 | 1 | 0 |
 | `tests/test_need_review.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_binding_catalog_accounting.py` | 1 | 1 | 0 |
-| `tests/test_oaif200_candidate_pin.py` | 1 | 1 | 0 |
-| `tests/test_oaif200_canonical_anchors.py` | 1 | 0 | 1 |
-| `tests/test_oaif200_contract_rule_matrix.py` | 1 | 0 | 1 |
-| `tests/test_oaif200_contract_surface.py` | 1 | 0 | 1 |
-| `tests/test_oaif200_cross_repo_inventory.py` | 1 | 1 | 0 |
-| `tests/test_oaif200_dialect_refusal.py` | 1 | 1 | 0 |
-| `tests/test_oaif200_format_token_coverage.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_legacy_token_adjudication.py` | 1 | 1 | 0 |
-| `tests/test_oaif200_read_dialect_differential.py` | 1 | 0 | 1 |
-| `tests/test_oaif200_representation.py` | 1 | 1 | 0 |
-| `tests/test_oaif200_source_rules.py` | 1 | 1 | 0 |
-| `tests/test_oaif200_yaml_refusals.py` | 1 | 0 | 1 |
-| `tests/test_oaif2_canonical_core.py` | 1 | 0 | 1 |
-| `tests/test_oaif2_conformance_corpus.py` | 1 | 0 | 1 |
-| `tests/test_oaif2_model_field_tables.py` | 1 | 0 | 1 |
-| `tests/test_oaif2_validate_keywords.py` | 1 | 0 | 1 |
-| `tests/test_oaif4_consumer.py` | 1 | 1 | 0 |
-| `tests/test_oaif_200_cross_product_e2e.py` | 1 | 0 | 1 |
-| `tests/test_oaif_200_shared_vectors.py` | 1 | 0 | 1 |
-| `tests/test_oaif_candidate_authority.py` | 1 | 0 | 1 |
+| `tests/test_oaif5_conformance_corpus.py` | 1 | 0 | 1 |
+| `tests/test_oaif_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
+| `tests/test_oaif_model_field_tables.py` | 1 | 0 | 1 |
+| `tests/test_oaif_validate_keywords.py` | 1 | 0 | 1 |
 | `tests/test_oaif_vendor_subset.py` | 1 | 0 | 1 |
 | `tests/test_offline_gate_selection_parity.py` | 1 | 0 | 1 |
 | `tests/test_output_policy.py` | 1 | 0 | 1 |
