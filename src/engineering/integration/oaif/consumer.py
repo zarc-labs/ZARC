@@ -39,6 +39,14 @@ from engineering.integration.oaif.observation import (
 )
 from engineering.integration.oaif.report import draft_markers, draft_report
 
+#: The review's open prerequisites are a projection of the authority record's own authorization
+#: tokens rather than a restatement of them: a record that moved could otherwise be reported with
+#: the previous edition's status, which is the one claim this facade must never get wrong.
+OPEN_PREREQUISITES = (("normative_admission", "normative admission"),
+                      ("consumer_cutover", "consumer cutover"),
+                      ("rights_clearance", "rights clearance"),
+                      ("independent_review", "independent review"))
+
 
 class OaifConsumer:
     """A non-normative typed interface adapter over the pinned OAIF release."""
@@ -138,12 +146,8 @@ class OaifConsumer:
             "findings": list(self.findings),
             "release_comparison": self.compare_candidate(),
             "authorization": dict(record.authorization),
-            "open_prerequisites": [
-                "normative admission (NOT_APPROVED)",
-                "consumer cutover (NOT_AUTHORIZED)",
-                "rights clearance (NOT_RECORDED)",
-                "independent review (NOT_RUN)",
-            ],
+            "open_prerequisites": [f"{label}: {record.authorization[key]}"
+                                   for key, label in OPEN_PREREQUISITES],
         }
         return draft_report("consumer-review", payload)
 
