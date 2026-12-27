@@ -47,7 +47,8 @@ VENDOR_INDEXES = {
 # against, so a record for another release contributes no coverage here either.
 AUTHORITY_RECORD = "src/engineering/integration/oaif/authority.json"
 AUTHORITY_CORPUS = "src/engineering/integration/oaif/contract"
-WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"GLB_CHUNKS = {b"JSON", b"BIN\0"}
+WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+GLB_CHUNKS = {b"JSON", b"BIN\0"}
 # Console surface for unresolved dispositions; the retained JSON keeps all of them.
 PRINT_UNRESOLVED = 50
 PDF_TIMEOUT_SECONDS = 120
