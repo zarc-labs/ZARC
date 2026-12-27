@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Refuse a new 1000+-line module and refuse any growth of the six that exist [Z1-008].
+"""Refuse a new 1000+-line module and refuse any growth of the three that exist [Z1-008].
 
 The register row measures five modules over 1000 lines at the audit revision and asks for two
 things: split each one into claim-data versus logic units, and track file size in a hygiene gate
@@ -29,7 +29,9 @@ LEDGER = {
     "src/engineering/local_exchange/studio_desktop.py": (
         1477, "surface", "the H0 desktop surface; the row calls for per-concern seams, not a move"),
     "src/engineering/tooling/verification/aggregate_verification.py": (
-        1267, "generation", "aggregates the verification record set into the committed aggregate"),
+        1269, "generation", "aggregates the verification record set into the committed aggregate; "
+        "the count rose by two when the retired-suite floor and its probe control were re-measured "
+        "after the 5.0.0 consolidation took eight 200-era suites out of the tree"),
     "src/engineering/tooling/publication/check_terminology.py": (
         1144, "generation", "publishes the terminology register and the PDF extraction surface; "
         "the count rose by one when a lost newline that fused WORD_NS and GLB_CHUNKS into a "
@@ -75,11 +77,11 @@ class ModuleSizeLedgerTests(unittest.TestCase):
                        if rel.endswith(".py") and (ROOT / rel).is_file()
                        and 900 < len((ROOT / rel).read_bytes().splitlines()) <= THRESHOLD),
                       reverse=True)
-        # Measured at this revision: integration/oaif/model.py 992, website/overview_pages.py 979,
-        # tooling/evidence/master_rtm.py 971. The OAIF consolidation retired the four larger
-        # members of this tier (`oaif2/model.py`, `oaif_candidate/pin.py`, `oaif_candidate/contract.py`
-        # and the 200-era inventory generators), so the count can only go down from here without a
-        # new module arriving in the band.
+        # Measured at this revision: three modules, integration/oaif/model.py 992,
+        # website/overview_pages.py 979, tooling/evidence/master_rtm.py 971. The OAIF consolidation
+        # retired the larger members of this tier (`oaif2/model.py`, `oaif_candidate/pin.py`,
+        # `oaif_candidate/contract.py` and the 200-era inventory generators), so the count can only go
+        # up from here by a new module arriving in the band.
         self.assertLessEqual(len(near), 4, "measured four today; a fifth is a reviewable diff")
         self.assertLessEqual(len(near), 8,
                              f"the 900-1000 tier grew to {len(near)} modules: {near}; a module "

@@ -89,7 +89,7 @@ REGISTER_CURRENCY_CLASS_SUITES = ("tests.test_review_register_currency",)
 # executed command lines of the gates the subset calls (`premerge_oaif200_steps`), and the partition
 # between them is established by running each suite in a child interpreter with PyYAML withdrawn
 # (`premerge_admissibility_findings`) - see test_oaif200_contract_guards_are_partitioned_by_execution.
-# A hand-maintained list of the admissible six is precisely the fourth-vocabulary drift that owner
+# A hand-maintained list of the admissible suites is precisely the fourth-vocabulary drift that owner
 # decision D1 reconciled, and a comment or step name mentioning a module must not count as running it.
 
 # A gate is deferred when its defining workflow file is not in the tree. The set is
@@ -694,16 +694,21 @@ class AggregateVerificationTests(unittest.TestCase):
 
     def test_the_probe_reports_the_dependency_profile_it_claims(self):
         # The block must actually withdraw the import, or every suite looks admissible. PyYAML is
-        # installed wherever this test runs, so a YAML-dependent suite reporting non-zero here is proof
-        # the child saw the withdrawn profile and not the ambient one; `yaml_refusals` is the sharpest
-        # case because it refuses in setUpClass rather than passing vacuously, and it collects 1 ms.
-        code, verdict, detail = probe_suite("tests.test_oaif200_yaml_refusals")
+        # installed wherever this test runs, so a YAML-dependent suite reporting non-zero here is
+        # proof the child saw the withdrawn profile and not the ambient one. The control is
+        # `tests.test_gate_restoration`, which imports yaml at module scope (line 23) and collects
+        # 32 tests: after the 5.0.0 retirement no `test_oaif200_*` suite consumes the reader any
+        # more, and a probe tested only against admissible modules would pass even if the block were
+        # a no-op -- which is the whole thing this method exists to refuse.
+        code, verdict, detail = probe_suite("tests.test_gate_restoration")
         self.assertNotEqual(code, 0, "a YAML-dependent suite reported admissible: " + detail[-500:])
         self.assertIn("yaml", (verdict + detail).lower())
-        # And a guard that genuinely needs nothing is admissible in that same profile.
-        code, verdict, detail = probe_suite("tests.test_oaif200_representation")
+        # And a guard that genuinely needs nothing is admissible in that same profile. This is one of
+        # the two suites the retirement left in the tree, and the one the fast path wires.
+        code, verdict, detail = probe_suite("tests.test_oaif200_binding_catalog_accounting")
         self.assertEqual(code, 0, detail[-500:])
-        self.assertTrue(verdict.startswith("PROBE tests.test_oaif200_representation tests="), verdict)
+        self.assertTrue(verdict.startswith("PROBE tests.test_oaif200_binding_catalog_accounting tests="),
+                        verdict)
         self.assertNotIn("tests=0", verdict, verdict)
 
     def test_consolidated_verdict_inventory_agrees_with_the_recorded_gates(self):
