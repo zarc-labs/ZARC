@@ -919,6 +919,12 @@ CHECKOUT_ONLY_IMPORTS = frozenset({"simulation", "vehicle_observations",
 # succeed. ``google`` is the protobuf namespace, pinned as ``protobuf``. ``mdfreader`` is
 # a direct pin of the studio-mdf lock (``mdfreader[fallback]==4.8.1``) that only the
 # local-lab peer imports, so it stays manifest-only.
+#
+# PyYAML is deliberately in neither register. Every key here is an import name the
+# installed surface actually uses, and since 2026-12-27 no module under ``src/`` imports
+# ``yaml`` at all, so there is no name to adjudicate -- the library is pinned in
+# ``platform-verification-requirements.txt`` for the checkout harness only. Putting it
+# here would resurrect the claim that the installed surface reaches it.
 PINNED_BUT_UNDECLARED = {
     "google": ("native-verification-requirements.txt", "protobuf"),
     "torch": ("inference-verification-requirements.txt", "torch"),
@@ -937,9 +943,17 @@ UNPINNED_ADAPTER_IMPORTS = frozenset({"aioquic", "carla", "cyclonedds", "fmpy", 
 # Each extra restates the root pins of exactly one hashed manifest, under the import
 # names the installed modules use. docs/guides/python-packaging-boundary.md publishes
 # the same map; extra_divergences reports where the two sides stop agreeing.
+#
+# `verification` maps three of the four roots of its lock. PyYAML is the fourth and was
+# withdrawn on 2026-12-27: the module that imported it at module scope,
+# `src/engineering/integration/oaif_candidate/source.py`, left the tree with the 2.0.0-era
+# candidate reader, so no installed module reaches the library and the extra would have
+# advertised a dependency the wheel's own surface never uses. The lock keeps its pin for
+# the checkout harness (`tests/test_gate_restoration.py`), which is a provisioning fact
+# about `.github/`, not about `[project.optional-dependencies]`.
 EXTRA_PROVENANCE = {
     "verification": ("platform-verification-requirements.txt",
-                     {"jsonschema": "jsonschema", "pyyaml": "yaml",
+                     {"jsonschema": "jsonschema",
                       "cryptography": "cryptography", "lxml": "lxml"}),
     "coverage": ("verification-requirements.txt", {"coverage": "coverage"}),
     "mdf": ("studio-mdf-verification-requirements.txt",
