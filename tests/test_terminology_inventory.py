@@ -431,6 +431,182 @@ class InheritedVendorPathRetentionTests(unittest.TestCase):
                              "src/engineering/integration/oaif/contract")
 
 
+class VendorPathCitationRetentionTests(unittest.TestCase):
+    """A discouraged phrase that only exists inside a pinned upstream path is retained."""
+
+    MIRROR = "docs/upstream/fake-1.0.0"
+    MANIFEST = MIRROR + "/VENDOR-MANIFEST.json"
+    # The phrase falls inside this name, and the scanner folds the separator to a space, so a
+    # file that must cite it cannot say it without also "using" the discouraged term.
+    UPSTREAM = "governance/artifact-status.json"
+    CITING = "src/cites.json"
+    PROSE = "src/prose.md"
+    MIXED = "src/mixed.md"
+    FOREIGN = ("src/experience/"
+               "surface.yaml")
+    # Split across physical lines: a fixture that names an inherited phrase on one line of its
+    # own file turns the gate red in the test that documents it.
+    TERM = ("Governance "
+            "Artifact")
+    # A second avoid term, for a path-shaped use that no index lists.
+    OTHER = ("Experience "
+             "Surface")
+
+    def setUp(self):
+        self.holder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.holder.cleanup)
+        self.root = Path(self.holder.name)
+        (self.root / Path(POLICY).parent).mkdir(parents=True)
+        (self.root / POLICY).write_text(Path(POLICY).read_text(encoding="utf-8"), encoding="utf-8")
+        (self.root / self.MIRROR / "governance").mkdir(parents=True)
+        (self.root / "src" / "experience").mkdir(parents=True)
+        vendored = '{\n  "' + self.UPSTREAM + '": "governance"\n}\n'
+        (self.root / self.MIRROR / self.UPSTREAM).write_text(vendored, encoding="utf-8", newline="\n")
+        # One file cites the pinned path, one uses the term as prose, one does both on one line,
+        # and one cites a path no index lists.
+        (self.root / self.CITING).write_text('{\n  "path": "' + self.UPSTREAM + '"\n}\n',
+                                             encoding="utf-8", newline="\n")
+        prose = ("The Governance "
+                 "Artifact register names the policy document.\n")
+        (self.root / self.PROSE).write_text(prose, encoding="utf-8", newline="\n")
+        mixed = ("The Governance "
+                 "Artifact is at " + self.UPSTREAM + ".\n")
+        (self.root / self.MIXED).write_text(mixed, encoding="utf-8", newline="\n")
+        (self.root / self.FOREIGN).write_text("value: 1\n", encoding="utf-8", newline="\n")
+        self._write_manifest()
+        commit_all(self.root)
+
+    def _blob(self, data):
+        return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+    def _vendor_blob(self):
+        return self._blob((self.root / self.MIRROR / self.UPSTREAM).read_bytes())
+
+    def _write_manifest(self, listed=None, blob=None):
+        document = {"schema": terminology.VENDOR_MANIFEST_SCHEMA, "files": [{
+            "path": self.UPSTREAM if listed is None else listed,
+            "git_blob": blob or self._vendor_blob()}]}
+        (self.root / self.MANIFEST).write_text(json.dumps(document), encoding="utf-8")
+
+    def _scan(self):
+        with patch.object(terminology, "VENDOR_INDEXES",
+                          {self.MANIFEST: terminology.VENDOR_MANIFEST_SCHEMA}):
+            return terminology.scan(self.root)
+
+    def _term_findings(self, report, rel):
+        return [f for f in report["findings"]
+                if f["term"] == self.TERM and f["path"] == rel]
+
+    def test_a_pinned_path_citation_is_retained_and_does_not_gate(self):
+        report = self._scan()
+        rows = self._term_findings(report, self.CITING)
+        self.assertEqual(len(rows), 1, rows)
+        citing = rows[0]
+        self.assertEqual(citing["disposition"], "RETAIN_VENDOR_PATH_CITATION")
+        self.assertEqual(citing["vendor_path"], self.UPSTREAM)
+        self.assertEqual(citing["source_blob"], self._vendor_blob())
+        self.assertFalse(terminology.gating_finding(citing))
+        # Retained is not deleted: the finding is still counted and still reported.
+        self.assertEqual(report["counts"]["avoid"],
+                         sum(1 for f in report["findings"] if f["action"] == "avoid"))
+
+    def test_the_vendored_file_and_its_own_index_row_are_retained_too(self):
+        report = self._scan()
+        for rel in (self.MIRROR + "/" + self.UPSTREAM, self.MANIFEST):
+            for row in self._term_findings(report, rel):
+                self.assertEqual(row["disposition"], "RETAIN_VENDOR_PATH_CITATION", rel)
+                self.assertFalse(terminology.gating_finding(row), rel)
+
+    def test_prose_use_of_the_term_still_gates(self):
+        report = self._scan()
+        rows = self._term_findings(report, self.PROSE)
+        self.assertEqual(len(rows), 1, rows)
+        self.assertNotIn("disposition", rows[0])
+        self.assertTrue(terminology.gating_finding(rows[0]))
+
+    def test_a_line_that_also_uses_the_term_in_prose_still_gates(self):
+        # Cutting the pinned path out of the line must leave nothing behind, so a citation that
+        # shares its line with a real use of the term cannot carry that use into retention -- and
+        # the refusal is conservative: both occurrences on that line stay gating.
+        report = self._scan()
+        rows = self._term_findings(report, self.MIXED)
+        self.assertEqual(len(rows), 2, rows)
+        for row in rows:
+            self.assertNotIn("disposition", row)
+            self.assertTrue(terminology.gating_finding(row))
+
+    def test_a_path_no_index_lists_still_gates(self):
+        # The retention is bounded by the indexes, never by the directory or by path-shaped text.
+        report = self._scan()
+        rows = [f for f in report["findings"] if f["term"] == self.OTHER]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertNotIn("disposition", row)
+            self.assertTrue(terminology.gating_finding(row))
+
+    def test_editing_the_pinned_bytes_restores_the_gate(self):
+        target = self.root / self.MIRROR / self.UPSTREAM
+        target.write_text('{\n  "' + self.UPSTREAM + '": "platform"\n}\n',
+                          encoding="utf-8", newline="\n")
+        commit_all(self.root)
+        report = self._scan()
+        row = self._term_findings(report, self.CITING)[0]
+        self.assertNotIn("disposition", row)
+        self.assertTrue(terminology.gating_finding(row))
+
+    def test_an_index_that_stops_listing_the_path_restores_the_gate(self):
+        # De-vendoring must not leave a stale citation retention behind.
+        self._write_manifest(listed="governance/renamed-away.json")
+        commit_all(self.root)
+        report = self._scan()
+        row = self._term_findings(report, self.CITING)[0]
+        self.assertNotIn("disposition", row)
+        self.assertTrue(terminology.gating_finding(row))
+
+    def test_the_retention_is_bound_to_both_of_its_fields_and_to_the_avoid_action(self):
+        retained = {"path": self.CITING, "action": "avoid", "term": self.TERM,
+                    "disposition": "RETAIN_VENDOR_PATH_CITATION",
+                    "vendor_path": self.UPSTREAM, "source_blob": self._vendor_blob()}
+        self.assertFalse(terminology.gating_finding(retained))
+        self.assertTrue(terminology.gating_finding(dict(retained, source_blob="")))
+        self.assertTrue(terminology.gating_finding(
+            {k: v for k, v in retained.items() if k != "vendor_path"}))
+        # Each retention token belongs to one action; neither can be replayed under the other,
+        # and a path retention cannot be read as a byte retention for a review-term hit.
+        self.assertTrue(terminology.gating_finding(dict(retained, action="review")))
+        self.assertTrue(terminology.gating_finding(
+            dict(retained, disposition="RETAIN_INHERITED_VENDOR_BYTES")))
+
+    def test_the_citation_set_at_head_carries_the_real_pinned_upstream_paths(self):
+        root = Path(__file__).resolve().parents[1]
+        with terminology.Revision(root, "HEAD") as source:
+            vendored = terminology.vendored_bytes(source)
+            citations = terminology.vendor_paths(source, vendored)
+            forms = {raw for raw, _blob in citations}
+            contract = "src/engineering/integration/oaif/contract/" + self.UPSTREAM
+            self.assertIn(contract, vendored)
+            self.assertIn(self.UPSTREAM, forms)
+            self.assertIn(contract, forms)
+            pattern = terminology.phrase(self.TERM)
+            cited = terminology.citation_blob(
+                'ARTIFACT_STATUS_ARTIFACT = "' + self.UPSTREAM + '"', pattern, citations)
+            self.assertEqual(cited, (self.UPSTREAM, vendored[contract]))
+            prose = ("The Governance "
+                     "Artifact register is authoritative")
+            self.assertIsNone(terminology.citation_blob(prose, pattern, citations))
+            # Every citation is pinned: its blob is one an index recorded for a live path,
+            # so no citation can be invented by editing the file that merely cites it.
+            recorded = set(vendored.values())
+            self.assertTrue(citations)
+            for _raw, blob in citations:
+                self.assertIn(blob, recorded)
+
+    def test_the_citation_roots_are_the_directories_the_declared_indexes_mirror(self):
+        self.assertEqual(terminology.vendor_roots(), sorted(
+            ["docs/upstream/oaif-2.0.0", "docs/upstream/oaif-5.0.0",
+             terminology.AUTHORITY_CORPUS]))
+
+
 class PdftotextFrontEndTests(unittest.TestCase):
     """A pdftotext front-end decides the scanned bytes, so the census must name it."""
 
