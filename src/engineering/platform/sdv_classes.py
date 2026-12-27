@@ -267,10 +267,11 @@ def class_cardinality() -> int:
     """
     import hashlib
     import re
-    from pathlib import Path
+
+    from engineering.output_policy import checkout_root
 
     rel = "specification/core.md"
-    prose = Path(__file__).resolve().parents[3] / "docs" / "upstream" / "oaif-5.0.0" / rel
+    prose = checkout_root(__file__) / "docs" / "upstream" / "oaif-5.0.0" / rel
     if not prose.is_file():
         raise CorpusError("the pinned specification prose is not readable here; the class "
                           "cardinality is only measurable from a checkout")
@@ -386,9 +387,9 @@ def class_exercisability() -> dict[str, dict[str, Any]]:
     not hold, so `supported` and `exercised` are constant `False` and are reported so a reader
     cannot misread a resolvable citation as a product claim.
     """
-    from pathlib import Path
+    from engineering.output_policy import checkout_root
 
-    root = Path(__file__).resolve().parents[3]
+    root = checkout_root(__file__)
     out: dict[str, dict[str, Any]] = {}
     for row in ARCHITECTURE_CLASSES:
         missing = [p for p in row["evidence"] if not (root / p).exists()]

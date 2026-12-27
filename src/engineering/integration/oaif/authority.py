@@ -31,14 +31,18 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from engineering.integration.oaif.canonical import load_document
+from engineering.output_policy import checkout_root
 
 HOME = Path(__file__).resolve().parent
 CONTRACT = HOME / "contract"
 AUTHORITY_PATH = HOME / "authority.json"
 #: The normative prose mirror. It is documentation, not package data: an installed wheel ships
 #: the executed corpus under `contract/` and not this tree, so its absence is reported as
-#: `NOT_SHIPPED` rather than as a verification failure.
-DOCS_MIRROR = HOME.parents[3] / "docs" / "upstream" / "oaif-5.0.0"
+#: `NOT_SHIPPED` rather than as a verification failure. The root comes from the shared helper
+#: rather than this file's own depth: `parents[N]` here would be an assertion about where this
+#: module happens to sit, which is the defect [Z1-006] records and
+#: `tests/test_checkout_anchor_ledger.py` refuses.
+DOCS_MIRROR = checkout_root(__file__) / "docs" / "upstream" / "oaif-5.0.0"
 
 #: `authority.json` `format` -- the interface-format axis. Distinct from `release`:
 #: `specification/core.md` declares the interface format literally as `oaif/3.0.0`.

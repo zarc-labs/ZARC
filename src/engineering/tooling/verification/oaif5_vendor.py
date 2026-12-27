@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parents[4]
 
 SOURCE_REPOSITORY = "zarc-labs/OAIF"
 RELEASE = "5.0.0"
