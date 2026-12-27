@@ -44,8 +44,63 @@
     "repositories": {
       "zarc-labs/ZARC": {
         "tracked_files": 2990,
-        "pre_2_0_0_distinct_tokens": 40,
-        "out_of_band_distinct_tokens": 79,
+        "pre_2_0_0_distinct_tokens_recorded_2026_12_26": 40,
+        "out_of_band_distinct_tokens_recorded_2026_12_26": 79,
+        "pre_2_0_0_distinct_tokens": 46,
+        "out_of_band_distinct_tokens": 87,
+        "live_tracked_files_2026_12_27": 3094,
+        "re_measured_2026_12_27": "MEASURED CORRECTION, ninth pass, 2026-12-27, at ZARC 83d44a15, actor DELEGATED_AGENT_REMEASURED_2026-12-27. The eighth pass above recorded 79 distinct out-of-band tokens, 40 of them pre-2.0.0, over 3052 tracked files, and that was true of its own tree. The consolidation onto a single OAIF 5.0.0 contract package (src/engineering/integration/oaif/) then deleted the era-named packages and tools this census had been sweeping - src/engineering/oaif2/, src/engineering/integration/oaif_consumer/, src/engineering/integration/oaif_candidate/, src/engineering/integration/oaif4/, src/engineering/tooling/verification/oaif_format_tokens.py and the tests/fixtures/oaif4 corpora - and republished the same contract vocabulary as record-format identifiers in the surviving package. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 87 distinct out-of-band tokens over 3094 tracked files, of which 46 are pre-2.0.0 and 41 are consumer-authored 2.x-and-above. The out-of-band denominator moved 79 to 87 and the pre-2.0.0 denominator 40 to 46. Not one of the 79 rows above left the population: the census finds all 79 still present, so no token is retired by this pass and none was deleted from the register. The 8 additions are tokens this register had not enumerated - draft.oaif.not-pinned/1, oaif.capability-matrix/1, oaif.compatibility/1, oaif.contract-readiness/1, oaif.contract-release/1, oaif.projection-cases/1, oaif.edition-scope/3 and zarc.oaif.crosscheck/2 - each now carrying its own dated row with a disposition from the declared vocabulary, an owner and measured sites; six of the eight are document-format identifiers of ZARC's own records rather than contract revisions, which is the same category error the 2026-12-23 pass records. What the consolidation did move is the SITE population: every row below has had repositories['zarc-labs/ZARC'].sites re-derived from the live census with its earlier list preserved verbatim, and the rows that named a deleted file now name the surviving ones. Zero tokens are unadjudicated and no production token site was edited by this pass. ZARC-Studio was NOT re-measured here: this worktree carries the ZARC tree only, so the Studio block below stays the 2026-12-19 record and makes no claim about the present Studio tree.",
+        "live_disposition_tally_2026_12_27": {
+          "CONSUMER_OWNED_RECORD_SCHEMA": 11,
+          "CURRENT_2_0_0": 2,
+          "HISTORICAL_AUTHORIZED": 4,
+          "INTENTIONAL_NEGATIVE_CONTROL": 9,
+          "OBSERVED_NOT_ACCEPTED": 34,
+          "RETIRE_AFTER_AUTHORIZATION": 27
+        },
+        "consumer_authored_2x_tokens_2026_12_27": [
+          "draft.oaif.observation/2",
+          "oaif.architecture-coverage/4.0.0",
+          "oaif.architecture-deployment/4.0.0",
+          "oaif.baseline/4.0.0",
+          "oaif.binding-catalog/4.0.0",
+          "oaif.binding/4.0.0",
+          "oaif.capability-matrix/4.0.0",
+          "oaif.collection-index/4.0.0",
+          "oaif.collection/4.0.0",
+          "oaif.compatibility/4",
+          "oaif.completion-register/4.0.0",
+          "oaif.composition/4.0.0",
+          "oaif.conformance-corpus/4.0.0",
+          "oaif.consumer-requirement/4.0.0",
+          "oaif.consumer-review-pin/2",
+          "oaif.contract-manifest/4.0.0",
+          "oaif.edition-scope/3",
+          "oaif.extension-record/4.0.0",
+          "oaif.extension-register/4.0.0",
+          "oaif.extension-vectors/4.0.0",
+          "oaif.model-plan/4.0.0",
+          "oaif.native-plan/4.0.0",
+          "oaif.normative-status/4.0.0",
+          "oaif.oem-interface-evaluation/2026",
+          "oaif.profiles/4.0.0",
+          "oaif.provider-offer/4.0.0",
+          "oaif.qualification-report/4.0.0",
+          "oaif.register-overlay/4.0.0",
+          "oaif.release-gates/3",
+          "oaif.release-gates/4",
+          "oaif.review-payload/4.0.0",
+          "oaif.sdk/4.0.0",
+          "oaif.syntax-classes/4.0.0",
+          "oaif.value/4.0.0",
+          "oaif.wire-plan/4.0.0",
+          "oaif/2.0",
+          "oaif/2.0.0.0",
+          "oaif/2.0.1",
+          "oaif/3.0.0",
+          "oaif/4.0.0",
+          "zarc.oaif.crosscheck/2"
+        ],
         "re_measured_2026_12_26": "MEASURED CORRECTION, eighth pass, 2026-12-26T16:2xZ. The seventh pass above recorded 78 out-of-band tokens over 2990 tracked files and was true of that tree. PR #1720 then vendored the upstream dialect-4 conformance corpora as byte-identical fixtures under tests/fixtures/oaif4/, and the census population is git ls-files over every text suffix, so the 98 case lines that name the upstream format identifier raised the out-of-band denominator 78 to 79. The pre-2.0.0 denominator is UNCHANGED at 40, because the identifier is versioned at major 4 and is not pre-2.0.0 residue; the 2026-12-23 seventh pass already records that consumer_authored_2x_tokens counts major >= 2, so this token joins that list rather than the legacy one. One row added above in the same change, per this register's own rule that every PR writing such a string adds its row in the same PR. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 79 distinct out-of-band tokens, 40 pre-2.0.0, over 3052 tracked files. Register drift caused by vendoring an upstream corpus, not new residue.",
         "live_disposition_tally_2026_12_26": {
           "CONSUMER_OWNED_RECORD_SCHEMA": 5,
@@ -99,7 +154,17 @@
       "INTENTIONAL_NEGATIVE_CONTROL": 3,
       "CONSUMER_OWNED_RECORD_SCHEMA": 5,
       "CURRENT_2_0_0": 1
-    }
+    },
+    "live_total_adjudicated_tokens_2026_12_27": 87,
+    "live_disposition_tally_2026_12_27": {
+      "CONSUMER_OWNED_RECORD_SCHEMA": 11,
+      "CURRENT_2_0_0": 2,
+      "HISTORICAL_AUTHORIZED": 4,
+      "INTENTIONAL_NEGATIVE_CONTROL": 9,
+      "OBSERVED_NOT_ACCEPTED": 34,
+      "RETIRE_AFTER_AUTHORIZATION": 27
+    },
+    "re_measured_2026_12_27": "The pair above is the 2026-12-27 live measurement (87 adjudicated rows over 87 distinct out-of-band tokens). total_adjudicated_tokens and disposition_tally are the frozen 2026-12-19 snapshot and are deliberately not rewritten."
   },
   "disposition_vocabulary": {
     "note": "The commissioning brief supplied four classes. Two more were necessary: the measured population contains tokens that are neither current, historical, stale nor retireable, and forcing them into the four would have produced exactly the kind of false finding this register exists to remove. The names HISTORICAL_AUTHORIZED and RETIRE_AFTER_AUTHORIZATION are reused deliberately from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json so the two registers share vocabulary; PRESERVE_AUTHORIZED_PATH there and HISTORICAL_AUTHORIZED here overlap and are cross-referenced per token rather than merged.",
@@ -122,11 +187,20 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 6,
+          "distinct_files": 6,
           "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1254",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:117",
+            "docs/governance/oaif-binding-catalog-delta-2026-12-23.json:23",
+            "src/engineering/integration/oaif/contract/bindings/catalog.json:2",
+            "src/engineering/integration/oaif/contract/schemas/binding-catalog.schema.json:16",
+            "src/engineering/integration/oaif/contracts.py:39"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-binding-catalog-delta-2026-12-23.json:23"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (6 occurrence(s) over 6 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -139,12 +213,25 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
-          "distinct_files": 2,
+          "hit_count": 10,
+          "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1338",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:230",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:242",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:76",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:134",
+            "tests/fixtures/oaif-200/format-tokens.json:1207"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "src/engineering/tooling/verification/oaif_format_tokens.py:55",
             "tests/fixtures/oaif-200/format-tokens.json:1207"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (10 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 1,
@@ -164,15 +251,24 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 5,
+          "hit_count": 6,
           "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:215",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:159",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:210",
+            "tests/fixtures/oaif-200/vectors.json:103"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1333",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:207",
             "src/engineering/tooling/verification/oaif_candidate_vectors.py:372",
             "tests/fixtures/oaif-200/vectors.json:103"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (6 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 2,
@@ -199,6 +295,16 @@
             "docs/oaif-2.0.0-candidate-reference.json:2",
             "tests/zarc-oaif-200-reference.test.mjs:143"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:188"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -211,11 +317,20 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 6,
+          "distinct_files": 4,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:242",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:76",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:206"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "src/engineering/integration/oaif_candidate/pin.py:38"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (6 occurrence(s) over 4 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -228,11 +343,18 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 4,
+          "distinct_files": 3,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:223",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:227",
             "docs/oaif-review-manifest.json:2"
-          ]
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/oaif-review-manifest.json:2"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (4 occurrence(s) over 3 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 5,
@@ -256,12 +378,25 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
-          "distinct_files": 2,
+          "hit_count": 10,
+          "distinct_files": 6,
           "sites": [
+            "docs/governance/oaif-2-0-0-migration-residue-2026-12-19.md:124",
+            "docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json:558",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:233",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:79",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:85",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:251",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:324",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2507",
+            "docs/governance/release-1.0.0-baseline-2026-12-18.md:761",
+            "docs/oaif-2.0.0-candidate-pin.json:69"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:233",
             "docs/oaif-2.0.0-candidate-pin.json:46"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (10 occurrence(s) over 6 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -274,11 +409,18 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 4,
+          "distinct_files": 2,
           "sites": [
+            "docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md:158",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:80",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:83",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:269"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/delegated-decisions-2026-12-21-studio-vsim-handbacks.md:158"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (4 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -291,11 +433,16 @@
       "historical_marker": "The sentence itself is in past tense inside a 'what_moves' field of a register stamped measured 2026-12-18T03:29:27Z.",
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 2,
+          "distinct_files": 2,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:286",
             "docs/governance/zero-legacy-migration-inventory.json:1359"
-          ]
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/zero-legacy-migration-inventory.json:1359"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -308,11 +455,16 @@
       "historical_marker": "Same register: measured 2026-12-18T03:29:27Z, rebound_at recorded, title names it revision-bound.",
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 2,
+          "distinct_files": 2,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:303",
             "docs/governance/zero-legacy-migration-inventory.json:1388"
-          ]
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/zero-legacy-migration-inventory.json:1388"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -325,16 +477,27 @@
       "historical_marker": "docs/oaif-review-pin.json declares \"candidate_version\": \"0.1.0-candidate.1\" and \"status\": \"REVIEW_ONLY\" in the same object, so the file states which band it belongs to.",
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 6,
-          "distinct_files": 5,
+          "hit_count": 8,
+          "distinct_files": 7,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:354",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:215",
+            "docs/governance/oaif-200-cutover-rollback-plan-2026-12-19.md:34",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:210",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:320",
+            "docs/oaif-review-pin.json:20",
+            "tests/test_interfaces_schema_package.py:84"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:354",
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1333",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:207",
             "docs/oaif-review-pin.json:2",
             "tests/test_interfaces_schema_package.py:84"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (8 occurrence(s) over 7 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 2,
@@ -355,11 +518,16 @@
       "historical_marker": "docs/governance/zero-legacy-migration-inventory.json carries measured 2026-12-18, measured_timestamp_utc 2026-12-18T03:29:27Z and record_class naming it a coordination inventory, not a current assertion.",
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 2,
+          "distinct_files": 2,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:350",
             "docs/governance/zero-legacy-migration-inventory.json:589"
-          ]
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/zero-legacy-migration-inventory.json:589"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -375,9 +543,14 @@
           "hit_count": 2,
           "distinct_files": 1,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:85",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:367"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "tests/test_oaif200_contract_rule_matrix.py:252",
             "tests/test_oaif200_contract_rule_matrix.py:790"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -390,11 +563,16 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
+          "hit_count": 2,
           "distinct_files": 1,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:85",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:385"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "tests/test_oaif200_contract_rule_matrix.py:255"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -407,11 +585,16 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
+          "hit_count": 2,
           "distinct_files": 1,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:85",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:402"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "tests/test_oaif200_contract_rule_matrix.py:255"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -424,11 +607,16 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
+          "hit_count": 2,
           "distinct_files": 1,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:58",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:419"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "tests/test_oaif200_contract_rule_matrix.py:256"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -441,14 +629,24 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 4,
-          "distinct_files": 4,
+          "hit_count": 7,
+          "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1337",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:217",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:78",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:85",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:436",
+            "tests/test_e02_oaif_consumer.py:149"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:209",
             "tests/test_e02_oaif_consumer.py:106"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (7 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -461,9 +659,29 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 8,
-          "distinct_files": 7,
+          "hit_count": 18,
+          "distinct_files": 8,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1337",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:217",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1191",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:456",
+            "docs/governance/release-1.0.0-baseline-2026-12-18.md:53",
+            "tests/fixtures/oaif-200/format-tokens.json:67",
+            "tests/fixtures/oaif-200/format-tokens.json:135",
+            "tests/fixtures/oaif-200/format-tokens.json:230",
+            "tests/fixtures/oaif-200/format-tokens.json:320",
+            "tests/fixtures/oaif-200/format-tokens.json:418",
+            "tests/fixtures/oaif-200/format-tokens.json:486",
+            "tests/fixtures/oaif-200/format-tokens.json:559",
+            "tests/fixtures/oaif-200/format-tokens.json:632",
+            "tests/fixtures/oaif-200/format-tokens.json:737",
+            "tests/fixtures/oaif-200/format-tokens.json:832",
+            "tests/fixtures/oaif-200/vectors.json:507",
+            "tests/fixtures/oaif-200/vectors.json:518"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:209",
@@ -472,7 +690,8 @@
             "tests/fixtures/oaif-200/vectors.json:507",
             "tests/fixtures/oaif-200/vectors.json:518",
             "tests/test_oaif_200_cross_product_e2e.py:228"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (18 occurrence(s) over 8 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 2,
@@ -493,11 +712,19 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 5,
+          "distinct_files": 4,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1334",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:242",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:76",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:488"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "tests/test_oaif200_candidate_pin.py:259"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (5 occurrence(s) over 4 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -510,11 +737,18 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 4,
+          "distinct_files": 3,
           "sites": [
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:248",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:84",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:505"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "tests/test_oaif200_candidate_pin.py:286"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (4 occurrence(s) over 3 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -533,6 +767,16 @@
             "services/oaif-deep-consumer.mjs:145",
             "tests/oaif-deep-consumer.test.mjs:30"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:522",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2366"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -545,9 +789,19 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 7,
+          "hit_count": 8,
           "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:961",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:963",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:540",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2279",
+            "docs/governance/prog-e/e02-track-report.md:56",
+            "docs/governance/prog-e/e02-zarc-oaif.md:67",
+            "src/engineering/integration/oaif/lifecycle.py:5"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:961",
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:963",
@@ -555,7 +809,8 @@
             "docs/governance/prog-e/e02-zarc-oaif.md:67",
             "src/engineering/integration/oaif_consumer/contracts.py:39",
             "src/engineering/integration/oaif_consumer/lifecycle.py:5"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (8 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -568,16 +823,26 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 6,
+          "hit_count": 7,
           "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:563",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2287",
+            "docs/governance/prog-e/e02-track-report.md:59",
+            "docs/governance/prog-e/e02-zarc-oaif.md:75",
+            "src/engineering/integration/oaif/negotiation.py:6",
+            "src/engineering/integration/oaif/negotiation.py:156"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
             "docs/governance/prog-e/e02-track-report.md:59",
             "docs/governance/prog-e/e02-zarc-oaif.md:75",
             "src/engineering/integration/oaif_consumer/contracts.py:42",
             "src/engineering/integration/oaif_consumer/negotiation.py:6",
             "src/engineering/integration/oaif_consumer/negotiation.py:156"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (7 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 3 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 2,
@@ -604,6 +869,16 @@
             "services/oaif-deep-consumer.mjs:306",
             "tests/oaif-deep-consumer.test.mjs:43"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:593",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2374"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -622,6 +897,16 @@
             "services/oaif-deep-consumer.mjs:332",
             "tests/oaif-deep-consumer.test.mjs:46"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:611",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2382"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -634,14 +919,23 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 4,
-          "distinct_files": 4,
+          "hit_count": 6,
+          "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:629",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2296",
+            "docs/governance/prog-e/e02-track-report.md:29",
+            "docs/governance/prog-e/e02-zarc-oaif.md:31",
+            "src/engineering/simulation/oaif_review.py:100",
+            "tests/simulation/test_oaif_review.py:65"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/prog-e/e02-track-report.md:29",
             "docs/governance/prog-e/e02-zarc-oaif.md:31",
             "src/engineering/simulation/oaif_review.py:93",
             "tests/simulation/test_oaif_review.py:65"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (6 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 15,
@@ -681,6 +975,16 @@
             "services/oaif-deep-consumer.mjs:158",
             "tests/oaif-deep-consumer.test.mjs:31"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:670",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2390"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -702,6 +1006,16 @@
             "tools/xrepo-sdk-bindings.mjs:113",
             "tools/xrepo-sdk-bindings.mjs:127"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:688",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2398"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -715,14 +1029,22 @@
       "repositories": {
         "zarc-labs/ZARC": {
           "hit_count": 5,
-          "distinct_files": 5,
+          "distinct_files": 4,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:709",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2305",
+            "docs/governance/prog-e/e02-track-report.md:60",
+            "docs/governance/prog-e/e02-zarc-oaif.md:77",
+            "src/engineering/integration/oaif/negotiation.py:11"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/prog-e/e02-track-report.md:60",
             "docs/governance/prog-e/e02-zarc-oaif.md:77",
             "src/engineering/integration/oaif_consumer/contracts.py:34",
             "src/engineering/integration/oaif_consumer/negotiation.py:11",
             "tests/test_e02_oaif_contract_surface.py:338"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (5 occurrence(s) over 4 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 2,
@@ -749,6 +1071,16 @@
             "services/oaif-deep-consumer.mjs:133",
             "tests/oaif-deep-consumer.test.mjs:29"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:738",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2406"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -768,6 +1100,16 @@
             "tests/oaif-deep-consumer.test.mjs:33",
             "tests/oaif-deep-consumer.test.mjs:33"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:756",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2414"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -780,9 +1122,31 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 19,
+          "hit_count": 20,
           "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:775",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2314",
+            "docs/governance/prog-e/e02-track-report.md:54",
+            "docs/governance/prog-e/e02-zarc-oaif.md:61",
+            "src/engineering/integration/oaif/observation.py:6",
+            "src/engineering/integration/oaif/observation.py:23",
+            "src/engineering/integration/oaif/observation.py:108",
+            "tests/test_e02_oaif_consumer.py:47",
+            "tests/test_e02_oaif_consumer.py:525",
+            "tests/test_e02_oaif_consumer.py:533",
+            "tests/test_e02_oaif_consumer.py:542",
+            "tests/test_e02_oaif_consumer.py:547",
+            "tests/test_e02_oaif_consumer.py:548",
+            "tests/test_e02_oaif_consumer.py:554",
+            "tests/test_e02_oaif_consumer.py:593",
+            "tests/test_e02_oaif_consumer.py:604",
+            "tests/test_e02_oaif_consumer.py:609",
+            "tests/test_e02_oaif_consumer.py:614",
+            "tests/test_e02_oaif_consumer.py:618",
+            "tests/test_e02_oaif_consumer.py:623"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/prog-e/e02-track-report.md:54",
             "docs/governance/prog-e/e02-zarc-oaif.md:61",
             "src/engineering/integration/oaif_consumer/contracts.py:33",
@@ -802,7 +1166,8 @@
             "tests/test_e02_oaif_consumer.py:571",
             "tests/test_e02_oaif_consumer.py:575",
             "tests/test_e02_oaif_consumer.py:580"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (20 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 4 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 16,
@@ -844,6 +1209,16 @@
             "tests/oaif-deep-consumer.test.mjs:32",
             "tests/oaif-deep-consumer.test.mjs:32"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:832",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2422"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -856,9 +1231,27 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 11,
-          "distinct_files": 9,
+          "hit_count": 16,
+          "distinct_files": 11,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1329",
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.md:145",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:206",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:24",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:851",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2323",
+            "docs/governance/prog-e/e02-track-report.md:53",
+            "docs/governance/prog-e/e02-zarc-oaif.md:60",
+            "src/engineering/integration/oaif/observation.py:5",
+            "src/engineering/integration/oaif/observation.py:22",
+            "src/engineering/integration/oaif/observation.py:66",
+            "src/engineering/tooling/verification/oaif200_token_census.py:9",
+            "tests/test_e02_oaif_consumer.py:34",
+            "tests/test_oaif200_legacy_token_adjudication.py:212",
+            "tests/test_oaif200_legacy_token_adjudication.py:214"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1327",
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.md:145",
             "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:284",
@@ -870,7 +1263,8 @@
             "src/engineering/integration/oaif_consumer/observation.py:22",
             "src/engineering/integration/oaif_consumer/observation.py:66",
             "tests/test_e02_oaif_consumer.py:29"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (16 occurrence(s) over 11 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 4 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 19,
@@ -908,15 +1302,24 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 5,
+          "hit_count": 6,
           "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:903",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2332",
+            "docs/governance/prog-e/e02-track-report.md:57",
+            "docs/governance/prog-e/e02-zarc-oaif.md:69",
+            "src/engineering/integration/oaif/lifecycle.py:6"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
             "docs/governance/prog-e/e02-track-report.md:57",
             "docs/governance/prog-e/e02-zarc-oaif.md:69",
             "src/engineering/integration/oaif_consumer/contracts.py:40",
             "src/engineering/integration/oaif_consumer/lifecycle.py:6"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (6 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -929,14 +1332,24 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 4,
-          "distinct_files": 4,
+          "hit_count": 7,
+          "distinct_files": 6,
           "sites": [
+            "docs/governance/oaif-2-0-0-migration-decision-2026-12-19.md:113",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:924",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2340",
+            "docs/governance/prog-e/e02-track-report.md:30",
+            "docs/governance/prog-e/e02-zarc-oaif.md:31",
+            "src/engineering/simulation/oaif_host_review.py:20",
+            "src/engineering/simulation/oaif_review.py:142"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/prog-e/e02-track-report.md:30",
             "docs/governance/prog-e/e02-zarc-oaif.md:31",
             "src/engineering/simulation/oaif_host_review.py:14",
             "src/engineering/simulation/oaif_review.py:135"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (7 occurrence(s) over 6 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 13,
@@ -968,15 +1381,24 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 5,
+          "hit_count": 6,
           "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:963",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2349",
+            "docs/governance/prog-e/e02-track-report.md:57",
+            "docs/governance/prog-e/e02-zarc-oaif.md:71",
+            "src/engineering/integration/oaif/lifecycle.py:6"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:389",
             "docs/governance/prog-e/e02-track-report.md:57",
             "docs/governance/prog-e/e02-zarc-oaif.md:71",
             "src/engineering/integration/oaif_consumer/contracts.py:41",
             "src/engineering/integration/oaif_consumer/lifecycle.py:6"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (6 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         },
         "zarc-labs/ZARC-Studio": {
           "hit_count": 4,
@@ -1006,6 +1428,16 @@
             "studio/oaif-consumer.mjs:342",
             "tests/e03-oaif-consumer.test.mjs:111"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:994",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2430"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1024,6 +1456,16 @@
             "services/oaif-deep-consumer.mjs:202",
             "tests/oaif-deep-consumer.test.mjs:34"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1013",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2438"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1036,13 +1478,21 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 3,
+          "hit_count": 5,
+          "distinct_files": 4,
           "sites": [
+            "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1336",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1031",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2358",
+            "src/engineering/tooling/verification/oaif_provider_graph.mjs:27",
+            "src/engineering/tooling/verification/oaif_provider_mapping.mjs:26"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json:1333",
             "src/engineering/tooling/verification/oaif_provider_graph.mjs:27",
             "src/engineering/tooling/verification/oaif_provider_mapping.mjs:26"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (5 occurrence(s) over 4 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1061,6 +1511,16 @@
             "services/oaif-deep-consumer.mjs:255",
             "tests/oaif-deep-consumer.test.mjs:39"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1050",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2446"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1082,6 +1542,16 @@
             "tests/e03-oaif-consumer.test.mjs:230",
             "tests/e03-oaif-consumer.test.mjs:273"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1068",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2454"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1100,6 +1570,16 @@
             "services/oaif-deep-consumer.mjs:269",
             "tests/oaif-deep-consumer.test.mjs:40"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1089",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2462"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1118,6 +1598,16 @@
             "services/oaif-deep-consumer.mjs:280",
             "tests/oaif-deep-consumer.test.mjs:41"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1107",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2470"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1136,6 +1626,16 @@
             "services/oaif-deep-consumer.mjs:106",
             "tests/oaif-deep-consumer.test.mjs:27"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1125",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2478"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1154,6 +1654,16 @@
             "services/oaif-deep-consumer.mjs:291",
             "tests/oaif-deep-consumer.test.mjs:42"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1143",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2486"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1172,6 +1682,16 @@
             "services/oaif-deep-consumer.mjs:115",
             "tests/oaif-deep-consumer.test.mjs:28"
           ]
+        },
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 1,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1161",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2494"
+          ],
+          "sites_recorded_before_2026_12_27": [],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1195,12 +1715,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1216",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1179",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1189"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1216",
             "src/engineering/tooling/verification/oaif_format_tokens.py:210"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1225,12 +1751,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1228",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1208",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1218"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1228",
             "src/engineering/tooling/verification/oaif_format_tokens.py:190"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1255,13 +1787,21 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 2,
+          "hit_count": 5,
+          "distinct_files": 4,
           "sites": [
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:276",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1241",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1238",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1248"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1241",
             "src/engineering/tooling/verification/oaif_format_tokens.py:191",
             "src/engineering/tooling/verification/oaif_format_tokens.py:210"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (5 occurrence(s) over 4 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1287,13 +1827,25 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 2,
+          "hit_count": 9,
+          "distinct_files": 7,
           "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1267",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1269",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1279",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:673",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:702",
+            "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-CAN-019.json:1",
+            "src/engineering/integration/oaif/contract/examples/temperature.binding.json:2",
+            "src/engineering/integration/oaif/contract/schemas/binding.schema.json:36",
+            "src/engineering/integration/oaif/contracts.py:38"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1267",
             "src/engineering/tooling/verification/oaif_format_tokens.py:193",
             "src/engineering/tooling/verification/oaif_format_tokens.py:211"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (9 occurrence(s) over 7 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1317,12 +1869,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1279",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1301",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1311"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1279",
             "src/engineering/tooling/verification/oaif_format_tokens.py:211"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1348,12 +1906,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1291",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1330",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1340"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1291",
             "src/engineering/tooling/verification/oaif_format_tokens.py:211"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1378,12 +1942,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1339",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1361",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1371"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1339",
             "src/engineering/tooling/verification/oaif_format_tokens.py:214"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1407,12 +1977,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1351",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1391",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1401"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1351",
             "src/engineering/tooling/verification/oaif_format_tokens.py:214"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1437,12 +2013,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1363",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1420",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1430"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1363",
             "src/engineering/tooling/verification/oaif_format_tokens.py:215"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1467,13 +2049,27 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 2,
+          "hit_count": 11,
+          "distinct_files": 7,
           "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1376",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1450",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1460",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:210",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:302",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:489",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:581",
+            "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-CAN-020.json:1",
+            "src/engineering/integration/oaif/contract/examples/compositions/mixed_system.json:2",
+            "src/engineering/integration/oaif/contract/schemas/composition.schema.json:45",
+            "src/engineering/integration/oaif/contracts.py:40"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1376",
             "src/engineering/tooling/verification/oaif_format_tokens.py:194",
             "src/engineering/tooling/verification/oaif_format_tokens.py:215"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (11 occurrence(s) over 7 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1497,12 +2093,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1388",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1481",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1491"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1388",
             "src/engineering/tooling/verification/oaif_format_tokens.py:195"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1526,11 +2128,16 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
+          "hit_count": 2,
           "distinct_files": 1,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1510",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1520"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "src/engineering/tooling/verification/oaif_format_tokens.py:186"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (2 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1556,12 +2163,22 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
-          "distinct_files": 2,
+          "hit_count": 7,
+          "distinct_files": 6,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1400",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1538",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1548",
+            "src/engineering/integration/oaif/contract/extensions/records/org.example.oaif.ext.validator_delegate.json:74",
+            "src/engineering/integration/oaif/contract/extensions/records/org.zarc_labs.oaif.ext.derived_unit_composition.json:86",
+            "src/engineering/integration/oaif/contract/extensions/records/org.zarc_labs.oaif.ext.diagnostics_coding.json:87",
+            "src/engineering/integration/oaif/contract/extensions/records/org.zarc_labs.oaif.ext.unit_registry.json:97"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1400",
             "src/engineering/tooling/verification/oaif_format_tokens.py:215"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (7 occurrence(s) over 6 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1585,12 +2202,19 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
-          "distinct_files": 2,
+          "hit_count": 4,
+          "distinct_files": 3,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1412",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1569",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1579",
+            "src/engineering/integration/oaif/contract/extensions/register.json:173"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1412",
             "src/engineering/tooling/verification/oaif_format_tokens.py:216"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (4 occurrence(s) over 3 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1616,12 +2240,22 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
-          "distinct_files": 2,
+          "hit_count": 7,
+          "distinct_files": 6,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1424",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1598",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1608",
+            "src/engineering/integration/oaif/contract/extensions/vectors/org.example.oaif.ext.validator_delegate.json:2",
+            "src/engineering/integration/oaif/contract/extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json:2",
+            "src/engineering/integration/oaif/contract/extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json:2",
+            "src/engineering/integration/oaif/contract/extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json:2"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1424",
             "src/engineering/tooling/verification/oaif_format_tokens.py:216"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (7 occurrence(s) over 6 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1651,9 +2285,15 @@
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1437",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1629",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1639"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1437",
             "src/engineering/tooling/verification/oaif_format_tokens.py:196",
             "src/engineering/tooling/verification/oaif_format_tokens.py:216"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1679,12 +2319,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1449",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1661",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1671"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1449",
             "src/engineering/tooling/verification/oaif_format_tokens.py:197"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1709,12 +2355,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1461",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1692",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1702"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1461",
             "src/engineering/tooling/verification/oaif_format_tokens.py:217"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1740,12 +2392,19 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 4,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1473",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:85",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1722",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1732"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1473",
             "src/engineering/tooling/verification/oaif_format_tokens.py:217"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (4 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1770,13 +2429,23 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 2,
+          "hit_count": 7,
+          "distinct_files": 5,
           "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1498",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1753",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1763",
+            "src/engineering/integration/oaif/contract/schemas/profiles.json:3",
+            "src/engineering/integration/oaif/contract/schemas/profiles.schema.json:15",
+            "src/engineering/integration/oaif/model.py:358",
+            "src/engineering/integration/oaif/model.py:359"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1498",
             "src/engineering/tooling/verification/oaif_format_tokens.py:198",
             "src/engineering/tooling/verification/oaif_format_tokens.py:218"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (7 occurrence(s) over 5 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1800,12 +2469,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1510",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1784",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1794"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1510",
             "src/engineering/tooling/verification/oaif_format_tokens.py:199"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1829,12 +2504,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1522",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1813",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1823"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1522",
             "src/engineering/tooling/verification/oaif_format_tokens.py:200"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1858,12 +2539,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1534",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1842",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1852"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1534",
             "src/engineering/tooling/verification/oaif_format_tokens.py:218"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1888,14 +2575,22 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 4,
-          "distinct_files": 2,
+          "hit_count": 5,
+          "distinct_files": 3,
           "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1546",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1670",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1871",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1881",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:142"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1546",
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1670",
             "src/engineering/tooling/verification/oaif_format_tokens.py:148",
             "src/engineering/tooling/verification/oaif_format_tokens.py:219"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (5 occurrence(s) over 3 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1921,13 +2616,24 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 2,
+          "hit_count": 5,
+          "distinct_files": 4,
           "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1559",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1903",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1913",
+            "src/engineering/integration/oaif/contract/schemas/review-payload.schema.json:8",
+            "src/engineering/integration/oaif/contracts.py:41"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1559",
             "src/engineering/tooling/verification/oaif_format_tokens.py:201",
             "src/engineering/tooling/verification/oaif_format_tokens.py:219"
-          ]
+          ],
+          "vendored_band_quotations_2026_12_27": [
+            "docs/upstream/oaif-5.0.0/specification/review-values.md:40"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (5 occurrence(s) over 4 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Occurrences inside the vendored band are enumerated separately and were read, not edited. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1953,12 +2659,19 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
-          "distinct_files": 2,
+          "hit_count": 4,
+          "distinct_files": 3,
           "sites": [
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1571",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1935",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1945"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1571",
             "src/engineering/tooling/verification/oaif_format_tokens.py:219"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (4 occurrence(s) over 3 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -1984,12 +2697,18 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 2,
+          "hit_count": 3,
           "distinct_files": 2,
           "sites": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1583",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1966",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1976"
+          ],
+          "sites_recorded_before_2026_12_27": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1583",
             "src/engineering/tooling/verification/oaif_format_tokens.py:220"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (3 occurrence(s) over 2 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 1 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -2015,13 +2734,32 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 2,
+          "hit_count": 12,
+          "distinct_files": 9,
           "sites": [
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1620",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:1997",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2007",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:731",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:741",
+            "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-CAN-018.json:1",
+            "src/engineering/integration/oaif/contract/examples/values/structured.json:2",
+            "src/engineering/integration/oaif/contract/examples/values/temperature.json:2",
+            "src/engineering/integration/oaif/contract/schemas/value.schema.json:5",
+            "src/engineering/integration/oaif/contract/schemas/value.schema.json:9",
+            "src/engineering/integration/oaif/contracts.py:37"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1620",
             "src/engineering/tooling/verification/oaif_format_tokens.py:202",
             "src/engineering/tooling/verification/oaif_format_tokens.py:221"
-          ]
+          ],
+          "vendored_band_quotations_2026_12_27": [
+            "docs/upstream/oaif-5.0.0/specification/review-values.md:3",
+            "docs/upstream/oaif-5.0.0/specification/review-values.md:40"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (12 occurrence(s) over 9 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Occurrences inside the vendored band are enumerated separately and were read, not edited. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -2047,13 +2785,20 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 3,
-          "distinct_files": 2,
+          "hit_count": 4,
+          "distinct_files": 3,
           "sites": [
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1633",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2029",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2039",
+            "src/engineering/integration/oaif/contract/schemas/wire-plan.schema.json:125"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1633",
             "src/engineering/tooling/verification/oaif_format_tokens.py:203",
             "src/engineering/tooling/verification/oaif_format_tokens.py:221"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (4 occurrence(s) over 3 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 2 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -2079,9 +2824,102 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 9,
-          "distinct_files": 4,
+          "hit_count": 91,
+          "distinct_files": 39,
           "sites": [
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:276",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1195",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1647",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2061",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2071",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:48",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:83",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:96",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:108",
+            "docs/oaif-consumption.md:17",
+            "docs/oaif-consumption.md:25",
+            "src/engineering/integration/oaif/__init__.py:12",
+            "src/engineering/integration/oaif/__init__.py:14",
+            "src/engineering/integration/oaif/authority.json:769",
+            "src/engineering/integration/oaif/authority.py:48",
+            "src/engineering/integration/oaif/authority.py:49",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:6",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:24",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:48",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:66",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:92",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:110",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:140",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:162",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:188",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:206",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:232",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:250",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:271",
+            "src/engineering/integration/oaif/contract/conformance/evolution-cases.json:289",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:6",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:29",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:53",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:76",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:115",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:138",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:161",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:184",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:389",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:412",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:435",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:463",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:807",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:826",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:844",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:862",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:891",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:916",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:949",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:983",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:1016",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:1039",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:1061",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:1083",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:1106",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:1124",
+            "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-CAN-017.json:1",
+            "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-CAN-021.json:1",
+            "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-CAN-022.json:1",
+            "src/engineering/integration/oaif/contract/examples/adaptive_provider.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/agent_catalog.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/ai_perception.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/embedded_speed.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/external_observation.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/fleet_events.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/iot_offline.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/observation.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/robot_observation.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/safety_observation.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/simulator.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/stateful_config.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/structured_data.yaml:1",
+            "src/engineering/integration/oaif/contract/examples/temperature.json:2",
+            "src/engineering/integration/oaif/contract/examples/temperature.yaml:1",
+            "src/engineering/integration/oaif/contract/schemas/README.md:3",
+            "src/engineering/integration/oaif/contract/schemas/interface.schema.json:7",
+            "src/engineering/integration/oaif/contract/schemas/interface.schema.json:1514",
+            "src/engineering/integration/oaif/contracts.py:33",
+            "src/engineering/integration/oaif/contracts.py:36",
+            "src/engineering/tooling/publication/check_terminology.py:843",
+            "src/engineering/tooling/verification/oaif5_vendor.py:22",
+            "src/engineering/tooling/verification/oaif5_vendor.py:44",
+            "tests/platform/test_automotive_binding.py:248",
+            "tests/platform/test_zonal_placement.py:129",
+            "tests/test_e02_oaif_consumer.py:75",
+            "tests/test_e02_oaif_consumer.py:127",
+            "tests/test_e02_oaif_contract_surface.py:99",
+            "tests/test_e02_oaif_contract_surface.py:200",
+            "tests/test_oaif5_conformance_corpus.py:34",
+            "tests/test_oaif5_conformance_corpus.py:41"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1195",
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1647",
             "src/engineering/integration/oaif_candidate/contract.py:85",
@@ -2091,7 +2929,13 @@
             "tests/test_oaif200_dialect_refusal.py:14",
             "tests/test_oaif200_dialect_refusal.py:121",
             "tests/test_oaif200_dialect_refusal.py:138"
-          ]
+          ],
+          "vendored_band_quotations_2026_12_27": [
+            "docs/upstream/oaif-5.0.0/grammar/identity-token-model.md:3",
+            "docs/upstream/oaif-5.0.0/schemas/README.md:3",
+            "docs/upstream/oaif-5.0.0/specification/core.md:12"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (91 occurrence(s) over 39 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 7 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Occurrences inside the vendored band are enumerated separately and were read, not edited. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -2117,9 +2961,22 @@
       },
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 15,
-          "distinct_files": 4,
+          "hit_count": 11,
+          "distinct_files": 6,
           "sites": [
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json:285",
+            "docs/governance/oaif-200-compatibility-matrix-2026-12-19.md:276",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1199",
+            "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1664",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2099",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2109",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:46",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:83",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:96",
+            "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:107",
+            "tests/test_e02_oaif_consumer.py:96"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1199",
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1664",
             "src/engineering/integration/oaif_candidate/contract.py:81",
@@ -2135,7 +2992,8 @@
             "tests/test_oaif200_dialect_refusal.py:161",
             "tests/test_oaif200_dialect_refusal.py:161",
             "tests/test_oaif200_dialect_refusal.py:269"
-          ]
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (11 occurrence(s) over 6 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 13 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
         }
       }
     },
@@ -2148,9 +3006,12 @@
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 98,
-          "distinct_files": 2,
+          "hit_count": 1,
+          "distinct_files": 1,
           "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:2143"
+          ],
+          "sites_recorded_before_2026_12_27": [
             "tests/fixtures/oaif4/conformance-corpus.jsonl:1",
             "tests/fixtures/oaif4/conformance-corpus.jsonl:2",
             "tests/fixtures/oaif4/conformance-corpus.jsonl:3",
@@ -2249,6 +3110,148 @@
             "tests/fixtures/oaif4/engineering-conformance-corpus.jsonl:62",
             "tests/fixtures/oaif4/engineering-conformance-corpus.jsonl:63",
             "tests/fixtures/oaif4/engineering-conformance-corpus.jsonl:64"
+          ],
+          "re_measured_2026_12_27": "SITES RE-MEASURED 2026-12-27 at 83d44a15 (actor DELEGATED_AGENT_REMEASURED_2026-12-27): 'sites' is now the live census enumeration (1 occurrence(s) over 1 file(s)); the list the earlier passes recorded is preserved verbatim in sites_recorded_before_2026_12_27. 98 of those recorded sites no longer exist in this tree because the consolidation onto the single contract package deleted the era-named paths; they are carried as history, not rewritten. Disposition, owner and reason unchanged by this pass; no production token site was edited."
+        }
+      }
+    },
+    {
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "REFUSAL_PROBE_INPUT",
+      "owner": "consumer-cutover (Milestone B) for the token; the test that names it is owned by the E02 contract-surface lane",
+      "reason": "Added by the 2026-12-27 re-measure. tests/test_e02_oaif_contract_surface.py:238 declares an endpoint the pinned surface does not carry and asserts the refusal (endpoint is None, reason names 'no schema digest'). Correcting the string would delete a rejection case, so the token is a control, not residue. The spelling is deliberately not a real OAIF contract identifier: it is the gap-shaped name the E02 consumer is expected to refuse.",
+      "token": "draft.oaif.not-pinned/1",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "tests/test_e02_oaif_contract_surface.py:238"
+          ]
+        }
+      }
+    },
+    {
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "RECORD_FORMAT_IDENTIFIER",
+      "owner": "contract-package owner (src/engineering/integration/oaif/); no Milestone A retirement implied",
+      "reason": "Added by the 2026-12-27 re-measure. The 'format' member of src/engineering/integration/oaif/contract/governance/capability-matrix.json, i.e. ZARC's own capability-matrix record identifier. It is a document format key, not an OAIF contract revision token, so counting it as pre-2.0.0 migration residue is the category error this register already records under shared_reason_2026_12_23.",
+      "token": "oaif.capability-matrix/1",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "src/engineering/integration/oaif/contract/governance/capability-matrix.json:2"
+          ]
+        }
+      }
+    },
+    {
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "RECORD_FORMAT_IDENTIFIER",
+      "owner": "contract-package owner (src/engineering/integration/oaif/); no Milestone A retirement implied",
+      "reason": "Added by the 2026-12-27 re-measure. The 'format' member of src/engineering/integration/oaif/contract/governance/compatibility.json. ZARC's own compatibility-record identifier, carried into the consolidated contract package; it is not an OAIF contract revision and is out of scope for a dialect cutover in either milestone. Distinct from the pre-2.0.0-shaped draft.oaif.compatibility/1, which stays RETIRE_AFTER_AUTHORIZATION.",
+      "token": "oaif.compatibility/1",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "src/engineering/integration/oaif/contract/governance/compatibility.json:2"
+          ]
+        }
+      }
+    },
+    {
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "reason": "Added by the 2026-12-27 re-measure. Quoted once in the tree, at docs/upstream/oaif-5.0.0/governance/production-readiness.json:2, i.e. inside the vendored 5.0.0 bytes that this register reads and never edits. It is upstream's own document-format identifier for a production-readiness record, so CONSUMER_OWNED_RECORD_SCHEMA would claim ZARC authored it and RETIRE_AFTER_AUTHORIZATION would imply an edit the gate forbids. ZARC pins no readiness claim by that identifier, so this row asserts identity and nothing else.",
+      "token": "oaif.contract-readiness/1",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 0,
+          "distinct_files": 0,
+          "sites": [],
+          "vendored_band_quotations_2026_12_27": [
+            "docs/upstream/oaif-5.0.0/governance/production-readiness.json:2"
+          ]
+        }
+      }
+    },
+    {
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "RECORD_FORMAT_IDENTIFIER",
+      "owner": "contract-package owner (src/engineering/integration/oaif/); no Milestone A retirement implied",
+      "reason": "Added by the 2026-12-27 re-measure. The 'format' member of the release-gates governance record and of the conformance semantic cases in the consolidated contract package (src/engineering/integration/oaif/contract/governance/release-gates.json, .../schemas/release-gates.schema.json, .../conformance/semantic-cases.json). A record-format identifier for ZARC's own release-gate documents, not an OAIF contract revision token.",
+      "token": "oaif.contract-release/1",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 4,
+          "distinct_files": 3,
+          "sites": [
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:751",
+            "src/engineering/integration/oaif/contract/conformance/semantic-cases.json:779",
+            "src/engineering/integration/oaif/contract/governance/release-gates.json:2",
+            "src/engineering/integration/oaif/contract/schemas/release-gates.schema.json:17"
+          ]
+        }
+      }
+    },
+    {
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "RECORD_FORMAT_IDENTIFIER_MAJOR_GE_2",
+      "owner": "contract-package owner (src/engineering/integration/oaif/); no Milestone A retirement implied",
+      "reason": "Added by the 2026-12-27 re-measure. The 'format' member of src/engineering/integration/oaif/contract/governance/edition5-scope.json. Its version is 3, so the census classifies it as consumer-authored 2.x-and-above rather than pre-2.0.0 residue, and it is a ZARC record identifier rather than a dialect. Recorded here so the out-of-band denominator cannot silently grow.",
+      "token": "oaif.edition-scope/3",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "src/engineering/integration/oaif/contract/governance/edition5-scope.json:2"
+          ]
+        }
+      }
+    },
+    {
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "RECORD_FORMAT_IDENTIFIER",
+      "owner": "contract-package owner (src/engineering/integration/oaif/); platform binding reader in src/engineering/platform/automotive_binding.py",
+      "reason": "Added by the 2026-12-27 re-measure. Declared by src/engineering/integration/oaif/contract/conformance/projection-cases.json and asserted by src/engineering/platform/automotive_binding.py:85, which refuses a projection-case corpus whose format member differs. Live production schema identifier for ZARC's own corpus document, not an OAIF contract revision; retiring it would break the reader rather than remove residue.",
+      "token": "oaif.projection-cases/1",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "src/engineering/integration/oaif/contract/conformance/projection-cases.json:2",
+            "src/engineering/platform/automotive_binding.py:85"
+          ]
+        }
+      }
+    },
+    {
+      "disposition": "CONSUMER_OWNED_RECORD_SCHEMA",
+      "token_class": "RECORD_FORMAT_IDENTIFIER_MAJOR_GE_2",
+      "owner": "contract-package owner (src/engineering/integration/oaif/crosscheck.py)",
+      "reason": "Added by the 2026-12-27 re-measure. REPORT_SCHEMA in src/engineering/integration/oaif/crosscheck.py:31 - ZARC's own cross-check report schema, namespaced under 'zarc.'. It is neither an OAIF contract revision nor pre-2.0.0 residue; the version 2 is the schema's own revision counter.",
+      "token": "zarc.oaif.crosscheck/2",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "src/engineering/integration/oaif/crosscheck.py:31"
           ]
         }
       }
@@ -2508,14 +3511,19 @@
       "src/engineering/integration/oaif_consumer/** and src/engineering/simulation/oaif_*.py - AG5 owns src/ semantics",
       "studio/oaif-consumer.mjs and services/oaif-deep-consumer.mjs - AG6 owns Studio canonicalisers",
       "src/engineering/tooling/verification/oaif_candidate_vectors.py and tests/test_oaif_200_cross_product_e2e.py - AG9 owns the format-token coverage fixtures",
-      "docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json - master-owned, regenerated centrally; this change never writes it"
+      "docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json - master-owned, regenerated centrally; this change never writes it",
+      "docs/upstream/oaif-5.0.0/** - added 2026-12-27 by the re-measure pass: the vendored 5.0.0 bytes the consolidation carried in, read not edited; occurrences of a format token inside them are enumerated under vendored_band_quotations_2026_12_27 rather than recorded as sites",
+      "src/engineering/integration/oaif/** - added 2026-12-27: the single contract package owns these semantics; this register only enumerates the format identifiers it finds there"
     ]
   },
   "non_claims": [
     "No token is retired, repointed or removed by this record.",
     "No pin, tag, release or authority pointer changes.",
     "Calling a token CONSUMER_OWNED_RECORD_SCHEMA is not a claim that the record format is well chosen.",
-    "The counts are a measured baseline for the next audit, not an assertion that no further legacy token may ever appear."
+    "The counts are a measured baseline for the next audit, not an assertion that no further legacy token may ever appear.",
+    "The 2026-12-27 re-measure pass records no reviewer, approval, sign-off or cutover; it moves measurement fields and adds dated notes, and retires nothing."
   ],
-  "shared_reason_2026_12_23": "Why an observation register enlarges this denominator, and why neither existing disposition fits. The census enumerates format-shaped tokens appearing anywhere in git ls-files, so a file whose purpose is to record that ZARC refuses an unpinned generation must write the refused identifiers to be useful; suppressing them (digests, split strings) would keep the count low by making the record unreadable, which is gaming the instrument rather than adjudicating. RETIRE_AFTER_AUTHORIZATION would imply a Milestone B edit that removes a true statement about upstream. HISTORICAL_AUTHORIZED would call a live branch head a historical record. INTENTIONAL_NEGATIVE_CONTROL would overstate it: these rows are not test fixtures, they are the vocabulary a refusal message routes on. So the class is OBSERVED_NOT_ACCEPTED -- identity asserted, nothing else. The underlying observation is itself of a mutable ref: re-measure with `git -C <OAIF clone> ls-remote --heads origin main` before quoting 06a29483, and re-run this census rather than re-reading the counts above."
+  "shared_reason_2026_12_23": "Why an observation register enlarges this denominator, and why neither existing disposition fits. The census enumerates format-shaped tokens appearing anywhere in git ls-files, so a file whose purpose is to record that ZARC refuses an unpinned generation must write the refused identifiers to be useful; suppressing them (digests, split strings) would keep the count low by making the record unreadable, which is gaming the instrument rather than adjudicating. RETIRE_AFTER_AUTHORIZATION would imply a Milestone B edit that removes a true statement about upstream. HISTORICAL_AUTHORIZED would call a live branch head a historical record. INTENTIONAL_NEGATIVE_CONTROL would overstate it: these rows are not test fixtures, they are the vocabulary a refusal message routes on. So the class is OBSERVED_NOT_ACCEPTED -- identity asserted, nothing else. The underlying observation is itself of a mutable ref: re-measure with `git -C <OAIF clone> ls-remote --heads origin main` before quoting 06a29483, and re-run this census rather than re-reading the counts above.",
+  "shared_reason_2026_12_27": "MEASURED PASS 2026-12-27 at 83d44a15, actor DELEGATED_AGENT_REMEASURED_2026-12-27. The consolidation onto the single OAIF 5.0.0 contract package deleted the era-named packages and tools this register measured on 2026-12-19 and 2026-12-23: src/engineering/oaif2/, src/engineering/integration/oaif_consumer/, src/engineering/integration/oaif_candidate/, src/engineering/integration/oaif4/, src/engineering/tooling/verification/oaif_format_tokens.py and the tests/fixtures/oaif4 corpora. Every row whose recorded site named one of those paths carries the live 2026-12-27 census enumeration in repositories['zarc-labs/ZARC'].sites, with the earlier list preserved verbatim in sites_recorded_before_2026_12_27 and a dated re_measured_2026_12_27 note pointing at this block. No disposition, owner or reason was changed by this pass; no token was deleted; a token whose recorded sites all moved is re-site-measured, not retired, because the census still finds it in the tree. Occurrences inside docs/upstream/** are vendored bytes that the gate forbids this register to record as an editable site, so they are enumerated per row under vendored_band_quotations_2026_12_27 instead. This pass records no reviewer, approval or sign-off.",
+  "retire_after_authorization_list_note_2026_12_27": "MEASURED PASS 2026-12-27 at 83d44a15, actor DELEGATED_AGENT_REMEASURED_2026-12-27. The list below is the 2026-12-19 owner hand-off and is carried verbatim. Re-measuring the census against this tip shows that several of the production paths it quotes no longer exist: src/engineering/integration/oaif_consumer/contracts.py and its sibling modules were folded into the single contract package src/engineering/integration/oaif/, and the Studio paths (studio/oaif-consumer.mjs, tools/xrepo-sdk-bindings.mjs, tests/e03-oaif-consumer.test.mjs) belong to the ZARC-Studio tree, which this worktree does not carry and this pass did not re-measure. The 27 tokens remain RETIRE_AFTER_AUTHORIZATION: the consolidation moved them, it did not retire them, and retirement is still an owner decision Milestone A has not authorised. Per-token live sites are in the tokens array."
 }
