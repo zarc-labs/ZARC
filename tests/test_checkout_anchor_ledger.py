@@ -58,7 +58,6 @@ CONVERTED = {
     "src/engineering/local_exchange/registry.py": "require_checkout",
     "src/engineering/local_exchange/studio_project.py": "checkout_root",
     "src/engineering/local_exchange/studio_protocol.py": "checkout_root",
-    "src/engineering/oaif2/authority.py": "checkout_root",
     "src/engineering/pipeline/generate_independent_review_pack.py": "checkout_root",
     "src/engineering/pipeline/reconcile_completion.py": "require_checkout",
     "src/engineering/simulation/reference_host_campaign.py": "checkout_root",

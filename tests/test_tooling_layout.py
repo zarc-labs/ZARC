@@ -290,8 +290,6 @@ class RemovableGuardTests(unittest.TestCase):
 
     GUARDED_MODULES = (
         "engineering.tooling.verification.check_oaif_governed_history",
-        "engineering.tooling.verification.oaif_format_tokens",
-        "engineering.tooling.verification.oaif_candidate_vectors",
         "engineering.tooling.governance.reconcile_master_task_register",
     )
     PROBE = "\n".join((
