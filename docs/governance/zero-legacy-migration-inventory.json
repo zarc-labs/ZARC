@@ -780,7 +780,17 @@
       "title": "Two parallel OAIF-facing surfaces inside ZARC awaiting a disposition",
       "leg_kind": "in-tree-competing-hierarchy",
       "action": "REVIEW-REQUIRED",
-      "state": "NO-MIGRATION-DECISION-RECORDED",
+      "state": "DECIDED-AND-EXECUTED-2026-12-27",
+      "state_at_binding_7ab94793": "NO-MIGRATION-DECISION-RECORDED",
+      "disposition_2026_12_27": {
+        "actor": "DELEGATED_AGENT_IMPLEMENTATION_2026-12-27",
+        "decision_authority": "docs/governance/oaif-2-0-0-migration-decision-2026-12-19.md section 7 recorded the decision this row asked for and stated that the row itself still needed updating; the update is this pass. The owner directive of 2026-12-27 (single OAIF edition, no backward compatibility) is what authorised executing it.",
+        "executed": "The competing consumer-scaffold package src/engineering/integration/oaif_consumer/ (contracts, consumer, observation, lifecycle, negotiation, report) was deleted. One package now reads OAIF bytes: src/engineering/integration/oaif/, whose notion of the edition is src/engineering/integration/oaif/authority.json and nothing else. There is no second pin, no fallback dialect and no compatibility shim.",
+        "measured_consumers_of_that_package": ["src/engineering/platform/automotive_binding.py", "src/engineering/platform/sdv_classes.py", "src/engineering/platform/zonal_placement.py", "src/engineering/tooling/publication/check_terminology.py", "src/engineering/tooling/verification/check_oaif_authority.py", "src/engineering/tooling/verification/check_oaif_contract.py", "src/engineering/tooling/verification/oaif5_vendor.py"],
+        "why_the_from_paths_are_not_a_competing_authority": "All four src/engineering/simulation/oaif_* modules and src/engineering/tooling/verification/check_oaif_consumer_review.py are still tracked at this revision and all four still import nothing from the OAIF package family: their whole non-stdlib reach is engineering.local_exchange.serialization, engineering.simulation.* and ._utilities, and check_oaif_consumer_review.py additionally imports engineering.tooling.verification.oaif_provider_graph_native. They project ZARC's own simulation and host evidence for a review activity; they do not read, pin or restate contract bytes, so they are not the second surface this leg was about. grep -n '^from\\|^import' over those four files is the measurement.",
+        "non_claims": "This pass changes no baseline state and records no reviewer, approval, independent review, rights clearance, conformance or qualification. It is not a normative admission of the pinned release: that record's own authorization block still reads normative_admission NOT_APPROVED, consumer_cutover NOT_AUTHORIZED, rights_clearance NOT_RECORDED, independent_review NOT_RUN. The from/to endpoints below are left exactly as bound at 7ab94793 because tests/test_migration_references.py resolves every leg path at that leg's own revision; the to.note line 'Direction of consolidation is NOT DECIDED' describes 7ab94793 and is superseded for the current tree by this pass only.",
+        "measured_at": "commit branch feat/oaif5-single-contract at 4204c255, 2026-12-27"
+      },
       "what_moves": "Unresolved. The pre-existing projection modules in src/engineering/simulation and the consumer-scaffold package in src/engineering/integration are two live surfaces for the same external contract family. Nothing in the tree records which one supersedes the other, or whether both persist.",
       "from": {
         "repository": "zarc-labs/ZARC",

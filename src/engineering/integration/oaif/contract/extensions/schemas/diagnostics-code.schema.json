@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oaif:artifact/extensions/schemas/diagnostics-code.schema.json",
+  "title": "OAIF diagnostics coding table extension payload",
+  "description": "The machine-readable schema for an org.zarc_labs.oaif.ext.diagnostics_coding payload, pinned by extensions/records/org.zarc_labs.oaif.ext.diagnostics_coding.json. The admitted semantics are an allocation table only: which numeric code space exists, which fixed severity each code carries, and which namespace owns it. Codes are keyed rather than listed so one allocation cannot appear twice, and the key census is finite. Nothing here says what a recipient DOES with a code: a member describing a remedy, a handler or a retry would turn a table into an instruction, and the closed shape refuses it. The record carrying this schema is PROVISIONAL, not admitted, because the edition and the redistribution terms of the table it transcribes are not verifiable from this repository.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["closed", "codes", "edition", "source"],
+  "properties": {
+    "edition": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,79}(?![\\s\\S])"},
+    "closed": {"const": true},
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "description": "A name for the table this transcribes, stated as text. It is not an identifier anyone can resolve here, which is exactly why the record that carries it is provisional rather than admitted."
+    },
+    "codes": {
+      "type": "object",
+      "description": "The allocated code space, keyed by code. One key shape, one allocation per key, a bounded census.",
+      "minProperties": 1,
+      "maxProperties": 1024,
+      "propertyNames": {"type": "string", "pattern": "^[0-9]{1,4}(?![\\s\\S])"},
+      "additionalProperties": {"$ref": "#/$defs/allocation"}
+    }
+  },
+  "$defs": {
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "severity"],
+      "properties": {
+        "owner": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])", "maxLength": 240},
+        "severity": {"enum": ["ADVISORY", "CAUTION", "CRITICAL", "FAULT"]},
+        "since": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+){1,2}(?![\\s\\S])", "maxLength": 40}
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/profiles.schema.json",
+  "title": "OAIF contract profile registry",
+  "description": "Structural gate over schemas/profiles.json, the one declaration of the contract profile vocabulary. The registry was the only schema-tree artifact without a validator of its own: a renamed or misspelled row, a row with no required facet, or a row carrying a key no rule reads could not be refused before the first contract that selected it. This schema closes the shape; oaif/contract.py closes the cross-entry rules JSON Schema cannot express, because no keyword compares one property name with another entry's value.",
+  "type": "object",
+  "properties": {
+    "$id": {
+      "description": "The registry is a published artifact, so it declares the identity it is served under. Pinning it here means a copy cannot be renamed and still validate.",
+      "type": "string",
+      "const": "https://zarc-labs.github.io/OAIF/schemas/4/profiles.json"
+    },
+    "format": {
+      "description": "The registry's own dialect identity. oaif/composition.py reads it and refuses a composition whose dialect resolves to a different major, so this label is a check and not a comment. It carries a full version for the same reason every other artifact here does: a bare major cannot be digested, published or cited unambiguously.",
+      "const": "oaif.profiles/4.0.0"
+    },
+    "core": {
+      "description": "specification/core.md declares that the core constraints apply whether or not a profile is selected, so the registry states that the core is implicit rather than listing it as a selectable profile.",
+      "const": "implicit"
+    },
+    "profiles": {
+      "description": "One row per declared contract profile, keyed by its name. The name shape is the identity shape the interface schema uses; the closed set of names is exactly the key set of this object, which is why no enum of them appears here. No size bound is stated: the registry is the source of the count, and restating it would create the second declaration this file exists to remove.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "core",
+    "profiles"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "description": "An OAIF lower-underscore name, the same lexical shape every other artifact in this tree uses for a member, facet or profile identifier. The pattern is a whole-value match in the house form (^ ... (?![\\s\\S])), so a name carrying a trailing newline is refused instead of matching as a substring; a bare $ end anchor would admit one, because $ matches before a final newline in the regex flavour every reader of this tree uses.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"
+    },
+    "entry": {
+      "description": "One profile row. Every obligation column is a name reference whose target oaif/contract.py resolves against the interface schema and against this registry's own key set, so a row cannot point at a facet, member kind, state mode or conflicting profile that the standard does not declare.",
+      "type": "object",
+      "properties": {
+        "required_facets": {
+          "description": "The facets a contract must carry to select this profile. Values are facet names from schemas/interface.schema.json $defs/facets; membership is checked at registry load because that vocabulary belongs to the interface schema and is not restated here. No upper bound is stated on this list and that is a declared exception, for the same reason the registry states no bound on its own row count: the ceiling is the facet key set of the interface schema, and restating a count here would create the second declaration this file exists to remove. tests/test_artifact_classes.py pins this location as the declared exception.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "critical_path": {
+          "description": "Whether selecting this profile places the contract on a critical path, which is what makes best-effort timing and uncontrolled dynamic discovery a refusal rather than a choice.",
+          "type": "boolean"
+        },
+        "state_mode": {
+          "description": "Present only on a profile that pins the state facet mode. The value must equal the row's own key, which oaif/contract.py enforces; stating it as an enum here would repeat a profile name the registry already owns.",
+          "$ref": "#/$defs/name"
+        },
+        "conflicts_with": {
+          "description": "Profiles that cannot be selected beside this one. Each named profile must exist and must name this one back, which oaif/contract.py enforces, so a conflict can never be declared in one direction only. No upper bound is stated on this list and that is a declared exception for the recorded reason above: the ceiling is the registry's own key set, which this file must not restate. tests/test_artifact_classes.py pins this location as the declared exception.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "requires_member_kind": {
+          "description": "A member kind at least one contract member must have. Values are member kinds from schemas/interface.schema.json $defs/member; membership is checked at registry load rather than enumerated here for the same reason required facets are.",
+          "$ref": "#/$defs/name"
+        }
+      },
+      "required": [
+        "required_facets",
+        "critical_path"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

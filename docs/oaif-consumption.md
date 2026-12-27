@@ -1,0 +1,87 @@
+# OAIF release consumption
+
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-27. No independent reviewer, approval, product
+acceptance or qualification is recorded here.
+
+ZARC consumes exactly one OAIF edition, offline. [`authority.json`](../src/engineering/integration/oaif/authority.json)
+is the only statement of what that edition is and which bytes belong to it;
+`engineering.integration.oaif` is the only package that reads those bytes. There is no second pin,
+no fallback dialect and no compatibility shim: when the authority record and the tree disagree the
+consumer refuses instead of choosing one of them.
+
+## What is pinned
+
+| Field | Value |
+| --- | --- |
+| release | `5.0.0` |
+| interface format | `oaif/3.0.0` |
+| canonicalisation profile | `oaif-canonical-json/1` at profile version `4.0.0` |
+| upstream source | `zarc-labs/OAIF` at `f449a2425` (full SHA, tree and per-file digests in `authority.json`) |
+| record status | `CANDIDATE_INTEGRATION` |
+| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 134 paths and 637,250 bytes; the record itself carries 124 file entries |
+| normative-document mirror | `docs/upstream/oaif-5.0.0/`, integrity fixed by its `VENDOR-MANIFEST.json` |
+
+The three edition identities are deliberately distinct and must not be unified. `5.0.0` is the
+release, `oaif/3.0.0` is the interface format the specification declares literally, and
+`4.0.0` is the canonicalisation profile version. OAIF's most recent published Git release tag is
+`v4.0.0`; the revision ZARC pins is later than that tag and is not itself a published tag, so this
+consumption is of a pinned source revision, not of a release artefact.
+
+The upstream record's own state is carried through unchanged: normative admission `NOT_APPROVED`,
+rights clearance `NOT_RECORDED`, release authorization `NOT_GRANTED`, independent review `NOT_RUN`,
+consumer cutover `NOT_AUTHORIZED`, upstream status `CONTRACT_REVIEW_CANDIDATE`. Nothing in this
+repository changes those values, and no command here prints a conformance claim — the crosscheck
+report's `conformance_claim` is `NONE`.
+
+## Commands
+
+From a source checkout, with `PYTHONPATH=src` (or the installed `zarc` entry point):
+
+```sh
+python -m engineering oaif contract              # cross-check the pinned release
+python -m engineering oaif contract --json       # same report, machine-readable
+python -m engineering oaif authority             # the authority record and its verification state
+python -m engineering oaif authority --json
+```
+
+Both commands exit non-zero unless their report says `PASS`, and both read only installed package
+data — neither reaches the network, a sibling checkout or another OAIF revision.
+
+`oaif contract` runs three independent legs rather than trusting an upstream verdict: the corpus
+bytes are re-hashed against the digests in the record, every vendored example is structurally
+validated against the schema that ships beside it, and the interface semantics the vendored
+`model.py` restates are re-derived. The vendored bytes themselves are re-derived from the upstream
+commit by `python -m engineering.tooling.verification.oaif5_vendor --check`, which compares the
+committed payload and record instead of writing them.
+
+Measured on this checkout at this revision — a rendering of the tree, not a standing claim:
+
+```text
+OAIF crosscheck: PASS
+  artifacts       124/124 verified
+  canonicalised   90 document(s), 0 refused, 12 non-documents
+  structural      19/19 valid
+  semantic        19/19 clean
+  conformance     35 vectors: 22 accepted, 13 refused, 0 failures
+```
+
+## Input policy
+
+The read dialect is bounded JSON: 1 MiB per source document (`source_bytes` 1,048,576), 48 nesting
+levels (`json_depth`), 50,000 counted nodes (`json_nodes`), duplicate keys refused, structural
+integer tokens rejected, non-ASCII UTF-8 preserved rather than escaped, and array order significant.
+Canonicalisation sorts object keys by code point, emits compact separators, and digests bytes with no
+trailing newline. Domain numbers are exact canonical strings: nothing is coerced to a float, no
+default is inferred, and unsupported input is refused before it reaches a consumer. These are local
+representation and resource limits; they state no OAIF protocol, transport or hardware claim.
+
+## Authority boundary
+
+This package validates declarations, canonicalises documents, scores the published vector corpus and
+resolves declarative bindings. OAIF 5.0.0 places runtimes, SDKs and product qualification out of
+scope, so nothing here implements a transport, negotiates a session, executes an interaction, or
+overrides ZARC's own platform authority. Existing ZARC requirements, architecture, engineering
+services and platform policies remain authoritative for their admitted uses; consuming a contract
+offline is not a cutover, and the [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231)
+still requires rights clearance, verified consumer compatibility and rollback before any duplicate
+authoring authority is retired.

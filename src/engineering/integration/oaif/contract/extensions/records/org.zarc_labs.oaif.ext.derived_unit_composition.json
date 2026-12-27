@@ -1,0 +1,177 @@
+{
+  "admission": {
+    "basis": "EXTERNAL_NEED_OUTSTANDING",
+    "independent_review": "NOT_RECORDED",
+    "outstanding": [
+      "INDEPENDENT_REVIEW"
+    ],
+    "refusals": [],
+    "scope": "SEMANTICS_ONLY",
+    "state": "PROVISIONAL"
+  },
+  "approval": "NOT_ASSESSED",
+  "authorization": "NOT_IMPLIED",
+  "claims_no": [
+    "APPROVAL",
+    "AUTHORIZATION",
+    "IMPLEMENTATION_CONFORMANCE",
+    "INDEPENDENT_REVIEW",
+    "PRODUCTION_READINESS",
+    "QUALIFICATION",
+    "RIGHTS_CLEARANCE"
+  ],
+  "compatibility": {
+    "adds_fields": [
+      "closed",
+      "edition",
+      "exponents",
+      "scale",
+      "symbol"
+    ],
+    "breaking": [
+      {
+        "effect": "Admitting a fractional exponent or widening the exponent bound changes which compositions denote a quantity, so every contract declaring this key under the old rule reads a different meaning from the same bytes.",
+        "version": "2.0.0"
+      }
+    ],
+    "core_precedence": "PRESERVED",
+    "rule": "EXACT_VERSION",
+    "upgrade": "A composition whose exponent range or scale bound is widened arrives as a new version of this key, because a composition accepted under the wider rule would denote a different quantity under the narrower one a reader already pinned."
+  },
+  "dependencies": [],
+  "description": "One derived unit written as an exponent vector over registry base codes times one exact rational scale, which is the piece of unit semantics specification/core.md section 3 leaves outside the core checker: a code that is not in a registry at all. Every operand is a bounded integer, so the composition needs no shared floating-point result. Its own arithmetic is verifiable from this tree; it is PROVISIONAL because no review from outside this repository is recorded for it and the registry its base codes belong to is not admitted, so the composition is not checkable as a mapping onto that registry.",
+  "evidence": [
+    {
+      "kind": "ARTIFACT",
+      "note": "The closed shape that refuses an offset, a rounding mode and a fractional exponent.",
+      "path": "extensions/schemas/derived-unit.schema.json",
+      "sha256": "06448444e540c12a939f6c9e8a1337f62107ead1b05eed1e726c11a6bf5faef8",
+      "size": 2745,
+      "uri": "oaif:artifact/extensions/schemas/derived-unit.schema.json",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "ARTIFACT",
+      "note": "The pinned cases that exercise each declared rule in both directions.",
+      "path": "extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+      "sha256": "4eab8ca872243566ce57f9ecf50d51d84fa52f3dc2f6b398beb4a4a29f113cbb",
+      "size": 3659,
+      "uri": "oaif:artifact/extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The parts of the registration obligation this record carries and the one it does not.",
+      "pointer": "specification/core.md:106",
+      "quote": "deterministic interpretation, compatibility policy, rights and provenance, negative and boundary tests, and an independent approval path"
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The specification's own statement of the dependency limit recorded in this record's limitations.",
+      "pointer": "extensions/specifications/derived-unit.md:66",
+      "quote": "checkable as a mapping onto a registry until a registry is admitted."
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The criterion that turns an unmet requirement outside this tree into a named need rather than an admission.",
+      "pointer": "specification/extensions.md:136",
+      "quote": "record must name the external need that keeps it out of admission, and an `ADMITTED` record must carry"
+    },
+    {
+      "kind": "TEST",
+      "note": "The vector census behind this record's rules is re-run on every suite run.",
+      "pointer": "tests/test_extensions.py::test_derived_record_exercises_each_rule_in_both_directions"
+    }
+  ],
+  "format": "oaif.extension-record/4.0.0",
+  "id": "org.zarc_labs.oaif.ext.derived_unit_composition",
+  "limitations": [
+    "It composes codes a registry declares; it cannot turn a code it introduces into a dimension, and it does not reconcile two spellings of one physical quantity.",
+    "It states no offset, no affine shift, no logarithmic scale and no rounding mode, so a member needing one is outside these semantics.",
+    "It does not rest on an admitted registry: the registry row it would depend on is PROVISIONAL, and this framework refuses to let a record depend on a row that is not admitted, so no dependency pin is declared and the mapping onto a registry stays unverified.",
+    "No review from outside this repository is recorded for it."
+  ],
+  "namespace": {
+    "owner": "ZARC Labs",
+    "prefix": "org.zarc_labs.oaif.ext"
+  },
+  "qualification": "NOT_QUALIFIED",
+  "rights": {
+    "licence": "Apache-2.0",
+    "provenance": "Authored in this repository as the composition rule of the same edition, and distributed under the licence this package carries; no external document is transcribed by it, which is why the only outstanding need named beside it is the absent external review.",
+    "redistribution": "IN_TREE_TRANSCRIPTION"
+  },
+  "schema": {
+    "media_type": "application/json",
+    "path": "extensions/schemas/derived-unit.schema.json",
+    "sha256": "06448444e540c12a939f6c9e8a1337f62107ead1b05eed1e726c11a6bf5faef8",
+    "size": 2745,
+    "uri": "oaif:artifact/extensions/schemas/derived-unit.schema.json",
+    "version": "1.0.0"
+  },
+  "semantics": {
+    "kind": "DERIVED_RULE",
+    "law": "A composed unit denotes, in base codes, the declared value multiplied by the scale numerator, divided by the scale denominator, and multiplied by each base code raised to its declared integer exponent, with an absent exponent entry meaning zero, so the denotation is a finite product of bounded integers and any two readers holding the same bytes reach the same rational.",
+    "rules": [
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "derived_registry_closed",
+        "statement": "The payload sets closed to the literal true, so the set of compositions a reader accepts is the set written here. Decided by comparing one field against one literal."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "derived_symbol_lexical",
+        "statement": "The code this composition introduces is checked against the published core unit-code grammar, referenced rather than restated, so prose, a space or a case difference is not a code. Decided by one string match."
+      },
+      {
+        "decidable_by": "ARITHMETIC",
+        "id": "derived_exponent_integral",
+        "statement": "Each exponent is an integer within minus one hundred twenty-eight to one hundred twenty-eight, and a fractional power is refused rather than evaluated, because a half power is a new maths surface rather than a composition of a registry. Decided by two integer comparisons per entry."
+      },
+      {
+        "decidable_by": "ARITHMETIC",
+        "id": "derived_scale_exact",
+        "statement": "The scale is a pair of bounded integers applied before the exponents, so the composed rational is exact and its overflow is decidable before any value is applied to it. Decided by integer comparison of two bounded pairs."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "derived_edition_declared",
+        "statement": "The payload names the registry edition it is written against with one concrete token, so a comparison with a registry says which registry it was made against. Decided by one equality against the edition literal."
+      }
+    ]
+  },
+  "specification": {
+    "media_type": "text/markdown",
+    "path": "extensions/specifications/derived-unit.md",
+    "sha256": "9fa84b08f9d49057214a1a7aa56f703d137a374e936abdbc045de4d4dbd1c452",
+    "size": 4563,
+    "uri": "oaif:artifact/extensions/specifications/derived-unit.md",
+    "version": "1.0.0"
+  },
+  "title": "Derived unit composition candidate reference (provisional)",
+  "validation": {
+    "mode": "JSON_SCHEMA_2020_12",
+    "probe": {
+      "closed": true,
+      "edition": "oaif.units.candidate.1",
+      "exponents": {
+        "m": 1,
+        "s": -1
+      },
+      "scale": {
+        "denominator": 1,
+        "numerator": 1
+      },
+      "symbol": "m_per_s"
+    },
+    "vectors": {
+      "media_type": "application/json",
+      "path": "extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+      "sha256": "4eab8ca872243566ce57f9ecf50d51d84fa52f3dc2f6b398beb4a4a29f113cbb",
+      "size": 3659,
+      "uri": "oaif:artifact/extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json",
+      "version": "1.0.0"
+    }
+  },
+  "version": "1.0.0"
+}

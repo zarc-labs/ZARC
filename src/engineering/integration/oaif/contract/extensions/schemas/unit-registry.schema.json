@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oaif:artifact/extensions/schemas/unit-registry.schema.json",
+  "title": "OAIF unit registry extension payload",
+  "description": "The machine-readable schema for an org.zarc_labs.oaif.ext.unit_registry payload, pinned by extensions/records/org.zarc_labs.oaif.ext.unit_registry.json. specification/core.md section 3 declares a unit as a lexical code, pins no registry, and leaves dimensional equivalence and conversion outside the core checker because they need a mapping plus a proof of rounding and overflow behaviour; this extension is that mapping, and it is exact by construction: every conversion factor is a pair of bounded integers, so deciding a conversion needs no floating-point semantics and no shared maths library. It adds no member to the contract surface, relaxes no obligation and cannot be widened: closed must be the literal true, every object here is additionalProperties false, a unit code is keyed rather than listed so one code cannot be declared twice, and the code grammar is the published core one referenced rather than restated looser. What this schema does NOT decide is stated in the record's limitations, and an accepted payload is a payload this schema accepts -- not a measurement, not a qualification of any implementation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["closed", "dimensions", "edition", "units"],
+  "properties": {
+    "edition": {"enum": ["oaif.units.candidate.1"]},
+    "closed": {"const": true},
+    "dimensions": {
+      "type": "object",
+      "description": "The dimensions this registry declares, keyed by dimension name, so one name cannot be declared twice and the census is finite. Each dimension declares exactly one base code.",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])", "maxLength": 60},
+      "additionalProperties": {"$ref": "#/$defs/dimension"}
+    },
+    "units": {
+      "type": "object",
+      "description": "The units this registry declares, keyed by unit code. Keying is deliberate: a code is then declared once by construction, which a list of objects cannot say in JSON Schema and a prose rule cannot be checked by a stranger's validator.",
+      "minProperties": 1,
+      "maxProperties": 512,
+      "propertyNames": {"$ref": "https://zarc-labs.github.io/OAIF/schemas/4/interface.schema.json#/$defs/unit"},
+      "additionalProperties": {"$ref": "#/$defs/unit"}
+    }
+  },
+  "$defs": {
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_code"],
+      "properties": {
+        "base_code": {"$ref": "https://zarc-labs.github.io/OAIF/schemas/4/interface.schema.json#/$defs/unit"}
+      }
+    },
+    "factor": {
+      "type": "object",
+      "description": "An exact rational: two integers, both at least one, neither above the largest integer a JSON number carries without ambiguity. A decimal here is refused rather than rounded, because a factor that changes with the reader's floating-point semantics is not independently verifiable.",
+      "additionalProperties": false,
+      "required": ["denominator", "numerator"],
+      "properties": {
+        "numerator": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "denominator": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_code", "dimension", "factor", "relation"],
+      "properties": {
+        "base_code": {"$ref": "https://zarc-labs.github.io/OAIF/schemas/4/interface.schema.json#/$defs/unit"},
+        "dimension": {"enum": ["electric_current", "length", "luminous_intensity", "mass", "time", "thermodynamic_temperature"]},
+        "relation": {"enum": ["MULTIPLY", "DIVIDE"]},
+        "factor": {"$ref": "#/$defs/factor"}
+      }
+    }
+  }
+}

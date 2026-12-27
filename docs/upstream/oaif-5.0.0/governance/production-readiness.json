@@ -1,0 +1,22 @@
+{
+  "format": "oaif.contract-readiness/1",
+  "policy": "contract-only",
+  "scope": "OAIF portable interface contract release",
+  "required_checks": [
+    "contract_conformance",
+    "binding_catalog_integrity",
+    "requirements_traceability",
+    "design_baseline_freeze"
+  ],
+  "excluded_checks": [
+    "runtime_or_sdk_qualification",
+    "native_binding_support",
+    "protocol_compatibility",
+    "external_interoperability",
+    "hardware_or_product_qualification",
+    "independent_review",
+    "rights_clearance",
+    "production_release_authorization"
+  ],
+  "review_rule": "A local contract pass authorizes review of the OAIF specification only; it does not authorize or qualify an external realization."
+}

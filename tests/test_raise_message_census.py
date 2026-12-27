@@ -130,11 +130,16 @@ class AssessmentReconciliationSubsetTests(unittest.TestCase):
 
 
 class RetiredMessageTests(unittest.TestCase):
-    """The six instances the register row names as worst must stay actionable."""
+    """The register rows that were converted must stay actionable, at their new paths.
+
+    The OAIF consolidation retired `integration/oaif_consumer/lifecycle.py` along with the era
+    package that held it, so its row was dropped rather than pointed at an unrelated module: the
+    surviving dependency-cycle refusal lives in `integration/oaif/lifecycle.py`, which is the
+    single-contract code this register now describes.
+    """
 
     def _sources(self):
         return {
-            "src/engineering/integration/oaif_consumer/lifecycle.py": "dependency cycle",
             "src/engineering/local_exchange/archive_retrieval.py": "unreadable archive",
             "src/engineering/local_exchange/derivative_lifecycle.py": "supersession target not current",
             "src/engineering/simulation/scenario_interchange.py": "duplicate key",

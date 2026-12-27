@@ -1,0 +1,10 @@
+OAIF — Open Automotive Interface Framework
+
+Copyright (c) ZARC Labs contributors.
+
+The OAIF repository is distributed under the license in LICENSE. The repository
+contains authored specification text, schemas, synthetic examples, declarative
+binding descriptions, and portable conformance vectors. External standards,
+technologies, names, and trademarks referenced by a declarative mapping remain
+the property of their respective owners; OAIF does not redistribute their
+specifications or claim endorsement, certification, or compatibility.

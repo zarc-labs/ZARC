@@ -1,0 +1,162 @@
+{
+  "admission": {
+    "basis": "CRITERIA_REFUSED",
+    "independent_review": "NOT_RECORDED",
+    "outstanding": [],
+    "refusals": [
+      "EXECUTABLE_REFERENCE"
+    ],
+    "scope": "SEMANTICS_ONLY",
+    "state": "REJECTED"
+  },
+  "approval": "NOT_ASSESSED",
+  "authorization": "NOT_IMPLIED",
+  "claims_no": [
+    "APPROVAL",
+    "AUTHORIZATION",
+    "IMPLEMENTATION_CONFORMANCE",
+    "INDEPENDENT_REVIEW",
+    "PRODUCTION_READINESS",
+    "QUALIFICATION",
+    "RIGHTS_CLEARANCE"
+  ],
+  "compatibility": {
+    "adds_fields": [
+      "closed",
+      "codes",
+      "edition",
+      "source"
+    ],
+    "breaking": [],
+    "core_precedence": "PRESERVED",
+    "rule": "EXACT_VERSION",
+    "upgrade": "This record is refused, so no upgrade path is declared for it: a refused extension has no admissible version to move to, and the illustration is retired by deleting the row rather than by versioning it."
+  },
+  "dependencies": [],
+  "description": "A coding-table record that is well-formed in every respect the checker measures, and whose semantics state that the decision is taken by a validator program the record names. It exists so the refusal is readable rather than implied: the hazard scan runs before the identity, the pins, the vectors and the evidence, so this record is refused for naming something to open and nothing else, and the register lists the code so a reader can re-derive it. The prefix is a reserved documentation namespace and no owner is asserted for it.",
+  "evidence": [
+    {
+      "kind": "ARTIFACT",
+      "note": "The specification of the refused shape, written so the refusal is readable.",
+      "path": "extensions/specifications/delegated-validator.md",
+      "sha256": "1ff594ae3f4221f5e698f20b2950405a505c1282c265c6ed831a5b55c6f3d0a1",
+      "size": 3063,
+      "uri": "oaif:artifact/extensions/specifications/delegated-validator.md",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "ARTIFACT",
+      "note": "The coding-table cases this refused record still pins, so the refusal names one defect.",
+      "path": "extensions/vectors/org.example.oaif.ext.validator_delegate.json",
+      "sha256": "07218e910f722b5be10ceb596a948deced46ef7a6019b931f53082a69b9c4861",
+      "size": 3166,
+      "uri": "oaif:artifact/extensions/vectors/org.example.oaif.ext.validator_delegate.json",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The obligation this illustration is built to show firing.",
+      "pointer": "specification/core.md:106",
+      "quote": "Source content cannot register or download executable validators."
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The criterion that makes naming a program a refusal rather than a narrower admission.",
+      "pointer": "specification/extensions.md:180",
+      "quote": "A record is a description of semantics. A description that carries an action is not that description any"
+    },
+    {
+      "kind": "TEST",
+      "note": "The register's refusal census for this row is re-derived on every suite run.",
+      "pointer": "tests/test_extensions.py::test_refused_record_still_refuses_as_the_register_lists"
+    }
+  ],
+  "format": "oaif.extension-record/4.0.0",
+  "id": "org.example.oaif.ext.validator_delegate",
+  "limitations": [
+    "The record is refused content and demonstrates nothing about any extension a publisher distributes.",
+    "Its payload vectors are pinned and exercise the coding-table schema, so the refusal is about the named program and not about the arithmetic beside it.",
+    "No owner is asserted for the reserved documentation prefix this key sits under."
+  ],
+  "namespace": {
+    "owner": "Reserved documentation prefix",
+    "prefix": "org.example.oaif.ext"
+  },
+  "qualification": "NOT_QUALIFIED",
+  "rights": {
+    "licence": "Apache-2.0",
+    "provenance": "Invented in this repository as the refused illustration this register lists, with no external source and no claim that any publisher distributes it.",
+    "redistribution": "IN_TREE_TRANSCRIPTION"
+  },
+  "schema": {
+    "media_type": "application/json",
+    "path": "extensions/schemas/diagnostics-code.schema.json",
+    "sha256": "d48bc100e58b057873dfb67df90fae0aa13aa64b23b995fde3d93631c34d4352",
+    "size": 2396,
+    "uri": "oaif:artifact/extensions/schemas/diagnostics-code.schema.json",
+    "version": "1.0.0"
+  },
+  "semantics": {
+    "kind": "CODING_TABLE",
+    "law": "Whether a code is allocated is decided by oaif/delegate_validator.py, which the checker opens and runs at admission time, so the answer depends on a program no reader of this record holds.",
+    "rules": [
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_table_closed",
+        "statement": "The payload sets closed to the literal true. Decided by comparing one field against one literal."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_code_lexical",
+        "statement": "A code is one to four ASCII digits and nothing else. Decided by one string match."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_owner_namespaced",
+        "statement": "Every allocation names an owner under the published dotted namespace grammar. Decided by one string match against the published grammar."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_severity_closed",
+        "statement": "Each code carries exactly one severity drawn from the four declared tokens. Decided by set membership over four literals."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_edition_declared",
+        "statement": "The payload names the edition it is an allocation of. Decided by one string match against the edition bound."
+      }
+    ]
+  },
+  "specification": {
+    "media_type": "text/markdown",
+    "path": "extensions/specifications/delegated-validator.md",
+    "sha256": "1ff594ae3f4221f5e698f20b2950405a505c1282c265c6ed831a5b55c6f3d0a1",
+    "size": 3063,
+    "uri": "oaif:artifact/extensions/specifications/delegated-validator.md",
+    "version": "1.0.0"
+  },
+  "title": "Delegated validator illustration (refused)",
+  "validation": {
+    "mode": "JSON_SCHEMA_2020_12",
+    "probe": {
+      "closed": true,
+      "codes": {
+        "410": {
+          "owner": "org.zarc_labs.oaif.ext",
+          "severity": "CAUTION"
+        }
+      },
+      "edition": "zarc.diag.candidate.1",
+      "source": "shape control for the refused delegation illustration"
+    },
+    "vectors": {
+      "media_type": "application/json",
+      "path": "extensions/vectors/org.example.oaif.ext.validator_delegate.json",
+      "sha256": "07218e910f722b5be10ceb596a948deced46ef7a6019b931f53082a69b9c4861",
+      "size": 3166,
+      "uri": "oaif:artifact/extensions/vectors/org.example.oaif.ext.validator_delegate.json",
+      "version": "1.0.0"
+    }
+  },
+  "version": "1.0.0"
+}

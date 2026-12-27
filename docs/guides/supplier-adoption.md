@@ -12,7 +12,7 @@ ZARC enables suppliers to:
 
 ## OAIF interface transition
 
-For new offline declaration and exact typed-value review use the [release-pinned OAIF consumer](../oaif4-consumption.md). It targets the published normative release and refuses unsupported syntax; existing runtime/engineering authority and historical 2.0 review records remain separate until coordinated cutover.
+For offline declaration and exact typed-value review use the [release-pinned OAIF consumer](../oaif-consumption.md). It reads one pinned upstream revision, refuses unsupported syntax, and states no conformance claim; ZARC runtime and engineering authority remain separate from that contract until a coordinated cutover is authorized.
 
 The [Open Automotive Interface Framework (OAIF)](https://github.com/zarc-labs/OAIF) is a proposed independent upstream authority for reviewed public automotive interface specifications. The existing ZARC contracts remain authoritative until the [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231) authorizes a cutover. The earlier [OAIF 2.0.0 frozen review candidate](https://github.com/zarc-labs/OAIF/tree/932cdee7d47ff94adbf844ca27daca90bb932a30/specification) is referenced at the immutable revision `932cdee7d47ff94adbf844ca27daca90bb932a30`, never at a floating branch, and it is not a production or normative release. ZARC's per-path migration dispositions are recorded in the [cross-repository migration register](../governance/oaif-200-candidate-migration-register-2026-12-19.md).
 

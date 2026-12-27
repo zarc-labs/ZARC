@@ -10,11 +10,17 @@ different claims the row merges:
 * 15 are repository anchors - at ``src/engineering/<package>[/<sub>]/module.py`` depth, that index is
   the repository root, and the value feeds ``pyproject.toml``, ``interfaces/schemas``,
   ``docs/governance``, ``simulation/vehicle`` and ``website/vendor`` reads.
-* 5 are import bootstraps inside ``if not __package__:`` blocks in ``tooling/verification/``, where
+* 2 are import bootstraps inside ``if not __package__:`` blocks in ``tooling/verification/``, where
   the same index is the ``src`` directory rather than the root. They exist to make ``import
   engineering`` work when the file runs as a plain script - *before* the package is importable - so
   they cannot import a helper from that package. They stay, and they are not the defect the row
-  describes.
+  describes. Three more of the original five went with the 2.0.0-era surfaces they belonged to
+  (``check_oaif2_contract.py``, ``check_oaif2_pin.py``, ``oaif200_pin_vectors.py``), and the 5.0.0
+  replacements created in their place - ``check_oaif_contract.py``, ``check_oaif_authority.py``,
+  ``oaif5_vendor.py`` - were written at that same ``parents[3]`` index while naming their variable
+  ``REPO`` and then reading ``REPO / "src"``, which resolves to ``src/src``. Those are repository
+  anchors wearing a bootstrap's arithmetic; they now read the correct depth, so they leave the
+  census instead of needing an exemption in it.
 
 The 15 anchors now resolve through :func:`engineering.output_policy.checkout_root` /
 :func:`engineering.output_policy.require_checkout`, which is where the ``CHECKOUT_ROOT`` override and
@@ -52,15 +58,16 @@ HELPER = "src/engineering/output_policy.py"
 CONVERTED = {
     "src/engineering/integration/e06_lifecycle_campaign.py": "checkout_root",
     "src/engineering/integration/e07_reference_host.py": "checkout_root",
+    "src/engineering/integration/oaif/authority.py": "checkout_root",
     "src/engineering/local_exchange/__init__.py": "checkout_root",
     "src/engineering/local_exchange/cli.py": "checkout_root",
     "src/engineering/local_exchange/one_to_many.py": "checkout_root",
     "src/engineering/local_exchange/registry.py": "require_checkout",
     "src/engineering/local_exchange/studio_project.py": "checkout_root",
     "src/engineering/local_exchange/studio_protocol.py": "checkout_root",
-    "src/engineering/oaif2/authority.py": "checkout_root",
     "src/engineering/pipeline/generate_independent_review_pack.py": "checkout_root",
     "src/engineering/pipeline/reconcile_completion.py": "require_checkout",
+    "src/engineering/platform/sdv_classes.py": "checkout_root",
     "src/engineering/simulation/reference_host_campaign.py": "checkout_root",
     "src/engineering/simulation/reference_studio.py": "require_checkout",
     "src/engineering/simulation/reference_target_campaign.py": "checkout_root",
@@ -70,11 +77,8 @@ CONVERTED = {
 # before `engineering` is importable, so no helper can be imported there. Recorded so that a change
 # here is a decision rather than an accident.
 BOOTSTRAP = {
-    "src/engineering/tooling/verification/check_oaif2_contract.py",
-    "src/engineering/tooling/verification/check_oaif2_pin.py",
     "src/engineering/tooling/verification/check_oaif_consumer_review.py",
     "src/engineering/tooling/verification/check_oaif_governed_history.py",
-    "src/engineering/tooling/verification/oaif200_pin_vectors.py",
 }
 
 ROUTED = ("checkout_root", "require_checkout")

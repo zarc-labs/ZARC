@@ -83,7 +83,8 @@ jobs:
           # The candidate identity is READ from the authority record instead of restated
           # here. A literal in this file would be a second pin competing with
           # docs/governance/oaif-2-0-0-candidate-pin.json, whose `upstream.revision` is the
-          # value tests/test_oaif200_candidate_pin.py binds to checkout.CANDIDATE_COMMIT; a
+          # value engineering.tooling.verification.oaif_revision_authority reads at run time
+          # (the 5.0.0 consolidation deleted the 200-era test that used to bind it); a
           # workflow-side copy drifts silently the moment the record moves, and an
           # unenforced copy reads as a gate while proving nothing.
           # OAIF 2.0.0 is a review candidate only: this records identity, it authorizes

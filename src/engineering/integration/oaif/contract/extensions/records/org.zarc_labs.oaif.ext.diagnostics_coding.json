@@ -1,0 +1,181 @@
+{
+  "admission": {
+    "basis": "EXTERNAL_NEED_OUTSTANDING",
+    "independent_review": "NOT_RECORDED",
+    "outstanding": [
+      "EXTERNAL_EDITION_UNPINNABLE",
+      "INDEPENDENT_REVIEW",
+      "RIGHTS_EDITION_PROVENANCE"
+    ],
+    "refusals": [],
+    "scope": "SEMANTICS_ONLY",
+    "state": "PROVISIONAL"
+  },
+  "approval": "NOT_ASSESSED",
+  "authorization": "NOT_IMPLIED",
+  "claims_no": [
+    "APPROVAL",
+    "AUTHORIZATION",
+    "IMPLEMENTATION_CONFORMANCE",
+    "INDEPENDENT_REVIEW",
+    "PRODUCTION_READINESS",
+    "QUALIFICATION",
+    "RIGHTS_CLEARANCE"
+  ],
+  "compatibility": {
+    "adds_fields": [
+      "closed",
+      "codes",
+      "edition",
+      "source"
+    ],
+    "breaking": [
+      {
+        "effect": "Retiring a code or changing its severity makes a contract or a consumer that reads the old allocation report a different meaning for the same numeral.",
+        "version": "2.0.0"
+      }
+    ],
+    "core_precedence": "PRESERVED",
+    "rule": "EXACT_VERSION",
+    "upgrade": "Allocating a code a consumer already reads as unallocated, retiring a code, or changing a code's severity each arrive as a new version of this key, because a consumer that treated a retired code as meaningful would read a different table than the pinned one."
+  },
+  "dependencies": [],
+  "description": "A closed allocation of a numeric code space to owning namespaces, each code carrying one fixed severity from a closed set. The admitted semantics are a table only: nothing here says what a recipient does with a code, because a payload carrying a remedy, a handler or a retry turns a table into an instruction. It is PROVISIONAL because the edition and the redistribution terms of the external table these code and severity names follow are not readable from any file in this repository, and the allocations in this tree are illustrations under this project's own namespace.",
+  "evidence": [
+    {
+      "kind": "ARTIFACT",
+      "note": "The closed table shape that keys codes and enum-closes the severity census.",
+      "path": "extensions/schemas/diagnostics-code.schema.json",
+      "sha256": "d48bc100e58b057873dfb67df90fae0aa13aa64b23b995fde3d93631c34d4352",
+      "size": 2396,
+      "uri": "oaif:artifact/extensions/schemas/diagnostics-code.schema.json",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "ARTIFACT",
+      "note": "The pinned cases that exercise each declared rule in both directions.",
+      "path": "extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json",
+      "sha256": "6ea8ece694376bf16714328b52edb393c13b25e2771f56b2157d6fdfc0c61a4a",
+      "size": 3858,
+      "uri": "oaif:artifact/extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json",
+      "version": "1.0.0"
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The obligations this record meets and the rights limb it does not.",
+      "pointer": "specification/core.md:106",
+      "quote": "machine-readable schema, validation rules, deterministic interpretation, compatibility policy, rights and provenance, negative and boundary tests"
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The repository's own statement that no licensed standard text is reproduced here, which is the external need this record names rather than resolves.",
+      "pointer": "specification/references.md:3",
+      "quote": "These public entry points support the design rationale. No full-text licensed standard is reproduced and no conformance or legal clearance is asserted. Edition and license must be pinned in each admitted binding: a binding record whose `technology_version` names a concrete release (a version-bearing token) must carry a `rights` entry pinning the edition, an SPDX-shaped licence expression, where that licence was read and whether the claim is a declared expression or an unverified assertion, and the reference checker validates that expression's form mechanically. A record naming only a placeholder technology version may leave `rights` undeclared; the checker then reports `rights_pinned: NOT_PINNED` beside `licence_clearance: NOT_ASSESSED`. Neither field, and no value of either, is a rights clearance, a legal determination or permission to copy, and public visibility is not permission to copy."
+    },
+    {
+      "kind": "CLAUSE",
+      "note": "The specification's statement that transcribing a table does not clear its rights.",
+      "pointer": "extensions/specifications/diagnostics-coding.md:63",
+      "quote": "allocations invented under the `org.zarc_labs` namespace as illustrations of the shape. Copying a"
+    },
+    {
+      "kind": "TEST",
+      "note": "The unverified-source rule behind this record's outstanding list is gated on every run.",
+      "pointer": "tests/test_extensions.py::test_diagnostics_record_keeps_the_rights_need_outstanding"
+    }
+  ],
+  "format": "oaif.extension-record/4.0.0",
+  "id": "org.zarc_labs.oaif.ext.diagnostics_coding",
+  "limitations": [
+    "It says nothing about what a recipient does with a code: a payload carrying a remedy, a handler, a retry policy or an escalation route is refused by the closed shape rather than interpreted.",
+    "It does not decide whether a code is correct, whether a severity is appropriate for a fault, or whether an implementation emits the codes it claims; those are target questions owned by the conformance corpus and the technology compatibility kit, and both stay unqualified here.",
+    "The edition of the external table it follows cannot be pinned from this tree, so a reader cannot tell whether this table and that table are the same allocation.",
+    "No review from outside this repository is recorded for it."
+  ],
+  "namespace": {
+    "owner": "ZARC Labs",
+    "prefix": "org.zarc_labs.oaif.ext"
+  },
+  "qualification": "NOT_QUALIFIED",
+  "rights": {
+    "licence": "Apache-2.0",
+    "provenance": "The code space width, the severity names and the release token shape follow an external diagnostics table whose edition and redistribution terms are not readable from any file in this repository; the entries written here are allocations invented under this project's own namespace as illustrations of the shape, so the transcription is recorded as unverified rather than admitted.",
+    "redistribution": "EXTERNAL_SOURCE_UNVERIFIED"
+  },
+  "schema": {
+    "media_type": "application/json",
+    "path": "extensions/schemas/diagnostics-code.schema.json",
+    "sha256": "d48bc100e58b057873dfb67df90fae0aa13aa64b23b995fde3d93631c34d4352",
+    "size": 2396,
+    "uri": "oaif:artifact/extensions/schemas/diagnostics-code.schema.json",
+    "version": "1.0.0"
+  },
+  "semantics": {
+    "kind": "CODING_TABLE",
+    "law": "One numeric code denotes exactly one meaning: the allocation written under that code in the pinned edition of this table, carrying the severity that entry states and owned by the namespace it names, so two readers holding the same bytes agree on what a code means and on who is answerable for it, and a code absent from the table is unallocated rather than interpreted.",
+    "rules": [
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_table_closed",
+        "statement": "The payload sets closed to the literal true, so an unallocated code stays unallocated rather than meaning different things to two readers. Decided by comparing one field against one literal."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_code_lexical",
+        "statement": "A code is one to four ASCII digits and nothing else, so a prefix, a space or a leading sign is not a code in this space. Decided by one string match."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_owner_namespaced",
+        "statement": "Every allocation names an owner under the dotted namespace grammar the published interface schema declares for extension keys, so an allocation is attributable to a publisher rather than to an unattributed team name. Decided by one string match against the published grammar."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_severity_closed",
+        "statement": "Each code carries exactly one severity drawn from the four declared tokens and the payload states no remedy, no handler and no retry, because those belong to a member declaration rather than to a table. Decided by set membership over four literals and a closed field census."
+      },
+      {
+        "decidable_by": "STRUCTURAL",
+        "id": "diagnostics_edition_declared",
+        "statement": "The payload names the edition it is an allocation of with one concrete token, so two tables sharing a code space can be told apart. Decided by one string match against the edition bound."
+      }
+    ]
+  },
+  "specification": {
+    "media_type": "text/markdown",
+    "path": "extensions/specifications/diagnostics-coding.md",
+    "sha256": "97309e86c35ed4114037e700977576557dcfa82188c5a0292e731c60a794174b",
+    "size": 4437,
+    "uri": "oaif:artifact/extensions/specifications/diagnostics-coding.md",
+    "version": "1.0.0"
+  },
+  "title": "Diagnostics coding table candidate reference (provisional)",
+  "validation": {
+    "mode": "JSON_SCHEMA_2020_12",
+    "probe": {
+      "closed": true,
+      "codes": {
+        "100": {
+          "owner": "org.zarc_labs.oaif.ext",
+          "severity": "ADVISORY",
+          "since": "1.0.0"
+        },
+        "900": {
+          "owner": "org.zarc_labs.oaif.ext",
+          "severity": "FAULT"
+        }
+      },
+      "edition": "zarc.diag.candidate.1",
+      "source": "in-tree allocation illustration for the coding table shape"
+    },
+    "vectors": {
+      "media_type": "application/json",
+      "path": "extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json",
+      "sha256": "6ea8ece694376bf16714328b52edb393c13b25e2771f56b2157d6fdfc0c61a4a",
+      "size": 3858,
+      "uri": "oaif:artifact/extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json",
+      "version": "1.0.0"
+    }
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oaif:artifact/extensions/schemas/derived-unit.schema.json",
+  "title": "OAIF derived unit composition extension payload",
+  "description": "The machine-readable schema for an org.zarc_labs.oaif.ext.derived_unit_composition payload, pinned by extensions/records/org.zarc_labs.oaif.ext.derived_unit_composition.json. One derived unit is an exponent vector over base codes times one exact rational scale: value_in_base = value * scale.numerator / scale.denominator * product(base^exponent). Every operand is a bounded integer, so the composition is decidable by arithmetic in any implementation and needs no shared floating-point result, which is what specification/core.md section 3 leaves outside the core checker. Affine shifts are outside the admitted semantics on purpose: a member naming an offset or a rounding mode is refused by the closed shape here rather than interpreted differently by two readers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["closed", "edition", "exponents", "scale", "symbol"],
+  "properties": {
+    "edition": {"enum": ["oaif.units.candidate.1"]},
+    "closed": {"const": true},
+    "symbol": {
+      "$ref": "https://zarc-labs.github.io/OAIF/schemas/4/interface.schema.json#/$defs/unit",
+      "description": "The code this composition introduces, under the published core unit-code grammar. A composition may introduce a code; it may not rename one a registry already carries, which is a question about that registry rather than one this schema can answer. The registry row in extensions/register.json is PROVISIONAL rather than admitted, so this record declares no dependency pin on it and states that as a limit of its own evidence."
+    },
+    "exponents": {
+      "type": "object",
+      "description": "The power of each base code in this composition. Absent means exponent zero, so the map is finite and its census is checkable. Half an exponent is refused: a fractional power is not a decidable composition of a unit registry, it is a new maths surface.",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {"$ref": "https://zarc-labs.github.io/OAIF/schemas/4/interface.schema.json#/$defs/unit"},
+      "additionalProperties": {"type": "integer", "minimum": -128, "maximum": 128}
+    },
+    "scale": {"$ref": "#/$defs/factor"}
+  },
+  "$defs": {
+    "factor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["denominator", "numerator"],
+      "properties": {
+        "numerator": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "denominator": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+      }
+    }
+  }
+}

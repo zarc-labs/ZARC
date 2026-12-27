@@ -574,10 +574,12 @@ def premerge_selection_findings(root):
 
 OAIF200_SUITE_DIR = "tests"
 OAIF200_SUITE_GLOB = "test_oaif200_*.py"
-# A glob that returns nothing is a broken predicate, not a clean answer: ten suites were present at
-# `7223e889` and every one of them is an owner-decision guard (D1's consumer-pin vocabulary, D09's
-# YAML refusals). Raising here keeps "no findings" meaningful.
-OAIF200_MIN_SUITES = 10
+# A glob that returns nothing is a broken predicate, not a clean answer. Ten suites were present at
+# `7223e889`; the 5.0.0 consolidation retired eight of them together with the era packages they
+# graded (`oaif_candidate/`, `oaif4/`, `oaif2/`, `oaif_consumer/`), so the floor is the surviving
+# population -- the vendored binding catalog and the dated token-adjudication regressions -- and it
+# is a floor, so the guard still refuses an empty scan and still notices a suite that disappears.
+OAIF200_MIN_SUITES = 2
 BLOCKED_IMPORTS = ("yaml",)
 PROBE_TIMEOUT_SECONDS = 1800
 OAIF200_STEP_RE = re.compile(r"tests\.test_oaif200_[a-z0-9_]+")

@@ -51,9 +51,9 @@
       "suites": 47
     },
     "tests/platform": {
-      "aggregate_only": 91,
+      "aggregate_only": 94,
       "specialized": 7,
-      "suites": 98
+      "suites": 101
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -715,107 +715,32 @@
       "specialized": 1,
       "suites": 1
     },
-    "tests/test_oaif200_candidate_pin.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
-      "suites": 1
-    },
-    "tests/test_oaif200_canonical_anchors.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif200_contract_rule_matrix.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif200_contract_surface.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif200_cross_repo_inventory.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
-      "suites": 1
-    },
-    "tests/test_oaif200_dialect_refusal.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
-      "suites": 1
-    },
-    "tests/test_oaif200_format_token_coverage.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
-      "suites": 1
-    },
     "tests/test_oaif200_legacy_token_adjudication.py": {
       "aggregate_only": 0,
       "specialized": 1,
       "suites": 1
     },
-    "tests/test_oaif200_read_dialect_differential.py": {
+    "tests/test_oaif5_conformance_corpus.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
     },
-    "tests/test_oaif200_representation.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
-      "suites": 1
-    },
-    "tests/test_oaif200_source_rules.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
-      "suites": 1
-    },
-    "tests/test_oaif200_yaml_refusals.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif2_canonical_core.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif2_conformance_corpus.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif2_model_field_tables.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif2_validate_keywords.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif4_consumer.py": {
-      "aggregate_only": 0,
-      "specialized": 1,
-      "suites": 1
-    },
-    "tests/test_oaif_200_cross_product_e2e.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif_200_shared_vectors.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_oaif_candidate_authority.py": {
+    "tests/test_oaif_canonical_core.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
     },
     "tests/test_oaif_consumer_review.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_model_field_tables.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_validate_keywords.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -2236,6 +2161,12 @@
     "tests/platform/test_arxml_schema.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_automotive_binding.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_automotive_stack.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/platform/test_campaign_journal.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -2513,6 +2444,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_zonal_endpoint.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/platform/test_zonal_placement.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/platform/test_zonal_traffic.py": [
@@ -3717,76 +3651,23 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-architecture.yml (module)"
     ],
-    "tests/test_oaif200_candidate_pin.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-architecture.yml (module)"
-    ],
-    "tests/test_oaif200_canonical_anchors.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif200_contract_rule_matrix.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif200_contract_surface.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif200_cross_repo_inventory.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-architecture.yml (module)"
-    ],
-    "tests/test_oaif200_dialect_refusal.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-architecture.yml (module)"
-    ],
-    "tests/test_oaif200_format_token_coverage.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-architecture.yml (module)"
-    ],
     "tests/test_oaif200_legacy_token_adjudication.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-architecture.yml (module)"
     ],
-    "tests/test_oaif200_read_dialect_differential.py": [
+    "tests/test_oaif5_conformance_corpus.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
-    "tests/test_oaif200_representation.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-architecture.yml (module)"
-    ],
-    "tests/test_oaif200_source_rules.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-architecture.yml (module)"
-    ],
-    "tests/test_oaif200_yaml_refusals.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif2_canonical_core.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif2_conformance_corpus.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif2_model_field_tables.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif2_validate_keywords.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif4_consumer.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/smoke-test.yml (module)",
-      ".github/workflows/verify-architecture.yml (module)"
-    ],
-    "tests/test_oaif_200_cross_product_e2e.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif_200_shared_vectors.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_oaif_candidate_authority.py": [
+    "tests/test_oaif_canonical_core.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif_consumer_review.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_model_field_tables.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_validate_keywords.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif_vendor_subset.py": [
@@ -4062,11 +3943,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 651,
-    "suites_only_in_aggregate_campaign": 256,
-    "suites_under_tests": 605,
+    "suites": 639,
+    "suites_only_in_aggregate_campaign": 251,
+    "suites_under_tests": 593,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 276
+    "suites_with_one_executor": 271
   },
   "uncovered_unexempt": []
 }

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/value.schema.json",
+  "title": "OAIF review value document",
+  "description": "Structural shape of one oaif.value/4.0.0 portable review-value document. This schema resolves no type reference and applies no range or size rule declared by a contract; oaif/value.py does that against a validated contract.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.value/4.0.0"
+    },
+    "type": {
+      "description": "Selection by primitive or local named type. Exactly one of type and member is present; supplying both is a different selection, not a refinement.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])"
+    },
+    "member": {
+      "description": "Selection by property, event or stream member; the member's declared type and direct range both apply.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])"
+    },
+    "binding": {
+      "description": "Exact pin of the binding document that defines a layout. specification/core.md makes an opaque tensor layout conditional on a binding-defined layout, so oaif/value.py requires this reference when the selected type resolves to an opaque tensor and refuses it on every other selection; an opaque value is still not evaluable by this checker.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "value": {
+      "description": "An exact review value. Numeric values are quoted strings even for 64-bit integers and bit-pattern floats, so no structural JSON number token may stand in for a quantity; an explicit null is the sole unit value and a nullable value, and is never equivalent to omitting this key.",
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "value"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "type"
+      ]
+    },
+    {
+      "required": [
+        "member"
+      ]
+    }
+  ],
+  "additionalProperties": false
+}

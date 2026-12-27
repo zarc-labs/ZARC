@@ -1,27 +1,31 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Unit tests for the E02 draft OAIF consumer adapters (in-process fixtures).
+"""Unit tests for the E02 OAIF 5.0.0 consumer adapters (in-process fixtures).
 
-These tests exercise the typed observation, lifecycle and negotiation adapters
-with hand-built fixtures only. They require no OAIF checkout, no network and no
-installs. Every assertion concerns DRAFT, NON-NORMATIVE review behaviour; no
+These tests exercise the typed observation, lifecycle, negotiation and release-comparison
+adapters with hand-built fixtures only. They require no OAIF checkout, no network, no install
+and no environment variable. Every assertion concerns DRAFT, NON-NORMATIVE review behaviour; no
 qualified-consumer or normative-admission claim is made or tested here.
-"""
-import hashlib
-import json
-import os
-import tempfile
-import unittest
-from pathlib import Path
-from unittest import mock
 
-from engineering.integration.oaif_consumer import OaifConsumer, resolve_oaif_root
-from engineering.integration.oaif_consumer import contracts, lifecycle, negotiation
-from engineering.integration.oaif_consumer import pin_resolution
-from engineering.integration.oaif_consumer.observation import (
+Two subjects that used to live in this file are gone, and they are gone from the product rather
+than from the test: `resolve_oaif_root` scanned sibling directories for a live OAIF checkout and
+`pin_resolution` resolved a moving dependency at run time by hunting a candidate pin file. Under
+the single-contract 5.0.0 posture neither route exists -- `authority.json` beside the package is
+the only statement of what is consumed -- so the classes built on them were deleted rather than
+renamed. The capability in them that was worth keeping, digest verification of the pinned bytes,
+is carried by `engineering.integration.oaif.authority.verify_corpus()` and
+`engineering.integration.oaif.conformance.verify_pinned_bytes()`, and is asserted -- with a
+tamper control -- in `tests/test_oaif5_conformance_corpus.py`. What the facade does with a
+verified versus an unverified authority is asserted in
+`tests/test_e02_oaif_contract_surface.py`.
+"""
+import unittest
+
+from engineering.integration.oaif import contracts, lifecycle, negotiation
+from engineering.integration.oaif.observation import (
     MAX_INTEGER, StreamSequencing, admit_envelope, admit_observation,
     classify_freshness, project_clock,
 )
-from engineering.integration.oaif_consumer.report import draft_markers, draft_report
+from engineering.integration.oaif.report import draft_markers, draft_report
 from engineering.local_exchange.serialization import sha256_object
 
 
@@ -51,39 +55,77 @@ def envelope_record(**changes):
     return record
 
 
-class CandidateInputTests(unittest.TestCase):
-    def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.surface = {"status": "AVAILABLE", "oaif_root": temporary.name}
-        root = Path(temporary.name) / contracts.CANDIDATE_DIRECTORY
-        root.mkdir(parents=True)
-        self.manifest = root / "manifest.json"
-        self.delivery = root / "delivery.json"
+class CandidateComparisonTests(unittest.TestCase):
+    """`contracts.candidate_comparison` compares two surface reports, not two checkouts.
 
-    def test_bad_json_shapes_are_reported_without_claiming_comparison(self):
-        self.delivery.write_bytes(b"{}")
-        for manifest in (None, [], {}, {"contracts": None}, {"contracts": []},
-                         {"contracts": [1]}, {"contracts": {}}):
-            with self.subTest(manifest=manifest):
-                self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
-                result = contracts.candidate_comparison(self.surface)
-                self.assertEqual(result["status"], "SKIPPED")
-                self.assertIn("candidate unreadable", result["reason"])
-        self.manifest.write_bytes(b'{"contracts":[{}]}')
-        self.delivery.write_bytes(b'[]')
-        self.assertEqual(contracts.candidate_comparison(self.surface)["status"], "SKIPPED")
+    The retired form of this class built a candidate directory on disk with a `manifest.json` and a
+    `delivery.json` and digested the files it found, because the consumer's job then was to tell one
+    sibling checkout from another. The single 5.0.0 package ships its bytes beside the code, so the
+    comparison is over the edition axes a surface report states: release, interface format, profile
+    version. Byte-level provenance moved to `conformance.verify_pinned_bytes()` and
+    `authority.verify_corpus()`, which are pinned with a tamper control in
+    `tests/test_oaif5_conformance_corpus.py`.
+    """
 
-    def test_digest_covers_original_bytes_including_line_endings(self):
-        raw = b"{}\r\n"
-        self.delivery.write_bytes(raw)
-        entry = {"path": "delivery.json", "sha256": hashlib.sha256(raw).hexdigest()}
-        self.manifest.write_text(json.dumps({"contracts": [entry]}), encoding="utf-8")
-        result = contracts.candidate_comparison(self.surface)
-        self.assertTrue(result["contracts"][0]["delivery_digest_matches"])
-        self.delivery.write_bytes(b"{}")
-        result = contracts.candidate_comparison(self.surface)
-        self.assertFalse(result["contracts"][0]["delivery_digest_matches"])
+    def surface(self, **changes):
+        report = {
+            "schema": contracts.SURFACE_SCHEMA,
+            "status": "AVAILABLE",
+            "release": "5.0.0",
+            "interface_format": "oaif/3.0.0",
+            "profile": {"id": "oaif-canonical-json/1", "version": "4.0.0"},
+            "source": {"repository": "zarc-labs/OAIF", "commit": "f" * 40},
+            "authorization": {"consumer_cutover": "NOT_AUTHORIZED"},
+        }
+        report.update(changes)
+        return report
+
+    def test_the_same_edition_axes_compare_clean_and_claim_nothing(self):
+        result = contracts.candidate_comparison(self.surface(), self.surface())
+        self.assertTrue(result["compatible"])
+        self.assertEqual(result["mismatched_axes"], [])
+        self.assertEqual(result["profile_version"], {"left": "4.0.0", "right": "4.0.0"})
+        self.assertEqual(result["left"], {"release": "5.0.0", "commit": "f" * 40})
+        self.assertEqual(result["conformance_claim"], "NONE")
+        # Authorization axes are reported side by side rather than collapsed into a verdict, so a
+        # reader still sees a NOT_AUTHORIZED gate instead of only "compatible".
+        self.assertEqual(result["authorization"]["consumer_cutover"],
+                         {"left": "NOT_AUTHORIZED", "right": "NOT_AUTHORIZED"})
+
+    def test_a_differing_release_or_interface_format_is_named_as_an_incompatibility(self):
+        for axis, value in (("release", "5.0.1"), ("interface_format", "oaif/4.0.0")):
+            with self.subTest(axis=axis):
+                result = contracts.candidate_comparison(
+                    self.surface(), self.surface(**{axis: value}))
+                self.assertFalse(result["compatible"])
+                self.assertEqual(result["mismatched_axes"], [axis])
+                self.assertEqual(result["conformance_claim"], "NONE")
+
+    def test_a_differing_profile_version_is_incompatible_without_an_axis_claim(self):
+        # The profile version changes what a digest means, so it breaks compatibility even though it
+        # is not one of the two identity axes and must not be reported as though it were.
+        result = contracts.candidate_comparison(
+            self.surface(), self.surface(profile={"id": "oaif-canonical-json/1",
+                                                  "version": "5.0.0"}))
+        self.assertFalse(result["compatible"])
+        self.assertEqual(result["mismatched_axes"], [])
+        self.assertEqual(result["profile_version"], {"left": "4.0.0", "right": "5.0.0"})
+
+    def test_an_absent_axis_is_not_invented_as_a_mismatch(self):
+        # A report that does not state an axis cannot disagree about it; the comparison declines to
+        # fabricate a verdict rather than defaulting the missing side to a value of its own.
+        result = contracts.candidate_comparison(self.surface(release=None), self.surface())
+        self.assertEqual(result["mismatched_axes"], [])
+        self.assertTrue(result["compatible"])
+        self.assertIsNone(result["left"]["release"])
+
+    def test_the_pinned_surface_agrees_with_itself(self):
+        loaded = contracts.load_surface()
+        result = contracts.candidate_comparison(loaded, loaded)
+        self.assertTrue(result["compatible"], f"reason: {loaded.get('reason')}")
+        self.assertEqual(loaded["release"], "5.0.0")
+        self.assertEqual(loaded["interface_format"], "oaif/3.0.0")
+        self.assertEqual(loaded["conformance_claim"], "NONE")
 
 
 class ObservationAdmissionTests(unittest.TestCase):
@@ -577,304 +619,11 @@ class SurfaceDeclarationTests(unittest.TestCase):
         self.assertIsNone(endpoint)
         self.assertIn("no schema digest", reason)
         endpoint, reason = negotiation.consumer_endpoint(
-            {"status": "SKIPPED", "reason": "absent"},
+            {"status": "UNRESOLVED", "reason": "absent"},
             "draft.oaif.observation-envelope/1")
         self.assertIsNone(endpoint)
         self.assertEqual(reason, "absent")
-        self.assertEqual(negotiation.registry_pins({"status": "SKIPPED"}), {})
-
-
-class ConsumerSkipTests(unittest.TestCase):
-    def absent_root(self):
-        with tempfile.TemporaryDirectory() as work:
-            consumer = OaifConsumer(root=Path(work) / "no-such-oaif")
-            self.assertEqual(consumer.status, "SKIPPED")
-            self.assertIn("absent", consumer.skip_reason)
-            result = consumer.negotiate_with_peer({"contract": "x", "revisions": []})
-            record = result["record"]
-            self.assertEqual(record["payload"]["status"], "SKIPPED")
-            self.assertFalse(record["normative_admission"])
-            self.assertFalse(record["qualified_consumer"])
-            self.assertEqual(record["acceptance"], "NOT RUN")
-            self.assertIn("PENDING", record["normative_approval"])
-            comparison = consumer.compare_candidate()
-            self.assertEqual(comparison["status"], "SKIPPED")
-            review = consumer.review()
-            self.assertEqual(review["record"]["payload"]["surface_status"], "SKIPPED")
-            self.assertEqual(review["record_sha256"],
-                             sha256_object(review["record"]))
-
-    def test_environment_root_precedence(self):
-        with mock.patch.dict(os.environ, {"OAIF_ROOT": "/nonexistent/e02-oaif"}):
-            path, reason = resolve_oaif_root()
-        self.assertIsNone(path)
-        self.assertIn("OAIF_ROOT", reason)
-
-    def test_default_root_is_sibling_relative(self):
-        with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("OAIF_ROOT", None)
-            path, reason = resolve_oaif_root()
-        # The sibling checkout exists in this workspace; either outcome is
-        # acceptable, but the default must resolve relative to the repository.
-        if path is not None:
-            self.assertTrue((path / "schemas").is_dir())
-        else:
-            self.assertIn("default", reason)
-
-
-PIN_REVISION = "932cdee7d47ff94adbf844ca27daca90bb932a30"
-PIN_ARTIFACT = "schemas/interface.schema.json"
-
-
-def write_pin(directory, artifacts, *, schema=pin_resolution.CANDIDATE_PIN_SCHEMA,
-              revision=PIN_REVISION, digests=None):
-    """Write a synthetic authority record and return its path.
-
-    The record is hand-built here because the real pin lives on PR #1535 and is
-    absent from this branch; these tests must not depend on it landing.
-    """
-    pin = {
-        "schema": schema,
-        "recorded": "2026-12-19",
-        "upstream": {"repository": "zarc-labs/OAIF", "revision": revision},
-        "candidate_version": "2.0.0",
-        "status": "CANDIDATE_NOT_AUTHORIZED",
-        "authorization": {"gates": {"consumer_cutover": "NOT_AUTHORIZED"}},
-        "artifacts": artifacts,
-        "contract_digests": {} if digests is None else digests,
-    }
-    path = Path(directory) / "candidate-pin.json"
-    path.write_text(json.dumps(pin), encoding="utf-8")
-    return path
-
-
-def cache_artifact(directory, relative, body):
-    """Write one cache file and return the artifact entry that describes it."""
-    target = Path(directory) / relative
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(body)
-    return {"path": relative,
-            "sha256": hashlib.sha256(body).hexdigest(),
-            "size": len(body)}
-
-
-class PinResolutionTests(unittest.TestCase):
-    """Migration decision D3: resolve from the pin, digests verified."""
-
-    def test_absent_pin_is_unresolved_and_never_falls_back_to_the_cache(self):
-        with tempfile.TemporaryDirectory() as work:
-            cache = Path(work) / "cache"
-            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
-            missing = Path(work) / "no-such-pin.json"
-            result = pin_resolution.resolve_pin_verified_root(root=cache,
-                                                              pin_path=missing)
-            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_PIN_ABSENT)
-            self.assertFalse(result["resolved"])
-            self.assertIs(result["pin_present"], False)
-            self.assertIsNone(result["revision"])
-            self.assertIn(str(missing), result["reason"])
-            # The cache holds the right bytes and is still not an authority.
-            self.assertEqual(entry["sha256"], hashlib.sha256(b'{"a": 1}').hexdigest())
-            self.assertEqual(result["verified_paths"], [])
-            self.assertEqual(result["verified_artifact_count"], 0)
-            self.assertEqual(result["consumer_cutover"], "NOT_AUTHORIZED")
-
-    def test_matching_cache_bytes_resolve(self):
-        with tempfile.TemporaryDirectory() as work:
-            cache = Path(work) / "cache"
-            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
-            pin_path = write_pin(work, [entry],
-                                 digests={"examples/agent_catalog.yaml": "d" * 64})
-            result = pin_resolution.resolve_pin_verified_root(root=cache,
-                                                              pin_path=pin_path)
-            self.assertEqual(result["state"], pin_resolution.RESOLVED)
-            self.assertTrue(result["resolved"])
-            self.assertEqual(result["revision"], PIN_REVISION)
-            self.assertEqual(result["candidate_version"], "2.0.0")
-            self.assertEqual(result["verified_paths"], [PIN_ARTIFACT])
-            self.assertEqual(result["verified_artifact_count"], 1)
-            self.assertEqual(result["artifact_count"], 1)
-            self.assertEqual(result["contract_digest_count"], 1)
-            # A file-digest pass is not a semantic pass; the gap is named.
-            self.assertFalse(result["contract_digests_verified"])
-            self.assertIn("NOT re-derived", result["contract_digests_note"])
-
-    def test_mismatched_cache_bytes_are_a_mismatch_not_a_served_result(self):
-        with tempfile.TemporaryDirectory() as work:
-            cache = Path(work) / "cache"
-            pinned = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
-            served = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 2}')
-            pin_path = write_pin(work, [pinned])
-            result = pin_resolution.resolve_pin_verified_root(root=cache,
-                                                              pin_path=pin_path)
-            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_DIGEST_MISMATCH)
-            self.assertFalse(result["resolved"])
-            self.assertEqual(result["verified_paths"], [])
-            self.assertEqual(len(result["mismatches"]), 1)
-            mismatch = result["mismatches"][0]
-            self.assertEqual(mismatch["path"], PIN_ARTIFACT)
-            self.assertEqual(mismatch["expected_sha256"], pinned["sha256"])
-            self.assertEqual(mismatch["actual_sha256"], served["sha256"])
-            self.assertNotEqual(mismatch["expected_sha256"], mismatch["actual_sha256"])
-
-    def test_size_disagreement_is_a_mismatch_even_when_the_digest_agrees(self):
-        with tempfile.TemporaryDirectory() as work:
-            cache = Path(work) / "cache"
-            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
-            entry["size"] = entry["size"] + 1
-            pin_path = write_pin(work, [entry])
-            result = pin_resolution.resolve_pin_verified_root(root=cache,
-                                                              pin_path=pin_path)
-            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_DIGEST_MISMATCH)
-            self.assertEqual(result["verified_paths"], [])
-            self.assertIn("reason", result["mismatches"][0])
-
-    def test_missing_artifact_is_unresolved(self):
-        with tempfile.TemporaryDirectory() as work:
-            cache = Path(work) / "cache"
-            first = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
-            second = cache_artifact(Path(work) / "scratch", "governance/baseline-2.0.0.json",
-                                    b'{"b": 1}')
-            pin_path = write_pin(work, [first, second])
-            result = pin_resolution.resolve_pin_verified_root(root=cache,
-                                                              pin_path=pin_path)
-            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_ARTIFACT_MISSING)
-            self.assertEqual(result["missing_artifacts"],
-                             ["governance/baseline-2.0.0.json"])
-            self.assertEqual(result["verified_paths"], [PIN_ARTIFACT])
-
-    def test_absent_cache_is_unresolved(self):
-        with tempfile.TemporaryDirectory() as work:
-            entry = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
-            pin_path = write_pin(work, [entry])
-            result = pin_resolution.resolve_pin_verified_root(
-                root=Path(work) / "no-such-cache", pin_path=pin_path)
-            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_CACHE_ABSENT)
-            self.assertEqual(result["verified_paths"], [])
-
-    def test_unreadable_malformed_and_unexpected_schema_pins_are_named_states(self):
-        with tempfile.TemporaryDirectory() as work:
-            entry = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
-            broken = Path(work) / "broken.json"
-            broken.write_text("{not json", encoding="utf-8")
-            self.assertEqual(
-                pin_resolution.resolve_pin_verified_root(
-                    pin_path=broken)["state"],
-                pin_resolution.UNRESOLVED_PIN_MALFORMED)
-            wrong_schema = write_pin(work, [entry], schema="zarc.something-else/1")
-            self.assertEqual(
-                pin_resolution.resolve_pin_verified_root(
-                    pin_path=wrong_schema)["state"],
-                pin_resolution.UNRESOLVED_PIN_SCHEMA)
-            no_revision = write_pin(work, [entry], revision=None)
-            self.assertEqual(
-                pin_resolution.resolve_pin_verified_root(
-                    pin_path=no_revision)["state"],
-                pin_resolution.UNRESOLVED_PIN_MALFORMED)
-            no_artifacts = write_pin(work, [])
-            self.assertEqual(
-                pin_resolution.resolve_pin_verified_root(
-                    pin_path=no_artifacts)["state"],
-                pin_resolution.UNRESOLVED_PIN_MALFORMED)
-
-    def test_environment_override_is_honoured(self):
-        with tempfile.TemporaryDirectory() as work:
-            missing = Path(work) / "override-absent.json"
-            with mock.patch.dict(os.environ,
-                                 {pin_resolution.CANDIDATE_PIN_ENVIRONMENT: str(missing)}):
-                result = pin_resolution.resolve_pin_verified_root()
-            self.assertEqual(result["state"], pin_resolution.UNRESOLVED_PIN_ABSENT)
-            self.assertIn(pin_resolution.CANDIDATE_PIN_ENVIRONMENT, result["reason"])
-            self.assertIn(str(missing), result["reason"])
-
-    def test_repository_default_is_reported_as_a_state_not_raised(self):
-        # The real record is absent on this branch and present once PR #1535
-        # lands, so the assertion is that a state is named either way.
-        with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop(pin_resolution.CANDIDATE_PIN_ENVIRONMENT, None)
-            result = pin_resolution.resolve_pin_verified_root()
-        self.assertIn(result["state"],
-                      (pin_resolution.RESOLVED,) + pin_resolution.UNRESOLVED_STATES)
-        self.assertIsInstance(result["resolved"], bool)
-        if result["state"] == pin_resolution.UNRESOLVED_PIN_ABSENT:
-            self.assertIn(pin_resolution.CANDIDATE_PIN_PATH, result["reason"])
-
-    def test_describe_pin_authority_reports_the_record_alone(self):
-        with tempfile.TemporaryDirectory() as work:
-            entry = cache_artifact(Path(work) / "scratch", PIN_ARTIFACT, b'{"a": 1}')
-            pin_path = write_pin(work, [entry],
-                                 digests={"examples/agent_catalog.yaml": "d" * 64})
-            described = pin_resolution.describe_pin_authority(pin_path=pin_path)
-            self.assertEqual(described["state"], pin_resolution.RESOLVED)
-            self.assertEqual(described["revision"], PIN_REVISION)
-            self.assertEqual(described["artifact_count"], 1)
-            self.assertEqual(described["contract_digest_count"], 1)
-            self.assertEqual(described["pin_status"], "CANDIDATE_NOT_AUTHORIZED")
-            self.assertEqual(described["consumer_cutover"], "NOT_AUTHORIZED")
-            # No checkout is read to describe the record.
-            self.assertIsNone(described["cache_root"])
-
-    def test_sibling_root_resolution_behaviour_is_unchanged(self):
-        # D3 is additive: resolve_oaif_root keeps its own precedence and reasons.
-        with tempfile.TemporaryDirectory() as work:
-            path, reason = resolve_oaif_root(Path(work) / "no-such-oaif")
-        self.assertIsNone(path)
-        self.assertIn("absent", reason)
-        self.assertIn("explicit", reason)
-
-
-class ConsumerUnresolvedTests(unittest.TestCase):
-    """The facade no longer degrades on an absent authority."""
-
-    def test_absent_authority_is_unresolved_not_a_degraded_skip(self):
-        with tempfile.TemporaryDirectory() as work:
-            missing = Path(work) / "no-such-pin.json"
-            with mock.patch.dict(os.environ,
-                                 {pin_resolution.CANDIDATE_PIN_ENVIRONMENT: str(missing)}):
-                consumer = OaifConsumer(root=Path(work) / "no-such-oaif")
-                self.assertEqual(consumer.status, "UNRESOLVED")
-                self.assertTrue(consumer.unresolved)
-                self.assertEqual(consumer.resolution_status,
-                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
-                result = consumer.negotiate_with_peer({"contract": "x", "revisions": []})
-                record = result["record"]
-                self.assertEqual(record["payload"]["status"], "UNRESOLVED")
-                self.assertEqual(record["payload"]["resolution_status"],
-                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
-                self.assertIsNotNone(record["payload"]["resolution_reason"])
-                self.assertFalse(record["normative_admission"])
-                self.assertFalse(record["qualified_consumer"])
-                self.assertEqual(record["acceptance"], "NOT RUN")
-                review = consumer.review()
-                payload = review["record"]["payload"]
-                self.assertEqual(payload["resolution_status"],
-                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
-                authority = payload["authority_resolution"]
-                self.assertEqual(authority["state"],
-                                 pin_resolution.UNRESOLVED_PIN_ABSENT)
-                self.assertEqual(authority["consumer_cutover"], "NOT_AUTHORIZED")
-                self.assertIs(authority["contract_digests_verified"], False)
-                self.assertEqual(authority["verified_artifact_count"], 0)
-                self.assertIn("PR #1535", " ".join(payload["pending_prerequisites"]))
-                self.assertEqual(review["record_sha256"],
-                                 sha256_object(review["record"]))
-
-    def test_a_resolved_authority_still_reports_the_surface_state(self):
-        # Positive control: UNRESOLVED is not a constant, it tracks the pin.
-        with tempfile.TemporaryDirectory() as work:
-            cache = Path(work) / "cache"
-            entry = cache_artifact(cache, PIN_ARTIFACT, b'{"a": 1}')
-            pin_path = write_pin(work, [entry])
-            with mock.patch.dict(os.environ,
-                                 {pin_resolution.CANDIDATE_PIN_ENVIRONMENT: str(pin_path)}):
-                consumer = OaifConsumer(root=cache)
-            self.assertEqual(consumer.resolution_status, pin_resolution.RESOLVED)
-            self.assertFalse(consumer.unresolved)
-            # The DRAFT surface is a separate question and is still a refusal
-            # here, because a synthetic cache is not a legacy checkout.
-            self.assertEqual(consumer.status, "SKIPPED")
-            self.assertIn("PR #1535", " ".join(
-                consumer.review()["record"]["payload"]["pending_prerequisites"]))
+        self.assertEqual(negotiation.registry_pins({"status": "UNRESOLVED"}), {})
 
 
 class ReportMarkerTests(unittest.TestCase):

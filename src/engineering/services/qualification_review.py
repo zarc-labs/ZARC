@@ -3,6 +3,7 @@
 import re
 
 from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
+from engineering.output_policy import require as require_actionable
 from .configuration_applicability import CLAUSE_ROWS, CONTROLLED_SCOPES, REGISTER_ROWS, controlled_profile
 from .trust import verify_detached, MAX_RECORD
 
@@ -19,6 +20,11 @@ WORKLIST_ROWS = REGISTER_ROWS + CLAUSE_ROWS
 
 
 def require(condition, reason):
+    """Legacy guard text; profile guards use ``require_actionable`` so a refusal is locatable.
+
+    ``require_actionable`` is :func:`engineering.output_policy.require`, the actionable pattern
+    [Z2-004]: it renders ``where: reason; expected …`` instead of a bare noun phrase.
+    """
     if not condition:
         raise ValueError(reason)
 
@@ -90,8 +96,12 @@ def _profile_observation(identity, environment, expected, observed):
     policy, result = decode(expected), decode(observed)
     if identity == "ZARC-SEC-002":
         exact(policy, ("retention_limit_s", "max_event_bytes"), "monitoring limits")
-        require(all(count(x) for x in policy.values()) and policy["max_event_bytes"] > 0,
-                "invalid monitoring budget")
+        require_actionable(all(count(x) for x in policy.values())
+                           and policy["max_event_bytes"] > 0,
+                           "policy.retention_limit_s/policy.max_event_bytes",
+                           "invalid monitoring budget",
+                           expected="integers in [0, 2**63) and a max_event_bytes above zero",
+                           rule=identity)
         exact(result, ("normal", "overload", "unavailable", "refused"), "monitoring scenarios")
         for name, row in result.items():
             exact(row, ("generated", "retained", "dropped", "refused", "retention_s",
@@ -102,69 +112,116 @@ def _profile_observation(identity, environment, expected, observed):
                     and 0 < row["peak_event_bytes"] <= policy["max_event_bytes"],
                     "event accounting or budget mismatch")
             if name == "normal":
-                require(row["retained"] == row["generated"], "normal event loss")
+                require_actionable(row["retained"] == row["generated"],
+                                   f"result.{name}.retained", "normal event loss",
+                                   expected="retained to equal generated", rule=identity)
             if name == "unavailable":
                 require(row["retained"] == 0, "unavailable provider retained data")
             if name == "refused":
-                require(row["refused"] == row["generated"], "refusal mismatch")
+                require_actionable(row["refused"] == row["generated"],
+                                   f"result.{name}.refused", "refusal mismatch",
+                                   expected="refused to equal generated", rule=identity)
     elif identity == "ZARC-ADOPT-053":
         require(environment == "PHYSICAL", "physical timing capture required")
         exact(policy, ("target", "workload", "period_ns", "deadline_ns", "jitter_ns",
                        "max_uncertainty_ns", "samples"), "timing allocation")
         exact(result, ("target", "workload", "uncertainty_ns", "edges"), "timing capture")
-        require(all(identifier(policy[k]) and result[k] == policy[k] for k in ("target", "workload"))
-                and all(count(policy[k]) for k in ("period_ns", "deadline_ns", "jitter_ns",
-                                                   "max_uncertainty_ns", "samples"))
-                and 0 < policy["deadline_ns"] <= policy["period_ns"]
-                and count(result["uncertainty_ns"])
-                and result["uncertainty_ns"] <= policy["max_uncertainty_ns"]
-                and type(result["edges"]) is list
-                and 2 <= len(result["edges"]) == policy["samples"], "timing scope mismatch")
+        require_actionable(all(identifier(policy[k]) and result[k] == policy[k]
+                               for k in ("target", "workload"))
+                           and all(count(policy[k]) for k in ("period_ns", "deadline_ns",
+                                                              "jitter_ns", "max_uncertainty_ns",
+                                                              "samples"))
+                           and 0 < policy["deadline_ns"] <= policy["period_ns"]
+                           and count(result["uncertainty_ns"])
+                           and result["uncertainty_ns"] <= policy["max_uncertainty_ns"]
+                           and type(result["edges"]) is list
+                           and 2 <= len(result["edges"]) == policy["samples"],
+                           "policy.timing allocation / result.uncertainty_ns",
+                           "timing scope mismatch",
+                           expected="the policy's target and workload echoed by the capture, "
+                                    "ints below 2**63, deadline_ns in (0, period_ns] and "
+                                    "uncertainty_ns within max_uncertainty_ns for exactly "
+                                    "samples >= 2 edges",
+                           rule=identity)
         previous = None
         margin = 2 * result["uncertainty_ns"]
         for pair in result["edges"]:
-            require(type(pair) is list and len(pair) == 2 and all(count(x) for x in pair),
-                    "invalid timing edge")
+            require_actionable(type(pair) is list and len(pair) == 2
+                               and all(count(x) for x in pair),
+                               "result.edges[]", "invalid timing edge",
+                               expected="a two-element list of integers in [0, 2**63)",
+                               rule=identity)
             start, end = pair
-            require(start <= end and end - start + margin <= policy["deadline_ns"],
-                    "deadline exceeded")
+            require_actionable(start <= end and end - start + margin
+                               <= policy["deadline_ns"],
+                               "result.edges[]", "deadline exceeded",
+                               expected="start <= end and end - start + 2 * uncertainty_ns <= "
+                                        f"deadline_ns ({policy['deadline_ns']})",
+                               rule=identity)
             if previous is not None:
-                require(start > previous and abs(start - previous - policy["period_ns"])
-                        + margin <= policy["jitter_ns"], "jitter exceeded")
+                require_actionable(start > previous
+                                   and abs(start - previous - policy["period_ns"])
+                                   + margin <= policy["jitter_ns"],
+                                   "result.edges[] start spacing", "jitter exceeded",
+                                   expected="successive starts period_ns apart within "
+                                            "jitter_ns of 2 * uncertainty_ns",
+                                   rule=identity)
             previous = start
     elif identity == "ZARC-SAF-002":
         exact(policy, ("functions",), "safety allocation")
         functions = policy["functions"]
-        require(type(functions) is list and functions and all(identifier(f) for f in functions)
-                and len(functions) == len(set(functions)), "invalid function inventory")
+        require_actionable(type(functions) is list and functions
+                           and all(identifier(f) for f in functions)
+                           and len(functions) == len(set(functions)),
+                           "policy.functions", "invalid function inventory",
+                           expected="a non-empty list of unique identifier strings",
+                           rule=identity)
         exact(result, functions, "incomplete function coverage")
         for row in result.values():
             exact(row, ("decision", "rationale_sha256", "scenario_sha256"), "safety disposition")
-            require(pin(row["rationale_sha256"]), "missing applicability rationale")
+            require_actionable(pin(row["rationale_sha256"]), "row.rationale_sha256",
+                               "missing applicability rationale",
+                               expected="a 64-hex digest of the written rationale",
+                               rule=identity)
             if row["decision"] == "APPLICABLE":
                 require(environment in ("HIL", "PHYSICAL") and pin(row["scenario_sha256"]),
                         "missing applicable scenario evidence")
             else:
-                require(row["decision"] == "NOT_APPLICABLE" and row["scenario_sha256"] is None,
-                        "unresolved safety applicability")
+                require_actionable(row["decision"] == "NOT_APPLICABLE"
+                                   and row["scenario_sha256"] is None,
+                                   "row.decision / row.scenario_sha256",
+                                   "unresolved safety applicability",
+                                   expected="NOT_APPLICABLE with scenario_sha256 null",
+                                   rule=identity)
     elif identity == "ZARC-INT-002":
         exact(policy, ("oaif_commit", "studio_commit", "canonical_sha256",
                        "refusal_cases"), "interoperability allocation")
-        require(all(pin(policy[k], 40) for k in ("oaif_commit", "studio_commit"))
-                and pin(policy["canonical_sha256"]) and type(policy["refusal_cases"]) is list
-                and policy["refusal_cases"] and all(identifier(x) for x in policy["refusal_cases"])
-                and len(set(policy["refusal_cases"])) == len(policy["refusal_cases"]),
-                "invalid interoperability allocation")
+        require_actionable(all(pin(policy[k], 40) for k in ("oaif_commit", "studio_commit"))
+                           and pin(policy["canonical_sha256"])
+                           and type(policy["refusal_cases"]) is list
+                           and policy["refusal_cases"]
+                           and all(identifier(x) for x in policy["refusal_cases"])
+                           and len(set(policy["refusal_cases"])) == len(policy["refusal_cases"]),
+                           "policy.oaif_commit/studio_commit/canonical_sha256/refusal_cases",
+                           "invalid interoperability allocation",
+                           expected="40-hex peer commits, a 64-hex canonical digest and a "
+                                    "non-empty list of unique refusal-case identifiers",
+                           rule=identity)
         exact(result, ("oaif_commit", "studio_commit", "peers"), "peer observation")
-        require(all(result[k] == policy[k] for k in ("oaif_commit", "studio_commit")),
-                "peer revision mismatch")
+        require_actionable(all(result[k] == policy[k]
+                               for k in ("oaif_commit", "studio_commit")),
+                           "result.oaif_commit / result.studio_commit",
+                           "peer revision mismatch",
+                           expected="the commits the policy allocated", rule=identity)
         exact(result["peers"], ("OAIF", "ZARC", "ZARC-Studio"), "incomplete peer set")
         for peer in result["peers"].values():
             exact(peer, ("input_sha256", "output_sha256", "refused"), "peer result")
             require(peer["input_sha256"] == peer["output_sha256"] == policy["canonical_sha256"]
                     and peer["refused"] == policy["refusal_cases"], "peer round trip mismatch")
     else:
-        raise ValueError("unallocated profile observation")
+        raise ValueError("case.criterion_identity: unallocated profile observation; expected "
+                         "one of the identities this function allocates (ZARC-SEC-002, "
+                         "ZARC-ADOPT-053, ZARC-SAF-002, ZARC-INT-002)")
 
 
 def review_inputs(worklist, campaign, submissions, artifacts, public_keys, *,
@@ -306,12 +363,16 @@ def review_baseline_scope(worklist, campaign, submissions, artifacts, public_key
     report = review_inputs(worklist, campaign, submissions, artifacts, public_keys,
                            expected_worklist_sha256=expected_worklist_sha256,
                            expected_campaign_sha256=expected_campaign_sha256)
-    require(sha256_bytes(manifest_bytes) == campaign["requirements_manifest_sha256"],
-            "campaign baseline mismatch")
+    manifest_sha256 = sha256_bytes(manifest_bytes)
+    require_actionable(manifest_sha256 == campaign["requirements_manifest_sha256"],
+                       "campaign.requirements_manifest_sha256",
+                       "campaign baseline mismatch",
+                       expected=f"the SHA-256 of the supplied manifest bytes ({manifest_sha256})")
     require(type(baseline_status) is dict and baseline_status.get("product_acceptance") == "NOT RUN",
             "expected baseline review status")
     h0 = {row["id"] for row in worklist if row["gate"] == "H0"}
-    require(h0, "missing H0 inventory")
+    require_actionable(h0, "worklist rows with gate H0", "missing H0 inventory",
+                       expected="at least one H0 row in the signed worklist")
     pending = sorted(row["id"] for row in report["rows"]
                      if row["id"] in h0 and row["state"] != "REVIEW_INPUT_CONSISTENT")
     return {"baseline": dict(baseline_status), "h0_count": len(h0), "h0_open": pending,

@@ -1,0 +1,952 @@
+{
+  "format": "oaif.projection-cases/1",
+  "cases": [
+    {
+      "id": "PROJECTION-001-positive",
+      "target": "SOME/IP",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "AUTOSAR R23-11",
+        "source_selector": "operation",
+        "contract_identity": "org.example.sample",
+        "service_id": 100,
+        "method_id": 20,
+        "streaming": false
+      }
+    },
+    {
+      "id": "PROJECTION-001-negative",
+      "target": "SOME/IP",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid streaming metadata.",
+      "input": {
+        "target_edition": "AUTOSAR R23-11",
+        "source_selector": "operation",
+        "contract_identity": "org.example.sample",
+        "service_id": 100,
+        "method_id": 20,
+        "streaming": true
+      }
+    },
+    {
+      "id": "PROJECTION-002-positive",
+      "target": "SOME/IP-SD",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "AUTOSAR R23-11",
+        "source_selector": "provider",
+        "contract_identity": "org.example.sample",
+        "service_instance": 45,
+        "major_version": 1,
+        "ttl_seconds": 60
+      }
+    },
+    {
+      "id": "PROJECTION-002-negative",
+      "target": "SOME/IP-SD",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid ttl_seconds metadata.",
+      "input": {
+        "target_edition": "AUTOSAR R23-11",
+        "source_selector": "provider",
+        "contract_identity": "org.example.sample",
+        "service_instance": 45,
+        "major_version": 1,
+        "ttl_seconds": 0
+      }
+    },
+    {
+      "id": "PROJECTION-003-positive",
+      "target": "CAN FD",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "ISO 11898-1:2015",
+        "source_selector": "bounded sample",
+        "contract_identity": "org.example.sample",
+        "frame_id": 99,
+        "start_bit": 0,
+        "bit_width": 8,
+        "byte_order": "little",
+        "payload_bytes": 8,
+        "overlap": false
+      }
+    },
+    {
+      "id": "PROJECTION-003-negative",
+      "target": "CAN FD",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid payload_bytes metadata.",
+      "input": {
+        "target_edition": "ISO 11898-1:2015",
+        "source_selector": "bounded sample",
+        "contract_identity": "org.example.sample",
+        "frame_id": 99,
+        "start_bit": 0,
+        "bit_width": 8,
+        "byte_order": "little",
+        "payload_bytes": 65,
+        "overlap": false
+      }
+    },
+    {
+      "id": "PROJECTION-004-positive",
+      "target": "LIN",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "2.2A",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "frame_id": 15,
+        "publisher_count": 1,
+        "payload_bytes": 4,
+        "signal_offset": 0,
+        "signal_width": 8
+      }
+    },
+    {
+      "id": "PROJECTION-004-negative",
+      "target": "LIN",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid publisher_count metadata.",
+      "input": {
+        "target_edition": "2.2A",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "frame_id": 15,
+        "publisher_count": 2,
+        "payload_bytes": 4,
+        "signal_offset": 0,
+        "signal_width": 8
+      }
+    },
+    {
+      "id": "PROJECTION-005-positive",
+      "target": "DDS",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "OMG DDS 1.4",
+        "source_selector": "stream",
+        "contract_identity": "org.example.sample",
+        "topic": "sample",
+        "key": "device",
+        "reliability": "reliable",
+        "durability": "volatile",
+        "history_depth": 8,
+        "samples_per_instance": 10
+      }
+    },
+    {
+      "id": "PROJECTION-005-negative",
+      "target": "DDS",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid history_depth metadata.",
+      "input": {
+        "target_edition": "OMG DDS 1.4",
+        "source_selector": "stream",
+        "contract_identity": "org.example.sample",
+        "topic": "sample",
+        "key": "device",
+        "reliability": "reliable",
+        "durability": "volatile",
+        "history_depth": 0,
+        "samples_per_instance": 10
+      }
+    },
+    {
+      "id": "PROJECTION-006-positive",
+      "target": "DDS-XTypes",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "1.3",
+        "source_selector": "record",
+        "contract_identity": "org.example.sample",
+        "type_name": "Sample",
+        "member_ids": [
+          1,
+          2
+        ],
+        "union": false
+      }
+    },
+    {
+      "id": "PROJECTION-006-negative",
+      "target": "DDS-XTypes",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid member_ids metadata.",
+      "input": {
+        "target_edition": "1.3",
+        "source_selector": "record",
+        "contract_identity": "org.example.sample",
+        "type_name": "Sample",
+        "member_ids": [
+          1,
+          1
+        ],
+        "union": false
+      }
+    },
+    {
+      "id": "PROJECTION-007-positive",
+      "target": "ROS 2",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "Jazzy",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "topic": "/arm/state",
+        "message_type": "arm_msgs/State",
+        "queue_depth": 10
+      }
+    },
+    {
+      "id": "PROJECTION-007-negative",
+      "target": "ROS 2",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid topic metadata.",
+      "input": {
+        "target_edition": "Jazzy",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "topic": "/arm//state",
+        "message_type": "arm_msgs/State",
+        "queue_depth": 10
+      }
+    },
+    {
+      "id": "PROJECTION-008-positive",
+      "target": "UDS",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "ISO 14229-1:2020",
+        "source_selector": "read-only property",
+        "contract_identity": "org.example.sample",
+        "did": 250,
+        "session": "default",
+        "access": "read",
+        "permitted_sessions": [
+          "default"
+        ]
+      }
+    },
+    {
+      "id": "PROJECTION-008-negative",
+      "target": "UDS",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid access metadata.",
+      "input": {
+        "target_edition": "ISO 14229-1:2020",
+        "source_selector": "read-only property",
+        "contract_identity": "org.example.sample",
+        "did": 250,
+        "session": "default",
+        "access": "write",
+        "permitted_sessions": [
+          "default"
+        ]
+      }
+    },
+    {
+      "id": "PROJECTION-009-positive",
+      "target": "DoIP",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "ISO 13400-2:2019",
+        "source_selector": "diagnostic endpoint",
+        "contract_identity": "org.example.sample",
+        "source_address": 33,
+        "destination_address": 200,
+        "route": "vehicle"
+      }
+    },
+    {
+      "id": "PROJECTION-009-negative",
+      "target": "DoIP",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid destination_address metadata.",
+      "input": {
+        "target_edition": "ISO 13400-2:2019",
+        "source_selector": "diagnostic endpoint",
+        "contract_identity": "org.example.sample",
+        "source_address": 33,
+        "destination_address": 65536,
+        "route": "vehicle"
+      }
+    },
+    {
+      "id": "PROJECTION-010-positive",
+      "target": "VSS",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "COVESA 4.0",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "leaf_path": "Vehicle.Speed",
+        "is_leaf": true,
+        "datatype": "float",
+        "unit": "km/h"
+      }
+    },
+    {
+      "id": "PROJECTION-010-negative",
+      "target": "VSS",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid is_leaf metadata.",
+      "input": {
+        "target_edition": "COVESA 4.0",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "leaf_path": "Vehicle.Speed",
+        "is_leaf": false,
+        "datatype": "float",
+        "unit": "km/h"
+      }
+    },
+    {
+      "id": "PROJECTION-011-positive",
+      "target": "OPC UA",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "1.05",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "namespace_uri": "urn:example:sensors",
+        "node_id": "sample",
+        "data_type": "Float",
+        "unique_id": true
+      }
+    },
+    {
+      "id": "PROJECTION-011-negative",
+      "target": "OPC UA",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid unique_id metadata.",
+      "input": {
+        "target_edition": "1.05",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "namespace_uri": "urn:example:sensors",
+        "node_id": "sample",
+        "data_type": "Float",
+        "unique_id": false
+      }
+    },
+    {
+      "id": "PROJECTION-012-positive",
+      "target": "gRPC",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "proto3",
+        "source_selector": "operation",
+        "contract_identity": "org.example.sample",
+        "service": "SampleService",
+        "method": "Read",
+        "request_type": "Query",
+        "response_type": "Sample",
+        "streaming": false
+      }
+    },
+    {
+      "id": "PROJECTION-012-negative",
+      "target": "gRPC",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid streaming metadata.",
+      "input": {
+        "target_edition": "proto3",
+        "source_selector": "operation",
+        "contract_identity": "org.example.sample",
+        "service": "SampleService",
+        "method": "Read",
+        "request_type": "Query",
+        "response_type": "Sample",
+        "streaming": true
+      }
+    },
+    {
+      "id": "PROJECTION-013-positive",
+      "target": "AsyncAPI",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "3.0.0",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "channel_address": "samples/temperature",
+        "message_schema": "Temperature",
+        "operation": "send"
+      }
+    },
+    {
+      "id": "PROJECTION-013-negative",
+      "target": "AsyncAPI",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid channel_address metadata.",
+      "input": {
+        "target_edition": "3.0.0",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "channel_address": "",
+        "message_schema": "Temperature",
+        "operation": "send"
+      }
+    },
+    {
+      "id": "PROJECTION-014-positive",
+      "target": "GraphQL",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "October 2021",
+        "source_selector": "read-only property",
+        "contract_identity": "org.example.sample",
+        "query_field": "temperature",
+        "scalar_type": "Float",
+        "nullable": false
+      }
+    },
+    {
+      "id": "PROJECTION-014-negative",
+      "target": "GraphQL",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid scalar_type metadata.",
+      "input": {
+        "target_edition": "October 2021",
+        "source_selector": "read-only property",
+        "contract_identity": "org.example.sample",
+        "query_field": "temperature",
+        "scalar_type": "Bytes",
+        "nullable": false
+      }
+    },
+    {
+      "id": "PROJECTION-015-positive",
+      "target": "FMI",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "3.0.2",
+        "source_selector": "sample",
+        "contract_identity": "org.example.sample",
+        "value_reference": 1,
+        "causality": "input",
+        "variability": "continuous"
+      }
+    },
+    {
+      "id": "PROJECTION-015-negative",
+      "target": "FMI",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid causality metadata.",
+      "input": {
+        "target_edition": "3.0.2",
+        "source_selector": "sample",
+        "contract_identity": "org.example.sample",
+        "value_reference": 1,
+        "causality": "",
+        "variability": "continuous"
+      }
+    },
+    {
+      "id": "PROJECTION-016-positive",
+      "target": "ASAM MDF",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "4.20",
+        "source_selector": "measurement",
+        "contract_identity": "org.example.sample",
+        "channel": "speed",
+        "master_channel": "time",
+        "time_base": "UTC",
+        "conversion": "identity"
+      }
+    },
+    {
+      "id": "PROJECTION-016-negative",
+      "target": "ASAM MDF",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid channel metadata.",
+      "input": {
+        "target_edition": "4.20",
+        "source_selector": "measurement",
+        "contract_identity": "org.example.sample",
+        "channel": "",
+        "master_channel": "time",
+        "time_base": "UTC",
+        "conversion": "identity"
+      }
+    },
+    {
+      "id": "PROJECTION-017-positive",
+      "target": "AUTOSAR Classic",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "R23-11",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "port_interface": "SpeedPort",
+        "data_element": "Speed",
+        "data_type": "uint16",
+        "direction": "sender"
+      }
+    },
+    {
+      "id": "PROJECTION-017-negative",
+      "target": "AUTOSAR Classic",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid direction metadata.",
+      "input": {
+        "target_edition": "R23-11",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "port_interface": "SpeedPort",
+        "data_element": "Speed",
+        "data_type": "uint16",
+        "direction": "both"
+      }
+    },
+    {
+      "id": "PROJECTION-018-positive",
+      "target": "AUTOSAR Adaptive",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "R23-11",
+        "source_selector": "operation",
+        "contract_identity": "org.example.sample",
+        "service_interface": "Vehicle",
+        "service_method": "Read",
+        "input_type": "Query",
+        "output_type": "Speed",
+        "ambiguous_result": false
+      }
+    },
+    {
+      "id": "PROJECTION-018-negative",
+      "target": "AUTOSAR Adaptive",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid ambiguous_result metadata.",
+      "input": {
+        "target_edition": "R23-11",
+        "source_selector": "operation",
+        "contract_identity": "org.example.sample",
+        "service_interface": "Vehicle",
+        "service_method": "Read",
+        "input_type": "Query",
+        "output_type": "Speed",
+        "ambiguous_result": true
+      }
+    },
+    {
+      "id": "PROJECTION-019-positive",
+      "target": "Automotive Ethernet",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "IEEE 802.3-2022",
+        "source_selector": "bounded frame",
+        "contract_identity": "org.example.sample",
+        "link_identity": "link_1",
+        "mtu_bytes": 1500,
+        "payload_bytes": 128,
+        "exceeds_mtu": false
+      }
+    },
+    {
+      "id": "PROJECTION-019-negative",
+      "target": "Automotive Ethernet",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid exceeds_mtu metadata.",
+      "input": {
+        "target_edition": "IEEE 802.3-2022",
+        "source_selector": "bounded frame",
+        "contract_identity": "org.example.sample",
+        "link_identity": "link_1",
+        "mtu_bytes": 1500,
+        "payload_bytes": 128,
+        "exceeds_mtu": true
+      }
+    },
+    {
+      "id": "PROJECTION-020-positive",
+      "target": "uProtocol",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "uProtocol 1.0",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "topic_uri": "//example/10/1/8000",
+        "payload_type": "Sample",
+        "encoding_compatible": true
+      }
+    },
+    {
+      "id": "PROJECTION-020-negative",
+      "target": "uProtocol",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid encoding_compatible metadata.",
+      "input": {
+        "target_edition": "uProtocol 1.0",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "topic_uri": "//example/10/1/8000",
+        "payload_type": "Sample",
+        "encoding_compatible": false
+      }
+    },
+    {
+      "id": "PROJECTION-021-positive",
+      "target": "Sparkplug",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "3.0.0",
+        "source_selector": "sample",
+        "contract_identity": "org.example.sample",
+        "node_id": "node01",
+        "metric_name": "pressure",
+        "metric_type": "Float",
+        "timestamp_ms": 100
+      }
+    },
+    {
+      "id": "PROJECTION-021-negative",
+      "target": "Sparkplug",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid node_id metadata.",
+      "input": {
+        "target_edition": "3.0.0",
+        "source_selector": "sample",
+        "contract_identity": "org.example.sample",
+        "node_id": "",
+        "metric_name": "pressure",
+        "metric_type": "Float",
+        "timestamp_ms": 100
+      }
+    },
+    {
+      "id": "PROJECTION-022-positive",
+      "target": "AMQP",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "1.0",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "address": "samples",
+        "subject": "temperature",
+        "body_section": "data",
+        "transfer_requirements_met": true
+      }
+    },
+    {
+      "id": "PROJECTION-022-negative",
+      "target": "AMQP",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid body_section metadata.",
+      "input": {
+        "target_edition": "1.0",
+        "source_selector": "event",
+        "contract_identity": "org.example.sample",
+        "address": "samples",
+        "subject": "temperature",
+        "body_section": "sequence",
+        "transfer_requirements_met": true
+      }
+    },
+    {
+      "id": "PROJECTION-023-positive",
+      "target": "ASAM OSI",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "3.5.0",
+        "source_selector": "environment sample",
+        "contract_identity": "org.example.sample",
+        "frame": "world",
+        "object_ids": [
+          10,
+          12
+        ],
+        "timestamp": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "PROJECTION-023-negative",
+      "target": "ASAM OSI",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid object_ids metadata.",
+      "input": {
+        "target_edition": "3.5.0",
+        "source_selector": "environment sample",
+        "contract_identity": "org.example.sample",
+        "frame": "world",
+        "object_ids": [
+          10,
+          10
+        ],
+        "timestamp": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "PROJECTION-024-positive",
+      "target": "DBC",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "OAIF DBC subset 1",
+        "source_selector": "integer signal",
+        "contract_identity": "org.example.sample",
+        "start_bit": 0,
+        "width": 16,
+        "signed": true,
+        "byte_order": "little",
+        "scale": "1/10",
+        "offset": "0",
+        "overlap": false,
+        "frame_bytes": 8
+      }
+    },
+    {
+      "id": "PROJECTION-024-negative",
+      "target": "DBC",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid overlap metadata.",
+      "input": {
+        "target_edition": "OAIF DBC subset 1",
+        "source_selector": "integer signal",
+        "contract_identity": "org.example.sample",
+        "start_bit": 0,
+        "width": 16,
+        "signed": true,
+        "byte_order": "little",
+        "scale": "1/10",
+        "offset": "0",
+        "overlap": true,
+        "frame_bytes": 8
+      }
+    },
+    {
+      "id": "PROJECTION-025-positive",
+      "target": "FIBEX",
+      "kind": "positive",
+      "result": "ACCEPT_METADATA",
+      "expected": "All required metadata is present and within the declared subset.",
+      "input": {
+        "target_edition": "4.1.2",
+        "source_selector": "signal",
+        "contract_identity": "org.example.sample",
+        "pdu_reference": "pdu_1",
+        "signal_reference": "signal_1",
+        "bit_position": 8,
+        "overlap": false,
+        "signal_width": 8,
+        "pdu_bytes": 8
+      }
+    },
+    {
+      "id": "PROJECTION-025-negative",
+      "target": "FIBEX",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject invalid overlap metadata.",
+      "input": {
+        "target_edition": "4.1.2",
+        "source_selector": "signal",
+        "contract_identity": "org.example.sample",
+        "pdu_reference": "pdu_1",
+        "signal_reference": "signal_1",
+        "bit_position": 8,
+        "overlap": true,
+        "signal_width": 8,
+        "pdu_bytes": 8
+      }
+    },
+    {
+      "id": "PROJECTION-003-inconsistent",
+      "target": "CAN FD",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject the inconsistent start_bit even when individual field types are valid.",
+      "input": {
+        "target_edition": "ISO 11898-1:2015",
+        "source_selector": "bounded sample",
+        "contract_identity": "org.example.sample",
+        "frame_id": 99,
+        "start_bit": 57,
+        "bit_width": 8,
+        "byte_order": "little",
+        "payload_bytes": 8,
+        "overlap": false
+      }
+    },
+    {
+      "id": "PROJECTION-004-inconsistent",
+      "target": "LIN",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject the inconsistent signal_offset even when individual field types are valid.",
+      "input": {
+        "target_edition": "2.2A",
+        "source_selector": "property",
+        "contract_identity": "org.example.sample",
+        "frame_id": 15,
+        "publisher_count": 1,
+        "payload_bytes": 4,
+        "signal_offset": 25,
+        "signal_width": 8
+      }
+    },
+    {
+      "id": "PROJECTION-005-inconsistent",
+      "target": "DDS",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject the inconsistent history_depth even when individual field types are valid.",
+      "input": {
+        "target_edition": "OMG DDS 1.4",
+        "source_selector": "stream",
+        "contract_identity": "org.example.sample",
+        "topic": "sample",
+        "key": "device",
+        "reliability": "reliable",
+        "durability": "volatile",
+        "history_depth": 11,
+        "samples_per_instance": 10
+      }
+    },
+    {
+      "id": "PROJECTION-008-inconsistent",
+      "target": "UDS",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject the inconsistent session even when individual field types are valid.",
+      "input": {
+        "target_edition": "ISO 14229-1:2020",
+        "source_selector": "read-only property",
+        "contract_identity": "org.example.sample",
+        "did": 250,
+        "session": "extended",
+        "access": "read",
+        "permitted_sessions": [
+          "default"
+        ]
+      }
+    },
+    {
+      "id": "PROJECTION-019-inconsistent",
+      "target": "Automotive Ethernet",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject the inconsistent payload_bytes even when individual field types are valid.",
+      "input": {
+        "target_edition": "IEEE 802.3-2022",
+        "source_selector": "bounded frame",
+        "contract_identity": "org.example.sample",
+        "link_identity": "link_1",
+        "mtu_bytes": 1500,
+        "payload_bytes": 1501,
+        "exceeds_mtu": false
+      }
+    },
+    {
+      "id": "PROJECTION-024-inconsistent",
+      "target": "DBC",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject the inconsistent start_bit even when individual field types are valid.",
+      "input": {
+        "target_edition": "OAIF DBC subset 1",
+        "source_selector": "integer signal",
+        "contract_identity": "org.example.sample",
+        "start_bit": 49,
+        "width": 16,
+        "signed": true,
+        "byte_order": "little",
+        "scale": "1/10",
+        "offset": "0",
+        "overlap": false,
+        "frame_bytes": 8
+      }
+    },
+    {
+      "id": "PROJECTION-025-inconsistent",
+      "target": "FIBEX",
+      "kind": "negative",
+      "result": "REFUSE_METADATA",
+      "expected": "Reject the inconsistent bit_position even when individual field types are valid.",
+      "input": {
+        "target_edition": "4.1.2",
+        "source_selector": "signal",
+        "contract_identity": "org.example.sample",
+        "pdu_reference": "pdu_1",
+        "signal_reference": "signal_1",
+        "bit_position": 57,
+        "overlap": false,
+        "signal_width": 8,
+        "pdu_bytes": 8
+      }
+    }
+  ]
+}

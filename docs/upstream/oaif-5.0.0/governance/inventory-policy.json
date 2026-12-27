@@ -1,0 +1,8 @@
+{
+  "revision": "HEAD",
+  "source": "git ls-tree -rz --full-tree HEAD",
+  "algorithm": "sha256",
+  "coverage": "all tracked blobs",
+  "artifact": "candidate.json",
+  "authority": "Only successful GitHub Actions runs on the exact candidate revision may supply review evidence."
+}

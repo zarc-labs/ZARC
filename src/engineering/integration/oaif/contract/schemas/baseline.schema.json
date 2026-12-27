@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/baseline.schema.json",
+  "title": "GitHub Actions candidate inventory",
+  "type": "object",
+  "required": [
+    "source_revision",
+    "verifier",
+    "run",
+    "attempt",
+    "status",
+    "tests",
+    "obligations",
+    "files"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "source_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "verifier": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "run": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "attempt": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "status": {
+      "const": "CONTRACT_REVIEW_CANDIDATE"
+    },
+    "tests": {
+      "type": "integer",
+      "minimum": 234
+    },
+    "obligations": {
+      "const": 106
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "mode",
+          "blob",
+          "size",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "const": "100644"
+          },
+          "blob": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

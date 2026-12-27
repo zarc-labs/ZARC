@@ -24,24 +24,24 @@ in the absolute module import graph fail the gate.
 
 | Importing package | Imported package | Imports counted | Direction class |
 | --- | --- | --- | --- |
-| `integration` | `local_exchange` | 6 | `downward` |
+| `integration` | `local_exchange` | 4 | `downward` |
 | `local_exchange` | `pipeline` | 1 | `downward` |
 | `local_exchange` | `services` | 9 | `mutual debt` |
 | `local_exchange` | `simulation` | 34 | `mutual debt` |
 | `pipeline` | `tooling` | 3 | `mutual debt` |
+| `platform` | `integration` | 5 | `downward` |
 | `platform` | `local_exchange` | 17 | `downward` |
 | `platform` | `services` | 19 | `mutual debt` |
-| `platform` | `simulation` | 4 | `mutual debt` |
+| `platform` | `simulation` | 5 | `mutual debt` |
 | `services` | `local_exchange` | 32 | `mutual debt` |
 | `services` | `platform` | 6 | `mutual debt` |
 | `simulation` | `local_exchange` | 40 | `mutual debt` |
 | `simulation` | `platform` | 6 | `mutual debt` |
 | `simulation` | `services` | 7 | `downward` |
-| `tooling` | `integration` | 4 | `downward` |
-| `tooling` | `local_exchange` | 31 | `downward` |
-| `tooling` | `oaif2` | 3 | `downward` |
+| `tooling` | `integration` | 2 | `downward` |
+| `tooling` | `local_exchange` | 28 | `downward` |
 | `tooling` | `pipeline` | 14 | `mutual debt` |
-| `tooling` | `platform` | 2 | `downward` |
+| `tooling` | `platform` | 4 | `downward` |
 | `tooling` | `services` | 4 | `downward` |
 | `tooling` | `simulation` | 1 | `downward` |
 
@@ -51,7 +51,7 @@ Acknowledged mutual pairs, recorded as debt rather than permission:
 - `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 40 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
 - `pipeline` <-> `tooling`: 3 measured imports `pipeline` -> `tooling`, 14 measured imports `tooling` -> `pipeline` (acknowledged_debt).
 - `platform` <-> `services`: 19 measured imports `platform` -> `services`, 6 measured imports `services` -> `platform` (acknowledged_debt).
-- `platform` <-> `simulation`: 4 measured imports `platform` -> `simulation`, 6 measured imports `simulation` -> `platform` (acknowledged_debt).
+- `platform` <-> `simulation`: 5 measured imports `platform` -> `simulation`, 6 measured imports `simulation` -> `platform` (acknowledged_debt).
 <!-- package-layering:census:end -->
 
 ### 1.1 Reciprocal pair outside the measured scope: `engineering` <-> `website`
@@ -104,8 +104,8 @@ set is sixteen lines:
 data it reads, not through an import. `output_policy.py` — the shared report-destination rule the
 catalogued commands call — imports nothing from the tree at all, which is why it can be imported by
 `engineering.tooling` without opening a package cycle. So the root surface has exactly two package
-edges: one into `tooling`, the widest fan-out package in the measured table (seven distinct imported
-packages: `integration`, `local_exchange`, `oaif2`, `pipeline`, `platform`, `services`,
+edges: one into `tooling`, the widest fan-out package in the measured table (six distinct imported
+packages: `integration`, `local_exchange`, `pipeline`, `platform`, `services`,
 `simulation`), and one into `local_exchange` for the single declared version authority. Neither is a
 hole through which a root module can silently reach an arbitrary package; the pair is exhaustive and
 `tests/test_package_layering.py::RootModuleEdgeTests` fails if the root modules grow an edge this

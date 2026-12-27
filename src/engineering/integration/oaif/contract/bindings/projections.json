@@ -1,0 +1,2065 @@
+[
+  {
+    "target": "SOME/IP",
+    "edition": "AUTOSAR R23-11",
+    "source": "operation",
+    "projection": "Map explicit service and method IDs to a request and response pair",
+    "refuse": "Unassigned IDs or streaming results",
+    "loss": "Deadline guarantees remain external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "service_id",
+      "method_id",
+      "streaming"
+    ],
+    "applicable_profiles": [
+      "core",
+      "distributed"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-010"
+    ],
+    "conformance_cases": [
+      "PROJECTION-001-positive",
+      "PROJECTION-001-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "AUTOSAR R23-11"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "service_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "method_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32767
+        },
+        "streaming": {
+          "const": false
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "service_id",
+        "method_id",
+        "streaming"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting operation cannot carry all source guarantees. Deadline guarantees remain external."
+  },
+  {
+    "target": "SOME/IP-SD",
+    "edition": "AUTOSAR R23-11",
+    "source": "provider",
+    "projection": "Map service instance and major version to an offer with bounded TTL",
+    "refuse": "Missing instance or TTL",
+    "loss": "Discovery conveys no authorization",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "service_instance",
+      "major_version",
+      "ttl_seconds"
+    ],
+    "applicable_profiles": [
+      "core",
+      "distributed"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-017"
+    ],
+    "conformance_cases": [
+      "PROJECTION-002-positive",
+      "PROJECTION-002-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "AUTOSAR R23-11"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "service_instance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "major_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "ttl_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "service_instance",
+        "major_version",
+        "ttl_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting provider cannot carry all source guarantees. Discovery conveys no authorization."
+  },
+  {
+    "target": "CAN FD",
+    "edition": "ISO 11898-1:2015",
+    "source": "bounded sample",
+    "projection": "Allocate signal bits by explicit offset, width and byte order in one frame",
+    "refuse": "Overlap or payload over 64 bytes",
+    "loss": "Frame ID omits contract identity",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "frame_id",
+      "start_bit",
+      "bit_width",
+      "byte_order",
+      "payload_bytes",
+      "overlap"
+    ],
+    "applicable_profiles": [
+      "core",
+      "embedded"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-007"
+    ],
+    "conformance_cases": [
+      "PROJECTION-003-positive",
+      "PROJECTION-003-negative",
+      "PROJECTION-003-inconsistent"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "ISO 11898-1:2015"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "frame_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 536870911
+        },
+        "start_bit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 511
+        },
+        "bit_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "byte_order": {
+          "enum": [
+            "little",
+            "big"
+          ]
+        },
+        "payload_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "overlap": {
+          "const": false
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "frame_id",
+        "start_bit",
+        "bit_width",
+        "byte_order",
+        "payload_bytes",
+        "overlap"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting bounded sample cannot carry all source guarantees. Frame ID omits contract identity."
+  },
+  {
+    "target": "LIN",
+    "edition": "2.2A",
+    "source": "property",
+    "projection": "Allocate a fixed width signal in an unconditional frame",
+    "refuse": "More than eight payload bytes or multiple publishers",
+    "loss": "Scheduling is external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "frame_id",
+      "publisher_count",
+      "payload_bytes",
+      "signal_offset",
+      "signal_width"
+    ],
+    "applicable_profiles": [
+      "core",
+      "embedded"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-007"
+    ],
+    "conformance_cases": [
+      "PROJECTION-004-positive",
+      "PROJECTION-004-negative",
+      "PROJECTION-004-inconsistent"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "2.2A"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "frame_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "publisher_count": {
+          "const": 1
+        },
+        "payload_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "signal_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "signal_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "frame_id",
+        "publisher_count",
+        "payload_bytes",
+        "signal_offset",
+        "signal_width"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting property cannot carry all source guarantees. Scheduling is external."
+  },
+  {
+    "target": "DDS",
+    "edition": "OMG DDS 1.4",
+    "source": "stream",
+    "projection": "Map a fully qualified member to a topic and bounded history to KEEP_LAST depth",
+    "refuse": "Missing key or unbounded depth",
+    "loss": "History does not encode application acknowledgement",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "topic",
+      "key",
+      "reliability",
+      "durability",
+      "history_depth",
+      "samples_per_instance"
+    ],
+    "applicable_profiles": [
+      "core",
+      "streaming"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-083"
+    ],
+    "conformance_cases": [
+      "PROJECTION-005-positive",
+      "PROJECTION-005-negative",
+      "PROJECTION-005-inconsistent"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "OMG DDS 1.4"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "reliability": {
+          "enum": [
+            "reliable",
+            "best_effort"
+          ]
+        },
+        "durability": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "history_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "samples_per_instance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "topic",
+        "key",
+        "reliability",
+        "durability",
+        "history_depth",
+        "samples_per_instance"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting stream cannot carry all source guarantees. History does not encode application acknowledgement."
+  },
+  {
+    "target": "DDS-XTypes",
+    "edition": "1.3",
+    "source": "record",
+    "projection": "Map named fields to structure members with stable numeric IDs",
+    "refuse": "Duplicate IDs or unsupported unions",
+    "loss": "Units require annotations",
+    "classification": "CONDITIONAL",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "type_name",
+      "member_ids",
+      "union"
+    ],
+    "applicable_profiles": [
+      "core"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-006"
+    ],
+    "conformance_cases": [
+      "PROJECTION-006-positive",
+      "PROJECTION-006-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "1.3"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "type_name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "member_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "uniqueItems": true
+        },
+        "union": {
+          "const": false
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "type_name",
+        "member_ids",
+        "union"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Preserves record within the declared subset only when the following limitation is outside the required contract: Units require annotations."
+  },
+  {
+    "target": "ROS 2",
+    "edition": "Jazzy",
+    "source": "event",
+    "projection": "Map namespace segments to a topic and bounded payload to a message",
+    "refuse": "Invalid topic segments or undeclared bounds",
+    "loss": "Lifecycle transitions require separate declarations",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "topic",
+      "message_type",
+      "queue_depth"
+    ],
+    "applicable_profiles": [
+      "core",
+      "robotics"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-022"
+    ],
+    "conformance_cases": [
+      "PROJECTION-007-positive",
+      "PROJECTION-007-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "Jazzy"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "topic": {
+          "type": "string",
+          "pattern": "^(/[a-zA-Z_][a-zA-Z0-9_]*)+$"
+        },
+        "message_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "queue_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "topic",
+        "message_type",
+        "queue_depth"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting event cannot carry all source guarantees. Lifecycle transitions require separate declarations."
+  },
+  {
+    "target": "UDS",
+    "edition": "ISO 14229-1:2020",
+    "source": "read-only property",
+    "projection": "Map explicit two-byte DID to ReadDataByIdentifier",
+    "refuse": "Unassigned DID or writable interaction",
+    "loss": "Session requirements stay external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "did",
+      "session",
+      "access",
+      "permitted_sessions"
+    ],
+    "applicable_profiles": [
+      "core",
+      "diagnostics"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-024"
+    ],
+    "conformance_cases": [
+      "PROJECTION-008-positive",
+      "PROJECTION-008-negative",
+      "PROJECTION-008-inconsistent"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "ISO 14229-1:2020"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "did": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "session": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "access": {
+          "const": "read"
+        },
+        "permitted_sessions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "did",
+        "session",
+        "access",
+        "permitted_sessions"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting read-only property cannot carry all source guarantees. Session requirements stay external."
+  },
+  {
+    "target": "DoIP",
+    "edition": "ISO 13400-2:2019",
+    "source": "diagnostic endpoint",
+    "projection": "Map explicit source and destination logical addresses to diagnostic routing metadata",
+    "refuse": "Absent addresses",
+    "loss": "No session state conveyed",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "source_address",
+      "destination_address",
+      "route"
+    ],
+    "applicable_profiles": [
+      "core",
+      "diagnostics"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-024"
+    ],
+    "conformance_cases": [
+      "PROJECTION-009-positive",
+      "PROJECTION-009-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "ISO 13400-2:2019"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "source_address": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "destination_address": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "route": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "source_address",
+        "destination_address",
+        "route"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting diagnostic endpoint cannot carry all source guarantees. No session state conveyed."
+  },
+  {
+    "target": "VSS",
+    "edition": "COVESA 4.0",
+    "source": "property",
+    "projection": "Map declared path to leaf with matching datatype and unit",
+    "refuse": "Branch path or incompatible unit",
+    "loss": "Access control remains external",
+    "classification": "CONDITIONAL",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "leaf_path",
+      "is_leaf",
+      "datatype",
+      "unit"
+    ],
+    "applicable_profiles": [
+      "core"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-008"
+    ],
+    "conformance_cases": [
+      "PROJECTION-010-positive",
+      "PROJECTION-010-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "COVESA 4.0"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "leaf_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "is_leaf": {
+          "const": true
+        },
+        "datatype": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "leaf_path",
+        "is_leaf",
+        "datatype",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Preserves property within the declared subset only when the following limitation is outside the required contract: Access control remains external."
+  },
+  {
+    "target": "OPC UA",
+    "edition": "1.05",
+    "source": "property",
+    "projection": "Map namespace URI and identifier to a Variable NodeId",
+    "refuse": "Missing namespace URI or ambiguous identifier",
+    "loss": "Server access policy remains external",
+    "classification": "CONDITIONAL",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "namespace_uri",
+      "node_id",
+      "data_type",
+      "unique_id"
+    ],
+    "applicable_profiles": [
+      "core",
+      "distributed"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-076"
+    ],
+    "conformance_cases": [
+      "PROJECTION-011-positive",
+      "PROJECTION-011-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "1.05"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "namespace_uri": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "node_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "data_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "unique_id": {
+          "const": true
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "namespace_uri",
+        "node_id",
+        "data_type",
+        "unique_id"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Preserves property within the declared subset only when the following limitation is outside the required contract: Server access policy remains external."
+  },
+  {
+    "target": "gRPC",
+    "edition": "proto3",
+    "source": "operation",
+    "projection": "Map one request and one result to a unary RPC with named message types",
+    "refuse": "Streaming or ambiguous result",
+    "loss": "Deadlines require separate metadata",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "service",
+      "method",
+      "request_type",
+      "response_type",
+      "streaming"
+    ],
+    "applicable_profiles": [
+      "core",
+      "distributed"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-010"
+    ],
+    "conformance_cases": [
+      "PROJECTION-012-positive",
+      "PROJECTION-012-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "proto3"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "request_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "response_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "streaming": {
+          "const": false
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "service",
+        "method",
+        "request_type",
+        "response_type",
+        "streaming"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting operation cannot carry all source guarantees. Deadlines require separate metadata."
+  },
+  {
+    "target": "AsyncAPI",
+    "edition": "3.0.0",
+    "source": "event",
+    "projection": "Map event path to channel address and event payload to message schema",
+    "refuse": "Undefined address or payload",
+    "loss": "Transport QoS requires a binding",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "channel_address",
+      "message_schema",
+      "operation"
+    ],
+    "applicable_profiles": [
+      "core",
+      "asynchronous"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-009"
+    ],
+    "conformance_cases": [
+      "PROJECTION-013-positive",
+      "PROJECTION-013-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "3.0.0"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "channel_address": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "message_schema": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "channel_address",
+        "message_schema",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting event cannot carry all source guarantees. Transport QoS requires a binding."
+  },
+  {
+    "target": "GraphQL",
+    "edition": "October 2021",
+    "source": "read-only property",
+    "projection": "Map property name and nullable scalar to a Query field",
+    "refuse": "Unsupported scalar or name collision",
+    "loss": "Units require metadata",
+    "classification": "CONDITIONAL",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "query_field",
+      "scalar_type",
+      "nullable"
+    ],
+    "applicable_profiles": [
+      "core"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-009"
+    ],
+    "conformance_cases": [
+      "PROJECTION-014-positive",
+      "PROJECTION-014-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "October 2021"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "query_field": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scalar_type": {
+          "enum": [
+            "String",
+            "Boolean",
+            "Float",
+            "Int",
+            "ID"
+          ]
+        },
+        "nullable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "query_field",
+        "scalar_type",
+        "nullable"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Preserves read-only property within the declared subset only when the following limitation is outside the required contract: Units require metadata."
+  },
+  {
+    "target": "FMI",
+    "edition": "3.0.2",
+    "source": "sample",
+    "projection": "Map bounded scalar to a variable with explicit valueReference",
+    "refuse": "Duplicate reference or missing causality",
+    "loss": "Clock scheduling stays external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "value_reference",
+      "causality",
+      "variability"
+    ],
+    "applicable_profiles": [
+      "core",
+      "simulation"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-023"
+    ],
+    "conformance_cases": [
+      "PROJECTION-015-positive",
+      "PROJECTION-015-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "3.0.2"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "value_reference": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "causality": {
+          "enum": [
+            "input",
+            "output",
+            "parameter"
+          ]
+        },
+        "variability": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "value_reference",
+        "causality",
+        "variability"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting sample cannot carry all source guarantees. Clock scheduling stays external."
+  },
+  {
+    "target": "ASAM MDF",
+    "edition": "4.20",
+    "source": "measurement",
+    "projection": "Map numeric samples to channel and timestamp to master channel",
+    "refuse": "Unspecified time base or conversion",
+    "loss": "Live delivery semantics are lost",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "channel",
+      "master_channel",
+      "time_base",
+      "conversion"
+    ],
+    "applicable_profiles": [
+      "core"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-079"
+    ],
+    "conformance_cases": [
+      "PROJECTION-016-positive",
+      "PROJECTION-016-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "4.20"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "master_channel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "time_base": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "conversion": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "channel",
+        "master_channel",
+        "time_base",
+        "conversion"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting measurement cannot carry all source guarantees. Live delivery semantics are lost."
+  },
+  {
+    "target": "AUTOSAR Classic",
+    "edition": "R23-11",
+    "source": "property",
+    "projection": "Map data element and primitive type to a sender-receiver interface",
+    "refuse": "Missing data type or conflicting directions",
+    "loss": "Runnable scheduling stays external",
+    "classification": "CONDITIONAL",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "port_interface",
+      "data_element",
+      "data_type",
+      "direction"
+    ],
+    "applicable_profiles": [
+      "core",
+      "embedded"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-009"
+    ],
+    "conformance_cases": [
+      "PROJECTION-017-positive",
+      "PROJECTION-017-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "R23-11"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "port_interface": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "data_element": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "data_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "direction": {
+          "enum": [
+            "sender",
+            "receiver"
+          ]
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "port_interface",
+        "data_element",
+        "data_type",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Preserves property within the declared subset only when the following limitation is outside the required contract: Runnable scheduling stays external."
+  },
+  {
+    "target": "AUTOSAR Adaptive",
+    "edition": "R23-11",
+    "source": "operation",
+    "projection": "Map explicit inputs and outputs to service method arguments",
+    "refuse": "Ambiguous result or missing service identity",
+    "loss": "Service discovery and transport are external",
+    "classification": "CONDITIONAL",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "service_interface",
+      "service_method",
+      "input_type",
+      "output_type",
+      "ambiguous_result"
+    ],
+    "applicable_profiles": [
+      "core",
+      "distributed"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-010"
+    ],
+    "conformance_cases": [
+      "PROJECTION-018-positive",
+      "PROJECTION-018-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "R23-11"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "service_interface": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "service_method": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "input_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "output_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "ambiguous_result": {
+          "const": false
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "service_interface",
+        "service_method",
+        "input_type",
+        "output_type",
+        "ambiguous_result"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Preserves operation within the declared subset only when the following limitation is outside the required contract: Service discovery and transport are external."
+  },
+  {
+    "target": "Automotive Ethernet",
+    "edition": "IEEE 802.3-2022",
+    "source": "bounded frame",
+    "projection": "Map declared payload length and link identity to frame budget metadata",
+    "refuse": "Payload exceeds stated MTU",
+    "loss": "Physical timing and link availability are excluded",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "link_identity",
+      "mtu_bytes",
+      "payload_bytes",
+      "exceeds_mtu"
+    ],
+    "applicable_profiles": [
+      "core",
+      "embedded"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-007"
+    ],
+    "conformance_cases": [
+      "PROJECTION-019-positive",
+      "PROJECTION-019-negative",
+      "PROJECTION-019-inconsistent"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "IEEE 802.3-2022"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "link_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mtu_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "payload_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "exceeds_mtu": {
+          "const": false
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "link_identity",
+        "mtu_bytes",
+        "payload_bytes",
+        "exceeds_mtu"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting bounded frame cannot carry all source guarantees. Physical timing and link availability are excluded."
+  },
+  {
+    "target": "uProtocol",
+    "edition": "uProtocol 1.0",
+    "source": "event",
+    "projection": "Map a declared topic URI and payload type to a publish message description",
+    "refuse": "Missing URI or incompatible payload encoding",
+    "loss": "Delivery and routing remain external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "topic_uri",
+      "payload_type",
+      "encoding_compatible"
+    ],
+    "applicable_profiles": [
+      "core",
+      "distributed"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-009"
+    ],
+    "conformance_cases": [
+      "PROJECTION-020-positive",
+      "PROJECTION-020-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "uProtocol 1.0"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "topic_uri": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "payload_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "encoding_compatible": {
+          "const": true
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "topic_uri",
+        "payload_type",
+        "encoding_compatible"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting event cannot carry all source guarantees. Delivery and routing remain external."
+  },
+  {
+    "target": "Sparkplug",
+    "edition": "3.0.0",
+    "source": "sample",
+    "projection": "Map a named typed value to a node metric with explicit timestamp",
+    "refuse": "Missing node identity or unrepresentable type",
+    "loss": "Birth and death handling remain external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "node_id",
+      "metric_name",
+      "metric_type",
+      "timestamp_ms"
+    ],
+    "applicable_profiles": [
+      "core",
+      "iot"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-079"
+    ],
+    "conformance_cases": [
+      "PROJECTION-021-positive",
+      "PROJECTION-021-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "3.0.0"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "node_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "metric_name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "metric_type": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "timestamp_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "node_id",
+        "metric_name",
+        "metric_type",
+        "timestamp_ms"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting sample cannot carry all source guarantees. Birth and death handling remain external."
+  },
+  {
+    "target": "AMQP",
+    "edition": "1.0",
+    "source": "event",
+    "projection": "Map subject and opaque byte payload to message properties and data section",
+    "refuse": "Missing address or unsupported transfer requirement",
+    "loss": "Settlement and retry policies are external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "address",
+      "subject",
+      "body_section",
+      "transfer_requirements_met"
+    ],
+    "applicable_profiles": [
+      "core",
+      "asynchronous"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-083"
+    ],
+    "conformance_cases": [
+      "PROJECTION-022-positive",
+      "PROJECTION-022-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "1.0"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "body_section": {
+          "const": "data"
+        },
+        "transfer_requirements_met": {
+          "const": true
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "address",
+        "subject",
+        "body_section",
+        "transfer_requirements_met"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting event cannot carry all source guarantees. Settlement and retry policies are external."
+  },
+  {
+    "target": "ASAM OSI",
+    "edition": "3.5.0",
+    "source": "environment sample",
+    "projection": "Map explicitly identified objects to ground truth entries in a common frame",
+    "refuse": "Missing frame or ambiguous object IDs",
+    "loss": "Sensor uncertainty requires additional modeling",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "frame",
+      "object_ids",
+      "timestamp"
+    ],
+    "applicable_profiles": [
+      "core",
+      "simulation"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-080"
+    ],
+    "conformance_cases": [
+      "PROJECTION-023-positive",
+      "PROJECTION-023-negative"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "3.5.0"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "frame": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "object_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "uniqueItems": true
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "frame",
+        "object_ids",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting environment sample cannot carry all source guarantees. Sensor uncertainty requires additional modeling."
+  },
+  {
+    "target": "DBC",
+    "edition": "OAIF DBC subset 1",
+    "source": "integer signal",
+    "projection": "Map declared start bit, width, byte order, signedness, scale and offset to a signal",
+    "refuse": "Signal overlaps another slot or scale lacks an exact representation",
+    "loss": "Multiplexing excluded",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "start_bit",
+      "width",
+      "signed",
+      "byte_order",
+      "scale",
+      "offset",
+      "overlap",
+      "frame_bytes"
+    ],
+    "applicable_profiles": [
+      "core",
+      "embedded"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-078"
+    ],
+    "conformance_cases": [
+      "PROJECTION-024-positive",
+      "PROJECTION-024-negative",
+      "PROJECTION-024-inconsistent"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "OAIF DBC subset 1"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "start_bit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "byte_order": {
+          "enum": [
+            "little",
+            "big"
+          ]
+        },
+        "scale": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "offset": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "overlap": {
+          "const": false
+        },
+        "frame_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "start_bit",
+        "width",
+        "signed",
+        "byte_order",
+        "scale",
+        "offset",
+        "overlap",
+        "frame_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting integer signal cannot carry all source guarantees. Multiplexing excluded."
+  },
+  {
+    "target": "FIBEX",
+    "edition": "4.1.2",
+    "source": "signal",
+    "projection": "Map a typed source signal to an explicit PDU instance and bit position",
+    "refuse": "Missing PDU reference or overlapping bit positions",
+    "loss": "Topology and scheduling remain external",
+    "classification": "LOSSY",
+    "direction": "OAIF_TO_TARGET",
+    "required_metadata": [
+      "target_edition",
+      "source_selector",
+      "contract_identity",
+      "pdu_reference",
+      "signal_reference",
+      "bit_position",
+      "overlap",
+      "signal_width",
+      "pdu_bytes"
+    ],
+    "applicable_profiles": [
+      "core",
+      "embedded"
+    ],
+    "semantic_obligations": [
+      "OAIF2-025",
+      "OAIF2-069",
+      "OAIF2-007"
+    ],
+    "conformance_cases": [
+      "PROJECTION-025-positive",
+      "PROJECTION-025-negative",
+      "PROJECTION-025-inconsistent"
+    ],
+    "assessment": "PORTABLE_CASES_RECORDED",
+    "metadata_schema": {
+      "type": "object",
+      "properties": {
+        "target_edition": {
+          "const": "4.1.2"
+        },
+        "source_selector": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "contract_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "pdu_reference": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "signal_reference": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "bit_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "overlap": {
+          "const": false
+        },
+        "signal_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "pdu_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      },
+      "required": [
+        "target_edition",
+        "source_selector",
+        "contract_identity",
+        "pdu_reference",
+        "signal_reference",
+        "bit_position",
+        "overlap",
+        "signal_width",
+        "pdu_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "fidelity_basis": "Projecting signal cannot carry all source guarantees. Topology and scheduling remain external."
+  }
+]
