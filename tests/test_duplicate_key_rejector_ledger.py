@@ -108,7 +108,16 @@ LEDGER = {
 SHARED_USERS = 15
 
 # Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
-LITERAL_BASELINE = 41
+# 41 -> 36 on 2026-12-27, measured rather than typed: diffing census() between 4499ea7f and
+# 97434d9fd leaves exactly five wordings that left the tree, and every file that carried one is a
+# module this branch deleted -- ": duplicate member " and "duplicate member" from
+# integration/oaif_candidate/source.py, "a duplicate member name is refused on the read path of "
+# from tooling/verification/oaif_format_tokens.py, "duplicate member names are refused" from
+# tooling/verification/oaif_candidate_vectors.py, and the remaining "duplicate member" carriers
+# tooling/verification/oaif_candidate_authority.py and tooling/verification/oaif_read_dialect_readers.py.
+# No wording was reworded or absorbed into the helper, and none was added, so the number falls for
+# the one reason the comment above allows: the refusal text left with the module that stated it.
+LITERAL_BASELINE = 36
 
 
 def tracked_sources():
