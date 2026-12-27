@@ -14,14 +14,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from engineering.integration.oaif_consumer import OaifConsumer, resolve_oaif_root
-from engineering.integration.oaif_consumer import contracts, lifecycle, negotiation
-from engineering.integration.oaif_consumer import pin_resolution
-from engineering.integration.oaif_consumer.observation import (
+from engineering.integration.oaif import OaifConsumer, resolve_oaif_root
+from engineering.integration.oaif import contracts, lifecycle, negotiation
+from engineering.integration.oaif import pin_resolution
+from engineering.integration.oaif.observation import (
     MAX_INTEGER, StreamSequencing, admit_envelope, admit_observation,
     classify_freshness, project_clock,
 )
-from engineering.integration.oaif_consumer.report import draft_markers, draft_report
+from engineering.integration.oaif.report import draft_markers, draft_report
 from engineering.local_exchange.serialization import sha256_object
 
 

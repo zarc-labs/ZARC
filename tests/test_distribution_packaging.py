@@ -8,6 +8,7 @@ fails on a breach. See ``docs/guides/python-packaging-boundary.md``.
 """
 # SPDX-License-Identifier: Apache-2.0
 import ast
+import fnmatch
 import atexit
 from contextlib import contextmanager
 import hashlib
@@ -60,11 +61,8 @@ NOT_PACKAGED_ROOTS = ("runtime",)
 EXPECTED_PACKAGES = frozenset({
     "engineering",
     "engineering.integration",
-    "engineering.integration.oaif4",
-    "engineering.integration.oaif_candidate",
-    "engineering.integration.oaif_consumer",
+    "engineering.integration.oaif",
     "engineering.local_exchange",
-    "engineering.oaif2",
     "engineering.pipeline",
     "engineering.platform",
     "engineering.services",
@@ -81,7 +79,6 @@ EXPECTED_PACKAGES = frozenset({
     "engineering.tooling.simulation",
     "engineering.tooling.studio",
     "engineering.tooling.verification",
-    "engineering.tooling.verification.oaif200_inventory",
     "website",
     "website.locales",
 })
@@ -158,10 +155,15 @@ def package_data_table():
 # may advertise its annotations. Without it mypy and pyright treat the
 # distribution as untyped no matter how many modules carry annotations.
 TYPED_MARKERS = tuple(f"{name}/py.typed" for name in SURFACE_ROOTS)
-OAIF4_PACKAGE = "engineering.integration.oaif4"
-OAIF4_DATA = tuple(f"engineering/integration/oaif4/{name}" for name in (
-    "authority.json", "schema.json", "syntax-classes.json", "UPSTREAM-NOTICE.txt",
-))
+# The single OAIF surface: one package, its pinned authority record, and every contract byte the
+# record names as executed. Derived from the record rather than hand-copied, because a distribution
+# that ships the reader without the bytes reports UNRESOLVED instead of verifying anything.
+OAIF_PACKAGE = "engineering.integration.oaif"
+OAIF_HOME = SRC / "engineering/integration/oaif"
+_VENDORED_AUTHORITY = json.loads((OAIF_HOME / "authority.json").read_text(encoding="utf-8"))
+OAIF_DATA = tuple(["engineering/integration/oaif/authority.json"] +
+                  [f"engineering/integration/oaif/contract/{rel}"
+                   for rel in sorted(_VENDORED_AUTHORITY["executed_paths"])])
 
 
 def discover(where, find):
@@ -417,24 +419,37 @@ class PackagingBoundaryTests(unittest.TestCase):
                 self.assertFalse([package for package in discover(SRC, repo_find_table())
                                   if package.split(".")[0] == name])
 
-    def test_oaif4_data_declared_and_pinned(self):
+    def test_the_vendored_contract_bytes_are_declared_and_match_their_pins(self):
+        """Every byte authority.json names as executed reaches the wheel, and no other byte does.
+
+        The patterns are graded against the declaration in pyproject.toml rather than against a
+        second hand-copied list, so a pattern that grows beyond contract/ or drops a pinned file is
+        caught here instead of at install time.
+        """
         declared = package_data_table()
-        self.assertEqual(set(declared), set(SURFACE_ROOTS) | {OAIF4_PACKAGE})
-        self.assertEqual(declared[OAIF4_PACKAGE],
-                         [Path(path).name for path in OAIF4_DATA])
-        home = SRC / "engineering/integration/oaif4"
-        pin = json.loads((home / "authority.json").read_text(encoding="utf-8"))
-        for local, source in (
-            ("model.py", "collection/dialect4/model.py"),
-            ("schema.json", "collection/dialect4/schema.json"),
-            ("syntax-classes.json", "collection/dialect4/syntax-classes.json"),
-            ("UPSTREAM-NOTICE.txt", "NOTICE"),
-        ):
-            with self.subTest(file=local):
-                payload = (home / local).read_bytes()
-                self.assertEqual(len(payload), pin["files"][source]["bytes"])
-                self.assertEqual(hashlib.sha256(payload).hexdigest(),
-                                 pin["files"][source]["sha256"])
+        self.assertEqual(set(declared), set(SURFACE_ROOTS) | {OAIF_PACKAGE})
+        patterns = list(declared[OAIF_PACKAGE])
+        escaped = [pat for pat in patterns
+                   if pat != "authority.json" and not str(pat).startswith("contract/")]
+        self.assertEqual(escaped, [],
+                         f"a package-data pattern leaves the vendored contract subtree: {escaped}")
+        on_disk = {rel for rel in (q.relative_to(OAIF_HOME).as_posix()
+                                   for q in OAIF_HOME.rglob("*") if q.is_file())
+                   if "__pycache__" not in rel.split("/")}
+        covered = {rel for rel in on_disk
+                   if any(fnmatch.fnmatchcase(rel, pat) for pat in patterns)}
+        pinned = {"authority.json"} | {f"contract/{rel}"
+                                       for rel in _VENDORED_AUTHORITY["executed_paths"]}
+        self.assertEqual(sorted(pinned - covered), [],
+                         "authority.json names contract bytes the build will not install")
+        self.assertEqual(sorted(covered - pinned), [],
+                         "package-data would install contract bytes no pin records")
+        for rel in _VENDORED_AUTHORITY["executed_paths"]:
+            row = _VENDORED_AUTHORITY["files"][rel]
+            with self.subTest(path=rel):
+                payload = (OAIF_HOME / "contract" / rel).read_bytes()
+                self.assertEqual(len(payload), row["bytes"])
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), row["sha256"])
 
     def test_typed_markers_exist_for_both_surface_roots(self):
         """PEP 561: a marker file inside the top-level package, or no typing at all."""
@@ -521,7 +536,7 @@ class WheelContentTests(unittest.TestCase):
         installed = {name for name in entries if ".dist-info" not in name}
         # Only the typing markers and the four exact OAIF authority data files
         # may be installed in addition to Python modules.
-        allowed_data = set(TYPED_MARKERS) | set(OAIF4_DATA)
+        allowed_data = set(TYPED_MARKERS) | set(OAIF_DATA)
         unexpected = sorted(name for name in installed
                             if not name.endswith(".py") and name not in allowed_data)
         self.assertEqual(unexpected, [],
@@ -530,13 +545,13 @@ class WheelContentTests(unittest.TestCase):
         self.assertTrue(set(TYPED_MARKERS) <= installed,
                         "the wheel dropped its PEP 561 typing markers; the declared package data "
                         "is not reaching the install artifact")
-        self.assertTrue(set(OAIF4_DATA) <= installed,
+        self.assertTrue(set(OAIF_DATA) <= installed,
                         "the wheel dropped pinned OAIF release authority data")
         with zipfile.ZipFile(artifact("wheel")) as archive:
-            for path in OAIF4_DATA:
+            for path in OAIF_DATA:
                 with self.subTest(path=path):
                     self.assertEqual(archive.read(path), (SRC / path).read_bytes())
-        self.assertTrue(set(OAIF4_DATA) <= wheel_record(artifact("wheel")))
+        self.assertTrue(set(OAIF_DATA) <= wheel_record(artifact("wheel")))
         # The two documents inside src/engineering/services stay checkout-only;
         # no package data is declared for them.
         self.assertNotIn("engineering/services/README.md", installed)
@@ -702,7 +717,7 @@ class SdistContentTests(unittest.TestCase):
 
     def test_sdist_carries_the_declared_packages(self):
         members = sdist_members(artifact("sdist"))
-        expected = {f"src/{path}" for path in module_paths(SRC, EXPECTED_PACKAGES) | set(OAIF4_DATA)}
+        expected = {f"src/{path}" for path in module_paths(SRC, EXPECTED_PACKAGES) | set(OAIF_DATA)}
         self.assertEqual(expected - members, set(),
                          "the source distribution dropped declared package modules")
 

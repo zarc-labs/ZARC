@@ -119,14 +119,38 @@ namespaces = false
 [tool.setuptools.package-data]
 # PEP 561: type checkers read a package's annotations only when the installed
 # distribution carries an in-package `py.typed` marker. The surface roots are
-# annotated in bulk (measured: 146 modules under src/ carry
-# `from __future__ import annotations`; src/engineering/oaif2/ is 94 of 94), so
-# the markers ship with them. Package data is declared per root because the
-# default build installs .py files only. The OAIF offline consumer also needs
-# its four named release authority files; no wildcard data is permitted. Tests:
-# tests/test_distribution_packaging.py (PackagingBoundaryTests, WheelContentTests).
+# annotated in bulk (measured on this tree: 150 modules under src/ carry
+# `from __future__ import annotations`; src/engineering/integration/oaif/ is
+# 15 of 15), so the markers ship with them. Package data is declared per root
+# because the default build installs .py files only. The OAIF offline consumer
+# also needs the vendored 5.0.0 contract bytes: an installed distribution that
+# carries the reader without the bytes reports UNRESOLVED rather than verifying
+# anything. Each pattern below is scoped to one named directory of that subtree,
+# so no pattern can reach outside contract/, and the expansion is held equal to
+# the path list in engineering/integration/oaif/authority.json by
+# tests/test_distribution_packaging.py (test_the_vendored_contract_bytes_are_declared_and_match_
+# their_pins, WheelContentTests) rather than by a second hand-copied list.
+# Tests: tests/test_distribution_packaging.py (PackagingBoundaryTests, WheelContentTests).
 engineering = ["py.typed"]
-"engineering.integration.oaif4" = ["authority.json", "schema.json", "syntax-classes.json", "UPSTREAM-NOTICE.txt"]
+"engineering.integration.oaif" = [
+    "authority.json",
+    "contract/LICENSE",
+    "contract/NOTICE",
+    "contract/VERSION",
+    "contract/bindings/*",
+    "contract/conformance/*.json",
+    "contract/conformance/vectors/*",
+    "contract/examples/*",
+    "contract/examples/compositions/*",
+    "contract/examples/values/*",
+    "contract/extensions/*",
+    "contract/extensions/records/*",
+    "contract/extensions/schemas/*",
+    "contract/extensions/specifications/*",
+    "contract/extensions/vectors/*",
+    "contract/governance/*",
+    "contract/schemas/*",
+]
 website = ["py.typed"]
 
 [tool.coverage.run]

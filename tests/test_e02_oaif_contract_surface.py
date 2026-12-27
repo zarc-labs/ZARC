@@ -39,14 +39,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from engineering.integration.oaif_consumer import OaifConsumer
-from engineering.integration.oaif_consumer.contracts import (
+from engineering.integration.oaif import OaifConsumer
+from engineering.integration.oaif.contracts import (
     CANDIDATE_CONSUMER_PACKAGE, CONSUMER_CUTOVER_ISSUE, ENVELOPE_CONTRACT,
     LEGACY_SPECIFICATION_DIRECTORY, OBSERVATION_CONTRACT, RETIRED_LEGACY_SURFACE,
     describe_checkout, resolve_oaif_root,
 )
-from engineering.integration.oaif_consumer import lifecycle, negotiation
-from engineering.integration.oaif_consumer.observation import (
+from engineering.integration.oaif import lifecycle, negotiation
+from engineering.integration.oaif.observation import (
     admit_envelope, admit_observation,
 )
 
@@ -74,7 +74,7 @@ if _pin_record_path.is_file():
                          .get("candidate_version") or PINNED_GENERATION)
 
 if OAIF_ROOT is not None and LEGACY_PINNED_COMMIT:
-    from engineering.integration.oaif_consumer.contracts import _oaif_head_commit
+    from engineering.integration.oaif.contracts import _oaif_head_commit
 
     _observed = _oaif_head_commit(OAIF_ROOT)
     if _observed != LEGACY_PINNED_COMMIT:
@@ -119,7 +119,7 @@ _CANDIDATE_SCAN = []
 if os.environ.get("OAIF_ROOT"):
     _CANDIDATE_SCAN.append(Path(os.environ["OAIF_ROOT"]))
 else:
-    from engineering.integration.oaif_consumer.contracts import (  # noqa: E402
+    from engineering.integration.oaif.contracts import (  # noqa: E402
         DEFAULT_OAIF_ROOT_CANDIDATES, repository_root)
 
     _CANDIDATE_SCAN.extend(repository_root() / rel for rel in DEFAULT_OAIF_ROOT_CANDIDATES)
@@ -303,7 +303,7 @@ LEGACY_GUARANTEE_GAPS = {
         "2.0.0 admission corpus plus the resolution surface that replaces registry/."),
     "ConsumerAgainstDraftProfileTests": (
         "No 2.0.0 counterpart drives ZARC consumer negotiation against real candidate bytes: "
-        "engineering.integration.oaif_candidate carries source reading and canonicalization "
+        "engineering.integration.oaif carries source reading and canonicalization "
         "only, and consumer cutover is NOT_AUTHORIZED. Closes at cutover."),
 }
 
@@ -588,7 +588,7 @@ class CheckoutLayoutPredicateTests(unittest.TestCase):
         return d
 
     def test_all_five_states_are_distinguished(self):
-        from engineering.integration.oaif_consumer.contracts import _oaif_checkout_status
+        from engineering.integration.oaif.contracts import _oaif_checkout_status
 
         pinned = json.dumps({"candidate_version": PINNED_GENERATION})
         foreign = json.dumps({"candidate_version": "9.9.9-not-the-pinned-generation"})

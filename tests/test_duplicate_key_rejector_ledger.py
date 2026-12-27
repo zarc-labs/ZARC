@@ -53,9 +53,8 @@ INDENTED_REJECTOR = re.compile(r"^\s+def \w+\((pairs|items)\w*\):\s*$")
 # which `docs/architecture/package-layering.json` pins), class C (a refusal contract the helper
 # does not express) or class Y (a non-JSON grammar with its own refusal taxonomy).
 LEDGER = {
-    "src/engineering/integration/oaif_candidate/source.py": 1,           # Y, class B
+    "src/engineering/integration/oaif/canonical.py": 1,                  # Y, class B
     "src/engineering/local_exchange/studio_protocol.py": 1,             # C, same-package and free
-    "src/engineering/oaif2/canonical.py": 1,                            # Y, class B
     "src/engineering/platform/memory_linker_evidence.py": 1,            # B
     "src/engineering/platform/memory_runtime_evidence.py": 1,           # B
     "src/engineering/platform/mobility_formats.py": 1,                  # B
