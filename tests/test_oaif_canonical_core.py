@@ -14,6 +14,28 @@ Posture, stated because it is the gate: nothing here asserts that 5.0.0 is autho
 anything. `test_the_record_states_no_authorization` and `test_the_gates_are_verbatim_upstream_*`
 are the legs that would fire if the record were edited toward an approval, and
 `test_tampering_a_disposition_is_refused_as_drift` keeps that true of a *doctored* copy too.
+
+Retired with the 2.0.0 subject they measured, and where the claim now lives instead:
+
+* ``test_fetch_actually_fetches_the_pinned_revision_through_the_runner`` and
+  ``test_a_failed_fetch_is_never_an_acceptance`` -- 5.0.0 has no fetch path, so there is no runner
+  to inject. ``authority.py`` imports no `subprocess`/`urllib`/`socket` and reads no `os.environ`,
+  and `resolve`/`artifact_bytes`/`document` reject `root`/`cache`/`fetch`/`source` outright:
+  `test_the_reader_offers_no_route_around_the_digests` and
+  `test_the_reader_imports_no_process_or_network_surface` carry the refusal structurally, which a
+  defaulted flag could not.
+* ``test_agrees_with_the_upstream_module_on_the_same_bytes`` and
+  ``test_astral_key_ordering_matches_upstream`` -- both imported upstream's `oaif` package out of a
+  sibling clone, and 5.0.0 vendors the contract payload rather than upstream's Python. The claim is
+  now made against upstream's *published* answer: `OAIF-CAN-013` (an escaped surrogate pair emitted
+  as raw `f0 9f 98 80`) and `OAIF-CAN-004` (code-point key order across `b`, `c`, `E-acute`, `CJK`)
+  in `test_escape_forms_and_astral_keys_match_the_published_vectors` and
+  `test_key_ordering_matches_the_published_vectors`, plus the 22-vector census in
+  `test_every_published_accept_vector_reproduces_its_declared_answer`. Not ZARC compared to ZARC.
+* The `_verified_root` / `_upstream_blob` / `_upstream_package` / `_upstream_contract` scaffold and
+  the `OAIF2_ROOT` / `OAIF_REPO` / `OAIF2_REFERENCE` / `NEEDS_SOURCE` knobs -- an absent neighbour
+  turned those legs into skips. `authority.CONTRACT` plus `verify_corpus()` are the only sources,
+  and they fail loudly: this file contains no `skipTest`, `skipIf` or `unittest.skip` call at all.
 """
 from pathlib import Path
 import ast
