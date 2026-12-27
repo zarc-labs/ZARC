@@ -47,8 +47,11 @@
         "pre_2_0_0_distinct_tokens_recorded_2026_12_26": 40,
         "out_of_band_distinct_tokens_recorded_2026_12_26": 79,
         "pre_2_0_0_distinct_tokens": 46,
-        "out_of_band_distinct_tokens": 87,
+        "out_of_band_distinct_tokens_recorded_2026_12_27": 87,
+        "out_of_band_distinct_tokens": 88,
         "live_tracked_files_2026_12_27": 3094,
+        "live_tracked_files_2026_12_27_tenth_pass": 3097,
+        "re_measured_2026_12_27_tenth_pass": "MEASURED CORRECTION, tenth pass, 2026-12-27, at ZARC 84176ace, actor DELEGATED_AGENT_TENTH_PASS_2026-12-27. The ninth pass above recorded 87 distinct out-of-band tokens over 3094 tracked files, and that was true of its own tree. Composing the automotive stack review added one negative-path fixture whose forged value is itself an out-of-band format token, so re-measuring with src/engineering/tooling/verification/oaif200_token_census.py gives 88 distinct out-of-band tokens over 3097 tracked files. The pre-2.0.0 count is unchanged at 46: the new token's version is above that band, so it moves the denominator and nothing else. The superseded out-of-band figure is kept as a dated sibling rather than rewritten.",
         "re_measured_2026_12_27": "MEASURED CORRECTION, ninth pass, 2026-12-27, at ZARC 83d44a15, actor DELEGATED_AGENT_REMEASURED_2026-12-27. The eighth pass above recorded 79 distinct out-of-band tokens, 40 of them pre-2.0.0, over 3052 tracked files, and that was true of its own tree. The consolidation onto a single OAIF 5.0.0 contract package (src/engineering/integration/oaif/) then deleted the era-named packages and tools this census had been sweeping - src/engineering/oaif2/, src/engineering/integration/oaif_consumer/, src/engineering/integration/oaif_candidate/, src/engineering/integration/oaif4/, src/engineering/tooling/verification/oaif_format_tokens.py and the tests/fixtures/oaif4 corpora - and republished the same contract vocabulary as record-format identifiers in the surviving package. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 87 distinct out-of-band tokens over 3094 tracked files, of which 46 are pre-2.0.0 and 41 are consumer-authored 2.x-and-above. The out-of-band denominator moved 79 to 87 and the pre-2.0.0 denominator 40 to 46. Not one of the 79 rows above left the population: the census finds all 79 still present, so no token is retired by this pass and none was deleted from the register. The 8 additions are tokens this register had not enumerated - draft.oaif.not-pinned/1, oaif.capability-matrix/1, oaif.compatibility/1, oaif.contract-readiness/1, oaif.contract-release/1, oaif.projection-cases/1, oaif.edition-scope/3 and zarc.oaif.crosscheck/2 - each now carrying its own dated row with a disposition from the declared vocabulary, an owner and measured sites; six of the eight are document-format identifiers of ZARC's own records rather than contract revisions, which is the same category error the 2026-12-23 pass records. What the consolidation did move is the SITE population: every row below has had repositories['zarc-labs/ZARC'].sites re-derived from the live census with its earlier list preserved verbatim, and the rows that named a deleted file now name the surviving ones. Zero tokens are unadjudicated and no production token site was edited by this pass. ZARC-Studio was NOT re-measured here: this worktree carries the ZARC tree only, so the Studio block below stays the 2026-12-19 record and makes no claim about the present Studio tree.",
         "live_disposition_tally_2026_12_27": {
           "CONSUMER_OWNED_RECORD_SCHEMA": 11,
@@ -155,16 +158,18 @@
       "CONSUMER_OWNED_RECORD_SCHEMA": 5,
       "CURRENT_2_0_0": 1
     },
-    "live_total_adjudicated_tokens_2026_12_27": 87,
+    "live_total_adjudicated_tokens_2026_12_27_first_pass": 87,
+    "live_total_adjudicated_tokens_2026_12_27": 88,
+    "live_tally_note_2026_12_27": "Two passes landed on 2026-12-27. The first recorded 87 rows with INTENTIONAL_NEGATIVE_CONTROL 9; the tenth added one INTENTIONAL_NEGATIVE_CONTROL row and moved no other class, so the pair now reads 88 rows with the control class at 10. The first pass's total is preserved as a dated sibling above; its tally is recoverable from the rows themselves. Neither is rewritten.",
     "live_disposition_tally_2026_12_27": {
       "CONSUMER_OWNED_RECORD_SCHEMA": 11,
       "CURRENT_2_0_0": 2,
       "HISTORICAL_AUTHORIZED": 4,
-      "INTENTIONAL_NEGATIVE_CONTROL": 9,
+      "INTENTIONAL_NEGATIVE_CONTROL": 10,
       "OBSERVED_NOT_ACCEPTED": 34,
       "RETIRE_AFTER_AUTHORIZATION": 27
     },
-    "re_measured_2026_12_27": "The pair above is the 2026-12-27 live measurement (87 adjudicated rows over 87 distinct out-of-band tokens). total_adjudicated_tokens and disposition_tally are the frozen 2026-12-19 snapshot and are deliberately not rewritten."
+    "re_measured_2026_12_27": "The pair above is the 2026-12-27 live measurement (87 adjudicated rows over 87 distinct out-of-band tokens). total_adjudicated_tokens and disposition_tally are the frozen 2026-12-19 snapshot and are deliberately not rewritten. Superseded the same day by the tenth pass, which carries 88 rows over 88 distinct tokens; see live_total_adjudicated_tokens_2026_12_27 and live_tally_note_2026_12_27."
   },
   "disposition_vocabulary": {
     "note": "The commissioning brief supplied four classes. Two more were necessary: the measured population contains tokens that are neither current, historical, stale nor retireable, and forcing them into the four would have produced exactly the kind of false finding this register exists to remove. The names HISTORICAL_AUTHORIZED and RETIRE_AFTER_AUTHORIZATION are reused deliberately from docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json so the two registers share vocabulary; PRESERVE_AUTHORIZED_PATH there and HISTORICAL_AUTHORIZED here overlap and are cross-referenced per token rather than merged.",
@@ -3252,6 +3257,25 @@
           "distinct_files": 1,
           "sites": [
             "src/engineering/integration/oaif/crosscheck.py:31"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.binding-catalog/3.0.0",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "automotive stack review test author (tests/platform/test_automotive_stack.py)",
+      "reason": "Added 2026-12-27 by the tenth pass, together with the composed automotive stack review. tests/platform/test_automotive_stack.py:668 forges a binding catalog whose only stale field is its format identifier, in memory and over the real pinned entries, and :679 asserts that the refusal quotes that rejected value back while :681 keeps a positive control that the real bytes still load. Correcting either site would delete a rejection case, so this is a control, not residue: it appears in no production path, the live catalog format is the single pinned constant CATALOG_FORMAT in src/engineering/platform/automotive_stack.py:61 matched by the contract table in src/engineering/integration/oaif/contracts.py:39, and a git grep of the ZARC-Studio 5.0.0 tree finds no occurrence of this token at all.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 3,
+          "distinct_files": 2,
+          "sites": [
+            "tests/platform/test_automotive_stack.py:668",
+            "tests/platform/test_automotive_stack.py:679",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3265"
           ]
         }
       }
