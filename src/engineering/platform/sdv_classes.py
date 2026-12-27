@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from engineering.integration.oaif.conformance import CorpusError, source_text
+from engineering.integration.oaif.conformance import CorpusError, authority, source_text
 
 #: `specification/core.md` OAIF2-085 -- this is the only place the cardinality is stated, and
 #: `class_cardinality()` re-reads it from the pinned bytes instead of trusting this name.
@@ -255,23 +255,38 @@ def vocabularies() -> dict[str, tuple[str, ...]]:
 def class_cardinality() -> int:
     """The count the pinned specification states, re-read from the vendored clause prose.
 
-    `specification/core.md` is documented bytes under `docs/upstream/oaif-5.0.0/`, not executed
-    bytes inside the package, so an installed wheel does not carry it. That is reported as an
-    error rather than answered with a fallback literal: a silently defaulted cardinality would let
-    this register claim a number the pinned edition no longer states.
+    `specification/core.md` is documented bytes under `docs/upstream/oaif-5.0.0/`, not executed bytes
+    inside the package, so an installed wheel does not carry it. That is reported as an error rather
+    than answered with a fallback literal: a silently defaulted cardinality would let this register
+    claim a number the pinned edition no longer states.
+
+    The prose is checked against its own `authority.json` digest before the number is taken from it.
+    `conformance.verify_pinned_bytes()` walks `executed_paths` only, so without this leg the one
+    figure this module inherits from upstream documentation would be the one figure nothing
+    re-measures.
     """
+    import hashlib
     import re
     from pathlib import Path
 
-    prose = Path(__file__).resolve().parents[3] / "docs" / "upstream" / "oaif-5.0.0" / "specification" / "core.md"
+    rel = "specification/core.md"
+    prose = Path(__file__).resolve().parents[3] / "docs" / "upstream" / "oaif-5.0.0" / rel
     if not prose.is_file():
         raise CorpusError("the pinned specification prose is not readable here; the class "
                           "cardinality is only measurable from a checkout")
+    record = authority()
+    pinned = record["files"].get(rel)
+    if rel not in record["documented_paths"] or pinned is None:
+        raise CorpusError(f"{rel} is not declared as documented bytes in authority.json")
+    data = prose.read_bytes()
+    if len(data) != pinned["bytes"] or hashlib.sha256(data).hexdigest() != pinned["sha256"]:
+        raise CorpusError(f"{rel} does not match the digest authority.json pins for it")
     found = re.search(r"[Ee]ach of the (\d+) software-defined-vehicle architecture classes",
-                      prose.read_text(encoding="utf-8"))
+                      data.decode("utf-8"))
     if found is None:
         raise CorpusError("the pinned specification prose no longer states an architecture-class count")
     return int(found.group(1))
+
 
 
 def by_id() -> dict[str, dict[str, Any]]:

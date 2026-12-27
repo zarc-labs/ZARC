@@ -76,6 +76,22 @@ class ArchitectureClassRegisterTests(unittest.TestCase):
         self.assertEqual([k for k, v in graded.items() if v["implementation"] != "CODE_PRESENT"], [])
         self.assertFalse([v for v in graded.values() if v["supported"] or v["exercised"]])
 
+    def test_a_falsified_pin_on_the_prose_blocks_the_cardinality(self) -> None:
+        """The register inherits its only upstream number from documented bytes, so those bytes are checked.
+
+        `verify_pinned_bytes()` covers executed paths only; this proves the documented leg is
+        load-bearing here rather than assumed correct because a different leg exists.
+        """
+        record = SDV.authority()
+        original = dict(record["files"]["specification/core.md"])
+        tampered = dict(record)
+        tampered["files"] = dict(record["files"])
+        tampered["files"]["specification/core.md"] = dict(original, sha256="0" * 64)
+        with mock.patch.object(SDV, "authority", return_value=tampered):
+            with self.assertRaises(SDV.CorpusError):
+                SDV.class_cardinality()
+        self.assertEqual(SDV.class_cardinality(), 29)
+
     def test_a_nesting_loop_is_refused_as_not_a_strict_order(self) -> None:
         rows = [dict(r) for r in SDV.ARCHITECTURE_CLASSES]
         by = {r["id"]: r for r in rows}
