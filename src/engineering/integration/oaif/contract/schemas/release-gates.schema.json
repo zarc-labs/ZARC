@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Edition 5 review gate record",
+  "type": "object",
+  "required": [
+    "format",
+    "candidate_version",
+    "status",
+    "scope",
+    "gates",
+    "evidence",
+    "non_claims"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "oaif.contract-release/1"
+    },
+    "candidate_version": {
+      "const": "5.0.0"
+    },
+    "status": {
+      "const": "CONTRACT_REVIEW_CANDIDATE"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gates": {
+      "const": {
+        "contract_conformance": "LOCAL_PASS",
+        "binding_catalog_integrity": "LOCAL_PASS",
+        "requirements_traceability": "LOCAL_PASS",
+        "design_baseline_freeze": "FROZEN"
+      }
+    },
+    "evidence": {
+      "const": {
+        "contract_conformance": "governance/evidence/internal-contract-audit.md",
+        "binding_catalog_integrity": "governance/evidence/internal-contract-audit.md",
+        "requirements_traceability": "governance/evidence/internal-contract-audit.md",
+        "design_baseline_freeze": "governance/inventory-policy.json"
+      }
+    },
+    "non_claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/release-gates.schema.json"
+}

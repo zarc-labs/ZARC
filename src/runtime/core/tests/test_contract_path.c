@@ -34,7 +34,7 @@ static int cyclic_test(void)
     CHECK(zarc_cyclic_receive(&exchange, 2111, &accepted) == ZARC_EXPIRED && !accepted &&
         exchange.missed == 1);
     CHECK(zarc_cyclic_availability(&exchange, 2161, &age) == ZARC_CYCLIC_STATE_STALE &&
-        age == 50);
+        age == 151);
     /* Repeated polls after one outage must not inflate the count. */
     CHECK(zarc_cyclic_poll(&exchange, 2311) == ZARC_OK && exchange.missed == 3);
     CHECK(zarc_cyclic_poll(&exchange, 2311) == ZARC_OK && exchange.missed == 3);

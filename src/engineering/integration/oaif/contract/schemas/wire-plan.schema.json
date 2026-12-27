@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/wire-plan.schema.json",
+  "title": "OAIF exact single-member candidate wire plan",
+  "$defs": {
+    "slice_bounds": {
+      "description": "Normative limits of the wire slice interchange, declared once here. oaif/wire.py reads this block and enforces every value, so a bound stated here is a check and not prose: payload_min_octets and payload_max_octets bound one observation payload in both directions, event_id_max_length bounds the explicit CloudEvents occurrence identifier, member_max_length is the member identity bound the plan document applies to 'member', fixed_width_octets names the profiles whose representation has exactly one protocol-fixed width, max_width_octets caps each variable-width binary representation, octet_bounded_profiles names the text or framed representations whose payload length follows from the representation itself and which are therefore bounded by the payload envelope alone, and the profile enum is compared with the implementation registry in both directions: a registry profile this schema does not declare is refused as an undeclared encoding, and an encoding declared here that the registry does not implement is refused as an unimplemented declaration. The three width maps partition the registry: a profile with no width basis, or with two, is refused at import.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_min_octets",
+        "payload_max_octets",
+        "event_id_max_length",
+        "member_max_length",
+        "fixed_width_octets",
+        "max_width_octets",
+        "octet_bounded_profiles"
+      ],
+      "properties": {
+        "payload_min_octets": {
+          "const": 1
+        },
+        "payload_max_octets": {
+          "const": 2048
+        },
+        "event_id_max_length": {
+          "const": 80
+        },
+        "member_max_length": {
+          "const": 80
+        },
+        "fixed_width_octets": {
+          "description": "Profiles with exactly one legal payload width in octets; any other length is a malformed observation, never a shorter or longer encoding of the same value.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "can_payload_u32_le",
+            "tcp_u32_be",
+            "udp_u32_be",
+            "modbus_read_u32"
+          ],
+          "properties": {
+            "can_payload_u32_le": {
+              "const": 4
+            },
+            "tcp_u32_be": {
+              "const": 4
+            },
+            "udp_u32_be": {
+              "const": 4
+            },
+            "modbus_read_u32": {
+              "const": 6
+            }
+          }
+        },
+        "max_width_octets": {
+          "description": "Upper width in octets of the variable-width binary representations this slice declares; a wider payload is a malformed observation, never a legitimate longer encoding. A profile absent here is declared in fixed_width_octets or in octet_bounded_profiles instead: every profile in the enum carries exactly one of those three width bases, and a profile carrying none or two is refused at import.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cbor_u32",
+            "msgpack_u32",
+            "protobuf_u32",
+            "avro_long_u32",
+            "mqtt_publish_u32"
+          ],
+          "properties": {
+            "cbor_u32": {
+              "const": 5
+            },
+            "msgpack_u32": {
+              "const": 5
+            },
+            "protobuf_u32": {
+              "const": 6
+            },
+            "avro_long_u32": {
+              "const": 5
+            },
+            "mqtt_publish_u32": {
+              "const": 129
+            }
+          }
+        },
+        "octet_bounded_profiles": {
+          "description": "Profiles whose payload is a text token or a framed text envelope: the length follows from the representation itself, so the slice bounds them by payload_min_octets..payload_max_octets only and states no independent octet width. Each value is the width basis this slice documents.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "json_u32",
+            "http_openapi_u32",
+            "websocket_json_u32",
+            "xml_u32",
+            "coap_read_u32",
+            "cloudevents_u32"
+          ],
+          "properties": {
+            "json_u32": {
+              "const": "canonical unsigned decimal token"
+            },
+            "http_openapi_u32": {
+              "const": "canonical unsigned decimal response body"
+            },
+            "websocket_json_u32": {
+              "const": "canonical unsigned decimal text message"
+            },
+            "xml_u32": {
+              "const": "single uint32 value element"
+            },
+            "coap_read_u32": {
+              "const": "fixed response context plus decimal token"
+            },
+            "cloudevents_u32": {
+              "const": "canonical CloudEvents JSON object plus uint32 data"
+            }
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.wire-plan/4.0.0"
+    },
+    "profile": {
+      "enum": [
+        "json_u32",
+        "xml_u32",
+        "cbor_u32",
+        "protobuf_u32",
+        "msgpack_u32",
+        "can_payload_u32_le",
+        "modbus_read_u32",
+        "http_openapi_u32",
+        "cloudevents_u32",
+        "tcp_u32_be",
+        "udp_u32_be",
+        "websocket_json_u32",
+        "avro_long_u32",
+        "mqtt_publish_u32",
+        "coap_read_u32"
+      ]
+    },
+    "profile_version": {
+      "const": "4.0.0"
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}(?![\\s\\S])"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "member": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])",
+      "maxLength": 80
+    },
+    "technology": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "scope": {
+      "const": "ONE_MEMBER_REVIEW_ONLY"
+    }
+  },
+  "required": [
+    "format",
+    "profile",
+    "profile_version",
+    "contract",
+    "member",
+    "technology",
+    "scope"
+  ],
+  "additionalProperties": false
+}

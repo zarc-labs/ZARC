@@ -1,0 +1,84 @@
+{
+  "format": "oaif.extension-vectors/4.0.0",
+  "extension": "org.zarc_labs.oaif.ext.derived_unit_composition",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "d-admit-velocity",
+      "expect": "ADMIT_PAYLOAD",
+      "rules": ["derived_edition_declared", "derived_exponent_integral", "derived_registry_closed", "derived_scale_exact", "derived_symbol_lexical"],
+      "note": "Metres per second as a composition: one positive exponent, one negative exponent and a unit scale. The census of exponents is the payload's own keys, so an absent base code is an exponent of zero and never a guess.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "exponents": {"m": 1, "s": -1},
+        "scale": {"denominator": 1, "numerator": 1},
+        "symbol": "m_per_s"
+      }
+    },
+    {
+      "id": "d-refuse-open-composition",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["derived_registry_closed"],
+      "note": "The same composition with closed false. A reader that may widen the rule accepts payloads this one refuses, so the two would report different verdicts on one document.",
+      "payload": {
+        "closed": false,
+        "edition": "oaif.units.candidate.1",
+        "exponents": {"m": 1, "s": -1},
+        "scale": {"denominator": 1, "numerator": 1},
+        "symbol": "m_per_s"
+      }
+    },
+    {
+      "id": "d-refuse-prose-symbol",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["derived_symbol_lexical"],
+      "note": "The code carries spaces, so it is prose rather than a unit code under the published core grammar. The near-miss is the spelling a contract author reaches for first.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "exponents": {"m": 1, "s": -1},
+        "scale": {"denominator": 1, "numerator": 1},
+        "symbol": "m per s"
+      }
+    },
+    {
+      "id": "d-refuse-fractional-exponent",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["derived_exponent_integral"],
+      "note": "A half exponent written as a quoted decimal. The pinned schema requires every exponent to be an integer within minus one hundred twenty-eight to one hundred twenty-eight, so a fractional power is refused by type instead of evaluated: a new maths surface no reader outside this repository is obliged to share.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "exponents": {"m": "0.5", "s": -1},
+        "scale": {"denominator": 1, "numerator": 1},
+        "symbol": "sqrt_m"
+      }
+    },
+    {
+      "id": "d-refuse-zero-denominator",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["derived_scale_exact"],
+      "note": "A scale whose denominator is zero. Both operands must be at least one, because a rational with a zero denominator names no quantity and every comparison against it is a choice the reader makes alone.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "exponents": {"m": 1, "s": -1},
+        "scale": {"denominator": 0, "numerator": 1},
+        "symbol": "m_per_s"
+      }
+    },
+    {
+      "id": "d-refuse-unpinned-edition",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["derived_edition_declared"],
+      "note": "A composition that names no edition. Without an edition token there is nothing to say which registry the base codes were taken from, so two payloads that read identically can mean different quantities.",
+      "payload": {
+        "closed": true,
+        "exponents": {"m": 1, "s": -1},
+        "scale": {"denominator": 1, "numerator": 1},
+        "symbol": "m_per_s"
+      }
+    }
+  ]
+}

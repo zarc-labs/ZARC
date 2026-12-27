@@ -1,0 +1,81 @@
+{
+  "format": "oaif.extension-vectors/4.0.0",
+  "extension": "org.zarc_labs.oaif.ext.diagnostics_coding",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "g-admit-illustrative-allocation",
+      "expect": "ADMIT_PAYLOAD",
+      "rules": ["diagnostics_code_lexical", "diagnostics_edition_declared", "diagnostics_owner_namespaced", "diagnostics_severity_closed", "diagnostics_table_closed"],
+      "note": "Two allocations written under the org.zarc_labs namespace for this tree, one with a release token and one without. They illustrate the shape of a table; they are not an excerpt of anybody else's code space.",
+      "payload": {
+        "closed": true,
+        "codes": {
+          "100": {"owner": "org.zarc_labs.oaif.ext", "severity": "ADVISORY", "since": "1.0.0"},
+          "900": {"owner": "org.zarc_labs.oaif.ext", "severity": "FAULT"}
+        },
+        "edition": "zarc.diag.candidate.1",
+        "source": "in-tree allocation illustration for the coding table shape"
+      }
+    },
+    {
+      "id": "g-refuse-open-table",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_table_closed"],
+      "note": "An open allocation space. A code that is not listed would mean unallocated to one reader and allocated to another, which is the disagreement a table exists to remove.",
+      "payload": {
+        "closed": false,
+        "codes": {"100": {"owner": "org.zarc_labs.oaif.ext", "severity": "ADVISORY"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "in-tree allocation illustration for the coding table shape"
+      }
+    },
+    {
+      "id": "g-refuse-prefixed-code",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_code_lexical"],
+      "note": "A code written with a letter prefix. The key space is one to four ASCII digits, so a prefixed spelling is a different name rather than the same allocation written another way.",
+      "payload": {
+        "closed": true,
+        "codes": {"E100": {"owner": "org.zarc_labs.oaif.ext", "severity": "ADVISORY"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "in-tree allocation illustration for the coding table shape"
+      }
+    },
+    {
+      "id": "g-refuse-unattributed-owner",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_owner_namespaced"],
+      "note": "An allocation owned by a bare team name. The owner is held to the dotted namespace grammar the published interface schema declares for extension keys, so an allocation is attributable to a publisher.",
+      "payload": {
+        "closed": true,
+        "codes": {"100": {"owner": "diagnostics", "severity": "ADVISORY"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "in-tree allocation illustration for the coding table shape"
+      }
+    },
+    {
+      "id": "g-refuse-invented-severity",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_severity_closed"],
+      "note": "A severity outside the four the table declares. An unlisted token is not a fifth strength of requirement, it is a word two readers would rank differently.",
+      "payload": {
+        "closed": true,
+        "codes": {"100": {"owner": "org.zarc_labs.oaif.ext", "severity": "WARNING"}},
+        "edition": "zarc.diag.candidate.1",
+        "source": "in-tree allocation illustration for the coding table shape"
+      }
+    },
+    {
+      "id": "g-refuse-nameless-edition",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["diagnostics_edition_declared"],
+      "note": "A table that names no edition. Two editions sharing one code space would then be indistinguishable, which is the only thing an edition token is for.",
+      "payload": {
+        "closed": true,
+        "codes": {"100": {"owner": "org.zarc_labs.oaif.ext", "severity": "ADVISORY"}},
+        "source": "in-tree allocation illustration for the coding table shape"
+      }
+    }
+  ]
+}

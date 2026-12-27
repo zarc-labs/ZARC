@@ -8,6 +8,7 @@ fails on a breach. See ``docs/guides/python-packaging-boundary.md``.
 """
 # SPDX-License-Identifier: Apache-2.0
 import ast
+import fnmatch
 import atexit
 from contextlib import contextmanager
 import hashlib
@@ -60,10 +61,8 @@ NOT_PACKAGED_ROOTS = ("runtime",)
 EXPECTED_PACKAGES = frozenset({
     "engineering",
     "engineering.integration",
-    "engineering.integration.oaif_candidate",
-    "engineering.integration.oaif_consumer",
+    "engineering.integration.oaif",
     "engineering.local_exchange",
-    "engineering.oaif2",
     "engineering.pipeline",
     "engineering.platform",
     "engineering.services",
@@ -80,7 +79,6 @@ EXPECTED_PACKAGES = frozenset({
     "engineering.tooling.simulation",
     "engineering.tooling.studio",
     "engineering.tooling.verification",
-    "engineering.tooling.verification.oaif200_inventory",
     "website",
     "website.locales",
 })
@@ -147,6 +145,8 @@ def package_data_table():
         key, _, value = line.partition("=")
         key, value = key.strip(), value.strip()
         if key:
+            if key.startswith('"') and key.endswith('"'):
+                key = ast.literal_eval(key)
             found[key] = ast.literal_eval(value)
     return found
 
@@ -155,6 +155,15 @@ def package_data_table():
 # may advertise its annotations. Without it mypy and pyright treat the
 # distribution as untyped no matter how many modules carry annotations.
 TYPED_MARKERS = tuple(f"{name}/py.typed" for name in SURFACE_ROOTS)
+# The single OAIF surface: one package, its pinned authority record, and every contract byte the
+# record names as executed. Derived from the record rather than hand-copied, because a distribution
+# that ships the reader without the bytes reports UNRESOLVED instead of verifying anything.
+OAIF_PACKAGE = "engineering.integration.oaif"
+OAIF_HOME = SRC / "engineering/integration/oaif"
+_VENDORED_AUTHORITY = json.loads((OAIF_HOME / "authority.json").read_text(encoding="utf-8"))
+OAIF_DATA = tuple(["engineering/integration/oaif/authority.json"] +
+                  [f"engineering/integration/oaif/contract/{rel}"
+                   for rel in sorted(_VENDORED_AUTHORITY["executed_paths"])])
 
 
 def discover(where, find):
@@ -410,6 +419,38 @@ class PackagingBoundaryTests(unittest.TestCase):
                 self.assertFalse([package for package in discover(SRC, repo_find_table())
                                   if package.split(".")[0] == name])
 
+    def test_the_vendored_contract_bytes_are_declared_and_match_their_pins(self):
+        """Every byte authority.json names as executed reaches the wheel, and no other byte does.
+
+        The patterns are graded against the declaration in pyproject.toml rather than against a
+        second hand-copied list, so a pattern that grows beyond contract/ or drops a pinned file is
+        caught here instead of at install time.
+        """
+        declared = package_data_table()
+        self.assertEqual(set(declared), set(SURFACE_ROOTS) | {OAIF_PACKAGE})
+        patterns = list(declared[OAIF_PACKAGE])
+        escaped = [pat for pat in patterns
+                   if pat != "authority.json" and not str(pat).startswith("contract/")]
+        self.assertEqual(escaped, [],
+                         f"a package-data pattern leaves the vendored contract subtree: {escaped}")
+        on_disk = {rel for rel in (q.relative_to(OAIF_HOME).as_posix()
+                                   for q in OAIF_HOME.rglob("*") if q.is_file())
+                   if "__pycache__" not in rel.split("/")}
+        covered = {rel for rel in on_disk
+                   if any(fnmatch.fnmatchcase(rel, pat) for pat in patterns)}
+        pinned = {"authority.json"} | {f"contract/{rel}"
+                                       for rel in _VENDORED_AUTHORITY["executed_paths"]}
+        self.assertEqual(sorted(pinned - covered), [],
+                         "authority.json names contract bytes the build will not install")
+        self.assertEqual(sorted(covered - pinned), [],
+                         "package-data would install contract bytes no pin records")
+        for rel in _VENDORED_AUTHORITY["executed_paths"]:
+            row = _VENDORED_AUTHORITY["files"][rel]
+            with self.subTest(path=rel):
+                payload = (OAIF_HOME / "contract" / rel).read_bytes()
+                self.assertEqual(len(payload), row["bytes"])
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), row["sha256"])
+
     def test_typed_markers_exist_for_both_surface_roots(self):
         """PEP 561: a marker file inside the top-level package, or no typing at all."""
         for path in TYPED_MARKERS:
@@ -493,16 +534,24 @@ class WheelContentTests(unittest.TestCase):
         with zipfile.ZipFile(artifact("wheel")) as archive:
             entries = set(archive.namelist())
         installed = {name for name in entries if ".dist-info" not in name}
-        # Non-module content is allowed only as a declared PEP 561 marker; anything
-        # else that entered the wheel arrived by accident rather than by declaration.
+        # Only the typing markers and the four exact OAIF authority data files
+        # may be installed in addition to Python modules.
+        allowed_data = set(TYPED_MARKERS) | set(OAIF_DATA)
         unexpected = sorted(name for name in installed
-                            if not name.endswith(".py") and name not in TYPED_MARKERS)
+                            if not name.endswith(".py") and name not in allowed_data)
         self.assertEqual(unexpected, [],
                          "the wheel installs content that is neither a Python module nor a "
-                         "declared PEP 561 marker: " + ", ".join(unexpected))
+                         "declared package-data file: " + ", ".join(unexpected))
         self.assertTrue(set(TYPED_MARKERS) <= installed,
                         "the wheel dropped its PEP 561 typing markers; the declared package data "
                         "is not reaching the install artifact")
+        self.assertTrue(set(OAIF_DATA) <= installed,
+                        "the wheel dropped pinned OAIF release authority data")
+        with zipfile.ZipFile(artifact("wheel")) as archive:
+            for path in OAIF_DATA:
+                with self.subTest(path=path):
+                    self.assertEqual(archive.read(path), (SRC / path).read_bytes())
+        self.assertTrue(set(OAIF_DATA) <= wheel_record(artifact("wheel")))
         # The two documents inside src/engineering/services stay checkout-only;
         # no package data is declared for them.
         self.assertNotIn("engineering/services/README.md", installed)
@@ -668,7 +717,7 @@ class SdistContentTests(unittest.TestCase):
 
     def test_sdist_carries_the_declared_packages(self):
         members = sdist_members(artifact("sdist"))
-        expected = {f"src/{path}" for path in module_paths(SRC, EXPECTED_PACKAGES)}
+        expected = {f"src/{path}" for path in module_paths(SRC, EXPECTED_PACKAGES) | set(OAIF_DATA)}
         self.assertEqual(expected - members, set(),
                          "the source distribution dropped declared package modules")
 
@@ -870,6 +919,12 @@ CHECKOUT_ONLY_IMPORTS = frozenset({"simulation", "vehicle_observations",
 # succeed. ``google`` is the protobuf namespace, pinned as ``protobuf``. ``mdfreader`` is
 # a direct pin of the studio-mdf lock (``mdfreader[fallback]==4.8.1``) that only the
 # local-lab peer imports, so it stays manifest-only.
+#
+# PyYAML is deliberately in neither register. Every key here is an import name the
+# installed surface actually uses, and since 2026-12-27 no module under ``src/`` imports
+# ``yaml`` at all, so there is no name to adjudicate -- the library is pinned in
+# ``platform-verification-requirements.txt`` for the checkout harness only. Putting it
+# here would resurrect the claim that the installed surface reaches it.
 PINNED_BUT_UNDECLARED = {
     "google": ("native-verification-requirements.txt", "protobuf"),
     "torch": ("inference-verification-requirements.txt", "torch"),
@@ -888,9 +943,17 @@ UNPINNED_ADAPTER_IMPORTS = frozenset({"aioquic", "carla", "cyclonedds", "fmpy", 
 # Each extra restates the root pins of exactly one hashed manifest, under the import
 # names the installed modules use. docs/guides/python-packaging-boundary.md publishes
 # the same map; extra_divergences reports where the two sides stop agreeing.
+#
+# `verification` maps three of the four roots of its lock. PyYAML is the fourth and was
+# withdrawn on 2026-12-27: the module that imported it at module scope,
+# `src/engineering/integration/oaif_candidate/source.py`, left the tree with the 2.0.0-era
+# candidate reader, so no installed module reaches the library and the extra would have
+# advertised a dependency the wheel's own surface never uses. The lock keeps its pin for
+# the checkout harness (`tests/test_gate_restoration.py`), which is a provisioning fact
+# about `.github/`, not about `[project.optional-dependencies]`.
 EXTRA_PROVENANCE = {
     "verification": ("platform-verification-requirements.txt",
-                     {"jsonschema": "jsonschema", "pyyaml": "yaml",
+                     {"jsonschema": "jsonschema",
                       "cryptography": "cryptography", "lxml": "lxml"}),
     "coverage": ("verification-requirements.txt", {"coverage": "coverage"}),
     "mdf": ("studio-mdf-verification-requirements.txt",

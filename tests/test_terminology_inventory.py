@@ -413,12 +413,22 @@ class InheritedVendorPathRetentionTests(unittest.TestCase):
                 # path currently carries; anything else is a live gate, not a retained name.
                 self.assertIn(rel, mapped, rel)
                 self.assertEqual(mapped[rel], source.read(rel)[0], rel)
-            # The candidate vectors are covered through their own index schema, and the
-            # vendor root is not a directory the tool was told to ignore.
-            candidate = [rel for rel in violating
-                         if rel.startswith("src/engineering/integration/oaif_candidate/")]
-            self.assertTrue(candidate)
-            self.assertNotIn("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json", mapped)
+            # The era-named candidate vector tree was retired with the package that held it, so the
+            # coverage claim runs against the indexes that exist at this revision: each is declared,
+            # tracked, and is itself never reported as a retained vendor blob.
+            indexes = dict(terminology.VENDOR_INDEXES)
+            self.assertEqual(sorted(indexes), sorted(
+                ("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
+                 "docs/upstream/oaif-5.0.0/VENDOR-MANIFEST.json")))
+            for manifest in sorted(indexes):
+                self.assertIn(manifest, tracked, f"{manifest} is not a tracked path")
+                self.assertNotIn(manifest, mapped, f"{manifest} is an index, not vendored bytes")
+            # The executable 5.0.0 corpus is named through the single authority record rather than a
+            # directory the tool was told to ignore.
+            self.assertEqual(terminology.AUTHORITY_RECORD,
+                             "src/engineering/integration/oaif/authority.json")
+            self.assertEqual(terminology.AUTHORITY_CORPUS,
+                             "src/engineering/integration/oaif/contract")
 
 
 class PdftotextFrontEndTests(unittest.TestCase):

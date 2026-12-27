@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/binding-catalog.schema.json",
+  "title": "Global candidate binding evaluation catalog",
+  "$defs": {
+    "text": {
+      "description": "One free-text field of the review record: a bounded string, never an inlined document.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "oaif.binding-catalog/4.0.0"
+    },
+    "scope": {
+      "$ref": "#/$defs/text"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "One technology identifier of the register. The pattern is a whole-value match in the house form: it opens with ^ and closes with a negative lookahead on any further character, so a value carrying a trailing newline or any other suffix is refused rather than matched as a substring. tests/test_artifact_classes.py refuses a pattern in this tree that is neither in that form nor listed as a declared partial.",
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+(?![\\s\\S])",
+            "maxLength": 80
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "layer": {
+            "$ref": "#/$defs/text"
+          },
+          "regions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "reference": {
+            "description": "A declared partial, not a whole-value match, and the one pattern in this tree that is: it states the scheme a publisher reference must carry and nothing else. No URI grammar, host rule, path shape or reachability is claimed here, and oaif/catalog.py reads the value through to the published backlog row without validating it further, so this schema is the whole of the gate on it. Tightening it to a whole-value URI grammar would be a normative change to a published schema and is not made; tests/test_artifact_classes.py pins this location as the declared partial and refuses the whitelist if the description that records it is removed.",
+            "type": "string",
+            "pattern": "^https://",
+            "maxLength": 4096
+          },
+          "state": {
+            "enum": [
+              "EXECUTABLE_SLICE",
+              "PLANNED_NOT_TESTED"
+            ]
+          },
+          "evidence_basis": {
+            "enum": [
+              "DEVICE_EXERCISED",
+              "HOST_BINDING_ONLY",
+              "ABSENCE_REFUTED",
+              "NO_SLICE_RECORDED"
+            ],
+            "description": "What the recorded proof of this row actually establishes, and the environment precondition it depends on. DEVICE_EXERCISED: the proof reaches the target's own device, accelerator, adapter or bus, so it can only settle on qualified hardware. HOST_BINDING_ONLY: the proof drives the host-side binding, codec, fixture, loopback or in-process exchange; it reaches no target device and its outcome does not depend on any target runtime being present or absent in the runner. ABSENCE_REFUTED: the proof's runtime-facing claim is the recorded refusal of a dependency the runner does NOT have, so the slice turns red exactly where that runtime or library IS installed; it refutes that a device was reached and exercises no device capability. NO_SLICE_RECORDED: no proof of any kind is recorded for this row."
+          },
+          "qualification_state": {
+            "enum": [
+              "NOT_ASSESSED_BY_REFERENCE_TOOL",
+              "QUALIFIED_BY_DECISION_RECORD"
+            ],
+            "description": "The register's own qualification record for this row. NOT_ASSESSED_BY_REFERENCE_TOOL is the only state an authored row may hold without a decision record: this repository's reference tool exercises slices and never adjudicates them. QUALIFIED_BY_DECISION_RECORD asserts that an independent qualification was approved outside this repository, and it is admissible only together with a non-empty qualification_decision naming that record and only on a state EXECUTABLE_SLICE row."
+          },
+          "qualification_decision": {
+            "$ref": "#/$defs/text"
+          },
+          "profile": {
+            "enum": [
+              null,
+              "json_u32",
+              "xml_u32",
+              "cbor_u32",
+              "protobuf_u32",
+              "msgpack_u32",
+              "can_payload_u32_le",
+              "modbus_read_u32",
+              "http_openapi_u32",
+              "cloudevents_u32",
+              "tcp_u32_be",
+              "udp_u32_be",
+              "websocket_json_u32",
+              "avro_long_u32",
+              "mqtt_publish_u32",
+              "coap_read_u32",
+              "vss_sensor_u32",
+              "ifex_event_u32",
+              "wot_property_u32",
+              "asyncapi_event_u32",
+              "dbc_signal_u32",
+              "omg_idl_property_u32",
+              "yang_leaf_u32",
+              "wit_property_u32",
+              "c_abi_u32",
+              "hdf5_u32",
+              "dlpack_cpu_u32",
+              "mpi_openmpi_u32",
+              "mcp_resource_u32",
+              "canfd_linux_abi_u32",
+              "canxl_linux_abi_u32",
+              "ethernet_local_abi_u32",
+              "flatbuffers_table_u32",
+              "arrow_c_data_u32",
+              "fmi3_cs_u32",
+              "onnx_cpu_identity_u32",
+              "parquet_column_u32",
+              "grpc_unary_u32",
+              "zenoh_keyexpr_u32",
+              "opcua_variable_u32",
+              "graphql_scalar_u32",
+              "mdf_channel_u32",
+              "dds_rtps_u32",
+              "capnp_canonical_u32",
+              "quic_datagram_u32",
+              "ocpp_j_data_u32",
+              "canopen_sdo_u32",
+              "uds_isotp_u32",
+              "doip_uds_tcp_u32",
+              "lin_ldf_signal_u32",
+              "reqif_attribute_u32",
+              "etsi_its_cam_uper_u32",
+              "sae_j2735_bsm_uper_u32",
+              "j1939_tp_bam_u32",
+              "a2a_jsonrpc_u32",
+              "amqp1_message_u32",
+              "someip_message_u32",
+              "ethercat_dlpdu_u32",
+              "ptp_v2_timing_u32",
+              "enip_tcp_cip_u32",
+              "profinet_dcp_rtc_u32",
+              "ble_att_u32",
+              "odx_dop_u32",
+              "xcp_can_u32",
+              "a2l_description_u32",
+              "ais140_packet_u32",
+              "tsn_8021q_frame_u32",
+              "matter_tlv_u32",
+              "cuda_host_bindings_u32",
+              "rocm_host_bindings_u32",
+              "ros2_cdr_u32",
+              "franca_idl_u32",
+              "osi_sensor_view_u32",
+              "openscenario_u32"
+            ]
+          },
+          "profile_version": {
+            "enum": [
+              null,
+              "4.0.0"
+            ]
+          },
+          "scope": {
+            "$ref": "#/$defs/text"
+          },
+          "qualification": {
+            "$ref": "#/$defs/text"
+          },
+          "exercise_kind": {
+            "enum": [
+              null,
+              "WIRE",
+              "MODEL",
+              "NATIVE"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "layer",
+          "regions",
+          "reference",
+          "state",
+          "evidence_basis",
+          "profile",
+          "profile_version",
+          "scope",
+          "qualification",
+          "qualification_state",
+          "exercise_kind"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "EXECUTABLE_SLICE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "profile": {
+                  "enum": [
+                    "json_u32",
+                    "xml_u32",
+                    "cbor_u32",
+                    "protobuf_u32",
+                    "msgpack_u32",
+                    "can_payload_u32_le",
+                    "modbus_read_u32",
+                    "http_openapi_u32",
+                    "cloudevents_u32",
+                    "tcp_u32_be",
+                    "udp_u32_be",
+                    "websocket_json_u32",
+                    "avro_long_u32",
+                    "mqtt_publish_u32",
+                    "coap_read_u32",
+                    "vss_sensor_u32",
+                    "ifex_event_u32",
+                    "wot_property_u32",
+                    "asyncapi_event_u32",
+                    "dbc_signal_u32",
+                    "omg_idl_property_u32",
+                    "yang_leaf_u32",
+                    "wit_property_u32",
+                    "c_abi_u32",
+                    "hdf5_u32",
+                    "dlpack_cpu_u32",
+                    "mpi_openmpi_u32",
+                    "mcp_resource_u32",
+                    "canfd_linux_abi_u32",
+                    "canxl_linux_abi_u32",
+                    "ethernet_local_abi_u32",
+                    "flatbuffers_table_u32",
+                    "arrow_c_data_u32",
+                    "fmi3_cs_u32",
+                    "onnx_cpu_identity_u32",
+                    "parquet_column_u32",
+                    "grpc_unary_u32",
+                    "zenoh_keyexpr_u32",
+                    "opcua_variable_u32",
+                    "graphql_scalar_u32",
+                    "mdf_channel_u32",
+                    "dds_rtps_u32",
+                    "capnp_canonical_u32",
+                    "quic_datagram_u32",
+                    "ocpp_j_data_u32",
+                    "canopen_sdo_u32",
+                    "uds_isotp_u32",
+                    "doip_uds_tcp_u32",
+                    "lin_ldf_signal_u32",
+                    "reqif_attribute_u32",
+                    "etsi_its_cam_uper_u32",
+                    "sae_j2735_bsm_uper_u32",
+                    "j1939_tp_bam_u32",
+                    "a2a_jsonrpc_u32",
+                    "amqp1_message_u32",
+                    "someip_message_u32",
+                    "ethercat_dlpdu_u32",
+                    "ptp_v2_timing_u32",
+                    "enip_tcp_cip_u32",
+                    "profinet_dcp_rtc_u32",
+                    "ble_att_u32",
+                    "odx_dop_u32",
+                    "xcp_can_u32",
+                    "a2l_description_u32",
+                    "ais140_packet_u32",
+                    "tsn_8021q_frame_u32",
+                    "matter_tlv_u32",
+                    "cuda_host_bindings_u32",
+                    "rocm_host_bindings_u32",
+                    "ros2_cdr_u32",
+                    "franca_idl_u32",
+                    "osi_sensor_view_u32",
+                    "openscenario_u32"
+                  ]
+                },
+                "profile_version": {
+                  "const": "4.0.0"
+                },
+                "exercise_kind": {
+                  "enum": [
+                    "WIRE",
+                    "MODEL",
+                    "NATIVE"
+                  ]
+                },
+                "evidence_basis": {
+                  "enum": [
+                    "DEVICE_EXERCISED",
+                    "HOST_BINDING_ONLY",
+                    "ABSENCE_REFUTED"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "profile": {
+                  "type": "null"
+                },
+                "profile_version": {
+                  "type": "null"
+                },
+                "exercise_kind": {
+                  "type": "null"
+                },
+                "evidence_basis": {
+                  "const": "NO_SLICE_RECORDED"
+                },
+                "qualification_state": {
+                  "const": "NOT_ASSESSED_BY_REFERENCE_TOOL"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "qualification_state": {
+                  "const": "QUALIFIED_BY_DECISION_RECORD"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "qualification_decision"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "qualification_decision"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "format",
+    "scope",
+    "entries"
+  ],
+  "additionalProperties": false
+}

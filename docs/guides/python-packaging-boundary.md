@@ -29,7 +29,7 @@ The build discovers packages under `src/` only, and only these two roots:
 
 | Root | Packages | Content |
 | --- | --- | --- |
-| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif_candidate`, `engineering.integration.oaif_consumer`, `engineering.local_exchange`, `engineering.oaif2`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages, plus the nested `engineering.tooling.verification.oaif200_inventory` | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. The nested package is named rather than folded into the collapse because it is a child of a `tooling` subpackage: `oaif200_inventory.claims` holds the revision-bound claim data that `engineering.tooling.verification.oaif200_cross_repo_inventory` imports at module scope, so an install without it ships a verification gate that cannot load. |
+| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif`, `engineering.local_exchange`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages, plus `website` and `website.locales` | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. OAIF is one package: the four era-named surfaces it used to install are retired, so no install carries a second revision pin beside the vendored 5.0.0 bytes. |
 | `website` | `website`, `website.locales` | The portal generation modules used by `engineering publication build`, plus the per-locale page-resource package (`website.locales`, currently the `de` resource module) that `website.build` and `website.layout` import; a locale is added as a resource module there, never as literals inside the builders. |
 
 The relationship between these two roots is reciprocal and is declared here as such: the
@@ -43,10 +43,10 @@ between independently versioned packages. The import census that gates package d
 installed-surface document from implying that `website` is a leaf the engineering root merely
 drives.
 
-That is the whole surface: 25 packages (23 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
+That is the whole surface: 26 packages (24 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states which command classes need the checkout: the verification commands read
-controlled schemas, fixtures and repository documents that no wheel ships. The wheel
+controlled schemas, fixtures and repository documents that the wheel does not ship, except for the four explicitly pinned OAIF offline authority files. The wheel
 mirrors the checkout layout so that `pip install` produces the same importable
 modules that `PYTHONPATH=src` provides, not a second, smaller product
 application programming interface (API).
@@ -67,7 +67,7 @@ the packaging test asserts they never appear in the installed surface:
 | `tests/` | Regression tests. Not installed by the wheel. A source distribution carries the top-level `tests/test_*.py` files because that is the setuptools default for source archives; those files are never installed. |
 | `simulation/`, `interfaces/`, `docs/`, `docker/` | Simulation models, schemas, controlled documents and container inputs. Consumed from the checkout path, not as importable packages. |
 | `website/` (repository root) | Static portal assets and scripts with no Python modules. The packaged `website` package comes from `src/website/`. |
-| Documents inside package directories | `src/engineering/services/README.md` and `src/engineering/services/signed-evidence.md` are engineering guidance read from the checkout. They are not declared as package data, so they stay out of the wheel, and the gate asserts it. The only declared package data is the two PEP 561 markers, `src/engineering/py.typed` and `src/website/py.typed`; installed content is Python modules plus those markers and nothing else. |
+| Documents inside package directories | `src/engineering/services/README.md` and `src/engineering/services/signed-evidence.md` are engineering guidance read from the checkout. They are not declared as package data, so they stay out of the wheel, and the gate asserts it. The declared package data is the two PEP 561 markers, `src/engineering/py.typed` and `src/website/py.typed`, and the vendored OAIF subtree in `engineering.integration.oaif`: `authority.json` plus every file under `contract/` that the record names as executed. The patterns are scoped to `contract/` so none can reach outside it, and the gate holds their expansion equal to that recorded path list and byte-checks each one in the wheel; no other checkout schemas, fixtures or documents are installed. |
 
 Namespace discovery is disabled (`namespaces = false`). An unmarked directory is
 never installed by surprise, and the gate fails when an unmarked directory
@@ -115,25 +115,37 @@ pages, and the manifest of inputs is not stated twice.
 
 `zarc-engineering` declares **no required runtime dependency**: `[project]` carries no
 `dependencies` key, so installing the wheel pulls the wheel. That is a measurement, not
-an aspiration. An AST walk over the 559 tracked modules under `src/engineering` and
-`src/website` finds 24 top-level import names outside the standard library and the two
-roots, and exactly two **third-party libraries** among them are reachable at module scope:
+an aspiration. An AST walk over the 561 tracked modules under `src/engineering` and
+`src/website` finds 23 top-level import names outside the standard library and the two
+roots, and **no third-party library among them is reachable at module scope**: every one
+sits inside the function that needs it.
 
-* `jsonschema`, imported at the top of
-  `src/engineering/tooling/verification/declaration_conformance_fixtures.py`; and
-* `yaml`, inside a `try: import yaml / except ImportError: yaml = None` guard in
-  `src/engineering/integration/oaif_candidate/source.py`, which degrades the candidate
-  reader rather than failing on an install without PyYAML.
+That is a stronger claim than the one this paragraph carried until 2026-12-27, and it is
+stated because the revision that retired the 2.0.0-era OAIF candidate reader made it
+true. Two of its three bullets were already stale when measured at the merge base
+`4499ea7f`, which is recorded here rather than quietly rewritten:
 
-The other two module-scope names in that census are not libraries: `simulation` is imported
-at module level by `local_exchange/studio_project.py` and `simulation/verification_package.py`,
-and it is a checkout-only name the wheel never installs (see "Deliberately excluded" above), so
-it is outside the "no third-party module-scope import" claim rather than an exception to it.
+* `yaml` was genuinely module-scope at that base, inside a
+  `try: import yaml / except ImportError: yaml = None` guard in
+  `src/engineering/integration/oaif_candidate/source.py`. That module left the tree with
+  the era candidate path, so the name left the census: 24 import names became 23, and
+  `PyYAML` was withdrawn from the `verification` extra in the same change. The library is
+  still a root of `platform-verification-requirements.txt` — for the checkout harness, as
+  that lock's own header explains — but the wheel reaches no code that imports it.
+* `jsonschema` is **not** imported at the top of
+  `src/engineering/tooling/verification/declaration_conformance_fixtures.py`. It is
+  imported inside `run_suite` (line 82), and the module's header comment says so and why:
+  loading the module from an installed wheel must not raise. The same holds for `lxml`
+  (`platform/arxml_schema.py`) and `cryptography` (`platform/signed_update_review.py`).
+* `simulation` is not imported at module level by `local_exchange/studio_project.py` or
+  `simulation/verification_package.py` either; both take it inside the function that runs
+  the lab. It stays a checkout-only name the wheel never installs (see "Deliberately
+  excluded" above), and it is listed in `CHECKOUT_ONLY_IMPORTS` for that reason, so it is
+  outside the "no module-scope import" claim rather than an exception to it.
 
-Every other third-party import sits inside the function that needs it — the pattern
-`src/engineering/tooling/quality/measure_coverage.py` records in a comment when it
-imports `coverage` deliberately late. Importing an installed module therefore never
-requires a library the wheel does not ship; *running* a command can.
+The pattern is the one `src/engineering/tooling/quality/measure_coverage.py` records in a
+comment when it imports `coverage` deliberately late. Importing an installed module
+therefore never requires a library the wheel does not ship; *running* a command can.
 
 Those inputs come from hash-pinned manifests under `.github/dependencies/`, installed in
 CI with `--require-hashes --only-binary=:all:`. The map below is the whole set; the gate
@@ -143,7 +155,7 @@ being named here.
 | Manifest | What it provisions for the installed surface | Reached from | Installed by |
 | --- | --- | --- | --- |
 | `build-requirements.txt` | The build backend itself: `setuptools==84.2.1`, `build`, `wheel`, `packaging`, `pyproject_hooks`. Never imported by an installed module. | nothing at runtime | `verify-distribution-packaging.yml` (`BUILD_LOCK`, `:38`) |
-| `platform-verification-requirements.txt` | `jsonschema==4.26.0`, `pyyaml==6.0.5`, `cryptography==51.0.1`, `lxml==6.2.1` and their closures | `tooling/verification/declaration_conformance_fixtures.py`, `integration/oaif_candidate/source.py`, `platform/signed_update_review.py`, `platform/arxml_schema.py` | `native-review.yml:176`, `record-requirement-execution.yml:42` |
+| `platform-verification-requirements.txt` | `jsonschema==4.26.0`, `cryptography==51.0.1`, `lxml==6.2.1` and their closures; `pyyaml==6.0.5` provisions the checkout harness only, since no installed module imports it after 2026-12-27 | `tooling/verification/declaration_conformance_fixtures.py`, `platform/signed_update_review.py`, `platform/arxml_schema.py` | `native-review.yml:176`, `record-requirement-execution.yml:42` |
 | `verification-requirements.txt` | `coverage==7.16.2` | `tooling/quality/measure_coverage.py` | `verify-offline-review-gates.yml:111` |
 | `studio-mdf-verification-requirements.txt` | `asammdf==8.8.35` and `mdfreader[fallback]==4.8.1` as direct pins, plus `numpy==2.5.5` and `lxml==6.2.1` in its closure | `local_exchange/studio_recording.py` (`asammdf`, `numpy`), `local_exchange/studio_mdf_peer.py` (`mdfreader`) | `verify-mdf-source-boundary.yml:23`, `verify-studio-recordings.yml:22` |
 | `inference-verification-requirements.txt` | `torch==2.13.0+cpu` and its closure | `platform/inference_runtime.py` | `native-review.yml:181`, `record-requirement-execution.yml:47` |
@@ -154,17 +166,20 @@ being named here.
 
 `[project.optional-dependencies]` restates three of those manifests under pip-side names
 so an installed consumer can name what a command group needs instead of guessing:
-`verification` (the four `platform-verification-requirements.txt` roots), `coverage` and
-`mdf` (`asammdf`, plus `numpy`, which is a closure member of that lock but is imported
-directly by `local_exchange/studio_recording.py:325-326`).
+`verification` (three of the four `platform-verification-requirements.txt` roots),
+`coverage` and `mdf` (`asammdf`, plus `numpy`, which is a closure member of that lock but is
+imported directly by `local_exchange/studio_recording.py:325-326`).
 `tests/test_distribution_packaging.py` proves each entry equals the version the
 cited manifest pins, that the cited manifest exists, and that the import name is really
 used by an installed module; a negative control proves a stale or invented pin is
-reported rather than tolerated. Three provisioned libraries stay manifest-only:
+reported rather than tolerated. Four provisioned libraries stay manifest-only:
 `torch==2.13.0+cpu` resolves from the PyTorch CPU index rather than the default one, so
 an extra naming it would advertise a `pip install` that cannot succeed; `mdfreader` is a
-direct pin of the studio-mdf lock that only the local-lab peer imports; and the protobuf
-runtime is reached through the generated bindings rather than a direct import.
+direct pin of the studio-mdf lock that only the local-lab peer imports; the protobuf
+runtime is reached through the generated bindings rather than a direct import; and
+`pyyaml` lost its extra on 2026-12-27 because the installed module that imported it at
+module scope left the tree with the 2.0.0-era candidate reader, while the lock keeps the
+pin for the checkout harness that still parses workflows with it.
 
 Eleven adapter libraries have **no manifest in this repository at all**, measured as the
 absence of any pin line naming them in any file under `.github/dependencies/`:
@@ -205,7 +220,7 @@ distribution and asserts:
 4. Nothing else is installed: the installed roots are exactly `engineering` and
    `website`, no `tests/`, `docs/`, `simulation/`, `interfaces/` or
    `src/runtime/` content, every installed entry is a Python module or one of
-   the two declared PEP 561 markers, and the `zarc` console script target
+   the two declared PEP 561 markers or four exact OAIF offline authority files, and the `zarc` console script target
    resolves inside the wheel.
 5. The installed surface is typed surface. `src/engineering/py.typed` and
    `src/website/py.typed` exist, are named by `[tool.setuptools.package-data]`,

@@ -32,6 +32,8 @@ enum zarc_lin_state {
 #define ZARC_LIN_BAUD_MIN 1000u
 #define ZARC_LIN_BAUD_MAX 20000u
 
+/* Unique IDs per schedule. Diagnostic IDs 60 and 61 require an
+ * eight-byte payload and classic checksum (checksum_enhanced false). */
 struct zarc_lin_frame {
     uint8_t id;
     uint8_t length;

@@ -1,0 +1,93 @@
+{
+  "format": "oaif.extension-vectors/4.0.0",
+  "extension": "org.zarc_labs.oaif.ext.unit_registry",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "u-admit-candidate-1",
+      "expect": "ADMIT_PAYLOAD",
+      "rules": ["unit_conversion_exact", "unit_code_lexical", "unit_dimension_declared", "unit_factor_exact", "unit_registry_closed"],
+      "note": "The whole table this edition declares: six dimensions, one base code each, and units whose every factor is an exact rational of bounded integers. Both relation directions appear, so neither is an unexercised branch.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "dimensions": {
+          "electric_current": {"base_code": "A"},
+          "length": {"base_code": "m"},
+          "luminous_intensity": {"base_code": "cd"},
+          "mass": {"base_code": "kg"},
+          "thermodynamic_temperature": {"base_code": "K"},
+          "time": {"base_code": "s"}
+        },
+        "units": {
+          "g": {"base_code": "kg", "dimension": "mass", "factor": {"denominator": 1000, "numerator": 1}, "relation": "MULTIPLY"},
+          "h": {"base_code": "s", "dimension": "time", "factor": {"denominator": 1, "numerator": 3600}, "relation": "MULTIPLY"},
+          "km": {"base_code": "m", "dimension": "length", "factor": {"denominator": 1, "numerator": 1000}, "relation": "MULTIPLY"},
+          "Mg": {"base_code": "kg", "dimension": "mass", "factor": {"denominator": 1, "numerator": 1000}, "relation": "DIVIDE"},
+          "min": {"base_code": "s", "dimension": "time", "factor": {"denominator": 1, "numerator": 60}, "relation": "MULTIPLY"},
+          "ms": {"base_code": "s", "dimension": "time", "factor": {"denominator": 1000, "numerator": 1}, "relation": "MULTIPLY"}
+        }
+      }
+    },
+    {
+      "id": "u-refuse-open-registry",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["unit_registry_closed"],
+      "note": "The same table with closed false. An open registry is not a semantics anyone can verify, because the set of units it admits depends on a reader's own additions.",
+      "payload": {
+        "closed": false,
+        "edition": "oaif.units.candidate.1",
+        "dimensions": {"length": {"base_code": "m"}},
+        "units": {"km": {"base_code": "m", "dimension": "length", "factor": {"denominator": 1, "numerator": 1000}, "relation": "MULTIPLY"}}
+      }
+    },
+    {
+      "id": "u-refuse-space-in-code",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["unit_code_lexical"],
+      "note": "The code 'm ' carries a trailing space, so it is not the code 'm' and is not a unit code at all. Prose spellings of a unit are not keys here.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "dimensions": {"length": {"base_code": "m"}},
+        "units": {"m ": {"base_code": "m", "dimension": "length", "factor": {"denominator": 1, "numerator": 1}, "relation": "MULTIPLY"}}
+      }
+    },
+    {
+      "id": "u-refuse-undeclared-dimension",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["unit_dimension_declared"],
+      "note": "A unit filed under a dimension this edition does not declare. The near-miss is a real one: 'information' is a dimension, it is just not in this registry.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "dimensions": {"length": {"base_code": "m"}},
+        "units": {"bit": {"base_code": "bit", "dimension": "information", "factor": {"denominator": 1, "numerator": 1}, "relation": "MULTIPLY"}}
+      }
+    },
+    {
+      "id": "u-refuse-fractional-factor",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["unit_factor_exact"],
+      "note": "A factor written as a quoted decimal instead of an integer pair. The pinned schema refuses a non-integer numerator by type, so this near-miss is refused rather than rounded: a factor that changes with the reader's floating-point semantics is not independently verifiable.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "dimensions": {"length": {"base_code": "m"}},
+        "units": {"halfmetre": {"base_code": "m", "dimension": "length", "factor": {"denominator": 1, "numerator": "0.5"}, "relation": "MULTIPLY"}}
+      }
+    },
+    {
+      "id": "u-refuse-factor-over-bound",
+      "expect": "REFUSE_PAYLOAD",
+      "rules": ["unit_conversion_exact"],
+      "note": "A factor whose numerator is an exact quantity above the largest integer a JSON number carries without ambiguity, written quoted because the loader of this repository refuses an unquoted token past its interoperable range. The pinned schema closes the numerator at that same bound and admits no type but the bounded integer, so the near-miss is refused even though every digit of it is an integer digit.",
+      "payload": {
+        "closed": true,
+        "edition": "oaif.units.candidate.1",
+        "dimensions": {"length": {"base_code": "m"}},
+        "units": {"yottametre": {"base_code": "m", "dimension": "length", "factor": {"denominator": 1, "numerator": "9007199254740992"}, "relation": "MULTIPLY"}}
+      }
+    }
+  ]
+}

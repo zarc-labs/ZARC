@@ -18,7 +18,7 @@ static struct zarc_lin_frame frame(uint8_t id, uint8_t length, uint16_t slot,
     value.length = length;
     value.slot_ms = slot;
     value.diagnostic = diagnostic;
-    value.checksum_enhanced = true;
+    value.checksum_enhanced = !diagnostic;
     return value;
 }
 
@@ -80,7 +80,7 @@ static void test_frame_table(void)
     value = frame(0x10u, 4u, 10u, true);
     CHECK(zarc_lin_frame_add(&commander, &value) == ZARC_INVALID);
     value = frame(ZARC_LIN_DIAGNOSTIC_ID, 8u, 10u, true);
-    value.checksum_enhanced = false;
+    value.checksum_enhanced = true;
     CHECK(zarc_lin_frame_add(&commander, &value) == ZARC_INVALID);
 
     value = frame(0x10u, 4u, 10u, false);
@@ -146,7 +146,13 @@ static void test_responder_adoption(void)
     build_schedule();
     CHECK(zarc_lin_bind(&responder, ZARC_LIN_RESPONDER, 19200u, 3u, 5000u) == ZARC_OK);
 
-    /* The controller side never adopts an external schedule. */
+    invalid[0] = schedule[0];
+    invalid[1] = schedule[0];
+    invalid[1].length = 6u;
+    CHECK(zarc_lin_adopt(&responder, invalid, 2u, 3u, 5000u) == ZARC_CONFLICT);
+    CHECK(!responder.peer_adopted && responder.frame_count == 0u);
+    CHECK(responder.state == ZARC_LIN_SLEEP);
+
     CHECK(zarc_lin_adopt(&responder, schedule, 2u, 3u, 5000u) == ZARC_OK);
     CHECK(responder.peer_adopted == true);
     CHECK(responder.state == ZARC_LIN_OPERATIONAL);
@@ -193,9 +199,27 @@ static void test_responder_refuses_partial_table(void)
     CHECK(zarc_lin_adopt(&commander, schedule, 2u, 4u, 5000u) == ZARC_DENIED);
 }
 
+static void test_diagnostic_encoding(void)
+{
+    for (uint8_t id = 60u; id <= 61u; ++id) {
+        for (uint8_t length = 0u; length <= 9u; ++length) {
+            for (int enhanced = 0; enhanced <= 1; ++enhanced) {
+                struct zarc_lin_binding commander = {0};
+                struct zarc_lin_frame value = frame(id, length, 10u, true);
+                value.checksum_enhanced = enhanced != 0;
+                CHECK(zarc_lin_bind(&commander, ZARC_LIN_COMMANDER, 19200u,
+                    1u, 5000u) == ZARC_OK);
+                CHECK(zarc_lin_frame_add(&commander, &value) ==
+                    (length == 8u && !enhanced ? ZARC_OK : ZARC_INVALID));
+            }
+        }
+    }
+}
+
 int main(void)
 {
     test_bind();
+    test_diagnostic_encoding();
     test_frame_table();
     test_commander_operation();
     test_responder_adoption();

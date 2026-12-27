@@ -1,0 +1,147 @@
+{
+  "$id": "https://zarc-labs.github.io/OAIF/schemas/4/profiles.json",
+  "format": "oaif.profiles/4.0.0",
+  "core": "implicit",
+  "profiles": {
+    "embedded": {
+      "required_facets": [
+        "resource"
+      ],
+      "critical_path": false
+    },
+    "realtime": {
+      "required_facets": [
+        "timing",
+        "resource"
+      ],
+      "critical_path": true
+    },
+    "safety": {
+      "required_facets": [
+        "safety",
+        "timing",
+        "trust"
+      ],
+      "critical_path": true
+    },
+    "secure": {
+      "required_facets": [
+        "trust"
+      ],
+      "critical_path": false
+    },
+    "stateful": {
+      "required_facets": [
+        "state"
+      ],
+      "critical_path": false,
+      "state_mode": "stateful",
+      "conflicts_with": [
+        "stateless"
+      ]
+    },
+    "stateless": {
+      "required_facets": [
+        "state"
+      ],
+      "critical_path": false,
+      "state_mode": "stateless",
+      "conflicts_with": [
+        "stateful"
+      ]
+    },
+    "asynchronous": {
+      "required_facets": [
+        "delivery"
+      ],
+      "critical_path": false
+    },
+    "streaming": {
+      "required_facets": [
+        "delivery"
+      ],
+      "critical_path": false,
+      "requires_member_kind": "stream"
+    },
+    "distributed": {
+      "required_facets": [
+        "distribution",
+        "delivery",
+        "trust"
+      ],
+      "critical_path": false
+    },
+    "adaptive": {
+      "required_facets": [
+        "adaptation",
+        "distribution",
+        "trust"
+      ],
+      "critical_path": false
+    },
+    "ai": {
+      "required_facets": [
+        "ai",
+        "resource"
+      ],
+      "critical_path": false
+    },
+    "agent": {
+      "required_facets": [
+        "agent",
+        "trust"
+      ],
+      "critical_path": false
+    },
+    "robotics": {
+      "required_facets": [
+        "robotics",
+        "timing"
+      ],
+      "critical_path": false
+    },
+    "hpc": {
+      "required_facets": [
+        "compute",
+        "resource"
+      ],
+      "critical_path": false
+    },
+    "accelerated": {
+      "required_facets": [
+        "compute",
+        "resource"
+      ],
+      "critical_path": false
+    },
+    "iot": {
+      "required_facets": [
+        "distribution",
+        "resource",
+        "delivery"
+      ],
+      "critical_path": false
+    },
+    "cloud": {
+      "required_facets": [
+        "distribution",
+        "delivery",
+        "trust"
+      ],
+      "critical_path": false
+    },
+    "simulation": {
+      "required_facets": [
+        "simulation",
+        "timing"
+      ],
+      "critical_path": false
+    },
+    "diagnostics": {
+      "required_facets": [
+        "diagnostics"
+      ],
+      "critical_path": false
+    }
+  }
+}

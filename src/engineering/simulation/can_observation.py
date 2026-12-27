@@ -48,12 +48,12 @@ def decode_observation(raw, *, timestamp_ns, clock_id):
     are not arbitration identifiers. Padding is retained in raw, not payload.
     """
     if type(raw) is not bytes or len(raw) not in (_CLASSIC.size, _FD.size):
-        raise ValueError('unsupported recorded CAN ABI size')
+        raise ValueError('raw: unsupported recorded CAN ABI size; expected bytes whose length is exactly the classical or the CAN FD ABI length')
     if type(timestamp_ns) is not int or not 0 <= timestamp_ns <= (1 << 64) - 1:
-        raise ValueError('invalid observation timestamp')
+        raise ValueError('timestamp_ns: invalid observation timestamp; expected an int in [0, 2**64)')
     if (type(clock_id) is not str or not 1 <= len(clock_id) <= 64
             or not all(33 <= ord(c) <= 126 for c in clock_id)):
-        raise ValueError('invalid observation clock identity')
+        raise ValueError('clock_id: invalid observation clock identity; expected a str of 1 to 64 printable ASCII characters')
     fd = len(raw) == _FD.size
     word, length, flags, _, extra, data = (_FD if fd else _CLASSIC).unpack(raw)
     extended = bool(word & _EFF)
@@ -64,20 +64,20 @@ def decode_observation(raw, *, timestamp_ns, clock_id):
     brs = esi = fdf = False
     if error:
         if fd or extended or remote or length != 8:
-            raise ValueError('invalid classical error observation')
+            raise ValueError('word: invalid classical error observation; expected an error frame that is classical, not extended, not remote and 8 bytes long')
         error_classes, identifier = identifier, None
         kind, dlc = Kind.CLASSIC_ERROR, 8
     else:
         if not extended and identifier > 0x7ff:
-            raise ValueError('invalid standard identifier')
+            raise ValueError('word.identifier: invalid standard identifier; expected at most 0x7ff while the extended flag is clear')
         if fd:
             if remote or length not in _FD_DLC or flags & ~7:
-                raise ValueError('unsupported CAN FD observation')
+                raise ValueError('word: unsupported CAN FD observation; expected remote clear, a data length in the FD DLC table and flags inside the low 3 bits')
             kind, dlc = Kind.FD_DATA, _FD_DLC[length]
             brs, esi, fdf = (bool(flags & bit) for bit in (1, 2, 4))
         else:
             if length > 8:
-                raise ValueError('invalid classical CAN length')
+                raise ValueError('length: invalid classical CAN length; expected 8 data bytes or fewer')
             # len8_dlc is meaningful only for 8-byte frames and codes 9..15.
             # Outside that case Linux treats the byte as unused padding.
             dlc = extra if length == 8 and 9 <= extra <= 15 else length

@@ -1,13 +1,13 @@
 {
   "declared": {
     "EXPECTED_FAILURE": 2,
-    "SKIP_CALL": 73,
+    "SKIP_CALL": 71,
     "SKIP_CONDITION": 111,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 187,
-  "files_with_skips": 112,
-  "measured_at": "d2442abc31b3730edd7deb8e392aec84d400e30a",
+  "declared_total": 185,
+  "files_with_skips": 110,
+  "measured_at": "97434d9fd09de2fbc5596893f530e145dd3c0cc5",
   "measurement": {
     "AVAILABLE": 3,
     "CC": 12,
@@ -22,7 +22,7 @@
     "shutil.which('openssl')": 3,
     "sys.platform == 'win32'": 14
   },
-  "measurement_revision": "d2442abc31b3730edd7deb8e392aec84d400e30a",
+  "measurement_revision": "97434d9fd09de2fbc5596893f530e145dd3c0cc5",
   "policy": "Ceilings on the declared skip surface of tests/, measured from the source by engineering.tooling.quality.skip_budget. A ceiling may fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file to match a new skip. Dominant conditions are tool availability and host platform rather than product state, which is why the population is bounded rather than accepted.",
   "recorded_additions": {
     "SKIP_CALL_70": {
@@ -64,6 +64,16 @@
       "reason": "Tool availability, the dominant class this budget already documents. The module executes docker/entrypoint.sh under bash to prove a refused preparation exits 2 and a writable run still records its row; without the interpreter there is nothing to observe, so the guard is the same shape as the recorded shutil.which('cc') and shutil.which('g++') guards rather than a product-state exemption.",
       "recorded": "2026-12-25",
       "suppresses_failure": "No. The site was added by 2ce589a65 'fix(docker): make lab preparation failures fatal instead of silent [PRD-329]', which introduces this test file to prove a fix for a campaign that reported success with no logs and no ledger. Checked directly: on a host where bash exists the guard does not fire and `PYTHONPATH=src python -m unittest tests.test_lab_entrypoint_preamble -v` runs 4 tests, exit 0, no skips. The provisioned Linux host this leg runs on has bash, so the tests execute there and the ceiling records a declared site, not a hidden failure."
+    }
+  },
+  "recorded_retirements": {
+    "SKIP_CALL_71_RETIREMENT_2026-12-27": {
+      "condition": "not applicable: the guards left the tree with the suites that carried them",
+      "file": "tests/test_e02_oaif_contract_surface.py and tests/test_oaif2_canonical_core.py",
+      "measured": "Declared census over tests/ at 97434d9fd is {'EXPECTED_FAILURE': 2, 'SKIP_CALL': 71, 'SKIP_CONDITION': 111, 'SKIP_DECORATOR': 1} total 185 over 110 files with skips; the recorded budget was {'EXPECTED_FAILURE': 2, 'SKIP_CALL': 73, 'SKIP_CONDITION': 111, 'SKIP_DECORATOR': 1} total 187 over 112 files. Diffing declared_census(per_file) between 4499ea7f and this revision gives exactly two changed entries, both removals of a whole file: test_e02_oaif_contract_surface.py {SKIP_CALL: 1} -> None, retired by cf6ec0d66 'test(e02): retarget the consumer suites onto the single 5.0.0 contract', and test_oaif2_canonical_core.py {SKIP_CALL: 1} -> None, retired by 125ec1073 'test(oaif): retarget the canonical-core gate onto the pinned release bytes'. No surviving file changed its count, and top_conditions is byte-identical at both revisions, asserted here rather than assumed.",
+      "policy_note": "The policy forbids raising a ceiling to absorb a new skip; this is the opposite movement and it is still recorded rather than silently edited, because a ceiling that falls without explanation is indistinguishable from a ceiling that was lowered to make a gate pass. The provenance revision moved with the ceilings, so tests/test_skip_budget.py::test_the_revision_the_budget_names_reproduces_its_ceilings re-derives 71 from the archive of the revision named here.",
+      "provenance": "DELEGATED_AGENT_OAIF5_SINGLE_CONTRACT_2026-12-27",
+      "reason": "Each site was a sibling-checkout guard: the suite skipped when the OAIF 2.0.0 era surface it probed was absent from the checkout. A retired suite retires its skip only if the verification it skipped is gone with it, and both subjects were deleted in the same change -- the era consumption island, not the capability -- so no currently-claimed verification lost a guard. Nothing gained a skip, and the drop does not make any surviving omission cheaper to defend."
     }
   },
   "runtime": {},

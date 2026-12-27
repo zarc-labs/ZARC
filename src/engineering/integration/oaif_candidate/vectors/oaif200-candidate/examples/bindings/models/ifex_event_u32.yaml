@@ -1,9 +1,0 @@
-name: oaif_candidate
-namespaces:
-- name: observation
-  events:
-  - name: observed
-    description: Synthetic non-actuating scalar observation for candidate wire interoperability.
-    input:
-    - name: value
-      datatype: uint32

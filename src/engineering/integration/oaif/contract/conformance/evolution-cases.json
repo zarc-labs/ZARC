@@ -1,0 +1,309 @@
+[
+  {
+    "id": "EV-1",
+    "clause": "OAIF2-084",
+    "before": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "after": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "changes": [],
+    "result": "IDENTICAL"
+  },
+  {
+    "id": "EV-2",
+    "clause": "OAIF2-084",
+    "before": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "after": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.1",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "changes": [
+      "version_changed"
+    ],
+    "result": "VERSION_ONLY"
+  },
+  {
+    "id": "EV-3",
+    "clause": "OAIF2-084",
+    "before": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "after": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        },
+        "sample": {
+          "kind": "event",
+          "type": "uint32"
+        }
+      }
+    },
+    "changes": [
+      "member_added"
+    ],
+    "result": "ADDITIVE"
+  },
+  {
+    "id": "EV-4",
+    "clause": "OAIF2-084",
+    "before": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        },
+        "sample": {
+          "kind": "event",
+          "type": "uint32"
+        }
+      }
+    },
+    "after": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "changes": [
+      "member_removed"
+    ],
+    "result": "SUBTRACTIVE"
+  },
+  {
+    "id": "EV-5",
+    "clause": "OAIF2-084",
+    "before": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "after": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float64",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "changes": [
+      "member_changed"
+    ],
+    "result": "MUTATIVE"
+  },
+  {
+    "id": "EV-6",
+    "clause": "OAIF2-084",
+    "before": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "after": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "sample": {
+          "kind": "event",
+          "type": "uint32"
+        }
+      }
+    },
+    "changes": [
+      "member_added",
+      "member_removed"
+    ],
+    "result": "SUBTRACTIVE"
+  },
+  {
+    "id": "EV-7",
+    "clause": "OAIF2-084",
+    "before": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.cabin_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "after": {
+      "format": "oaif/3.0.0",
+      "id": "org.example.other_temperature",
+      "version": "1.0.0",
+      "description": "Reports the current cabin temperature.",
+      "members": {
+        "temperature": {
+          "kind": "property",
+          "type": "float32",
+          "access": "read",
+          "unit": "Cel",
+          "range": [
+            "-40",
+            "85"
+          ]
+        }
+      }
+    },
+    "changes": [],
+    "result": "REFUSE"
+  }
+]

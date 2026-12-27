@@ -1,0 +1,207 @@
+{
+  "format": "oaif.edition-scope/3",
+  "edition": "5.0.0",
+  "candidate_version": "5.0.0",
+  "status": "CONTRACT_CANDIDATE_REVIEW",
+  "authority": "OAIF specification repository",
+  "principle": "OAIF defines portable interface contracts and declarative mappings; it does not contain production runtimes or certify implementations.",
+  "in_scope": [
+    "normative semantic model and authored clauses",
+    "schemas, profiles, composition and evolution rules",
+    "declarative technology mappings and explicit limitations",
+    "portable conformance vectors and expected results",
+    "requirements traceability and frozen release inventory"
+  ],
+  "out_of_scope": [
+    "runtime engines, middleware, drivers and deployment infrastructure",
+    "production SDKs and generated implementation packages",
+    "hardware, performance, safety and product qualification",
+    "external interoperability or protocol compatibility claims",
+    "independent review, legal clearance and downstream release authorization",
+    "executable tools, validator sources and test runners"
+  ],
+  "work_packages": {
+    "WP01": {
+      "state": "COMPLETE",
+      "acceptance": "Semantic rules, structural schema and verifier behavior must enforce unit/range dependency consistently.",
+      "evidence": [
+        "specification/semantics.md",
+        "schemas/interface.schema.json",
+        "conformance/semantic-cases.json"
+      ],
+      "owner": "specification_editor",
+      "depends_on": []
+    },
+    "WP02": {
+      "state": "COMPLETE",
+      "acceptance": "The pinned verifier enforces quantity bounds and inherited scalar constraints and replays all registered semantic cases.",
+      "evidence": [
+        "governance/verification.md",
+        ".github/workflows/production-readiness.yml"
+      ],
+      "owner": "verification_maintainer",
+      "depends_on": [
+        "WP01"
+      ]
+    },
+    "WP03": {
+      "state": "OPEN_MANUAL_REVIEW",
+      "acceptance": "Seven manual obligations have named criteria, owner role and explicit open status.",
+      "evidence": [
+        "governance/requirements-traceability.json"
+      ],
+      "owner": "independent_specification_reviewer",
+      "depends_on": []
+    },
+    "WP04": {
+      "state": "COMPLETE",
+      "acceptance": "Every obligation is grouped, clause-linked and has a checked regression, external, manual, inventory, trace, corpus or catalog disposition.",
+      "evidence": [
+        "governance/requirements-traceability.json"
+      ],
+      "owner": "trace_editor",
+      "depends_on": [
+        "WP01"
+      ]
+    },
+    "WP05": {
+      "state": "COMPLETE",
+      "acceptance": "Every declarative projection has a fidelity class, direction, required metadata, applicable profiles, semantic obligations and conformance-case status.",
+      "evidence": [
+        "bindings/projections.json",
+        "schemas/projections.schema.json",
+        "conformance/projection-cases.json"
+      ],
+      "owner": "binding_editor",
+      "depends_on": [
+        "WP04"
+      ]
+    },
+    "WP06": {
+      "state": "COMPLETE",
+      "acceptance": "All groups have positive and negative cases, including alias and range boundaries, event and stream units, and migration changes.",
+      "evidence": [
+        "conformance/semantic-cases.json"
+      ],
+      "owner": "conformance_editor",
+      "depends_on": [
+        "WP02",
+        "WP05"
+      ]
+    },
+    "WP07": {
+      "state": "COMPLETE",
+      "acceptance": "External obligations are explicitly assigned to external owners and are not treated as OAIF automation gates.",
+      "evidence": [
+        "governance/requirements-traceability.json",
+        "governance/contract-only-scope.md"
+      ],
+      "owner": "scope_editor",
+      "depends_on": [
+        "WP04"
+      ]
+    },
+    "WP08": {
+      "state": "OPEN_RELEASE_GATE",
+      "acceptance": "Independent specification review must be recorded by an actual independent reviewer at the final candidate SHA.",
+      "evidence": [
+        "governance/release-gates.json"
+      ],
+      "owner": "independent_specification_reviewer",
+      "depends_on": [
+        "WP03",
+        "WP06",
+        "WP07"
+      ]
+    },
+    "WP09": {
+      "state": "OPEN_RELEASE_GATE",
+      "acceptance": "Rights and provenance clearance must be recorded by the legal or material owner.",
+      "evidence": [
+        "governance/release-gates.json"
+      ],
+      "owner": "rights_owner",
+      "depends_on": [
+        "WP05"
+      ]
+    },
+    "WP10": {
+      "state": "COMPLETE_CANDIDATE_FREEZE",
+      "acceptance": "The candidate inventory and CI evidence are generated for the exact merged revision.",
+      "evidence": [
+        "governance/inventory-policy.json",
+        "governance/verification.md"
+      ],
+      "owner": "release_maintainer",
+      "depends_on": [
+        "WP01",
+        "WP02",
+        "WP04",
+        "WP05",
+        "WP06",
+        "WP07"
+      ]
+    },
+    "WP11": {
+      "state": "OPEN_RELEASE_GATE",
+      "acceptance": "The owner must authorize the exact release SHA; no generic approval is accepted.",
+      "evidence": [
+        "governance/release-gates.json"
+      ],
+      "owner": "project_owner",
+      "depends_on": [
+        "WP08",
+        "WP09",
+        "WP10"
+      ]
+    },
+    "WP12": {
+      "state": "BLOCKED_BY_RELEASE_GATES",
+      "acceptance": "Tag and publish only after WP08, WP09 and WP11 are complete.",
+      "evidence": [
+        "RELEASE_CHECKLIST.md"
+      ],
+      "owner": "release_maintainer",
+      "depends_on": [
+        "WP08",
+        "WP09",
+        "WP10",
+        "WP11"
+      ]
+    }
+  },
+  "realization_policy": {
+    "oaif_role": "contract_only",
+    "realization_locations": [
+      "ZARC",
+      "ZARC-Studio",
+      "OAIF-verification",
+      "other explicitly identified external implementation repositories"
+    ],
+    "claim_boundary": "OAIF may check committed contract semantics locally, but does not claim that an external realization interoperates or is qualified."
+  },
+  "work_package_authority": {
+    "register": "work_packages",
+    "allowed_states": [
+      "COMPLETE",
+      "PARTIAL",
+      "BLOCKED_EXTERNAL_REPOSITORY",
+      "OPEN_MANUAL_REVIEW",
+      "OPEN_EXTERNAL_APPLICABILITY",
+      "COMPLETE_CANDIDATE_FREEZE",
+      "OPEN_RELEASE_GATE",
+      "BLOCKED_BY_RELEASE_GATES"
+    ],
+    "transition_rule": "Only evidence-backed transitions are permitted; open human gates cannot transition by automation.",
+    "mandatory_for_candidate": [
+      "WP01",
+      "WP02",
+      "WP03",
+      "WP04",
+      "WP05",
+      "WP06",
+      "WP07",
+      "WP10"
+    ]
+  }
+}

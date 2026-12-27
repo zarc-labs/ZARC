@@ -14,6 +14,12 @@ possible and this file closes both:
   ZARC's `src`, `tests` and `.github` trees name 22 and are silent on 26, while 18 ids upstream
   marks `PLANNED_NOT_TESTED` do appear in ZARC code. "Named" is not "exercised", and a bare grep
   count of either direction is exactly the kind of number that gets quoted as coverage.
+  Re-measured 2026-12-27 at commit 83d44a15 with this same scanner: 49 named, 30 of the 48 slices,
+  18 silent, 19 planned ids. The predicate did not move; the tree did. Ten ids (AVRO, CAN-CLASSIC,
+  CLOUDEVENTS, COAP, HTTP-OPENAPI, MODBUS, MSGPACK, RFC-8949, WEBSOCKET, XML-1-0) and AMQP entered
+  only because the vendored 4.0.0 contract generation now sits under `src/engineering/integration/
+  oaif/contract/` and a scanned .json file enumerates them; IFEX and YANG fell silent when the era
+  packages carrying their conformance vectors were deleted. Neither direction is a coverage claim.
 
 The counts are asserted as explicit lists rather than as magic integers so that a change names the
 bindings it moves. The third class of assertion is arithmetic on the dated delta observation in
@@ -36,19 +42,24 @@ SCAN_SUFFIXES = {".py", ".json", ".yaml", ".yml", ".mjs", ".sh", ".md"}
 STATES = ("EXECUTABLE_SLICE", "PLANNED_NOT_TESTED")
 KINDS = ("WIRE", "MODEL", "NATIVE")
 
-#: Measured 2026-12-23 by scanning SCAN_ROOTS for exact id matches.
-NAMED_IN_CODE = 40
-EXECUTABLE_NAMED_IN_CODE = 22
+#: Measured 2026-12-27 at commit 83d44a156fb9eeda5238d9fe7046636a7e5e0802 by scanning SCAN_ROOTS
+#: for exact id matches. The 2026-12-23 pass measured 40 here; the tree moved (era packages deleted,
+#: the vendored 4.0.0 contract generation added under src/engineering/integration/oaif/contract/),
+#: not the predicate — see the dated passes in docs/governance/oaif-binding-catalog-delta-2026-12-23.json.
+NAMED_IN_CODE = 49
+EXECUTABLE_NAMED_IN_CODE = 30
 #: The residue, named so a later reader can see which slices ZARC does not mention at all.
-EXECUTABLE_UNNAMED = ("ASYNCAPI", "AUTOMOTIVE-ETH", "AVRO", "C-ABI", "CAN-CLASSIC", "CAN-XL",
-                      "CAPNP", "CLOUDEVENTS", "COAP", "DLPACK", "FLATBUFFERS", "GRAPHQL", "HDF5",
-                      "HTTP-OPENAPI", "MCP", "MODBUS", "MSGPACK", "OMG-IDL", "OPCUA", "PARQUET",
-                      "RFC-8949", "WEBSOCKET", "WIT-WASI", "WOT", "XML-1-0", "ZENOH")
+EXECUTABLE_UNNAMED = ("ASYNCAPI", "AUTOMOTIVE-ETH", "C-ABI", "CAN-XL", "CAPNP", "DLPACK",
+                      "FLATBUFFERS", "GRAPHQL", "HDF5", "IFEX", "MCP", "OMG-IDL", "OPCUA",
+                      "PARQUET", "WIT-WASI", "WOT", "YANG", "ZENOH")
 #: Upstream calls these planned; ZARC code still names them. Naming is not coverage. Measured
-#: with this file excluded from the scan (see `mentions()`), because this module enumerates ids as
-#: constants and an instrument that measures itself reports whatever it was told.
-PLANNED_NAMED_IN_CODE = ("A2L", "AGL", "AIDL", "BLE", "CUDA", "FLEXRAY", "ISOBUS", "J1939", "LIN",
-                         "ODX", "OSI", "OTX", "PTP", "SCORE", "SOAFEE", "SOVD", "TSN", "XCP")
+#: 2026-12-27 with this file excluded from the scan (see `mentions()`), because this module
+#: enumerates ids as constants and an instrument that measures itself reports whatever it was
+#: told. AMQP joined the residue on 2026-12-27, named only by the vendored contract generation
+#: (projections and conformance cases), not by ZARC-authored code.
+PLANNED_NAMED_IN_CODE = ("A2L", "AGL", "AIDL", "AMQP", "BLE", "CUDA", "FLEXRAY", "ISOBUS",
+                         "J1939", "LIN", "ODX", "OSI", "OTX", "PTP", "SCORE", "SOAFEE", "SOVD",
+                         "TSN", "XCP")
 SELF_REL = "tests/test_oaif200_binding_catalog_accounting.py"
 
 _CATALOG: dict = {}
@@ -138,8 +149,9 @@ class ZarcMentionAccountingTests(unittest.TestCase):
         self.assertTrue(any(path.startswith(("src/", "tests/")) for path in found), sorted(found))
 
     def test_naming_a_planned_binding_does_not_make_it_a_slice(self):
-        # The trap this guard is for: 18 planned ids appear in ZARC trees, and a reader who counts
-        # mentions instead of states would report them as covered bindings.
+        # The trap this guard is for: the 19 planned ids in PLANNED_NAMED_IN_CODE appear in ZARC
+        # trees (measured 2026-12-27; 18 before the contract package landed), and a reader who
+        # counts mentions instead of states would report them as covered bindings.
         states = {row["id"]: row["state"] for row in rows()}
         for binding in PLANNED_NAMED_IN_CODE:
             with self.subTest(binding=binding):
@@ -202,18 +214,21 @@ class DeltaRecordTests(unittest.TestCase):
     def test_the_one_retired_id_is_carried_and_named_only_by_this_record(self):
         # REGIONAL-OEM is the whole reason the delta is worth keeping: an earlier working note read
         # "0 removed" and would have hidden it. It is PLANNED_NOT_TESTED in the vendored baseline,
-        # absent from the observed generation, and — unlike the 40 ids in `mentions()` — no other
-        # tracked ZARC file names it, so the only thing that keeps the retirement visible is this
-        # pair of files. Asserting its absence from the scan is the positive control that the scan
-        # excludes this file: a scanner that read its own constants would report the id as named.
+        # absent from the observed generation, and — unlike the 49 ids measured in `mentions()` on
+        # 2026-12-27 — no other tracked ZARC file names it, so the only thing that keeps the
+        # retirement visible is this pair of files. Asserting its absence from the scan is the
+        # positive control that the scan excludes this file: a scanner that read its own constants
+        # would report the id as named. Even the vendored 4.0.0 contract generation under src does
+        # not carry the string, which is why this leg stayed green through the consolidation.
         carried = {row["id"]: row for row in rows()}
         self.assertIn("REGIONAL-OEM", carried, sorted(carried))
         self.assertEqual(carried["REGIONAL-OEM"]["state"], "PLANNED_NOT_TESTED")
         self.assertIsNone(carried["REGIONAL-OEM"].get("exercise_kind"))
         self.assertEqual(self.record["delta"]["removed_ids"], ["REGIONAL-OEM"])
         self.assertNotIn("REGIONAL-OEM", mentions(),
-                         "REGIONAL-OEM is named outside this test file; the count of 40 named "
-                         "bindings is no longer measured with this module excluded")
+                         "REGIONAL-OEM is named outside this test file; the count of 49 named "
+                         "bindings (measured 2026-12-27) is no longer measured with this module "
+                         "excluded")
 
     def test_the_growth_statement_names_the_exercise_class_that_grew(self):
         # 48 -> 73 is only honest if the +25 is the NATIVE +25; a record that said "more coverage"

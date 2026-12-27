@@ -188,6 +188,12 @@
       "requirement": "exact"
     },
     {
+      "path": "docs/upstream/oaif-5.0.0/VENDOR-MANIFEST.json",
+      "reason": "The same consumer-side construct for the pinned 5.0.0 vendoring: ZARC writes this index itself through engineering.tooling.verification.oaif5_vendor under schema zarc.oaif-upstream-vendor-manifest/1, so it names no upstream file and its uppercase is what marks it as the index rather than a byte-pinned upstream path. tests/test_terminology_inventory.py::test_the_candidate_vendor_index_is_read_from_real_bytes requires each declared index to be tracked and to be absent from vendored_bytes, so removing this row would gate the tool's own provenance record while leaving the bytes it indexes retained",
+      "owner": "repository maintainers",
+      "requirement": "exact"
+    },
+    {
       "path": "docs/upstream/oaif-2.0.0/examples/adaptive_provider.yaml",
       "reason": "Vendored byte-for-byte from the pinned OAIF 2.0.0 candidate (932cdee7d47ff94adbf844ca27daca90bb932a30); the filename is fixed by the upstream integrity record that pins its digest, so ZARC may not rename it",
       "owner": "repository maintainers",

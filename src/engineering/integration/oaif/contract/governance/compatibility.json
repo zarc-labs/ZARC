@@ -1,0 +1,10 @@
+{
+  "format": "oaif.compatibility/1",
+  "scope": "portable OAIF contract compatibility",
+  "rules": [
+    "A contract revision is compatible only when its declared identity, members, types, profiles and semantic clauses remain admitted by the OAIF specification.",
+    "A declarative binding mapping is not protocol compatibility and does not imply native support.",
+    "Evolution and migration obligations are defined by the OAIF specification and must be checked at the contract level."
+  ],
+  "non_claims": ["runtime compatibility", "SDK compatibility", "hardware compatibility", "product qualification"]
+}

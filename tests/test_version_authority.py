@@ -11,6 +11,13 @@ third-party dependency versions, wire-format or schema tokens, external
 provenance under ``docs/upstream/``, dated governance records, audit
 snapshots, or synthetic test fixtures -- those name something other than our
 release and must stay verbatim.
+
+Live source is the exception that costs something: an ``src/`` literal may repeat the
+release digits only under a ``# version-axis: <field>`` marker naming a field that the
+vendored contract bytes and ``authority.json`` state identically, and
+``test_the_axis_markers_are_verified_by_the_documents`` re-reads both documents rather
+than trusting the comment. That is how the guard refuses a second declaration of our own
+release without refusing upstream's profile version.
 """
 from __future__ import annotations
 
@@ -44,6 +51,19 @@ HISTORICAL_PATHS = frozenset({
 })
 # Files allowed to state the product version, and how they must state it.
 AUTHORITY_FILES = {"pyproject.toml"}
+# A literal on an independent version axis may repeat our release's digits. The marker
+# form is `# version-axis: <field>`, and the field must be stated with the same value by
+# BOTH the vendored upstream contract bytes and the record this repository writes from
+# them, which `VersionAuthority.test_the_axis_markers_are_verified_by_the_documents`
+# measures. The marker buys nothing on its own.
+AXIS_MARKER = re.compile(r"#\s*version-axis:\s*([A-Za-z_][A-Za-z0-9_]*)")
+AXIS_UPSTREAM = "src/engineering/integration/oaif/contract/conformance/manifest.json"
+AXIS_RECORD = "src/engineering/integration/oaif/authority.json"
+# Every src/ site permitted to carry the marker, and the axis field it mirrors.
+AXIS_SITES = {
+    "src/engineering/integration/oaif/authority.py": "profile_version",
+    "src/engineering/tooling/verification/oaif5_vendor.py": "profile_version",
+}
 
 
 def product_version() -> str:
@@ -78,6 +98,23 @@ def is_source(rel: str) -> bool:
     return rel.startswith("src/") and rel.endswith(".py")
 
 
+def version_literals(text: str) -> list[tuple[int, str, str | None]]:
+    """(lineno, quoted value, marker field) for every line writing a version as a string literal.
+
+    Returns all semver-shaped literals, not only the colliding ones: the caller has to be
+    able to distinguish "this line repeats the product version and marks why" from "this
+    line carries an unmarked literal of something else".
+    """
+    rows = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        marker = AXIS_MARKER.search(line)
+        for quoted in re.finditer(r'"([^"\\]*)"|\'([^\'\\]*)\'', line):
+            value = next(g for g in quoted.groups() if g is not None)
+            if SEMVER.fullmatch(value):
+                rows.append((lineno, value, marker.group(1) if marker else None))
+    return rows
+
+
 class VersionAuthority(unittest.TestCase):
     def setUp(self):
         self.version = product_version()
@@ -92,20 +129,87 @@ class VersionAuthority(unittest.TestCase):
         self.assertRegex(self.version, r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 
     def test_live_source_holds_no_product_version_literal(self):
-        """No live Python source may write the product version as a literal."""
-        literal = re.compile(rf"""["']{re.escape(self.version)}["']""")
+        """No live Python source may write the product version as a literal it cannot account for.
+
+        A marked line is not exempt because it carries the marker. It is exempt only while the
+        two documents that own the axis still state that value, which the next method measures;
+        the marker's own claims are refused if they stop holding.
+        """
         offenders = []
         for rel in self.files:
-            if not is_source(rel):
-                continue
             path = ROOT / rel
-            if not path.is_file():
+            if not is_source(rel) or not path.is_file():
                 continue
-            for lineno, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-                if literal.search(line):
+            for lineno, value, field in version_literals(
+                    path.read_text(encoding="utf-8", errors="replace")):
+                if value != self.version:
+                    continue
+                if field != AXIS_SITES.get(rel):
                     offenders.append(f"{rel}:{lineno}")
         self.assertEqual(offenders, [],
-                         "product version literals in live source; derive from pyproject.toml")
+                         "product version literals in live source; derive from pyproject.toml, "
+                         "or mark the line `# version-axis: <field>` for a literal that mirrors "
+                         "an upstream axis field and add that file to AXIS_SITES")
+
+    def test_the_axis_markers_are_verified_by_the_documents(self):
+        """Each exemption is re-read against the vendored contract bytes and our own record.
+
+        Why an exemption exists at all: `conformance/manifest.json`, vendored verbatim under
+        `contract/`, states `profile_version` 4.0.0 on the canonicalisation-profile axis, while
+        the release axis three lines above it states 5.0.0. The collision with our release
+        number is upstream's, not a second declaration of ours, and the module docstring says
+        wire-format and schema tokens must stay verbatim. Reading both documents here is what
+        keeps that from becoming a place to hide a real product version.
+        """
+        upstream = json.loads((ROOT / AXIS_UPSTREAM).read_text(encoding="utf-8"))
+        record = json.loads((ROOT / AXIS_RECORD).read_text(encoding="utf-8"))
+        self.assertEqual(str(upstream.get("profile_version")), str(record.get("profile_version")),
+                         f"{AXIS_UPSTREAM} and {AXIS_RECORD} disagree on the profile axis, so no "
+                         "marked literal can be trusted to mirror either")
+        marked = {}
+        for rel in self.files:
+            path = ROOT / rel
+            if not is_source(rel) or not path.is_file():
+                continue
+            for lineno, value, field in version_literals(path.read_text(encoding="utf-8",
+                                                                        errors="replace")):
+                if field is not None and value == self.version:
+                    marked.setdefault(rel, []).append((lineno, field))
+        self.assertEqual(set(marked) - set(AXIS_SITES), set(),
+                         "a src/ module marks a product-version literal without a recorded axis: "
+                         + ", ".join(sorted(set(marked) - set(AXIS_SITES))))
+        for rel, sites in sorted(marked.items()):
+            for lineno, field in sites:
+                self.assertEqual(field, AXIS_SITES[rel],
+                                 f"{rel}:{lineno} mirrors {field!r}, but the register records "
+                                 f"{AXIS_SITES[rel]!r} for that file")
+                self.assertIn(field, upstream, f"the vendored contract states no {field!r}")
+                self.assertEqual(str(upstream[field]), self.version,
+                                 f"the marker on {rel}:{lineno} is stale: upstream {field!r} is "
+                                 f"{upstream[field]!r}, no longer our release, so the literal is "
+                                 "now a second declaration and must be derived")
+
+    def test_the_detector_still_notices_an_unaccounted_literal(self):
+        """Negative control: the exemption has to be able to fail, on text rather than the tree.
+
+        A guard that stopped matching would pass forever, and this one gained a second path
+        through the marker, so both the bare form and a marker naming the wrong axis are fed
+        to the detector directly.
+        """
+        self.assertEqual(version_literals('TAG = "%s"' % self.version),
+                         [(1, self.version, None)],
+                         "an unmarked product-version literal is no longer noticed")
+        self.assertEqual(version_literals('TAG = "%s"  # version-axis: release' % self.version),
+                         [(1, self.version, "release")],
+                         "the marker is not read from the line it annotates")
+        self.assertEqual(version_literals('TAG = "oaif/3.0.0"  # version-axis: profile_version'),
+                         [], "a path-shaped token was read as a version literal")
+        record = json.loads((ROOT / AXIS_RECORD).read_text(encoding="utf-8"))
+        self.assertNotEqual(str(record.get("release")), self.version,
+                            "the control lost its teeth: `release` in the authority record now "
+                            "equals the product version, so a marker naming it would pass")
+        self.assertNotIn("release", set(AXIS_SITES.values()),
+                         "the register exempts the release axis, which is the one it must not")
 
     def test_controlled_paths_carry_no_version_component(self):
         """Controlled requirement/architecture/signer paths must be version-agnostic."""

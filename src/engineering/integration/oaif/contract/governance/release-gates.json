@@ -1,0 +1,23 @@
+{
+  "format": "oaif.contract-release/1",
+  "candidate_version": "5.0.0",
+  "status": "CONTRACT_REVIEW_CANDIDATE",
+  "scope": "OAIF portable interface contracts, declarative bindings, schemas, vectors and offline validation",
+  "gates": {
+    "contract_conformance": "LOCAL_PASS",
+    "binding_catalog_integrity": "LOCAL_PASS",
+    "requirements_traceability": "LOCAL_PASS",
+    "design_baseline_freeze": "FROZEN"
+  },
+  "evidence": {
+    "contract_conformance": "governance/evidence/internal-contract-audit.md",
+    "binding_catalog_integrity": "governance/evidence/internal-contract-audit.md",
+    "requirements_traceability": "governance/evidence/internal-contract-audit.md",
+    "design_baseline_freeze": "governance/inventory-policy.json"
+  },
+  "non_claims": [
+    "OAIF does not own runtime, SDK, driver, hardware, product or deployment qualification.",
+    "OAIF does not claim independent review, legal clearance, external interoperability or protocol compatibility.",
+    "This record is not production authorization for ZARC, ZARC-Studio or any other realization."
+  ]
+}

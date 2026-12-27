@@ -147,7 +147,7 @@ class CyclicExchange(c.Structure):
                 ("rx_count", c.c_uint32), ("missed", c.c_uint32),
                 ("late", c.c_uint32), ("outage", c.c_uint32),
                 ("tx_started", c.c_bool), ("rx_started", c.c_bool),
-                ("configured", c.c_bool)]
+                ("configured", c.c_bool), ("rx_baseline_ms", c.c_uint32)]
 
 
 CYCLIC_HOLD = 0

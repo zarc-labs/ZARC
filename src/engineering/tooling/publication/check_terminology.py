@@ -30,18 +30,23 @@ REGISTER_QUOTE_KEY = "ZL-ZR-GH-1208-C14"
 # ZARC style choice, so it is retained with the same blob-bound treatment as a verbatim
 # quotation. Editing an imported file changes its blob, voids the retention and gates.
 VENDOR_MANIFEST_SCHEMA = "zarc.oaif-vendor-subset/2.0.0"
-# The pinned OAIF 2.0.0 candidate vectors carry their own index. Each entry it records
-# is covered by the aggregate digest pinned in
-# src/engineering/integration/oaif_candidate/vectors/oaif200-artifact-set.json, so an
-# index is only as trustworthy as the gate that pins its aggregate.
-CANDIDATE_VENDOR_SCHEMA = "zarc.oaif200-candidate-vendor/1"
+# The pinned OAIF 5.0.0 vendoring carries its own index over both surfaces it writes: the
+# executed bytes under `src/engineering/integration/oaif/contract/` and the normative prose
+# mirror under `docs/upstream/oaif-5.0.0/`. Each is emitted by
+# `engineering.tooling.verification.oaif5_vendor`, which refuses a dirty source checkout, so an
+# index is only as trustworthy as that generator and the authority record beside it.
+CANDIDATE_VENDOR_SCHEMA = "zarc.oaif-upstream-vendor-manifest/1"
 # Each index is read only under the schema it declares; an index that restates another
 # tool's shape is ignored rather than trusted.
 VENDOR_INDEXES = {
     "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json": VENDOR_MANIFEST_SCHEMA,
-    "src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/vendor-manifest.json":
-        CANDIDATE_VENDOR_SCHEMA,
+    "docs/upstream/oaif-5.0.0/VENDOR-MANIFEST.json": CANDIDATE_VENDOR_SCHEMA,
 }
+# The single OAIF authority record and the corpus it binds, read as a second index shape.
+# The three identity values below are the release axes `authority.py` refuses anything else
+# against, so a record for another release contributes no coverage here either.
+AUTHORITY_RECORD = "src/engineering/integration/oaif/authority.json"
+AUTHORITY_CORPUS = "src/engineering/integration/oaif/contract"
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 GLB_CHUNKS = {b"JSON", b"BIN\0"}
 # Console surface for unresolved dispositions; the retained JSON keeps all of them.
@@ -794,12 +799,19 @@ def vendored_bytes(source):
     """Map each mirrored third-party path to the upstream blob its own index records.
 
     The index is not self-authorising: it re-states digests taken from the upstream
-    integrity record, whose blob and sha256 are fixed in ``docs/oaif-2.0.0-candidate-pin.json``
-    and again as literals in ``tests/test_oaif_candidate_authority.py``. Rewriting an
-    imported file therefore changes its blob, voids the retention here and re-gates,
-    while rewriting the index breaks that pin chain and the vendor gate.
+    integrity record, whose commit and tree are fixed in the authority record the same
+    generator writes. Rewriting an imported file therefore changes its blob, voids the
+    retention here and re-gates, while rewriting the index breaks that pin chain and the
+    vendor gate.
 
-    Nothing here knows which directories hold vendored bytes. Coverage comes only from
+    Two index shapes are read. A ``VENDOR-MANIFEST.json`` lists ``{path, git_blob}`` rows
+    relative to its own directory. The single OAIF authority record
+    ``src/engineering/integration/oaif/authority.json`` holds the same facts as a
+    ``{path: {git_blob, sha256, bytes}}`` object over the executed corpus beside it, and is
+    accepted only while it names the repository, release and interface format this lane
+    pins; an unrecognised record contributes nothing rather than being trusted by shape.
+
+    Nothing else here knows which directories hold vendored bytes. Coverage comes only from
     an index that declares a recognised schema, so a file no index lists stays gated and
     a file a newly recognised index adds is covered without editing this tool.
     """
@@ -821,6 +833,20 @@ def vendored_bytes(source):
             rel, blob = entry.get("path"), entry.get("git_blob")
             if isinstance(rel, str) and isinstance(blob, str) and OBJECT_ID.fullmatch(blob):
                 out[vendor_root + "/" + rel] = blob
+    if AUTHORITY_RECORD in source.modes:
+        try:
+            _, raw = source.read(AUTHORITY_RECORD)
+            record = json.loads(raw)
+        except (OSError, ValueError):
+            record = None
+        if isinstance(record, dict) and record.get("source_repository") == "zarc-labs/OAIF" \
+                and record.get("release") == "5.0.0" and record.get("format") == "oaif/3.0.0":
+            rows = record.get("files")
+            if isinstance(rows, dict):
+                for rel, row in rows.items():
+                    blob = row.get("git_blob") if isinstance(row, dict) else None
+                    if isinstance(rel, str) and isinstance(blob, str) and OBJECT_ID.fullmatch(blob):
+                        out[AUTHORITY_CORPUS + "/" + rel] = blob
     return out
 
 

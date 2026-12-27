@@ -1,0 +1,10 @@
+{
+  "format": "oaif.capability-matrix/1",
+  "scope": "OAIF contract capabilities",
+  "capabilities": [
+    "identity", "types", "units", "ranges", "profiles", "interactions",
+    "lifecycle", "composition", "evolution", "declarative-bindings",
+    "extensions", "portable-conformance-vectors"
+  ],
+  "non_claims": ["runtime", "native-binding", "protocol", "hardware", "product"]
+}
