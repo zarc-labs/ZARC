@@ -182,10 +182,9 @@ class BoundedProcessTests(unittest.TestCase):
         "tooling/verification/aggregate_verification.py": 1,
         "tooling/verification/check_oaif_governed_history.py": 1,
         "tooling/verification/migration_references.py": 1,
-        "tooling/verification/oaif200_cross_repo_inventory.py": 3,
         "tooling/verification/oaif200_reference_sweep.py": 1,
         "tooling/verification/oaif200_token_census.py": 1,
-        "tooling/verification/oaif_format_tokens.py": 1,
+        "tooling/verification/oaif5_vendor.py": 5,
         "tooling/verification/source_quality.py": 1,
         "tooling/verification/verify_source_syntax.py": 1,
     }
