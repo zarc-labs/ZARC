@@ -617,7 +617,9 @@ class FieldTableDriftTests(PinnedSource):
                      for position, branch in enumerate(branches))
         self.assertEqual(pair, (("type",), ("member",)), pair)
         optional = tuple(name for name in model.VALUE_FIELDS if name not in model.VALUE_REQUIRED)
-        self.assertEqual(tuple(sorted(optional)), ("member", "type"), optional)
+        # Measured against `value.schema.json`: `binding` is a declared, optional member of the
+        # value document beside `type` and `member`, so all three are the non-required set.
+        self.assertEqual(tuple(sorted(optional)), ("binding", "member", "type"), optional)
 
 
 class PrimitiveSetTests(PinnedSource):
@@ -780,7 +782,15 @@ class PatternConstantTests(PinnedSource):
         pattern = re.compile(RANGE_PATTERN_PIN)
         decimals = tuple(text for text in LEXICON if model.DEC_RX.fullmatch(text))
         rationals = tuple(text for text in LEXICON if model.RAT_RX.fullmatch(text))
-        self.assertEqual((len(decimals), len(rationals)), (14, 7), (decimals, rationals))
+        # The two halves are the grammar's admitted spellings, not a superset of them: measured
+        # 2026-12-27, `DEC_RX` matches the eight integer/decimal forms and `RAT_RX` the five
+        # rational forms in LEXICON that `exactEndpoint` itself admits. The set equality below is
+        # the direction that a count cannot state -- a widened pattern inflates this tuple without
+        # tripping the leg that checks nothing it admits is refused.
+        self.assertEqual((len(decimals), len(rationals)), (8, 5), (decimals, rationals))
+        self.assertEqual(sorted(decimals + rationals),
+                         sorted(text for text in LEXICON if pattern.match(text)),
+                         "the halves are not the grammar's own admitted set")
         self.assertEqual(sorted(set(decimals) & set(rationals)), [],
                          "a form matched by both halves is ambiguous")
         self.assertEqual([text for text in decimals + rationals if not pattern.match(text)], [],

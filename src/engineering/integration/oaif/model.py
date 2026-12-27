@@ -43,11 +43,9 @@ from engineering.integration.oaif.canonical import digest
 from engineering.integration.oaif.validate import ValidationError, validate
 
 JSON = Any
-#: `$defs/exactEndpoint` in the pinned `interface.schema.json` is one alternation over an integer,
-#: a decimal and a rational spelling. These are those three alternatives, split at the slash
-#: because the model needs the numerator and denominator apart, and pinned to the same refusals:
-#: no signed zero, no trailing-zero fraction, no denominator of one. The lexical rule lives here
-#: once, so `exact_value` adds only the reducedness test a pattern cannot express.
+#: The two halves of `$defs/exactEndpoint`, split at the slash: no signed zero, no trailing-zero
+#: fraction, no denominator of one. The pattern is the whole lexical rule; `exact_value` adds only
+#: the reducedness test one cannot express.
 DEC_RX = re.compile(r"(?:0|-?[1-9][0-9]*|-?(?:0|[1-9][0-9]*)\.[0-9]*[1-9])\Z")
 RAT_RX = re.compile(r"(-?[1-9][0-9]*)/((?:[2-9]|[1-9][0-9]+))\Z")
 INT_WIDTH_RX = re.compile(r"(u?)int(8|16|32|64)\Z")
@@ -77,8 +75,7 @@ BINDING_FIELDS = (
     "format", "id", "version", "status", "contract", "technology",
     "technology_version", "rights", "members",
 )
-#: `rights` is declared by `binding.schema.json` but absent from its `required` list, so this is
-#: the schema's own required tuple rather than an alias of the field tuple.
+#: `rights` is declared by the schema but optional there, so this is not an alias of the tuple.
 BINDING_REQUIRED = ("format", "id", "version", "status", "contract", "technology",
                     "technology_version", "members")
 BINDING_MEMBER_FIELDS = ("target", "classification", "assumptions", "losses", "evidence_refs")
@@ -86,7 +83,6 @@ COMPOSITION_FIELDS = (
     "format", "id", "version", "description", "profiles", "contracts", "components",
     "connections",
 )
-#: `profiles` is declared by `composition.schema.json` and optional there.
 COMPOSITION_REQUIRED = ("format", "id", "version", "description", "contracts", "components",
                         "connections")
 COMPONENT_FIELDS = ("provides", "requires")
