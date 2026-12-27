@@ -128,9 +128,10 @@ SUB_CONTAINERS = ("items", "additionalProperties", "additionalItems", "contains"
 def schema_keywords(schema: Any) -> set[str]:
     """Every keyword used anywhere in `schema`, including inside unsupported containers.
 
-    The pinned-schema gate asserts the result is a subset of `SUPPORTED_KEYWORDS`;
-    walking the containers a real schema can hide subschemas in is what makes an
-    unimplemented keyword impossible to smuggle past that assertion.
+    The pinned-schema gate asserts the result is a subset of `SUPPORTED_KEYWORDS` plus the
+    declared `UPSTREAM_EXTENSION_KEYWORDS`; walking the containers a real schema can hide
+    subschemas in is what makes an unimplemented keyword impossible to smuggle past that
+    assertion.
     """
     found: set[str] = set()
 
