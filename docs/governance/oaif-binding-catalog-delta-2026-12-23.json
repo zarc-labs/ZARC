@@ -38,15 +38,40 @@
     "removed_id_status_in_zarc": "REGIONAL-OEM is a PLANNED_NOT_TESTED row in the vendored baseline (docs/upstream/oaif-2.0.0/bindings/catalog.json) and ZARC keeps carrying it: the retirement is upstream's at a revision ZARC has no authority to consume. Measured 2026-12-23, no tracked file under src, tests or .github names REGIONAL-OEM except this record and the accounting test, so the pair of files is the only reason the retirement stays visible."
   },
   "zarc_side": {
-    "named_in_code": 40,
+    "measured_on": "2026-12-27",
+    "measured_at_commit": "83d44a156fb9eeda5238d9fe7046636a7e5e0802",
+    "named_in_code": 49,
     "named_in_code_roots": ["src", "tests", ".github"],
-    "executable_slices_named_in_code": 22,
-    "executable_slices_never_named_in_code": 26,
-    "unnamed_executable_slice_ids": ["ASYNCAPI", "AUTOMOTIVE-ETH", "AVRO", "C-ABI", "CAN-CLASSIC", "CAN-XL", "CAPNP", "CLOUDEVENTS", "COAP", "DLPACK", "FLATBUFFERS", "GRAPHQL", "HDF5", "HTTP-OPENAPI", "MCP", "MODBUS", "MSGPACK", "OMG-IDL", "OPCUA", "PARQUET", "RFC-8949", "WEBSOCKET", "WIT-WASI", "WOT", "XML-1-0", "ZENOH"],
-    "planned_not_tested_ids_that_code_names": 18,
-    "planned_not_tested_ids_named_in_code": ["A2L", "AGL", "AIDL", "BLE", "CUDA", "FLEXRAY", "ISOBUS", "J1939", "LIN", "ODX", "OSI", "OTX", "PTP", "SCORE", "SOAFEE", "SOVD", "TSN", "XCP"],
-    "reading": "of the 48 slices upstream calls EXECUTABLE_SLICE at the pinned candidate, ZARC's own trees name 22 and are silent on 26, while 18 ids upstream calls PLANNED_NOT_TESTED are named in ZARC code. Naming is not coverage: neither set is a claim that ZARC exercised anything, and tests/test_oaif200_binding_catalog_accounting.py is the gate that keeps these counts from rotting.",
-    "provenance": "measured by scanning the file extensions .py .json .yaml .yml .mjs .sh .md under src, tests and .github for exact id matches, excluding the accounting test itself from the scan (that module enumerates these ids as constants, so an instrument that measured itself would report whatever it was told), with a positive control pinning one known id to one known tree"
+    "executable_slices_named_in_code": 30,
+    "executable_slices_never_named_in_code": 18,
+    "unnamed_executable_slice_ids": ["ASYNCAPI", "AUTOMOTIVE-ETH", "C-ABI", "CAN-XL", "CAPNP", "DLPACK", "FLATBUFFERS", "GRAPHQL", "HDF5", "IFEX", "MCP", "OMG-IDL", "OPCUA", "PARQUET", "WIT-WASI", "WOT", "YANG", "ZENOH"],
+    "planned_not_tested_ids_that_code_names": 19,
+    "planned_not_tested_ids_named_in_code": ["A2L", "AGL", "AIDL", "AMQP", "BLE", "CUDA", "FLEXRAY", "ISOBUS", "J1939", "LIN", "ODX", "OSI", "OTX", "PTP", "SCORE", "SOAFEE", "SOVD", "TSN", "XCP"],
+    "reading": "Measured 2026-12-27: of the 48 slices upstream calls EXECUTABLE_SLICE at the pinned candidate, ZARC's own trees name 30 and are silent on 18, while 19 ids upstream calls PLANNED_NOT_TESTED are named in ZARC code. Naming is not coverage: neither set is a claim that ZARC exercised anything, and tests/test_oaif200_binding_catalog_accounting.py is the gate that keeps these counts from rotting. The prior pass of 2026-12-23 read 40 named (22 slices, 26 silent, 18 planned) against the tree of that date; that statement is kept verbatim in prior_pass_2026_12_23 and was correct when taken.",
+    "provenance": "measured by scanning the file extensions .py .json .yaml .yml .mjs .sh .md under src, tests and .github for exact id matches, excluding the accounting test itself from the scan (that module enumerates these ids as constants, so an instrument that measured itself would report whatever it was told), with a positive control pinning one known id to one known tree. Same predicate on 2026-12-27 as on 2026-12-23: roots, extensions and the self-exclusion are unchanged, and the 40 -> 49 move is entirely a change of tree contents — see re_measure_2026_12_27.",
+    "prior_pass_2026_12_23": {
+      "measured_on": "2026-12-23",
+      "named_in_code": 40,
+      "executable_slices_named_in_code": 22,
+      "executable_slices_never_named_in_code": 26,
+      "planned_not_tested_ids_that_code_names": 18,
+      "note": "The partition this record carried when written, against the tree that still held src/engineering/oaif2/, integration/oaif_consumer/, integration/oaif_candidate/ and integration/oaif4/ and no vendored 4.0.0 contract generation under src. Preserved as a dated observation; it is not the current measurement and the current measurement does not retroactively correct it."
+    },
+    "re_measure_2026_12_27": {
+      "actor": "DELEGATED_AGENT_REMEASURED_2026-12-27",
+      "measured_at_commit": "83d44a156fb9eeda5238d9fe7046636a7e5e0802",
+      "movement": "+11 ids entered the named set, 2 left it; 40 -> 49 total, 22 -> 30 executable slices named, 26 -> 18 silent, 18 -> 19 planned ids named. Re-measured with the unchanged scanner of tests/test_oaif200_binding_catalog_accounting.py; this pass read no OAIF checkout and no upstream-side number moved.",
+      "entered_named": ["AMQP", "AVRO", "CAN-CLASSIC", "CLOUDEVENTS", "COAP", "HTTP-OPENAPI", "MODBUS", "MSGPACK", "RFC-8949", "WEBSOCKET", "XML-1-0"],
+      "left_named": ["IFEX", "YANG"],
+      "attribution_by_file": {
+        "src/engineering/integration/oaif/contract/bindings/catalog.json": "The vendored 4.0.0-generation catalog (format oaif.binding-catalog/4.0.0, a 15-row scope) added by the single-contract consolidation. It is a .json file under a scan root and its rows name AVRO, CAN-CLASSIC, CLOUDEVENTS, COAP, HTTP-OPENAPI, MODBUS, MSGPACK, RFC-8949, WEBSOCKET and XML-1-0 — ten slices that were silent on 2026-12-23 — and it carries the string AMQP.",
+        "src/engineering/integration/oaif/contract/bindings/projections.json": "Names AMQP as a projection target (binding AMQP 1.0 from source event).",
+        "src/engineering/integration/oaif/contract/conformance/projection-cases.json": "Names AMQP in the pinned projection cases.",
+        "src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/examples/bindings/models/ifex_event_u32.plan.json": "Deleted with the era packages at e93bdceb; it was the only scan-root file naming IFEX, so IFEX returned to the silent residue.",
+        "src/engineering/integration/oaif_candidate/vectors/oaif200-candidate/examples/bindings/models/yang_leaf_u32.plan.json": "Deleted with the era packages at e93bdceb; it was the only scan-root file naming YANG, so YANG returned to the silent residue."
+      },
+      "reading": "The ten-slice gain is a vendoring fact, not a coverage fact: ZARC now carries the observed upstream generation in-tree, and the strings name those bindings, not ZARC exercising them. That is exactly the silence this record class exists to keep visible, and no id moved between EXECUTABLE_SLICE and PLANNED_NOT_TESTED on the ZARC side: the partition arithmetic (30 + 19 = 49, 48 - 30 = 18) is the same identity the 2026-12-23 pass stated for 22 + 18 = 40."
+    }
   },
   "re_measure": [
     "git -C <OAIF> rev-parse refs/heads/main",
@@ -58,6 +83,7 @@
     "No pin moved: docs/governance/oaif-2-0-0-candidate-pin.json is untouched by this record and its upstream.revision is still 932cdee7d47ff94adbf844ca27daca90bb932a30.",
     "No 4.0.0 byte was vendored, copied, hashed into a ZARC authority artifact or added to a consumer pin; only counts, ids and this file's own arithmetic are recorded.",
     "This is not a conformance, qualification or acceptance statement. Upstream's own conformance manifest at the observed revision declares itself NON-NORMATIVE, and OAIF's release gates read consumer_cutover NOT_AUTHORIZED.",
-    "The revision identity above is a measurement of a moving branch, not a binding: refs/heads/main at OAIF may advance after 2026-12-23, in which case the counts in observed_counts and delta stop describing current upstream while continuing to describe the revision named in observed.revision."
+    "The revision identity above is a measurement of a moving branch, not a binding: refs/heads/main at OAIF may advance after 2026-12-23, in which case the counts in observed_counts and delta stop describing current upstream while continuing to describe the revision named in observed.revision.",
+    "The 2026-12-27 re-measure pass (zarc_side.re_measure_2026_12_27) recounted only ZARC's own tracked trees. It read no OAIF checkout, moved no observed_counts, baseline or delta number, moved no pin and vendored no byte; the 4.0.0 generation it counts mentions of was vendored by the consolidation itself, and this record observes that generation's strings in-tree without admitting, authorizing or reconciling anything upstream."
   ]
 }
