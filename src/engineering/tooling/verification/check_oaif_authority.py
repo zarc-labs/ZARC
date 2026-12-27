@@ -22,7 +22,10 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-if str(REPO / "src") not in sys.path:
+# Script route only: inside an installed wheel `REPO / "src"` names a directory that does not
+# exist, and mutating the importer's sys.path at import time is forbidden by
+# tests/test_tooling_catalog_reachability.py.
+if not __package__ and str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))
 
 from engineering.integration.oaif.crosscheck import PASS, authority_report, render_authority
