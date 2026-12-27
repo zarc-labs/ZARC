@@ -49,9 +49,13 @@ DOCS_MIRROR = checkout_root(__file__) / "docs" / "upstream" / "oaif-5.0.0"
 INTERFACE_FORMAT = "oaif/3.0.0"
 #: `authority.json` `release` -- the contract-release axis.
 RELEASE = "5.0.0"
-#: The canonicalisation profile and its version; a third axis, not the release.
+#: The canonicalisation profile and its version; a third axis, not the release. The
+#: literal repeats our release's digits by coincidence (upstream's profile is at 4.0.0
+#: while `release` on the row above is at 5.0.0), so it carries the axis marker that
+#: `tests/test_version_authority.py` verifies against `authority.json` rather than
+#: treating it as a second declaration of the product version.
 PROFILE = "oaif-canonical-json/1"
-PROFILE_VERSION = "4.0.0"
+PROFILE_VERSION = "4.0.0"  # version-axis: profile_version
 RECORD_SCHEMA = "zarc.oaif-authority/2"
 #: Per-path verification states. `NOT_SHIPPED` is not a failure: it means the record names a
 #: normative-prose path whose documentation tree an installed wheel does not carry.

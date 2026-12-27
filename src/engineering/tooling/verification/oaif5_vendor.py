@@ -43,8 +43,11 @@ SOURCE_TREE = "0209f4d6e6722ae3fb5472566213f774213a2fc6"
 #: `specification/core.md:12` -- the only literal an interface declaration may carry.
 INTERFACE_FORMAT = "oaif/3.0.0"
 #: `conformance/manifest.json` -- canonicalisation profile, whose own version is 4.0.0.
+#: That number is upstream's, on the profile axis; it repeats this repository's release
+#: digits by coincidence, so the line carries the marker that
+#: `tests/test_version_authority.py` verifies against the record these bytes write.
 CANONICAL_PROFILE = "oaif-canonical-json/1"
-CANONICAL_PROFILE_VERSION = "4.0.0"
+CANONICAL_PROFILE_VERSION = "4.0.0"  # version-axis: profile_version
 CANONICALIZATION_RULES = (
     "object-keys-sorted-by-code-point",
     "compact-separators-no-insignificant-whitespace",
