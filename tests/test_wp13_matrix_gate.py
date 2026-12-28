@@ -2,8 +2,9 @@
 """WP13 matrix gate: the committed acceptance matrix must remain internally honest.
 
 Pins: exactly the twelve mandated scenario rows (7(a)-7(l)) with a closed disposition vocabulary;
-every cited `file:line` resolving against this worktree with enough lines to contain it; no DONE
-row carrying missing evidence; every PARTIAL/BLOCKED row naming exactly what is missing; the
+every cited `file:line` resolving against this worktree with enough lines to contain it, and every
+`test` citation landing on an actual `def test_` line rather than merely inside a long enough file;
+no DONE row carrying missing evidence; every PARTIAL/BLOCKED row naming exactly what is missing; the
 candidate posture restated (OAIF 5.0.0 NOT the production default, conformance_claim NONE). This
 is a consistency gate over a dated record -- it reviews nothing and certifies nothing.
 """
@@ -51,6 +52,35 @@ class PairedMatrixTests(unittest.TestCase):
                             and not _resolve(spec):
                         broken.append(f"{row}.{field}: {spec}")
         self.assertEqual(broken, [], "dangling citations in the committed matrix")
+
+    def test_every_test_citation_lands_on_a_test_definition(self) -> None:
+        """A citation is a locator, not a length claim.
+
+        Measured 2026-12-28: a 7-line docstring rewrite in tests/test_wp13_evolution_cases.py moved
+        nine citations off their targets, and _resolve() above stayed green for eight of them because
+        the file was still long enough. Only the census tool's non-blank rule caught the ninth.
+        """
+        for row, body in DATA["dispositions"].items():
+            for spec in body["test"]:
+                if spec.startswith("src/engineering/local_exchange"):
+                    continue
+                rel, _, line = spec.rpartition(":")
+                self.assertTrue(line.isdigit(), f"row {row}: {spec} names a file but no line")
+                text = (REPO / rel).read_text(encoding="utf-8").splitlines()[int(line) - 1]
+                self.assertIn("def test_", text, f"row {row}: {spec} no longer points at a test "
+                                                 "definition -- the cited file shifted, retarget it")
+
+    def test_no_other_citation_lands_on_a_blank_line(self) -> None:
+        for row, body in DATA["dispositions"].items():
+            for field in ("implementing", "existing"):
+                for spec in body.get(field, []):
+                    rel, _, line = spec.rpartition(":")
+                    if not line.isdigit() or rel.endswith((".md", ".txt")) \
+                            or rel.startswith("src/engineering/local_exchange"):
+                        continue
+                    text = (REPO / rel).read_text(encoding="utf-8").splitlines()[int(line) - 1]
+                    self.assertTrue(text.strip(), f"row {row}.{field}: {spec} is now a blank line "
+                                                  "-- the cited file shifted, retarget it")
 
     def test_no_done_row_lacks_an_executed_test_or_hides_missing_evidence(self) -> None:
         for row, body in DATA["dispositions"].items():

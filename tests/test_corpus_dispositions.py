@@ -15,6 +15,7 @@ product, which is the honest reading of a candidate release under `CANDIDATE_INT
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -32,14 +33,14 @@ CONTRACT = REPO / census.CONTRACT_REL
 #: The families whose cases ZARC product code consumes one by one. Anything else claiming a
 #: PRODUCT-EXECUTED row would be claiming an execution this repository cannot show.
 PRODUCT_PER_CASE_FAMILIES = {"canonicalization_vectors", "projection_cases", "binding_catalog_entries",
-                             "binding_projection_rows"}
+                             "binding_projection_rows", "evolution_cases"}
 
 #: Per-family splits, re-derived from the bytes by `tests/test_corpus_recount.py` and restated here so a
 #: silent reclassification of a case into "product evidence" has to move a number in this file too.
 EXPECTED_SPLIT = {
     "canonicalization_vectors": {"PRODUCT-EXECUTED": 35},
     "semantic_cases": {"UPSTREAM-ONLY-GOVERNANCE": 31, "UNSUPPORTED": 7},
-    "evolution_cases": {"UNSUPPORTED": 7},
+    "evolution_cases": {"PRODUCT-EXECUTED": 7},
     "projection_cases": {"PRODUCT-EXECUTED": 6, "UNSUPPORTED": 51},
     "extension_rule_cases": {"UPSTREAM-ONLY-GOVERNANCE": 18, "NOT-APPLICABLE": 6},
     "binding_catalog_entries": {"PRODUCT-EXECUTED": 1, "UNSUPPORTED": 14},
@@ -55,6 +56,16 @@ UNSUPPORTED_WORDS = ("No ZARC", "no ZARC", "carries no", "projects no", "names o
 
 def _lines(rel: str) -> list[str]:
     return (REPO / rel).read_text(encoding="utf-8").splitlines()
+
+
+def _enclosing_test(lines: list[str], idx: int) -> str | None:
+    """The nearest `def test_` above `idx`, crossing a nested helper but stopping at module scope."""
+    for i in range(idx, -1, -1):
+        if re.match(r"^ {4}(?:async )?def test_\w+", lines[i]):
+            return lines[i].strip()
+        if re.match(r"^(?:class |def |@|[A-Za-z_])", lines[i]):
+            return None
+    return None
 
 
 def _locator_problems(rows: list[dict], key: str) -> list[str]:
@@ -75,6 +86,14 @@ def _locator_problems(rows: list[dict], key: str) -> list[str]:
                 problems.append(f"{label}: {key} {rel}:{line} is not a line of that file")
             elif not _lines(rel)[line - 1].strip():
                 problems.append(f"{label}: {key} {rel}:{line} is a blank line")
+            elif key == "evidence" and rel.startswith("tests/") and rel.endswith(".py") \
+                    and not _enclosing_test(_lines(rel), line - 1):
+                # `locators` may honestly name a module-level constant; `evidence` claims an act that
+                # runs, so it has to sit inside a test method. Measured 2026-12-28: all 115 tests/
+                # evidence cites satisfy this, and a +7-line edit in a cited suite moves one without
+                # tripping the blank-line rule the census shares with this reading.
+                problems.append(f"{label}: evidence {rel}:{line} is outside any test method, so it "
+                                "names no executed act")
         if key == "evidence" and "evidence" in row:
             paths = [str(item.get("path", "")) for item in row["evidence"]]
             if not any(path.startswith("tests/") for path in paths):
@@ -136,7 +155,7 @@ class DispositionCoverageTests(unittest.TestCase):
     def test_the_product_executed_total_matches_the_recorded_total(self) -> None:
         executed = [row for row in self.rows if row["disposition"] == "PRODUCT-EXECUTED"]
         self.assertEqual(self.record["totals"]["by_disposition"]["PRODUCT-EXECUTED"], len(executed))
-        self.assertEqual(44, len(executed))
+        self.assertEqual(51, len(executed))
         self.assertEqual(PRODUCT_PER_CASE_FAMILIES, {row["family"] for row in executed},
                          "a family that was never shown to execute anything now claims product rows")
 
@@ -163,6 +182,68 @@ class DispositionCoverageTests(unittest.TestCase):
                 self.assertEqual([], _locator_problems([dict(subset, family=family_id,
                                                              id="(subset)")], "evidence"))
 
+    def test_an_evidence_locator_may_not_name_a_module_level_constant(self) -> None:
+        """The new limb has a positive control on the exact line the other field cites legitimately."""
+        probe = [{"family": "evolution_cases", "id": "EV-3",
+                  "evidence": [{"path": "tests/test_oaif_canonical_core.py", "line": 108}],
+                  "locators": [{"path": "tests/test_oaif_canonical_core.py", "line": 108}]}]
+        self.assertEqual([], _locator_problems(probe, "locators"),
+                         "locators is the field that may name a module-level constant")
+        self.assertEqual(1, len([p for p in _locator_problems(probe, "evidence")
+                                 if "outside any test method" in p]),
+                         "evidence lost its enclosing-method law; the blank-line rule alone would "
+                         "have let a shifted locator keep its shape and name no act")
+
+    def test_the_evolution_product_claim_is_recomputed_from_the_pinned_bytes(self) -> None:
+        """Row g is PRODUCT-EXECUTED since the classifier landed, so the claim is re-derived here.
+
+        Reading a disposition off the register would make this file a copy of the thing it audits. The
+        published expectations come from the digest-pinned corpus, the entry point comes from source,
+        and if either stops existing the seven rows lose their product claim in this test too.
+        """
+        cases = json.loads((CONTRACT / "conformance" / "evolution-cases.json").read_text(encoding="utf-8"))
+        published = {str(case["id"]): case for case in cases}
+        self.assertEqual(sorted(published), ["EV-1", "EV-2", "EV-3", "EV-4", "EV-5", "EV-6", "EV-7"],
+                         "the pinned corpus stopped carrying the seven cases this split asserts")
+        module = REPO / "src/engineering/integration/oaif/evolution.py"
+        self.assertTrue(module.is_file(), "the census claims product execution of the evolution corpus "
+                                          "while the module that decides it does not exist")
+        source = module.read_text(encoding="utf-8")
+        for entry in ("def classify(", "def classify_declarations(", "def run_pinned_cases("):
+            self.assertIn(entry, source, f"the product entry point no longer defines {entry}")
+        self.assertIn("NOT_ASSESSED", source, "the product record stopped withholding an "
+                                             "interoperability verdict")
+        for ident, case in sorted(published.items()):
+            row = self.by_key[("evolution_cases", ident)]
+            with self.subTest(case=ident):
+                self.assertEqual("PRODUCT-EXECUTED", row["disposition"])
+                self.assertIn(repr(case["result"]), row["reason"],
+                              "the reason no longer quotes the class the corpus publishes")
+                self.assertIn(repr(case["changes"]), row["reason"],
+                              "the reason no longer quotes the change list the corpus publishes")
+                paths = [item["path"] for item in row["evidence"]]
+                self.assertIn("src/engineering/integration/oaif/evolution.py", paths,
+                              "a product claim that does not name the product entry point")
+                self.assertTrue(any(path == "tests/test_wp04_evolution.py" for path in paths),
+                                "the runner that re-hashes the corpus before reading an expectation "
+                                "must appear in the evidence")
+
+    def test_the_record_keeps_the_superseded_reason_it_replaced(self) -> None:
+        """A re-grade that deletes its own past cannot be audited, so the prior text stays readable."""
+        family = self.record["families"]["evolution_cases"]
+        prior = family.get("disposition_reason_superseded_2026_12_28", "")
+        self.assertIn("exists nowhere under src/", prior,
+                      "the superseded reason was rewritten rather than kept as a dated sibling")
+        self.assertIn("PRODUCT-EXECUTED", family["disposition_reason"])
+        moved = [row for row in self.rows if row["family"] == "evolution_cases"]
+        self.assertTrue(all("reason_superseded_2026_12_28" in row for row in moved),
+                        "seven rows changed disposition with no preserved history")
+        reclass = self.record["reclassification_2026_12_28"]
+        self.assertEqual(sorted(row["id"] for row in moved), sorted(reclass["rows"]))
+        self.assertEqual(reclass["from"], "UNSUPPORTED")
+        self.assertEqual(reclass["to"], "PRODUCT-EXECUTED")
+        self.assertIn("findings: 0", reclass["proof"], "the amendment cites no re-measurement")
+
     def test_upstream_only_rows_never_read_as_product_execution(self) -> None:
         upstream = [row for row in self.rows if row["disposition"] == "UPSTREAM-ONLY-GOVERNANCE"]
         self.assertEqual(49, len(upstream))
@@ -178,8 +259,8 @@ class DispositionCoverageTests(unittest.TestCase):
 
     def test_unsupported_rows_name_the_absence_they_claim(self) -> None:
         unsupported = [row for row in self.rows if row["disposition"] == "UNSUPPORTED"]
-        self.assertEqual(102, len(unsupported))
-        self.assertEqual({"evolution_cases", "projection_cases", "semantic_cases",
+        self.assertEqual(95, len(unsupported))
+        self.assertEqual({"projection_cases", "semantic_cases",
                           "binding_catalog_entries", "binding_projection_rows"},
                          {row["family"] for row in unsupported})
         for row in unsupported:
