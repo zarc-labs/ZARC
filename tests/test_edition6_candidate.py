@@ -37,6 +37,7 @@ and refusal paths. Four `expectedFailure` canaries mark measured defects (DEFECT
 in `GEN-TEST-B.md`: see `Edition6DefectTests`, `MappingAndCompareTests` and
 `VerifierResponseTests`); they are not pass claims and the module was not modified for them.
 """
+import ast
 import base64
 import copy
 import hashlib
@@ -1628,14 +1629,14 @@ class CommandLineTests(RefusalTestCase):
 class ModuleClaimTests(RefusalTestCase):
     def setUp(self):
         self.source = MODULE_PATH.read_text(encoding="utf-8")
-        self.tree = __import__("ast").parse(self.source)
+        self.tree = ast.parse(self.source)
 
     def test_no_third_party_or_network_library_is_imported(self):
         roots = set()
-        for node in __import__("ast").walk(self.tree):
-            if isinstance(node, __import__("ast").Import):
+        for node in ast.walk(self.tree):
+            if isinstance(node, ast.Import):
                 roots.update(alias.name.split(".")[0] for alias in node.names)
-            elif isinstance(node, __import__("ast").ImportFrom) and node.level == 0:
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
                 roots.add(node.module.split(".")[0])
         stdlib_only = {"__future__", "argparse", "base64", "dataclasses", "decimal",
                        "fractions", "hashlib", "json", "math", "os", "pathlib", "re",
