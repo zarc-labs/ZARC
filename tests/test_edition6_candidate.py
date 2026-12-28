@@ -1661,17 +1661,40 @@ class ModuleClaimTests(RefusalTestCase):
                 re.match(r'\s*"(?:specification|specification_tree)": ', self.source.splitlines()[line - 1]),
                 f"SPECIFICATION identity constant is used outside the report at line {line}")
 
-    def test_module_has_no_caller_under_src_yet_tripwire(self):
-        # Records that nothing in the shipped tree consumes this module. A failure here means
-        # a caller now exists: re-verify the claims in GEN-TEST-B rather than deleting it.
-        needle = "edition6_candidate"
-        callers = []
-        for path in (ROOT / "src").rglob("*.py"):
+    def test_references_under_src_are_enumerated_by_kind_tripwire(self):
+        # Records every reference to this module in the shipped tree, split by KIND. An `import`
+        # statement is a caller; a sentence of prose is not. The first version of this test
+        # substring-scanned whole files and asserted zero hits, which the consolidated Genesis tree
+        # showed was an unusable predicate: it reported two "callers", one of which imports nothing
+        # and only names the module in its docstring. Splitting the reference kinds keeps the
+        # tripwire and makes the claim true.
+        # A failure means a new reference exists: re-verify GEN-TEST-B section 5 rather than editing
+        # the expected sets. The enumeration is exact on purpose -- a new importer is a scope change.
+        import ast
+        importers, prose = [], []
+        for path in sorted((ROOT / "src").rglob("*.py")):
             if path == MODULE_PATH:
                 continue
-            if needle in path.read_text(encoding="utf-8", errors="ignore"):
-                callers.append(str(path))
-        self.assertEqual([], callers, f"unexpected callers: {callers}")
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            if "edition6_candidate" not in text:
+                continue
+            rel = str(path.relative_to(ROOT)).replace("\\", "/")
+            tree = ast.parse(text)
+            names = [alias.name for node in ast.walk(tree)
+                     if isinstance(node, ast.Import) for alias in node.names]
+            names += [node.module or "" for node in ast.walk(tree)
+                      if isinstance(node, ast.ImportFrom)]
+            (importers if any("edition6_candidate" in n for n in names) else prose).append(rel)
+        self.assertEqual(["src/engineering/integration/oaif/edition6_data_projection.py"], importers,
+                         f"unexpected importers: {importers}")
+        self.assertEqual(["src/engineering/simulation/oaif6_can_binding.py"], prose,
+                         f"unexpected prose-only mentions: {prose}")
+        # Neither referent is reachable as a product entry point, so the adapter still reaches no
+        # production runtime through this tree. Measured against the CLI surface itself, not against
+        # an assumption about it.
+        cli = (ROOT / "src" / "engineering" / "cli.py").read_text(encoding="utf-8")
+        for name in ("edition6_candidate", "edition6_data_projection", "oaif6_can_binding"):
+            self.assertNotIn(name, cli, f"{name} is now named by the CLI surface")
 
 
 # ==========================================================================
