@@ -10,7 +10,7 @@ guard: a renamed or dropped schema field would have left ZARC reading a stale ta
 
 Measured disposition of the 32 constants, enforced by the register test below:
 
-* 28 are re-derived from the pinned 5.0.0 bytes and compared member-by-member to the module
+* 28 are re-derived from the pinned 6.0.0 bytes and compared member-by-member to the module
   value with a two-directional report (`_compare`), so a table holding a member the schema no
   longer admits and a member the schema admits that the table dropped are both red. Declaration
   order is a third reported facet, because these tables are tuples whose position mirrors the
@@ -31,10 +31,10 @@ fail is not evidence.
 
 Nothing here reaches outside the repository. The schema bytes come from the vendored executed
 corpus at `src/engineering/integration/oaif/contract/` and the prose from the documentation mirror
-at `docs/upstream/oaif-5.0.0/`, both read through `engineering.integration.oaif.authority` so
+at `docs/upstream/oaif-6.0.0/`, both read through `engineering.integration.oaif.authority` so
 every read is SHA-256 verified against the single authority record `authority.json` before it is
 parsed: a hand-edited copy raises `DigestMismatch` instead of deriving from the tampered bytes.
-The 5.0.0 authority has one root per material class and no fallback, sibling or caller-supplied
+The 6.0.0 authority has one root per material class and no fallback, sibling or caller-supplied
 root, so the guard runs in any checkout with no operator-supplied tree (ZARC defect #1662: an
 import-time sibling read aborted collection for ~4,840 tests). Reading committed bytes is also not
 an approval of them; `SchemaSourceTests.test_the_authority_still_withholds_every_authorization`
@@ -58,7 +58,7 @@ from engineering.integration.oaif import authority, model
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The executed corpus of the single release this build consumes: the only source of schema bytes
-#: the guard derives from. The 5.0.0 authority has no caller-supplied root, so this is the root.
+#: the guard derives from. The 6.0.0 authority has no caller-supplied root, so this is the root.
 CONTRACT = authority.CONTRACT
 #: The normative-document mirror the same record pins under `documented_paths`. It is the only
 #: home of `specification/core.md`, whose primitive and named-kind tables two derivations walk.
@@ -93,7 +93,7 @@ PATTERN_CONSTANTS = {
 }
 
 #: The pinned range-endpoint lexicon, quoted so a change to the schema pattern is a visible edit
-#: to this register rather than a silently different comparison. In 5.0.0 the range item is a
+#: to this register rather than a silently different comparison. In 6.0.0 the range item is a
 #: `$ref` to `$defs/exactEndpoint`, whose pattern refuses signed zero, a redundant trailing
 #: fractional zero and a denominator of one lexically rather than by semantics.
 RANGE_PATTERN_PIN = (r"^(?:0|-?[1-9][0-9]*|-?(?:0|[1-9][0-9]*)\.[0-9]*[1-9]"
@@ -146,7 +146,7 @@ def _seq(value):
 def _admitted(node, where: str) -> tuple[str, ...]:
     """The literal vocabulary a grammar slot admits, as an `enum` or as a single `const`.
 
-    5.0.0 narrows `member.oneOf[property].access` from an enum to `const: "read"`, so a walker that
+    6.0.0 narrows `member.oneOf[property].access` from an enum to `const: "read"`, so a walker that
     only read `enum` would call a still-declared literal unlocable. A slot stating neither is
     refused rather than read as an empty vocabulary, which is the vacuous pass this must not become.
     """
@@ -469,7 +469,7 @@ class SchemaSourceTests(PinnedSource):
 
     def test_the_executed_corpus_holds_exactly_one_pinned_copy_of_the_schema_directory(self):
         # The pre-consolidation candidate vectors carried a second committed copy of these schemas
-        # and this leg compared the two byte for byte; that tree is gone and the 5.0.0 reader fixes
+        # and this leg compared the two byte for byte; that tree is gone and the 6.0.0 reader fixes
         # one root, so the claim is retargeted to the census that survives it: the `schemas/`
         # directory on disk equals the record's `schemas/` census path for path, each row's byte
         # length matches the file, and the prose mirror carries no competing copy. Adding, dropping,
@@ -746,7 +746,7 @@ class PatternConstantTests(PinnedSource):
     def test_the_lexicon_patterns_admit_nothing_the_schema_refuses(self):
         items = _at(self.docs["interface"], "$defs", "namedType", "oneOf", 0, "properties",
                     "range", "items", where="interface.range")
-        # 5.0.0 declares the endpoint lexicon once, at `$defs/exactEndpoint`, and points the range
+        # 6.0.0 declares the endpoint lexicon once, at `$defs/exactEndpoint`, and points the range
         # item at it by `$ref`; following the ref keeps the pin on the grammar the validator applies
         # rather than on a copy of it.
         schema = self.docs["interface"]
@@ -771,7 +771,7 @@ class PatternConstantTests(PinnedSource):
                                        f"pattern refuses: ZARC would accept a document it cannot "
                                        f"validate")
         self.assertGreaterEqual(len(accepted), 12, accepted)
-        # The narrowing is deliberate and it is enumerated, not assumed. The 5.0.0 lexicon already
+        # The narrowing is deliberate and it is enumerated, not assumed. The 6.0.0 lexicon already
         # refuses signed zero, a redundant trailing fractional zero and a denominator of one, so the
         # only form the grammar lexes that `exact_value` still refuses is the unreduced rational.
         # If either side changes, this tuple stops matching and the reason has to be re-stated.
@@ -924,7 +924,7 @@ class MutationControlTests(PinnedSource):
 
     def test_the_unmodified_pinned_bytes_rederive_from_a_temp_tree_too(self):
         # Proves the derivation reads the tree rather than a constant baked into this file. The
-        # 5.0.0 reader fixes its own root, so the relocation is done by pointing the module's root
+        # 6.0.0 reader fixes its own root, so the relocation is done by pointing the module's root
         # at a copy: the record still gates the digests, and every artifact has to re-verify there.
         with tempfile.TemporaryDirectory(prefix="zarc-oaif6-model-") as work:
             mirror = Path(work) / "contract"

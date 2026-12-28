@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Score ZARC's canonical core against the OAIF 5.0.0 corpus held in this package.
+"""Score ZARC's canonical core against the OAIF 6.0.0 corpus held in this package.
 
 This is the in-tree successor to the sibling-checkout observation in
 `tests/test_oaif2_conformance_corpus.py`. That file reads upstream's vectors from a neighbouring

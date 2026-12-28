@@ -156,7 +156,7 @@ class VersionAuthority(unittest.TestCase):
 
         Why an exemption exists at all: `conformance/manifest.json`, vendored verbatim under
         `contract/`, states `profile_version` 4.0.0 on the canonicalisation-profile axis, while
-        the release axis three lines above it states 5.0.0. The collision with our release
+        the release axis three lines above it states 6.0.0. The collision with our release
         number is upstream's, not a second declaration of ours, and the module docstring says
         wire-format and schema tokens must stay verbatim. Reading both documents here is what
         keeps that from becoming a place to hide a real product version.

@@ -250,7 +250,7 @@ class PostureTests(unittest.TestCase):
         self.assertEqual(report["projection_qualified"], "NOT_QUALIFIED")
         self.assertEqual(report["consumer_cutover"], "NOT_AUTHORIZED")
         self.assertEqual(report["acceptance"], "NOT RUN")
-        self.assertEqual(report["contract_release"], "5.0.0")
+        self.assertEqual(report["contract_release"], "6.0.0")
         self.assertEqual(report["contract_format"], "oaif/3.0.0")
         self.assertEqual(report["edition"], "ISO 11898-1:2015")
 

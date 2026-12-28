@@ -2,7 +2,7 @@
 """The WP13 recount of the pinned reference corpus, pinned a second time -- in this file.
 
 `docs/governance/oaif6-reference-corpus-census-2026-12-28.json` records how many cases the vendored
-OAIF 5.0.0 corpus actually carries and which of them ZARC executes. `oaif6_corpus_census --check`
+OAIF 6.0.0 corpus actually carries and which of them ZARC executes. `oaif6_corpus_census --check`
 recomputes it from the bytes. These tests hold the same line from the other side: the census itself is
 checked against an independent re-derivation, so a tool bug cannot certify a record the bytes do not
 support.
@@ -10,7 +10,7 @@ support.
 The point of the file is not the numbers, it is that they are not assumptions. The mandate said
 "Recount at source"; three of the tests here change the source in a throwaway copy and show the count
 moves and the check fails, which is the only proof that a passing check means anything. Nothing in this
-module asserts conformance, admission or approval: a count is a denominator, and OAIF 5.0.0 remains a
+module asserts conformance, admission or approval: a count is a denominator, and OAIF 6.0.0 remains a
 CANDIDATE with release authorization NOT_GRANTED.
 """
 from __future__ import annotations

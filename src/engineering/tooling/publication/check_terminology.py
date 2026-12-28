@@ -30,9 +30,9 @@ REGISTER_QUOTE_KEY = "ZL-ZR-GH-1208-C14"
 # ZARC style choice, so it is retained with the same blob-bound treatment as a verbatim
 # quotation. Editing an imported file changes its blob, voids the retention and gates.
 VENDOR_MANIFEST_SCHEMA = "zarc.oaif-vendor-subset/2.0.0"
-# The pinned OAIF 5.0.0 vendoring carries its own index over both surfaces it writes: the
+# The pinned OAIF 6.0.0 vendoring carries its own index over both surfaces it writes: the
 # executed bytes under `src/engineering/integration/oaif/contract/` and the normative prose
-# mirror under `docs/upstream/oaif-5.0.0/`. Each is emitted by
+# mirror under `docs/upstream/oaif-6.0.0/`. Each is emitted by
 # `engineering.tooling.verification.oaif6_vendor`, which refuses a dirty source checkout, so an
 # index is only as trustworthy as that generator and the authority record beside it.
 CANDIDATE_VENDOR_SCHEMA = "zarc.oaif-upstream-vendor-manifest/1"
@@ -40,7 +40,7 @@ CANDIDATE_VENDOR_SCHEMA = "zarc.oaif-upstream-vendor-manifest/1"
 # tool's shape is ignored rather than trusted.
 VENDOR_INDEXES = {
     "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json": VENDOR_MANIFEST_SCHEMA,
-    "docs/upstream/oaif-5.0.0/VENDOR-MANIFEST.json": CANDIDATE_VENDOR_SCHEMA,
+    "docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json": CANDIDATE_VENDOR_SCHEMA,
 }
 # The single OAIF authority record and the corpus it binds, read as a second index shape.
 # The three identity values below are the release axes `authority.py` refuses anything else
@@ -840,7 +840,7 @@ def vendored_bytes(source):
         except (OSError, ValueError):
             record = None
         if isinstance(record, dict) and record.get("source_repository") == "zarc-labs/OAIF" \
-                and record.get("release") == "5.0.0" and record.get("format") == "oaif/3.0.0":
+                and record.get("release") == "6.0.0" and record.get("format") == "oaif/3.0.0":
             rows = record.get("files")
             if isinstance(rows, dict):
                 for rel, row in rows.items():

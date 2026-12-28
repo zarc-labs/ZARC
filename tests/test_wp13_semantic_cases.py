@@ -2,14 +2,14 @@
 """WP13 paired-acceptance leg one: the pinned semantic-case corpus, executed.
 
 `contract/conformance/semantic-cases.json` ships 38 cases with published verdicts inside the
-digest-pinned OAIF 5.0.0 bytes (the pin is `authority.json` and the corpus digests enforced by
+digest-pinned OAIF 6.0.0 bytes (the pin is `authority.json` and the corpus digests enforced by
 `tests/test_oaif_canonical_core.py` and `tests/test_oaif6_conformance_corpus.py`). Before this
 file no ZARC test scored them: the only references in the tree were the vendor list
 (`src/engineering/tooling/verification/oaif6_vendor.py:83-85`), a crosscheck comment and an
 array-refusal census entry. Every expectation below is read from those bytes at run time;
 nothing here is regenerated from the implementation under test.
 
-Posture: OAIF 5.0.0 is `CANDIDATE_INTEGRATION` (`authority.json`), production default
+Posture: OAIF 6.0.0 is `CANDIDATE_INTEGRATION` (`authority.json`), production default
 untouched; scoring the published cases proves reading fidelity and refusal behaviour only -- it
 admits nothing and qualifies nothing (`conformance_claim` disclaimers live in the modules).
 

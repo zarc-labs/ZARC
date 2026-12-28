@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Review a declared zonal deployment against the architecture-class register.
 
-This is the enforcement OAIF 5.0.0 assigns to the consumer: `governance/enforcement.json` marks
+This is the enforcement OAIF 6.0.0 assigns to the consumer: `governance/enforcement.json` marks
 `OAIF2-086` and `OAIF2-087` as `EXTERNAL`, and those clauses are what a placement reviewer must
 actually decide. It reads a declared deployment, never deploys one, and it grants nothing.
 

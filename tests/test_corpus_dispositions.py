@@ -2,7 +2,7 @@
 """The disposition half of the corpus recount: what ZARC actually executed, and who says so.
 
 `docs/governance/oaif6-reference-corpus-census-2026-12-28.json` marks every case of the pinned OAIF
-5.0.0 reference corpus PRODUCT-EXECUTED, UPSTREAM-ONLY-GOVERNANCE, UNSUPPORTED or NOT-APPLICABLE. The
+6.0.0 reference corpus PRODUCT-EXECUTED, UPSTREAM-ONLY-GOVERNANCE, UNSUPPORTED or NOT-APPLICABLE. The
 mandate's rule behind those labels is blunt: an upstream validator pass is never product evidence, so a
 row that claims the label owes the file:line of a ZARC test that executes it.
 

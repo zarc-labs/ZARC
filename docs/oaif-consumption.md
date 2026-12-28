@@ -13,19 +13,23 @@ consumer refuses instead of choosing one of them.
 
 | Field | Value |
 | --- | --- |
-| release | `5.0.0` |
+| release | `6.0.0` |
 | interface format | `oaif/3.0.0` |
 | canonicalisation profile | `oaif-canonical-json/1` at profile version `4.0.0` |
-| upstream source | `zarc-labs/OAIF` at `f449a2425` (full SHA, tree and per-file digests in `authority.json`) |
+| upstream candidate version | `5.0.0` (upstream's own `governance/release-gates.json`, byte-identical at both pinned revisions) |
+| upstream source | `zarc-labs/OAIF` at `8db91c4f0` (full SHA, tree and per-file digests in `authority.json`) |
 | record status | `CANDIDATE_INTEGRATION` |
-| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 134 paths and 637,250 bytes; the record itself carries 124 file entries |
-| normative-document mirror | `docs/upstream/oaif-5.0.0/`, integrity fixed by its `VENDOR-MANIFEST.json` |
+| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 162 paths and 957,768 bytes; the record itself carries 138 file entries |
+| normative-document mirror | `docs/upstream/oaif-6.0.0/`, integrity fixed by its `VENDOR-MANIFEST.json` |
 
-The three edition identities are deliberately distinct and must not be unified. `5.0.0` is the
-release, `oaif/3.0.0` is the interface format the specification declares literally, and
-`4.0.0` is the canonicalisation profile version. OAIF's most recent published Git release tag is
-`v4.0.0`; the revision ZARC pins is later than that tag and is not itself a published tag, so this
-consumption is of a pinned source revision, not of a release artefact.
+The four edition identities are deliberately distinct and must not be unified. `6.0.0` is the
+pinned release, `oaif/3.0.0` is the interface format the specification declares literally,
+`4.0.0` is the canonicalisation profile version, and the `5.0.0` in upstream's own release-gates
+record is that repository's *candidate* version, not this consumption's release. OAIF publishes a
+Git tag `v6.0.0` at `b78f38651`, which is 4 commits behind the revision ZARC pins: the pinned
+`8db91c4f0` adds the verifier-main pin and two edition-6 bundle artefacts that the candidate layer
+consumes. So this consumption is of a pinned source revision that is later than the published tag,
+not of the tag itself.
 
 The upstream record's own state is carried through unchanged: normative admission `NOT_APPROVED`,
 rights clearance `NOT_RECORDED`, release authorization `NOT_GRANTED`, independent review `NOT_RUN`,

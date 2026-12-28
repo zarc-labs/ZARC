@@ -2,7 +2,7 @@
 """Score the two published legs that the declaration path cannot reach.
 
 `contracts.validate_declaration` is the admission route for a *contract declaration*: an
-interface, value, binding, binding-catalog, composition or review-payload document. The OAIF 5.0.0
+interface, value, binding, binding-catalog, composition or review-payload document. The OAIF 6.0.0
 corpus also carries a release-gate record under the format token
 ``oaif.contract-release/1``, and its own binding scenarios turn on whether the contract a binding
 pins is the contract that was reviewed. Neither question is a declaration-kind question, so neither

@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 659 |
-| of those, under `tests/` | 613 |
+| `test_*.py` files in the tree | 669 |
+| of those, under `tests/` | 623 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 289 |
-| suites whose only command is the aggregate Python campaign | 269 |
+| suites reached by exactly one command | 299 |
+| suites whose only command is the aggregate Python campaign | 279 |
 | suites with no CI command | 1 |
 | CI source files parsed | 132 |
 
@@ -135,6 +135,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_e04_project_identity.py` | 1 | 0 | 1 |
 | `tests/test_e06_lifecycle_campaign.py` | 1 | 0 | 1 |
 | `tests/test_e07_reference_host.py` | 1 | 0 | 1 |
+| `tests/test_edition6_candidate.py` | 1 | 0 | 1 |
 | `tests/test_execution_benchmark_report.py` | 1 | 0 | 1 |
 | `tests/test_execution_evidence.py` | 1 | 0 | 1 |
 | `tests/test_experience_browser.py` | 1 | 0 | 1 |
@@ -144,7 +145,15 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_gate_diagnostics.py` | 1 | 0 | 1 |
 | `tests/test_gate_restoration.py` | 1 | 0 | 1 |
 | `tests/test_generate_test_command_map.py` | 1 | 0 | 1 |
+| `tests/test_genesis_capture.py` | 1 | 0 | 1 |
+| `tests/test_genesis_command_surface.py` | 1 | 0 | 1 |
+| `tests/test_genesis_deployment.py` | 1 | 0 | 1 |
+| `tests/test_genesis_diagnostics.py` | 1 | 0 | 1 |
+| `tests/test_genesis_network_launch.py` | 1 | 0 | 1 |
+| `tests/test_genesis_network_session.py` | 1 | 0 | 1 |
+| `tests/test_genesis_refusal_texts.py` | 1 | 0 | 1 |
 | `tests/test_genesis_scenario.py` | 1 | 0 | 1 |
+| `tests/test_genesis_virtual_replacement.py` | 1 | 0 | 1 |
 | `tests/test_governance_review.py` | 1 | 0 | 1 |
 | `tests/test_h0_reconciliation.py` | 1 | 0 | 1 |
 | `tests/test_header_status_surface.py` | 1 | 1 | 0 |
@@ -188,6 +197,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_outreach_gate.py` | 1 | 1 | 0 |
 | `tests/test_overview_claims.py` | 1 | 0 | 1 |
 | `tests/test_owner_decisions.py` | 1 | 1 | 0 |
+| `tests/test_p01_interactive.py` | 1 | 0 | 1 |
 | `tests/test_package_layering.py` | 1 | 1 | 0 |
 | `tests/test_physical_sourcing_inventory.py` | 1 | 1 | 0 |
 | `tests/test_portal_claims.py` | 1 | 1 | 0 |

@@ -540,6 +540,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_edition6_candidate.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_execution_benchmark_report.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -585,7 +590,47 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_genesis_capture.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_command_surface.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_deployment.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_diagnostics.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_network_launch.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_network_session.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_refusal_texts.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_genesis_scenario.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_virtual_replacement.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -803,6 +848,11 @@
     "tests/test_owner_decisions.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_p01_interactive.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_package_layering.py": {
@@ -3629,6 +3679,9 @@
     "tests/test_e07_reference_host.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_edition6_candidate.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_execution_benchmark_report.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3658,7 +3711,31 @@
     "tests/test_generate_test_command_map.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_genesis_capture.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_command_surface.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_deployment.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_diagnostics.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_network_launch.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_network_session.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_refusal_texts.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_genesis_scenario.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_virtual_replacement.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_governance_review.py": [
@@ -3806,6 +3883,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-approval-vocabulary.yml (module)",
       ".github/workflows/verify-architecture.yml (module)"
+    ],
+    "tests/test_p01_interactive.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_package_layering.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
@@ -4095,11 +4175,11 @@
   "totals": {
     "ci_source_files": 132,
     "discovery_rules": 53,
-    "suites": 659,
-    "suites_only_in_aggregate_campaign": 269,
-    "suites_under_tests": 613,
+    "suites": 669,
+    "suites_only_in_aggregate_campaign": 279,
+    "suites_under_tests": 623,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 289
+    "suites_with_one_executor": 299
   },
   "uncovered_unexempt": []
 }

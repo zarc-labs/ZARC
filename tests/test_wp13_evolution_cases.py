@@ -2,7 +2,7 @@
 """WP13 paired-acceptance leg two: the pinned OAIF2-084 evolution cases, executed.
 
 `contract/conformance/evolution-cases.json` publishes seven before/after pairs with expected
-change lists and change classes (clause OAIF2-084), inside the digest-pinned 5.0.0 bytes. The
+change lists and change classes (clause OAIF2-084), inside the digest-pinned 6.0.0 bytes. The
 expected values below are read from those pinned bytes, never recomputed from the implementation
 being graded. The corpus-derived rules in this module fit 7/7 cases (EV-6 shows removal dominates
 an addition, EV-7 shows a different identity is refused as evolution), and the census tests fail if

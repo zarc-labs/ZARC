@@ -59,7 +59,7 @@ SUPPORTED_KEYWORDS = frozenset(
 #: validator.
 ANNOTATION_KEYWORDS = frozenset({"$comment", "default", "description", "title"})
 
-#: Vendor-extension members the pinned OAIF 5.0.0 schemas actually declare. Draft 2020-12
+#: Vendor-extension members the pinned OAIF 6.0.0 schemas actually declare. Draft 2020-12
 #: assigns an unrecognised keyword no assertion meaning, so these carry the same posture as
 #: `ANNOTATION_KEYWORDS`: accepted, carried, never enforced.
 #:
@@ -71,7 +71,7 @@ ANNOTATION_KEYWORDS = frozenset({"$comment", "default", "description", "title"})
 #: `tests/test_oaif_validate_keywords.py` re-derives this set from the vendored schema bytes and
 #: fails on drift in both directions, so the list cannot quietly grow stale in either direction.
 #: Measured at the pinned commit: both appear once, at the root of
-#: `schemas/interface.schema.json`, and no 5.0.0 specification text gives either a constraint.
+#: `schemas/interface.schema.json`, and no 6.0.0 specification text gives either a constraint.
 UPSTREAM_EXTENSION_KEYWORDS = frozenset({"x-oaif-grammar-identity", "x-oaif-normative-status"})
 
 _PRIMITIVES = {

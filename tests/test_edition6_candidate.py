@@ -1648,7 +1648,7 @@ class ModuleClaimTests(RefusalTestCase):
 
     def test_the_module_does_not_reference_the_edition_5_authority_surface(self):
         for marker in ("from engineering", "import engineering", "release_gates",
-                       "docs/upstream", "oaif-5.0.0"):
+                       "docs/upstream", "oaif-6.0.0"):
             self.assertNotIn(marker, self.source)
 
     def test_the_module_ships_no_redistributed_upstream_bytes(self):
@@ -1758,7 +1758,12 @@ class ModuleClaimTests(RefusalTestCase):
                           "src/engineering/tooling/verification/oaif6_can_binding.py",
                           "src/engineering/tooling/verification/oaif6_candidate.py"], importers,
                          f"unexpected importers: {importers}")
-        self.assertEqual(["src/engineering/simulation/oaif6_can_binding.py"], prose,
+        # The second prose-only mention is the vendor generator: it cites `edition6_candidate
+        # ._SPEC_FILES` and `GENESIS_PIN` as the measured reason each edition-6 path is classified
+        # executed rather than documented. It names the candidate to explain a decision; it does not
+        # read it, so it stays prose and the import census below is untouched.
+        self.assertEqual(["src/engineering/simulation/oaif6_can_binding.py",
+                          "src/engineering/tooling/verification/oaif6_vendor.py"], prose,
                          f"unexpected prose-only mentions: {prose}")
         # The candidate is reachable as a product command surface now, which is what the wiring was
         # for: exactly these three catalogued commands. The claim that survives -- and which the old
@@ -1772,21 +1777,39 @@ class ModuleClaimTests(RefusalTestCase):
         # candidate-agnostic `engineering.simulation.oaif6_can_binding`, listed as prose above and
         # deliberately outside this layer.
         from engineering.tooling.catalog import TOOLS
+        # Census by edition prefix AND by the retired one. Filtering only on the current release's
+        # spelling is how this claim would have gone blind: at 5.0.0 the two generator rows were
+        # `oaif5_vendor` and `oaif5_corpus_census`, so they sat outside this filter and the exact set
+        # below read as though the edition-6 surface had three rows. After the carrier rename they
+        # appear -- and a row must never be reachable merely because its name changed.
+        self.assertEqual(set(), {name for name in TOOLS if name.startswith("oaif5_")},
+                         "a row still carries the retired release in its name")
         rows = {name: tool for name, tool in TOOLS.items() if name.startswith("oaif6_")}
-        self.assertEqual({"oaif6_candidate", "oaif6_can_binding", "oaif6_data_projection"}, set(rows),
+        self.assertEqual({"oaif6_candidate", "oaif6_can_binding", "oaif6_data_projection",
+                          "oaif6_corpus_census", "oaif6_vendor"}, set(rows),
                          "the oaif6 command surface changed: re-verify GEN-WP-04 section 3")
-        self.assertTrue(all(tool.domain == "oaif" and tool.executable for tool in rows.values()),
-                        f"catalog rows drifted from the reviewed oaif-domain forwards: {rows}")
-        self.assertEqual({"engineering.tooling.verification.oaif6_candidate",
-                          "engineering.tooling.verification.oaif6_can_binding",
-                          "engineering.tooling.verification.oaif6_data_projection"},
-                         {tool.module for tool in rows.values()},
-                         "a forward stopped being the thin wrapper its row names")
+        # The three demonstration forwards are product commands; the vendor and the corpus census are
+        # verification forwards, because a command surface must not ship the generator that rewrites
+        # the authority it reads.
+        self.assertEqual({"oaif6_candidate", "oaif6_can_binding", "oaif6_data_projection",
+                          "oaif6_corpus_census"},
+                         {name for name, tool in rows.items() if tool.domain == "oaif"},
+                         f"an oaif6 row changed domain without review: {rows}")
+        for name, tool in rows.items():
+            self.assertTrue(tool.executable, f"{name} stopped being an executable forward: {tool}")
+            self.assertEqual(f"engineering.tooling.verification.{name}", tool.module,
+                             f"{name} stopped being the thin wrapper its row names")
+        # The layer a runtime package must never reach, transitively: the candidate and its two
+        # product surfaces, their three tooling forwards, and now the two generators. Vendoring and
+        # recounting are build-time acts; nothing in services, platform, the local exchange or the
+        # pipeline may pull them in at runtime.
         layer = {"engineering.integration.oaif.edition6_candidate",
                  "engineering.integration.oaif.edition6_data_projection",
                  "engineering.tooling.verification.oaif6_candidate",
                  "engineering.tooling.verification.oaif6_can_binding",
-                 "engineering.tooling.verification.oaif6_data_projection"}
+                 "engineering.tooling.verification.oaif6_data_projection",
+                 "engineering.tooling.verification.oaif6_vendor",
+                 "engineering.tooling.verification.oaif6_corpus_census"}
         runtime = ("engineering.services", "engineering.platform", "engineering.local_exchange",
                    "engineering.pipeline")
 

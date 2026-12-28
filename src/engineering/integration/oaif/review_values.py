@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Evaluate one portable review value against the contract member it names.
 
-The OAIF 5.0.0 profile devotes `specification/review-values.md` to this question and the pinned
+The OAIF 6.0.0 profile devotes `specification/review-values.md` to this question and the pinned
 release ships a semantic case pair (``R11``) whose published verdicts are decided here and nowhere
 else in this package. Before this module, the only thing in ZARC that could tell a float32 bit
 pattern from a stray word was a rule written inside the acceptance suite, which is the arrangement
