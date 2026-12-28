@@ -273,10 +273,16 @@ def guard_evidence_slot(transcript, slot):
 
 
 def slot_matrix():
-    """The whole guard as data, so a report can print it and a test can pin it."""
+    """The whole guard as data, so a report can print it and a test can pin it.
+
+    The refusal token is keyed on the slot, not on the admitted-mode list. `SLOT_ADMISSION` maps
+    `live_demonstration` to `("live",)` a few lines above, so a guard of the form "this slot does not
+    admit live" is false for it by construction and the token could never be emitted. The token names
+    the substitution the mandate forbids, which is a property of the protected slot.
+    """
     return {slot: {"admits": list(modes),
                    "refusal": ("RECORDED_IS_NOT_LIVE_EVIDENCE"
-                               if "live" not in modes and slot == "live_demonstration" else None)}
+                               if slot == "live_demonstration" else None)}
             for slot, modes in SLOT_ADMISSION.items()}
 
 
