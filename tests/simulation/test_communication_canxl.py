@@ -13,6 +13,16 @@ class CanXLTests(unittest.TestCase):
         expected = struct.pack('=IBBHI', 1, 0x80, 2, 1, 3) + b'x'
         self.assertEqual(encode(Frame(1, 2, 3, b'x')), expected)
 
+    def test_vcid_linux_uapi_vector(self):
+        raw = struct.pack('=IBBHI', 0x00a507ff, 0x80, 2, 1, 3) + b'x'
+        f = Frame(0x7ff, 2, 3, b'x', vcid=0xa5)
+        self.assertEqual(encode(f), raw)
+        self.assertEqual(decode(raw), f)
+        with self.assertRaises(ValueError):
+            encode(Frame(1, 2, 3, b'x', vcid=256))
+        with self.assertRaises(ValueError):
+            decode(struct.pack('=IBBHI', 0x01000001, 0x80, 2, 1, 3) + b'x')
+
     def test_refusals(self):
         for f in (Frame(True, 0, 0, b'x'), Frame(2048, 0, 0, b'x'),
                   Frame(0, 256, 0, b'x'), Frame(0, 0, -1, b'x'),

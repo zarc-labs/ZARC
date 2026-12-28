@@ -59,5 +59,15 @@ class ArxmlReferenceTests(unittest.TestCase):
     def test_no_references_not_run(self):
         self.assertEqual(inspect_references({"a": interface()})["literal_reference_check"], "NOT RUN")
 
+    def test_selected_nested_data_element_reference(self):
+        target = document('<SENDER-RECEIVER-INTERFACE><SHORT-NAME>I</SHORT-NAME>'
+                          '<DATA-ELEMENTS><VARIABLE-DATA-PROTOTYPE><SHORT-NAME>Speed</SHORT-NAME>'
+                          '</VARIABLE-DATA-PROTOTYPE></DATA-ELEMENTS></SENDER-RECEIVER-INTERFACE>')
+        source = component("/P/I/Speed", "VARIABLE-DATA-PROTOTYPE")
+        result = inspect_references({"source": source, "target": target})
+        self.assertEqual(result["references"][0]["status"], "MATCH")
+        self.assertEqual(result["targets"]["/P/I/Speed"]["kind"], "VARIABLE-DATA-PROTOTYPE")
+
+
 if __name__ == "__main__":
     unittest.main()

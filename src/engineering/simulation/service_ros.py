@@ -60,14 +60,29 @@ class ROSAdapter(IncarnationClient):
     def __init__(self, domain, service):
         super().__init__()
         self.context, self.node, self.Exchange, self.executor = node_for(domain)
-        self.binding = self.node.create_client(self.Exchange, service)
         self.failed = False
+        self.closed = False
+        try:
+            self.binding = self.node.create_client(self.Exchange, service)
+        except BaseException:
+            self.executor.shutdown(timeout_sec=2)
+            self.node.destroy_node()
+            self.context.shutdown()
+            raise
 
     def close(self):
-        self.node.destroy_client(self.binding)
-        self.executor.shutdown(timeout_sec=2)
-        self.node.destroy_node()
-        self.context.shutdown()
+        if self.closed:
+            return
+        self.closed = self.failed = True
+        self.incarnation = self.epoch = None
+        try:
+            self.node.destroy_client(self.binding)
+        finally:
+            try:
+                self.executor.shutdown(timeout_sec=2)
+            finally:
+                self.node.destroy_node()
+                self.context.shutdown()
 
     def _exchange(self, request):
         if self.failed:
@@ -82,4 +97,12 @@ class ROSAdapter(IncarnationClient):
             self.binding.remove_pending_request(future)
             self.failed = True
             raise TimeoutError('ROS response unknown; no retry')
-        return decode(future.result().response_json.encode())
+        response = future.result()
+        if response is None:
+            self.failed = True
+            raise RuntimeError('ROS response unavailable; no retry')
+        value = decode(response.response_json.encode())
+        if type(value.get('ok')) is not bool:
+            self.failed = True
+            raise ValueError('invalid ROS fixture reply status')
+        return value

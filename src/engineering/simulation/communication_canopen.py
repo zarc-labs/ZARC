@@ -64,6 +64,28 @@ class Monitor:
         return Observation(state, generation, age)
 
 
+@dataclass(frozen=True)
+class PdoSample:
+    node: int
+    generation: int
+    tick: int
+    value: int
+
+
+def observe_tpdo1(monitor, identifier, payload, tick):
+    """Selected predefined TPDO1 mapping of an unsigned little-endian 16-bit value."""
+    if type(monitor) is not Monitor:
+        raise ValueError('heartbeat monitor required')
+    integer(identifier, 0x181, 0x1ff)
+    if type(payload) is not bytes or len(payload) != 2:
+        raise ValueError('unsupported TPDO1 mapping')
+    node = identifier - 0x180
+    state = monitor.status(node, tick)
+    if state.state != 'OPERATIONAL':
+        raise ValueError('PDO outside operational heartbeat')
+    return PdoSample(node, state.generation, tick, int.from_bytes(payload, 'little'))
+
+
 def exchange_virtual():
     """Observe synthetic heartbeat and TPDO on two dedicated virtual CAN sockets."""
     import socket
@@ -100,9 +122,7 @@ def exchange_virtual():
             observation = monitor.observe(identifier, data, tick)
             observations.append(observation.state)
         identifier, data = receive(0x181, b'\x34\x12')
-        if identifier != 0x181 or len(data) != 2 or monitor.status(1, 4).state != 'OPERATIONAL':
-            raise ValueError('PDO outside selected node state or mapping')
-        value = int.from_bytes(data, 'little')
+        value = observe_tpdo1(monitor, identifier, data, 4).value
         observations.append(monitor.status(1, 103).state)
         identifier, data = receive(0x701, b'\x00')
         restart = monitor.observe(identifier, data, 104)

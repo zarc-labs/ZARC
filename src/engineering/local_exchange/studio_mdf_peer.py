@@ -43,12 +43,24 @@ def check_channels(channels, reader):
         rec.require(getattr(values.dtype, "kind", None) in ("i", "u", "b") and
                     values.ndim == timestamps.ndim == 1 and len(values) == len(timestamps) == len(expected),
                     "MDF scalar type or sample count mismatch")
+        previous = None
         for value, stamp, row in zip(values, timestamps, expected):
+            rec.require(previous is None or float(stamp) > previous,
+                        "MDF master timestamps must strictly increase")
+            previous = float(stamp)
             rec.require(int(value) == int(row["value"]) and math.isfinite(float(stamp)) and
                         math.isclose(float(stamp), row["tick"] / 1000, rel_tol=0, abs_tol=1e-8),
                         "MDF scalar or local timestamp mismatch")
         checked[signal] = {"samples": len(expected), "unit": channel["unit"], "master_unit": "s"}
     return checked
+
+
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        rec.require(key not in result, "Duplicate MDF manifest key")
+        result[key] = value
+    return result
 
 
 def verify(recording, folder):
@@ -60,7 +72,7 @@ def verify(recording, folder):
     with manifest_path.open("rb") as stream:
         raw = stream.read(1024 * 1024 + 1)
     rec.require(len(raw) <= 1024 * 1024, "MDF manifest too large")
-    manifest = json.loads(raw)
+    manifest = json.loads(raw, object_pairs_hook=_unique_pairs)
     rec.require(type(manifest) is dict and manifest.get("schema") in ("zarc.studio-mdf-candidate/1", "zarc.studio-mdf-candidate/2")
                 and manifest.get("version") == "4.10" and manifest.get("writer") == "asammdf==" + rec.MDF_PACKAGE
                 and manifest.get("clock") == "DEVICE_UPTIME_MS_TO_SECONDS"
@@ -92,6 +104,9 @@ def verify(recording, folder):
     reader = Mdf(str(path))
     checked = check_channels(channels, reader)
     rec.require(digest(path) == initial, "MDF file changed during verification")
+    with manifest_path.open("rb") as stream:
+        rec.require(not manifest_path.is_symlink() and stream.read(len(raw) + 1) == raw,
+                    "MDF manifest changed during verification")
     return {"schema": "zarc.studio-mdf-peer-check/1", "reader": PEER + "==" + installed,
             "writer": manifest["writer"], "mdf_sha256": initial, "manifest_sha256": hashlib.sha256(raw).hexdigest(),
             "recording_sha256": metadata["sha256"], "channels": checked,

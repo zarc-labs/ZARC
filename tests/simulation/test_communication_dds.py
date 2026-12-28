@@ -22,7 +22,7 @@ class DDSTests(unittest.TestCase):
     def test_native(self):
         subprocess.run([sys.executable, '-c',
                         'from engineering.simulation.communication_dds import exchange; '
-                        'assert exchange()["sample"] == (1, 1, 42)'],
+                        'assert exchange()["samples"] == [(1, 1, 42), (1, 2, 43), (2, 1, 44)]'],
                        check=True, timeout=15)
 
 
@@ -52,6 +52,12 @@ class BindingProfileTests(unittest.TestCase):
     def test_validation_refuses_declarations_beyond_the_admitted_binding(self):
         report = binding_profile()
         self.assertEqual(validate_profile_declaration(report), report)
+        bad = dict(report, configuration_sha256='0' * 64)
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
+        bad = dict(report, supported_features=report['supported_features'][:-1])
+        with self.assertRaises(ValueError):
+            validate_profile_declaration(bad)
         bad = dict(report, binding="OPEN_SIM")
         with self.assertRaises(ValueError):
             validate_profile_declaration(bad)

@@ -40,6 +40,19 @@ class J1939Tests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             validate_datagram(b'wrong', ('', 0, 0xef00, 0x80), data, **scope)
 
+    def test_wire_identifier_encoding(self):
+        from engineering.simulation.communication_j1939 import Observation, encode
+        for obs, wire in ((Observation(6, 0xef00, 0x2a, 0x81, b'ZARC'), 0x18ef812a),
+                          (Observation(6, 0xf123, 0x2a, None, b'x'), 0x18f1232a)):
+            self.assertEqual(encode(obs), (wire, obs.data))
+            self.assertEqual(decode(wire, obs.data), obs)
+        for bad in (Observation(6, 0xef81, 0x2a, 0x81, b'x'),
+                    Observation(6, 0xf123, 0x2a, 0x81, b'x'),
+                    Observation(8, 0xf123, 0x2a, None, b'x'),
+                    Observation(6, 0xef00, 0x2a, None, b'x')):
+            with self.assertRaises(ValueError):
+                encode(bad)
+
     def test_bounds(self):
         for identifier, data in ((True, b'x'), (0x80000000, b'x'),
                                  (-1, b'x'), (1, b''), (1, b'x' * 9)):
