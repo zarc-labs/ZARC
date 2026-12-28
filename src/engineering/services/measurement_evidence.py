@@ -62,7 +62,17 @@ OUT_OF_SCOPE_OPERATIONS = {
     "calibration_download": "transferring calibration to physical target hardware is outside this mandate",
     "clear_dtc_on_target": "clearing fault memory on a physical target is outside this mandate",
     "hardware_qualification": "independent hardware qualification is outside this mandate",
-    "real_vehicle_claim": "a real vehicle capability cannot be claimed from virtual evidence",
+    # Carries the canonical boundary clause like its siblings, because this dict is the one
+    # scope-boundary vocabulary every data service refuses through; the specific evidence law is
+    # kept with it, so nothing that the old text told the caller is lost. Governance states the
+    # boundary in these words for exactly this case: the interop ledger's claim refusal reads
+    # "Operating a real vehicle network is outside this mandate"
+    # (oaif6-interop-capability-ledger-2026-12-28.json:1645) and its tier ceiling law reads "No row
+    # may claim target behavior at any tier ... real targets are outside this mandate" (:62), and
+    # the studio operation matrix files this under ``not_in_scope_recorded`` while describing the
+    # boundary as "outside this mandate, per SHARED.md scope boundary" (:373, :381).
+    "real_vehicle_claim": "a real vehicle capability cannot be claimed from virtual evidence, which "
+                          "is outside this mandate",
 }
 
 
