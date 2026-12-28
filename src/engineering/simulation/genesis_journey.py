@@ -289,7 +289,7 @@ def validate_step_sequence(transcript):
     """
     require(type(transcript) is dict and transcript.get("schema") == TRANSCRIPT_SCHEMA,
             "transcript schema mismatch")
-    seen, previous = set(), -1
+    seen, previous, ordered = set(), -1, []
     for row in transcript.get("steps", []):
         require(type(row) is dict and row.get("step") in STEPS, "unknown stored journey step")
         step = row["step"]
@@ -307,7 +307,11 @@ def validate_step_sequence(transcript):
                     "stored recorded step lost its artifact pin: " + step)
         seen.add(step)
         previous = index
-    return sorted(seen)
+        ordered.append(step)
+    # Journey order, not alphabetical: this function's whole job is the ordering, and `report` builds
+    # `completed_steps` by walking STEPS for the same reason. Sorting the return value would hand the
+    # caller a list in the one order the module never uses.
+    return ordered
 
 
 def replay(transcript, *, from_step="inspect_contract", to_step="report"):
