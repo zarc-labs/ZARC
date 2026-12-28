@@ -1848,8 +1848,25 @@ class ModuleClaimTests(RefusalTestCase):
         # The second prose-only mention is the vendor generator: it cites `edition6_candidate
         # ._SPEC_FILES` and `GENESIS_PIN` as the measured reason each edition-6 path is classified
         # executed rather than documented. It names the candidate to explain a decision; it does not
-        # read it, so it stays prose and the import census below is untouched.
-        self.assertEqual(["src/engineering/simulation/oaif6_can_binding.py",
+        # read it, so it stays prose and the import census above is untouched.
+        # Three further prose entries arrived with the rest of the edition-6 family, each verified by
+        # reading its site, and none of them is an import:
+        #   `authority.py:562` is the `verifier_identity` docstring naming where the verifier tree
+        #     identity IS checked (3cc286ec); the record states the boundary, it does not read the
+        #     candidate, and the candidate is the one-way reader there.
+        #   `edition6_responsibility_map.py:85` is the `contract` row's `anchor=` value (92ede8c5):
+        #     the map's whole purpose is naming the module that owns a concept, so the candidate path
+        #     is load-bearing data in a record that imports nothing.
+        #   `edition6_timing_boundary.py:325` is the provenance comment stating which revision pins
+        #     the transcribed arithmetic (78c4f314); it cites `SPECIFICATION`/`VERIFIER` as names in
+        #     prose and reaches no object.
+        # GEN-TEST-B.md is not in this checkout, so its section 5 could not be re-read here; the
+        # importer list -- the scope-bearing half -- is unchanged, and this list stays an exact
+        # enumeration that fails on the next new reference.
+        self.assertEqual(["src/engineering/integration/oaif/authority.py",
+                          "src/engineering/integration/oaif/edition6_responsibility_map.py",
+                          "src/engineering/integration/oaif/edition6_timing_boundary.py",
+                          "src/engineering/simulation/oaif6_can_binding.py",
                           "src/engineering/tooling/verification/oaif6_vendor.py"], prose,
                          f"unexpected prose-only mentions: {prose}")
         # The candidate is reachable as a product command surface now, which is what the wiring was
