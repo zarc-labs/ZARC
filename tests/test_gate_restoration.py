@@ -468,8 +468,8 @@ class HeavyGateCapabilityTests(unittest.TestCase):
             "priority-execution-evidence-${{ github.run_id }}",
             "unsigned-review-and-discovery-inputs-${{ github.run_id }}",
             "oaif6-genesis-main-host-reference",
-        }, "this workflow's evidence artifacts are a closed set; a fourth or renamed one is a "
-           "review item, and dropping one silently un-gates the evidence it carries")
+        }, "this workflow's upload names are a closed set; a fourth or renamed one is a "
+           "review item, and dropping one silently removes an upload the gate was checking")
         for step in uploads:
             with self.subTest(name=step["with"]["name"]):
                 self.assertEqual(step["with"]["if-no-files-found"], "error")

@@ -34,7 +34,7 @@ jobs:
           touch "$capture"
           chmod 0644 "$capture"
           sudo -n chown "$ZARC_ADAPTIVE_CLIENT_UID" "$capture"
-          cmake -S src/engineering/platform/native_adaptive -B "$campaign/build" -DCMAKE_BUILD_TYPE=Release "-DZARC_ADAPTIVE_INCLUDE_DIRS=$ZARC_ADAPTIVE_INCLUDE_DIRS" "-DZARC_ADAPTIVE_LIBRARIES=$ZARC_ADAPTIVE_LIBRARIES" "-DZARC_NATIVE_CAPTURE=$capture" "-DZARC_NATIVE_NONCE=$nonce"
+          cmake -S src/engineering/platform/native-adaptive -B "$campaign/build" -DCMAKE_BUILD_TYPE=Release "-DZARC_ADAPTIVE_INCLUDE_DIRS=$ZARC_ADAPTIVE_INCLUDE_DIRS" "-DZARC_ADAPTIVE_LIBRARIES=$ZARC_ADAPTIVE_LIBRARIES" "-DZARC_NATIVE_CAPTURE=$capture" "-DZARC_NATIVE_NONCE=$nonce"
           cmake --build "$campaign/build" --parallel 2
           cp -p "$ZARC_ADAPTIVE_CLIENT_BIN" "$campaign/original"
           trap 'sudo -n "$ZARC_ADAPTIVE_RUNTIME_ROOT/run.sh" -s || true; cp -p "$campaign/original" "$ZARC_ADAPTIVE_CLIENT_BIN"' EXIT
@@ -45,4 +45,4 @@ jobs:
             if test -f "$capture" && grep -q '^ZARC_ADAPTIVE_COMPLETE$' "$capture"; then break; fi
             sleep 1
           done
-          python3 src/engineering/platform/native_adaptive/verify_capture.py "$capture" "$nonce"
+          python3 src/engineering/platform/native-adaptive/verify_capture.py "$capture" "$nonce"
