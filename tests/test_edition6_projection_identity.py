@@ -74,8 +74,11 @@ def stamp(**changes):
 
 
 def reading(value=True, **changes):
+    # `**changes` must reach the returned dict: every mutation-driven negative control below hands
+    # this helper the field it is tampering with, and a helper that drops it turns each of those
+    # controls into a call on a pristine reading.
     return {"value": value, "quality": "valid", "source_stamp": stamp(),
-            "acknowledged_losses": list(pinned_row()["loss"])}
+            "acknowledged_losses": list(pinned_row()["loss"]), **changes}
 
 
 def run_project(**changes):
@@ -139,13 +142,23 @@ class ObservationIdentityTests(unittest.TestCase):
     def test_sequence_and_timestamp_survive_as_exact_integers(self):
         # The stamp grammar is a decimal *string* up to int64; the identity must publish an integer, and
         # a value at the top of that range must not be rounded on the way through.
-        big = stamp(sequence="9007199254740992", timestamp_ns="9223372036854775807")
-        block = run_project(identity=GOOD_IDENTITY,
-                            reading=reading(True, source_stamp=big))["identity"]
+        #
+        # The sequence is one past 2**53, not equal to it: `assertGreater(..., 2**53)` below is the
+        # load-bearing half of this case -- a value that passes through a float64 comes back as
+        # 9007199254740992, exactly the boundary, so a literal AT 2**53 cannot tell an exact integer
+        # read from a rounded one. The prior vector was `9007199254740992`, which is 2**53 itself, so
+        # the two assertions could not both hold and the case could not pass as written.
+        big = stamp(sequence="9007199254740993", timestamp_ns="9223372036854775807")
+        record = run_project(identity=GOOD_IDENTITY, reading=reading(True, source_stamp=big))
+        block = record["identity"]
         self.assertIs(type(block["sequence"]), int)
-        self.assertEqual(block["sequence"], 9007199254740992)
+        self.assertEqual(block["sequence"], 9007199254740993)
         self.assertGreater(block["sequence"], 2**53, "must stay exact past the JSON safe-integer limit")
         self.assertTrue(block["sequence_held_as_exact_integer"])
+        # The other half of the case's name: the int64 timestamp must not be quietly rounded away on
+        # the way into the published record either.
+        self.assertEqual(record["source_stamp"]["timestamp_ns"], "9223372036854775807")
+        self.assertEqual(int(record["source_stamp"]["timestamp_ns"]), 2**63 - 1)
 
     def test_run_and_source_are_two_different_things(self):
         same = dict(GOOD_IDENTITY, run_id="central-guest")
