@@ -456,15 +456,25 @@ class HeavyGateCapabilityTests(unittest.TestCase):
         self.assertIn("raise SystemExit", audit)
 
     def test_priority_batch_evidence_fails_closed_when_absent(self):
-        # Both artifacts carried `if-no-files-found: error` before the withdrawal; a warning
-        # lets an empty evidence directory report green.
+        # Every artifact carried `if-no-files-found: error` before the withdrawal; a warning
+        # lets an empty evidence directory report green. The set is pinned by name rather than
+        # by count because the Genesis host campaign (85281d94) moved a third artifact into this
+        # workflow, and a bare count would have been the thing that broke instead of the fact
+        # that the new upload kept the fail-closed setting.
         document = load("verify-priority-batch.yml")
         uploads = [step for step in steps(document)
                    if str(step.get("uses", "")).startswith("actions/upload-artifact@")]
-        self.assertEqual(len(uploads), 2)
+        self.assertEqual({step["with"]["name"] for step in uploads}, {
+            "priority-execution-evidence-${{ github.run_id }}",
+            "unsigned-review-and-discovery-inputs-${{ github.run_id }}",
+            "oaif6-genesis-main-host-reference",
+        }, "this workflow's evidence artifacts are a closed set; a fourth or renamed one is a "
+           "review item, and dropping one silently un-gates the evidence it carries")
         for step in uploads:
             with self.subTest(name=step["with"]["name"]):
                 self.assertEqual(step["with"]["if-no-files-found"], "error")
+                self.assertIn("if", step, "an evidence upload must survive the step that failed")
+                self.assertEqual(str(step["if"]), "always()")
 
     def test_local_engineering_restores_demo_package_and_determinism(self):
         executed = commands(load("verify-local-engineering.yml"))
