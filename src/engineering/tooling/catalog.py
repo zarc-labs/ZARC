@@ -163,6 +163,13 @@ TOOLS = {
     "configuration_snapshot": Tool("evidence", "engineering.tooling.evidence.configuration_snapshot", True),
     "gap_analysis": Tool("evidence", "engineering.tooling.evidence.gap_analysis", True),
     "master_rtm": Tool("evidence", "engineering.tooling.evidence.master_rtm", True),
+    # The producer and checker for the in-tree CI-artifact digest manifest named by audit finding
+    # ZARC-REV-000003. `master_rtm` reads its output as the only source of an evidence binding for
+    # `requirements-to-evidence.csv`, so this is the route an executed hosted result takes into the
+    # RTM. `--check` verifies the committed rows against the tracked bytes and writes nothing; a
+    # record without a runner-supplied `--source` writes the truthful zero-binding state.
+    "ci_artifact_manifest": Tool("evidence", "engineering.tooling.evidence.ci_artifact_manifest",
+                                 True),
     "execution_evidence": Tool("evidence", "engineering.tooling.evidence.execution_evidence", True),
     "quality_measurements": Tool("evidence", "engineering.tooling.evidence.quality_measurements", True),
     "native_evidence": Tool("evidence", "engineering.tooling.evidence.native_evidence", True),
