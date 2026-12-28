@@ -850,6 +850,74 @@ def vendored_bytes(source):
     return out
 
 
+def vendor_roots():
+    """The directories a recognised vendor index mirrors upstream paths under.
+
+    Derived from the same data `vendored_bytes` reads, so a newly recognised index extends
+    citation coverage here without an edit, and no directory is exempted by name.
+    """
+    return sorted({manifest.rsplit("/", 1)[0] for manifest in VENDOR_INDEXES} | {AUTHORITY_CORPUS})
+
+
+def vendor_paths(source, vendored):
+    """Each path string a vendor index obliges the tree to write, with the blob pinning it.
+
+    A vendored file is named twice over: by its tracked destination under the vendor root, and
+    -- in the authority record, in the manifests and in the prose that cites the import -- by
+    the relative path upstream spells. Neither name can be written without the other appearing
+    as text, and a multi-word policy term can fall inside either one only because the scanner
+    folds a path separator to a space. So the tree is asked to cite paths it cannot reword.
+
+    Each form is returned only while its destination still carries the blob its own index
+    recorded, which is what makes this a pinned-upstream-name exemption rather than an ignore:
+    editing the imported bytes, renaming the file or dropping it from every recognised index
+    voids the citation and re-gates every line that cites it.
+    """
+    out = []
+    for rel in sorted(vendored):
+        if source.modes.get(rel) not in {b"100644", b"100755"}:
+            continue
+        try:
+            blob = source.read(rel)[0]
+        except (OSError, ValueError):
+            continue
+        if blob != vendored[rel]:
+            continue
+        forms = [rel]
+        for root in vendor_roots():
+            if rel.startswith(root + "/"):
+                forms.append(rel[len(root) + 1:])
+                break
+        out.extend((raw, blob) for raw in forms)
+    return out
+
+
+def citation_blob(line, pattern, citations):
+    """The pinned vendor path whose own text accounts for every match of this term on this line.
+
+    Each live citation is cut out of the raw line and the term is matched again against what is
+    left. The retention applies only when nothing survives that cut, so a line that also uses the
+    discouraged phrase as prose next to a pinned path keeps gating. A cut can only ever remove
+    words the pinned upstream path itself carries, which is what makes this narrower than ignoring
+    path-derived matches: the phrase stays in the report either way, with the path and blob named.
+    """
+    covered = sorted({(raw, blob) for raw, blob in citations if raw in line},
+                     key=lambda row: (-len(row[0]), row[0], row[1]))
+    if not covered:
+        return None
+    cut = line
+    for raw, _blob in covered:
+        cut = cut.replace(raw, "\x00")
+    if pattern.search(normalized(cut, preserve_commas=True)):
+        return None
+    for raw, blob in covered:
+        # Name the pinned path whose own text carries the phrase, not merely one that happens
+        # to share the line; longest first, so a full tracked path is named over its tail.
+        if pattern.search(normalized(raw, preserve_commas=True)):
+            return raw, blob
+    return None
+
+
 def historical_quotation(rel, line, entry, match, summary):
     """Recognize only the original summary's one mapped phrase, not other uses."""
     if (rel not in (REGISTER_ARCHIVE, REGISTER_CURRENT) or not summary
@@ -881,6 +949,10 @@ def gating_finding(finding):
         # Retained only while the path still carries the blob the vendor index recorded,
         # which is what makes this a vendored-name exemption rather than a path ignore.
         return not finding.get("source_blob")
+    if finding["action"] == "avoid" and finding.get("disposition") == "RETAIN_VENDOR_PATH_CITATION":
+        # Both halves are re-measured on every scan: the cited path must still be an index-listed
+        # vendor path at its recorded blob. A token carried in an old report names no authority.
+        return not (finding.get("source_blob") and finding.get("vendor_path"))
     return not (
         finding["action"] == "review"
         and finding.get("path") in (REGISTER_ARCHIVE, REGISTER_CURRENT)
@@ -913,6 +985,7 @@ def scan(root, revision="HEAD"):
     directories = sorted(descendants)
     with Revision(root, tree=(commit, paths, modes)) as source:
         vendored = vendored_bytes(source)
+        citations = vendor_paths(source, vendored)
         for rel in paths:
             path = root / rel
             try:
@@ -960,6 +1033,15 @@ def scan(root, revision="HEAD"):
                                 finding.update(disposition="RETAIN_INHERITED_VENDOR_BYTES",
                                                source_blob=blob,
                                                rationale="Byte-for-byte third-party import pinned by its vendor index; not a ZARC term choice",
+                                               reviewer=None, review_date=None)
+                            elif entry["action"] == "avoid" and citations and (
+                                    cited := citation_blob(line, pattern, citations)):
+                                # The phrase is a slice of a path the tree is pinned to carry, so
+                                # rewording it would misdescribe the upstream artifact it names.
+                                finding.update(disposition="RETAIN_VENDOR_PATH_CITATION",
+                                               vendor_path=cited[0], source_blob=cited[1],
+                                               rationale="Discouraged phrase falls inside an upstream path "
+                                                         "pinned by a vendor index blob; not a ZARC term choice",
                                                reviewer=None, review_date=None)
                             findings.append(finding)
                     value = normalized(line)
@@ -1118,6 +1200,10 @@ def main():
         elif finding.get("disposition") == "RETAIN_INHERITED_VENDOR_PATH":
             print(f"INHERITED PATH {finding['path']}:{finding['line']}: {finding['term']} "
                   f"retained as upstream path pinned to blob {finding['source_blob']}")
+        elif finding.get("disposition") == "RETAIN_VENDOR_PATH_CITATION":
+            print(f"INHERITED CITATION {finding['path']}:{finding['line']}: {finding['term']} "
+                  f"retained inside upstream path {finding['vendor_path']} pinned to blob "
+                  f"{finding['source_blob']}")
     # The UNRESOLVED dispositions assigned to context-review hits are part of the report;
     # withholding them would make the run look settled when it is not. The retained JSON
     # carries every one, so the console shows the roll-up plus a bounded sample.
