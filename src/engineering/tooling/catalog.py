@@ -42,6 +42,13 @@ TOOLS = {
     # the only place the cited requirement IDs are read back against requirements.csv and trace.csv.
     # Exit 0 means coherent and over-claiming nothing, never that the stack is qualified.
     "automotive_stack": Tool("oaif", "engineering.tooling.verification.check_automotive_stack", True),
+    # "How many cases does the pinned reference corpus actually carry, and which of them did ZARC
+    # execute?" -- the recount the WP13 closing mandate asked for, parsed from the vendored bytes and
+    # compared with the committed census record. Read-only in both modes: `--check` writes nothing and
+    # exits 1 on any disagreement, `--show` prints the recount to stdout. A count is not a
+    # conformance claim and an upstream validator pass is never product evidence; the record says
+    # which rows name a ZARC test line and which are upstream-only.
+    "oaif5_corpus_census": Tool("oaif", "engineering.tooling.verification.oaif5_corpus_census", True),
     "assess_stakeholder_needs": Tool("requirements", "engineering.tooling.requirements.assess_stakeholder_needs", True),
     "check_need_review": Tool("requirements", "engineering.tooling.requirements.check_need_review", True),
     "gen_allocation_rules": Tool("requirements", "engineering.tooling.requirements.gen_allocation_rules", True),
