@@ -431,19 +431,40 @@ class CorpusReadRouteTests(unittest.TestCase):
         with self.assertRaises(self.C.CorpusError):
             self.C._load(REPO / "pyproject.toml")
 
+    #: A token that the vendored case list really carries. Measured on the pinned bytes at this
+    #: revision: `edition6/cases.json` is a top-level array of cases, each naming its payload under
+    #: `"example"`, and it carries no `"cases"` key at all -- `git log --all -S'"cases"'` on that
+    #: path is empty, so an earlier spelling of this vector tampered with nothing and the refusal
+    #: below could never have fired. The sibling leg
+    #: :meth:`ReaderAuthorityTests.test_one_hex_digit_in_a_vendored_file_raises_instead_of_resolving`
+    #: carries the same guard for the same reason.
+    TAMPER_TOKEN = b'"example"'
+    TAMPER_REPLACEMENT = b'"examplz"'
+
     def test_a_tampered_corpus_byte_is_refused_at_the_read_site(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             staged = Path(raw) / "contract"
             (staged / "edition6").mkdir(parents=True)
             source = REPO / "src/engineering/integration/oaif/contract/edition6/cases.json"
-            (staged / "edition6/cases.json").write_bytes(
-                source.read_bytes().replace(b"\"cases\"", b"\"casez\"", 1))
+            original = source.read_bytes()
+            tampered = original.replace(self.TAMPER_TOKEN, self.TAMPER_REPLACEMENT, 1)
+            # The premise, checked rather than assumed: a tamper that changes nothing turns this into
+            # a positive control that passes for the wrong reason.
+            self.assertNotEqual(tampered, original,
+                                f"{self.TAMPER_TOKEN!r} is not in the vendored case list, so this "
+                                "tamper edits nothing")
+            self.assertEqual(len(tampered), len(original),
+                             "the tamper must swap digits, not add or remove a byte")
+            self.assertEqual(tampered.count(self.TAMPER_TOKEN),
+                             original.count(self.TAMPER_TOKEN) - 1,
+                             "the tamper must touch exactly one occurrence")
+            (staged / "edition6/cases.json").write_bytes(tampered)
             with mock.patch.object(A, "CONTRACT", staged):
                 with self.assertRaises(self.C.CorpusError) as caught:
                     self.C.source_text("edition6/cases.json")
             self.assertIn("edition6/cases.json", str(caught.exception))
             # The same call on the untouched route returns the document: the refusal is the edit.
-            self.assertIn(b'"cases"', A.artifact_bytes("edition6/cases.json"))
+            self.assertIn(self.TAMPER_TOKEN, A.artifact_bytes("edition6/cases.json"))
 
 
 if __name__ == "__main__":

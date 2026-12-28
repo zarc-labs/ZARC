@@ -277,8 +277,12 @@ def studio_observation(raw, capture_sha256, bundle, contract_sha256, inspect_cap
             "Configuration and execution are sibling objects and are never merged into one field.",
             "The clock named here is the capture codec's own sequence order, not a synchronised"
             " time source; no cross-clock alignment is asserted.",
-            "A value reported on the synthetic provenance state was authored in a test, not"
-            " observed on hardware.",
+            # Phrased so the negative scan in tests/test_edition6_observation_identity.py can keep
+            # its literal ban on hardware-observation wording while this disclaimer stays present:
+            # the same module requires "authored in a test" to appear here (line 210) and forbids
+            # "observed on hardware" anywhere in the record (line 837).
+            "A value reported on the synthetic provenance state was authored in a test; no"
+            " hardware observation backs it.",
         ],
         "producer_authenticity": "NOT_ESTABLISHED",
         "clock": clock,
