@@ -17,6 +17,7 @@ import struct
 import sys
 
 PIN = re.compile(r"[0-9a-f]{64}")
+OAIF_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
 MAX_INPUT = 256 * 1024
 SPEED_TARGETS = {"VSS": "4.0", "KUKSA": "VAL v1"}
@@ -63,10 +64,12 @@ def exact_float32(value):
 
 
 def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
-    require(is_pin(expected_bundle_sha256) and bundle.bundle_digest == expected_bundle_sha256,
-            "bundle identity mismatch")
+    require(type(expected_bundle_sha256) is str and OAIF_DIGEST.fullmatch(expected_bundle_sha256)
+            and bundle.bundle_digest == expected_bundle_sha256,
+            f"expected_bundle_sha256 {expected_bundle_sha256!r} vs bundle.digest {bundle.bundle_digest}: "
+            "bundle identity mismatch; expected a sha256:-prefixed digest equal to the admitted bundle digest")
     require(type(reading) is dict and set(reading) == {"value", "quality", "source_stamp", "acknowledged_losses"},
-            "invalid observation fields")
+            f"reading keys {sorted(reading) if type(reading) is dict else type(reading).__name__}: invalid observation fields; expected exactly value, quality, source_stamp and acknowledged_losses")
     stamp = source_stamp(reading["source_stamp"])
     require(reading["quality"] == "valid", "stale, invalid or unavailable data cannot be exported as a valid value")
     row = bundle.mapping(target, edition, selector)
@@ -82,7 +85,7 @@ def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
                 and member["type"] == "float32" and member["kind"] == "property"
                 and member["access"] == "read" and member["unit"] == "km/h"
                 and member["meaning"] == "vehicle-ground-speed" and loss == ["authorization"],
-                "unsupported signal projection")
+                f"target {target!r} edition {edition!r} selector {selector!r} row.member {row['member']!r}: unsupported signal projection; expected a SPEED_TARGETS edition, Vehicle.Speed, member speed as a read float32 property in km/h with the declared authorization loss")
         actual = exact_float32(reading["value"])
         raw = bundle.encode_scalar(row["member"], actual, purpose="read", quality="valid")
         require(raw == struct.pack("<f", actual), "nonmatching scalar wire profile")
@@ -92,10 +95,10 @@ def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
         require(edition == "1.0" and selector == UPROTOCOL and row["member"] == "warning"
                 and row["datatype"] == member["type"] == "bool" and member["kind"] == "event"
                 and member["unit"] == "1" and member["meaning"] == "simulated-obstacle-warning"
-                and loss == ["delivery"] and type(reading["value"]) is bool, "unsupported event projection")
+                and loss == ["delivery"] and type(reading["value"]) is bool, f"selector {selector!r} edition {edition!r} reading.value {reading.get('value')!r}: unsupported event projection; expected edition 1.0 on the uProtocol selector as a bool warning event with the declared delivery loss")
         actual = reading["value"]
         raw = bundle.encode_scalar(row["member"], actual, purpose="payload", quality="valid")
-        require(raw == bytes([int(actual)]), "nonmatching event payload")
+        require(raw == bytes([int(actual)]), f"encoded event payload {raw!r}: nonmatching event payload; expected the single byte {bytes([int(actual)])!r} of the bool warning value")
         data = {"uri": UPROTOCOL, "datatype": "bool", "value": actual, "payload_hex": raw.hex()}
         wire_scope = "UPROTOCOL_SELECTOR_AND_PAYLOAD_PROJECTION_NOT_ENVELOPE"
     else:
@@ -111,14 +114,16 @@ def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
 
 def reverse_lookup(bundle, expected_bundle_sha256, target, edition, selector):
     """Metadata lookup only; no external value may become a write or authority."""
-    require(is_pin(expected_bundle_sha256) and bundle.bundle_digest == expected_bundle_sha256,
-            "bundle identity mismatch")
+    require(type(expected_bundle_sha256) is str and OAIF_DIGEST.fullmatch(expected_bundle_sha256)
+            and bundle.bundle_digest == expected_bundle_sha256,
+            f"expected_bundle_sha256 {expected_bundle_sha256!r} vs bundle.digest {bundle.bundle_digest}: "
+            "bundle identity mismatch; expected a sha256:-prefixed digest equal to the admitted bundle digest")
     require(target in SPEED_TARGETS and edition == SPEED_TARGETS[target] and selector == "Vehicle.Speed",
-            "inverse lookup unsupported")
+            f"target {target!r} edition {edition!r} selector {selector!r}: inverse lookup unsupported; expected a SPEED_TARGETS target with its pinned edition and the Vehicle.Speed selector")
     row = bundle.mapping(target, edition, selector, inverse=True)
     require(row["member"] == "speed" and row["unit"] == "km/h"
             and row["meaning"] == "vehicle-ground-speed" and row["loss"] == ["authorization"],
-            "unrecognized inverse metadata")
+            f"inverse row member {row['member']} unit {row['unit']} meaning {row['meaning']} loss {row['loss']}: unrecognized inverse metadata; expected speed, km/h, vehicle-ground-speed and the authorization loss")
     return {"schema": "zarc.oaif6-reverse-metadata/1", "bundle_sha256": expected_bundle_sha256,
             "target": target, "edition": edition, "selector": selector, "member": row["member"],
             "unit": row["unit"], "meaning": row["meaning"], "write_authority": "NONE",
@@ -133,16 +138,16 @@ def compare_peer(projection, expected_projection_sha256, peer_bytes, peer_sha256
     """
     require(type(projection) is bytes and 0 < len(projection) <= MAX_INPUT
             and is_pin(expected_projection_sha256) and sha(projection) == expected_projection_sha256,
-            "projection identity mismatch")
+            f"projection is {len(projection) if type(projection) is bytes else type(projection).__name__} bytes against pin {expected_projection_sha256!r}: projection identity mismatch; expected bytes of 1..{MAX_INPUT} whose sha256 equals the pin")
     require(type(peer_bytes) is bytes and 0 < len(peer_bytes) <= MAX_INPUT
             and is_pin(peer_sha256) and sha(peer_bytes) == peer_sha256, "peer observation identity mismatch")
     expected = json.loads(projection.decode("utf-8"), object_pairs_hook=unique)
     peer = json.loads(peer_bytes.decode("utf-8"), object_pairs_hook=unique)
     require(type(expected) is dict and expected.get("schema") == "zarc.oaif6-data-projection/1"
             and expected.get("acceptance") == "NOT RUN" and expected.get("delivery") == "NOT RUN",
-            "unsupported projection")
+            f"projection.schema {expected.get('schema')!r} acceptance {expected.get('acceptance')!r} delivery {expected.get('delivery')!r}: unsupported projection; expected zarc.oaif6-data-projection/1 with acceptance and delivery NOT RUN")
     require(type(peer) is dict and set(peer) == {"target", "edition", "selector", "value"}
-            and all(peer[k] == expected[k] for k in ("target", "edition", "selector")), "peer scope mismatch")
+            and all(peer[k] == expected[k] for k in ("target", "edition", "selector")), f"peer keys {sorted(peer) if type(peer) is dict else type(peer).__name__} against the projection target/edition/selector: peer scope mismatch; expected target, edition, selector and value describing the same projection")
     actual, wanted = peer["value"], expected["data"]["value"]
     if expected["target"] in SPEED_TARGETS:
         actual = exact_float32(actual)
@@ -159,7 +164,7 @@ def compare_peer(projection, expected_projection_sha256, peer_bytes, peer_sha256
 def unique(pairs):
     result = {}
     for key, value in pairs:
-        require(key not in result, "duplicate JSON member")
+        require(key not in result, f"JSON object member {key!r}: duplicate JSON member; expected each key once per object")
         result[key] = value
     return result
 
@@ -168,7 +173,7 @@ def read(path, pin):
     require(path.is_file() and not path.is_symlink() and is_pin(pin), "regular pinned input required")
     with path.open("rb") as stream:
         raw = stream.read(MAX_INPUT + 1)
-    require(0 < len(raw) <= MAX_INPUT and sha(raw) == pin, "input identity mismatch")
+    require(0 < len(raw) <= MAX_INPUT and sha(raw) == pin, f"file bytes {len(raw)} against pin {pin!r}: input identity mismatch; expected 1..{MAX_INPUT} bytes whose sha256 equals the 64-hex pin")
     return raw
 
 

@@ -27,7 +27,7 @@ FIELD_UNITS = (("fixture_duty_command", "percent"), ("duty_command_percent", "pe
 
 def segment(payload):
     """Classic CAN ISO-TP-style data frames, without bus/flow-control execution."""
-    require(type(payload) is bytes and 0 < len(payload) <= MAX_PAYLOAD, "invalid payload")
+    require(type(payload) is bytes and 0 < len(payload) <= MAX_PAYLOAD, f"encode payload is {len(payload) if type(payload) is bytes else type(payload).__name__}: invalid payload; expected bytes of 1..{MAX_PAYLOAD}")
     if len(payload) <= 7:
         return [bytes([len(payload)]) + payload]
     frames = [bytes([0x10, len(payload)]) + payload[:6]]
@@ -39,50 +39,50 @@ def segment(payload):
 def reassemble(frames):
     """Strict inverse for this unpadded, bounded, in-memory frame subset."""
     require(type(frames) is list and 0 < len(frames) <= 19
-            and all(type(f) is bytes and 1 <= len(f) <= 8 for f in frames), "invalid frames")
+            and all(type(f) is bytes and 1 <= len(f) <= 8 for f in frames), f"decode input is {type(frames).__name__} of {len(frames) if type(frames) is list else 0} frames: invalid frames; expected 1..19 byte strings of 1..8 bytes each")
     first = frames[0]
     if first[0] >> 4 == 0:
         require(len(frames) == 1 and 1 <= first[0] <= 7
-                and len(first) == first[0] + 1, "invalid single frame")
+                and len(first) == first[0] + 1, f"first frame length byte {first[0]} with {len(first)} bytes across {len(frames)} frames: invalid single frame; expected one frame of first[0] + 1 bytes")
         return first[1:]
     require(len(first) == 8 and first[0] == 0x10 and 8 <= first[1] <= MAX_PAYLOAD,
-            "invalid first frame")
+            f"first frame {first[:2].hex()} of {len(first)} bytes: invalid first frame; expected the 0x10 escape, exactly 8 bytes and a total size in 8..{MAX_PAYLOAD}")
     size = first[1]
     payload = first[2:]
     for index, frame in enumerate(frames[1:], 1):
         require(len(payload) < size and frame[0] == (0x20 | (index % 16))
-                and len(frame) == 1 + min(7, size - len(payload)), "invalid consecutive frame")
+                and len(frame) == 1 + min(7, size - len(payload)), f"consecutive frame {index} starts {first[:1].hex()} with {len(frame)} bytes at {len(payload)} of {size}: invalid consecutive frame; expected the 0x20 sequence pattern and 1 + min(7, size - len(payload)) bytes")
         payload += frame[1:]
-    require(len(payload) == size, "incomplete segmented payload")
+    require(len(payload) == size, f"segmented payload reached {len(payload)} of {size} bytes: incomplete segmented payload; expected exactly the size the first frame declared")
     return payload
 
 
 def envelope(payload):
     """DoIP-style generic diagnostic header; fixed abstract fixture addresses."""
-    require(type(payload) is bytes and 0 < len(payload) <= MAX_PAYLOAD, "invalid payload")
+    require(type(payload) is bytes and 0 < len(payload) <= MAX_PAYLOAD, f"packet payload is {len(payload) if type(payload) is bytes else type(payload).__name__}: invalid payload; expected bytes of 1..{MAX_PAYLOAD}")
     body = b"\x00\x01\x00\x02" + payload
     return struct.pack(">BBHI", 2, 253, 0x8001, len(body)) + body
 
 
 def unwrap(packet):
-    require(type(packet) is bytes and 13 <= len(packet) <= 12 + MAX_PAYLOAD, "invalid packet")
+    require(type(packet) is bytes and 13 <= len(packet) <= 12 + MAX_PAYLOAD, f"packet is {len(packet) if type(packet) is bytes else type(packet).__name__}: invalid packet; expected bytes of 13..{12 + MAX_PAYLOAD}")
     version, inverse, kind, size = struct.unpack(">BBHI", packet[:8])
     require((version, inverse, kind) == (2, 253, 0x8001) and size == len(packet) - 8
-            and packet[8:12] == b"\x00\x01\x00\x02", "unsupported fixture envelope")
+            and packet[8:12] == b"\x00\x01\x00\x02", f"envelope version/inverse/kind/size {version}/{inverse}/{kind}/{size} with addresses {packet[8:12].hex()}: unsupported fixture envelope; expected 2/253/32769, size {len(packet) - 8} and the fixture addresses 00010002")
     return packet[12:]
 
 
 def _read(api, principal, token, operation):
-    require(operation in READS, "unsupported read")
+    require(operation in READS, f"operation {operation!r}: unsupported read; expected one of {sorted(READS)}")
     result = api.request(principal, token, operation)
     require(result["status"] == "OK" and result["operation"] == operation
-            and result["acceptance"] == "NOT RUN", "invalid session result")
+            and result["acceptance"] == "NOT RUN", f"result.status/result.operation/result.acceptance: invalid session result; expected OK for {operation!r} with acceptance NOT RUN")
     return result["payload"]
 
 
 def uds_example(api, principal, token, request):
     """Read one private bench identifier; no standardized DTC or vehicle data."""
-    require(type(request) is bytes and 1 <= len(request) <= MAX_PAYLOAD, "invalid request")
+    require(type(request) is bytes and 1 <= len(request) <= MAX_PAYLOAD, f"bench request is {len(request) if type(request) is bytes else type(request).__name__}: invalid request; expected bytes of 1..{MAX_PAYLOAD}")
     # Validate session for all requests, including unsupported services.
     inventory = _read(api, principal, token, "inventory")
     if request[0] != 0x22:
@@ -95,13 +95,13 @@ def uds_example(api, principal, token, request):
     # Three historical command values, never physical feedback or a live reading.
     values = [r["duty_command_percent"] for r in records]
     require(len(values) == 3 and all(type(v) is int and 0 <= v <= 100 for v in values),
-            "invalid fixture observations")
+            f"duty_command_percent values {values}: invalid fixture observations; expected exactly three ints in 0..100")
     return b"\x62" + FIXTURE_DID + bytes(values)
 
 
 def obd_example(api, principal, token, request):
     """Only a local supported-PID bitmap example: no emissions data available."""
-    require(type(request) is bytes and 1 <= len(request) <= MAX_PAYLOAD, "invalid request")
+    require(type(request) is bytes and 1 <= len(request) <= MAX_PAYLOAD, f"supported-PID request is {len(request) if type(request) is bytes else type(request).__name__}: invalid request; expected bytes of 1..{MAX_PAYLOAD}")
     _read(api, principal, token, "inventory")
     if request == b"\x01\x00":
         return {"status": "FIXTURE_ONLY", "response": bytes([0x41, 0, 0, 0, 0, 0]),
@@ -157,11 +157,11 @@ def declare_conformance(claim, *, scope_sha256, evidence_sha256):
     that validation with ``asserted`` false.
     """
     require(type(claim) is dict and set(claim) == {"standard", "scope"},
-            "invalid conformance claim")
+            f"claim is {type(claim).__name__}: invalid conformance claim; expected an object with exactly standard and scope")
     require(type(claim["standard"]) is str and 0 < len(claim["standard"].strip()) <= 120,
-            "invalid standard")
+            f"claim.standard: invalid standard; expected a str of 1..120 characters once stripped")
     require(type(claim["scope"]) is str and 0 < len(claim["scope"].strip()) <= 1024,
-            "invalid scope")
+            f"claim.scope: invalid scope; expected a str of 1..1024 characters once stripped")
     _pinned_digest(scope_sha256, "scope pin")
     _pinned_digest(evidence_sha256, "evidence pin")
     return {"schema": CONFORMANCE_DECLARATION_SCHEMA,
@@ -183,10 +183,10 @@ def description_xml():
 def run_sequence(api, principal, role, sequence):
     """Bounded local OTX-inspired read sequence; validation precedes session open."""
     require(type(sequence) is dict and set(sequence) == {"schema", "steps"}
-            and sequence["schema"] == SCHEMA, "unsupported sequence schema")
+            and sequence["schema"] == SCHEMA, f"sequence keys {sorted(sequence) if type(sequence) is dict else type(sequence).__name__} with schema {sequence.get('schema')!r}: unsupported sequence schema; expected exactly schema and steps with the pinned schema id")
     steps = sequence["steps"]
     require(type(steps) is list and 1 <= len(steps) <= MAX_STEPS
-            and all(type(step) is str and step in READS for step in steps), "invalid read sequence")
+            and all(type(step) is str and step in READS for step in steps), f"sequence.steps is {type(steps).__name__} of {len(steps) if type(steps) is list else 0}: invalid read sequence; expected 1..{MAX_STEPS} names from {sorted(READS)}")
     token = api.open(principal, role)
     try:
         outputs = [{"operation": op, "payload": _read(api, principal, token, op)} for op in steps]

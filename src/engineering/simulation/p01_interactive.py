@@ -31,7 +31,7 @@ _SAFE_PATH = re.compile(r"[A-Za-z0-9/._-]+")
 
 def validate_operation(operation, arguments):
     require(type(operation) is str and operation in OPERATIONS and type(arguments) is dict,
-            "unsupported P01 operation")
+            f"operation {operation!r} with arguments of type {type(arguments).__name__}: unsupported P01 operation; expected one of {OPERATIONS} and a dict of arguments")
     if operation in ("step", "stop"):
         require(not arguments, "unexpected operation arguments")
     elif operation == "native_stimulus":
@@ -66,13 +66,13 @@ def read_message(path):
     def unique(pairs):
         result = {}
         for key, value in pairs:
-            require(key not in result, "duplicate mailbox field")
+            require(key not in result, f"mailbox member {key!r}: duplicate mailbox field; expected each key once per message")
             result[key] = value
         return result
-    require(path.is_file() and not path.is_symlink(), "invalid mailbox file")
+    require(path.is_file() and not path.is_symlink(), f"mailbox path {path}: invalid mailbox file; expected an existing regular file that is not a symlink")
     with path.open("rb") as stream:
         raw = stream.read(MAX_MESSAGE + 1)
-    require(0 < len(raw) <= MAX_MESSAGE, "invalid mailbox size")
+    require(0 < len(raw) <= MAX_MESSAGE, f"mailbox read {len(raw)} bytes: invalid mailbox size; expected 1..{MAX_MESSAGE} bytes")
     return json.loads(raw, object_pairs_hook=unique)
 
 

@@ -7,7 +7,7 @@ the read-dialect ceilings and the authorization dispositions, and exits nonzero 
 pinned path verified and the authorization block agrees with the pinned upstream gate text.
 
 `--json` emits the whole report. This is the consumer-side counterpart to
-`oaif5_vendor.py --check`, which re-derives the record from the upstream commit; this tool reads
+`oaif6_vendor.py --check`, which re-derives the record from the upstream commit; this tool reads
 the committed record and re-hashes what it describes.
 
 It replaces `check_oaif2_pin`, which resolved a 2.0.0 candidate pin through a sibling checkout,

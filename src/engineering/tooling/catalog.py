@@ -34,7 +34,7 @@ TOOLS = {
     # which crosschecked a 2.0.0 pin through a sibling checkout.
     "contract": Tool("oaif", "engineering.tooling.verification.check_oaif_contract", True),
     # "Which OAIF is this build against, and do the bytes agree?" -- the consumer-side counterpart
-    # to `oaif5_vendor --check`, which re-derives the record from the upstream commit.
+    # to `oaif6_vendor --check`, which re-derives the record from the upstream commit.
     "authority": Tool("oaif", "engineering.tooling.verification.check_oaif_authority", True),
     # "Does one declared automotive stack survive the contract, the binding rows, the zonal placement
     # and the ABI leg together -- and does the report claim no more than the registers carry?" The
@@ -48,7 +48,15 @@ TOOLS = {
     # exits 1 on any disagreement, `--show` prints the recount to stdout. A count is not a
     # conformance claim and an upstream validator pass is never product evidence; the record says
     # which rows name a ZARC test line and which are upstream-only.
-    "oaif5_corpus_census": Tool("oaif", "engineering.tooling.verification.oaif5_corpus_census", True),
+    "oaif6_corpus_census": Tool("oaif", "engineering.tooling.verification.oaif6_corpus_census", True),
+    # The GENESIS OAIF edition-6 command surface: thin forwards (engineering.tooling.module_forward)
+    # onto the underlying modules' own argparse front ends, registered here so the capability is
+    # reachable through `zarc oaif ...` instead of only by a hand-typed `python -m` path. Each command
+    # prints the underlying module's JSON verbatim, including its NOT RUN / NOT_ESTABLISHED status
+    # tokens, and refuses (exit 2) without a caller-provisioned pinned verifier environment.
+    "oaif6_candidate": Tool("oaif", "engineering.tooling.verification.oaif6_candidate", True),
+    "oaif6_can_binding": Tool("oaif", "engineering.tooling.verification.oaif6_can_binding", True),
+    "oaif6_data_projection": Tool("oaif", "engineering.tooling.verification.oaif6_data_projection", True),
     "assess_stakeholder_needs": Tool("requirements", "engineering.tooling.requirements.assess_stakeholder_needs", True),
     "check_need_review": Tool("requirements", "engineering.tooling.requirements.check_need_review", True),
     "gen_allocation_rules": Tool("requirements", "engineering.tooling.requirements.gen_allocation_rules", True),
@@ -78,7 +86,7 @@ TOOLS = {
     # Re-derives the one authority record this build reads -- `authority.json` and the vendored
     # corpus behind it -- from the pinned upstream commit. `--check` refuses drift and refuses to
     # vendor from a dirty checkout, so it is a real command rather than a generator script.
-    "oaif5_vendor": Tool("verification", "engineering.tooling.verification.oaif5_vendor", True),
+    "oaif6_vendor": Tool("verification", "engineering.tooling.verification.oaif6_vendor", True),
     # A pointer module, not a command: it carries no `__main__` guard, so the flag says False.
     # It still sits at command-shaped depth under tooling/verification/, which is where the
     # surface gate requires an entry.
@@ -198,6 +206,14 @@ TOOLS = {
     "verify_vhal_release": Tool("simulation", "engineering.tooling.simulation.verify_vhal_release", True),
     "vhl_completion_dashboard": Tool("simulation", "engineering.tooling.simulation.vhl_completion_dashboard", True),
     "vhl_orchestrator": Tool("simulation", "engineering.tooling.simulation.vhl_orchestrator", True),
+    # The GENESIS virtual-lab command surface: thin forwards onto the product modules' own parsers.
+    # The reports keep the underlying modules' NOT RUN / NOT_ESTABLISHED tokens verbatim; a zero exit
+    # is the module's own matching-or-consistent path, never product acceptance.
+    "genesis_capture": Tool("simulation", "engineering.tooling.simulation.genesis_capture", True),
+    "genesis_deployment": Tool("simulation", "engineering.tooling.simulation.genesis_deployment", True),
+    "genesis_diagnostics": Tool("simulation", "engineering.tooling.simulation.genesis_diagnostics", True),
+    "genesis_scenario": Tool("simulation", "engineering.tooling.simulation.genesis_scenario", True),
+    "genesis_virtual_replacement": Tool("simulation", "engineering.tooling.simulation.genesis_virtual_replacement", True),
     "generate_implementation_register": Tool("pipeline", "engineering.pipeline.implementation_register_cli", True),
     "generate_independent_review_pack": Tool("pipeline", "engineering.pipeline.generate_independent_review_pack", True),
     "reconcile_completion": Tool("pipeline", "engineering.pipeline.reconcile_completion", True),

@@ -46,11 +46,11 @@
         "tracked_files": 2990,
         "pre_2_0_0_distinct_tokens_recorded_2026_12_26": 40,
         "out_of_band_distinct_tokens_recorded_2026_12_26": 79,
-        "pre_2_0_0_distinct_tokens": 46,
+        "pre_2_0_0_distinct_tokens": 48,
         "out_of_band_distinct_tokens_recorded_2026_12_27": 87,
         "out_of_band_distinct_tokens_recorded_2026_12_28": 88,
         "live_tracked_files_2026_12_28": 3116,
-        "out_of_band_distinct_tokens": 91,
+        "out_of_band_distinct_tokens": 98,
         "live_tracked_files_2026_12_27": 3094,
         "live_tracked_files_2026_12_27_tenth_pass": 3097,
         "re_measured_2026_12_27_tenth_pass": "MEASURED CORRECTION, tenth pass, 2026-12-27, at ZARC 84176ace, actor DELEGATED_AGENT_TENTH_PASS_2026-12-27. The ninth pass above recorded 87 distinct out-of-band tokens over 3094 tracked files, and that was true of its own tree. Composing the automotive stack review added one negative-path fixture whose forged value is itself an out-of-band format token, so re-measuring with src/engineering/tooling/verification/oaif200_token_census.py gives 88 distinct out-of-band tokens over 3097 tracked files. The pre-2.0.0 count is unchanged at 46: the new token's version is above that band, so it moves the denominator and nothing else. The superseded out-of-band figure is kept as a dated sibling rather than rewritten.",
@@ -145,7 +145,15 @@
         "re_measured_2026_12_23c": "MEASURED CORRECTION, seventh pass, 2026-12-23T17:3xZ. The sixth pass above recorded 47 out-of-band tokens over 2989 tracked files and was true of that tree. The dialect-refusal lane then landed an observation of what the OAIF `main` generation publishes: a refusal table in src/engineering/tooling/verification/oaif_format_tokens.py, an upstream_dialect_observation block in docs/governance/oaif-200-format-token-coverage-2026-12-19.json, and the KNOWN_UNPINNED_DIALECTS table in src/engineering/integration/oaif_candidate/contract.py. The census population is git ls-files over every text suffix, so naming 31 real upstream identifiers raised the out-of-band denominator 47 to 78. The pre-2.0.0 denominator is UNCHANGED at 40 because none of them is shaped as a legacy version. 31 rows added above, all OBSERVED_NOT_ACCEPTED, each carrying the upstream file count measured from the object store at 06a29483 -- every one was re-verified in this change rather than carried from the report of the lane that wrote the strings. No production token site was edited and no token was accepted. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 78 distinct out-of-band tokens, 40 pre-2.0.0, 38 tokens at or above major 2 -- the field name consumer_authored_2x_tokens predates the observed 4.0.0 band and now counts it too, so read it as \"major >= 2\" rather than as a count of ZARC-authored 2.x identifiers; only 6 of the 38 carry a version string beginning \"2\" (draft.oaif.observation/2, oaif.consumer-review-pin/2, oaif/2.0, oaif/2.0.0.0, oaif/2.0.1 and oaif.oem-interface-evaluation/2026, the last two of this group being INTENTIONAL_NEGATIVE_CONTROL rows), and 31 of the 38 are the upstream 4.0.0-band identifiers this pass adds, over 2990 tracked files, 78 of 78 adjudicated and 0 unadjudicated.",
         "re_measured_2026_12_28": "MEASURED CORRECTION, 2026-12-28, at ZARC 6c18769b2 (actor DELEGATED_AGENT_100PCT_WAVE_2026-12-28). The tenth pass recorded 88 distinct out-of-band tokens over 3097 tracked files, and that was true of its own tree. Merging the WP13 and WP04 acceptance suites added two negative-control payloads whose spelling is itself an out-of-band token, so the census now enumerates 90 and the gate in tests/test_oaif200_legacy_token_adjudication.py went red on main for exactly those two: a control still has to be adjudicated, otherwise the register cannot tell a refusal probe from forgotten residue. Two INTENTIONAL_NEGATIVE_CONTROL rows were appended, carrying the live enumeration in sites with no earlier list to preserve. pre-2.0.0 distinct tokens are unchanged at 46, so row D-16's newest claim needed no correction, and no production token site was edited.",
         "out_of_band_distinct_tokens_recorded_2026_12_28_before_genesis": 90,
-        "re_measured_2026_12_28_genesis": "GitHub Actions run 52262671807 at the Genesis integration head 0f680d931727f1da19bb6a6ba6f94395686f27ab reported 91 distinct out-of-band tokens and identified the one new token as the edition-six format identifier. The pre-2.0.0 count remains 46 (its assertion passed). The new site is the candidate admission module, not a normative authority change; the scanner and historical counts are unchanged."
+        "re_measured_2026_12_28_genesis": "GitHub Actions run 52262671807 at the Genesis integration head 0f680d931727f1da19bb6a6ba6f94395686f27ab reported 91 distinct out-of-band tokens and identified the one new token as the edition-six format identifier. The pre-2.0.0 count remains 46 (its assertion passed). The new site is the candidate admission module, not a normative authority change; the scanner and historical counts are unchanged.",
+        "genesis_pass_note_2026_12_28": "The live census rose 90 -> 91 out-of-band distinct tokens because GEN-WP-06/08 introduced the single new token oaif/6.0.0. The superseded value is kept as a dated sibling rather than rewritten. This pass adjudicates an identity; it retires no path, changes no pin, and records no acceptance, approval or cutover. Both Genesis branches adjudicated this token independently and reached the same disposition, sites and count; the merge keeps one row rather than two, and keeps the prior value under the trunk's own key name so the same fact is not recorded twice under two spellings.",
+        "out_of_band_distinct_tokens_recorded_2026_12_28_before_lane_b_tests": 91,
+        "lane_b_probe_pass_note_2026_12_28": "The live census rose 91 -> 96 distinct out-of-band tokens because GEN-TEST-B's suite adds five foreign-edition refusal probes. No production token site changed. This pass adjudicates identities; it retires no path, changes no pin, and records no acceptance, approval, conformance or cutover.",
+        "pre_2_0_0_distinct_tokens_recorded_2026_12_27_pre_retarg": 46,
+        "out_of_band_distinct_tokens_recorded_2026_12_28_pre_retarg": 96,
+        "live_tracked_files_recorded_2026_12_28_pre_correction": 3173,
+        "live_tracked_files_2026_12_28_oaif6_retarg": 3187,
+        "re_measured_2026_12_28_oaif6_retarg": "MEASURED CORRECTION, 2026-12-28, actor DELEGATED_AGENT_IMPLEMENTATION_2026-12-27. Vendoring the edition-6 bundle layer of the pinned 6.0.0 candidate added two distinct out-of-band format tokens, oaif.clock/1 and oaif.result/1, both inside src/engineering/integration/oaif/contract/edition6/. Re-measuring with src/engineering/tooling/verification/oaif200_token_census.py gives 98 distinct out-of-band tokens and 48 distinct pre-2.0.0-shaped tokens; both new tokens have version major 1, so unlike earlier passes the pre-2.0.0 count moves too. The superseded 46 and 96 are kept as dated siblings rather than rewritten. Four recorded sites also moved with the vendor and corpus-suite rename (oaif5_vendor.py -> oaif6_vendor.py, test_oaif5_conformance_corpus.py -> test_oaif6_conformance_corpus.py); each was retargeted by exact line content, and the rename edited no token-bearing text outside the release prose the retarget itself required. CORRECTION TO THIS ROW'S OWN TRACKED-FILE NUMBER, same pass: it first read 3173, kept as the dated sibling above. That was a predicate error rather than drift -- 3173 is the count of the throwaway attribution worktree checked out at this branch's BASE revision 152a926e, which was open in the same window while pre-existing reds were separated from migration reds. The tree this record describes reads 3187, by `git ls-tree -r --name-only HEAD | wc -l`, and `oaif200_token_census.census(Path(\".\")).tracked_files_read` agrees at 3187. The 48 and 98 are unaffected: tests/test_oaif200_legacy_token_adjudication.py re-derives them from this tree, and a count written into prose is not what that gate reads."
       },
       "zarc-labs/ZARC-Studio": {
         "tracked_files": 2837,
@@ -195,7 +203,8 @@
     "INTENTIONAL_NEGATIVE_CONTROL": "The token is present because a test requires a stale value to be refused. Correcting it would delete a rejection case. Not residue.",
     "CONSUMER_OWNED_RECORD_SCHEMA": "The token is ZARC's or Studio's own record-format identifier, not an OAIF contract revision. The 'pre-2.0.0 format token' framing is a category error for these; they are kept and are out of scope for OAIF migration in either milestone.",
     "OBSERVED_NOT_ACCEPTED": "Added 2026-12-23 (see note_2026_12_23). The token is a real upstream contract identifier that ZARC names only while describing a revision it does not pin and has no authority to consume. It is neither residue nor a control: retiring it would delete the observation, and calling it current would claim a cutover that docs/governance/oaif-2-0-0-candidate-pin.json forbids. A row in this class asserts identity and nothing else Extended the same day: the class also covers per-artifact document format identifiers that an observation register names, not only contract dialects (see shared_reason_2026_12_23).",
-    "note_2026_12_23": "The note above describes the vocabulary as the commissioning brief left it. A sixth class became necessary on 2026-12-23 when the binding-catalog delta observation landed: the measured population then contained a token that is upstream's, not consumer-authored, not historical, not stale and not retireable, and forcing it into HISTORICAL_AUTHORIZED would have required this register to assert that a live branch head it merely quoted was a historical record. The six classes above are unchanged."
+    "note_2026_12_23": "The note above describes the vocabulary as the commissioning brief left it. A sixth class became necessary on 2026-12-23 when the binding-catalog delta observation landed: the measured population then contained a token that is upstream's, not consumer-authored, not historical, not stale and not retireable, and forcing it into HISTORICAL_AUTHORIZED would have required this register to assert that a live branch head it merely quoted was a historical record. The six classes above are unchanged.",
+    "VENDORED_PINNED_CANDIDATE_BYTES": "token_class added 2026-12-28: the identifier lives inside the vendored bytes of the revision this repository pins, so it is neither beyond-the-candidate nor consumer-authored. The disposition stays OBSERVED_NOT_ACCEPTED because the row still asserts identity and no acceptance."
   },
   "tokens": [
     {
@@ -2928,16 +2937,16 @@
             "src/engineering/integration/oaif/contracts.py:33",
             "src/engineering/integration/oaif/contracts.py:36",
             "src/engineering/tooling/publication/check_terminology.py:843",
-            "src/engineering/tooling/verification/oaif5_vendor.py:22",
-            "src/engineering/tooling/verification/oaif5_vendor.py:44",
+            "src/engineering/tooling/verification/oaif6_vendor.py:30",
+            "src/engineering/tooling/verification/oaif6_vendor.py:56",
             "tests/platform/test_automotive_binding.py:248",
             "tests/platform/test_zonal_placement.py:129",
             "tests/test_e02_oaif_consumer.py:75",
             "tests/test_e02_oaif_consumer.py:127",
             "tests/test_e02_oaif_contract_surface.py:99",
             "tests/test_e02_oaif_contract_surface.py:200",
-            "tests/test_oaif5_conformance_corpus.py:34",
-            "tests/test_oaif5_conformance_corpus.py:41"
+            "tests/test_oaif6_conformance_corpus.py:34",
+            "tests/test_oaif6_conformance_corpus.py:41"
           ],
           "sites_recorded_before_2026_12_27": [
             "docs/governance/oaif-200-format-token-coverage-2026-12-19.json:1195",
@@ -3335,17 +3344,225 @@
       "token": "oaif/6.0.0",
       "disposition": "OBSERVED_NOT_ACCEPTED",
       "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
-      "owner": "OAIF 6 Genesis candidate consumer lane; controlled cutover remains the responsibility of the release and consumer authority owner",
-      "reason": "The Genesis candidate module declares the upstream format identity at line 30 and pins the exact upstream specification and verifier revisions. Its explicit authority record denies normative admission, consumer cutover and release authorization. GitHub CI run 52262671807 enumerated this exact new out-of-band token. The row records candidate identity and does not approve the dialect, authorize production consumption, establish interoperability, or change the current OAIF authority.",
+      "owner": "OAIF 6 Genesis candidate consumer lane; controlled cutover remains the responsibility of the release and consumer authority owner The parallel Genesis branch that adjudicated the same token independently named the owner as: OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register -- the same boundary stated from the other side.",
+      "reason": "Named 2026-12-28 by the census after GEN-WP-06/08 landed src/engineering/integration/oaif/edition6_candidate.py, whose :30 binds FORMAT = \"oaif/6.0.0\"; that is the token's only PRODUCTION site in this tree. CORRECTION 2026-12-28: this row was authored stating “1 occurrence over 1 file”, which was true when written and is now false as a whole-tree figure -- the census measures 24 occurrences over 2 files, of which 23 are this register's own adjudication text naming the token and 1 is the module binding. The production reading is the one that matters and it is unchanged at one site. The class is the same one already recorded for oaif/3.0.0 and oaif/4.0.0: a real upstream contract identifier that ZARC names without accepting. ZARC's contract authority is unchanged by it -- the module's own docstring states it does not participate in the edition 5 authority, the production runtime, provider negotiation or the release gates, and that no downloads, installs, fallback or cutover occur; it carries upstream bytes only as Git blob identities and lengths in _SPEC_FILES, not as redistributed content, because the edition 6 publication is blocked by OAIF's own edition6/release.json. Upstream verified against the OAIF object store at b78f386513d1b143edf129ffbe020ed0db838687 rather than from memory: the literal occurs in 13 file(s) there, first listed RELEASE_NOTES.md. WHAT THIS ROW DOES NOT CLAIM: that ZARC consumes, adopts, conforms to or has cut over to edition 6; that the candidate module is an acceptance; that the count movement 90 -> 91 is a coverage gain. Retiring the token is not available either, because deleting the observation would erase the only record that this band is named in this tree. GitHub Actions run 52262671807 at the Genesis integration head 0f680d931727f1da19bb6a6ba6f94395686f27ab enumerated this exact new out-of-band token on the hosted consolidated run, which is how the unadjudicated token was detected rather than volunteered.",
       "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 24,
+          "distinct_files": 3,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:149",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3338",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3342",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3359",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3375",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3408",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3432",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3456",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3480",
+            "src/engineering/integration/oaif/edition6_candidate.py:31",
+            "tests/test_edition6_candidate.py:109",
+            "tests/test_edition6_candidate.py:245",
+            "tests/test_edition6_candidate.py:267",
+            "tests/test_edition6_candidate.py:445",
+            "tests/test_edition6_candidate.py:464",
+            "tests/test_edition6_candidate.py:473",
+            "tests/test_edition6_candidate.py:474",
+            "tests/test_edition6_candidate.py:483",
+            "tests/test_edition6_candidate.py:483",
+            "tests/test_edition6_candidate.py:565",
+            "tests/test_edition6_candidate.py:581",
+            "tests/test_edition6_candidate.py:1548",
+            "tests/test_edition6_candidate.py:1577",
+            "tests/test_edition6_candidate.py:1598"
+          ],
+          "measured_scope": "Candidate source site observed before this adjudication was published; self-reference in the living register is not a new token.",
+          "re_measured_2026_12_28": "SITES MEASURED 2026-12-28 by this change with engineering.tooling.verification.oaif200_token_census.census() at the consolidated Genesis tip; the token is new to this tree, so there is no earlier pass to preserve. No production token site was edited to obtain this row.",
+          "re_measured_2026_12_28_after_pr1752": "SITE CORRECTED 2026-12-28 by this change. The row was authored when PR #1752 had not yet landed; #1752 inserted VERIFIER_TREE above the FORMAT binding, moving it from edition6_candidate.py:30 to :31 and adding a second file that names the literal. The superseded reading is kept beside this note rather than deleted: sites_before=[\"src/engineering/integration/oaif/edition6_candidate.py:30\"], hit_count_before=1. No disposition, class or owner changed, and nothing was accepted."
+        }
+      },
+      "token_shape": "bare contract format dialect (the value of a document's `format` field at the contract layer), here bound as a Python constant by an isolated candidate consumer",
+      "upstream_evidence": {
+        "repository": "zarc-labs/OAIF",
+        "revision": "b78f386513d1b143edf129ffbe020ed0db838687",
+        "reading_command": "git -C <OAIF clone> grep -l -F 'oaif/6.0.0' b78f386513d1b143edf129ffbe020ed0db838687",
+        "files_at_revision": 13,
+        "example_paths": [
+          "RELEASE_NOTES.md",
+          "edition6/README.md",
+          "edition6/bundle.schema.json",
+          "edition6/cases.json"
+        ],
+        "verified": "measured 2026-12-28 in this change against the local OAIF clone at b78f386513d1b143edf129ffbe020ed0db838687, not carried from an agent report"
+      }
+    },
+    {
+      "token": "oaif/5.0.0",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "GEN-TEST-B lane (the suite that introduces the literal); the register records identity only",
+      "reason": "Introduced 2026-12-28 by tests/test_edition6_candidate.py, where oaif/5.0.0 is the immediately previous published edition, fed as the primary foreign-edition probe. tests/test_edition6_candidate.py:466-471 feeds it into the `foreign_edition_never_reaches_the_verifier_environment` loop and asserts EDITION_REFUSED from a CandidateEnvironment pointed at non-existent directories, which is the point: the edition gate must fire before any artifact is opened, so the refusal code identifies the edition and not the missing files. :1551-1557 repeats it through the real `main()` and asserts exit 2 with code EDITION_REFUSED. :783-793 uses it to pin that a wrapped foreign document is reported with its own format value rather than the candidate's. Correcting or deleting this literal would delete a rejection case, so it is a control and not residue. It is NOT a claim that ZARC publishes, targets or conforms to that edition; the only edition this tree binds as FORMAT is oaif/6.0.0, recorded separately in this register.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 16,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3369",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3373",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3369",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3373",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3369",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3373",
+            "tests/test_edition6_candidate.py:466",
+            "tests/test_edition6_candidate.py:529",
+            "tests/test_edition6_candidate.py:783",
+            "tests/test_edition6_candidate.py:793",
+            "tests/test_edition6_candidate.py:1266",
+            "tests/test_edition6_candidate.py:1534",
+            "tests/test_edition6_candidate.py:1552",
+            "tests/test_edition6_candidate.py:1560",
+            "tests/test_edition6_candidate.py:1579",
+            "tests/test_edition6_candidate.py:1586"
+          ],
+          "re_measured_2026_12_28": "sites filled from the census below, after this row existed in the file, so the register's own self-reference is counted the way every earlier INTENTIONAL_NEGATIVE_CONTROL row counts it."
+        }
+      }
+    },
+    {
+      "token": "oaif/6.0.1",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "GEN-TEST-B lane (the suite that introduces the literal); the register records identity only",
+      "reason": "Introduced 2026-12-28 by tests/test_edition6_candidate.py, where oaif/6.0.1 is a higher patch of the candidate band, so the gate cannot be a major/minor prefix match. tests/test_edition6_candidate.py:466-471 feeds it into the `foreign_edition_never_reaches_the_verifier_environment` loop and asserts EDITION_REFUSED from a CandidateEnvironment pointed at non-existent directories, which is the point: the edition gate must fire before any artifact is opened, so the refusal code identifies the edition and not the missing files. :1551-1557 repeats it through the real `main()` and asserts exit 2 with code EDITION_REFUSED. :783-793 uses it to pin that a wrapped foreign document is reported with its own format value rather than the candidate's. Correcting or deleting this literal would delete a rejection case, so it is a control and not residue. It is NOT a claim that ZARC publishes, targets or conforms to that edition; the only edition this tree binds as FORMAT is oaif/6.0.0, recorded separately in this register.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 7,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3385",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3389",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3385",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3389",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3385",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3389",
+            "tests/test_edition6_candidate.py:466"
+          ],
+          "re_measured_2026_12_28": "sites filled from the census below, after this row existed in the file, so the register's own self-reference is counted the way every earlier INTENTIONAL_NEGATIVE_CONTROL row counts it."
+        }
+      }
+    },
+    {
+      "token": "oaif/6",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "GEN-TEST-B lane (the suite that introduces the literal); the register records identity only",
+      "reason": "Introduced 2026-12-28 by tests/test_edition6_candidate.py, where oaif/6 is the bare major spelling, so a two-component value cannot slip past a startswith check. tests/test_edition6_candidate.py:466-471 feeds it into the `foreign_edition_never_reaches_the_verifier_environment` loop and asserts EDITION_REFUSED from a CandidateEnvironment pointed at non-existent directories, which is the point: the edition gate must fire before any artifact is opened, so the refusal code identifies the edition and not the missing files. :1551-1557 repeats it through the real `main()` and asserts exit 2 with code EDITION_REFUSED. :783-793 uses it to pin that a wrapped foreign document is reported with its own format value rather than the candidate's. Correcting or deleting this literal would delete a rejection case, so it is a control and not residue. It is NOT a claim that ZARC publishes, targets or conforms to that edition; the only edition this tree binds as FORMAT is oaif/6.0.0, recorded separately in this register.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 7,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3401",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3405",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3401",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3405",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3401",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3405",
+            "tests/test_edition6_candidate.py:467"
+          ],
+          "re_measured_2026_12_28": "sites filled from the census below, after this row existed in the file, so the register's own self-reference is counted the way every earlier INTENTIONAL_NEGATIVE_CONTROL row counts it."
+        }
+      }
+    },
+    {
+      "token": "oaif/6.0.0.1",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "GEN-TEST-B lane (the suite that introduces the literal); the register records identity only",
+      "reason": "Introduced 2026-12-28 by tests/test_edition6_candidate.py, where oaif/6.0.0.1 is the four-component spelling, so the check is not a three-part split. tests/test_edition6_candidate.py:466-471 feeds it into the `foreign_edition_never_reaches_the_verifier_environment` loop and asserts EDITION_REFUSED from a CandidateEnvironment pointed at non-existent directories, which is the point: the edition gate must fire before any artifact is opened, so the refusal code identifies the edition and not the missing files. :1551-1557 repeats it through the real `main()` and asserts exit 2 with code EDITION_REFUSED. :783-793 uses it to pin that a wrapped foreign document is reported with its own format value rather than the candidate's. Correcting or deleting this literal would delete a rejection case, so it is a control and not residue. It is NOT a claim that ZARC publishes, targets or conforms to that edition; the only edition this tree binds as FORMAT is oaif/6.0.0, recorded separately in this register.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 7,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3417",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3421",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3417",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3421",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3417",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3421",
+            "tests/test_edition6_candidate.py:1553"
+          ],
+          "re_measured_2026_12_28": "sites filled from the census below, after this row existed in the file, so the register's own self-reference is counted the way every earlier INTENTIONAL_NEGATIVE_CONTROL row counts it."
+        }
+      }
+    },
+    {
+      "token": "oaif/7.0.0",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "GEN-TEST-B lane (the suite that introduces the literal); the register records identity only",
+      "reason": "Introduced 2026-12-28 by tests/test_edition6_candidate.py, where oaif/7.0.0 is an unreleased future major, so the gate refuses upward as well as downward. tests/test_edition6_candidate.py:466-471 feeds it into the `foreign_edition_never_reaches_the_verifier_environment` loop and asserts EDITION_REFUSED from a CandidateEnvironment pointed at non-existent directories, which is the point: the edition gate must fire before any artifact is opened, so the refusal code identifies the edition and not the missing files. :1551-1557 repeats it through the real `main()` and asserts exit 2 with code EDITION_REFUSED. :783-793 uses it to pin that a wrapped foreign document is reported with its own format value rather than the candidate's. Correcting or deleting this literal would delete a rejection case, so it is a control and not residue. It is NOT a claim that ZARC publishes, targets or conforms to that edition; the only edition this tree binds as FORMAT is oaif/6.0.0, recorded separately in this register.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 7,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3433",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3437",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3433",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3437",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3433",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3437",
+            "tests/test_edition6_candidate.py:1552"
+          ],
+          "re_measured_2026_12_28": "sites filled from the census below, after this row existed in the file, so the register's own self-reference is counted the way every earlier INTENTIONAL_NEGATIVE_CONTROL row counts it."
+        }
+      }
+    },
+    {
+      "token": "oaif.clock/1",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "VENDORED_PINNED_CANDIDATE_BYTES",
+      "token_shape": "document format token (an edition-6 per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "historical_marker": null,
+      "reason": "Added 2026-12-28 by the OAIF 6.0.0 authority retarget. The token entered the census when the edition-6 bundle layer was vendored from the pinned upstream commit 8db91c4f0; it is upstream's own document-format identifier for a clock document, quoted once in the vendored contract payload at src/engineering/integration/oaif/contract/edition6/genesis-zonal.json:570 and once more inside the mirrored normative prose under docs/upstream/oaif-6.0.0/ (recorded as a vendored-band quotation, not a site, because the gate forbids this register claiming authorship of a site it may not edit). ZARC authors no document with this format and its reader refuses anything the pinned edition does not declare, so the row asserts identity and nothing else: it is neither residue to retire nor a cutover claim. Its version major is 1, which is why the shape-based pre-2.0.0 predicate counts it; that is a predicate artifact of the token grammar, not evidence of legacy.",
       "repositories": {
         "zarc-labs/ZARC": {
           "hit_count": 1,
           "distinct_files": 1,
           "sites": [
-            "src/engineering/integration/oaif/edition6_candidate.py:30"
+            "src/engineering/integration/oaif/contract/edition6/genesis-zonal.json:570"
           ],
-          "measured_scope": "Candidate source site observed before this adjudication was published; self-reference in the living register is not a new token."
+          "vendored_band_quotations_2026_12_28": [
+            "docs/upstream/oaif-6.0.0/edition6/LANGUAGE.md:44"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.result/1",
+      "disposition": "OBSERVED_NOT_ACCEPTED",
+      "token_class": "VENDORED_PINNED_CANDIDATE_BYTES",
+      "token_shape": "document format token (an edition-6 per-artifact format identifier)",
+      "owner": "OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register",
+      "historical_marker": null,
+      "reason": "Added 2026-12-28 by the same retarget. Quoted once in the tree, at src/engineering/integration/oaif/contract/edition6/result.schema.json:7, where it is the const the vendored edition-6 result schema pins for its own documents. Upstream's identifier, not a ZARC record format (CONSUMER_OWNED_RECORD_SCHEMA would claim ZARC authored it) and not a production path (retiring it would edit bytes this register reads and never edits). Asserts identity only.",
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 1,
+          "distinct_files": 1,
+          "sites": [
+            "src/engineering/integration/oaif/contract/edition6/result.schema.json:7"
+          ],
+          "vendored_band_quotations_2026_12_28": []
         }
       }
     }

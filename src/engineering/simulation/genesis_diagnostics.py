@@ -86,7 +86,7 @@ def check_bytes(raw, pin, maximum, name):
 def no_duplicates(pairs):
     result = {}
     for key, value in pairs:
-        require(key not in result, "duplicate JSON member")
+        require(key not in result, "JSON object member name: duplicate JSON member; expected each key exactly once per object")
         result[key] = value
     return result
 
@@ -130,9 +130,9 @@ def association(raw, expected):
                    "capture_report_sha256", "deployment_plan_sha256"), "association fields")
     require(record["schema"] == INPUT_SCHEMA and identity(record["run_id"])
             and type(record["source_commit"]) is str
-            and COMMIT.fullmatch(record["source_commit"]), "association identity")
+            and COMMIT.fullmatch(record["source_commit"]), "association.schema/run_id/source_commit: association identity; expected schema zarc.genesis-diagnostic-input/1, an IDENTITY run_id and a 40-hex git source_commit")
     require(all(digest(record[key]) for key in ("capture_sha256", "capture_report_sha256",
-                                               "deployment_plan_sha256")), "association pins")
+                                               "deployment_plan_sha256")), "association.capture_sha256/capture_report_sha256/deployment_plan_sha256: association pins; expected a 64-hex sha256 digest in each field")
     return record
 
 
@@ -166,7 +166,7 @@ def check_deployment(plan, revision):
             "hardware check identity or scope")
     require(all(type(hardware[k]) is int and 0 <= hardware[k] <= 128 for k in
                 ("ecu_count", "network_count", "route_count", "provider_count")),
-            "invalid hardware counts")
+            "local_composition.physical_hardware.ecu_count/network_count/route_count/provider_count: invalid hardware counts; expected an int in 0..128 for each")
     # Hardware check digests identify serialized objects; input_sha256 identifies
     # source file bytes. They are intentionally not compared as equivalent hashes.
     composition = plan["local_composition"]
@@ -184,9 +184,9 @@ def check_deployment(plan, revision):
     nodes, services, dependencies = {}, {}, {}
     for row in bounded_rows(composition.get("nodes"), MAX_NODES, "composition nodes"):
         require(type(row) is dict and identity(row.get("id")) and type(row.get("enabled")) is bool,
-                "invalid composition node")
+                f"composition.nodes[].id/enabled: invalid composition node; expected an IDENTITY id and a bool enabled, got {type(row.get('id')).__name__}")
         node = row["id"]
-        require(node not in nodes, "duplicate composition node")
+        require(node not in nodes, f"composition.nodes[].id {node!r}: duplicate composition node; expected each node id once")
         nodes[node] = row["enabled"]
         for service in bounded_rows(row.get("services"), 8, "node services"):
             require(type(service) is dict and identity(service.get("id"))
@@ -196,7 +196,7 @@ def check_deployment(plan, revision):
         for dep in bounded_rows(row.get("external_dependencies"), MAX_BINDINGS, "node dependencies"):
             exact(dep, ("consumer", "provider", "provider_ecu", "state"), "dependency fields")
             require(all(identity(dep[k]) for k in ("consumer", "provider", "provider_ecu"))
-                    and dep["state"] == "UNBOUND", "invalid composition dependency")
+                    and dep["state"] == "UNBOUND", "node.external_dependencies[].consumer/provider/provider_ecu/state: invalid composition dependency; expected an IDENTITY in each name and state UNBOUND")
             pair = (dep["provider"], dep["consumer"])
             require(pair not in dependencies and len(dependencies) < MAX_BINDINGS,
                     "duplicate or excessive remote dependencies")
@@ -205,7 +205,7 @@ def check_deployment(plan, revision):
             and all(nodes[node] for node in REQUIRED_NODES), "Genesis node or service inventory")
     for (provider, consumer), (source, destination) in dependencies.items():
         require(source != destination and services.get(provider) == source
-                and services.get(consumer) == destination, "inconsistent remote dependency")
+                and services.get(consumer) == destination, f"remote dependency {provider}->{consumer} declares provider_ecu {source!r} and consumer_ecu {destination!r}: inconsistent remote dependency; expected distinct ECUs holding the provider and the consumer service")
 
     allocations = {}
     for index, row in enumerate(bounded_rows(plan["allocations"], 64, "allocations")):
@@ -213,11 +213,11 @@ def check_deployment(plan, revision):
                     "firmware_sha256", "services"), "allocation fields")
         require(all(identity(row[k]) for k in ("node", "profile", "provider", "processor",
                                                "os", "target"))
-                and digest(row["firmware_sha256"]), "invalid allocation identity")
+                and digest(row["firmware_sha256"]), f"allocations[{index}].node/profile/provider/processor/os/target/firmware_sha256: invalid allocation identity; expected an IDENTITY in each name and a 64-hex firmware digest")
         node = row["node"]
         require(node not in allocations and nodes.get(node) is True, "unknown or duplicate allocation")
         require(unique_ids(row["services"], 8, "allocation services")
-                == {key for key, host in services.items() if host == node}, "service allocation mismatch")
+                == {key for key, host in services.items() if host == node}, "allocation.services vs composition node services: service allocation mismatch; expected the allocation to list exactly the services composed on that node")
         if node in REQUIRED_NODES:
             expected = ("qemu", "linux") if node == "hpc" else ("renode", "zephyr")
             require((row["provider"].lower(), row["os"].lower()) == expected and row["services"],
@@ -228,31 +228,31 @@ def check_deployment(plan, revision):
 
     bindings, route_shapes = {}, {}
     for index, row in enumerate(bounded_rows(plan["service_bindings"], MAX_BINDINGS, "bindings")):
-        require(type(row) is dict, "invalid binding record")
+        require(type(row) is dict, f"service_bindings[{index}]: invalid binding record; expected a JSON object")
         is_allocated = row.get("state") == "ALLOCATED_NOT_EXECUTED"
         fields = ("provider", "consumer", "source", "destination", "state", "route")
         exact(row, fields + (("networks", "gateways") if is_allocated else ()), "binding fields")
         require(all(identity(row[k]) for k in ("provider", "consumer", "source", "destination")),
-                "invalid binding identity")
+                f"service_bindings[{index}].provider/consumer/source/destination: invalid binding identity; expected an IDENTITY name in each")
         pair = (row["provider"], row["consumer"])
         source, destination = row["source"], row["destination"]
         require(pair not in bindings and dependencies.get(pair) == (source, destination),
                 "binding does not correspond to a declared dependency")
         if is_allocated:
             require(source in allocations and destination in allocations and identity(row["route"]),
-                    "invalid allocated route")
+                    "service_bindings[].source/destination/route: invalid allocated route; expected both endpoints present in the allocation set and an IDENTITY route name")
             networks = unique_ids(row["networks"], 128, "route networks")
             gateways = unique_ids(row["gateways"], 64, "route gateways")
             require(networks and len(gateways) == len(networks) - 1
                     and gateways <= set(allocations) and not ({source, destination} & gateways),
-                    "invalid route chain")
+                    "service_bindings[].networks/gateways: invalid route chain; expected at least one network, one gateway fewer than the networks, gateways drawn from the allocated ECUs and neither endpoint a gateway")
             route_shape = (source, destination, tuple(row["networks"]), tuple(row["gateways"]))
             require(route_shapes.setdefault(row["route"], route_shape) == route_shape,
-                    "contradictory route allocation")
+                    "service_bindings[].route reused with a different endpoint/network/gateway shape: contradictory route allocation; expected one route name to keep one network chain")
         else:
             require(row["state"] == "UNAVAILABLE_DISABLED_NODE" and row["route"] is None
                     and not (source in allocations and destination in allocations),
-                    "invalid disabled-node binding")
+                    "service_bindings[].state/route/source/destination: invalid disabled-node binding; expected state UNAVAILABLE_DISABLED_NODE, a null route and no allocated endpoint pair")
         bindings[pair] = (index, row)
     require(set(bindings) == set(dependencies), "missing remote service binding")
     require(len(route_shapes) <= hardware["route_count"]
@@ -368,14 +368,14 @@ def diagnose(association_raw, association_sha256, capture_raw, capture_report_ra
     from .genesis_capture import inspect
     capture = decode(capture_report_raw)
     require(type(capture) is dict and capture.get("schema") == CAPTURE_SCHEMA,
-            "unsupported capture schema")
+            f"capture_report.schema {capture.get('schema')!r}: unsupported capture schema; expected {CAPTURE_SCHEMA!r} in a JSON object")
     derived = inspect(capture_raw, source["capture_sha256"])
     require(encode(capture) == encode(derived), "capture report differs from raw capture")
     require(all(tuple(zone["id"] for zone in row["zones"]) == ROLES for row in derived["rounds"])
             and derived["producer_authenticity"] == "NOT_ESTABLISHED"
             and derived["clock_order"] == "SEQUENCE_ONLY"
             and derived["observed_scope"] == "CAPTURED_CENTRAL_UDP_REPORTS_NOT_INDEPENDENT_GPIO_READBACK"
-            and derived["acceptance"] == "NOT RUN", "unsupported capture scope")
+            and derived["acceptance"] == "NOT RUN", "capture.rounds[].zones/producer_authenticity/clock_order/observed_scope/acceptance: unsupported capture scope; expected the ROLES zone order per round, NOT_ESTABLISHED authenticity, SEQUENCE_ONLY clock order, the central-report observed scope and acceptance NOT RUN")
     plan = decode(deployment_plan_raw)
     allocations, bindings = check_deployment(plan, source["source_commit"])
     correlations = correlate(allocations, bindings)

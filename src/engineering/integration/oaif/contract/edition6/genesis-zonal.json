@@ -1,0 +1,1204 @@
+{
+  "format": "oaif/6.0.0",
+  "contract": {
+    "id": "org.example.genesis.zonal",
+    "version": "1.0.0",
+    "description": "Illustrative virtual zonal vehicle exchange; not a production vehicle control specification.",
+    "types": [
+      {
+        "name": "Zone",
+        "kind": "enum",
+        "bits": 8,
+        "symbols": [
+          {
+            "name": "central",
+            "value": 0
+          },
+          {
+            "name": "frontLeft",
+            "value": 1
+          },
+          {
+            "name": "frontRight",
+            "value": 2
+          },
+          {
+            "name": "rearLeft",
+            "value": 3
+          },
+          {
+            "name": "rearRight",
+            "value": 4
+          },
+          {
+            "name": "cabin",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "name": "Health",
+        "kind": "enum",
+        "bits": 8,
+        "symbols": [
+          {
+            "name": "ready",
+            "value": 0
+          },
+          {
+            "name": "degraded",
+            "value": 1
+          },
+          {
+            "name": "unavailable",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "name": "ZoneHealth",
+        "kind": "record",
+        "fields": [
+          {
+            "name": "zone",
+            "type": "@Zone",
+            "optional": false
+          },
+          {
+            "name": "state",
+            "type": "@Health",
+            "optional": false
+          },
+          {
+            "name": "sequence",
+            "type": "uint32",
+            "optional": false
+          },
+          {
+            "name": "sampleTime",
+            "type": "timestamp",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "DiagnosticReply",
+        "kind": "record",
+        "fields": [
+          {
+            "name": "zone",
+            "type": "@Zone",
+            "optional": false
+          },
+          {
+            "name": "state",
+            "type": "@Health",
+            "optional": false
+          },
+          {
+            "name": "code",
+            "type": "uint16",
+            "optional": false
+          }
+        ]
+      }
+    ],
+    "members": [
+      {
+        "name": "speed",
+        "kind": "property",
+        "type": "float32",
+        "unit": "km/h",
+        "meaning": "vehicle-ground-speed",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "frontLeftDistance",
+        "kind": "property",
+        "type": "uint16",
+        "unit": "mm",
+        "meaning": "front-left-obstacle-distance",
+        "access": "read",
+        "range": [
+          "0",
+          "65535"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 2,
+          "maxBytes": 2
+        }
+      },
+      {
+        "name": "frontRightDistance",
+        "kind": "property",
+        "type": "uint16",
+        "unit": "mm",
+        "meaning": "front-right-obstacle-distance",
+        "access": "read",
+        "range": [
+          "0",
+          "65535"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 2,
+          "maxBytes": 2
+        }
+      },
+      {
+        "name": "rearLeftWheelSpeed",
+        "kind": "property",
+        "type": "uint16",
+        "unit": "1",
+        "meaning": "rear-left-wheel-speed-sample",
+        "access": "read",
+        "range": [
+          "0",
+          "65535"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 2,
+          "maxBytes": 2
+        }
+      },
+      {
+        "name": "rearRightWheelSpeed",
+        "kind": "property",
+        "type": "uint16",
+        "unit": "1",
+        "meaning": "rear-right-wheel-speed-sample",
+        "access": "read",
+        "range": [
+          "0",
+          "65535"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 2,
+          "maxBytes": 2
+        }
+      },
+      {
+        "name": "cabinTemperature",
+        "kind": "property",
+        "type": "float32",
+        "unit": "Cel",
+        "meaning": "cabin-air-temperature",
+        "access": "read",
+        "range": [
+          "-40",
+          "85"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "doorOpen",
+        "kind": "property",
+        "type": "bool",
+        "unit": "1",
+        "meaning": "cabin-door-open",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 1,
+          "maxBytes": 1
+        }
+      },
+      {
+        "name": "warning",
+        "kind": "event",
+        "type": "bool",
+        "unit": "1",
+        "meaning": "simulated-obstacle-warning",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 1,
+          "maxBytes": 1
+        }
+      },
+      {
+        "name": "brakeRequest",
+        "kind": "property",
+        "type": "uint16",
+        "unit": "1",
+        "meaning": "simulation-only-brake-request-permille",
+        "access": "read",
+        "range": [
+          "0",
+          "1000"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 2,
+          "maxBytes": 2
+        }
+      },
+      {
+        "name": "brakeFeedback",
+        "kind": "property",
+        "type": "uint16",
+        "unit": "1",
+        "meaning": "simulation-only-brake-feedback-permille",
+        "access": "read",
+        "range": [
+          "0",
+          "1000"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 2,
+          "maxBytes": 2
+        }
+      },
+      {
+        "name": "rearLeftLight",
+        "kind": "property",
+        "type": "bool",
+        "unit": "1",
+        "meaning": "rear-left-light-state",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 1,
+          "maxBytes": 1
+        }
+      },
+      {
+        "name": "rearRightLight",
+        "kind": "property",
+        "type": "bool",
+        "unit": "1",
+        "meaning": "rear-right-light-state",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 1,
+          "maxBytes": 1
+        }
+      },
+      {
+        "name": "cabinFan",
+        "kind": "property",
+        "type": "uint8",
+        "unit": "1",
+        "meaning": "cabin-fan-level",
+        "access": "read",
+        "range": [
+          "0",
+          "5"
+        ],
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 1,
+          "maxBytes": 1
+        }
+      },
+      {
+        "name": "centralHeartbeat",
+        "kind": "event",
+        "type": "uint32",
+        "unit": "1",
+        "meaning": "central-heartbeat-sequence",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "frontLeftHeartbeat",
+        "kind": "event",
+        "type": "uint32",
+        "unit": "1",
+        "meaning": "frontLeft-heartbeat-sequence",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "frontRightHeartbeat",
+        "kind": "event",
+        "type": "uint32",
+        "unit": "1",
+        "meaning": "frontRight-heartbeat-sequence",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "rearLeftHeartbeat",
+        "kind": "event",
+        "type": "uint32",
+        "unit": "1",
+        "meaning": "rearLeft-heartbeat-sequence",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "rearRightHeartbeat",
+        "kind": "event",
+        "type": "uint32",
+        "unit": "1",
+        "meaning": "rearRight-heartbeat-sequence",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "cabinHeartbeat",
+        "kind": "event",
+        "type": "uint32",
+        "unit": "1",
+        "meaning": "cabin-heartbeat-sequence",
+        "access": "read",
+        "quality": [
+          "valid",
+          "stale",
+          "invalid",
+          "unavailable"
+        ],
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 4
+        }
+      },
+      {
+        "name": "zoneHealth",
+        "kind": "stream",
+        "type": "@ZoneHealth",
+        "unit": "1",
+        "meaning": "virtual-zone-health-sample",
+        "access": "read",
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 16
+        },
+        "flow": {
+          "direction": "out",
+          "delivery": "best-effort",
+          "ordering": "source",
+          "capacity": 32,
+          "overflow": "drop-oldest",
+          "ownership": "copy",
+          "lifetimeNs": 1000000000
+        }
+      },
+      {
+        "name": "requestDiagnostics",
+        "kind": "operation",
+        "type": "@DiagnosticReply",
+        "unit": "1",
+        "meaning": "virtual-diagnostic-read-result",
+        "access": "invoke",
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 16
+        },
+        "call": {
+          "mode": "sync",
+          "inputs": [
+            {
+              "name": "zone",
+              "type": "@Zone",
+              "optional": false
+            }
+          ],
+          "errors": [
+            {
+              "name": "code",
+              "type": "uint16",
+              "optional": false
+            }
+          ],
+          "timeoutNs": 100000000,
+          "retries": 1,
+          "idempotent": true,
+          "cancellable": false,
+          "atomicity": "none"
+        }
+      }
+    ]
+  },
+  "profiles": [
+    "embedded",
+    "automotive",
+    "realtime",
+    "distributed",
+    "hpc",
+    "streaming",
+    "sessions"
+  ],
+  "extensions": [
+    {
+      "id": "oaif.clock/1",
+      "required": true,
+      "value": "virtual-monotonic"
+    }
+  ],
+  "mapping": [
+    {
+      "member": "speed",
+      "target": "VSS",
+      "edition": "4.0",
+      "selector": "Vehicle.Speed",
+      "datatype": "float",
+      "unit": "km/h",
+      "meaning": "vehicle-ground-speed",
+      "loss": [
+        "authorization"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    },
+    {
+      "member": "speed",
+      "target": "KUKSA",
+      "edition": "VAL v1",
+      "selector": "Vehicle.Speed",
+      "datatype": "float",
+      "unit": "km/h",
+      "meaning": "vehicle-ground-speed",
+      "loss": [
+        "authorization"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    },
+    {
+      "member": "frontLeftDistance",
+      "target": "CAN FD",
+      "edition": "ISO 11898-1:2015",
+      "selector": "291:0:16",
+      "datatype": "uint16",
+      "unit": "mm",
+      "meaning": "front-left-obstacle-distance",
+      "loss": [
+        "identity"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    },
+    {
+      "member": "frontRightDistance",
+      "target": "CAN FD",
+      "edition": "ISO 11898-1:2015",
+      "selector": "292:0:16",
+      "datatype": "uint16",
+      "unit": "mm",
+      "meaning": "front-right-obstacle-distance",
+      "loss": [
+        "identity"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    },
+    {
+      "member": "rearLeftWheelSpeed",
+      "target": "CAN",
+      "edition": "OAIF CAN subset 1",
+      "selector": "293:0:16",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "rear-left-wheel-speed-sample",
+      "loss": [
+        "identity"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    },
+    {
+      "member": "rearRightWheelSpeed",
+      "target": "CAN",
+      "edition": "OAIF CAN subset 1",
+      "selector": "294:0:16",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "rear-right-wheel-speed-sample",
+      "loss": [
+        "identity"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    },
+    {
+      "member": "warning",
+      "target": "uProtocol",
+      "edition": "1.0",
+      "selector": "//example/1/1/8001",
+      "datatype": "bool",
+      "unit": "1",
+      "meaning": "simulated-obstacle-warning",
+      "loss": [
+        "delivery"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    },
+    {
+      "member": "requestDiagnostics",
+      "target": "SOME/IP",
+      "edition": "AUTOSAR R23-11",
+      "selector": "1234:0001",
+      "datatype": "@DiagnosticReply",
+      "unit": "1",
+      "meaning": "virtual-diagnostic-read-result",
+      "loss": [
+        "deadline"
+      ],
+      "mandatory": [
+        "meaning",
+        "unit"
+      ]
+    }
+  ],
+  "service": [
+    {
+      "member": "speed",
+      "provider": "central",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "frontLeftDistance",
+      "provider": "front-left",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "frontRightDistance",
+      "provider": "front-right",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "rearLeftWheelSpeed",
+      "provider": "rear-left",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "rearRightWheelSpeed",
+      "provider": "rear-right",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "cabinTemperature",
+      "provider": "cabin",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "doorOpen",
+      "provider": "cabin",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "warning",
+      "provider": "central",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "brakeRequest",
+      "provider": "central",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "brakeFeedback",
+      "provider": "front-left",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "rearLeftLight",
+      "provider": "rear-left",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "rearRightLight",
+      "provider": "rear-right",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "cabinFan",
+      "provider": "cabin",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "centralHeartbeat",
+      "provider": "central",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "frontLeftHeartbeat",
+      "provider": "front-left",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "frontRightHeartbeat",
+      "provider": "front-right",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "rearLeftHeartbeat",
+      "provider": "rear-left",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "rearRightHeartbeat",
+      "provider": "rear-right",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "cabinHeartbeat",
+      "provider": "cabin",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    },
+    {
+      "member": "zoneHealth",
+      "provider": "central",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read",
+        "resume"
+      ],
+      "required": [
+        "read",
+        "resume"
+      ]
+    },
+    {
+      "member": "requestDiagnostics",
+      "provider": "central",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "invoke"
+      ],
+      "required": [
+        "invoke"
+      ]
+    }
+  ],
+  "timing": [
+    {
+      "member": "frontLeftDistance",
+      "clock": "virtual-monotonic",
+      "uncertainty_ns": 1000000,
+      "deadline_ns": 100000000,
+      "freshness_ns": 200000000,
+      "stages_ns": [
+        20000000,
+        20000000,
+        30000000
+      ],
+      "age_ns": 50000000,
+      "on_miss": "degrade"
+    },
+    {
+      "member": "frontRightDistance",
+      "clock": "virtual-monotonic",
+      "uncertainty_ns": 1000000,
+      "deadline_ns": 100000000,
+      "freshness_ns": 200000000,
+      "stages_ns": [
+        20000000,
+        20000000,
+        30000000
+      ],
+      "age_ns": 50000000,
+      "on_miss": "degrade"
+    },
+    {
+      "member": "brakeRequest",
+      "clock": "virtual-monotonic",
+      "uncertainty_ns": 1000000,
+      "deadline_ns": 100000000,
+      "freshness_ns": 200000000,
+      "stages_ns": [
+        20000000,
+        20000000,
+        30000000
+      ],
+      "age_ns": 50000000,
+      "on_miss": "degrade"
+    },
+    {
+      "member": "brakeFeedback",
+      "clock": "virtual-monotonic",
+      "uncertainty_ns": 1000000,
+      "deadline_ns": 100000000,
+      "freshness_ns": 200000000,
+      "stages_ns": [
+        20000000,
+        20000000,
+        30000000
+      ],
+      "age_ns": 50000000,
+      "on_miss": "degrade"
+    },
+    {
+      "member": "zoneHealth",
+      "clock": "virtual-monotonic",
+      "uncertainty_ns": 1000000,
+      "deadline_ns": 100000000,
+      "freshness_ns": 200000000,
+      "stages_ns": [
+        20000000,
+        20000000,
+        30000000
+      ],
+      "age_ns": 50000000,
+      "on_miss": "degrade"
+    }
+  ],
+  "node": [
+    {
+      "id": "central",
+      "zone": "central",
+      "platform": "example-linux-hpc",
+      "cpu": 4000,
+      "memory": 1073741824,
+      "bandwidth": 100000000
+    },
+    {
+      "id": "front-left",
+      "zone": "front-left",
+      "platform": "example-zephyr-mcu",
+      "cpu": 1000,
+      "memory": 524288,
+      "bandwidth": 100000000
+    },
+    {
+      "id": "front-right",
+      "zone": "front-right",
+      "platform": "example-zephyr-mcu",
+      "cpu": 1000,
+      "memory": 524288,
+      "bandwidth": 100000000
+    },
+    {
+      "id": "rear-left",
+      "zone": "rear-left",
+      "platform": "example-zephyr-mcu",
+      "cpu": 1000,
+      "memory": 524288,
+      "bandwidth": 100000000
+    },
+    {
+      "id": "rear-right",
+      "zone": "rear-right",
+      "platform": "example-zephyr-mcu",
+      "cpu": 1000,
+      "memory": 524288,
+      "bandwidth": 100000000
+    },
+    {
+      "id": "cabin",
+      "zone": "cabin",
+      "platform": "example-zephyr-mcu",
+      "cpu": 1000,
+      "memory": 524288,
+      "bandwidth": 100000000
+    }
+  ],
+  "deployment": [
+    {
+      "node": "central",
+      "contract": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+      "cpu": 250,
+      "memory": 65536,
+      "bandwidth": 1000000,
+      "evidence": "declared"
+    },
+    {
+      "node": "front-left",
+      "contract": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+      "cpu": 250,
+      "memory": 65536,
+      "bandwidth": 1000000,
+      "evidence": "declared"
+    },
+    {
+      "node": "front-right",
+      "contract": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+      "cpu": 250,
+      "memory": 65536,
+      "bandwidth": 1000000,
+      "evidence": "declared"
+    },
+    {
+      "node": "rear-left",
+      "contract": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+      "cpu": 250,
+      "memory": 65536,
+      "bandwidth": 1000000,
+      "evidence": "declared"
+    },
+    {
+      "node": "rear-right",
+      "contract": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+      "cpu": 250,
+      "memory": 65536,
+      "bandwidth": 1000000,
+      "evidence": "declared"
+    },
+    {
+      "node": "cabin",
+      "contract": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+      "cpu": 250,
+      "memory": 65536,
+      "bandwidth": 1000000,
+      "evidence": "declared"
+    }
+  ],
+  "delivery": [
+    {
+      "member": "zoneHealth",
+      "state": "open",
+      "next": 2,
+      "sequence": 2,
+      "replay": false,
+      "gap": "report",
+      "owner": "consumer",
+      "released": false
+    }
+  ],
+  "session": [
+    {
+      "id": "genesis-health",
+      "member": "zoneHealth",
+      "provider": "central",
+      "consumer": "studio-observer",
+      "required": [
+        "read",
+        "resume"
+      ],
+      "offered": [
+        "read",
+        "resume"
+      ],
+      "clientMajors": [
+        1
+      ],
+      "serverMajors": [
+        1
+      ],
+      "selected": 1,
+      "startNs": 100,
+      "nowNs": 199,
+      "leaseNs": 100,
+      "trace": [
+        "created",
+        "open",
+        "offline",
+        "open"
+      ],
+      "checkpoint": 1,
+      "sequence": 2,
+      "resume": "replay",
+      "onFailure": "retry",
+      "attempt": 1,
+      "maxRetries": 2
+    }
+  ]
+}

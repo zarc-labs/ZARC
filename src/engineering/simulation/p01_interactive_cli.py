@@ -16,7 +16,7 @@ def decode(raw):
     def unique(pairs):
         result = {}
         for key, value in pairs:
-            require(key not in result, "duplicate request field")
+            require(key not in result, f"request member {key!r}: duplicate request field; expected each key once per request")
             result[key] = value
         return result
     return json.loads(raw, object_pairs_hook=unique)
@@ -37,10 +37,10 @@ def dispatch(coordinator, request):
                 and args["config"].get("mode") == MODE, "only P01 native interactive profile is admitted")
         return coordinator.configure(**args)
     if action == "operate":
-        require(set(args) == {"session_id", "operation", "arguments"}, "invalid operation request")
+        require(set(args) == {"session_id", "operation", "arguments"}, f"operate arguments keys {sorted(args) if type(args) is dict else type(args).__name__}: invalid operation request; expected exactly session_id, operation and arguments")
         return coordinator.operate(**args)
     if action == "observe":
-        require(set(args) == {"session_id"}, "invalid observation request")
+        require(set(args) == {"session_id"}, f"observe arguments keys {sorted(args) if type(args) is dict else type(args).__name__}: invalid observation request; expected exactly session_id")
         return coordinator.operate(args["session_id"], "progress")
     if action == "remove":
         require(set(args) == {"session_id"}, "invalid remove request")

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The disposition half of the corpus recount: what ZARC actually executed, and who says so.
 
-`docs/governance/oaif5-reference-corpus-census-2026-12-28.json` marks every case of the pinned OAIF
-5.0.0 reference corpus PRODUCT-EXECUTED, UPSTREAM-ONLY-GOVERNANCE, UNSUPPORTED or NOT-APPLICABLE. The
+`docs/governance/oaif6-reference-corpus-census-2026-12-28.json` marks every case of the pinned OAIF
+6.0.0 reference corpus PRODUCT-EXECUTED, UPSTREAM-ONLY-GOVERNANCE, UNSUPPORTED or NOT-APPLICABLE. The
 mandate's rule behind those labels is blunt: an upstream validator pass is never product evidence, so a
 row that claims the label owes the file:line of a ZARC test that executes it.
 
@@ -25,7 +25,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from engineering.tooling.verification import oaif5_corpus_census as census  # noqa: E402
+from engineering.tooling.verification import oaif6_corpus_census as census  # noqa: E402
 
 RECORD = REPO / census.RECORD_REL
 CONTRACT = REPO / census.CONTRACT_REL
@@ -310,7 +310,7 @@ class BrokenEvidenceRejectedTests(unittest.TestCase):
     """The rule inverted: a product claim that cannot name a real test line must fail the check."""
 
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory(prefix="oaif5-census-evidence-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="oaif6-census-evidence-")
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / "docs/governance").mkdir(parents=True, exist_ok=True)
@@ -364,11 +364,11 @@ class BrokenEvidenceRejectedTests(unittest.TestCase):
 
     def test_a_blank_line_is_not_an_act(self) -> None:
         case = self._case("canonicalization_vectors")
-        blank = 1 + next(i for i, line in enumerate(_lines("tests/test_oaif5_conformance_corpus.py"))
+        blank = 1 + next(i for i, line in enumerate(_lines("tests/test_oaif6_conformance_corpus.py"))
                          if not line.strip())
         findings = self._check(
             lambda record: self._row(record, "canonicalization_vectors", case).__setitem__(
-                "evidence", [{"path": "tests/test_oaif5_conformance_corpus.py", "line": blank}]))
+                "evidence", [{"path": "tests/test_oaif6_conformance_corpus.py", "line": blank}]))
         self.assertTrue([f for f in findings if "is a blank line" in f], findings)
 
     def test_a_src_only_pointer_is_not_product_evidence(self) -> None:

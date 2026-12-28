@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The closed software-defined-vehicle architecture-class register.
 
-OAIF 5.0.0 clause `OAIF2-085` demands that "each of the 29 software-defined-vehicle architecture
+OAIF 6.0.0 clause `OAIF2-085` demands that "each of the 29 software-defined-vehicle architecture
 classes MUST be describable as a placement carrying its substrates, its timing ceiling, its
 ownership boundary and the assumption a reader draws from it", and `governance/enforcement.json`
 marks 085, 086 and 087 as `EXTERNAL` -- enforced by the consumer, not by the upstream reference
@@ -255,7 +255,7 @@ def vocabularies() -> dict[str, tuple[str, ...]]:
 def class_cardinality() -> int:
     """The count the pinned specification states, re-read from the vendored clause prose.
 
-    `specification/core.md` is documented bytes under `docs/upstream/oaif-5.0.0/`, not executed bytes
+    `specification/core.md` is documented bytes under `docs/upstream/oaif-6.0.0/`, not executed bytes
     inside the package, so an installed wheel does not carry it. That is reported as an error rather
     than answered with a fallback literal: a silently defaulted cardinality would let this register
     claim a number the pinned edition no longer states.
@@ -271,7 +271,7 @@ def class_cardinality() -> int:
     from engineering.output_policy import checkout_root
 
     rel = "specification/core.md"
-    prose = checkout_root(__file__) / "docs" / "upstream" / "oaif-5.0.0" / rel
+    prose = checkout_root(__file__) / "docs" / "upstream" / "oaif-6.0.0" / rel
     if not prose.is_file():
         raise CorpusError("the pinned specification prose is not readable here; the class "
                           "cardinality is only measurable from a checkout")

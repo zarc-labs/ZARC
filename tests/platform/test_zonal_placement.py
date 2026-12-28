@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The zonal architecture-class register and the placement reviewer enforce the OAIF 5.0.0 clauses.
+"""The zonal architecture-class register and the placement reviewer enforce the OAIF 6.0.0 clauses.
 
 `governance/enforcement.json` in the pinned release marks OAIF2-085, 086 and 087 `EXTERNAL`, which
 means the consumer writes the checker or the clauses go unenforced. These tests are that checker's
@@ -127,7 +127,7 @@ class ZonalPlacementReviewTests(unittest.TestCase):
         self.assertEqual(result["deployment_authority"], False)
         self.assertEqual(result["acceptance"], "NOT RUN")
         self.assertEqual(result["format"], "oaif/3.0.0")
-        self.assertEqual(result["release"], "5.0.0")
+        self.assertEqual(result["release"], "6.0.0")
 
     def test_an_empty_deployment_is_refused_as_describing_nothing(self) -> None:
         result = ZP.review(deployment([]))

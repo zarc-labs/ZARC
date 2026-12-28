@@ -24,7 +24,7 @@ MAX_DEPTH = 24
 SAFE_INT = 2**53 - 1
 MAX_LEASE = 60 * 10**9
 IDENTITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
-PIN = re.compile(r"[0-9a-f]{64}")
+PIN = re.compile(r"sha256:[0-9a-f]{64}")
 PREFIX = Struct("!I")
 
 
@@ -48,7 +48,7 @@ def exact(value, keys, label):
 def unique(pairs):
     result = {}
     for key, value in pairs:
-        require(key not in result, "duplicate JSON member")
+        require(key not in result, f"JSON object member {key!r}: duplicate JSON member; expected each key once per object")
         result[key] = value
     return result
 
@@ -57,26 +57,26 @@ def finite_tree(value, depth=0, budget=None):
     if budget is None:
         budget = [MAX_NODES]
     budget[0] -= 1
-    require(budget[0] >= 0 and depth <= MAX_DEPTH, "JSON tree bound")
+    require(budget[0] >= 0 and depth <= MAX_DEPTH, f"JSON tree node budget: {budget[0]} nodes left at depth {depth}; JSON tree bound expects budget >= 0 and depth <= {MAX_DEPTH}")
     if type(value) is int:
         require(-SAFE_INT <= value <= SAFE_INT, "integer outside portable JSON range")
     elif type(value) is float:
-        require(math.isfinite(value), "nonfinite JSON value")
+        require(math.isfinite(value), f"JSON number {value}: nonfinite JSON value; expected a finite float")
     elif type(value) is str:
-        require(len(value) <= MAX_BYTES, "string bound")
+        require(len(value) <= MAX_BYTES, f"JSON string length {len(value)}: string bound; expected at most {MAX_BYTES} characters")
         value.encode("utf-8")
     elif type(value) is list:
-        require(len(value) <= MAX_NODES, "array bound")
+        require(len(value) <= MAX_NODES, f"JSON array length {len(value)}: array bound; expected at most {MAX_NODES} items")
         for child in value:
             finite_tree(child, depth + 1, budget)
     elif type(value) is dict:
-        require(len(value) <= MAX_NODES, "object bound")
+        require(len(value) <= MAX_NODES, f"JSON object size {len(value)}: object bound; expected at most {MAX_NODES} members")
         for key, child in value.items():
             require(type(key) is str, "JSON object key required")
             finite_tree(key, depth + 1, budget)
             finite_tree(child, depth + 1, budget)
     else:
-        require(value is None or type(value) is bool, "unsupported JSON value")
+        require(value is None or type(value) is bool, f"JSON value of type {type(value).__name__}: unsupported JSON value; expected null, bool, int, float, str, list or dict")
 
 
 def encode(value):
@@ -90,7 +90,7 @@ def decode(raw):
     require(type(raw) is bytes and PREFIX.size < len(raw) <= MAX_BYTES + PREFIX.size,
             "invalid framed JSON size")
     length, = PREFIX.unpack_from(raw)
-    require(length == len(raw) - PREFIX.size, "invalid frame length")
+    require(length == len(raw) - PREFIX.size, f"frame.length prefix {length}: invalid frame length; expected the payload bytes actually read")
     try:
         value = json.loads(raw[PREFIX.size:].decode("utf-8"), object_pairs_hook=unique)
         finite_tree(value)
@@ -101,11 +101,11 @@ def decode(raw):
 
 
 def recv_exact(peer, length):
-    require(0 <= length <= MAX_BYTES, "receive bound")
+    require(0 <= length <= MAX_BYTES, f"recv_exact length {length}: receive bound; expected an int in 0..{MAX_BYTES}")
     chunks = bytearray()
     while len(chunks) < length:
         chunk = peer.recv(length - len(chunks))
-        require(bool(chunk), "truncated peer frame")
+        require(bool(chunk), f"peer.recv at {len(chunks)} of {length} bytes: truncated peer frame; expected a non-empty read")
         chunks.extend(chunk)
     return bytes(chunks)
 
@@ -125,14 +125,14 @@ class PeerSession:
                  clock=monotonic_ns):
         require(pin(expected_bundle_sha256) and pin(expected_contract_sha256)
                 and bundle.bundle_digest == expected_bundle_sha256
-                and bundle.contract_digest == expected_contract_sha256, "candidate identity mismatch")
+                and bundle.contract_digest == expected_contract_sha256, f"bundle.digest {bundle.bundle_digest} contract.digest {bundle.contract_digest}: candidate identity mismatch; expected the pinned bundle_sha256 and contract_sha256")
         require(identity(provider_id) and identity(client_id) and provider_id != client_id,
-                "invalid peer identity")
+                f"provider_id {provider_id!r} client_id {client_id!r}: invalid peer identity; expected both to match IDENTITY and to differ")
         require(type(allowed_members) is tuple and 0 < len(allowed_members) <= 128
                 and all(identity(name) for name in allowed_members)
                 and len(set(allowed_members)) == len(allowed_members) and callable(provider),
                 "explicit allowed-member inventory and provider required")
-        require(type(lease_ns) is int and 0 < lease_ns <= MAX_LEASE and callable(clock), "invalid host lease")
+        require(type(lease_ns) is int and 0 < lease_ns <= MAX_LEASE and callable(clock), f"lease_ns {lease_ns!r}: invalid host lease; expected an int in 1..{MAX_LEASE} and a callable clock")
         services = bundle.document().get("service", [])
         members = {}
         for name in allowed_members:
@@ -148,9 +148,9 @@ class PeerSession:
             if purpose == "result":
                 call = member["call"]
                 require(member["access"] == "invoke" and call["mode"] == "sync"
-                        and call["idempotent"] is True, "unsupported local operation")
+                        and call["idempotent"] is True, f"member {name!r} access/call.mode/call.idempotent: unsupported local operation; expected access 'invoke', mode 'sync' and idempotent true")
             elif purpose == "read":
-                require(member["access"] == "read", "read-only property required")
+                require(member["access"] == "read", f"member {name!r} access={member['access']!r}: read-only property required; expected 'read'")
             members[name] = (purpose, feature)
         self.bundle = bundle
         self.bundle_sha256 = expected_bundle_sha256
@@ -168,7 +168,7 @@ class PeerSession:
 
     def _time(self):
         value = self.clock()
-        require(type(value) is int and value >= 0, "invalid host clock")
+        require(type(value) is int and value >= 0, f"clock() returned {value!r}: invalid host clock; expected an int of at least 0")
         return value
 
     def handle(self, request):
@@ -180,12 +180,12 @@ class PeerSession:
                   "hello")
             require(request["kind"] == "hello" and request["client"] == self.client_id
                     and request["provider"] == self.provider_id and request["bundle_sha256"] == self.bundle_sha256
-                    and request["contract_sha256"] == self.contract_sha256, "peer hello mismatch")
+                    and request["contract_sha256"] == self.contract_sha256, f"hello kind/client/provider/bundle_sha256/contract_sha256: peer hello mismatch; expected kind 'hello' with this session's client, provider and pinned digests, got {request.get('client')!r}/{request.get('provider')!r}")
             features = request["features"]
             offered = {feature for _, feature in self.members.values()}
             require(type(features) is list and 0 < len(features) <= 2
                     and all(type(feature) is str and feature in offered for feature in features)
-                    and len(set(features)) == len(features), "unsupported peer features")
+                    and len(set(features)) == len(features), f"hello request.features = {features!r}: unsupported peer features; expected 1..2 distinct names from {sorted(offered)}")
             self.features = frozenset(features)
             self.session = secrets.token_hex(16)
             self.deadline = self._time() + self.lease_ns
@@ -193,20 +193,20 @@ class PeerSession:
                     "bundle_sha256": self.bundle_sha256, "contract_sha256": self.contract_sha256,
                     "features": sorted(self.features), "lease_ns": str(self.lease_ns),
                     "scope": "LOCAL_SESSION_NOT_AUTHENTICATED"}
-        require(self._time() < self.deadline, "host lease expired")
+        require(self._time() < self.deadline, "session.deadline: host lease expired; expected the monotonic clock below the lease deadline")
         exact(request, ("schema", "kind", "session", "sequence", "member", "inputs"), "request")
         require(request["session"] == self.session and type(request["sequence"]) is int
                 and request["sequence"] == self.next_sequence and self.next_sequence <= SAFE_INT,
                 "session or request sequence mismatch")
         if request["kind"] == "close":
-            require(request["member"] is None and request["inputs"] is None, "invalid close")
+            require(request["member"] is None and request["inputs"] is None, f"close request.member/request.inputs = {request['member']!r}/{request['inputs']!r}: invalid close; expected both to be null")
             self.closed = True
             return {"schema": SCHEMA, "kind": "closed", "session": self.session, "sequence": self.next_sequence}
         require(request["kind"] == "request" and type(request["member"]) is str
                 and request["member"] in self.members, "member outside selected provider inventory")
         name, inputs = request["member"], request["inputs"]
         purpose, feature = self.members[name]
-        require(feature in self.features, "feature not negotiated")
+        require(feature in self.features, f"member {name!r} requires feature {feature!r}: feature not negotiated; expected it among the negotiated hello features")
         if purpose == "result":
             self.bundle.validate_call(name, inputs)
         else:
@@ -244,7 +244,7 @@ def exchange_local(session, requests):
         for peer in pair:
             peer.settimeout(2)
         for draft in requests:
-            require(type(draft) is dict, "invalid local request")
+            require(type(draft) is dict, f"campaign request is {type(draft).__name__}: invalid local request; expected a dict")
             if token is None:
                 request = dict(draft)
             else:

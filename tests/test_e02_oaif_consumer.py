@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Unit tests for the E02 OAIF 5.0.0 consumer adapters (in-process fixtures).
+"""Unit tests for the E02 OAIF 6.0.0 consumer adapters (in-process fixtures).
 
 These tests exercise the typed observation, lifecycle, negotiation and release-comparison
 adapters with hand-built fixtures only. They require no OAIF checkout, no network, no install
@@ -9,12 +9,12 @@ qualified-consumer or normative-admission claim is made or tested here.
 Two subjects that used to live in this file are gone, and they are gone from the product rather
 than from the test: `resolve_oaif_root` scanned sibling directories for a live OAIF checkout and
 `pin_resolution` resolved a moving dependency at run time by hunting a candidate pin file. Under
-the single-contract 5.0.0 posture neither route exists -- `authority.json` beside the package is
+the single-contract 6.0.0 posture neither route exists -- `authority.json` beside the package is
 the only statement of what is consumed -- so the classes built on them were deleted rather than
 renamed. The capability in them that was worth keeping, digest verification of the pinned bytes,
 is carried by `engineering.integration.oaif.authority.verify_corpus()` and
 `engineering.integration.oaif.conformance.verify_pinned_bytes()`, and is asserted -- with a
-tamper control -- in `tests/test_oaif5_conformance_corpus.py`. What the facade does with a
+tamper control -- in `tests/test_oaif6_conformance_corpus.py`. What the facade does with a
 verified versus an unverified authority is asserted in
 `tests/test_e02_oaif_contract_surface.py`.
 """
@@ -60,18 +60,18 @@ class CandidateComparisonTests(unittest.TestCase):
 
     The retired form of this class built a candidate directory on disk with a `manifest.json` and a
     `delivery.json` and digested the files it found, because the consumer's job then was to tell one
-    sibling checkout from another. The single 5.0.0 package ships its bytes beside the code, so the
+    sibling checkout from another. The single 6.0.0 package ships its bytes beside the code, so the
     comparison is over the edition axes a surface report states: release, interface format, profile
     version. Byte-level provenance moved to `conformance.verify_pinned_bytes()` and
     `authority.verify_corpus()`, which are pinned with a tamper control in
-    `tests/test_oaif5_conformance_corpus.py`.
+    `tests/test_oaif6_conformance_corpus.py`.
     """
 
     def surface(self, **changes):
         report = {
             "schema": contracts.SURFACE_SCHEMA,
             "status": "AVAILABLE",
-            "release": "5.0.0",
+            "release": "6.0.0",
             "interface_format": "oaif/3.0.0",
             "profile": {"id": "oaif-canonical-json/1", "version": "4.0.0"},
             "source": {"repository": "zarc-labs/OAIF", "commit": "f" * 40},
@@ -85,7 +85,7 @@ class CandidateComparisonTests(unittest.TestCase):
         self.assertTrue(result["compatible"])
         self.assertEqual(result["mismatched_axes"], [])
         self.assertEqual(result["profile_version"], {"left": "4.0.0", "right": "4.0.0"})
-        self.assertEqual(result["left"], {"release": "5.0.0", "commit": "f" * 40})
+        self.assertEqual(result["left"], {"release": "6.0.0", "commit": "f" * 40})
         self.assertEqual(result["conformance_claim"], "NONE")
         # Authorization axes are reported side by side rather than collapsed into a verdict, so a
         # reader still sees a NOT_AUTHORIZED gate instead of only "compatible".
@@ -123,7 +123,7 @@ class CandidateComparisonTests(unittest.TestCase):
         loaded = contracts.load_surface()
         result = contracts.candidate_comparison(loaded, loaded)
         self.assertTrue(result["compatible"], f"reason: {loaded.get('reason')}")
-        self.assertEqual(loaded["release"], "5.0.0")
+        self.assertEqual(loaded["release"], "6.0.0")
         self.assertEqual(loaded["interface_format"], "oaif/3.0.0")
         self.assertEqual(loaded["conformance_claim"], "NONE")
 

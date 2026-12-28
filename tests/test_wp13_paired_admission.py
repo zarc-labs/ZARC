@@ -8,7 +8,7 @@ measures as missing. These tests build the base document from this package's ZAR
 Studio-authored variant of the same envelope arrives through the paired job.
 
 Real fixtures, not invented documents: expected answers come from declarations the pinned OAIF
-5.0.0 corpus ships, so the fixture lineage row b cares about is honest. The envelope's key set is
+6.0.0 corpus ships, so the fixture lineage row b cares about is honest. The envelope's key set is
 pinned exactly, so a future field added to the contract turns a test red instead of silently
 diverging from the Studio reader. This reviews and certifies nothing; every record it reads carries
 `conformance_claim: NONE`.
@@ -38,7 +38,7 @@ ENVELOPE_KEYS = {
 class AdmissionEnvelopeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        # A genuine interface declaration from the pinned corpus (schema-verifiable at release 5.0.0).
+        # A genuine interface declaration from the pinned corpus (schema-verifiable at release 6.0.0).
         cls.base = contracts.example("examples/temperature.json")
         # A single declared member name that exists in this fixture, for mutation targets.
         cls.member = sorted(cls.base["members"])[0]

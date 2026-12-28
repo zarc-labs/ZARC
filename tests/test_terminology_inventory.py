@@ -419,11 +419,11 @@ class InheritedVendorPathRetentionTests(unittest.TestCase):
             indexes = dict(terminology.VENDOR_INDEXES)
             self.assertEqual(sorted(indexes), sorted(
                 ("docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
-                 "docs/upstream/oaif-5.0.0/VENDOR-MANIFEST.json")))
+                 "docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json")))
             for manifest in sorted(indexes):
                 self.assertIn(manifest, tracked, f"{manifest} is not a tracked path")
                 self.assertNotIn(manifest, mapped, f"{manifest} is an index, not vendored bytes")
-            # The executable 5.0.0 corpus is named through the single authority record rather than a
+            # The executable 6.0.0 corpus is named through the single authority record rather than a
             # directory the tool was told to ignore.
             self.assertEqual(terminology.AUTHORITY_RECORD,
                              "src/engineering/integration/oaif/authority.json")
@@ -603,7 +603,7 @@ class VendorPathCitationRetentionTests(unittest.TestCase):
 
     def test_the_citation_roots_are_the_directories_the_declared_indexes_mirror(self):
         self.assertEqual(terminology.vendor_roots(), sorted(
-            ["docs/upstream/oaif-2.0.0", "docs/upstream/oaif-5.0.0",
+            ["docs/upstream/oaif-2.0.0", "docs/upstream/oaif-6.0.0",
              terminology.AUTHORITY_CORPUS]))
 
 

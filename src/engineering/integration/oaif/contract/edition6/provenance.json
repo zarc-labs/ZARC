@@ -1,0 +1,88 @@
+{
+  "scope": "OAIF 6.0.0 specification archive",
+  "licenseFile": "LICENSE",
+  "noticeFile": "NOTICE",
+  "rightsDecision": "pending",
+  "references": {
+    "verifier": {
+      "repository": "zarc-labs/OAIF-verification",
+      "revision": "e3abfa19259351655c8884bd89a5faec5eea93ac",
+      "distributed": false,
+      "licenseSource": "https://github.com/zarc-labs/OAIF-verification/blob/e3abfa19259351655c8884bd89a5faec5eea93ac/LICENSE",
+      "licenseBlob": "349cd42133645709a52eade61afa34f82dbee9b8",
+      "licenseHeading": "Apache License Version 2.0"
+    },
+    "vss": {
+      "repository": "COVESA/vehicle_signal_specification",
+      "revision": "249dc03f3d75f96218c95483df0a32a2c3535964",
+      "distributed": false,
+      "licenseSource": "https://github.com/COVESA/vehicle_signal_specification/blob/249dc03f3d75f96218c95483df0a32a2c3535964/LICENSE",
+      "licenseBlob": "a612ad9813b006ce81d1ee438dd784da99a54007",
+      "licenseHeading": "Mozilla Public License Version 2.0"
+    },
+    "broker": {
+      "repository": "eclipse-kuksa/kuksa-databroker",
+      "revision": "92855fc390566f28bf60fe193b82be7a624777b2",
+      "distributed": false,
+      "licenseSource": "https://github.com/eclipse-kuksa/kuksa-databroker/blob/92855fc390566f28bf60fe193b82be7a624777b2/LICENSE",
+      "licenseBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "licenseHeading": "Apache License Version 2.0"
+    },
+    "up": {
+      "repository": "eclipse-uprotocol/up-spec",
+      "revision": "681e31b94530a3fd12cd4d690261e1ead6219a4d",
+      "distributed": false,
+      "licenseSource": "https://github.com/eclipse-uprotocol/up-spec/blob/681e31b94530a3fd12cd4d690261e1ead6219a4d/LICENSE",
+      "licenseBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "licenseHeading": "Apache License Version 2.0"
+    }
+  },
+  "materials": [
+    {
+      "paths": [
+        "edition6/example-leaves.json",
+        "edition6/vehicle.json",
+        "edition6/mappings.json"
+      ],
+      "source": "COVESA VSS Vehicle.Speed terminology and factual leaf properties",
+      "path": "spec/Vehicle/Vehicle.vspec",
+      "review": "Confirm attribution and applicable obligations for the selected fields."
+    },
+    {
+      "paths": [
+        "edition6/bundle.schema.json",
+        "edition6/INTEGRATION.md"
+      ],
+      "source": "OAIF-authored mapping subsets referencing named technologies",
+      "review": "Review target names, edition references and provenance of constraints."
+    },
+    {
+      "paths": [
+        "examples/temperature.json"
+      ],
+      "source": "OAIF edition 5 migration fixture at f449a24253748631d7f4e4328a13a9897238bc16",
+      "review": "Review authorship and project notices."
+    },
+    {
+      "paths": [
+        "edition6/genesis-zonal.json"
+      ],
+      "source": "OAIF-authored synthetic six-node zonal reference declaration using existing edition 6 mapping subsets",
+      "review": "Review scope, naming, authorship and mapping references; no hardware or product qualification."
+    },
+    {
+      "paths": [
+        "edition6/migrated-temperature.json"
+      ],
+      "source": "Reversible projection of OAIF-authored examples/temperature.json using edition6/meanings.json",
+      "review": "Verify exact reversible supported subset; retain original historical source."
+    }
+  ],
+  "excluded": [
+    "CI action sources",
+    "container images",
+    "generated SDKs",
+    "verifier implementation",
+    "external standard documents"
+  ]
+}

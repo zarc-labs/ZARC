@@ -71,8 +71,8 @@
       "role": "downward"
     },
     "tooling->integration": {
-      "count": 2,
-      "note": "Two tooling verification CLIs reach the single OAIF contract consumer through one declared edge, both importing only its crosscheck module: tools/check_oaif_authority and tools/check_oaif_contract re-derive bytes, structure and semantics instead of trusting an upstream verdict. The era-named candidate loader and format-token census this edge used to describe were deleted with the surfaces they served, so there is no second implementation left to keep in step. integration imports no tooling module, so the pair stays one-directional and the gated module graph acyclic.",
+      "count": 5,
+      "note": "Five tooling statements on this edge, from three modules plus the OAIF 6 wrappers: check_oaif_authority and check_oaif_contract re-derive bytes, structure and semantics of the single OAIF contract consumer instead of trusting an upstream verdict, and tooling/verification/oaif6_candidate, oaif6_can_binding and oaif6_data_projection forward the registered oaif-domain commands to the edition-6 candidate consumer, projection and CAN binding modules so those capabilities are reachable through zarc rather than only a raw module path; the wrappers import the targets' own entry points and add no second implementation. integration imports no tooling module, so the pair stays one-directional and the gated module graph acyclic.",
       "role": "downward"
     },
     "tooling->local_exchange": {
@@ -96,12 +96,12 @@
       "role": "downward"
     },
     "tooling->simulation": {
-      "count": 1,
+      "count": 7,
       "note": "",
       "role": "downward"
     }
   },
-  "measured_at_revision": "7122c430",
+  "measured_at_revision": "6c5da93c",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [

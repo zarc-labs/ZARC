@@ -17,7 +17,7 @@ different claims the row merges:
   describes. Three more of the original five went with the 2.0.0-era surfaces they belonged to
   (``check_oaif2_contract.py``, ``check_oaif2_pin.py``, ``oaif200_pin_vectors.py``), and the 5.0.0
   replacements created in their place - ``check_oaif_contract.py``, ``check_oaif_authority.py``,
-  ``oaif5_vendor.py`` - were written at that same ``parents[3]`` index while naming their variable
+  ``oaif6_vendor.py`` - were written at that same ``parents[3]`` index while naming their variable
   ``REPO`` and then reading ``REPO / "src"``, which resolves to ``src/src``. Those are repository
   anchors wearing a bootstrap's arithmetic; they now read the correct depth, so they leave the
   census instead of needing an exemption in it.

@@ -2,7 +2,7 @@
 """The single authority for the OAIF release this build consumes.
 
 One file states what is consumed: ``authority.json``, written by
-``engineering.tooling.verification.oaif5_vendor`` and nothing else. It pins the upstream
+``engineering.tooling.verification.oaif6_vendor`` and nothing else. It pins the upstream
 repository, commit and tree, the release, the interface format, the canonicalisation profile,
 the read-dialect ceilings, and a ``{bytes, git_blob, sha256}`` row for every vendored path. This
 module is the reader for that record; it is not a second source of truth and it holds no expected
@@ -42,16 +42,17 @@ AUTHORITY_PATH = HOME / "authority.json"
 #: rather than this file's own depth: `parents[N]` here would be an assertion about where this
 #: module happens to sit, which is the defect [Z1-006] records and
 #: `tests/test_checkout_anchor_ledger.py` refuses.
-DOCS_MIRROR = checkout_root(__file__) / "docs" / "upstream" / "oaif-5.0.0"
+DOCS_MIRROR = checkout_root(__file__) / "docs" / "upstream" / "oaif-6.0.0"
 
 #: `authority.json` `format` -- the interface-format axis. Distinct from `release`:
-#: `specification/core.md` declares the interface format literally as `oaif/3.0.0`.
+#: `specification/core.md` still declares the interface format literally as `oaif/3.0.0` at
+#: release 6.0.0; the 5.0.0..6.0.0 diff touches no file under `specification/` at all.
 INTERFACE_FORMAT = "oaif/3.0.0"
 #: `authority.json` `release` -- the contract-release axis.
-RELEASE = "5.0.0"
+RELEASE = "6.0.0"
 #: The canonicalisation profile and its version; a third axis, not the release. The
 #: literal repeats our release's digits by coincidence (upstream's profile is at 4.0.0
-#: while `release` on the row above is at 5.0.0), so it carries the axis marker that
+#: while `release` on the row above is at 6.0.0), so it carries the axis marker that
 #: `tests/test_version_authority.py` verifies against `authority.json` rather than
 #: treating it as a second declaration of the product version.
 PROFILE = "oaif-canonical-json/1"
@@ -64,8 +65,8 @@ UNRESOLVED = "UNRESOLVED"
 NOT_SHIPPED = "NOT_SHIPPED"
 UNKNOWN = "UNKNOWN"
 UPSTREAM_REPOSITORY = "zarc-labs/OAIF"
-SOURCE_COMMIT = "f449a24253748631d7f4e4328a13a9897238bc16"
-SOURCE_TREE = "0209f4d6e6722ae3fb5472566213f774213a2fc6"
+SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
+SOURCE_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
 
 #: Vendored artifacts read as document schemas, keyed by the `model.py` document kind.
 SCHEMA_ARTIFACTS = {
@@ -440,9 +441,9 @@ def gate_comparison(*, auth: Authority | None = None) -> dict[str, Any]:
 def verify_corpus(*, auth: Authority | None = None) -> dict[str, Any]:
     """Hash-verify every pinned path and report per-path state.
 
-    Two roots, because the record covers two kinds of material. The 102 executed paths are the
-    corpus the build runs against and live under ``contract/`` beside this file; the 23 documented
-    paths are normative prose and live under ``docs/upstream/oaif-5.0.0/``. A path the record names
+    Two roots, because the record covers two kinds of material. The 111 executed paths are the
+    corpus the build runs against and live under ``contract/`` beside this file; the 28 documented
+    paths are normative prose and live under ``docs/upstream/oaif-6.0.0/``. A path the record names
     that is absent from its own root, or whose bytes disagree with it, is ``UNRESOLVED``. Prose
     whose mirror is not present -- an installed wheel ships the corpus, not the documentation tree
     -- is ``NOT_SHIPPED`` and does not fail the status, because that is a packaging fact rather

@@ -1,0 +1,516 @@
+[
+  {
+    "id": "OA-01",
+    "field": "member",
+    "value": "missing",
+    "expect": "OA-01"
+  },
+  {
+    "id": "OA-02",
+    "field": "subject",
+    "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "expect": "OA-02"
+  },
+  {
+    "id": "OA-03",
+    "field": "prefix",
+    "value": "org.ex",
+    "expect": "OA-03"
+  },
+  {
+    "id": "OA-04",
+    "field": "major",
+    "value": 2,
+    "expect": "OA-04"
+  },
+  {
+    "id": "OA-05",
+    "field": "required",
+    "value": [
+      "unknown"
+    ],
+    "expect": "OA-05"
+  },
+  {
+    "id": "OA-06",
+    "field": "required",
+    "value": [
+      "bench.log/1"
+    ],
+    "expect": "OA-06"
+  },
+  {
+    "id": "OA-07",
+    "field": "loss",
+    "value": [
+      "unit"
+    ],
+    "expect": "OA-07"
+  },
+  {
+    "id": "OA-08",
+    "field": "edges",
+    "value": [
+      "app>signal",
+      "signal>app"
+    ],
+    "expect": "OA-08"
+  },
+  {
+    "id": "OA-09",
+    "field": "unit",
+    "value": "m/s",
+    "expect": "OA-09"
+  },
+  {
+    "id": "OA-10",
+    "field": "kind",
+    "value": "stream",
+    "expect": "OA-10"
+  },
+  {
+    "id": "OA-11",
+    "field": "zone",
+    "value": "rear",
+    "expect": "OA-11"
+  },
+  {
+    "id": "OA-12",
+    "field": "platform",
+    "value": "x86",
+    "expect": "OA-12"
+  },
+  {
+    "id": "OA-13",
+    "field": "required",
+    "value": [
+      "fpga"
+    ],
+    "expect": "OA-13"
+  },
+  {
+    "id": "OA-14",
+    "field": "cpu",
+    "value": 600,
+    "expect": "OA-14"
+  },
+  {
+    "id": "OA-15",
+    "field": "bytes",
+    "value": 1,
+    "expect": "OA-15"
+  },
+  {
+    "id": "OA-16",
+    "field": "energy_mj",
+    "value": 4999,
+    "expect": "OA-16"
+  },
+  {
+    "id": "OA-17",
+    "field": "guest",
+    "value": "bare",
+    "expect": "OA-17"
+  },
+  {
+    "id": "OA-18",
+    "field": "capacity",
+    "value": [
+      999,
+      2000
+    ],
+    "expect": "OA-18"
+  },
+  {
+    "id": "OA-19",
+    "field": "normal",
+    "value": [
+      2047,
+      4096
+    ],
+    "expect": "OA-19"
+  },
+  {
+    "id": "OA-20",
+    "field": "minimum",
+    "value": "verified",
+    "expect": "OA-20"
+  },
+  {
+    "id": "OA-21",
+    "field": "end_ns",
+    "value": 41,
+    "expect": "OA-21"
+  },
+  {
+    "id": "OA-22",
+    "field": "completed",
+    "value": [
+      "b",
+      "b"
+    ],
+    "expect": "OA-22"
+  },
+  {
+    "id": "OA-23",
+    "field": "sequence",
+    "value": [
+      2,
+      2
+    ],
+    "expect": "OA-23"
+  },
+  {
+    "id": "OA-24",
+    "field": "gaps",
+    "value": [
+      "3-3"
+    ],
+    "expect": "OA-24"
+  },
+  {
+    "id": "OA-25",
+    "field": "trace",
+    "value": [
+      "idle",
+      "degraded"
+    ],
+    "expect": "OA-25"
+  },
+  {
+    "id": "OA-26",
+    "field": "now",
+    "value": 9,
+    "expect": "OA-26"
+  },
+  {
+    "id": "OA-27",
+    "field": "selected",
+    "value": 1,
+    "expect": "OA-27"
+  },
+  {
+    "id": "OA-28",
+    "field": "actions",
+    "value": [
+      "allocate",
+      "release",
+      "read"
+    ],
+    "expect": "OA-28"
+  },
+  {
+    "id": "OA-29",
+    "field": "keys",
+    "value": [
+      "cmd",
+      "new"
+    ],
+    "expect": "OA-29"
+  },
+  {
+    "id": "OA-30",
+    "field": "replayed",
+    "value": [
+      8,
+      10
+    ],
+    "expect": "OA-30"
+  },
+  {
+    "id": "OA-31",
+    "field": "target_ns",
+    "value": 113,
+    "expect": "OA-31"
+  },
+  {
+    "id": "OA-32",
+    "field": "deadline_ns",
+    "value": 72,
+    "expect": "OA-32"
+  },
+  {
+    "id": "OA-33",
+    "field": "dropped",
+    "value": 2,
+    "expect": "OA-33"
+  },
+  {
+    "id": "OA-34",
+    "field": "action",
+    "value": "deliver",
+    "expect": "OA-34"
+  },
+  {
+    "id": "OA-35",
+    "field": "adapter",
+    "value": [
+      "compression"
+    ],
+    "expect": "OA-35"
+  },
+  {
+    "id": "OA-36",
+    "field": "version",
+    "value": "1.0.0",
+    "expect": "OA-36"
+  },
+  {
+    "id": "OA-37",
+    "field": "order",
+    "value": [
+      "old"
+    ],
+    "expect": "OA-37"
+  },
+  {
+    "id": "OA-38",
+    "field": "installed",
+    "value": [
+      "new"
+    ],
+    "expect": "OA-38"
+  },
+  {
+    "id": "OA-39",
+    "field": "next",
+    "value": 25,
+    "expect": "OA-39"
+  },
+  {
+    "id": "OA-40",
+    "field": "pairs",
+    "value": [
+      "old>new"
+    ],
+    "expect": "OA-40"
+  },
+  {
+    "id": "OA-41",
+    "field": "migrated",
+    "value": [
+      43
+    ],
+    "expect": "OA-41"
+  },
+  {
+    "id": "OA-42",
+    "field": "values",
+    "value": [
+      0
+    ],
+    "expect": "OA-42"
+  },
+  {
+    "id": "OA-43",
+    "field": "expected",
+    "value": 3,
+    "expect": "OA-43"
+  },
+  {
+    "id": "OA-44",
+    "field": "feature",
+    "value": "control",
+    "expect": "OA-44"
+  },
+  {
+    "id": "OA-45",
+    "field": "retire_at",
+    "value": 49,
+    "expect": "OA-45"
+  },
+  {
+    "id": "OA-46",
+    "field": "hazard",
+    "value": "overload",
+    "expect": "OA-46"
+  },
+  {
+    "id": "OA-47",
+    "field": "observed_ns",
+    "value": 191,
+    "expect": "OA-47"
+  },
+  {
+    "id": "OA-48",
+    "field": "affected",
+    "value": [
+      "front",
+      "rear"
+    ],
+    "expect": "OA-48"
+  },
+  {
+    "id": "OA-49",
+    "field": "grants",
+    "value": [
+      "speed.write"
+    ],
+    "expect": "OA-49"
+  },
+  {
+    "id": "OA-50",
+    "field": "destination",
+    "value": "bench",
+    "expect": "OA-50"
+  },
+  {
+    "id": "OA-51",
+    "field": "revoked",
+    "value": true,
+    "expect": "OA-51"
+  },
+  {
+    "id": "OA-52",
+    "field": "issued",
+    "value": 1,
+    "expect": "OA-52"
+  },
+  {
+    "id": "OA-53",
+    "field": "scope",
+    "value": "certification",
+    "expect": "OA-53"
+  },
+  {
+    "id": "OA-54",
+    "field": "age_hours",
+    "value": 24,
+    "expect": "OA-54"
+  },
+  {
+    "id": "OA-55",
+    "field": "author",
+    "value": "fictional",
+    "expect": "OA-55"
+  },
+  {
+    "id": "OA-56",
+    "field": "output",
+    "value": "frames",
+    "expect": "OA-56"
+  },
+  {
+    "id": "OA-57",
+    "field": "bytes",
+    "value": 602111,
+    "expect": "OA-57"
+  },
+  {
+    "id": "OA-58",
+    "field": "evaluation",
+    "value": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "expect": "OA-58"
+  },
+  {
+    "id": "OA-59",
+    "field": "uncertainty_ppm",
+    "value": 100001,
+    "expect": "OA-59"
+  },
+  {
+    "id": "OA-60",
+    "field": "action",
+    "value": "emit",
+    "expect": "OA-60"
+  },
+  {
+    "id": "OA-61",
+    "field": "skew_ns",
+    "value": 3,
+    "expect": "OA-61"
+  },
+  {
+    "id": "OA-62",
+    "field": "axes",
+    "value": [
+      2,
+      1,
+      3
+    ],
+    "expect": "OA-62"
+  },
+  {
+    "id": "OA-63",
+    "field": "mode",
+    "value": "active",
+    "expect": "OA-63"
+  },
+  {
+    "id": "OA-64",
+    "field": "max_mrad_s",
+    "value": 499,
+    "expect": "OA-64"
+  },
+  {
+    "id": "OA-65",
+    "field": "tolerance",
+    "value": 0,
+    "expect": "OA-65"
+  },
+  {
+    "id": "OA-66",
+    "field": "path",
+    "value": "Vehicle.WheelSpeed",
+    "expect": "OA-66"
+  },
+  {
+    "id": "OA-67",
+    "field": "classification",
+    "value": "exact",
+    "expect": "OA-67"
+  },
+  {
+    "id": "OA-68",
+    "field": "output",
+    "value": 24,
+    "expect": "OA-68"
+  },
+  {
+    "id": "OA-69",
+    "field": "consumer",
+    "value": "python",
+    "expect": "OA-69"
+  },
+  {
+    "id": "OA-70",
+    "field": "hex",
+    "value": "00002942",
+    "expect": "OA-70"
+  },
+  {
+    "id": "OA-71",
+    "field": "prior",
+    "value": 1,
+    "expect": "OA-71"
+  },
+  {
+    "id": "OA-72",
+    "field": "removed",
+    "value": [
+      "speed"
+    ],
+    "expect": "OA-72"
+  },
+  {
+    "id": "OA-73",
+    "field": "wire",
+    "value": "00000000",
+    "expect": "OA-73"
+  },
+  {
+    "id": "OA-74",
+    "field": "scope",
+    "value": "production",
+    "expect": "OA-74"
+  },
+  {
+    "id": "OA-75",
+    "field": "reviewers",
+    "value": [
+      "example-a",
+      "example-a"
+    ],
+    "expect": "OA-75"
+  }
+]

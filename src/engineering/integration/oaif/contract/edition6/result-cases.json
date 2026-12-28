@@ -1,0 +1,52 @@
+[
+  {
+    "id": "RESULT-1",
+    "path": "level",
+    "value": "L2",
+    "expect": "RESULT_SCHEMA"
+  },
+  {
+    "id": "RESULT-2",
+    "path": "level",
+    "value": "L3",
+    "expect": "RESULT_SCHEMA"
+  },
+  {
+    "id": "RESULT-3",
+    "path": "level",
+    "value": "L4",
+    "expect": "RESULT_SCHEMA"
+  },
+  {
+    "id": "RESULT-4",
+    "path": "bundle",
+    "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "expect": "SUBJECT"
+  },
+  {
+    "id": "RESULT-5",
+    "path": "checks/0/observed",
+    "value": "FAIL",
+    "expect": "MISMATCH"
+  },
+  {
+    "id": "RESULT-6",
+    "path": "profiles",
+    "value": [
+      "ai"
+    ],
+    "expect": "PROFILES"
+  },
+  {
+    "id": "RESULT-7",
+    "path": "evidence/0/path",
+    "value": "../VERSION",
+    "expect": "EVIDENCE_PATH"
+  },
+  {
+    "id": "RESULT-8",
+    "path": "evidence/0/digest",
+    "value": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "expect": "EVIDENCE_DIGEST"
+  }
+]

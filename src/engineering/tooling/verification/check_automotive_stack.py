@@ -3,7 +3,7 @@
 
 Run:  python -m engineering oaif automotive_stack [--json] [--declaration PATH]
 
-The review composes four legs that used to be reported apart: the pinned 5.0.0 contract documents,
+The review composes four legs that used to be reported apart: the pinned 6.0.0 contract documents,
 the binding catalog rows, the zonal placement and the encode/decode ABI leg. This command runs that
 review, then reads `docs/requirements/requirements.csv` and `docs/requirements/trace.csv` to show
 what the composition does and does not carry for each cited requirement.
