@@ -269,28 +269,33 @@ def dataset_fidelity(dataset):
 
 
 def to_zarc_record(dataset, *, identity, schema_version, revision, policy_sha256,
-                   provenance_sha256):
+                   provenance_sha256, operation="map"):
     """Project an offline dataset onto the existing device record shape, or refuse.
 
     Only INT32/BOOL-compatible parameters cross: an integer allocation keeps integers, a
     ``boolean`` unit keeps a bool, and anything else is reported instead of coerced. The result is
     a candidate record for ``services/calibration_records.py`` to validate and activate; this
-    module never activates anything itself.
+    module never activates anything itself, and a request that asks it to push to a target is
+    refused before the dataset is read.
     """
-    require_not_physical("calibration_download")
+    require_not_physical(operation)
     validate_dataset(dataset)
     values, refused = {}, []
     for parameter in dataset["parameters"]:
-        allocation = {"INT32": type(parameter["value"]) is int and "boolean" != parameter["unit"],
-                      "BOOL": type(parameter["value"]) is bool and parameter["unit"] == "boolean"}
-        matched = [name for name, ok in allocation.items() if ok]
-        if not matched:
-            refused.append({"id": parameter["id"],
-                            "reason": "value is not representable in the INT32/BOOL allocation "
-                                      "without changing its type"})
+        if type(parameter["value"]) is not int:
+            refused.append({"id": parameter["id"], "reason":
+                            "the value is not an integer; the frontend scalar contract requires a "
+                            "finite number (lab/calibration-datasets.mjs:22) so a boolean field has "
+                            "no dataset representation and stays in the ZARC record"})
             continue
-        if matched[0] == "INT32" and not -MAX_INT32_VALUE - 1 <= parameter["value"] <= MAX_INT32_VALUE:
-            refused.append({"id": parameter["id"], "reason": "value is outside the INT32 range"})
+        if not -MAX_INT32_VALUE - 1 <= parameter["value"] <= MAX_INT32_VALUE:
+            refused.append({"id": parameter["id"],
+                            "reason": "value is outside the INT32 allocation range"})
+            continue
+        if parameter["unit"] == "boolean":
+            refused.append({"id": parameter["id"],
+                            "reason": "a boolean allocation carries no integer range; it is not "
+                                      "projectable from a numeric dataset parameter"})
             continue
         values[parameter["id"]] = parameter["value"]
     record = {"schema": "zarc.calibration-record/1", "identity": identity,

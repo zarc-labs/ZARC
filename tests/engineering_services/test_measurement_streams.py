@@ -29,9 +29,10 @@ FLAG = {"namespace": "zarc.virtual-environment", "schemaVersion": 1, "localId": 
         "unit": "boolean", "min": None, "max": None, "staleAfterMs": None}
 
 
-def stream(capacity=100, *, evidence_class="synthetic", definitions=(PWM, FLAG), operation="observe"):
+def stream(capacity=100, *, evidence_class="synthetic", definitions=(PWM, FLAG),
+           operation="observe", basis="SIMULATED"):
     return SignalStream(IDENTITY, PROVENANCE, list(definitions), evidence_class=evidence_class,
-                        capacity=capacity, operation=operation)
+                        capacity=capacity, operation=operation, basis=basis)
 
 
 class DefinitionTests(unittest.TestCase):

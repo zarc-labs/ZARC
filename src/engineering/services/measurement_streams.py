@@ -19,8 +19,8 @@ import json
 import math
 
 from .composition import validate_exact_fields
-from .measurement_evidence import (EVIDENCE_CLASSES, bounded_text, envelope, identifier, require,
-                                   require_not_physical, validate_provenance,
+from .measurement_evidence import (EVIDENCE_CLASSES, bounded_text, envelope, evidence_class_for,
+                                   identifier, require, require_not_physical, validate_provenance,
                                    validate_execution_identity, reject)
 
 SIGNAL_TYPES = ("number", "integer", "boolean", "string")
@@ -107,7 +107,10 @@ class SignalStream:
         require_not_physical(operation)
         require(evidence_class in EVIDENCE_CLASSES,
                 "a stream states where its evidence came from", constraint="evidence-class")
-        self._identity = validate_execution_identity(identity)
+        # The class/basis binding is checked at construction, so a synthetic stream cannot be
+        # created now and have its basis invented later at export time.
+        axes, basis = evidence_class_for(identity, evidence_class, basis)
+        self._identity = axes
         self._provenance = validate_provenance(provenance)
         self._evidence_class = evidence_class
         self._basis = basis

@@ -285,7 +285,8 @@ def diagnosis_response(evidence_class, environment_id, sections, *, identity, pr
     bundled = bundle_results(environment_id, information, sections, history=history)
     payload = bundled["bundle"]
     record = envelope("diagnosis-bundle", evidence_class, identity, provenance,
-                      bundled["bundle_sha256"], count=len(payload["sections"]), truncated=False)
+                      bundled["bundle_sha256"], basis=information,
+                      count=len(payload["sections"]), truncated=False)
     record["bundle_sha256"] = bundled["bundle_sha256"]
     record["strongest_section_class"] = bundled["strongest_section_class"]
     record["target_operation_performed"] = False

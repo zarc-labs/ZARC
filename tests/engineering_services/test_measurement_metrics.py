@@ -32,9 +32,10 @@ KEY = signal_key(DEF)
 
 
 def filled(values, *, definition=DEF, identity=IDENTITY, provenance=PROVENANCE,
-           evidence_class="synthetic", start=10, step=10):
+           evidence_class="synthetic", start=10, step=10, basis=None):
+    basis = basis or ("SIMULATED" if evidence_class == "synthetic" else None)
     target = SignalStream(identity, provenance, [definition], evidence_class=evidence_class,
-                          capacity=100)
+                          capacity=100, basis=basis)
     key = signal_key(definition)
     for index, value in enumerate(values):
         quality, payload = value if isinstance(value, tuple) else ("valid", value)
@@ -89,7 +90,7 @@ class AggregateTests(unittest.TestCase):
     def test_evictions_are_reported_separately_from_quality_counts(self):
         definition = dict(DEF, localId="evict")
         target = SignalStream(IDENTITY, PROVENANCE, [definition], evidence_class="synthetic",
-                              capacity=3)
+                              capacity=3, basis="SIMULATED")
         key = signal_key(definition)
         for index, value in enumerate(range(1, 6)):
             target.append_signal(signal_key_value=key, timestamp_clock_domain="sim.elapsed",
@@ -102,7 +103,8 @@ class AggregateTests(unittest.TestCase):
 
     def test_aggregating_a_non_numeric_signal_is_refused(self):
         flag = dict(DEF, localId="flag", type="boolean", unit="boolean", min=None, max=None)
-        target = SignalStream(IDENTITY, PROVENANCE, [flag], evidence_class="synthetic", capacity=10)
+        target = SignalStream(IDENTITY, PROVENANCE, [flag], evidence_class="synthetic",
+                              capacity=10, basis="SIMULATED")
         target.append_signal(signal_key_value=signal_key(flag),
                              timestamp_clock_domain="sim.elapsed", timestamp_ms=1,
                              quality="valid", value=True)
@@ -175,7 +177,7 @@ class DeltaTests(unittest.TestCase):
     def test_ambiguous_duplicate_timestamp_is_refused(self):
         definition = dict(DEF, localId="dup")
         target = SignalStream(IDENTITY, PROVENANCE, [definition], evidence_class="synthetic",
-                              capacity=10)
+                              capacity=10, basis="SIMULATED")
         key = signal_key(definition)
         for _ in range(2):
             target.append_signal(signal_key_value=key, timestamp_clock_domain="sim.elapsed",
