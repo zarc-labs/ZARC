@@ -220,6 +220,44 @@ def _read_json(root, relative, *, optional=False):
     return json.loads(raw.decode("utf-8")), raw
 
 
+#: The one prefix under which this map is allowed to treat a named surface as pinned upstream bytes.
+CORPUS_ROOT_PREFIX = "src/engineering/integration/oaif/contract/"
+
+
+def _corpus_relpath(surface_key):
+    """The corpus-relative form of a named surface, refusing one that is not corpus material.
+
+    Derived from :data:`SURFACES` rather than restated here, so the map cannot say it reads one file
+    and actually take the bytes of another.
+    """
+    named = SURFACES[surface_key]
+    require(named.startswith(CORPUS_ROOT_PREFIX),
+            f"{named}: named as corpus material but not under {CORPUS_ROOT_PREFIX}")
+    return named[len(CORPUS_ROOT_PREFIX):]
+
+
+def _read_pinned_json(surface_key):
+    """A digest-pinned Edition 6 document, read through the package's one authority.
+
+    This is the only corpus read in this module and it deliberately does *not* go through
+    :func:`_read_json`. `oaif/contract/edition6/*` bytes are hash-pinned by
+    `src/engineering/integration/oaif/authority.json`, and opening them off `root` would resolve a
+    second copy of the pin while skipping the re-hash that makes a silent edit a refusal.
+    `engineering.tooling.verification.oaif6_vendor` audits exactly that shape (single-reader rule,
+    Z-WP02.4). The authority answers with the same bytes the path named, verified against the record,
+    so every `digest()` and every refusal below still describes the committed corpus.
+
+    The import is deferred: this map is read by callers that never touch the integration package, and
+    the module's own law is that it computes no checkout depth and imports no provider implementation.
+    """
+    from engineering.integration.oaif import authority  # noqa: PLC0415 (single reader of pinned bytes)
+
+    relative = _corpus_relpath(surface_key)
+    raw = authority.artifact_bytes(relative)
+    require(0 < len(raw) <= MAX_FILE_BYTES, "bounded record required: " + relative)
+    return json.loads(raw.decode("utf-8")), raw
+
+
 def model_catalog(root):
     """Admitted virtual ECU/HPC and peripheral model metadata, with each limit stated.
 
@@ -426,7 +464,7 @@ def simulation_clock(root):
             "the live Genesis provider no longer states its own clock dialect")
     require(live.get("step") is False,
             "the live Genesis provider advertises stepping it does not implement")
-    document, _ = _read_json(root, SURFACES["genesis_contract"])
+    document, _ = _read_pinned_json("genesis_contract")
     extension = {row["id"]: row for row in document.get("extensions", [])
                  if isinstance(row, dict) and "id" in row}
     declared = extension.get("oaif.clock/1", {}).get("value")

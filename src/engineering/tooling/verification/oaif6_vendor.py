@@ -718,8 +718,10 @@ READER_RX = re.compile(
     r"|\bDOCS_MIRROR\b|\bAUTHORITY_PATH\b"
     r"|(?:(?<![\w.])auth(?:ority|_authority)?|_authority)\.CONTRACT\b")
 #: Modules permitted to name a pinned OAIF path, each with the reason it is not a second reader.
-#: Measured at this revision: these eleven, and only these eleven besides `authority.py` itself,
-#: match `READER_RX` under `src/`. A new name is a review item, not an edit.
+#: Measured at this revision: these fifteen, and only these fifteen besides `authority.py` itself,
+#: match `READER_RX` under `src/`. A new name is a review item, not an edit. The four Edition 6
+#: realization rows below were added when that work landed: each names the corpus because it *asks*
+#: the authority for the bytes, which is the rule, and each was read before being listed.
 READER_ALLOWLIST: dict[str, str] = {
     "src/engineering/integration/oaif/__init__.py": "re-exports the authority surface; reads nothing",
     "src/engineering/integration/oaif/canonical.py": "names the authority route in a docstring only",
@@ -728,9 +730,20 @@ READER_ALLOWLIST: dict[str, str] = {
     "src/engineering/integration/oaif/contracts.py": "quotes upstream's `oaif/contract.py` in prose",
     "src/engineering/integration/oaif/crosscheck.py": "digests authority.json itself (a record "
         "attestation) and reads corpus bytes only via authority.artifact_bytes",
+    "src/engineering/integration/oaif/edition6_interop_ledger.py": "resolves no corpus path of its "
+        "own; every Edition 6 read goes through authority.artifact_bytes in `_corpus_text`, which is "
+        "also what makes a tampered mapping row refuse instead of re-key the ledger's answer",
+    "src/engineering/integration/oaif/edition6_responsibility_map.py": "states SCHEMA_PATH for its "
+        "report but reads the pinned bundle schema through authority.artifact_bytes in "
+        "`schema_sections`, and refuses when the stated path and the read artifact disagree",
     "src/engineering/integration/oaif/evolution.py": "reads its case file via auth.artifact_bytes",
     "src/engineering/platform/sdv_classes.py": "reads documented prose via the authority and refuses "
         "an unpinned path",
+    "src/engineering/simulation/genesis_topology_identity.py": "reads the vendored Genesis contract "
+        "via authority.artifact_bytes and refuses a byte count that moved off the pin",
+    "src/engineering/simulation/virtual_lab_surface.py": "names the contract path in its surface map "
+        "and reads those bytes only through authority.artifact_bytes in `_read_pinned_json`; its other "
+        "surface reads are ZARC records outside the corpus",
     "src/engineering/tooling/architecture/export_zonal_deployment.py": "names the record in a "
         "diagnostic string only",
     "src/engineering/tooling/publication/check_terminology.py": "inventories the record and corpus "

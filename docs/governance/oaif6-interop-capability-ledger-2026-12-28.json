@@ -1136,7 +1136,7 @@
       ],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_data_projection.py",
-        "line": 66,
+        "line": 169,
         "symbol": "project"
       },
       "reference_cases": [
@@ -1173,7 +1173,7 @@
       ],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_data_projection.py",
-        "line": 115,
+        "line": 235,
         "symbol": "reverse_lookup"
       },
       "reference_cases": [
@@ -1208,7 +1208,7 @@
       ],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_data_projection.py",
-        "line": 66,
+        "line": 169,
         "symbol": "project"
       },
       "reference_cases": [
@@ -1244,7 +1244,7 @@
       ],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_data_projection.py",
-        "line": 115,
+        "line": 235,
         "symbol": "reverse_lookup"
       },
       "reference_cases": [
@@ -1277,9 +1277,9 @@
       ],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_data_projection.py",
-        "line": 66,
+        "line": 169,
         "symbol": "project",
-        "branch_line": 94
+        "branch_line": 197
       },
       "reference_cases": [
         "MAP-ALL",
@@ -1555,7 +1555,7 @@
       "permitted_loss": [],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_candidate.py",
-        "line": 450,
+        "line": 619,
         "symbol": "mapping"
       },
       "reference_cases": [
@@ -1585,7 +1585,7 @@
       "permitted_loss": [],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_candidate.py",
-        "line": 450,
+        "line": 619,
         "symbol": "mapping"
       },
       "reference_cases": [
@@ -1617,7 +1617,7 @@
       "permitted_loss": [],
       "implementation": {
         "path": "src/engineering/integration/oaif/edition6_interop_ledger.py",
-        "line": 411,
+        "line": 459,
         "symbol": "require_admitted"
       },
       "reference_cases": [
