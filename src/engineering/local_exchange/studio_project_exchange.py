@@ -169,7 +169,16 @@ def resolve(record_type, version_text):
                           + repr(record_type)[:60],
                 "implemented_here": False}
     bounds = REGISTRY[record_type]
-    major, _minor, _patch = parse_version(version_text)
+    # The contract above is a returned decision, never an exception, so an unreadable version is
+    # reported here rather than propagated from `parse_version`: "never seen this major" and "that is
+    # not a version" stay two different answers and a caller can read both without a try/except.
+    try:
+        major, _minor, _patch = parse_version(version_text)
+    except ExchangeRefusal as refusal:
+        return {"record_type": record_type, "version": version_text, "admitted": False,
+                "cause": refusal.cause, "reason": refusal.message,
+                "stated": refusal.details.get("stated"),
+                "implemented_here": record_type in IMPLEMENTED_TYPES}
     if major not in bounds["supported_major"]:
         return {"record_type": record_type, "version": version_text, "admitted": False,
                 "cause": "unsupported_major",
@@ -251,7 +260,11 @@ def validate_project(value):
     capabilities = value["capabilities"]
     _require(type(capabilities) is list and len(capabilities) <= 32,
              "capabilities must be a bounded list", "malformed")
-    _require(len(set(capabilities)) == len(capabilities), "capabilities repeat an entry",
+    # v2 entries are objects and a v1 entry is a string, so the repeat check runs over a hashable
+    # canonical projection of each entry. Comparing the entries directly is not possible: a dict is
+    # not a set element, and a type error here would replace the refusal the batch caller needs.
+    capability_keys = [json.dumps(entry, sort_keys=True, default=repr) for entry in capabilities]
+    _require(len(set(capability_keys)) == len(capabilities), "capabilities repeat an entry",
              "malformed")
     for capability in capabilities:
         if major == 1:
@@ -395,9 +408,13 @@ def _reverse_attribution(document, marker):
 def _reverse_nulls(document):
     restored = dict(document["parameters"])
     for name in document.get("_v1_nulls", []):
-        _require(name in restored,
+        # The forward step *removed* each named parameter, so a name that is still present means the
+        # v2 document gives that parameter a value: the inverse would have to choose between the
+        # v1 null and the v2 value and refuses instead of guessing.
+        _require(name not in restored,
                  "the v1->v2 configuration migration names a null parameter " + name[:60]
-                 + " that is no longer present", "irreversible_migration")
+                 + " that the v2 document also values, so no inverse can restore the v1 shape",
+                 "irreversible_migration")
         restored[name] = None
     result = {**document, "schema": "zarc.configuration/1.0.0", "parameters": restored}
     result.pop("_v1_nulls", None)
@@ -484,6 +501,19 @@ def apply_migration(migration, direction):
 
 
 # --- identity-bound virtual-lab records -------------------------------------------------------
+#: The build fields a downstream record cites. A dict missing any of them is not a build record, and
+#: saying so is a refusal — not the KeyError that reading the missing field would raise.
+BUILD_CITATION_FIELDS = ("build_sha256", "project_id", "project_sha256", "source_commit",
+                         "provider_profile", "provenance_class")
+
+
+def _require_build_record(build, caller):
+    _require(type(build) is dict, caller + " requires a build record")
+    unbound = sorted(field for field in BUILD_CITATION_FIELDS if field not in build)
+    _require(not unbound, caller + " requires a build record; it states no "
+             + ", ".join(unbound), "malformed", missing=unbound)
+
+
 def build_record(project, provider_profile, source_commit, toolchain, *, artifacts=None):
     """Bind a virtual-lab build record to the project identity and revision it was produced from.
 
@@ -491,7 +521,17 @@ def build_record(project, provider_profile, source_commit, toolchain, *, artifac
     the toolchain census together, so a result citing this build cannot be reinterpreted against a
     different project without the citation breaking.
     """
-    validated = validate_project(project) if type(project) is dict else project
+    # A caller passes either the authored project document or the record `validate_project` emitted.
+    # A document is validated here so no build can cite an unvalidated project identity; an emitted
+    # record is used as it stands, because feeding a record back through `validate_project` reads it
+    # as a document and refuses it for the document fields a record deliberately does not repeat.
+    if type(project) is dict and "document_sha256" not in project:
+        project = validate_project(project)
+    _require(type(project) is dict and "document_sha256" in project
+             and "provenance_class" in project and "provider_profile" in project,
+             "build requires a validated project or the record validate_project emitted",
+             "malformed")
+    validated = project
     _require(type(toolchain) is dict and 1 <= len(toolchain) <= 64,
              "toolchain must name the tools and versions the build used", "malformed")
     for name in sorted(toolchain):
@@ -529,7 +569,7 @@ def result_record(build, outcome, observations=None, *, failure_reason=None):
     used to set a display state; the caller passes health and display in their own fields.
     """
     from . import studio_operations as operations
-    _require(type(build) is dict and "build_sha256" in build, "result requires a build record")
+    _require_build_record(build, "a result")
     _require(outcome in operations.AXIS_TERMINAL,
              "outcome must be one of " + ", ".join(operations.AXIS_TERMINAL), "malformed",
              stated=repr(outcome)[:60])
@@ -570,8 +610,7 @@ def artifact_descriptor(path, digest, build, *, source, units="bytes"):
              "artifact path must be relative without traversal", "malformed")
     _require(type(digest) is str and bool(SHA256_HEX.match(digest)),
              "artifact digest must be sha256-hex64", "malformed")
-    _require(type(build) is dict and "build_sha256" in build,
-             "an artifact descriptor must cite the build that produced it", "malformed")
+    _require_build_record(build, "an artifact descriptor")
     _require(units in ALLOWED_UNITS, "artifact units " + repr(units)[:40] + " is not in the "
              "admitted vocabulary", "incompatible_configuration", allowed=sorted(ALLOWED_UNITS))
     source = _text(source, "source", 200)
@@ -601,6 +640,12 @@ def change_impact_report(workspace, case=None):
     return {**body, "report_sha256": document_sha256(body)}
 
 
+#: Fields every record this module emits carries and no authored exchange *document* does. A batch
+#: is a set of emitted records, so `assert_single_class` admits nothing that has not been through a
+#: validator: a raw document can state a provenance class it was never checked against.
+RECORD_FIELDS = ("acceptance", "deployed", "production_update")
+
+
 def assert_single_class(documents):
     """Refuse a mixture of provenance classes in one exchange batch.
 
@@ -614,6 +659,11 @@ def assert_single_class(documents):
         _require(type(document) is dict and "provenance_class" in document,
                  "batch entry " + str(index) + " declares no provenance class",
                  "incompatible_configuration")
+        unemitted = sorted(field for field in RECORD_FIELDS if field not in document)
+        _require(not unemitted,
+                 "batch entry " + str(index) + " is not a record this module emitted; it states no "
+                 "deployment posture or acceptance (" + ", ".join(unemitted) + ")",
+                 "incompatible_configuration", missing=unemitted)
         _require(document["provenance_class"] in PROVENANCE_CLASSES,
                  "batch entry " + str(index) + " names an unknown provenance class",
                  "incompatible_configuration")
