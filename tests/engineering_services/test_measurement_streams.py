@@ -27,6 +27,12 @@ PWM_KEY = signal_key(PWM)
 FLAG = {"namespace": "zarc.virtual-environment", "schemaVersion": 1, "localId": "lamp.state",
         "sourceId": "ecu.body.lamp", "clockDomain": "sim.elapsed", "type": "boolean",
         "unit": "boolean", "min": None, "max": None, "staleAfterMs": None}
+# A signal on a second, genuinely declared clock domain. ``append_signal`` refuses an *undeclared*
+# domain before it compares against the signal's own, so a cross-domain pair is the only way to reach
+# the mismatch gate at measurement_streams.py:175-176. Kept out of the default catalog so every case
+# that assumes one clock domain is untouched.
+ALT = dict(PWM, localId="pwm.elapsed", clockDomain="dev.uptime")
+ALT_KEY = signal_key(ALT)
 
 
 def stream(capacity=100, *, evidence_class="synthetic", definitions=(PWM, FLAG),
@@ -130,13 +136,27 @@ class IngestTests(unittest.TestCase):
 
     def test_unknown_signal_and_clock_mismatch_refused(self):
         target = stream()
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "unknown signal key"):
             target.append_signal(signal_key_value='["nope",1,"x","y","z"]',
                                  timestamp_clock_domain="sim.elapsed", timestamp_ms=10,
                                  quality="valid", value=1)
-        with self.assertRaisesRegex(ValueError, "clock domain mismatch"):
+        # A domain no signal declares is refused as undeclared. That is the truer statement about the
+        # input, and it is a different gate from the per-signal comparison below, which the old
+        # fixture never reached because "other.clock" is undeclared in this catalog.
+        with self.assertRaisesRegex(ValueError, "unknown clock domain"):
             target.append_signal(signal_key_value=PWM_KEY, timestamp_clock_domain="other.clock",
                                  timestamp_ms=10, quality="valid", value=1)
+        # The mismatch gate proper: the domain is declared, but by another signal, so it cannot be
+        # stamped onto this one. Only this shape reaches the comparison.
+        cross = stream(definitions=(PWM, FLAG, ALT))
+        for key, stamp in ((PWM_KEY, "dev.uptime"), (ALT_KEY, "sim.elapsed")):
+            with self.subTest(clock=stamp):
+                with self.assertRaisesRegex(ValueError, "clock domain mismatch"):
+                    cross.append_signal(signal_key_value=key, timestamp_clock_domain=stamp,
+                                        timestamp_ms=10, quality="valid", value=1)
+        # A refused stamp retains nothing, so it cannot leak into the series or the recording.
+        self.assertEqual(cross.as_recording()["events"], [])
+        self.assertEqual(cross.series(PWM_KEY)["points"], [])
 
     def test_clock_may_not_move_backwards_within_a_domain(self):
         target = stream()
