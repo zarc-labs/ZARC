@@ -701,7 +701,10 @@ jobs:
     name: Install the certified wheel on the declared Python floor
     needs: boundary
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Was 10: the WP13 installed-distribution step added below runs seven suites, two of which
+    # spawn the console surface as a subprocess, so the job needed room for them on the floor
+    # interpreter as well as the install and metadata steps it already carried.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -775,6 +778,76 @@ jobs:
           print(f"OK zarc-engineering {dist} on {sys.version.split()[0]} requires-python "
                 f"{installed!r}")
           PY
+      - name: Run the WP13 paired suites against the installed distribution
+        # WP13 matrix row l names the missing act as a hosted leg running the paired suites against
+        # the installed package. The suites self-inject `src/` into sys.path
+        # (tests/test_wp13_export_reimport.py:28 and its six siblings here), so a plain run in this
+        # venv would import the CHECKOUT and say nothing about the artifact. Symlinking every
+        # wheel-installed top-level package over its src/ counterpart makes the injected path BE the
+        # installed tree, so the same assertions — including the canonicalisation corpus they hash and
+        # the R1 digest pin — run against the certified bytes. tests.test_wp13_matrix_gate is excluded:
+        # it reads governance documents, not the product, so it would test the checkout.
+        run: |
+          set -euo pipefail
+          wheel="$(ls build/certified/dist/*.whl)"
+          purelib="$(build/floor-venv/bin/python -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')"
+          tops="$(build/floor-venv/bin/python -c '
+          import sys, zipfile
+          names = {n.split("/")[0] for n in zipfile.ZipFile(sys.argv[1]).namelist() if "/" in n}
+          print(" ".join(sorted(n for n in names if not n.endswith(".dist-info"))))' "$wheel")"
+          test -n "$tops" || { echo "the certified wheel ships no top-level packages to swap" >&2; exit 1; }
+          # Positive control, taken BEFORE the swap: without it this step would report the same result
+          # if the suites were still importing the checkout, which is exactly the void this leg refuses.
+          pre="$(build/floor-venv/bin/python -c 'import sys;sys.path.insert(0,"src");import engineering;print(engineering.__file__)')"
+          case "$pre" in
+            "$PWD"/src/engineering/*) ;;
+            *) echo "expected the pre-swap import to resolve under the checkout, got $pre" >&2; exit 1 ;;
+          esac
+          mkdir -p build/installed-swap
+          restore() { for name in $tops; do rm -f "src/$name"; mv "build/installed-swap/$name" "src/$name"; done; }
+          trap restore EXIT
+          for name in $tops; do
+            test -d "$purelib/$name" || { echo "the wheel installed no $name package under $purelib" >&2; exit 1; }
+            test -e "src/$name" || { echo "src/$name is not in this checkout; the swap proves nothing" >&2; exit 1; }
+            mv "src/$name" "build/installed-swap/$name"
+            ln -s "$purelib/$name" "src/$name"
+          done
+          # Post-swap, every imported top-level module must resolve under site-packages THROUGH THE
+          # SAME INJECTION the suites perform — not merely be importable, which would be true with or
+          # without the swap. A single checkout-resolving path makes the leg meaningless, so each is
+          # refused on its own.
+          #
+          # The comparison resolves os.path.realpath() on BOTH sides, and that is a measured correction, not
+          # a relaxation: run 52236137746 printed `the swap left .../src/engineering/__init__.py resolving
+          # outside site-packages` for a swap that had worked. module.__file__ reports the path ENTRY it was
+          # found through, so while src/engineering is a symlink into site-packages it names the link, never
+          # the wheel directory. Resolving first keeps the refusal honest — with no symlink in place the
+          # realpath is the checkout and the leg still fails — while the raw path stays on the log so the
+          # link/report distinction remains visible to a reader.
+          purelib_real="$(build/floor-venv/bin/python -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$purelib")"
+          while read -r raw resolved; do
+            echo "swap check: $raw -> $resolved"
+            case "$resolved" in
+              "$purelib_real"/*) ;;
+              *) echo "the swap left $raw resolving outside site-packages ($purelib_real)" >&2; exit 1 ;;
+            esac
+          done < <(build/floor-venv/bin/python -c '
+          import importlib, os, sys
+          sys.path.insert(0, "src")
+          for name in sys.argv[1:]:
+              path = importlib.import_module(name).__file__
+              print(path, os.path.realpath(path))' $tops)
+          # The row also names disconnected operation: point every proxy at a closed loopback port so
+          # an outbound fetch is refused immediately rather than silently succeeding.
+          http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 \
+          HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 no_proxy= \
+            build/floor-venv/bin/python -B -m unittest -v \
+              tests.test_wp13_export_reimport tests.test_wp13_semantic_cases \
+              tests.test_wp13_evolution_cases tests.test_wp13_gate_scoring \
+              tests.test_wp13_review_values tests.test_wp13_extensions \
+              tests.test_wp13_session_replay 2>&1 | tee build/wp13-installed.log
+          test -s build/wp13-installed.log
+          tail -n 3 build/wp13-installed.log
       - name: Record the floor result
         if: always()
         run: |
@@ -784,6 +857,9 @@ jobs:
             echo "Interpreter: $(python3 --version 2>&1) (must equal pyproject.toml requires-python)"
             echo "Installed wheel: $(ls build/certified/dist/*.whl 2>/dev/null | xargs -r -n1 basename)"
             echo "Console script executed from the installed wheel: zarc --help, zarc list."
+          echo "WP13 installed-distribution leg: $(grep -c . build/wp13-installed.log 2>/dev/null || echo 0) lines of suite output; seven paired suites ran with each wheel-installed top-level package symlinked over its src/ counterpart, so the sys.path injection the suites perform resolved under site-packages (the step refuses otherwise)."
+          echo "Disconnectedness: that leg ran with every HTTP(S) proxy variable pointed at closed loopback port 9, so an outbound fetch would have been refused rather than served."
+          echo "Not proven by this leg: the test modules, schemas and governance documents still come from this checkout; tests.test_wp13_matrix_gate is excluded because it reads governance rather than the product; src/runtime is native runtime source built outside pip, is not installed, and is not exercised."
             echo "Scope: install and import of the certified artifact on the floor. The dependency locks under .github/dependencies are CPython 3.12 Linux closures and are not exercised here; interpreters above the highest CI version are NOT VERIFIED, not declared unsupported."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
