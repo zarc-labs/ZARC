@@ -29,7 +29,8 @@ def _resolve(spec: str) -> bool:
     path = REPO / rel
     if not path.is_file():
         return False
-    return sum(1 for _ in path.open(encoding="utf-8")) >= int(line)
+    with path.open(encoding="utf-8") as handle:
+        return sum(1 for _ in handle) >= int(line)
 
 
 class PairedMatrixTests(unittest.TestCase):
@@ -78,11 +79,107 @@ class PairedMatrixTests(unittest.TestCase):
         self.assertEqual(cited, {
             "tests/test_wp13_semantic_cases.py", "tests/test_wp13_evolution_cases.py",
             "tests/test_wp13_export_reimport.py", "tests/test_wp13_extensions.py",
+            "tests/test_wp13_gate_scoring.py", "tests/test_wp13_review_values.py",
             "tests/test_wp13_session_replay.py"}, "every new suite must appear in the matrix")
         for rel in sorted(cited):
             text = (REPO / rel).read_text(encoding="utf-8")
             self.assertIn("def test_", text, rel)
             self.assertIn("SPDX-License-Identifier: Apache-2.0", text, rel)
+
+
+class CrossProductRecordTests(unittest.TestCase):
+    """The Studio counterpart record, the citation shapes, and the field-type law."""
+
+    def test_missing_evidence_is_a_list_of_strings_on_every_row(self) -> None:
+        for row, body in DATA["dispositions"].items():
+            gaps = body["missing_evidence"]
+            self.assertIsInstance(gaps, list, f"row {row}: gaps must be countable, not prose")
+            for gap in gaps:
+                self.assertIsInstance(gap, str, f"row {row}")
+                self.assertTrue(gap.strip(), f"row {row} carries a blank gap")
+            if body["disposition"] == "DONE":
+                self.assertEqual(gaps, [], f"row {row}")
+
+    def test_every_hosted_citation_names_a_leg_a_verdict_and_a_revision(self) -> None:
+        for row, body in DATA["dispositions"].items():
+            for cite in body["hosted_citations"]:
+                for field in ("repo", "leg", "run_id", "revision", "verdict"):
+                    self.assertIn(field, cite, f"row {row} citation lacks {field}")
+                self.assertIn(cite["verdict"], {"success", "failure", "skipped"},
+                              f"row {row}: {cite['verdict']}")
+                self.assertTrue(cite["run_id"].isdigit(), f"row {row}: {cite['run_id']}")
+                self.assertRegex(cite["revision"], r"^[0-9a-f]{7,40}$", f"row {row}")
+                halves = [bool(cite.get("proves")), bool(cite.get("does_not_prove"))]
+                self.assertEqual(sum(halves), 1,
+                                 f"row {row}: a citation must state exactly one of proves / "
+                                 "does_not_prove, never both and never neither")
+            seen: dict[str, list[str]] = {}
+            for cite in body["hosted_citations"]:
+                seen.setdefault(cite["leg"], []).append(cite["proves"] if cite.get("proves")
+                                                        else cite["does_not_prove"])
+            for leg, statements in seen.items():
+                self.assertEqual(len(statements), len(set(statements)),
+                                 f"a leg is cited twice with the same claim: {leg}")
+
+    def test_every_open_row_names_a_measured_hosted_leg(self) -> None:
+        """No gap is asserted from memory: each PARTIAL row carries citations it was checked against."""
+        for row, body in DATA["dispositions"].items():
+            if body["disposition"] != "PARTIAL":
+                continue
+            self.assertTrue(body["hosted_citations"],
+                            f"row {row} is PARTIAL without a measured leg behind the gap")
+            self.assertTrue(any(c.get("does_not_prove") for c in body["hosted_citations"]),
+                            f"row {row} cites legs but never says why they do not close it")
+
+    def test_the_studio_counterpart_is_pinned_and_complete(self) -> None:
+        cross = DATA["cross_product"]
+        record = cross["studio_record"]
+        self.assertEqual(record["repo"], "zarc-labs/ZARC-Studio")
+        self.assertEqual(record["branch"], "main")
+        self.assertRegex(record["revision"], r"^[0-9a-f]{9}$")
+        self.assertEqual(len(record["anchor_sha256"]), 64)
+        self.assertEqual(sorted(cross["studio_dispositions"]), ROWS)
+        for row, verdict in cross["studio_dispositions"].items():
+            self.assertIn(verdict, VOCAB, f"studio row {row}")
+
+    def test_the_recorded_predicate_differences_are_exactly_the_measured_ones(self) -> None:
+        """A one-sided raise of any row turns this red; the differences are recomputed, not copied."""
+        cross = DATA["cross_product"]
+        measured = {row for row in ROWS
+                    if DATA["dispositions"][row]["disposition"] != cross["studio_dispositions"][row]}
+        self.assertEqual(set(cross["predicate_differences"]), measured,
+                         "the two records moved apart from what this pin says; re-measure both sides")
+        for row in sorted(measured):
+            self.assertTrue(cross["predicate_differences"][row].strip(), row)
+
+    def test_the_record_states_its_own_hosted_verdict_state(self) -> None:
+        """A row may be DONE without a green hosted leg, but the record must say so."""
+        verdict = DATA["hosted_verdict"]
+        self.assertIn(verdict["status"], {"NOT_YET_GREEN_AT_MERGED_MAIN", "GREEN_AT_CITED_RUN"})
+        for field in ("merged_main", "consolidated_run", "repaired_at", "pull_request", "note"):
+            self.assertTrue(str(verdict.get(field, "")).strip(), f"hosted_verdict lacks {field}")
+        self.assertRegex(verdict["merged_main"], r"^[0-9a-f]{9}$")
+        self.assertRegex(verdict["repaired_at"], r"^[0-9a-f]{7,40}$")
+        self.assertTrue(verdict["consolidated_run"].isdigit())
+        self.assertTrue(verdict["red_legs_at_that_revision"],
+                        "a NOT-YET-GREEN record must enumerate the legs it is not claiming")
+        for name in verdict["red_legs_at_that_revision"]:
+            self.assertIn(" / ", name, f"unattributed leg: {name}")
+
+    def test_every_amendment_keeps_its_own_history(self) -> None:
+        for amend in DATA["integration_amendments"]:
+            for field in ("date", "from", "to", "reason"):
+                self.assertIn(field, amend)
+            if "row" in amend:
+                self.assertIn(amend["row"], set(DATA["dispositions"]) | {"matrix"},
+                              f"amendment names a scope that does not exist: {amend['row']}")
+            if amend.get("row") in DATA["dispositions"] and amend["from"] != amend["to"]:
+                self.assertIn("prior", amend, f"{amend['row']}: a disposition change must "
+                                              "preserve the superseded fields verbatim")
+            self.assertTrue(amend.get("evidence") or amend.get("proof"),
+                            f"{amend.get('row', 'record')}: an amendment with no cited measurement "
+                            "is an opinion")
+            self.assertRegex(amend["date"], r"^\d{4}-\d{2}-\d{2}$")
 
 
 if __name__ == "__main__":
