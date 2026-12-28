@@ -1,0 +1,281 @@
+{
+  "format": "oaif/6.0.0",
+  "contract": {
+    "id": "org.example.sensors",
+    "version": "1.0.0",
+    "types": [
+      {
+        "name": "Status",
+        "kind": "enum",
+        "bits": 8,
+        "symbols": [
+          {
+            "name": "ok",
+            "value": 0
+          },
+          {
+            "name": "fault",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "name": "Mask",
+        "kind": "flags",
+        "bits": 8,
+        "symbols": [
+          {
+            "name": "valid",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "name": "Temp",
+        "kind": "fixed",
+        "storage": "int16",
+        "numerator": 1,
+        "denominator": 10,
+        "offset": 0,
+        "rounding": "nearest-even"
+      },
+      {
+        "name": "Row",
+        "kind": "record",
+        "fields": [
+          {
+            "name": "temp",
+            "type": "@Temp",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "@Status",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "Choices",
+        "kind": "variant",
+        "fields": [
+          {
+            "name": "value",
+            "type": "@Row",
+            "optional": false
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "Image",
+        "kind": "tensor",
+        "element": "float32",
+        "shape": [
+          2,
+          3
+        ],
+        "layout": "row-major"
+      },
+      {
+        "name": "Pair",
+        "kind": "array",
+        "element": "@Row",
+        "bound": 2
+      },
+      {
+        "name": "Samples",
+        "kind": "sequence",
+        "element": "@Pair",
+        "bound": 16
+      },
+      {
+        "name": "Maybe",
+        "kind": "optional",
+        "element": "@Samples"
+      },
+      {
+        "name": "Labels",
+        "kind": "map",
+        "key": "string",
+        "value": "@Maybe",
+        "bound": 8
+      },
+      {
+        "name": "Blob",
+        "kind": "opaque",
+        "mediaType": "application/octet-stream",
+        "bound": 256
+      }
+    ],
+    "members": [
+      {
+        "access": "read",
+        "kind": "property",
+        "meaning": "vehicle-ground-speed",
+        "name": "speed",
+        "type": "float32",
+        "unit": "km/h",
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 128
+        },
+        "quality": [
+          "valid",
+          "stale"
+        ],
+        "quantity": {
+          "dimension": "speed",
+          "frame": "vehicle",
+          "resolutionNumerator": 1,
+          "resolutionDenominator": 100
+        }
+      },
+      {
+        "name": "operation",
+        "kind": "operation",
+        "access": "invoke",
+        "type": "@Choices",
+        "meaning": "sample",
+        "unit": "1",
+        "call": {
+          "mode": "sync",
+          "inputs": [
+            {
+              "name": "labels",
+              "type": "@Labels",
+              "optional": false
+            }
+          ],
+          "errors": [
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "timeoutNs": 1000,
+          "retries": 1,
+          "idempotent": true,
+          "cancellable": true,
+          "atomicity": "none"
+        },
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 128
+        }
+      },
+      {
+        "name": "stream",
+        "kind": "stream",
+        "access": "read",
+        "type": "@Image",
+        "meaning": "sample",
+        "unit": "1",
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 128
+        },
+        "flow": {
+          "direction": "out",
+          "delivery": "best-effort",
+          "ordering": "source",
+          "capacity": 8,
+          "overflow": "drop-oldest",
+          "ownership": "copy",
+          "lifetimeNs": 1000
+        }
+      },
+      {
+        "access": "read",
+        "kind": "property",
+        "meaning": "vehicle-ground-speed",
+        "name": "converted",
+        "type": "float32",
+        "unit": "m/s",
+        "wire": {
+          "order": "little",
+          "alignment": 4,
+          "maxBytes": 128
+        },
+        "quality": [
+          "valid",
+          "stale"
+        ],
+        "quantity": {
+          "dimension": "speed",
+          "frame": "vehicle",
+          "resolutionNumerator": 1,
+          "resolutionDenominator": 100
+        }
+      }
+    ]
+  },
+  "profiles": [
+    "embedded",
+    "stateful",
+    "simulation"
+  ],
+  "machine": [
+    {
+      "member": "stream",
+      "initial": "idle",
+      "states": [
+        "idle",
+        "live"
+      ],
+      "transitions": [
+        {
+          "from": "idle",
+          "trigger": "start",
+          "to": "live"
+        },
+        {
+          "from": "live",
+          "trigger": "stop",
+          "to": "idle"
+        }
+      ]
+    }
+  ],
+  "twin": [
+    {
+      "member": "speed",
+      "unit": "km/h",
+      "measured": [
+        42.25
+      ],
+      "simulated": [
+        42.24
+      ],
+      "tolerance": 0.01
+    }
+  ],
+  "extensions": [
+    {
+      "id": "bench.label/1",
+      "required": false,
+      "value": "Example"
+    }
+  ],
+  "link": [
+    {
+      "producer": "speed",
+      "consumer": "converted",
+      "scaleNumerator": 5,
+      "scaleDenominator": 18,
+      "mandatory": [
+        "meaning",
+        "frame"
+      ],
+      "loss": []
+    }
+  ]
+}

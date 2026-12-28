@@ -30,7 +30,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
-from engineering.integration.oaif.canonical import load_document, load_schema_carrier
+from engineering.integration.oaif.canonical import (
+    InvalidContract, load_document, load_edition6_payload, load_schema_carrier, read_json_source,
+)
 from engineering.output_policy import checkout_root
 
 HOME = Path(__file__).resolve().parent
@@ -433,6 +435,59 @@ def profiles(*, auth: Authority | None = None) -> dict[str, Any]:
     return document(PROFILES_ARTIFACT, auth=auth)
 
 
+#: The Edition 6 conformance case list. Its `example` fields name the payload documents the
+#: corpus replays, so it is also the evidence for which executed paths may reach the payload
+#: read route -- derived from digest-pinned bytes rather than typed in here, exactly like
+#: :func:`schema_carriers` derives the carrier exemption.
+EDITION6_CASES_ARTIFACT = "edition6/cases.json"
+
+
+def edition6_case_examples(*, auth: Authority | None = None) -> tuple[str, ...]:
+    """Every `edition6/` example document named by the vendored Edition 6 case list.
+
+    Read through the same bounded dialect as the rest of the corpus (duplicate keys refused,
+    integers inside the safe interval); the top-level array is a published case list, so this
+    parses the source directly instead of going through :func:`document`, which would refuse
+    it as a non-object. A `set` overlay value outside the dialect would make the list itself
+    unreadable -- refused here as an `AuthorityError` rather than half-counted.
+    """
+    record = auth or authority()
+    if EDITION6_CASES_ARTIFACT not in record.executed_paths:
+        raise AuthorityError(f"{EDITION6_CASES_ARTIFACT}: not a pinned executed path in this release")
+    raw = artifact_bytes(EDITION6_CASES_ARTIFACT, auth=record)
+    try:
+        cases = read_json_source(raw.decode("utf-8"))
+    except (InvalidContract, UnicodeError, json.JSONDecodeError) as exc:
+        raise AuthorityError(f"{EDITION6_CASES_ARTIFACT}: case list unreadable: {exc}") from exc
+    if not isinstance(cases, list) or not cases:
+        raise AuthorityError(f"{EDITION6_CASES_ARTIFACT}: expected a non-empty top-level array")
+    names: set[str] = set()
+    for position, case in enumerate(cases):
+        if not isinstance(case, dict) or not isinstance(case.get("example"), str) or not case["example"]:
+            raise AuthorityError(f"{EDITION6_CASES_ARTIFACT}[{position}]: case carries no example name")
+        names.add(_checked_path(f"edition6/{case['example']}", f"case[{position}].example"))
+    missing = sorted(names - set(record.executed_paths))
+    if missing:
+        raise AuthorityError(f"{EDITION6_CASES_ARTIFACT} names unpinned payloads: {missing[:4]}")
+    return tuple(sorted(names))
+
+
+def edition6_payload_document(relative: str, *, auth: Authority | None = None) -> Any:
+    """Read a corpus-named Edition 6 example on the payload dialect.
+
+    The narrow place where `edition6/LANGUAGE.md`'s numeric law -- finite float64 fields are
+    payload data, not declaration defects -- is admitted into this package: reachable only for
+    a path named by the vendored `edition6/cases.json`, bytes still hash-pinned through
+    :func:`artifact_bytes`, and every ceiling, the duplicate-key refusal and the safe-integer
+    bound still apply. Documents the strict :func:`load_document` accepts are read on that
+    route first; see `crosscheck.crosscheck` for the per-file, evidence-driven order.
+    """
+    record = auth or authority()
+    if relative not in edition6_case_examples(auth=record):
+        raise AuthorityError(f"{relative}: not an example document named by the vendored case list")
+    return load_edition6_payload(artifact_bytes(relative, auth=record), relative)
+
+
 def release_gates(*, auth: Authority | None = None) -> dict[str, Any]:
     return document(RELEASE_GATES_ARTIFACT, auth=auth)
 
@@ -475,7 +530,7 @@ def gate_comparison(*, auth: Authority | None = None) -> dict[str, Any]:
 def verify_corpus(*, auth: Authority | None = None) -> dict[str, Any]:
     """Hash-verify every pinned path and report per-path state.
 
-    Two roots, because the record covers two kinds of material. The 111 executed paths are the
+    Two roots, because the record covers two kinds of material. The 118 executed paths are the
     corpus the build runs against and live under ``contract/`` beside this file; the 28 documented
     paths are normative prose and live under ``docs/upstream/oaif-6.0.0/``. A path the record names
     that is absent from its own root, or whose bytes disagree with it, is ``UNRESOLVED``. Prose
@@ -552,11 +607,13 @@ def corpus_digests(records: Iterable[dict[str, Any]]) -> dict[str, str]:
 UNKNOWN = "UNKNOWN"
 
 __all__ = ["ARTIFACT_STATUS_ARTIFACT", "AUTHORIZED_WORDS", "AUTHORITY_PATH", "Artifact",
-           "Authority", "AuthorityError", "CONTRACT", "DigestMismatch", "HOME",
+           "Authority", "AuthorityError", "CONTRACT", "DigestMismatch", "EDITION6_CASES_ARTIFACT",
+           "HOME",
            "INTERFACE_FORMAT", "NOT_SHIPPED", "NEGATIONS", "PROFILES_ARTIFACT", "PROFILE", "PROFILE_VERSION",
            "RECORD_SCHEMA", "RELEASE", "RELEASE_GATES_ARTIFACT", "RESOLVED", "REQUIRED_AUTHORIZATION",
            "SOURCE_COMMIT", "SOURCE_TREE", "UNKNOWN", "UNRESOLVED", "UnknownArtifact",
            "Resolved", "SCHEMA_ARTIFACTS", "UPSTREAM_REPOSITORY", "artifact_bytes", "artifact_path",
            "artifact_status", "authorization_findings", "authority", "corpus_digests",
-           "document", "gate_comparison", "load", "profiles", "release_gates", "resolve",
+           "document", "edition6_case_examples", "edition6_payload_document",
+           "gate_comparison", "load", "profiles", "release_gates", "resolve",
            "schemas", "validate_record", "verify_corpus"]

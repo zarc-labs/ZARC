@@ -266,6 +266,35 @@ def read_yaml_source(text: str) -> Any:
     return value
 
 
+def load_edition6_payload(data: bytes, name: str) -> Any:
+    """Parse pinned bytes declared to be an Edition 6 bundle payload document.
+
+    `edition6/LANGUAGE.md`, "Read rules" at `154a75858`, states the Edition 6 numeric law for
+    payloads: reject duplicate object keys before validation, reject non-finite numbers and
+    integers outside the safe interval, and carry the declared floating formats (binary16/32/64
+    with finite values; the twin fields and the km/h-to-m/s conversions are floats by design).
+    That is the same composition the carrier leg already implements -- `parse_schema_json` plus
+    `check_tree` with finite floats admitted -- so this route reuses it rather than widening
+    :func:`load_document`, which must keep refusing float tokens for the documents
+    `specification/core.md` section 2 governs. The caller must present a top-level object, like
+    any other document; the example-file admission itself lives in
+    `authority.edition6_payload_document`, so a path outside the corpus-named example set cannot
+    reach this reader by accident.
+    """
+    if len(data) > MAX_BYTES:
+        fail("source", "file exceeds 1 MiB")
+    try:
+        text = data.decode("utf-8", errors="strict")
+    except UnicodeError as exc:
+        fail("source", f"source must be valid UTF-8: {exc}")
+    if not name.lower().endswith(".json"):
+        fail("source", "an edition-6 payload document must be .json")
+    value = read_schema_carrier(text)
+    if not isinstance(value, dict):
+        fail("source", "top-level document must be an object")
+    return value
+
+
 def load_document(data: bytes, name: str) -> Any:
     """Decode pinned bytes and parse them by the extension OAIF recognises.
 
@@ -293,6 +322,7 @@ def load_document(data: bytes, name: str) -> Any:
 
 __all__ = ["InvalidContract", "INT_RX", "MAX_BYTES", "MAX_DEPTH", "MAX_NODES", "SAFE_INT",
            "bound_encoded_source", "canonical", "canonical_file", "check_tree", "digest",
-           "load_document", "load_schema_carrier", "no_number", "parse_json", "parse_schema_json",
+           "load_document", "load_edition6_payload", "load_schema_carrier", "no_number",
+           "parse_json", "parse_schema_json",
            "parse_yaml", "read_json_source", "read_schema_carrier",
            "read_yaml_source", "scan_json_depth", "strict_int", "unique_dict"]
