@@ -81,6 +81,7 @@ def generate(source, artifacts, output, renode_tap, qemu_tap):
             "machine LoadPlatformDescription " + monitor_path(board),
             "sysbus LoadELF " + monitor_path(artifacts / role / "zephyr/zephyr.elf"),
             "connector Connect sysbus.ethernet genesisSwitch",
+            "sysbus.usart3 CreateFileBackend " + monitor_path(output / (role + ".uart")) + " true",
         ])
     # The script intentionally leaves machines paused for operator inspection.
     qemu = ["qemu-system-aarch64", "-machine", "virt", "-cpu", "cortex-a53",
