@@ -231,7 +231,7 @@ PYTHONPATH=src python -m engineering.tooling.quality.measure_coverage --check
 What that command measures, and what it does not:
 
 - **Selection.** `SELECTED_TESTS` in `src/engineering/tooling/quality/measure_coverage.py` is a literal
-  tuple of seventeen test modules. Nothing else is counted, a selected module that cannot be imported is
+  tuple of twenty test modules. Nothing else is counted, a selected module that cannot be imported is
   a refusal rather than a skip, and a selection that executes zero tests fails.
 - **Floor scope.** The floor in `src/engineering/tooling/quality/coverage-floor.json` is a statement
   about that selection only. As read on 2026-12-24 it holds `status: MEASURED`, `line_floor: 2.6` against

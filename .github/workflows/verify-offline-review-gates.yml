@@ -90,7 +90,7 @@ jobs:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-coverage-ratchet'
     runs-on: ubuntu-24.04
-    # The bounded selection is seventeen modules; the slowest member measures 35.8s at
+    # The bounded selection is twenty modules; the slowest member measures 35.8s at
     # the base revision and coverage.py tracing multiplies that. See SELECTED_TESTS.
     timeout-minutes: 20
     env:
