@@ -28,9 +28,8 @@ that tree):
   2026-12-18 (ODR-1 for CMP-X05, ODR-R1 for CMP-X22), so the committed counts are now
   {24, 24, 0}; the decisions and what remains implementation-only are recorded in
   ``docs/governance/delegated-decisions-2026-12-18.md`` and in each record's evidence.
-* Open items accepted rather than fixed: CMP-X19 accounts its OAIF modules with a prose
-  ``paths`` entry instead of a path/glob, and CMP-X08 does not account for
-  ``src/engineering/simulation/p01_project_build.py``.
+* CMP-X19 lists exact historical and revision-qualified OAIF files; the historical
+  anchor is unchanged. CMP-X08 remains an explicitly tracked ownership item.
 * Reported, deliberately not gated: ``ZARC_STUDIO_MASTER_TODO.md`` (CMP-X10) is present
   at the Studio pin 41e47283 but absent from Studio 9944724d and the Studio tip, so the
   CMP-X10 evidence string "files verified at Studio pin 41e47283 and main 9944724d"
@@ -208,6 +207,48 @@ class OwnershipRegistryGateTests(unittest.TestCase):
         self.assertGreater(len(drift[0]["paths"]), 1,
                            "the widened pattern must expose several unaccounted modules")
         self.assertEqual(report["result"], "FAIL")
+
+    def test_revision_paths_preserve_historical_anchor_and_close_cmp_x19(self):
+        registry = committed_registry()
+        self.assertEqual(registry["bound_revisions"]["zarc"],
+                         "2eb68bfb2e12ce7890c8d2c401d35dc739f3e151")
+        report = gate.validate(registry, ROOT, strict=True)
+        self.assertFalse(any(v.get("component") == "CMP-X19"
+                             for v in report["violations"]))
+        self.assertNotIn(("PATH_GRAMMAR_INVALID", "CMP-X19"), gate.ACCEPTED_DEVIATIONS)
+        self.assertNotIn(("IMPLEMENTATION_DRIFT", "CMP-X19"), gate.ACCEPTED_DEVIATIONS)
+
+    def test_revision_qualified_file_removed_from_inventory_exposes_drift(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        omitted = owner["revision_paths"][0]["paths"].pop()
+        report = gate.validate(registry, ROOT)
+        self.assertTrue(any(v["code"] == "IMPLEMENTATION_DRIFT"
+                            and v["component"] == "CMP-X19"
+                            and omitted in v["paths"] for v in report["violations"]))
+
+    def test_revision_qualified_paths_fail_for_unresolved_commit(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        owner["revision_paths"][0]["revision"] = "0" * 40
+        report = gate.validate(registry, ROOT)
+        self.assertIn(("REVISION_PATHS_INVALID_REVISION", "CMP-X19"), codes(report))
+
+    def test_revision_qualified_path_cannot_claim_file_before_it_existed(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        owner["revision_paths"][0]["revision"] = registry["bound_revisions"]["zarc"]
+        report = gate.validate(registry, ROOT)
+        self.assertIn(("REVISION_PATH_MISSING_AT_REVISION", "CMP-X19"), codes(report))
+
+    def test_revision_qualified_path_rejects_directory_and_duplicate(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        paths = owner["revision_paths"][0]["paths"]
+        paths.extend([paths[0], "src/engineering/tooling/verification"])
+        report = gate.validate(registry, ROOT)
+        self.assertIn(("REVISION_PATHS_DUPLICATE", "CMP-X19"), codes(report))
+        self.assertIn(("REVISION_PATH_MISSING_AT_REVISION", "CMP-X19"), codes(report))
 
     def test_fail_dead_detection_pattern(self):
         registry = committed_registry()
