@@ -28,8 +28,12 @@ jobs:
           chmod 755 "$campaign"
           nonce="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
           capture="$campaign/result.txt"
-          # The dedicated runtime's client process must be allowed to create this file.
-          chmod 777 "$campaign"
+          : "${ZARC_ADAPTIVE_CLIENT_UID:?dedicated runtime client UID required}"
+          [[ "$ZARC_ADAPTIVE_CLIENT_UID" =~ ^[0-9]+$ ]]
+          # Only the configured runtime client can write the new capture.
+          touch "$capture"
+          chmod 0644 "$capture"
+          sudo -n chown "$ZARC_ADAPTIVE_CLIENT_UID" "$capture"
           cmake -S src/engineering/platform/native_adaptive -B "$campaign/build" -DCMAKE_BUILD_TYPE=Release "-DZARC_ADAPTIVE_INCLUDE_DIRS=$ZARC_ADAPTIVE_INCLUDE_DIRS" "-DZARC_ADAPTIVE_LIBRARIES=$ZARC_ADAPTIVE_LIBRARIES" "-DZARC_NATIVE_CAPTURE=$capture" "-DZARC_NATIVE_NONCE=$nonce"
           cmake --build "$campaign/build" --parallel 2
           cp -p "$ZARC_ADAPTIVE_CLIENT_BIN" "$campaign/original"

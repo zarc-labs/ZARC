@@ -246,8 +246,10 @@ MANUAL_ONLY_WORKFLOWS = {
     "publish-engineering-portal.yml", "shared-free-quality-review.yml", "verify-free-quota-gate.yml",
     "verify-hosting-capacity.yml", "verify-outreach-review.yml",
     "verify-physical-readiness-inventory.yml", "verify-profiling-capture-integration.yml",
+    "verify-adaptive-native.yml",
 }
 
+# Installed native SDK campaigns are explicit manual-only operations, not consolidated gates.
 # Five of the manual-only files above are single-selection wrappers of
 # `verify-offline-review-gates.yml`, so their shape is constrained below. Two are not
 # wrappers and are excluded by name: `publish-engineering-portal.yml` publishes, and
@@ -257,6 +259,7 @@ MANUAL_ONLY_WORKFLOWS = {
 # let an external page publish or an upstream edit decide this repository's verdict.
 OFFLINE_GATE_WRAPPERS = MANUAL_ONLY_WORKFLOWS - {
     "publish-engineering-portal.yml", "shared-free-quality-review.yml",
+    "verify-adaptive-native.yml",
 }
 
 # Pre-merge verification subset (audit H-03).
