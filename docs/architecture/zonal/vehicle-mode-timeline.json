@@ -1,0 +1,245 @@
+{
+  "absence_recorded": [
+    "The code defines which transitions are ADMISSIBLE; it defines none that are DECLARED. Every row's `declared_in_a_committed_policy` is false because no `zarc.vehicle-mode-policy/1` document is tracked in this repository -- only Python literals inside tests/engineering_services/test_vehicle_mode.py, which are unit fixtures, not a deployment record.",
+    "No wake-dependency timeline is asserted. `wake_reasons` and the wake accounting exist in the coordinator, but no committed instance supplies them.",
+    "`simulation/virtual-lab/scenarios/p01-s08-sleep-wake.json` describes a sleep/wake sequence in prose and reports every pass criterion as NOT RUN; it names no mode literal from MODES, so it is not bound to this vocabulary here."
+  ],
+  "acceptance": "NOT RUN",
+  "authority_caps": {
+    "acceptance": "NOT RUN",
+    "physical_authority": false,
+    "reference": "src/engineering/services/vehicle_mode.py:214-215"
+  },
+  "deployment_authority": false,
+  "derived_views_of": [
+    "src/engineering/services/vehicle_mode.py"
+  ],
+  "governs": "Nothing. This is a census of the vocabulary and the law the module declares. The policy dialect the module validates is zarc.vehicle-mode-policy/1, which is a separate document kind and is not instantiated by any tracked file in this tree.",
+  "measured": {
+    "committed_policy_documents": 0,
+    "committed_policy_paths": [],
+    "modes": 5,
+    "ordered_pairs_permitted_by_the_law": 20,
+    "ordered_pairs_self_transitioning": 5,
+    "timeline_rows_executed": 0,
+    "transitions_declared_in_tree": 0
+  },
+  "mode_states_required_by_law": {
+    "asserted_at": "src/engineering/services/vehicle_mode.py:44-51",
+    "rule": "modes[mode] must declare exactly the endpoint key set, and an AVAILABLE endpoint may not depend on a non-AVAILABLE one"
+  },
+  "ordered_pairs": [
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "DEGRADED",
+      "permitted_by_the_code_law": false,
+      "to": "DEGRADED"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "DEGRADED",
+      "permitted_by_the_code_law": true,
+      "to": "NORMAL"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "DEGRADED",
+      "permitted_by_the_code_law": true,
+      "to": "SERVICE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "DEGRADED",
+      "permitted_by_the_code_law": true,
+      "to": "SLEEP"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "DEGRADED",
+      "permitted_by_the_code_law": true,
+      "to": "WAKE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "NORMAL",
+      "permitted_by_the_code_law": true,
+      "to": "DEGRADED"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "NORMAL",
+      "permitted_by_the_code_law": false,
+      "to": "NORMAL"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "NORMAL",
+      "permitted_by_the_code_law": true,
+      "to": "SERVICE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "NORMAL",
+      "permitted_by_the_code_law": true,
+      "to": "SLEEP"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "NORMAL",
+      "permitted_by_the_code_law": true,
+      "to": "WAKE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SERVICE",
+      "permitted_by_the_code_law": true,
+      "to": "DEGRADED"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SERVICE",
+      "permitted_by_the_code_law": true,
+      "to": "NORMAL"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SERVICE",
+      "permitted_by_the_code_law": false,
+      "to": "SERVICE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SERVICE",
+      "permitted_by_the_code_law": true,
+      "to": "SLEEP"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SERVICE",
+      "permitted_by_the_code_law": true,
+      "to": "WAKE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SLEEP",
+      "permitted_by_the_code_law": true,
+      "to": "DEGRADED"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SLEEP",
+      "permitted_by_the_code_law": true,
+      "to": "NORMAL"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SLEEP",
+      "permitted_by_the_code_law": true,
+      "to": "SERVICE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SLEEP",
+      "permitted_by_the_code_law": false,
+      "to": "SLEEP"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "SLEEP",
+      "permitted_by_the_code_law": true,
+      "to": "WAKE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "WAKE",
+      "permitted_by_the_code_law": true,
+      "to": "DEGRADED"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "WAKE",
+      "permitted_by_the_code_law": true,
+      "to": "NORMAL"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "WAKE",
+      "permitted_by_the_code_law": true,
+      "to": "SERVICE"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "WAKE",
+      "permitted_by_the_code_law": true,
+      "to": "SLEEP"
+    },
+    {
+      "declared_in_a_committed_policy": false,
+      "exercised_evidence": "NOT RUN",
+      "from": "WAKE",
+      "permitted_by_the_code_law": false,
+      "to": "WAKE"
+    }
+  ],
+  "record": "vehicle-mode-timeline",
+  "source": {
+    "endpoint_kinds": [
+      "CONTROLLER",
+      "HOST",
+      "NETWORK",
+      "SERVICE"
+    ],
+    "max_endpoints": 64,
+    "max_wake_events": 64,
+    "modes": [
+      "DEGRADED",
+      "NORMAL",
+      "SERVICE",
+      "SLEEP",
+      "WAKE"
+    ],
+    "observation_states": [
+      "AVAILABLE",
+      "DEGRADED",
+      "SLEEPING",
+      "STOPPED",
+      "UNAVAILABLE"
+    ],
+    "path": "src/engineering/services/vehicle_mode.py"
+  },
+  "transition_law": {
+    "asserted_at": "src/engineering/services/vehicle_mode.py:52-55",
+    "consequences": [
+      "no self-transition is admissible (services/vehicle_mode.py:54)",
+      "an undeclared target mode is inadmissible (services/vehicle_mode.py:54)",
+      "a transition may only be requested for a declared target of the current mode and only while nothing is pending (services/vehicle_mode.py:142-144)",
+      "a request into a non-DEGRADED target requires the current mode's observations to match (services/vehicle_mode.py:146-147)",
+      "an unconfirmed transition ends TIMEOUT when the window closes (services/vehicle_mode.py:104-107)"
+    ],
+    "rule": "transitions[mode] must be a unique-identifier list whose set is a subset of MODES minus that mode"
+  }
+}

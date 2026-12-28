@@ -1,0 +1,146 @@
+{
+  "acceptance": "NOT RUN",
+  "coverage": {
+    "admissible_states": [
+      "DECLARED_ONLY"
+    ],
+    "claim": "DECLARED_ONLY",
+    "exercised": false,
+    "limit": "A described zonal architecture. No platform is reported as supported or exercised, no deployment was performed, and no timing obligation was measured against physical hardware.",
+    "supported": false
+  },
+  "deployment_authority": false,
+  "deployment_id": "zarc-sdv-canfd-lin-01",
+  "external_dependencies": [
+    {
+      "from": "fleet_telemetry",
+      "reaches": "org.example.fleet_gateway",
+      "reaches_through": [
+        "fleet_telemetry"
+      ],
+      "scope": "cloud"
+    },
+    {
+      "from": "legacy_bus_front",
+      "reaches": "wheel_speed_front",
+      "reaches_through": [
+        "legacy_bus_front",
+        "zc_front"
+      ],
+      "scope": "vehicle"
+    },
+    {
+      "from": "legacy_bus_rear",
+      "reaches": "wheel_speed_rear",
+      "reaches_through": [
+        "legacy_bus_rear",
+        "zc_rear"
+      ],
+      "scope": "vehicle"
+    },
+    {
+      "from": "zc_front",
+      "reaches": "wheel_speed_front",
+      "reaches_through": [
+        "zc_front"
+      ],
+      "scope": "vehicle"
+    },
+    {
+      "from": "zc_rear",
+      "reaches": "wheel_speed_rear",
+      "reaches_through": [
+        "zc_rear"
+      ],
+      "scope": "vehicle"
+    }
+  ],
+  "format": "oaif/3.0.0",
+  "placements": [
+    {
+      "assumption": "mixed criticality coexists under a partitioned budget, host-specific",
+      "class": "heterogeneous_compute",
+      "component": "compute",
+      "inside": null,
+      "obligation": "hard",
+      "ownership": "vehicle",
+      "pin": "examples/safety_observation.yaml",
+      "substrate": "heterogeneous_soc",
+      "timing_ceiling": "soft"
+    },
+    {
+      "assumption": "export is disclosure-controlled and the backend is external",
+      "class": "telemetry_exporter",
+      "component": "fleet_telemetry",
+      "inside": null,
+      "obligation": null,
+      "ownership": "edge",
+      "pin": "examples/fleet_events.yaml",
+      "substrate": "soc",
+      "timing_ceiling": "best_effort"
+    },
+    {
+      "assumption": "legacy framing keeps legacy behaviour; adaptation is explicit and lossy",
+      "class": "legacy_bus_node",
+      "component": "legacy_bus_front",
+      "inside": "zc_front",
+      "obligation": "hard",
+      "ownership": "vehicle",
+      "pin": "examples/embedded_speed.yaml",
+      "substrate": "mcu",
+      "timing_ceiling": "firm"
+    },
+    {
+      "assumption": "legacy framing keeps legacy behaviour; adaptation is explicit and lossy",
+      "class": "legacy_bus_node",
+      "component": "legacy_bus_rear",
+      "inside": "zc_rear",
+      "obligation": "hard",
+      "ownership": "vehicle",
+      "pin": "examples/embedded_speed.yaml",
+      "substrate": "mcu",
+      "timing_ceiling": "firm"
+    },
+    {
+      "assumption": "one owner holds each mode at a time, so a concurrent claim is refused",
+      "class": "vehicle_state_arbiter",
+      "component": "state_arbiter",
+      "inside": "zc_front",
+      "obligation": "hard",
+      "ownership": "vehicle",
+      "pin": "examples/safety_observation.yaml",
+      "substrate": "mcu",
+      "timing_ceiling": "firm"
+    },
+    {
+      "assumption": "local I/O terminates here and forwarding obeys an end-to-end budget",
+      "class": "zone_controller",
+      "component": "zc_front",
+      "inside": null,
+      "obligation": "hard",
+      "ownership": "vehicle",
+      "pin": "examples/embedded_speed.yaml",
+      "substrate": "soc",
+      "timing_ceiling": "firm"
+    },
+    {
+      "assumption": "local I/O terminates here and forwarding obeys an end-to-end budget",
+      "class": "zone_controller",
+      "component": "zc_rear",
+      "inside": null,
+      "obligation": "hard",
+      "ownership": "vehicle",
+      "pin": "examples/embedded_speed.yaml",
+      "substrate": "mcu",
+      "timing_ceiling": "firm"
+    }
+  ],
+  "refusals": [
+    "compute [OAIF2-087]: a hard obligation exceeds the soft ceiling of its class with no stated reservation",
+    "legacy_bus_rear [OAIF2-086]: host substrate 'mcu' cannot hold 'mcu'",
+    "state_arbiter [OAIF2-087]: a hard obligation exceeds the firm ceiling of its class with no stated reservation"
+  ],
+  "register_defects": [],
+  "release": "6.0.0",
+  "schema": "zarc.zonal-placement-review/1"
+}

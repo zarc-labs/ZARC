@@ -1275,6 +1275,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_zonal_deployment_record.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/traceability": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -4168,6 +4173,9 @@
     "tests/test_zero_legacy_inventory_consistency.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_zonal_deployment_record.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/traceability/test_publication_governance.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ]
@@ -4175,11 +4183,11 @@
   "totals": {
     "ci_source_files": 132,
     "discovery_rules": 53,
-    "suites": 669,
-    "suites_only_in_aggregate_campaign": 279,
-    "suites_under_tests": 623,
+    "suites": 670,
+    "suites_only_in_aggregate_campaign": 280,
+    "suites_under_tests": 624,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 299
+    "suites_with_one_executor": 300
   },
   "uncovered_unexempt": []
 }
