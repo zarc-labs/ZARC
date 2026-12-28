@@ -131,7 +131,7 @@ def _bounded_text(value, field, maximum=MAX_REASON):
 # the test has to trust. `status` is the terminal disposition; `cause` distinguishes refusals that
 # share a status. `units` and `provenance` are the clock/unit convention the row implies, because
 # the schema states none of it.
-CATALOG = (
+CATALOG = [
     {
         "operation": "provider.discover",
         "studio_action": "discover",
@@ -321,15 +321,15 @@ CATALOG = (
         "units": "n/a",
         "provenance": "n/a",
     },
-)
+]
 
-# `_OPERATIONS` is bound once, after the generated control rows are appended below, so a caller
-# can never observe a half-built catalog.
+# `CATALOG` is a list only while the generated control rows below are appended; it is republished as
+# a tuple and `_OPERATIONS` is bound once, so no caller can observe a half-built catalog.
 
 
 def catalog():
     """Return the operation catalog as inert data; mutating the copy cannot affect the registry."""
-    return tuple({key: (dict(value) if key == "backend" else value)
+    return tuple({key: (tuple(value) if key == "backend" else value)
                   for key, value in entry.items()} for entry in CATALOG)
 
 
@@ -422,7 +422,7 @@ for _entry in CATALOG:
              and all(type(item) is str and item for item in _entry["backend"]),
              _entry["operation"] + ": backend must be a non-empty (module, attribute) pair")
 del _entry, _field
-
+CATALOG = tuple(CATALOG)  # published frozen; the list only received the generated rows above
 _OPERATIONS = {entry["operation"]: entry for entry in CATALOG}
 _require(len(_OPERATIONS) == len(CATALOG), "duplicate operation identifier in the catalog")
 _require(len(CATALOG) <= MAX_OPS, "catalog exceeds the operation ceiling")
