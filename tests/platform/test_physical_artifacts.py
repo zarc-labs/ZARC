@@ -51,5 +51,21 @@ class PhysicalArtifactTests(unittest.TestCase):
         self.assertEqual(verify_supporting_items(self.plan, self.evidence, self.paths)
                          ["response_time_analysis"]["result"], "HOLD")
 
+    def test_supporting_artifact_size_and_symlink_refusal(self):
+        from unittest.mock import patch
+        from engineering.platform.physical_artifacts import file_digest
+        path = self.paths["linker_map"]
+        with patch("engineering.platform.physical_artifacts.MAX_SUPPORTING_BYTES", 3):
+            with self.assertRaises(ValueError):
+                file_digest(path)
+        path.write_bytes(b"")
+        with self.assertRaises(ValueError):
+            file_digest(path)
+        path.unlink()
+        path.symlink_to(self.paths["workload"])
+        with self.assertRaises(ValueError):
+            file_digest(path)
+
+
 if __name__ == "__main__":
     unittest.main()
