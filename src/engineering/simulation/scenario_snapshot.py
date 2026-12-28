@@ -61,7 +61,19 @@ REQUIRED_SCENARIO_FIELDS = ("id", "name", "category", "description", "requiremen
 #: A result record must say how its evidence survives. ``in_tree`` is accepted only when the
 #: artifact is tracked and its digest matches, which the evidence register says is not the case for
 #: any simulation artifact at this revision.
-RETENTION_KINDS = ("none", "external_ci_run", "in_tree")
+#:
+#: ``external`` and ``external_ci_run`` name the same thing in two places in this estate: the
+#: committed register spells its bindings ``retention: "external"`` (measured, both rows at this
+#: revision) while this module's vocabulary said ``external_ci_run``. Both are accepted and
+#: normalised to the register's spelling before comparison, so a record can cite a real binding
+#: without either file being rewritten. Accepting the register's spelling admits no executed claim:
+#: that branch still requires ``reproducible_in_tree`` plus artifact digests, which no binding has.
+RETENTION_KINDS = ("none", "external", "external_ci_run", "in_tree")
+RETENTION_CANONICAL = {"external_ci_run": "external"}
+
+
+def normalise_retention(value):
+    return RETENTION_CANONICAL.get(value, value)
 
 #: Fields that must match before two runs are called comparable. Anything not listed here is a
 #: parameter difference, and a parameter difference makes the comparison descriptive only.
@@ -96,8 +108,10 @@ def requirement_authority(root):
         check(0 < len(raw) <= MAX_FILE_BYTES, "bounded requirement register required: " + relative)
         digests[relative] = digest(raw)
         with path.open(encoding="utf-8-sig", newline="") as stream:
-            ids |= {row[column].strip() for row in csv.DictReader(stream)
-                    if row.get(column, "").strip()}
+            for row in csv.DictReader(stream):
+                value = (row.get(column) or "").strip()
+                if value:
+                    ids.add(value)
     check(ids, "the controlled requirement registers hold no ids")
     return ids, digests
 
@@ -266,12 +280,16 @@ def toolchain_pins(root):
     }
 
 
-def parameter_snapshot(root, scenario_id):
+def parameter_snapshot(root, scenario_id, *, provider_name="functional-lab", variant="baseline"):
     """Digest every input that could change a run's meaning, so comparisons are meaningful.
 
     The snapshot is deliberately over-inclusive: a model-scope edit, an OS-profile edit or a change
     to the orchestrator's logical step all show up here even though the scenario bytes are frozen.
     A "same scenario, different result" claim that ignores those inputs is not defensible.
+
+    The provider and its variant are part of the digested parameter surface rather than labels
+    printed beside it. They were constants here, which made ``COMPARABILITY_FIELDS`` claim to compare
+    a provider it could not see: two runs on different providers produced identical snapshots.
     """
     document, document_digest, file_name = load_scenario(root, scenario_id)
     _, schema_digest = _load(root, SURFACES["scenario_schema"])
@@ -288,9 +306,15 @@ def parameter_snapshot(root, scenario_id):
     check(step is not None, "the orchestrator lost its fixed logical step")
     pins = toolchain_pins(root)
     from engineering.simulation import provider
+    check(type(provider_name) is str and RUN_ID.fullmatch(provider_name) is not None,
+          "a snapshot must name a well-formed provider: " + str(provider_name))
+    check(variant in provider.VARIANTS,
+          "a snapshot must name a provider variant the lab actually declares: " + str(variant))
     parameters = {
         "scenario": document,
         "clock_step_ms": int(step.group(1)),
+        "provider": provider_name,
+        "provider_variant": variant,
         "provider_variants": dict(provider.VARIANTS),
         "toolchain": pins["pins"],
     }
@@ -309,8 +333,8 @@ def parameter_snapshot(root, scenario_id):
             "lifecycle_owner": digest(orchestration_raw),
         },
         "clock_step_ms": parameters["clock_step_ms"],
-        "provider": "functional-lab",
-        "provider_variant": "baseline",
+        "provider": provider_name,
+        "provider_variant": variant,
         "provider_variants": sorted(provider.VARIANTS),
         "toolchain": deepcopy(pins["pins"]),
         "toolchain_digest": digest(canonical(pins["pins"]).encode("utf-8")),
@@ -370,6 +394,11 @@ def _validate_run_record(root, record, label):
     snapshot = record.get("parameters")
     check(isinstance(snapshot, dict) and digest_key_ok(snapshot),
             label + " must carry a parameter snapshot produced by this module")
+    check(snapshot.get("scenario_id") == record.get("scenario_id"),
+            label + " carries a parameter snapshot for a different scenario")
+    check(snapshot.get("provider") == record.get("provider")
+            and snapshot.get("provider_variant") == record.get("provider_variant"),
+            label + " names a provider or variant its own parameter snapshot does not carry")
     observations = record.get("observations")
     check(isinstance(observations, list), label + " observations must be a list")
     if claims == "executed":
@@ -382,7 +411,7 @@ def _validate_run_record(root, record, label):
         check(row is not None,
                 label + " cites a binding that is not in the evidence register: "
                 + str(record.get("binding")))
-        check(row.get("retention") == retention
+        check(normalise_retention(row.get("retention")) == normalise_retention(retention)
                 and row.get("revision") == record.get("revision"),
                 label + " binding does not match the register's retention or revision")
         check(row.get("reproducible_in_tree") is True and row.get("artifact_digests"),
@@ -427,7 +456,7 @@ def run_record_template(root, scenario_id, *, run_id, provider_name="functional-
     once the evidence register can anchor it. Everything it cannot yet say stays a fail-closed token
     instead of an empty string, so a half-filled record reads as unfinished rather than as a result.
     """
-    snapshot = parameter_snapshot(root, scenario_id)
+    snapshot = parameter_snapshot(root, scenario_id, provider_name=provider_name, variant=variant)
     return {
         "run_id": run_id, "scenario_id": scenario_id, "provider": provider_name,
         "provider_variant": variant, "clock_step_ms": snapshot["clock_step_ms"],
