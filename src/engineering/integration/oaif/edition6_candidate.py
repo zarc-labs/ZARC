@@ -317,6 +317,9 @@ class CandidateEnvironment:
         # particular, decimal frame selectors must not be aliases by padding.
         selectors = set()
         for row in doc.get("mapping", []):
+            _require(isinstance(row, dict) and all(isinstance(row.get(k), str)
+                     for k in ("target", "edition", "selector")), "MAPPING_INVALID",
+                     "mapping rows require string target, edition and selector")
             key = (row["target"], row["edition"], _selector(row["target"], row["selector"]))
             _require(key not in selectors, "COLLISION",
                        f"mapping target={row['target']} edition={row['edition']} selector={key} repeats a row")
@@ -444,11 +447,11 @@ class CandidateBundle:
                      f"inverse lookup accepts VSS/KUKSA Vehicle.Speed, got target={target!r} selector={selector!r}")
         key = _selector(target, selector)
         matches = [row for row in self.document().get("mapping", [])
-                   if (row["target"], row["edition"], _selector(target, row["selector"]))
-                   == (target, edition, key)]
+                   if row["target"] == target and row["edition"] == edition
+                   and _selector(row["target"], row["selector"]) == key]
         _require(len(matches) == 1, "MAPPING_UNRESOLVED",
                  f"{len(matches)} rows match target={target!r} edition={edition!r} selector={key!r}; expected 1")
-        return matches[0]
+        return {**matches[0], "direction": "inverse"} if inverse else matches[0]
 
     def compare(self, successor: CandidateBundle) -> dict[str, Any]:
         """Old-consumer direction; changed side sections require reassessment."""
@@ -473,18 +476,22 @@ class CandidateBundle:
             "authority": dict(_AUTHORITY),
         }
 
-    def fixed_physical(self, type_name: str, raw: int) -> Fraction:
+    def _fixed_definition(self, type_name: str) -> dict[str, Any]:
         definition = self._types().get(type_name, {})
-        _require(definition.get("kind") == "fixed", "FIXED_TYPE",
-                 f"type {type_name!r} has kind {definition.get('kind')!r}; expected kind 'fixed'")
+        _require(definition.get("kind") == "fixed", "FIXED_TYPE", type_name)
+        _require(all(type(definition.get(k)) is int for k in ("numerator", "denominator", "offset"))
+                 and definition["numerator"] != 0 and definition["denominator"] > 0,
+                 "FIXED_TYPE", "fixed-point scale and offset must be exact integers")
+        return definition
+
+    def fixed_physical(self, type_name: str, raw: int) -> Fraction:
+        definition = self._fixed_definition(type_name)
         self.validate_value(type_name, raw)
         return (Fraction(raw * definition["numerator"], definition["denominator"])
-                + definition["offset"])
+                + Fraction(definition["offset"]))
 
     def fixed_raw(self, type_name: str, physical: Fraction | Decimal | int) -> int:
-        definition = self._types().get(type_name, {})
-        _require(definition.get("kind") == "fixed", "FIXED_TYPE",
-                 f"type {type_name!r} has kind {definition.get('kind')!r}; expected kind 'fixed'")
+        definition = self._fixed_definition(type_name)
         _require(isinstance(physical, (Fraction, Decimal, int)) and type(physical) is not bool,
                  "FIXED_VALUE",
                  f"physical value is {type(physical).__name__}; expected int, Decimal or Fraction, not bool")
