@@ -1759,8 +1759,11 @@ class ModuleClaimTests(RefusalTestCase):
             rel = str(path.relative_to(ROOT)).replace("\\", "/")
             direct = any(name == target or name.endswith(".edition6_candidate") for name in names)
             (importers if direct else prose).append(rel)
-        self.assertEqual(["src/engineering/integration/oaif/edition6_capture_projection.py",
-                          "src/engineering/integration/oaif/edition6_data_projection.py",
+        # edition6_capture_projection.py left this list on 2026-12-28 when its two
+        # engineering.simulation imports were removed: it now takes the capture codec as an
+        # argument and no longer names edition6_candidate either, so it is not scanned here.
+        # The change narrows the allowlist (four direct importers became three); nothing gained reach.
+        self.assertEqual(["src/engineering/integration/oaif/edition6_data_projection.py",
                           "src/engineering/tooling/verification/oaif6_can_binding.py",
                           "src/engineering/tooling/verification/oaif6_candidate.py"], importers,
                          f"unexpected importers: {importers}")
