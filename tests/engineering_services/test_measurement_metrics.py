@@ -18,7 +18,7 @@ import unittest
 from engineering.services.measurement_evidence import MeasurementRejection
 from engineering.services.measurement_metrics import (METHOD, STUDIO_METHOD, aggregate,
                                                       cadence, delta_series, require_comparable)
-from engineering.services.measurement_streams import SignalStream, signal_key
+from engineering.services.measurement_streams import QUALITY_STATES, SignalStream, signal_key
 
 IDENTITY = {"version": 1, "workspaceId": "ws.zarc-lab", "projectId": "prj.p01",
             "sessionGeneration": 0, "sessionId": "ses.virtual-1",
@@ -67,8 +67,14 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(result["acceptance"], "NOT RUN")
 
     def test_all_eight_quality_states_are_counted(self):
-        target, key = filled([(1, 1), ("missing", None), (2, 2), ("stale", None)])
+        # ``filled`` reads a tuple as ``(quality, payload)`` (test_measurement_metrics.py:41), and the
+        # assertions below ask for two valid samples, so the valid entries state the quality they
+        # mean. The bare ``1``/``2`` first elements were values in a quality slot: they asked the
+        # stream to ingest an undeclared quality, which is now refused at ingest.
+        target, key = filled([("valid", 1), ("missing", None), ("valid", 2), ("stale", None)])
         counts = aggregate(target.series(key))["quality_counts"]
+        # The count alone would pass for any eight keys; the census is the frontend's closed set.
+        self.assertEqual(tuple(counts), QUALITY_STATES)
         self.assertEqual(len(counts), 8)
         self.assertEqual(counts["valid"], 2)
         self.assertEqual(counts["missing"], 1)
@@ -209,6 +215,21 @@ class CadenceTests(unittest.TestCase):
         self.assertEqual(result["missing_positions"], [20])
         self.assertEqual(result["retained_samples"], 2)
         self.assertEqual([row["delta_ms"] for row in result["intervals"]], [10, 10])
+
+    def test_a_long_run_of_missing_positions_is_not_truncated(self):
+        # The walk is bounded by the declared grid across the retained span, not by how many samples
+        # survived. Two points 60 ms apart on a 10 ms grid hide five absent positions; before the
+        # bound was corrected this reported one missing position and a single interval.
+        target, key = filled([1, 7], start=10, step=60)
+        result = cadence(target.series(key), 10)
+        self.assertEqual(result["missing_positions"], [20, 30, 40, 50, 60])
+        self.assertEqual([row["delta_ms"] for row in result["intervals"]], [10, 10, 10, 10, 10, 10])
+        self.assertEqual(result["retained_samples"], 2)
+
+    def test_an_unbounded_grid_is_refused_rather_than_walked(self):
+        target, key = filled([1, 2], start=10, step=100001)
+        with self.assertRaisesRegex(ValueError, "against the bound of"):
+            cadence(target.series(key), 1)
 
     def test_a_period_must_be_declared(self):
         target, key = filled([1])
