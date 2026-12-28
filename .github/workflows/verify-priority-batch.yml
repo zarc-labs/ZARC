@@ -300,3 +300,39 @@ jobs:
           retention-days: 90
           path: build/review-inputs/
           if-no-files-found: error
+  oaif6-genesis-host:
+    name: OAIF 6 Genesis host reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Checkout exact OAIF 6 demonstration specification
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: zarc-labs/OAIF
+          ref: 8db91c4f068f02be5e23f890462ee686e042eb05
+          path: .oaif6-specification
+          persist-credentials: false
+      - name: Checkout exact OAIF 6 demonstration verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: zarc-labs/OAIF-verification
+          ref: e3abfa19259351655c8884bd89a5faec5eea93ac
+          path: .oaif6-verifier
+          persist-credentials: false
+      - name: Run actual Genesis candidate host admission and interoperability
+        run: |
+          set -euo pipefail
+          python -m pip install -r .oaif6-verifier/edition6/requirements.txt
+          python simulation/oaif6_genesis_main.py --specification-dir .oaif6-specification/edition6 --verifier-dir .oaif6-verifier/edition6 --interpreter "$(command -v python)" | tee "$RUNNER_TEMP/oaif6-genesis-main.json"
+      - name: Retain Genesis host reference result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: oaif6-genesis-main-host-reference
+          path: ${{ runner.temp }}/oaif6-genesis-main.json
+          if-no-files-found: error
