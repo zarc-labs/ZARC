@@ -1,8 +1,8 @@
 {
-  "reachable_sources": 235,
+  "reachable_sources": 236,
   "recorded_ceiling": 273,
   "schema": "zarc.raise-message-census/1",
-  "sources_scanned": 579,
+  "sources_scanned": 594,
   "top_reachable": [
     {
       "count": 17,

@@ -61,12 +61,16 @@ def validate_history_entry(entry):
     validate_exact_fields(entry, ("schema", "sequence", "timeMs", "kind", "informationClass",
                                   "payload"), source="diagnostic history entry")
     require(entry["schema"] == HISTORY_SCHEMA, "unsupported diagnostic history schema")
-    require(type(entry["sequence"]) is int and entry["sequence"] >= 0, "invalid entry sequence")
+    require(type(entry["sequence"]) is int and entry["sequence"] >= 0,
+            "entry.sequence: invalid entry sequence; expected an integer of 0"
+            " or more")
     require(type(entry["timeMs"]) is int and 0 <= entry["timeMs"] <= MAX_TIME,
             "an explicit caller-declared clock time is required", constraint="timestamps")
     require(entry["kind"] in HISTORY_KINDS, "unknown history kind: " + str(entry["kind"]),
             constraint="event-kind")
-    require(entry["informationClass"] in STUDIO_INFORMATION_CLASSES, "invalid information class",
+    require(entry["informationClass"] in STUDIO_INFORMATION_CLASSES,
+            "entry.informationClass: invalid information class; expected one"
+            " of STUDIO_INFORMATION_CLASSES",
             constraint="evidence-class")
     require(isinstance(entry["payload"], dict), "history payload must be an object")
     return deepcopy(entry)
@@ -81,8 +85,12 @@ class DiagnosticHistory:
     """
 
     def __init__(self, history_id, *, capacity=4096, evidence_class="synthetic"):
-        require(identifier(history_id), "invalid history identifier")
-        require(type(capacity) is int and 1 <= capacity <= MAX_CAPACITY, "invalid history capacity")
+        require(identifier(history_id),
+                "history_id: invalid history identifier; expected an identifier"
+                " of [A-Za-z0-9][A-Za-z0-9._:-], at most 96 characters")
+        require(type(capacity) is int and 1 <= capacity <= MAX_CAPACITY,
+                "capacity: invalid history capacity; expected an integer from 1"
+                " to MAX_CAPACITY")
         self._id = history_id
         self._capacity = capacity
         self._entries = []
@@ -92,10 +100,14 @@ class DiagnosticHistory:
         admit(evidence_class, evidence_class)
 
     def append(self, *, time_ms, kind, information_class, payload, persist=None):
-        require(type(time_ms) is int and 0 <= time_ms <= MAX_TIME, "invalid history time",
+        require(type(time_ms) is int and 0 <= time_ms <= MAX_TIME,
+                "time_ms: invalid history time; expected an integer from 0 to"
+                " MAX_TIME",
                 constraint="timestamps")
         require(time_ms >= self._clock, "history clock moved backwards", constraint="timestamps")
-        require(information_class in STUDIO_INFORMATION_CLASSES, "invalid information class",
+        require(information_class in STUDIO_INFORMATION_CLASSES,
+                "information_class: invalid information class; expected one of"
+                " STUDIO_INFORMATION_CLASSES",
                 constraint="evidence-class")
         admitted = EVIDENCE_TO_INFORMATION.get(self._evidence_class)
         require(admitted is None or admitted == information_class or
@@ -115,8 +127,11 @@ class DiagnosticHistory:
         return deepcopy(entry)
 
     def page(self, offset=0, limit=1000):
-        require(type(offset) is int and 0 <= offset <= len(self._entries), "invalid page offset")
-        require(type(limit) is int and 1 <= limit <= 10000, "invalid page limit")
+        require(type(offset) is int and 0 <= offset <= len(self._entries),
+                "offset: invalid page offset; expected an integer from 0 to the"
+                " retained entry count")
+        require(type(limit) is int and 1 <= limit <= 10000,
+                "limit: invalid page limit; expected an integer from 1 to 10000")
         return {"schema": HISTORY_PAGE_SCHEMA, "historyId": self._id, "offset": offset,
                 "totalEntries": len(self._entries),
                 "entries": [deepcopy(row) for row in self._entries[offset:offset + limit]],
@@ -186,23 +201,34 @@ def inspect_event_memory(record, expected_sha256, *, evidence_class="synthetic")
             "invalid trusted history fingerprint", constraint="digest-pin")
     raw = json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     digest = hashlib.sha256(raw).hexdigest()
-    require(digest == expected_sha256, "snapshot digest mismatch", constraint="digest-pin")
+    require(digest == expected_sha256,
+            "expected_sha256: snapshot digest mismatch; expected the sha256"
+            " of the snapshot bytes this call returned", constraint="digest-pin")
     validate_exact_fields(record, ("schema", "policy_sha256", "fixture_time_ms", "history"),
                           source="event memory")
     require(record["schema"] == EVENT_MEMORY_SCHEMA, "unsupported event memory schema")
-    require(valid_digest(record["policy_sha256"]), "invalid policy identity",
+    require(valid_digest(record["policy_sha256"]),
+            "record.policy_sha256: invalid policy identity; expected a"
+            " lowercase 64-character hex digest",
             constraint="observation-identity")
     require(type(record["fixture_time_ms"]) is int and 0 <= record["fixture_time_ms"],
-            "invalid fixture time", constraint="timestamps")
+            "record.fixture_time_ms: invalid fixture time; expected an"
+            " integer of 0 or more", constraint="timestamps")
     history = record["history"]
-    require(isinstance(history, dict) and len(history) <= 32, "invalid history inventory",
+    require(isinstance(history, dict) and len(history) <= 32,
+            "record.history: invalid history inventory; expected an object of"
+            " at most 32 entries",
             constraint="exchange-bound")
     rows = []
     for code, entry in sorted(history.items()):
-        require(identifier(code), "invalid event code")
+        require(identifier(code),
+                "code: invalid event code; expected an identifier of"
+                " [A-Za-z0-9][A-Za-z0-9._:-], at most 96 characters")
         validate_exact_fields(entry, ("stored", "occurrences", "freeze_frame"), source="history row")
         require(type(entry["stored"]) is bool and type(entry["occurrences"]) is int
-                and 0 <= entry["occurrences"] <= 65535, "invalid history record")
+                and 0 <= entry["occurrences"] <= 65535,
+                        "history[code]: invalid history record; expected stored a bool"
+                        " and occurrences an integer from 0 to 65535")
         frame = entry["freeze_frame"]
         if entry["stored"]:
             require(entry["occurrences"] > 0 and isinstance(frame, dict)
@@ -228,8 +254,12 @@ def inspect_event_memory(record, expected_sha256, *, evidence_class="synthetic")
 
 def bundle_results(environment_id, information_class, sections, *, history=None):
     """Assemble and check a diagnostic results bundle with the frontend's own strength rule."""
-    require(identifier(environment_id), "invalid environment identifier")
-    require(information_class in STUDIO_INFORMATION_CLASSES, "invalid information class",
+    require(identifier(environment_id),
+            "environment_id: invalid environment identifier; expected an"
+            " identifier of [A-Za-z0-9][A-Za-z0-9._:-], at most 96 characters")
+    require(information_class in STUDIO_INFORMATION_CLASSES,
+            "information_class: invalid information class; expected one of"
+            " STUDIO_INFORMATION_CLASSES",
             constraint="evidence-class")
     require(isinstance(sections, dict) and set(sections) == set(BUNDLE_SECTIONS),
             "a diagnostic bundle carries exactly the declared sections",
