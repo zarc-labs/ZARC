@@ -222,5 +222,58 @@ class ClientAbstractBaseTests(unittest.TestCase):
             HalfClient()
 
 
+class ZmqService(unittest.TestCase):
+    def test_independent_req_rep_peer(self):
+        import json
+        import os
+        from engineering.simulation.service_ipc import ZmqAdapter, serve_zmq, zmq_dependencies
+        try:
+            zmq = zmq_dependencies()
+        except (ImportError, PackageNotFoundError, RuntimeError) as exc:
+            if os.environ.get('ZARC_REQUIRE_ZEROMQ') == '1':
+                self.fail(str(exc))
+            self.skipTest(str(exc))
+        ctx = mp.get_context('spawn')
+        ready, send = ctx.Pipe(duplex=False)
+        stop = ctx.Event()
+        server = ctx.Process(target=serve_zmq, args=(send, stop))
+        server.start()
+        send.close()
+        try:
+            self.assertTrue(ready.poll(10))
+            port = ready.recv()
+            with zmq.Context() as context:
+                with context.socket(zmq.REQ) as peer:
+                    peer.setsockopt(zmq.LINGER, 0)
+                    peer.setsockopt(zmq.RCVTIMEO, 3000)
+                    peer.setsockopt(zmq.SNDTIMEO, 3000)
+                    peer.connect(f'tcp://127.0.0.1:{port}')
+                    for wire, expected in ((2, False), (1, True)):
+                        peer.send(json.dumps({'wire': wire, 'op': 'hello', 'epoch': None,
+                                              'incarnation': None}).encode())
+                        self.assertIs(json.loads(peer.recv())['ok'], expected)
+            producer, consumer = ZmqAdapter(port), ZmqAdapter(port)
+            self.assertTrue(producer.reconnect()['ok'])
+            self.assertTrue(consumer.reconnect()['ok'])
+            spec = dict(service='speed', major=1, minor=0)
+            self.assertTrue(producer.request('register', **spec)['ok'])
+            self.assertEqual(consumer.request('discover')['services'], [spec])
+            self.assertEqual(consumer.request('call', **spec, method='echo', value=42)['value'], 42)
+            sub = consumer.request('subscribe', **spec, ttl=3)['subscription']
+            producer.request('publish', **spec, value=42)
+            self.assertEqual(consumer.request('poll', subscription=sub)['events'][0]['value'], 42)
+            producer.request('reset')
+            self.assertFalse(consumer.request('discover')['ok'])
+            self.assertEqual(consumer.reconnect()['stamp']['epoch'], 2)
+        finally:
+            ready.close()
+            stop.set()
+            server.join(6)
+            if server.is_alive():
+                server.terminate()
+                server.join(3)
+        self.assertEqual(server.exitcode, 0)
+
+
 if __name__ == '__main__':
     unittest.main()

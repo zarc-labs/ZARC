@@ -39,10 +39,17 @@ jobs:
           build/priority-venv/bin/python -m pip install --disable-pip-version-check \
             --only-binary=:all: --require-hashes --no-deps \
             -r .github/dependencies/native-verification-requirements.txt
+          build/priority-venv/bin/python -m pip install --disable-pip-version-check \
+            --only-binary=:all: --require-hashes --no-deps \
+            -r .github/dependencies/zeromq-verification-requirements.txt
           mkdir -p build/priority-evidence
           git rev-parse HEAD > build/priority-evidence/commit.txt
           { cc --version; c++ --version; cmake --version;
             build/priority-venv/bin/python -m pip freeze; } > build/priority-evidence/tool-versions.txt
+      - name: Verify actual ZeroMQ loopback peer without skips
+        env:
+          ZARC_REQUIRE_ZEROMQ: '1'
+        run: build/priority-venv/bin/python -B -m unittest tests.simulation.test_service_ipc.ZmqService -v
       - name: Provision private virtual CAN interface
         # Both modules stay unconditional exactly as before the withdrawal. The gate sets
         # ZARC_REQUIRE_ISOTP=1 below, so a runner without can-isotp must turn red rather

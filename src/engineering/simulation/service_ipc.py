@@ -384,3 +384,72 @@ class GrpcAdapter(IncarnationClient):
                 request_serializer=BytesValue.SerializeToString,
                 response_deserializer=BytesValue.FromString)
             return decode(call(BytesValue(value=encode(request)[4:]), timeout=3).value)
+
+
+def zmq_dependencies():
+    """Only the explicitly provisioned ZeroMQ peer version is admitted."""
+    if version('pyzmq') != '27.1.0':
+        raise RuntimeError('unverified optional ZeroMQ dependency version')
+    import zmq
+    return zmq
+
+
+def _zmq_socket(context, zmq, kind, timeout_ms):
+    peer = context.socket(kind)
+    peer.setsockopt(zmq.LINGER, 0)
+    peer.setsockopt(zmq.SNDTIMEO, 3000)
+    peer.setsockopt(zmq.RCVTIMEO, timeout_ms)
+    peer.setsockopt(zmq.SNDHWM, 8)
+    peer.setsockopt(zmq.RCVHWM, 8)
+    peer.setsockopt(zmq.MAXMSGSIZE, MAX_FRAME)
+    return peer
+
+
+def serve_zmq(ready, stop):
+    """Finite private-loopback REQ/REP service using one JSON object per message."""
+    zmq = zmq_dependencies()
+    endpoint = IncarnationEndpoint()
+    with zmq.Context() as context:
+        with _zmq_socket(context, zmq, zmq.REP, 200) as peer:
+            port = peer.bind_to_random_port('tcp://127.0.0.1')
+            ready.send(port)
+            ready.close()
+            deadline = monotonic() + 30
+            for _ in range(1000):
+                if stop.is_set() or monotonic() >= deadline:
+                    break
+                try:
+                    raw = peer.recv()
+                except zmq.Again:
+                    continue
+                # A multipart envelope is outside the profile; stop without mutation
+                # rather than draining an unbounded sequence of frames.
+                if peer.getsockopt(zmq.RCVMORE):
+                    break
+                try:
+                    result = endpoint.run(decode(raw))
+                except (ValueError, UnicodeError, RecursionError):
+                    result = endpoint.refuse()
+                peer.send(encode(result)[4:])
+
+
+class ZmqAdapter(IncarnationClient):
+    """Explicit loopback ZeroMQ REQ/REP; no implicit retry or remote trust."""
+    def __init__(self, port):
+        super().__init__()
+        self.port = integer(port, 1, 65535)
+
+    def _exchange(self, request):
+        zmq = zmq_dependencies()
+        with zmq.Context() as context:
+            with _zmq_socket(context, zmq, zmq.REQ, 3000) as peer:
+                peer.setsockopt(zmq.IMMEDIATE, 1)
+                peer.connect(f'tcp://127.0.0.1:{self.port}')
+                peer.send(encode(request)[4:])
+                reply = peer.recv()
+                if peer.getsockopt(zmq.RCVMORE):
+                    raise ValueError('multipart reply outside ZeroMQ fixture profile')
+                value = decode(reply)
+                if type(value.get('ok')) is not bool:
+                    raise ValueError('invalid ZeroMQ fixture status')
+                return value
