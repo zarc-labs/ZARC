@@ -51,6 +51,8 @@ BASELINE = {"renode/zephyr-fl.bin": sha(b"image-fl"),
             "renode/zephyr-cabin.bin": sha(b"image-cabin"),
             "qemu/linux-image.bin": sha(b"image-hpc")}
 
+# TIMING-DEPENDENT: the real child process stays alive while the supervisor polls its capture;
+# this test checks the actual process/observation handoff, not virtual firmware timing.
 STUB_SESSION = (
     "import sys, time\n"
     "from pathlib import Path\n"
