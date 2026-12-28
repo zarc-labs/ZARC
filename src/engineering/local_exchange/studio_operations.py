@@ -385,13 +385,13 @@ def unsupported(name=None):
             "cause": cause, "reason": entry["reason"]}
 
 
-
+# Scope, not capability: the mandate itself excludes real actuation, so physical-health is NOT_IN_SCOPE.
 INTERACTIVE_SET = INTERACTIVE  # spelling the matrix test cites
 for _name in INTERACTIVE:
     CATALOG.append({
         "operation": "run.control." + _name,
         "studio_action": "run",
-        "status": "UNSUPPORTED_EXPLICIT",
+        "status": ("NOT_IN_SCOPE" if _name == "physical-health" else "UNSUPPORTED_EXPLICIT"),
         "capability": _name,
         "cause": "not_exposed",
         "reason": INTERACTIVE_REFUSAL + (" Studio lists it as refused for every provider"
