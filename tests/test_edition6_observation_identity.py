@@ -836,5 +836,107 @@ class CrossRepoComparisonTests(unittest.TestCase):
         self.assertIn("not_independent_gpio_readback", text)
 
 
+# ----------------------------------------------------------------------------------------------
+# Successor pass: the per-zone rows are Studio-facing too, and an unattributed bundle pin is not an
+# identity. Both were gaps in the envelope as first written; these cases are what keeps them shut.
+# ----------------------------------------------------------------------------------------------
+class ZoneRowIdentityTests(unittest.TestCase):
+    """A zone row that reaches a panel with no run or source on it is the gap this route opened."""
+
+    def test_every_zone_row_also_names_all_nine_attributes(self):
+        record = project()
+        zones = record["observation"]["zones"]
+        self.assertTrue(zones, "the capture held no zones; the case would pass vacuously")
+        self.assertGreater(len(zones), 5, "expected several zones across several rounds")
+        for row in zones:
+            for field in NINE:
+                self.assertIn(field, row, f"zone {row['id']} row has no {field}")
+                self.assertIsNotNone(row[field], f"zone {row['id']} row nulls {field}")
+
+    def test_zone_rows_carry_the_envelopes_identity_rather_than_an_invented_one(self):
+        record = project(run_id="run-77", source_id="central-guest-2")
+        for row in record["observation"]["zones"]:
+            self.assertEqual((row["run_id"], row["source_id"]), ("run-77", "central-guest-2"))
+            self.assertNotEqual(row["run_id"], row["source_id"])
+            # The zone's own id is a role within the capture, not a source identity, and must not be
+            # allowed to stand in for one.
+            self.assertNotEqual(row["id"], row["source_id"])
+
+    def test_a_zone_row_says_out_loud_that_its_unit_is_not_a_contract_member(self):
+        # The capture grammar yields a 0/1 button; the admitted contract declares no zone-button
+        # member. Naming the unit without that marker would read as a contract-derived declaration.
+        record = project()
+        for row in record["observation"]["zones"]:
+            self.assertEqual(row["declarative_basis"], "CAPTURE_CODEC_ONLY_NOT_A_CONTRACT_MEMBER")
+            self.assertEqual(row["unit"], "1")
+
+    def test_the_completeness_sweep_covers_zone_rows_and_not_only_events(self):
+        # Regression pin for the exact defect. `member` is carried by every event and every refused row
+        # and by no zone row, so widening the sweep to the zone list is what makes this refuse. Sweeping
+        # only events + refused -- the code as first written -- passes this case unnoticed.
+        original = capture_projection._NINE
+        try:
+            capture_projection._NINE = ("member",)
+            with self.assertRaisesRegex(ValueError, "carries no member"):
+                project()
+        finally:
+            capture_projection._NINE = original
+
+    def test_the_real_sweep_is_not_vacuous_on_any_of_the_three_row_lists(self):
+        # The other half of that pin: with the published nine, every list is checked and every row
+        # holds, so the discriminator above refuses for a reason rather than for any reason.
+        record = project()
+        rows = (record["observation"]["events"] + record["observation"]["refused"]
+                + record["observation"]["zones"])
+        self.assertTrue(rows)
+        self.assertEqual(list(capture_projection._NINE), list(NINE))
+        for row in rows:
+            self.assertFalse([f for f in NINE if row.get(f) is None])
+
+    def test_a_zone_row_still_names_its_round_sequence_and_epoch(self):
+        record = project(epoch=9)
+        sequences = {row["sequence"] for row in record["observation"]["zones"]}
+        self.assertEqual(sequences, {row["sequence"] for row in record["observation"]["events"]
+                                     + record["observation"]["refused"]})
+        for row in record["observation"]["zones"]:
+            self.assertEqual(row["epoch"], 9)
+            self.assertEqual(row["clock"], record["observation"]["clock"])
+
+
+class BundleAttributionTests(unittest.TestCase):
+    """A record that cannot name which bundle declared its unit is not an attributable record."""
+
+    class UnpinnedBundle(WarningBundle):
+        # WarningBundle sets the digest on the instance, so it has to be unset after construction or
+        # the case would exercise a class attribute the projection never reads.
+        def __init__(self, name="warning"):
+            super().__init__(name)
+            self.bundle_digest = None
+
+    def test_a_bundle_without_a_digest_pin_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "no sha256 digest pin"):
+            project(bundle=self.UnpinnedBundle())
+
+    def test_a_malformed_bundle_digest_is_refused_in_the_same_shape_as_the_contract_pin(self):
+        class Malformed(WarningBundle):
+            def __init__(self, name="warning"):
+                super().__init__(name)
+                self.bundle_digest = "b" * 64
+
+        with self.assertRaisesRegex(ValueError, "no sha256 digest pin"):
+            project(bundle=Malformed())
+
+    def test_the_published_bundle_pin_is_the_bundles_own_and_not_a_restatement(self):
+        record = project()
+        self.assertEqual(record["configuration"]["bundle_sha256"], WarningBundle().bundle_digest)
+        self.assertEqual(record["configuration"]["contract_sha256"], "sha256:" + "c" * 64)
+
+    def test_the_capture_digest_echoes_the_bytes_that_were_inspected(self):
+        raw = capture_bytes([({1: 0, 2: 0, 3: 0, 4: 0, 5: 0}, ())])
+        record = project(raw=raw, capture_sha256=_sha(raw))
+        self.assertEqual(record["configuration"]["capture_sha256"], _sha(raw))
+        self.assertEqual(record["provenance"]["capture_integrity"], "PINNED_SHA256_VERIFIED")
+
+
 if __name__ == "__main__":
     unittest.main()
