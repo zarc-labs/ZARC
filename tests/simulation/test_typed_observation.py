@@ -1,5 +1,7 @@
 """Cross-binding, actual library peer and refusal tests for the fixture."""
 # SPDX-License-Identifier: Apache-2.0
+import csv
+from io import StringIO
 import importlib.util
 from pathlib import Path
 import unittest
@@ -159,6 +161,44 @@ class TypedObservationTests(unittest.TestCase):
         self.assertIn("origin", obs.json_schema()["required"])
         schema["properties"]["quality"]["enum"].append(99)
         self.assertNotIn(99, obs.json_schema()["properties"]["quality"]["enum"])
+
+HEADER = "version,producer,epoch,generation,tick,value,quality,origin"
+ROW = "1,ECU_A,1,0,9,-2147483648,2,fixture"
+RECORD = dict(version=1, producer="ECU_A", epoch=1, generation=0, tick=9,
+              value=-2147483648, quality=2, origin="fixture")
+
+
+class CsvInteroperability(unittest.TestCase):
+    def test_external_reader_and_writer(self):
+        expected = (HEADER + "\r\n" + ROW + "\r\n").encode("ascii")
+        self.assertEqual(obs.export_csv([RECORD]), expected)
+        rows = list(csv.DictReader(StringIO(expected.decode("ascii"))))
+        self.assertEqual(rows[0]["value"], "-2147483648")
+        self.assertEqual(rows[0]["origin"], "fixture")
+        stream = StringIO(newline="")
+        writer = csv.writer(stream, quoting=csv.QUOTE_ALL, lineterminator="\n")
+        writer.writerow(HEADER.split(","))
+        writer.writerow(ROW.split(","))
+        self.assertEqual(obs.import_csv(stream.getvalue().encode("ascii")), (RECORD,))
+        self.assertEqual(obs.import_csv(obs.export_csv([RECORD, RECORD])), (RECORD, RECORD))
+
+    def test_refusals(self):
+        cases = (HEADER + "\n", HEADER + "\n" + ROW + ",extra\n",
+                 HEADER.replace("origin", "quality") + "\n" + ROW + "\n",
+                 HEADER + "\n" + ROW.replace("-2147483648", "-2147483649") + "\n",
+                 HEADER + "\n" + ROW.replace(",9,", ",09,") + "\n",
+                 HEADER + "\n" + ROW.replace("fixture", "") + "\n",
+                 HEADER + "\n" + ROW.replace("ECU_A", "=formula") + "\n",
+                 HEADER + "\n" + (ROW + "\n") * 257)
+        for value in cases:
+            with self.subTest(value=value[:100]), self.assertRaises(obs.ObservationError):
+                obs.import_csv(value.encode("ascii"))
+        for value in (b"", b"\xff", b"x" * 65537):
+            with self.assertRaises(obs.ObservationError):
+                obs.import_csv(value)
+        with self.assertRaises(obs.ObservationError):
+            obs.export_csv([{**RECORD, "value": True}])
+
 
 if __name__ == "__main__":
     unittest.main()
