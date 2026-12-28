@@ -36,7 +36,7 @@ static int publish(const mw::InstanceSpecifier& instance) {
         sample->x = n;
         for (auto& lane : sample->lanes) lane.successor_lanes.fill(n);
         sample->hash_value = digest(*sample);
-        skeleton.map_api_lanes_stamped_.Send(std::move(sample));
+        if (!skeleton.map_api_lanes_stamped_.Send(std::move(sample)).has_value()) { status = 4; break; }
         std::cout << "ZARC_SCORE_TX " << n << std::endl;
         std::this_thread::sleep_for(200ms);
     }
@@ -55,7 +55,7 @@ static int receive(const mw::InstanceSpecifier& instance) {
         auto made = mw::IpcBridgeProxy::Create(std::move(handles.front()));
         if (!made.has_value()) return 7;
         auto& event = made.value().map_api_lanes_stamped_;
-        event.Subscribe(4U);
+        if (!event.Subscribe(4U).has_value()) return 8;
         std::uint32_t last = 0;
         std::size_t count = 0;
         bool valid = true;

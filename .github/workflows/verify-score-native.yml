@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/score-peer"
-          USE_BAZEL_VERSION=8.6.0 bazel build --config=host //src:zarc_score_probe //src:scrample
+          USE_BAZEL_VERSION=8.6.0 bazel build --config=host --cxxopt=-include --cxxopt=algorithm //src:zarc_score_probe //src:scrample
       - name: Observe two directions across native processes
         shell: bash
         run: |
