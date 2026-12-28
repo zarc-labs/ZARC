@@ -1,0 +1,49 @@
+{
+  "schema": "zarc.genesis-studio-snapshot/1",
+  "repository": "zarc-labs/ZARC-Studio",
+  "commit": "b60e3241dac3231c570d2de249052ef7a1b79b6f",
+  "commit_basis": "Full revision measured with `git rev-parse HEAD` in the read-only worktree C:/workspace/zonal-lab/wt/Studio-parity-basis, whose HEAD is that commit; FACTS.md records the same tip live on Studio main.",
+  "source": "lab/project.mjs:91-121 (createGenesisProject)",
+  "carrier_note": "sdk/lab/project.mjs is byte-identical over that range (measured with `diff`, empty output).",
+  "recorded": true,
+  "recorded_meaning": "This file is a transcription of one Studio revision into ZARC-owned test data. It is NOT a live read, NOT a Studio-side declaration, and writes nothing back to Studio. Studio stays read-only for this lane.",
+  "nodes": [
+    {"id": "hpc", "name": "Central vehicle computer", "xyz": [0, 0.6, 0], "cpu": 40, "cost": 120, "enabled": true, "capabilities": ["simulation"]},
+    {"id": "front-left", "name": "Front-left zone", "xyz": [-0.75, 0.6, 1.35], "cpu": 40, "cost": 120, "enabled": true, "capabilities": ["simulation"]},
+    {"id": "front-right", "name": "Front-right zone", "xyz": [0.75, 0.6, 1.35], "cpu": 40, "cost": 120, "enabled": true, "capabilities": ["simulation"]},
+    {"id": "rear-left", "name": "Rear-left zone", "xyz": [-0.75, 0.6, -1.35], "cpu": 40, "cost": 120, "enabled": true, "capabilities": ["simulation"]},
+    {"id": "rear-right", "name": "Rear-right zone", "xyz": [0.75, 0.6, -1.35], "cpu": 40, "cost": 120, "enabled": true, "capabilities": ["simulation"]},
+    {"id": "cabin", "name": "Cabin and body zone", "xyz": [0, 0.6, -0.35], "cpu": 40, "cost": 120, "enabled": true, "capabilities": ["simulation"]}
+  ],
+  "service_placements": {
+    "motion": "hpc",
+    "pose": "hpc",
+    "drive": "rear-left",
+    "steer": "front-left",
+    "brake": "front-right",
+    "energy": "rear-right"
+  },
+  "declared_zone_services": [
+    {"id": "front-left-obstacle", "signal": "obstacle_front_left", "unit": "m", "ecu": "front-left"},
+    {"id": "front-right-obstacle", "signal": "obstacle_front_right", "unit": "m", "ecu": "front-right"},
+    {"id": "front-left-light", "signal": "headlight_left", "unit": "ratio", "ecu": "front-left"},
+    {"id": "front-right-light", "signal": "headlight_right", "unit": "ratio", "ecu": "front-right"},
+    {"id": "rear-left-wheel", "signal": "wheel_speed_rear_left", "unit": "m/s", "ecu": "rear-left"},
+    {"id": "rear-right-wheel", "signal": "wheel_speed_rear_right", "unit": "m/s", "ecu": "rear-right"},
+    {"id": "rear-left-light", "signal": "rear_light_left", "unit": "ratio", "ecu": "rear-left"},
+    {"id": "rear-right-light", "signal": "rear_light_right", "unit": "ratio", "ecu": "rear-right"},
+    {"id": "cabin-climate", "signal": "cabin_temperature", "unit": "degC", "ecu": "cabin"},
+    {"id": "cabin-doors", "signal": "door_position", "unit": "ratio", "ecu": "cabin"},
+    {"id": "cabin-occupancy", "signal": "seat_occupancy", "unit": "ratio", "ecu": "cabin"},
+    {"id": "vehicle-health", "signal": "vehicle_health", "unit": "ratio", "ecu": "hpc"}
+  ],
+  "links": [
+    {"from": "hpc", "to": "front-left", "kind": "network"},
+    {"from": "hpc", "to": "front-right", "kind": "network"},
+    {"from": "hpc", "to": "rear-left", "kind": "network"},
+    {"from": "hpc", "to": "rear-right", "kind": "network"},
+    {"from": "hpc", "to": "cabin", "kind": "network"}
+  ],
+  "ui_statement_verbatim": "Genesis architecture created. Deployment and native execution are not yet observed.",
+  "ui_statement_source": "studio/app.mjs:1057 ($('newGenesis').onclick handler)"
+}
