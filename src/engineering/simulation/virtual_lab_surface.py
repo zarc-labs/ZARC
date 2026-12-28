@@ -63,6 +63,32 @@ SURFACES = {
     "genesis_contract": "src/engineering/integration/oaif/contract/edition6/genesis-zonal.json",
 }
 
+#: What this module actually does with each named surface. Eight are read and turned into
+#: claim-classed rows; the rest are declared so a reader knows the map exists and knows it says
+#: nothing about them. The distinction is recorded in data because a flat list of thirteen paths reads
+#: as coverage the module does not have.
+#:
+#: ``hardware_inventory`` is deliberately unmapped: the mandate puts real actuation and physical
+#: deployment out of scope, so this module neither reads nor reports it, and no record it produces may
+#: be taken as a statement about physical equipment.
+SURFACE_STATE = {
+    "model_catalog": "read",
+    "capability_records": "read",
+    "scenario_directory": "read",
+    "scenario_schema": "read",
+    "topology": "read",
+    "os_profiles": "read",
+    "evidence_claims": "read",
+    "genesis_contract": "read",
+    "ecu_instances": "declared-only; not read by this module",
+    "peripheral_models": "declared-only; not read by this module",
+    "processor_profiles": "declared-only; not read by this module",
+    "lab_gating": ("declared-only; enforced by tests/simulation/test_lab_suite_gating.py, which "
+                   "owns that record"),
+    "hardware_inventory": ("OUT OF SCOPE; physical equipment and actuation are outside this mandate "
+                           "and are not described by any record produced here"),
+}
+
 #: The stable run lifecycle, read out of the orchestrator that owns it. Restated as text so a report
 #: can print it; `run_lifecycle` compares it against the owner's own literals, so a drift fails.
 LIFECYCLE_STAGES = (
@@ -150,8 +176,6 @@ HARDWARE_CLAIM_PATTERNS = (
 )
 
 MAX_FILE_BYTES = 8 * 1024 * 1024
-PIN = re.compile(r"sha256:[0-9a-f]{64}")
-HEX64 = re.compile(r"[0-9a-f]{64}")
 ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/ -]{0,95}$")
 SCENARIO_ID = re.compile(r"SCN-[A-Z]+-\d{3}")
 SCENARIO_CATEGORIES = ("FUNCTIONAL", "INTEGRATION", "RECOVERY", "RESOURCE", "ENDURANCE")
@@ -559,6 +583,7 @@ def surface_record(root):
         "status": "VIRTUAL_SOFTWARE_ONLY",
         "scope": "virtual lab orchestration map; not a platform, hardware or HIL qualification",
         "claim_class_order": list(CLAIM_CLASSES),
+        "surface_coverage": dict(SURFACE_STATE),
         "model_catalog": model_catalog(root),
         "os_profile_catalog": os_profile_catalog(root),
         "capability_records": capability_records(root),

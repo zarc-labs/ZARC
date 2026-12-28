@@ -12,6 +12,7 @@ Nothing here runs an emulator, a provider, a build or a scenario. `surface_recor
 """
 from pathlib import Path
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -435,6 +436,43 @@ def walk_rows(node, path="$"):
         for index, value in enumerate(node):
             for pair in walk_rows(value, path + "[" + str(index) + "]"):
                 yield pair
+
+
+class SurfaceCoverageTests(unittest.TestCase):
+    """The actuation / physical-deployment boundary, kept explicit rather than implied."""
+
+    def test_every_named_surface_is_declared_read_or_not(self):
+        self.assertEqual(sorted(vls.SURFACE_STATE), sorted(vls.SURFACES))
+        read = [key for key, state in vls.SURFACE_STATE.items() if state == "read"]
+        self.assertEqual(len(read), 8)
+        self.assertEqual(sorted(read), sorted([
+            "capability_records", "evidence_claims", "genesis_contract", "model_catalog",
+            "os_profiles", "scenario_directory", "scenario_schema", "topology"]))
+
+    def test_the_physical_inventory_is_out_of_scope_and_unread(self):
+        # Mandate boundary: real actuation and physical deployment are not this lane's to describe.
+        state = vls.SURFACE_STATE["hardware_inventory"]
+        self.assertTrue(state.startswith("OUT OF SCOPE"))
+        self.assertIn("actuation", state)
+        self.assertNotIn("hardware_inventory", vls.surface_record(ROOT))
+        self.assertNotIn("ecu_instances", vls.surface_record(ROOT))
+        self.assertNotIn("peripheral_models", vls.surface_record(ROOT))
+
+    def test_the_record_publishes_its_own_coverage_statement(self):
+        record = vls.surface_record(ROOT)
+        self.assertEqual(record["surface_coverage"], dict(vls.SURFACE_STATE))
+        self.assertIn("not a platform, hardware or HIL qualification", record["scope"])
+        for row in record["unsupported"]:
+            self.assertNotEqual(row["claim_class"], "executed")
+
+    def test_no_dead_format_constants_survive_in_the_module(self):
+        # The module shipped two regexes (PIN, HEX64) that nothing referenced. Dead vocabulary in a
+        # claim map is worse than none: a reader assumes the digest dialect is enforced somewhere.
+        text = (ROOT / "src" / "engineering" / "simulation"
+                / "virtual_lab_surface.py").read_text(encoding="utf-8")
+        for name in ("PIN", "HEX64"):
+            self.assertEqual(len(re.findall(r"\b%s\b" % name, text)), 0, name + " is still declared")
+        self.assertTrue(vls.digest(b"abc").startswith("sha256:"))
 
 
 if __name__ == "__main__":
