@@ -130,7 +130,14 @@ class ScopeBoundaryTests(unittest.TestCase):
                           "clear_dtc_on_target", "real_vehicle_claim"):
             with self.assertRaises(ValueError) as caught:
                 require_not_physical(operation)
-            self.assertIn("outside this mandate", str(caught.exception))
+            text = str(caught.exception)
+            # "by name" is part of the contract, not decoration: the refusal must echo the operation
+            # the caller asked for, so a caller cannot be told about some other gate.
+            self.assertIn("operation " + operation + " refused", text)
+            self.assertIn("outside this mandate", text)
+        # ``hardware_qualification`` is the sixth named refusal and is not admitted by accident.
+        with self.assertRaisesRegex(ValueError, "outside this mandate"):
+            require_not_physical("hardware_qualification")
 
     def test_data_service_operations_are_admitted(self):
         for operation in ("inspect", "import", "export", "observe", "compare"):
