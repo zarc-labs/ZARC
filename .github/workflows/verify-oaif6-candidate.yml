@@ -23,3 +23,10 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m unittest -v tests.test_edition6_candidate tests.test_oaif6_data_projection tests.test_oaif6_health_stream tests.test_oaif6_peer_session tests.test_genesis_network_launch tests.test_python_api_compatibility
+
+  native-review:
+    uses: ./.github/workflows/native-review.yml
+  terminology:
+    uses: ./.github/workflows/terminology-check.yml
+  priority-batch:
+    uses: ./.github/workflows/verify-priority-batch.yml
