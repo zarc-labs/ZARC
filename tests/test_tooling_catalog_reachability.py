@@ -443,5 +443,187 @@ class GateModuleIsSelfConsistentTests(unittest.TestCase):
                 self.assertTrue(gate.has_main_guard(path))
 
 
+class DocumentedCommandCurrencyTests(unittest.TestCase):
+    """A command a tracked file tells a human to run must actually run, or be retired on record.
+
+    This file already proves the catalog is internally consistent: flags match guards, aliases
+    reach their targets. It never checked the other direction -- that the commands *written down*
+    in docs, guides, workflows and module docstrings are the commands the catalog serves. That
+    gap is how `zarc architecture zonal-deployment-record` could tell an operator its own next
+    step while the dispatcher refused it, and how a 2026-12-19 governance record could still
+    publish a `check_command` for a tool deleted at `e93bdceb` with every gate green.
+
+    Resolution goes through `cli.main`, not a re-derived copy of its lookup rule, because a test
+    that reimplements the dispatcher drifts from it. The first draft of this gate did exactly
+    that and reported two false findings: it missed the `requirements verify` special case and it
+    truncated every verb at the first underscore, turning `oaif automotive_stack` into a
+    nonexistent `oaif automotive`.
+    """
+
+    SCAN_SUFFIXES = (".py", ".md", ".yml", ".yaml", ".json", ".sh", ".txt", ".mjs")
+    # tests/fixtures/** is excluded on purpose: a fixture's provenance fields are data under test,
+    # and the register names each fixture-side dead citation in its scope note instead of skipping
+    # it silently.
+    VERB_RE = re.compile(r"python3? -m engineering ([a-z_]+) ([a-z][a-z0-9_-]+)")
+    MODULE_RE = re.compile(r"python3? -m (engineering(?:\.[a-z_][a-z0-9_]*)+)")
+    SELF_KEYS = ("generated_by", "instrument")
+
+    @classmethod
+    def setUpClass(cls):
+        listing = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True,
+                                 text=True, encoding="utf-8")
+        assert listing.returncode == 0, "git ls-files failed; the scan below would pass on nothing"
+        cls.sources = {}
+        for name in listing.stdout.split("\n"):
+            if not name or not name.endswith(cls.SCAN_SUFFIXES):
+                continue
+            if name.startswith("tests/fixtures/"):
+                continue
+            try:
+                cls.sources[name] = (ROOT / name).read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+        cls.verbs = {}
+        cls.modules = {}
+        for name, text in cls.sources.items():
+            if name == "docs/governance/retired-tooling-citations.json":
+                continue  # the register must not certify itself
+            for match in cls.VERB_RE.finditer(text):
+                cls.verbs.setdefault(match.group(0), set()).add(name)
+            for match in cls.MODULE_RE.finditer(text):
+                cls.modules.setdefault(match.group(1), set()).add(name)
+        cls.retired = json.loads(
+            (ROOT / "docs/governance/retired-tooling-citations.json").read_text(encoding="utf-8"))
+        cls.entries = {row["citation"]: row for row in cls.retired["entries"]}
+        assert len(cls.verbs) >= 40, f"verb scan collapsed to {len(cls.verbs)}; not a real scan"
+        assert cls.entries, "the retirement register is empty"
+
+    def _resolve_verb(self, citation):
+        match = self.VERB_RE.fullmatch(citation)
+        self.assertIsNotNone(match, f"not a recognized command form: {citation!r}")
+        domain, verb = match.group(1), match.group(2)
+        with patch.object(cli.subprocess, "call", side_effect=lambda *a, **k: 0):
+            with patch.object(sys, "stderr", new_callable=io.StringIO):
+                return cli.main([domain, verb, "--dispatch-probe"]) == 0
+
+    def _resolve_module(self, module):
+        # `src/` is the import root, so the leading `engineering` package is part of the path.
+        # Dropping it here once made every live module look dead, which is the difference between
+        # a gate and a noise machine.
+        base = ROOT / "src" / Path(*module.split("."))
+        return base.with_suffix(".py").is_file() or (base / "__init__.py").is_file()
+
+    def test_documented_verbs_resolve_or_are_retired_on_record(self):
+        unexplained = []
+        for citation, files in sorted(self.verbs.items()):
+            if self._resolve_verb(citation):
+                continue
+            entry = self.entries.get(self._verb_key(citation))
+            if entry is None or entry["kind"] != "verb" or files != set(entry["found_in"]):
+                unexplained.append((citation, sorted(files)))
+        self.assertEqual(unexplained, [],
+                         f"documented commands no one can run: {unexplained}")
+
+    def test_documented_module_targets_exist_or_are_retired_on_record(self):
+        unexplained = []
+        for module, files in sorted(self.modules.items()):
+            if self._resolve_module(module):
+                continue
+            entry = self.entries.get(module)
+            if entry is None or entry["kind"] != "module" or files != set(entry["found_in"]):
+                unexplained.append((module, sorted(files)))
+        self.assertEqual(unexplained, [],
+                         f"`python -m` citations naming a module that is not on disk: {unexplained}")
+
+    def test_self_describing_record_paths_resolve_or_are_retired(self):
+        unexplained = []
+        for name, text in self.sources.items():
+            if not name.startswith("docs/") or not name.endswith(".json"):
+                continue
+            try:
+                record = json.loads(text)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(record, dict):
+                continue
+            for key in self.SELF_KEYS:
+                value = record.get(key)
+                if not (isinstance(value, str) and value.startswith("src/")
+                        and value.endswith(".py")):
+                    continue
+                if (ROOT / value).is_file():
+                    continue
+                entry = self.entries.get(value)
+                if entry is None or entry["kind"] != "path" or name not in entry["found_in"]:
+                    unexplained.append((name, key, value))
+        self.assertEqual(unexplained, [],
+                         f"records attributing themselves to a deleted file: {unexplained}")
+
+    def _verb_key(self, citation):
+        match = self.VERB_RE.fullmatch(citation)
+        return f"{match.group(1)} {match.group(2)}"
+
+    def test_register_holds_no_entry_that_no_longer_describes_a_citation(self):
+        stale = []
+        for citation, entry in sorted(self.entries.items()):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["recorded"]):
+                stale.append((citation, "recorded is not an ISO date"))
+            if not re.fullmatch(r"[0-9a-f]{8,40}", entry["retired_at_commit"]):
+                stale.append((citation, "retired_at_commit is not a commit id"))
+            if not entry.get("does_not_re_establish"):
+                stale.append((citation, "an entry must say what it does NOT re-establish"))
+            if not entry["found_in"]:
+                stale.append((citation, "found_in is empty"))
+            for name in entry["found_in"]:
+                text = self.sources.get(name)
+                if text is None:
+                    stale.append((citation, f"{name} is not a scanned tracked file"))
+                    continue
+                needle = citation if entry["kind"] in ("module", "path") else self._needle(citation)
+                if needle not in text:
+                    stale.append((citation, f"{name} no longer carries the citation"))
+        self.assertEqual(stale, [], f"retirement entries that outlived their subject: {stale}")
+
+    def _needle(self, verb_key):
+        domain, verb = verb_key.split(" ", 1)
+        return f"engineering {domain} {verb}"
+
+    def test_a_declared_successor_itself_resolves(self):
+        broken = []
+        for citation, entry in sorted(self.entries.items()):
+            successor = entry.get("successor")
+            if successor is None:
+                continue
+            if successor.startswith("engineering."):
+                ok = self._resolve_module(successor)
+            else:
+                ok = self._resolve_verb(f"python -m engineering {successor}")
+            if not ok:
+                broken.append((citation, successor))
+        self.assertEqual(broken, [], f"retirement entries vouching for a dead successor: {broken}")
+
+    def test_the_gate_refuses_an_unretired_dead_command(self):
+        # Mutation case: prove the scan can go red. A verb nobody documented and nobody retired
+        # must be reported, otherwise the checks above are grading an empty set.
+        # Assembled at runtime on purpose: writing the literal command form in this file would
+        # make this test file itself a documented citation the gate then refuses, which the first
+        # run of this class did to itself.
+        citation = "python -m engineering " + " ".join(("verification", "no-such-verb-9f2"))
+        self.assertFalse(self._resolve_verb(citation),
+                         "the dispatcher accepted a verb that does not exist")
+        self.assertNotIn("verification no-such-verb-9f2", self.entries)
+        self.assertFalse(self._resolve_module("engineering.tooling.verification.no_such_module_9f2"))
+
+    def test_the_zonal_deployment_record_verb_reaches_its_tool(self):
+        # The defect this change closed, named directly: the module docstring, both refusal strings
+        # and docs/architecture/zonal/README.md all print this verb as the operator's next step.
+        with capturing_call(0) as calls:
+            code = cli.main(["architecture", "zonal-deployment-record", "--dispatch-probe"])
+        self.assertEqual(code, 0, "the documented verb is still refused by the dispatcher")
+        self.assertEqual(calls[0][0][:3],
+                         [sys.executable, "-m",
+                          "engineering.tooling.architecture.export_zonal_deployment"])
+
+
 if __name__ == "__main__":
     unittest.main()

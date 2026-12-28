@@ -250,6 +250,10 @@ ALIASES = {
     ("architecture", "trace"): "gen_architecture_traceability",
     ("architecture", "layering"): "package_layering",
     ("architecture", "runtime-includes"): "runtime_include_direction",
+    # The verb the tool prints as its own next step and the zonal README documents is not the
+    # canonical module name, so it must be aliased or `command.replace("-", "_")` resolves to a
+    # tool that was never registered.
+    ("architecture", "zonal-deployment-record"): "export_zonal_deployment",
     ("dependencies", "audit"): "dependency_review",
     ("publication", "build"): "build_requirements_site",
     ("publication", "verify"): "verify_site",
