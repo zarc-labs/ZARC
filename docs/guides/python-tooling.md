@@ -127,6 +127,30 @@ forward to, plus `engineering.simulation.p01_interactive_cli`, which was landing
 either a catalog entry or an exclusion; the rows came from the gate's own `--scaffold`
 scan, reviewed, and no older reviewed entry was rewritten.
 
+Re-measured by the docs lane (Z-WP15) on 2026-12-28. One revision stamp above is wrong, and it is
+the stamp rather than the figures: the paragraph beginning "Re-measured at `6c5da93c`" reports 143
+entries, 121 executable, 190 guarded modules, 121 of them catalogued and 141 modules under
+`src/engineering/tooling/`. Measured at `6c5da93c` the catalog holds 135 entries of which 113 are
+executable. All five of the quoted figures match `152a926e` -- the merge that landed the eight
+commands that paragraph names -- exactly, so the reading is real and its label is one merge early.
+The sentence is kept as written; the correction is recorded here rather than in place.
+
+At `3f922db8` the same measurements give 145 entries, 123 executable, 193 guarded modules with 123
+catalogued, 69 register exclusions, and 144 modules under `src/engineering/tooling/` -- one of which
+is reachable by no command: `engineering.tooling.evidence.wp14_register_binding`, which the WP14
+binder landed guarded at the command-shaped depth without a catalog entry. This lane registered it
+as `zarc evidence wp14-register-binding` rather than exempting it or moving the file, so at the
+docs-lane tip the census is 146 entries, 124 executable, 124 of the 193 guarded modules catalogued
+and zero unregistered tooling modules. See
+[the candidate surface guide](../governance/oaif6-candidate-surface-guide-2026-12-28.md) section 3
+for what that command reports and what it explicitly does not measure.
+
+These counts were re-derived from the definitions the gate documents in
+`src/engineering/tooling/quality/check_tooling_surface.py` (`has_main_guard`, `scan_guarded`,
+`scan_tooling_modules`, `import_closure`) applied to catalog ASTs and to `git ls-tree` and
+`git show` blobs read per revision. No gate was executed in this lane, so the numbers above are
+this lane's own measurement, not the gate's printed census.
+
 ## Developer interface
 
 From the checkout root, set `PYTHONPATH` to include `src` and the root
