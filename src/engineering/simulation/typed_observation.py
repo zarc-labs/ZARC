@@ -222,3 +222,43 @@ def decode(data, binding):
 
 def transcode(data, source, target):
     return encode(decode(data, source), target)
+
+
+def import_protobuf(data):
+    """Import known unique scalar fields in any wire order; no unknown fields.
+
+    Protobuf peers need not serialize fields in numerical order. Preserve the
+    strict native profile by reordering complete field bytes, then using its
+    existing width, minimal encoding, required-field and semantic checks.
+    """
+    _wire(data)
+    by_tag = {(number << 3) | (2 if kind == "string" else 0): kind
+              for _, number, kind, _ in FIELDS}
+    fields = {}
+    pos = 0
+    while pos < len(data):
+        start = pos
+        tag = data[pos]
+        pos += 1
+        if tag not in by_tag or tag in fields:
+            raise ObservationError("PROTO_FIELD")
+        if by_tag[tag] == "string":
+            if pos >= len(data) or not 1 <= data[pos] <= 32:
+                raise ObservationError("PROTO_LENGTH")
+            pos += 1 + data[pos]
+        else:
+            for _ in range(5):
+                if pos >= len(data):
+                    raise ObservationError("PROTO_TRUNCATED")
+                byte = data[pos]
+                pos += 1
+                if byte < 128:
+                    break
+            else:
+                raise ObservationError("PROTO_WIDTH")
+        if pos > len(data):
+            raise ObservationError("PROTO_TRUNCATED")
+        fields[tag] = data[start:pos]
+    if set(fields) != set(by_tag):
+        raise ObservationError("PROTO_REQUIRED")
+    return decode(b"".join(fields[tag] for tag in sorted(fields)), "protobuf")

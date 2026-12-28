@@ -160,5 +160,23 @@ class TypedObservationTests(unittest.TestCase):
         schema["properties"]["quality"]["enum"].append(99)
         self.assertNotIn(99, obs.json_schema()["properties"]["quality"]["enum"])
 
+@unittest.skipUnless(HAS_PROTO, "protobuf runtime absent")
+class ProtobufDocumentInteroperability(unittest.TestCase):
+    def test_reference_noncanonical_field_order(self):
+        # Independent wire pieces in descending order, using the existing
+        # proto2 field numbers and canonical scalar encodings.
+        pieces = ("420766697874757265", "3802", "3001", "2800", "2000",
+                  "1801", "12054543555f41", "0801")
+        raw = bytes.fromhex("".join(pieces))
+        self.assertEqual(obs.import_protobuf(raw), VALUE)
+        self.assertEqual(obs.protobuf_class().FromString(raw).producer, "ECU_A")
+        with self.assertRaises(obs.ObservationError):
+            obs.decode(raw, "protobuf")
+        for bad in (raw[:-2], raw + bytes.fromhex("0801"), raw + bytes.fromhex("4801"),
+                    raw[:-2] + bytes.fromhex("088100")):
+            with self.assertRaises(obs.ObservationError):
+                obs.import_protobuf(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
