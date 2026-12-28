@@ -349,4 +349,4 @@ jobs:
           python-version: '3.10'
       - name: Run OAIF 6 candidate and launch regressions
         run: |
-          python -m unittest -v tests.test_edition6_candidate tests.test_oaif6_data_projection tests.test_oaif6_health_stream tests.test_oaif6_peer_session tests.test_genesis_network_launch tests.test_python_api_compatibility
+          python -m unittest -v tests.test_edition6_candidate tests.test_oaif6_data_projection tests.test_oaif6_health_stream tests.test_oaif6_peer_session tests.test_genesis_network_launch tests.test_genesis_capture tests.test_python_api_compatibility
