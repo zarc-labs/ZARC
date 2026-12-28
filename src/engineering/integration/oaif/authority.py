@@ -52,6 +52,14 @@ DOCS_MIRROR = checkout_root(__file__) / "docs" / "upstream" / "oaif-6.0.0"
 INTERFACE_FORMAT = "oaif/3.0.0"
 #: `authority.json` `release` -- the contract-release axis.
 RELEASE = "6.0.0"
+#: The Edition 6 *bundle* format token, from `edition6/release.json` `format`. A fourth axis:
+#: `INTERFACE_FORMAT` above is what an interface declaration must carry (upstream still spells that
+#: `oaif/3.0.0` at release 6.0.0), and this is what the Edition 6 bundle document carries. Reading
+#: one as the other is how a bundle token ends up validating an interface declaration.
+EDITION6_BUNDLE_FORMAT = "oaif/6.0.0"
+#: `edition6/release.json` `publication`. A fail-closed statement of upstream's own state, not a
+#: ceiling to relax: the day it changes, the candidate route stops and says so.
+EDITION6_PUBLICATION = "blocked"
 #: The canonicalisation profile and its version; a third axis, not the release. The
 #: literal repeats our release's digits by coincidence (upstream's profile is at 4.0.0
 #: while `release` on the row above is at 6.0.0), so it carries the axis marker that
@@ -520,6 +528,80 @@ def edition6_payload_document(relative: str, *, auth: Authority | None = None) -
     return load_edition6_payload(artifact_bytes(relative, auth=record), relative)
 
 
+#: The two vendored Edition 6 control documents that state the verifier identity. Both are rows of
+#: this record, so the identity is read *out of the pinned bytes* instead of being typed a second
+#: time here: ``authority.json`` has no verifier key, and inventing one would be a hand-kept pin for
+#: a repository this record cannot attest. What the pinned bytes DO attest is upstream's own
+#: declaration of which checker it built the bundle against -- which is the weaker, honest statement.
+EDITION6_PROVENANCE_ARTIFACT = "edition6/provenance.json"
+EDITION6_RELEASE_ARTIFACT = "edition6/release.json"
+#: The repository upstream names as the verifier, and the only one :func:`verifier_identity` accepts.
+VERIFIER_REPOSITORY = "zarc-labs/OAIF-verification"
+_HEX40 = "0123456789abcdef"
+
+
+def _is_full_hex(value: Any) -> bool:
+    return isinstance(value, str) and len(value) == 40 and all(c in _HEX40 for c in value)
+
+
+def verifier_identity(*, auth: Authority | None = None) -> dict[str, Any]:
+    """The verifier revision the vendored Edition 6 bundle declares, read from the pinned bytes.
+
+    Two digest-pinned documents state it and have to agree: ``edition6/provenance.json``
+    `references.verifier.repository` / `.revision`, and ``edition6/release.json`
+    `dependencies.verifier`. Either alone would be a single witness; a re-key that moved one and not
+    the other is exactly the drift this function refuses rather than passes through. The bundle
+    format token and the publication state are re-read on the same pass because the answer depends
+    on them: an ``oaif/6.0.0`` bundle whose publication is no longer ``blocked`` is a different
+    claim than the one this record makes, and a verifier identity quoted from it would be inherited
+    from a document this package has not re-reviewed.
+
+    What this attests is upstream's declaration. What it does NOT attest is any byte of the other
+    repository: no row of this record names a path in it, so the verifier's tree identity stays
+    outside this package's authority and is checked only against a provisioned checkout
+    (``edition6_candidate._check_checkout``). A caller that reads this as a conformance result has
+    over-read it.
+    """
+    record = auth or authority()
+    provenance = document(EDITION6_PROVENANCE_ARTIFACT, auth=record)
+    release = document(EDITION6_RELEASE_ARTIFACT, auth=record)
+    references = provenance.get("references") if isinstance(provenance, dict) else None
+    declared = references.get("verifier") if isinstance(references, dict) else None
+    if not isinstance(declared, dict):
+        raise AuthorityError(f"{EDITION6_PROVENANCE_ARTIFACT}: references.verifier is "
+                             f"{declared!r}; the bundle declares no verifier to read")
+    repository = declared.get("repository")
+    if repository != VERIFIER_REPOSITORY:
+        raise AuthorityError(f"{EDITION6_PROVENANCE_ARTIFACT}: names {repository!r} as the verifier, "
+                             f"not {VERIFIER_REPOSITORY!r}; this reader would be mislabelling it")
+    revision = declared.get("revision")
+    if not _is_full_hex(revision):
+        raise AuthorityError(f"{EDITION6_PROVENANCE_ARTIFACT}: verifier revision {revision!r} is not "
+                             "a full 40-lowercase-hex commit id; an abbreviation is not an identity")
+    dependency = release.get("dependencies") if isinstance(release, dict) else None
+    stated = dependency.get("verifier") if isinstance(dependency, dict) else None
+    if stated != revision:
+        raise AuthorityError(f"{EDITION6_RELEASE_ARTIFACT} declares verifier {stated!r} while "
+                             f"{EDITION6_PROVENANCE_ARTIFACT} declares {revision!r}; two pinned "
+                             "documents of one identity disagree")
+    bundle_format = release.get("format") if isinstance(release, dict) else None
+    if bundle_format != EDITION6_BUNDLE_FORMAT:
+        raise AuthorityError(f"{EDITION6_RELEASE_ARTIFACT}: bundle format {bundle_format!r} is not "
+                             f"{EDITION6_BUNDLE_FORMAT!r}; the identity below describes a bundle of "
+                             "a different edition")
+    publication = release.get("publication") if isinstance(release, dict) else None
+    if publication != EDITION6_PUBLICATION:
+        raise AuthorityError(f"{EDITION6_RELEASE_ARTIFACT}: publication {publication!r} is not "
+                             f"{EDITION6_PUBLICATION!r}; a bundle upstream has published is not the "
+                             "candidate this record consumes, and its verifier pin is unreviewed")
+    return {"repository": repository, "revision": revision,
+            "license_blob": declared.get("licenseBlob"),
+            "distributed": declared.get("distributed"),
+            "bundle_format": bundle_format, "publication": publication,
+            "declared_by": [EDITION6_PROVENANCE_ARTIFACT, EDITION6_RELEASE_ARTIFACT],
+            "attests": "upstream's declaration of its own checker, not a ZARC verification result"}
+
+
 def release_gates(*, auth: Authority | None = None) -> dict[str, Any]:
     return document(RELEASE_GATES_ARTIFACT, auth=auth)
 
@@ -648,7 +730,9 @@ def corpus_digests(records: Iterable[dict[str, Any]]) -> dict[str, str]:
 UNKNOWN = "UNKNOWN"
 
 __all__ = ["ARTIFACT_STATUS_ARTIFACT", "AUTHORIZED_WORDS", "AUTHORITY_PATH", "Artifact",
-           "Authority", "AuthorityError", "CONTRACT", "DigestMismatch", "EDITION6_CASES_ARTIFACT",
+           "Authority", "AuthorityError", "CONTRACT", "DigestMismatch", "EDITION6_BUNDLE_FORMAT",
+           "EDITION6_CASES_ARTIFACT", "EDITION6_PROVENANCE_ARTIFACT", "EDITION6_PUBLICATION",
+           "EDITION6_RELEASE_ARTIFACT", "VERIFIER_REPOSITORY",
            "HOME",
            "INTERFACE_FORMAT", "NOT_SHIPPED", "NEGATIONS", "PROFILES_ARTIFACT", "PROFILE", "PROFILE_VERSION",
            "RECORD_SCHEMA", "RELEASE", "RELEASE_GATES_ARTIFACT", "RESOLVED", "REQUIRED_AUTHORIZATION",
@@ -657,4 +741,4 @@ __all__ = ["ARTIFACT_STATUS_ARTIFACT", "AUTHORIZED_WORDS", "AUTHORITY_PATH", "Ar
            "artifact_status", "authorization_findings", "authority", "corpus_digests",
            "document", "edition6_case_examples", "edition6_payload_document",
            "gate_comparison", "git_blob_id", "load", "profiles", "release_gates", "resolve",
-           "schemas", "validate_record", "verify_corpus"]
+           "schemas", "validate_record", "verifier_identity", "verify_corpus"]

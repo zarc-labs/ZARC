@@ -62,9 +62,11 @@ _VERIFIER_FILES = {
 #: `VERIFIER` / `VERIFIER_TREE` / `_VERIFIER_FILES` name the separate OAIF-verification repository
 #: (the conformance-checker source the caller must provision and trust), not the OAIF specification
 #: repository and not the authority record this package ships. They are deliberately NOT compared
-#: against `authority.json`: the record carries no rows for that repository, so agreement with it
-#: would be an unfalsifiable claim. Two repositories pinned in one module is a fact to name, not a
-#: second reader to consolidate.
+#: against the record's `files` rows: the record carries no row for that repository, so agreement
+#: with it would be an unfalsifiable claim. They ARE compared against the revision the vendored
+#: Edition 6 bundle itself declares (`authority.verifier_identity`, read out of the two digest-pinned
+#: `edition6/` control documents), which is a checkable statement about bytes this record does pin.
+#: Two repositories pinned in one module is a fact to name, not a second reader to consolidate.
 #:
 #: How this module's spec-side keys map onto the paths `authority.json` pins. A table rather than
 #: prefix concatenation, because the correspondence is an assertion to be reviewed: if the candidate
@@ -135,6 +137,20 @@ def authority_pin_findings() -> list[str]:
             continue
         findings.extend(_pin_against_row(auth, relative, pin))
     findings.extend(_pin_against_row(auth, _AUTHORITY_GENESIS_PATH, GENESIS_PIN))
+    # The verifier leg reads the identity out of the vendored bundle instead of trusting this
+    # module's typed copy: `authority.verifier_identity` re-reads two digest-pinned `edition6/`
+    # documents, refuses when they disagree with each other, and refuses a bundle whose publication
+    # state or format token moved. That is a statement about bytes the record pins, so it is
+    # falsifiable in a way a comparison against the record's absent verifier key never could be.
+    try:
+        declared = _record.verifier_identity()["revision"]
+    except Exception as exc:
+        findings.append(f"verifier identity unreadable from the vendored bundle: "
+                        f"{type(exc).__name__}: {exc}")
+    else:
+        if declared != VERIFIER:
+            findings.append(f"VERIFIER {VERIFIER[:12]}... but the pinned edition6 bundle declares "
+                            f"{str(declared)[:12]}...")
     return findings
 
 

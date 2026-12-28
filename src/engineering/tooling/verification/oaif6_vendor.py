@@ -598,6 +598,15 @@ def consumer_literal_findings(record: dict[str, Any], repo: Path | None = None) 
         found.append(f"edition6_candidate.py GENESIS_PIN = {genesis!r} disagrees with "
                      f"authority.json {CANDIDATE_GENESIS_PATH} = "
                      f"{(grow['git_blob'], grow['bytes'])!r}")
+    # The verifier revision is not hand-pinned: it is read from two digest-pinned vendored
+    # documents that must agree, and the candidate's typed copy joins the audit.
+    read = lambda rel: json.loads((base / CONTRACT_DIR / rel).read_bytes())  # noqa: E731
+    witness = read("edition6/provenance.json").get("references", {}).get("verifier")
+    declared = witness.get("revision") if isinstance(witness, dict) else witness
+    bundle = read("edition6/release.json").get("dependencies", {}).get("verifier")
+    if declared != bundle or cand.get("VERIFIER") != declared:
+        found.append(f"verifier identity: provenance {declared!r} release {bundle!r} "
+                     f"literal {cand.get('VERIFIER')!r}")
     return found
 
 
@@ -838,8 +847,7 @@ def verify_committed(repo: Path | None = None) -> list[str]:
             + reader_findings(base))
 
 
-def write(oaif: Path, check: bool, revision: str = SOURCE_COMMIT,
-          verify_only: bool = False) -> int:
+def write(oaif: Path, check: bool, revision: str = SOURCE_COMMIT) -> int:
     """Regenerate (`--write`) or verify (`--check`) the record from one OAIF revision.
 
     `revision` defaults to the pin, but nothing else does: the commit is resolved to a full object
@@ -867,14 +875,6 @@ def write(oaif: Path, check: bool, revision: str = SOURCE_COMMIT,
     if commit == SOURCE_COMMIT and tree != SOURCE_TREE:
         fail(f"the pinned commit {commit[:9]} carries tree {tree}, not the declared "
              f"{SOURCE_TREE}; the literal in this tool is wrong")
-    if verify_only:
-        findings = verify_committed()
-        for line in findings:
-            print(f"vendor consistency: {line}", file=sys.stderr)
-        if findings:
-            return 1
-        print("committed authority record is self-consistent (offline legs only)")
-        return 0
     derived = derived_identity(oaif, commit)
     drift = identity_findings(derived)
     if drift:

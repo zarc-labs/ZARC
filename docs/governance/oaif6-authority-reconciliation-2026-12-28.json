@@ -238,6 +238,8 @@
   ],
   "record_census": {
     "documented_paths": 28,
+    "edition6_documented": 5,
+    "edition6_executed": 16,
     "executed_paths": 118,
     "limits": {
       "json_depth": 48,
@@ -251,7 +253,8 @@
     ],
     "pinned_paths": 145,
     "release_census_bytes": 958898,
-    "release_census_paths": 162
+    "release_census_paths": 162,
+    "vendored_edition6_paths": 21
   },
   "recorded": "2026-12-28",
   "reproduce": {
@@ -266,17 +269,54 @@
     "requires": "a read-only OAIF checkout (the object store at both revisions); no network, no build",
     "single_command_end_to_end": "python -m engineering.tooling.verification.oaif6_vendor --revision 154a7585881b06a0e45547a9b7536eec277e62d3 --write, after which --check byte-compares authority.json and VENDOR-MANIFEST.json against a fresh derivation"
   },
+  "record_reproduction": {
+    "method": "an independent re-derivation, not the tool's own --release paths from `git ls-tree -r --name-only 154a75858`, each row's bytes from `git show 154a75858:<path>`, each blob id from `git rev-parse 154a75858:<path>` and cross-checked against sha1(\"blob <len>\\\\0\" + bytes) computed from those bytes, then both payloads serialized the way the vendor tool serializes them",
+    "measured_at": "2026-12-28, successor pass",
+    "result": {
+      "authority_json_bytes": 38662,
+      "authority_json_identical_to_rederivation": true,
+      "blob_ids_not_reproducing_from_bytes": 0,
+      "release_paths": 162,
+      "release_path_bytes": 958898,
+      "vendor_manifest_identical_to_rederivation": true,
+      "vendor_manifest_json_bytes": 37127,
+      "vendored_files_failing_either_digest": 0
+    },
+    "claim": "the committed pair is a function of OAIF 154a7585881b06a0e45547a9b7536eec277e62d3 alone. No digest in either file needed a hand, and the tree identity was read from the object store rather than quoted from a literal.",
+    "negative_control": "a one-hex-digit edit of any row in either file makes that file differ from a fresh derivation, and the offline legs report it; see tests/test_e02_oaif_authority_reproducible.py"
+  },
+  "verifier_identity": {
+    "authority_json_has_no_verifier_key": true,
+    "deliberate": "a verifier key typed into the record would be a hand-kept pin for a repository the record cannot attest. The Edition 6 bundle already states which checker it was built against, in two documents this record digests.",
+    "derived_from": [
+      "contract/edition6/provenance.json references.verifier",
+      "contract/edition6/release.json dependencies.verifier"
+    ],
+    "reader": "engineering.integration.oaif.authority.verifier_identity()",
+    "refuses": [
+      "a provenance.references.verifier that is absent or not an object",
+      "a repository other than zarc-labs/OAIF-verification",
+      "a revision that is not a full 40-lowercase-hex commit id",
+      "provenance and release.json naming different revisions",
+      "a bundle format other than oaif/6.0.0",
+      "a publication state other than blocked"
+    ],
+    "revision": "e3abfa19259351655c8884bd89a5faec5eea93ac",
+    "repository": "zarc-labs/OAIF-verification",
+    "tree": "557aec356dd1c01445624504332113847d6e7558 (stated by edition6_candidate.VERIFIER_TREE and checkable only against a provisioned checkout of that repository; nothing vendored here carries it)",
+    "independently_checked_against": "OAIF-verification live main, measured by the orchestrator with ls-remote on 2026-12-28 and recorded in FACTS/LEDGER as exactly this commit"
+  },
   "review_status": "NOT_RECORDED. An agent review cannot satisfy a human review requirement.",
   "schema": "zarc.oaif6-authority-reconciliation/1",
   "unsupported_by_this_authority": [
     {
-      "disposition": "labelled in src/engineering/integration/oaif/edition6_candidate.py; checked for staleness only against its own provisioned checkout by _check_checkout",
+      "disposition": "labelled in src/engineering/integration/oaif/edition6_candidate.py; its checkout is verified by _check_checkout, and its DECLARED REVISION is now cross-checked against the vendored bundle by authority.verifier_identity() and by oaif6_vendor.consumer_literal_findings()",
       "pin": {
         "verifier_commit": "e3abfa19259351655c8884bd89a5faec5eea93ac",
         "verifier_tree": "557aec356dd1c01445624504332113847d6e7558"
       },
       "subject": "OAIF-verification repository (check.py, language.py)",
-      "why": "a different repository. authority.json carries no row for it and cannot attest it, so cross-checking the candidate's _VERIFIER_FILES against this record would be an unfalsifiable claim dressed up as a guard."
+      "why": "a different repository. authority.json carries no row for it and cannot attest its BYTES, so cross-checking the candidate's _VERIFIER_FILES blob table against this record would be an unfalsifiable claim dressed up as a guard. What IS checkable is the revision the Edition 6 bundle itself declares: edition6/provenance.json references.verifier and edition6/release.json dependencies.verifier both name e3abfa192 and must agree, and both files are rows of this record."
     },
     {
       "disposition": "cross-reference docs/governance/oaif6-studio-blob-parity-2026-12-28.json",
