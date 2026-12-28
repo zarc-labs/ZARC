@@ -109,7 +109,22 @@ def campaign(environment):
     stream.disconnect("studio-observer", token)
     stream.resume("studio-observer", token, 0)
     replayed = stream.read_next("studio-observer", token)
-    require(first == replayed and replayed["value"] == observed, "health replay mismatch")
+    # The replay law: the retained row is re-delivered with every other member identical. The one
+    # member a resume is defined to change is `recovered_after_resume` -- the watermark comment in
+    # edition6_health_stream.py says a read below it is "a recovery from the retained buffer, not a
+    # live delivery", and tests/test_edition6_observation_identity.py pins False for the live read
+    # (line 654) and True for the post-resume read (line 665). Comparing the two whole records
+    # therefore refused a campaign that replayed correctly. Everything else stays under the gate, and
+    # the flag transition is now asserted rather than merely tolerated.
+    require(first["kind"] == replayed["kind"] == "SAMPLE"
+            and first["sequence"] == replayed["sequence"] == 1
+            and first["provenance_state"] == replayed["provenance_state"],
+            "health replay mismatch")
+    require(first["recovered_after_resume"] is False
+            and replayed["recovered_after_resume"] is True, "health recovery marker mismatch")
+    require({key: value for key, value in first.items() if key != "recovered_after_resume"}
+            == {key: value for key, value in replayed.items() if key != "recovered_after_resume"}
+            and replayed["value"] == observed, "health replay mismatch")
     stream.acknowledge("studio-observer", token, 1)
     stream.close("studio-observer", token)
     # Unprefixed artifact digests must not silently become OAIF contract identities.
