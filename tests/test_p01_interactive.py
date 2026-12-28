@@ -13,7 +13,6 @@ import os
 import sys
 import tempfile
 import threading
-import time
 import unittest
 from io import BufferedReader, BytesIO
 from pathlib import Path
@@ -52,6 +51,26 @@ class FakeProcess:
         return self._wait_code
 
 
+class FakeMonotonic:
+    """An advancing monotonic reading, so deadline bounds are asserted, not waited for.
+
+    `p01_interactive` reads the monotonic clock twice on the reply path (once to fold the session
+    deadline with the per-call timeout, once per poll iteration), so the clock is stepped rather
+    than pinned: a constant reading would never reach a deadline and the bounded-wait branch would
+    go untested. Patched through the module under test (`pi.time`, `"monotonic"`) in the repository's
+    existing fake-clock pattern, so this suite never reads the real clock.
+    """
+
+    def __init__(self, start=0.0, step=0.01):
+        self.value = start
+        self.step = step
+
+    def monotonic(self):
+        current = self.value
+        self.value += self.step
+        return current
+
+
 def bare_session(output, state="PAUSED", *, sequence=0, deadline=None,
                  process=None, latest=None):
     """A P01InteractiveSession carrying hand-set attributes (no __init__).
@@ -74,7 +93,10 @@ def bare_session(output, state="PAUSED", *, sequence=0, deadline=None,
     s.latest = latest if latest is not None else dict(OBS0)
     s.selected = None
     s.retained = None
-    s.deadline = deadline if deadline is not None else time.monotonic() + 60
+    # A hand-built session has no started clock, so the default deadline is the one that can never
+    # expire: `float("inf")` bounds nothing and reads nothing. Tests that exercise expiry pass an
+    # explicit deadline in the FakeMonotonic frame they patch.
+    s.deadline = deadline if deadline is not None else float("inf")
     return s
 
 
@@ -251,7 +273,7 @@ class SessionStateMachineTests(unittest.TestCase):
 
     def test_reply_sequence_guard_and_failure_paths(self):
         seed_reply(self.dir, 9, "native_stimulus", obs=observation())  # reply from the future
-        s = bare_session(self.dir, deadline=time.monotonic() + 1, process=FakeProcess(poll=1))
+        s = bare_session(self.dir, deadline=float("inf"), process=FakeProcess(poll=1))
         with self.assertRaisesRegex(ValueError, "invalid P01 native response"):
             s.operate("native_stimulus", {"node_id": "body", "port": "button", "value": False})
         self.assertEqual(s.state, "FAILED")
@@ -269,9 +291,14 @@ class SessionStateMachineTests(unittest.TestCase):
             s.operate("native_stimulus", {"node_id": "body", "port": "button", "value": True})
         self.assertEqual(s.state, "FAILED")
 
-        s = bare_session(self.dir, deadline=time.monotonic() + 0.01)  # live but silent
-        with self.assertRaises(TimeoutError):
-            s.operate("native_stimulus", {"node_id": "body", "port": "button", "value": True})
+        # Live but silent: the runner stays up and never replies, so the session deadline ends the
+        # wait. Both the deadline and the reading it is compared against are in the FakeMonotonic
+        # frame, so the bounded loop is entered once and then expires -- asserted, not waited for.
+        clock = FakeMonotonic(start=0.0, step=0.01)
+        with mock.patch.object(pi.time, "monotonic", clock.monotonic):
+            s = bare_session(self.dir, deadline=0.02)
+            with self.assertRaises(TimeoutError):
+                s.operate("native_stimulus", {"node_id": "body", "port": "button", "value": True})
         self.assertEqual(s.state, "FAILED")
 
         # A stale reply (lower sequence) is skipped, not mistaken for fresh evidence.
@@ -286,17 +313,23 @@ class SessionStateMachineTests(unittest.TestCase):
         self.assertEqual(s.refresh()["state"], "FAILED")
         self.assertEqual(s.failure["operation"], "progress")
 
-        s = bare_session(self.dir, deadline=time.monotonic() - 1)
-        s.refresh()
+        # An already-elapsed session deadline: the reading (1.0) is past the deadline (0.0) in the
+        # fake frame, so expiry is a property of the values rather than of the host clock.
+        clock = FakeMonotonic(start=1.0)
+        with mock.patch.object(pi.time, "monotonic", clock.monotonic):
+            s = bare_session(self.dir, deadline=0.0)
+            s.refresh()
         self.assertEqual(s.state, "FAILED")
 
         s = bare_session(self.dir)
         self.assertEqual(s.refresh()["state"], "PAUSED")  # healthy: no mutation
         self.assertEqual(s.state, "PAUSED")
 
-        s = bare_session(self.dir, state="STOPPED", process=FakeProcess(poll=1),
-                         deadline=time.monotonic() - 1)
-        self.assertEqual(s.refresh()["state"], "STOPPED")  # terminal states are inert
+        clock = FakeMonotonic(start=1.0)
+        with mock.patch.object(pi.time, "monotonic", clock.monotonic):
+            s = bare_session(self.dir, state="STOPPED", process=FakeProcess(poll=1),
+                             deadline=0.0)  # expired, and a terminal state is inert past it
+            self.assertEqual(s.refresh()["state"], "STOPPED")
 
     def test_close_paths(self):
         s = bare_session(self.dir, state="CONFIGURED")
