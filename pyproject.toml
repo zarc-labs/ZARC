@@ -133,7 +133,9 @@ namespaces = false
 # `from __future__ import annotations`; src/engineering/integration/oaif/ is
 # 15 of 15), so the markers ship with them. Package data is declared per root
 # because the default build installs .py files only. The OAIF offline consumer
-# also needs the vendored 5.0.0 contract bytes: an installed distribution that
+# also needs the vendored 6.0.0 contract bytes -- `contract/VERSION` names the
+# release these patterns carry, and `authority.json` records the same release with
+# interface format `oaif/3.0.0`; an installed distribution that
 # carries the reader without the bytes reports UNRESOLVED rather than verifying
 # anything. Each pattern below is scoped to one named directory of that subtree,
 # so no pattern can reach outside contract/, and the expansion is held equal to
