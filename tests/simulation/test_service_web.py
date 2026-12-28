@@ -105,5 +105,40 @@ class ServiceWeb(unittest.TestCase):
         self.restart(serve_ws, WebSocketAdapter)
 
 
+class HttpResponseInteroperability(unittest.TestCase):
+    def test_refuses_inconsistent_reference_peer(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from threading import Thread
+
+        body = b'{"ok":true,"incarnation":"0123456789abcdef0123456789abcdef","stamp":{"epoch":1}}'
+
+        class Peer(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                self.send_response(self.server.code)
+                self.send_header("Content-Type", self.server.media)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        for code, media in ((500, "application/json"), (400, "application/json"),
+                            (200, "text/plain")):
+            with self.subTest(code=code, media=media), HTTPServer(("127.0.0.1", 0), Peer) as server:
+                server.code, server.media = code, media
+                server.timeout = 3
+                worker = Thread(target=server.handle_request)
+                worker.start()
+                try:
+                    client = HTTPAdapter(server.server_port)
+                    with self.assertRaises(ValueError):
+                        client.reconnect()
+                    self.assertIsNone(client.incarnation)
+                finally:
+                    worker.join(4)
+                self.assertFalse(worker.is_alive())
+
+
 if __name__ == '__main__':
     unittest.main()

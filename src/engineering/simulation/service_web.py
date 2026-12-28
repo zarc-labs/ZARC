@@ -164,7 +164,21 @@ class HTTPAdapter(IncarnationClient):
         try:
             conn.request(method, path, body=encode(fields)[4:] if method == 'POST' else None, headers=headers)
             response = conn.getresponse()
-            return decode(response.read(MAX_FRAME + 1))
+            lengths = response.headers.get_all("Content-Length", [])
+            if (response.status not in (200, 400, 404)
+                    or response.headers.get_all("Content-Type") != ["application/json"]
+                    or response.headers.get_all("Transfer-Encoding")
+                    or len(lengths) != 1 or not lengths[0].isascii()
+                    or not lengths[0].isdigit() or len(lengths[0]) > 4):
+                raise ValueError("HTTP: response framing, status or media type outside profile")
+            length = integer(int(lengths[0]), 1, MAX_FRAME)
+            raw = response.read(length)
+            if len(raw) != length:
+                raise ValueError("HTTP: truncated response")
+            result = decode(raw)
+            if type(result.get("ok")) is not bool or result["ok"] != (response.status == 200):
+                raise ValueError("HTTP: application verdict disagrees with status")
+            return result
         finally:
             conn.close()
 
