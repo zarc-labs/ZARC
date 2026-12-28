@@ -1113,13 +1113,14 @@ class Desktop:
             raise ValueError("Checkout revision changed; restart Studio")
         if type(value) is not dict:
             raise ValueError("Invalid provider configuration")
-        if value.get("mode") in ("renode-native", "qemu-native", "combined-native", "renode-case-native"):
+        if value.get("mode") in ("renode-native", "qemu-native", "combined-native", "renode-case-native",
+                                 "p01-renode-live", "genesis-network-live"):
             cfg = value.get("configuration")
             if type(cfg) is not dict or not isinstance(cfg.get("source_root"), str):
                 raise ValueError("Native source root required")
             if Path(cfg["source_root"]).resolve() != self.root.resolve():
                 raise ValueError("Native source must be the current Studio checkout")
-            if value["mode"] in ("qemu-native", "combined-native") and cfg.get("source_commit") != self.head:
+            if value["mode"] in ("qemu-native", "combined-native", "p01-renode-live", "genesis-network-live") and cfg.get("source_commit") != self.head:
                 raise ValueError("Native source revision mismatch")
         if value.get("mode") in ("qemu-live", "renode-case-native"):
             cfg = value.get("configuration")
@@ -1159,7 +1160,7 @@ class Desktop:
             self.trusted_provider_config({"mode": observation["provider"]["provider_mode"],
                                           "configuration": arguments["configuration"]})
         mode = observation["provider"]["provider_mode"]
-        if operation in ("run_batch", "cross_provider_sync") or (operation == "native_stimulus" and mode == "renode-case-native") or (operation == "start" and mode == "qemu-live"):
+        if operation in ("run_batch", "cross_provider_sync") or (operation == "native_stimulus" and mode == "renode-case-native") or (operation == "start" and mode in ("qemu-live", "p01-renode-live", "genesis-network-live")):
             if studio.git_head(self.root) != self.head:
                 raise ValueError("Checkout revision changed; restart Studio")
             if self.message.askyesno("Native SIL", "Run the admitted local fixture? No physical target."):
