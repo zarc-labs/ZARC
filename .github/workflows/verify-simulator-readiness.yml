@@ -140,7 +140,7 @@ jobs:
           sleep 2
           kill -0 "$pid"
           timeout 40s build/time/zarc-time-grants | tee build/time-evidence/grants.txt
-          grep -Fx 'ZARC-TIME COORDINATED GRANTS PASS' build/time-evidence/grants.txt
+          python3 -B -c 'import json; from engineering.simulation.synchronized_data import bounded_read, verify_grant_trace; print(json.dumps(verify_grant_trace(bounded_read("build/time-evidence/grants.txt").decode("utf-8")), sort_keys=True))' | tee build/time-evidence/verification.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

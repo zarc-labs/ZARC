@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from engineering.simulation.synchronized_data import GRANTS, STEP_NS, verify_capture, verify_files
+from engineering.simulation.synchronized_data import GRANTS, STEP_NS, verify_capture, verify_files, verify_grant_trace
 
 
 def capture():
@@ -17,6 +17,16 @@ def capture():
 
 
 class SynchronizedDataTests(unittest.TestCase):
+    def test_independent_silkit_grant_sequence(self):
+        rows = [f"ZARC-TIME {i} {i} {i}" for i in range(12)]
+        rows.append("ZARC-TIME COORDINATED GRANTS PASS")
+        raw = "\n".join(rows)
+        self.assertEqual(verify_grant_trace(raw)["grant_count"], 12)
+        for candidate in (raw.replace("ZARC-TIME 5 5 5", "ZARC-TIME 5 5 6"),
+                          "\n".join(rows[1:]), raw + "\n" + rows[-1]):
+            with self.assertRaises(ValueError):
+                verify_grant_trace(candidate)
+
     def test_exact_grants_and_payloads(self):
         result = verify_capture(capture(), "ZARC-SILKIT ECHO MATCHED\n")
         self.assertEqual(result["delivery_grant_ns"], 100000000)
