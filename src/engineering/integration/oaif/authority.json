@@ -21,6 +21,11 @@
     "conformance/clause.md",
     "conformance/profiles.md",
     "docs/examples-guide.md",
+    "edition6/GOVERNANCE.md",
+    "edition6/INTEGRATION.md",
+    "edition6/LANGUAGE.md",
+    "edition6/PROFILE.md",
+    "edition6/README.md",
     "governance/README.md",
     "governance/contract-only-scope.md",
     "governance/evidence/internal-contract-audit.md",
@@ -85,6 +90,15 @@
     "conformance/vectors/OAIF-REF-011.json",
     "conformance/vectors/OAIF-REF-012.json",
     "conformance/vectors/OAIF-REF-013.json",
+    "edition6/bundle.schema.json",
+    "edition6/cases.json",
+    "edition6/example-leaves.json",
+    "edition6/genesis-zonal.json",
+    "edition6/profile-cases.json",
+    "edition6/provenance.json",
+    "edition6/release.json",
+    "edition6/result-cases.json",
+    "edition6/result.schema.json",
     "examples/README.md",
     "examples/adaptive_provider.yaml",
     "examples/agent_catalog.yaml",
@@ -157,8 +171,8 @@
     },
     "VERSION": {
       "bytes": 6,
-      "git_blob": "0062ac971805f7b700058db4bb0f5c5b771dda76",
-      "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184"
+      "git_blob": "09b254e90c61ed28bb68a54752cf04f6a736a7d3",
+      "sha256": "54ef76332b31df830699e9d4138396885ab72bae260a034a81ff02bf32d8e90a"
     },
     "bindings/README.md": {
       "bytes": 1778,
@@ -389,6 +403,76 @@
       "bytes": 452,
       "git_blob": "a56b2c324fc797d8d0b27671510e3925603f9c37",
       "sha256": "b9bad05ab2273b350b655f11f070b022cc81d0bb81bfca0e8d3d38d060e7daea"
+    },
+    "edition6/GOVERNANCE.md": {
+      "bytes": 2583,
+      "git_blob": "00e76026255c28412c9abb5c6bad0c25e4b3ebe3",
+      "sha256": "873636af475526c44d63ab51d0425763fe44260a85fba0016d35963ddc1e4329"
+    },
+    "edition6/INTEGRATION.md": {
+      "bytes": 5418,
+      "git_blob": "bb3f75c4630cdd14c548cc98456431209cb2225a",
+      "sha256": "c6b7853045cdd4ae2610dc240cebeb99fbe57015a93ecb5791a0d295307c3ce8"
+    },
+    "edition6/LANGUAGE.md": {
+      "bytes": 8810,
+      "git_blob": "dbec9c9173307b4aa1cb4181853dc3e57d5f2590",
+      "sha256": "36f414b30dce3abf7fa84ed211fb8d9baf4d6d4a1f3bd9efb11b60351a3d1a2f"
+    },
+    "edition6/PROFILE.md": {
+      "bytes": 8314,
+      "git_blob": "51e5fc2fcf8f4f438d9a322b49bf8e8f8c2b4f47",
+      "sha256": "f6616513e0fb28ab38657aa30ba189e15fcc055e5c004f72ee304b8779b570c8"
+    },
+    "edition6/README.md": {
+      "bytes": 8864,
+      "git_blob": "64541685b50b1da98822f01d9f610081895b0bcb",
+      "sha256": "72e39488ab28466cbdc7e03f6d5028768843bd1779b4f153f8c64a392744fb92"
+    },
+    "edition6/bundle.schema.json": {
+      "bytes": 59388,
+      "git_blob": "ef62403bd5c9b2509c531766a24da4be9b446712",
+      "sha256": "1d417ae6c021402c84b40b4917910f7d18445e25729c13d0ef88720abf089e82"
+    },
+    "edition6/cases.json": {
+      "bytes": 45912,
+      "git_blob": "815b49e25d75e15fffae9d1c9ab6e17c2d6778c3",
+      "sha256": "c2527a3491d8fb5a873e5c232418e09bec9b77d288d6a03fcd3ab5d216b9485f"
+    },
+    "edition6/example-leaves.json": {
+      "bytes": 137,
+      "git_blob": "d5a813ee75fc415d5b8dd8d297f649cfa0559c52",
+      "sha256": "cd069c23a3bdb75af1ce3f27aab5ee413f72d7c13f6c811d5f10d24cb7adf8fd"
+    },
+    "edition6/genesis-zonal.json": {
+      "bytes": 25288,
+      "git_blob": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9",
+      "sha256": "dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6"
+    },
+    "edition6/profile-cases.json": {
+      "bytes": 7768,
+      "git_blob": "b4ee7523cbefe48eaf3eeb3545a85b72c1b89a20",
+      "sha256": "24784f9bbbcfe60cd32f0bbd5e127d73ec1623a7212e23d313e3977aac88b6aa"
+    },
+    "edition6/provenance.json": {
+      "bytes": 3467,
+      "git_blob": "f871db39e5bc1e1a22e0d4589c5aa451fc34c496",
+      "sha256": "401219c392aa7b699ca1f3a713be52014adc402703abd56d1b9a3cc8668e3a28"
+    },
+    "edition6/release.json": {
+      "bytes": 1937,
+      "git_blob": "3869a4c4eac2d2e740e708253474c2d08832a4e4",
+      "sha256": "f2ead1ef1b926dd8d95b9ff03a4f0da66d1d7f04a89df650daa64cde8a1fd6c4"
+    },
+    "edition6/result-cases.json": {
+      "bytes": 997,
+      "git_blob": "dcee435879308154f30827e9bc0e0a3d0e9423ca",
+      "sha256": "8b15bf8802434569fc318256bf81d34eb41ae37330c039c58cdda90f6fbf981b"
+    },
+    "edition6/result.schema.json": {
+      "bytes": 8247,
+      "git_blob": "0c810421e879c33df6480c36e2f9e7000be31c74",
+      "sha256": "03c6d3e5dad3ec98ccc6e70f191b3e080ea26f4e9fee4c3a3f06d2d8a7f1899f"
     },
     "examples/README.md": {
       "bytes": 175,
@@ -774,14 +858,14 @@
   },
   "profile": "oaif-canonical-json/1",
   "profile_version": "4.0.0",
-  "release": "5.0.0",
+  "release": "6.0.0",
   "release_census": {
-    "bytes": 637250,
-    "paths": 134
+    "bytes": 957768,
+    "paths": 162
   },
-  "scope": "Offline contract consumption only: declaration validation, canonicalisation, conformance vectors and declarative bindings. OAIF 5.0.0 is a contract review candidate; this record grants no runtime, transport, product or release qualification, and no third-party rights clearance.",
-  "source_commit": "f449a24253748631d7f4e4328a13a9897238bc16",
+  "scope": "Offline contract consumption only: declaration validation, canonicalisation, conformance vectors, declarative bindings and the edition-6 candidate bundle. OAIF 6.0.0 publishes no admitted release: `edition6/release.json` states `publication: blocked` with `independentReview`, `rights` and `owner` pending, and `governance/release-gates.json` at this commit still carries `status CONTRACT_REVIEW_CANDIDATE`. Vendoring these bytes is not admission; this record grants no runtime, transport, product or release qualification, and no third-party rights clearance.",
+  "source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
   "source_repository": "zarc-labs/OAIF",
-  "source_tree": "0209f4d6e6722ae3fb5472566213f774213a2fc6",
+  "source_tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672",
   "status": "CANDIDATE_INTEGRATION"
 }

@@ -180,6 +180,206 @@ def validate_declaration(document: Any, *, kind: str | None = None,
             "conformance_claim": "NONE", "partial_conformance": False}
 
 
+_ADMISSION_SCHEMA = "zarc-admission/1"
+#: Digest-field sentinel: a document whose canonical bytes cannot be produced (non-finite float,
+#: non-JSON-serializable object, ...) records this instead of a 64-hex digest. It is deliberately
+#: not a hex string, so a reader can tell "no digest" from "a digest that happens to look odd".
+_UNCANONICAL = "UNCANONICAL"
+#: The characters a validate.py/model.py instance path may hold: `$`-rooted pointers plus the
+#: dotted/indexed paths the semantic rules use (`members.<name>.<key>`, `connections[0]`).
+_LOCATION_CHARS = frozenset("._[]<>")
+
+
+def _looks_like_path(head: str) -> bool:
+    """Whether the leading run of a refusal string is an instance path rather than prose."""
+    if head.startswith("$"):
+        return True
+    if not head or not head[0].islower():
+        return False
+    return all(ch.isalnum() or ch in _LOCATION_CHARS for ch in head)
+
+
+def _parse_location(detail: str) -> str:
+    """The instance path a refusal string leads with, when it has one.
+
+    ZARC carries no `jsonschema` dependency: `validate.py` emits every structural finding as the
+    string `"<location>: <keyword>: <message>"` and `model.py` emits semantic objections as
+    `"<path>: <rule>: <text>"`. So the location is the run of characters before the first `": "`,
+    accepted only when it actually looks like a path (`$`-rooted, or a lowercase dotted/indexed
+    name with no whitespace) -- a caller-supplied exception like ``"TypeError: ..."`` or a
+    kind_of ``SurfaceError`` message carries no such path and yields ``""`` rather than a bogus one.
+    """
+    head = detail.split(": ", 1)[0]
+    if head == detail or " " in head:  # no ": " separator, or a prose run -- not a path
+        return head if head.startswith("$") else ""
+    return head if _looks_like_path(head) else ""
+
+
+def _digest_field(document: Any) -> str:
+    """The 64-hex canonical SHA-256 of a document, or the refusal sentinel if it cannot canonicalise.
+
+    Uses this package's own OAIF canonicaliser (`engineering.integration.oaif.canonical`, which is
+    the same `core.md` section-2 profile `model.Interface.digest` and the contract pins already
+    emit). It is byte-identical to `engineering.local_exchange.serialization.sha256_object` for any
+    structurally valid declaration, so the companion Studio product computes the same value under
+    either name -- and it stays inside the `integration` package, so it adds no cross-package import
+    edge to the package-layering census. Never raises: a malformed subject is reported, not thrown.
+    """
+    from engineering.integration.oaif.canonical import digest
+    try:
+        return digest(document)
+    except Exception:
+        return _UNCANONICAL
+
+
+def _leaf_differs(base: Any, edited: Any) -> bool:
+    """Whether two non-container leaves have different canonical bytes.
+
+    Comparing the canonical encoding is exactly the brief's "canonical value differs": it separates
+    the Python-equal-but-distinct-JSON cases (``1`` vs ``True``, ``1`` vs ``1.0``) that a bare ``==``
+    would miss. If a leaf cannot be canonicalised, fall back to type-aware equality so the diff
+    still terminates on arbitrary input.
+    """
+    from engineering.integration.oaif.canonical import canonical
+    try:
+        return canonical(base) != canonical(edited)
+    except Exception:
+        if isinstance(base, bool) != isinstance(edited, bool):
+            return True
+        return base != edited
+
+
+def _changed_paths(base: Any, edited: Any, prefix: str = "", depth: int = 0) -> list[str]:
+    MAX_DEPTH = 512
+    if depth > MAX_DEPTH:
+        return [prefix]
+    if isinstance(base, Mapping) and isinstance(edited, Mapping):
+        out: list[str] = []
+        for key in set(base) | set(edited):
+            child = f"{prefix}.{key}" if prefix else str(key)
+            if key in base and key in edited:
+                out.extend(_changed_paths(base[key], edited[key], child, depth + 1))
+            else:  # a document added or removed at this path counts as a change here
+                out.append(child)
+        return out
+    if isinstance(base, list) and isinstance(edited, list):
+        out = []
+        for index in range(max(len(base), len(edited))):
+            child = f"{prefix}.{index}" if prefix else str(index)
+            if index < len(base) and index < len(edited):
+                out.extend(_changed_paths(base[index], edited[index], child, depth + 1))
+            else:
+                out.append(child)
+        return out
+    if base is edited:
+        return []
+    return [prefix] if _leaf_differs(base, edited) else []
+
+
+def _coerce_paths(values: Any) -> list[str]:
+    """Sorted, de-duplicated list of string paths from a caller-supplied iterable."""
+    if isinstance(values, (str, bytes)):
+        return sorted({str(values)})
+    try:
+        return sorted({str(value) for value in values})
+    except TypeError:
+        return []
+
+
+def _iter_findings(container: Any) -> list[str]:
+    if isinstance(container, (list, tuple)):
+        return [str(item) for item in container]
+    if container in (None, ""):
+        return []
+    return [str(container)]
+
+
+def _refusals_for(document: str, disposition: Any) -> list[dict[str, str]]:
+    """Every refusal carried by one disposition, as status/error/finding provenance records."""
+    out: list[dict[str, str]] = []
+    if not isinstance(disposition, Mapping):
+        return out
+    errors = _iter_findings(disposition.get("errors"))
+    findings = _iter_findings(disposition.get("findings"))
+    if disposition.get("status") == "REFUSED":
+        reason = disposition.get("reason")
+        detail = str(reason) if reason else (errors[0] if errors else "the declaration was refused")
+        out.append({"document": document, "origin": "status", "detail": detail,
+                    "location": _parse_location(detail)})
+    for error in errors:
+        out.append({"document": document, "origin": "error", "detail": error,
+                    "location": _parse_location(error)})
+    for finding in findings:
+        out.append({"document": document, "origin": "finding", "detail": finding,
+                    "location": _parse_location(finding)})
+    return out
+
+
+def admission_envelope(base: Any, edited: Any, *, intended: Any = (), kind: str | None = None,
+                       profiles: Mapping[str, Any] | None = None,
+                       allow_unadmitted: bool = False) -> dict[str, Any]:
+    """Wrap a base/edited declaration pair in a versioned, digest-bound admission envelope.
+
+    This is the connective act WP13 row b measures as missing: Studio authors an interface
+    declaration, ZARC admits it, and Studio reads the disposition back. `validate_declaration`
+    already answers *whether* one document is a well-formed candidate; it carries no envelope
+    identity, no subject digest, and no way to say "this edit touched only what it should". This
+    function adds exactly those on top of the same admission route -- it calls `validate_declaration`
+    for each document with the caller's `kind`/`profiles`/`allow_unadmitted` and returns the two
+    disposition dicts verbatim under `dispositions`.
+
+    The returned dict has a PINNED key set (a companion Studio reader is coded against it):
+    ``schema``, ``base_digest``, ``edited_digest``, ``changed_paths``, ``intended_changes``,
+    ``unintended_changes``, ``stable_unrelated``, ``dispositions``, ``refusals``,
+    ``conformance_claim``, ``production_default_changed``, ``release``. `changed_paths` are dotted
+    member paths (list index decimal, e.g. ``members.0.name``) whose canonical value differs; a
+    top-level type change reports the root path ``""``. A digest field is ``"UNCANONICAL"`` when a
+    document cannot be canonicalised. Nothing here grants approval: `conformance_claim` is
+    ``"NONE"`` and `production_default_changed` is ``False`` regardless of how clean the result.
+
+    **Never raises.** Like `validate_declaration`, a malformed / non-dict / unhashable / arbitrary
+    input returns an envelope whose dispositions carry the refusal -- it does not throw. (The
+    Studio-authored variant of this envelope, produced from a declaration authored by Studio's own
+    code, arrives via the paired WP13 job; this module builds the base document from the
+    ZARC-pinned corpus and derives the edited one by explicit single-member mutation.)
+    """
+    try:
+        disposition_base = validate_declaration(base, kind=kind, profiles=profiles,
+                                                allow_unadmitted=allow_unadmitted)
+    except Exception as exc:  # defensive: validate_declaration is already non-raising
+        disposition_base = {"status": "REFUSED", "kind": None, "errors": [f"{type(exc).__name__}: {exc}"],
+                            "findings": [], "conformance_claim": "NONE", "partial_conformance": False}
+    try:
+        disposition_edited = validate_declaration(edited, kind=kind, profiles=profiles,
+                                                  allow_unadmitted=allow_unadmitted)
+    except Exception as exc:
+        disposition_edited = {"status": "REFUSED", "kind": None, "errors": [f"{type(exc).__name__}: {exc}"],
+                              "findings": [], "conformance_claim": "NONE", "partial_conformance": False}
+
+    intended_changes = _coerce_paths(intended)
+    try:
+        changed_paths = sorted(set(_changed_paths(base, edited)))
+    except Exception:
+        changed_paths = [""]  # unknown structure: fail closed as "not stable", never pass falsely
+    intended_set = set(intended_changes)
+    unintended_changes = [path for path in changed_paths if path not in intended_set]
+
+    return {
+        "schema": _ADMISSION_SCHEMA,
+        "base_digest": _digest_field(base),
+        "edited_digest": _digest_field(edited),
+        "changed_paths": changed_paths,
+        "intended_changes": intended_changes,
+        "unintended_changes": unintended_changes,
+        "stable_unrelated": not unintended_changes,
+        "dispositions": {"base": disposition_base, "edited": disposition_edited},
+        "refusals": _refusals_for("base", disposition_base) + _refusals_for("edited", disposition_edited),
+        "conformance_claim": "NONE",
+        "production_default_changed": False,
+        "release": getattr(auth, "RELEASE", None),
+    }
+
+
 def candidate_comparison(surface: Mapping[str, Any], other: Mapping[str, Any]) -> dict[str, Any]:
     """Compare this build's surface against another report of the same shape.
 
@@ -226,6 +426,6 @@ def pin_authority() -> dict[str, Any]:
             "status": record.status, "record": str(record.path)}
 
 
-__all__ = ["FORMAT_KINDS", "SCHEMAS", "SURFACE_SCHEMA", "SurfaceError", "candidate_comparison",
-           "example", "kind_of", "load_surface", "pin_authority", "schema",
+__all__ = ["FORMAT_KINDS", "SCHEMAS", "SURFACE_SCHEMA", "SurfaceError", "admission_envelope",
+           "candidate_comparison", "example", "kind_of", "load_surface", "pin_authority", "schema",
            "surface_findings", "supported_members", "validate_declaration"]

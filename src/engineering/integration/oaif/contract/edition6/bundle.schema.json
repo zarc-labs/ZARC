@@ -1,0 +1,2670 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "oaif/6.0.0"
+    },
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "mapping": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mapping"
+      },
+      "minItems": 1
+    },
+    "service": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/service"
+      },
+      "minItems": 1
+    },
+    "delivery": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/delivery"
+      },
+      "minItems": 1
+    },
+    "timing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/timing"
+      },
+      "minItems": 1
+    },
+    "node": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      },
+      "minItems": 1
+    },
+    "deployment": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deployment"
+      },
+      "minItems": 1
+    },
+    "package": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/package"
+      },
+      "minItems": 1
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/inventory"
+      },
+      "minItems": 1
+    },
+    "update": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/update"
+      },
+      "minItems": 1
+    },
+    "assurance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assurance"
+      },
+      "minItems": 1
+    },
+    "privacy": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/privacy"
+      },
+      "minItems": 1
+    },
+    "model": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model"
+      },
+      "minItems": 1
+    },
+    "registry": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/registry"
+      },
+      "minItems": 1
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "core",
+          "embedded",
+          "automotive",
+          "realtime",
+          "distributed",
+          "cloud",
+          "iot",
+          "hpc",
+          "ai",
+          "robotics",
+          "simulation",
+          "lifecycle",
+          "assurance",
+          "streaming",
+          "stateful",
+          "privacy",
+          "energy",
+          "sessions"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+/[1-9][0-9]*$"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "required",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "machine": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "member": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+          },
+          "initial": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                },
+                "trigger": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                }
+              },
+              "required": [
+                "from",
+                "trigger",
+                "to"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "member",
+          "initial",
+          "states",
+          "transitions"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "twin": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "member": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "measured": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1
+          },
+          "simulated": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1
+          },
+          "tolerance": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "member",
+          "unit",
+          "measured",
+          "simulated",
+          "tolerance"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "power": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "powerMw": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limitMw": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "budgetMj": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "temperatureMc": {
+            "type": "integer"
+          },
+          "ceilingMc": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "node",
+          "powerMw",
+          "limitMw",
+          "durationMs",
+          "budgetMj",
+          "temperatureMc",
+          "ceilingMc"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "session": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "member": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "consumer": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "offered": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "clientMajors": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "serverMajors": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "selected": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "startNs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nowNs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "leaseNs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "trace": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "created",
+                "open",
+                "paused",
+                "offline",
+                "closed"
+              ]
+            },
+            "minItems": 1
+          },
+          "checkpoint": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "resume": {
+            "enum": [
+              "reject",
+              "replay",
+              "snapshot"
+            ]
+          },
+          "onFailure": {
+            "enum": [
+              "abort",
+              "degrade",
+              "retry"
+            ]
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "maxRetries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "member",
+          "provider",
+          "consumer",
+          "required",
+          "offered",
+          "clientMajors",
+          "serverMajors",
+          "selected",
+          "startNs",
+          "nowNs",
+          "leaseNs",
+          "trace",
+          "checkpoint",
+          "sequence",
+          "resume",
+          "onFailure",
+          "attempt",
+          "maxRetries"
+        ]
+      },
+      "minItems": 1
+    },
+    "link": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "consumer": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "scaleNumerator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "scaleDenominator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "mandatory": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "loss": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "producer",
+          "consumer",
+          "scaleNumerator",
+          "scaleDenominator",
+          "mandatory",
+          "loss"
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "format",
+    "contract"
+  ],
+  "$defs": {
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/member"
+          },
+          "minItems": 1
+        },
+        "description": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/definition"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "members"
+      ]
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+        },
+        "kind": {
+          "enum": [
+            "property",
+            "event",
+            "stream",
+            "operation"
+          ]
+        },
+        "type": {
+          "$ref": "#/$defs/typeName"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "meaning": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "access": {
+          "enum": [
+            "read",
+            "write",
+            "invoke",
+            "read-write"
+          ]
+        },
+        "range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          }
+        },
+        "quality": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "valid",
+              "invalid",
+              "stale",
+              "uncertain",
+              "unavailable"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "wire": {
+          "type": "object",
+          "properties": {
+            "order": {
+              "enum": [
+                "little",
+                "big"
+              ]
+            },
+            "alignment": {
+              "enum": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ]
+            },
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "order",
+            "alignment",
+            "maxBytes"
+          ],
+          "additionalProperties": false
+        },
+        "quantity": {
+          "type": "object",
+          "properties": {
+            "dimension": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "frame": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "resolutionNumerator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "resolutionDenominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "dimension",
+            "frame",
+            "resolutionNumerator",
+            "resolutionDenominator"
+          ],
+          "additionalProperties": false
+        },
+        "call": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "sync",
+                "async",
+                "oneway",
+                "client-stream",
+                "server-stream",
+                "duplex"
+              ]
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                  },
+                  "type": {
+                    "$ref": "#/$defs/typeName"
+                  },
+                  "optional": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "optional"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                  },
+                  "type": {
+                    "$ref": "#/$defs/typeName"
+                  },
+                  "optional": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "optional"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0
+            },
+            "timeoutNs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "idempotent": {
+              "type": "boolean"
+            },
+            "cancellable": {
+              "type": "boolean"
+            },
+            "atomicity": {
+              "enum": [
+                "none",
+                "all-or-nothing"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "inputs",
+            "errors",
+            "timeoutNs",
+            "retries",
+            "idempotent",
+            "cancellable",
+            "atomicity"
+          ],
+          "additionalProperties": false
+        },
+        "flow": {
+          "type": "object",
+          "properties": {
+            "direction": {
+              "enum": [
+                "in",
+                "out",
+                "duplex"
+              ]
+            },
+            "delivery": {
+              "enum": [
+                "best-effort",
+                "at-least-once",
+                "at-most-once"
+              ]
+            },
+            "ordering": {
+              "enum": [
+                "none",
+                "source",
+                "global"
+              ]
+            },
+            "capacity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "overflow": {
+              "enum": [
+                "drop-oldest",
+                "block",
+                "reject"
+              ]
+            },
+            "ownership": {
+              "enum": [
+                "copy",
+                "borrow",
+                "transfer"
+              ]
+            },
+            "lifetimeNs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "direction",
+            "delivery",
+            "ordering",
+            "capacity",
+            "overflow",
+            "ownership",
+            "lifetimeNs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "type",
+        "unit",
+        "meaning",
+        "access"
+      ]
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "target": {
+          "enum": [
+            "SOME/IP",
+            "SOME/IP-SD",
+            "CAN FD",
+            "LIN",
+            "DDS",
+            "DDS-XTypes",
+            "ROS 2",
+            "UDS",
+            "DoIP",
+            "VSS",
+            "OPC UA",
+            "gRPC",
+            "AsyncAPI",
+            "GraphQL",
+            "FMI",
+            "ASAM MDF",
+            "AUTOSAR Classic",
+            "AUTOSAR Adaptive",
+            "Automotive Ethernet",
+            "uProtocol",
+            "Sparkplug",
+            "AMQP",
+            "ASAM OSI",
+            "DBC",
+            "FIBEX",
+            "CAN",
+            "OpenAPI",
+            "MQTT",
+            "SHM",
+            "TSN",
+            "Protobuf",
+            "KUKSA"
+          ]
+        },
+        "selector": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "datatype": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "meaning": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "edition": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "loss": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "mandatory": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "required": [
+        "member",
+        "target",
+        "selector",
+        "datatype",
+        "unit",
+        "meaning",
+        "edition",
+        "loss",
+        "mandatory"
+      ]
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "provider": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "discovered": {
+          "type": "boolean"
+        },
+        "authorized": {
+          "type": "boolean"
+        },
+        "supported": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "revoked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "member",
+        "provider",
+        "discovered",
+        "authorized",
+        "supported",
+        "required",
+        "revoked"
+      ]
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "state": {
+          "enum": [
+            "open",
+            "paused",
+            "closed"
+          ]
+        },
+        "next": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replay": {
+          "type": "boolean"
+        },
+        "gap": {
+          "enum": [
+            "reject",
+            "report"
+          ]
+        },
+        "owner": {
+          "enum": [
+            "producer",
+            "consumer"
+          ]
+        },
+        "released": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "member",
+        "state",
+        "next",
+        "sequence",
+        "replay",
+        "gap",
+        "owner",
+        "released"
+      ]
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "clock": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "uncertainty_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deadline_ns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "freshness_ns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stages_ns": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "age_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "on_miss": {
+          "enum": [
+            "discard",
+            "degrade",
+            "stop"
+          ]
+        }
+      },
+      "required": [
+        "member",
+        "clock",
+        "uncertainty_ns",
+        "deadline_ns",
+        "freshness_ns",
+        "stages_ns",
+        "age_ns",
+        "on_miss"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "zone": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "platform": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "cpu": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bandwidth": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "zone",
+        "platform",
+        "cpu",
+        "memory",
+        "bandwidth"
+      ]
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "cpu": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bandwidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence": {
+          "enum": [
+            "declared",
+            "reserved",
+            "measured",
+            "verified"
+          ]
+        }
+      },
+      "required": [
+        "node",
+        "contract",
+        "cpu",
+        "memory",
+        "bandwidth",
+        "evidence"
+      ]
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "hardware": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "digest",
+        "contract",
+        "dependencies",
+        "hardware"
+      ]
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "installed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "required": [
+        "node",
+        "installed"
+      ]
+    },
+    "update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "compatible": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "migration": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "rollback": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "consent": {
+          "type": "boolean"
+        },
+        "healthy": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "node",
+        "from",
+        "to",
+        "compatible",
+        "migration",
+        "rollback",
+        "consent",
+        "healthy"
+      ]
+    },
+    "assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "hazard": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "safe_state": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "trust_boundary": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "policy": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "evidence": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "reviewer": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "member",
+        "hazard",
+        "safe_state",
+        "trust_boundary",
+        "policy",
+        "evidence",
+        "reviewer"
+      ]
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "purpose": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "controller": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "residency": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "consent": {
+          "type": "boolean"
+        },
+        "export": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "member",
+        "purpose",
+        "controller",
+        "retention_days",
+        "residency",
+        "consent",
+        "export"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "member": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "dataset": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "runtime": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "frame": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "precision": {
+          "enum": [
+            "fp16",
+            "fp32",
+            "int8"
+          ]
+        },
+        "confidence_ppm": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "threshold_ppm": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fallback": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "member",
+        "model",
+        "dataset",
+        "runtime",
+        "frame",
+        "shape",
+        "precision",
+        "confidence_ppm",
+        "threshold_ppm",
+        "fallback"
+      ]
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "publisher": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "namespace",
+        "publisher",
+        "contract",
+        "revision"
+      ]
+    },
+    "typeName": {
+      "oneOf": [
+        {
+          "enum": [
+            "bool",
+            "int8",
+            "int16",
+            "int32",
+            "int64",
+            "uint8",
+            "uint16",
+            "uint32",
+            "uint64",
+            "float16",
+            "float32",
+            "float64",
+            "string",
+            "bytes",
+            "timestamp",
+            "duration",
+            "void"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^@[A-Za-z_][A-Za-z0-9_]{0,95}$"
+        }
+      ]
+    },
+    "definition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "record"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                  },
+                  "type": {
+                    "$ref": "#/$defs/typeName"
+                  },
+                  "optional": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "optional"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "fields"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "variant"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                  },
+                  "type": {
+                    "$ref": "#/$defs/typeName"
+                  },
+                  "optional": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type",
+                  "optional"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "fields"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "enum"
+            },
+            "bits": {
+              "enum": [
+                8,
+                16,
+                32,
+                64
+              ]
+            },
+            "symbols": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "name",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "bits",
+            "symbols"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "flags"
+            },
+            "bits": {
+              "enum": [
+                8,
+                16,
+                32,
+                64
+              ]
+            },
+            "symbols": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "name",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "bits",
+            "symbols"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "array"
+            },
+            "element": {
+              "$ref": "#/$defs/typeName"
+            },
+            "bound": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "element",
+            "bound"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "sequence"
+            },
+            "element": {
+              "$ref": "#/$defs/typeName"
+            },
+            "bound": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "element",
+            "bound"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "optional"
+            },
+            "element": {
+              "$ref": "#/$defs/typeName"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "element"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "map"
+            },
+            "key": {
+              "$ref": "#/$defs/typeName"
+            },
+            "value": {
+              "$ref": "#/$defs/typeName"
+            },
+            "bound": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "key",
+            "value",
+            "bound"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "tensor"
+            },
+            "element": {
+              "$ref": "#/$defs/typeName"
+            },
+            "shape": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "minItems": 1
+            },
+            "layout": {
+              "enum": [
+                "row-major",
+                "column-major"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "element",
+            "shape",
+            "layout"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "fixed"
+            },
+            "storage": {
+              "$ref": "#/$defs/typeName"
+            },
+            "numerator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "rounding": {
+              "enum": [
+                "nearest-even",
+                "floor",
+                "reject"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "storage",
+            "numerator",
+            "denominator",
+            "offset",
+            "rounding"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+            },
+            "kind": {
+              "const": "opaque"
+            },
+            "mediaType": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "bound": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "mediaType",
+            "bound"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$id": "urn:oaif:bundle:6.0.0",
+  "x-oaif-profiles": {
+    "core": [],
+    "embedded": [
+      "contract"
+    ],
+    "automotive": [
+      "mapping"
+    ],
+    "realtime": [
+      "timing"
+    ],
+    "distributed": [
+      "service"
+    ],
+    "cloud": [
+      "service",
+      "privacy"
+    ],
+    "iot": [
+      "service",
+      "delivery"
+    ],
+    "hpc": [
+      "deployment",
+      "node"
+    ],
+    "ai": [
+      "model"
+    ],
+    "robotics": [
+      "timing",
+      "model"
+    ],
+    "simulation": [
+      "twin"
+    ],
+    "lifecycle": [
+      "inventory",
+      "package",
+      "update",
+      "node"
+    ],
+    "assurance": [
+      "assurance"
+    ],
+    "streaming": [
+      "delivery"
+    ],
+    "stateful": [
+      "machine"
+    ],
+    "privacy": [
+      "privacy"
+    ],
+    "energy": [
+      "power"
+    ],
+    "sessions": [
+      "session",
+      "service"
+    ]
+  },
+  "x-oaif-mappings": [
+    {
+      "id": "MAP-01",
+      "target": "SOME/IP",
+      "edition": "AUTOSAR R23-11",
+      "kind": "operation",
+      "syntax": "service-method",
+      "pattern": "^[0-9A-F]{4}:[0-7][0-9A-F]{3}$",
+      "example": "1234:0001",
+      "loss": "deadline",
+      "scope": "request/response IDs only",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-02",
+      "target": "SOME/IP-SD",
+      "edition": "AUTOSAR R23-11",
+      "kind": "event",
+      "syntax": "service-instance",
+      "pattern": "^[0-9A-F]{4}:[0-9A-F]{4}$",
+      "example": "1234:0002",
+      "loss": "authorization",
+      "scope": "service availability only",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-03",
+      "target": "CAN FD",
+      "edition": "ISO 11898-1:2015",
+      "kind": "property",
+      "syntax": "frame-bit-width",
+      "pattern": "^[0-9]{1,10}:[0-9]{1,3}:[0-9]{1,2}$",
+      "example": "291:0:16",
+      "loss": "identity",
+      "scope": "single unsigned Intel signal in 64 bytes",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-04",
+      "target": "LIN",
+      "edition": "2.2A",
+      "kind": "property",
+      "syntax": "frame-bit-width",
+      "pattern": "^[0-9]{1,10}:[0-9]{1,3}:[0-9]{1,2}$",
+      "example": "17:0:16",
+      "loss": "schedule",
+      "scope": "single unsigned Intel signal in 8 bytes",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-05",
+      "target": "DDS",
+      "edition": "OMG DDS 1.4",
+      "kind": "stream",
+      "syntax": "path",
+      "pattern": "^(/[A-Za-z_][A-Za-z0-9_.]*)+$",
+      "example": "/vehicle/speed",
+      "loss": "acknowledgement",
+      "scope": "topic name only",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-06",
+      "target": "DDS-XTypes",
+      "edition": "1.3",
+      "kind": "property",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "unit",
+      "scope": "type name only",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-07",
+      "target": "ROS 2",
+      "edition": "Jazzy",
+      "kind": "event",
+      "syntax": "path",
+      "pattern": "^(/[A-Za-z_][A-Za-z0-9_.]*)+$",
+      "example": "/vehicle/speed",
+      "loss": "lifecycle",
+      "scope": "absolute topic only",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-08",
+      "target": "UDS",
+      "edition": "ISO 14229-1:2020",
+      "kind": "property",
+      "syntax": "did",
+      "pattern": "^[0-9A-F]{4}$",
+      "example": "1234",
+      "loss": "session",
+      "scope": "read data identifier",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-09",
+      "target": "DoIP",
+      "edition": "ISO 13400-2:2019",
+      "kind": "operation",
+      "syntax": "did",
+      "pattern": "^[0-9A-F]{4}$",
+      "example": "1234",
+      "loss": "routing",
+      "scope": "logical address only",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-10",
+      "target": "VSS",
+      "edition": "4.0",
+      "kind": "property",
+      "syntax": "leaf",
+      "pattern": "^Vehicle\\.Speed$",
+      "example": "Vehicle.Speed",
+      "loss": "authorization",
+      "scope": "Vehicle.Speed read-only float32 km/h",
+      "inverse": "unique-leaf"
+    },
+    {
+      "id": "MAP-11",
+      "target": "OPC UA",
+      "edition": "1.05",
+      "kind": "property",
+      "syntax": "node",
+      "pattern": "^ns=[0-9]+;i=[0-9]+$",
+      "example": "ns=1;i=2",
+      "loss": "permissions",
+      "scope": "numeric namespace and identifier",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-12",
+      "target": "gRPC",
+      "edition": "proto3",
+      "kind": "operation",
+      "syntax": "path",
+      "pattern": "^(/[A-Za-z_][A-Za-z0-9_.]*)+$",
+      "example": "/vehicle/speed",
+      "loss": "deadline",
+      "scope": "unary method path",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-13",
+      "target": "AsyncAPI",
+      "edition": "3.0.0",
+      "kind": "event",
+      "syntax": "topic",
+      "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$",
+      "example": "vehicle/speed",
+      "loss": "delivery",
+      "scope": "publish channel",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-14",
+      "target": "GraphQL",
+      "edition": "October 2021",
+      "kind": "property",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "freshness",
+      "scope": "query field",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-15",
+      "target": "FMI",
+      "edition": "3.0.2",
+      "kind": "property",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "clock",
+      "scope": "variable name",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-16",
+      "target": "ASAM MDF",
+      "edition": "4.20",
+      "kind": "stream",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "clock",
+      "scope": "channel name",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-17",
+      "target": "AUTOSAR Classic",
+      "edition": "R23-11",
+      "kind": "property",
+      "syntax": "path",
+      "pattern": "^(/[A-Za-z_][A-Za-z0-9_.]*)+$",
+      "example": "/vehicle/speed",
+      "loss": "schedule",
+      "scope": "data element path",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-18",
+      "target": "AUTOSAR Adaptive",
+      "edition": "R23-11",
+      "kind": "operation",
+      "syntax": "path",
+      "pattern": "^(/[A-Za-z_][A-Za-z0-9_.]*)+$",
+      "example": "/vehicle/speed",
+      "loss": "discovery",
+      "scope": "method path",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-19",
+      "target": "Automotive Ethernet",
+      "edition": "IEEE 802.3-2022",
+      "kind": "event",
+      "syntax": "ether",
+      "pattern": "^88B[56]$",
+      "example": "88B5",
+      "loss": "latency",
+      "scope": "experimental EtherType",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-20",
+      "target": "uProtocol",
+      "edition": "1.0",
+      "kind": "event",
+      "syntax": "uri",
+      "pattern": "^//[a-z0-9.-]+/[0-9A-Fa-f]+/[0-9A-Fa-f]+/[89a-fA-F][0-9A-Fa-f]{3}$",
+      "example": "//example/1/1/8001",
+      "loss": "delivery",
+      "scope": "publish URI and payload identity",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-21",
+      "target": "Sparkplug",
+      "edition": "3.0.0",
+      "kind": "event",
+      "syntax": "topic",
+      "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$",
+      "example": "vehicle/speed",
+      "loss": "session",
+      "scope": "metric topic",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-22",
+      "target": "AMQP",
+      "edition": "1.0",
+      "kind": "event",
+      "syntax": "topic",
+      "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$",
+      "example": "vehicle/speed",
+      "loss": "delivery",
+      "scope": "routing key",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-23",
+      "target": "ASAM OSI",
+      "edition": "3.5.0",
+      "kind": "stream",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "frame",
+      "scope": "stream label",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-24",
+      "target": "DBC",
+      "edition": "OAIF DBC subset 1",
+      "kind": "property",
+      "syntax": "frame-bit-width",
+      "pattern": "^[0-9]{1,10}:[0-9]{1,3}:[0-9]{1,2}$",
+      "example": "291:0:16",
+      "loss": "multiplexing",
+      "scope": "single unsigned Intel signal in 8 bytes",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-25",
+      "target": "FIBEX",
+      "edition": "4.1.2",
+      "kind": "property",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "schedule",
+      "scope": "signal identifier",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-26",
+      "target": "CAN",
+      "edition": "OAIF CAN subset 1",
+      "kind": "property",
+      "syntax": "frame-bit-width",
+      "pattern": "^[0-9]{1,10}:[0-9]{1,3}:[0-9]{1,2}$",
+      "example": "291:0:16",
+      "loss": "identity",
+      "scope": "single unsigned Intel signal in 8 bytes",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-27",
+      "target": "OpenAPI",
+      "edition": "3.1.0",
+      "kind": "operation",
+      "syntax": "path",
+      "pattern": "^(/[A-Za-z_][A-Za-z0-9_.]*)+$",
+      "example": "/vehicle/speed",
+      "loss": "authorization",
+      "scope": "POST operation path",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-28",
+      "target": "MQTT",
+      "edition": "5.0",
+      "kind": "event",
+      "syntax": "topic",
+      "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$",
+      "example": "vehicle/speed",
+      "loss": "delivery",
+      "scope": "literal publish topic",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-29",
+      "target": "SHM",
+      "edition": "OAIF SHM subset 1",
+      "kind": "stream",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "ownership",
+      "scope": "region identity",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-30",
+      "target": "TSN",
+      "edition": "OAIF TSN subset 1",
+      "kind": "stream",
+      "syntax": "identifier",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "example": "Speed",
+      "loss": "schedule",
+      "scope": "stream identifier",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-31",
+      "target": "Protobuf",
+      "edition": "proto3",
+      "kind": "property",
+      "syntax": "field",
+      "pattern": "^[1-9][0-9]{0,8}$",
+      "example": "123",
+      "loss": "unit",
+      "scope": "scalar field number",
+      "inverse": "refuse"
+    },
+    {
+      "id": "MAP-32",
+      "target": "KUKSA",
+      "edition": "VAL v1",
+      "kind": "property",
+      "syntax": "leaf",
+      "pattern": "^Vehicle\\.Speed$",
+      "example": "Vehicle.Speed",
+      "loss": "authorization",
+      "scope": "Vehicle.Speed read-only float32 km/h",
+      "inverse": "unique-leaf"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "embedded"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "contract"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "automotive"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mapping"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "realtime"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "timing"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "distributed"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "service"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "cloud"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "service",
+          "privacy"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "iot"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "service",
+          "delivery"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "hpc"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "deployment",
+          "node"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "ai"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "robotics"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "timing",
+          "model"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "simulation"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "twin"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "lifecycle"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "inventory",
+          "package",
+          "update",
+          "node"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "assurance"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "assurance"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "streaming"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "delivery"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "stateful"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "machine"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "privacy"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "privacy"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "energy"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "power"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "sessions"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "session",
+          "service"
+        ]
+      }
+    }
+  ]
+}

@@ -20,7 +20,7 @@ def require(condition, reason):
 
 
 def exact(record, fields):
-    require(type(record) is dict and set(record) == set(fields), "invalid record fields")
+    require(type(record) is dict and set(record) == set(fields), f"record is {type(record).__name__}: invalid record fields; expected exactly the keys {sorted(fields)}")
 
 
 def identity(value):
@@ -37,17 +37,17 @@ def fingerprint(record):
 
 def unique(values, maximum=MAX_CAPABILITIES, minimum=0):
     require(type(values) is list and minimum <= len(values) <= maximum
-            and all(identity(v) for v in values), "invalid identity list")
-    require(len(set(values)) == len(values), "duplicate identity")
+            and all(identity(v) for v in values), f"identity list is {type(values).__name__} of {len(values) if type(values) is list else 0} entries: invalid identity list; expected {minimum}..{maximum} IDENTITY names")
+    require(len(set(values)) == len(values), f"identity list of {len(values)} names: duplicate identity; expected each name once")
     return set(values)
 
 
 def indexed(rows, limit):
-    require(type(rows) is list and 1 <= len(rows) <= limit, "invalid inventory size")
+    require(type(rows) is list and 1 <= len(rows) <= limit, f"inventory rows are {type(rows).__name__} of {len(rows) if type(rows) is list else 0}: invalid inventory size; expected a list of 1..{limit} rows")
     result = {}
     for row in rows:
-        require(type(row) is dict and identity(row.get("id")), "invalid inventory identity")
-        require(row["id"] not in result, "duplicate inventory identity")
+        require(type(row) is dict and identity(row.get("id")), f"inventory row is {type(row).__name__}: invalid inventory identity; expected an object whose id matches IDENTITY")
+        require(row["id"] not in result, f"inventory row id {row['id']}: duplicate inventory identity; expected each id once")
         result[row["id"]] = row
     return result
 
@@ -65,23 +65,23 @@ def validate_reference_topology(topology, catalog, *, expected_topology_sha256,
     exact(topology, ("schema", "id", "catalog_sha256", "ecus", "networks", "routes"))
     require(catalog["schema"] == "zarc.virtual-profile-catalog/1"
             and topology["schema"] == "zarc.reference-topology/1"
-            and identity(topology["id"]), "unsupported configuration schema")
+            and identity(topology["id"]), f"catalog.schema {catalog['schema']!r}, topology.schema {topology['schema']!r}, topology.id {topology['id']!r}: unsupported configuration schema; expected zarc.virtual-profile-catalog/1, zarc.reference-topology/1 and an IDENTITY topology id")
     require(digest(expected_catalog_sha256) and fingerprint(catalog) == expected_catalog_sha256
-            and topology["catalog_sha256"] == expected_catalog_sha256, "catalog identity mismatch")
+            and topology["catalog_sha256"] == expected_catalog_sha256, f"catalog fingerprint {fingerprint(catalog)}, topology.catalog_sha256 {topology['catalog_sha256']!r} against the pin {expected_catalog_sha256!r}: catalog identity mismatch; expected the pinned 64-hex fingerprint in both")
     require(digest(expected_topology_sha256) and fingerprint(topology) == expected_topology_sha256,
-            "topology identity mismatch")
+            f"topology fingerprint {fingerprint(topology)} against the pin {expected_topology_sha256!r}: topology identity mismatch; expected a 64-hex digest equal to the pinned fingerprint")
     protocols = unique(catalog["protocols"], minimum=1)
     profiles = indexed(catalog["profiles"], MAX_ECUS)
     for profile in profiles.values():
         exact(profile, ("id", "provider", "processor", "os", "target", "firmware_sha256",
                         "capabilities", "protocols", "route_pairs"))
         require(all(identity(profile[k]) for k in ("provider", "processor", "os", "target"))
-                and digest(profile["firmware_sha256"]), "invalid profile binding")
+                and digest(profile["firmware_sha256"]), f"profile {profile['id']}.provider/processor/os/target/firmware_sha256: invalid profile binding; expected an IDENTITY in each name and a 64-hex firmware_sha256")
         unique(profile["capabilities"], minimum=1)
         supported = unique(profile["protocols"])
-        require(supported <= protocols, "unallocated protocol")
+        require(supported <= protocols, f"profile {profile['id']} protocols {sorted(supported - protocols)}: unallocated protocol; expected only the catalog protocols {sorted(protocols)}")
         pairs = profile["route_pairs"]
-        require(type(pairs) is list and len(pairs) <= MAX_NETWORKS, "invalid route pairs")
+        require(type(pairs) is list and len(pairs) <= MAX_NETWORKS, f"profile {profile['id']}.route_pairs is {type(pairs).__name__} of {len(pairs) if type(pairs) is list else 0}: invalid route pairs; expected a list of at most {MAX_NETWORKS}")
         seen_pairs = set()
         for pair in pairs:
             require(type(pair) is list and len(pair) == 2 and all(identity(x) for x in pair)
@@ -91,17 +91,17 @@ def validate_reference_topology(topology, catalog, *, expected_topology_sha256,
     ecus = indexed(topology["ecus"], MAX_ECUS)
     for ecu in ecus.values():
         exact(ecu, ("id", "profile", "capabilities"))
-        require(identity(ecu["profile"]) and ecu["profile"] in profiles, "unallocated ECU profile")
+        require(identity(ecu["profile"]) and ecu["profile"] in profiles, f"ecu {ecu['id']}.profile {ecu['profile']!r}: unallocated ECU profile; expected an IDENTITY name of a catalog profile")
         profile = profiles[ecu["profile"]]
         require(unique(ecu["capabilities"], minimum=1) <= set(profile["capabilities"]),
-                "unsupported ECU capability")
+                f"ecu {ecu['id']}.capabilities outside profile {ecu['profile']}: unsupported ECU capability; expected a unique non-empty subset of {sorted(profile['capabilities'])}")
     networks = indexed(topology["networks"], MAX_NETWORKS)
     for network in networks.values():
         exact(network, ("id", "protocol", "members"))
         require(identity(network["protocol"]) and network["protocol"] in protocols,
-                "unallocated network protocol")
+                f"network {network['id']}.protocol {network['protocol']!r}: unallocated network protocol; expected an IDENTITY name of a catalog protocol")
         members = unique(network["members"], MAX_ECUS, minimum=2)
-        require(members <= set(ecus), "unknown network member")
+        require(members <= set(ecus), f"network {network['id']}.members outside the ECUs: unknown network member; expected 2..{MAX_ECUS} ids declared in topology.ecus")
         for member in members:
             require(network["protocol"] in profiles[ecus[member]["profile"]]["protocols"],
                     "ECU profile lacks network protocol")
@@ -110,13 +110,13 @@ def validate_reference_topology(topology, catalog, *, expected_topology_sha256,
         exact(route, ("id", "source", "destination", "networks", "gateways"))
         source, destination = route["source"], route["destination"]
         require(identity(source) and identity(destination) and source in ecus and destination in ecus
-                and source != destination, "invalid route endpoints")
+                and source != destination, f"route {route['id']}.source/destination {source!r}/{destination!r}: invalid route endpoints; expected two distinct ids declared in topology.ecus")
         chain, gateways = route["networks"], route["gateways"]
-        require(unique(chain, MAX_NETWORKS, minimum=1) <= set(networks), "unknown route network")
+        require(unique(chain, MAX_NETWORKS, minimum=1) <= set(networks), f"route {route['id']}.networks {chain!r}: unknown route network; expected 1..{MAX_NETWORKS} ids declared in topology.networks")
         require(unique(gateways, MAX_ECUS) <= set(ecus) and len(gateways) == len(chain) - 1
-                and source not in gateways and destination not in gateways, "invalid gateway chain")
+                and source not in gateways and destination not in gateways, f"route {route['id']}.gateways {gateways!r} for the chain {chain!r}: invalid gateway chain; expected ECUs of the topology, one fewer gateway than networks and neither endpoint a gateway")
         require(source in networks[chain[0]]["members"]
-                and destination in networks[chain[-1]]["members"], "unreachable route endpoint")
+                and destination in networks[chain[-1]]["members"], f"route {route['id']} chain {chain[0]!r}/{chain[-1]!r} members: unreachable route endpoint; expected the source on the first network and the destination on the last")
         for index, gateway in enumerate(gateways):
             left, right = networks[chain[index]], networks[chain[index + 1]]
             require(gateway in left["members"] and gateway in right["members"],

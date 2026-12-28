@@ -58,20 +58,25 @@ precedence = "override"
 SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream states no explicit copyright line at 932cdee7)"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Verbatim upstream copies of the OAIF 5.0.0 release this repository now consumes, vendored
+# Verbatim upstream copies of the OAIF 6.0.0 release this repository now consumes, vendored
 # through the single contract package. ZARC asserts no authorship of these bytes; their integrity
-# is fixed by two machine records, docs/upstream/oaif-5.0.0/VENDOR-MANIFEST.json for the
+# is fixed by two machine records, docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json for the
 # documentation mirror and src/engineering/integration/oaif/authority.json for the contract
-# payload, both pinned to source commit f449a2425 and verified by
-# engineering.tooling.verification.oaif5_vendor --check. This is a declared licence/provenance
+# payload, both pinned to source commit 8db91c4f0 and verified by
+# engineering.tooling.verification.oaif6_vendor --check. This is a declared licence/provenance
 # record, not a rights-clearance decision.
 [[annotations]]
 path = [
-  "docs/upstream/oaif-5.0.0/**",
+  "docs/upstream/oaif-6.0.0/**",
   "src/engineering/integration/oaif/contract/**",
 ]
 precedence = "override"
-SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream states no explicit copyright line at f449a2425)"
+# Measured, not inherited: the vendored payload carries upstream's own NOTICE, byte-identical
+# between f449a2425 and 8db91c4f0, which states "Copyright (c) ZARC Labs contributors." One of the
+# 140 vendored files declares a copyright line of its own (contract/LICENSE, the Apache text).
+# The 2.0.0 block above keeps the older wording and is left as recorded; it needs the same
+# measurement before its text changes.
+SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream NOTICE at 8db91c4f0: Copyright (c) ZARC Labs contributors)"
 SPDX-License-Identifier = "Apache-2.0"
 
 # Newly authored first-party licensing policy and its regression test.

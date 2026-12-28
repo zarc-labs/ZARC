@@ -2,7 +2,7 @@
 """Project pinned OAIF contract members onto the CAN FD / LIN bus plan ZARC actually encodes.
 
 This is the join between the contract and the one automotive stack this repository carries. OAIF
-5.0.0 ships the law but no runtime: `contract/bindings/projections.json` is classified **normative**
+6.0.0 ships the law but no runtime: `contract/bindings/projections.json` is classified **normative**
 in `governance/artifact-status.json`, and `governance/enforcement.json` marks `OAIF2-025` and
 `OAIF2-069` against its rows. Each row carries a real JSON Schema in `metadata_schema` plus the
 conformance cases it must satisfy, and `contract/conformance/projection-cases.json` publishes the

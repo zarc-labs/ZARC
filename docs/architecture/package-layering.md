@@ -38,12 +38,12 @@ in the absolute module import graph fail the gate.
 | `simulation` | `local_exchange` | 40 | `mutual debt` |
 | `simulation` | `platform` | 6 | `mutual debt` |
 | `simulation` | `services` | 7 | `downward` |
-| `tooling` | `integration` | 2 | `downward` |
+| `tooling` | `integration` | 5 | `downward` |
 | `tooling` | `local_exchange` | 28 | `downward` |
 | `tooling` | `pipeline` | 14 | `mutual debt` |
 | `tooling` | `platform` | 4 | `downward` |
 | `tooling` | `services` | 4 | `downward` |
-| `tooling` | `simulation` | 1 | `downward` |
+| `tooling` | `simulation` | 7 | `downward` |
 
 Acknowledged mutual pairs, recorded as debt rather than permission:
 

@@ -129,7 +129,7 @@ jobs:
       - name: Exercise signed qualification inputs
         # Signed-input regressions on the review path. The frozen OAIF 4 consumer suite this step
         # used to run with it was retired with `integration/oaif4/`; the offline reader contract now
-        # lives in tests/test_e02_oaif_contract_surface.py and tests/test_oaif5_conformance_corpus.py.
+        # lives in tests/test_e02_oaif_contract_surface.py and tests/test_oaif6_conformance_corpus.py.
         run: python3 -m unittest -v tests.engineering_services.test_qualification_review
       - name: Verify architecture package consistency
         run: python3 -m engineering architecture verify

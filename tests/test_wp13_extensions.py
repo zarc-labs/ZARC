@@ -6,7 +6,7 @@ Mandate 7(e). The expected dispositions are read from the pinned corpus itself, 
 with `mandatory: BLOCKED` and `informational: PRESERVED`, and `authority.json` plus the corpus
 digests pin those bytes (re-checked here through `conformance.verify_pinned_bytes`). The product
 path exercised is `contracts.validate_declaration` -> `model.interface_findings`, the same route
-the semantic cases score. Candidate posture unchanged: OAIF 5.0.0 stays `CANDIDATE_INTEGRATION`;
+the semantic cases score. Candidate posture unchanged: OAIF 6.0.0 stays `CANDIDATE_INTEGRATION`;
 nothing here admits an extension or the release.
 """
 from __future__ import annotations

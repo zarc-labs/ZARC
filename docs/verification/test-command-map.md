@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 652 |
-| of those, under `tests/` | 606 |
+| `test_*.py` files in the tree | 669 |
+| of those, under `tests/` | 623 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 284 |
-| suites whose only command is the aggregate Python campaign | 264 |
+| suites reached by exactly one command | 299 |
+| suites whose only command is the aggregate Python campaign | 279 |
 | suites with no CI command | 1 |
-| CI source files parsed | 131 |
+| CI source files parsed | 132 |
 
 ## How discovery is rooted
 
@@ -38,7 +38,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/engineering_services` | 47 | 47 | 0 |
 | `tests/local_exchange` | 47 | 47 | 0 |
 | `tests/platform` | 101 | 7 | 94 |
-| `tests/simulation` | 182 | 182 | 0 |
+| `tests/simulation` | 184 | 184 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 1 | 0 |
@@ -135,6 +135,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_e04_project_identity.py` | 1 | 0 | 1 |
 | `tests/test_e06_lifecycle_campaign.py` | 1 | 0 | 1 |
 | `tests/test_e07_reference_host.py` | 1 | 0 | 1 |
+| `tests/test_edition6_candidate.py` | 1 | 0 | 1 |
 | `tests/test_execution_benchmark_report.py` | 1 | 0 | 1 |
 | `tests/test_execution_evidence.py` | 1 | 0 | 1 |
 | `tests/test_experience_browser.py` | 1 | 0 | 1 |
@@ -144,6 +145,15 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_gate_diagnostics.py` | 1 | 0 | 1 |
 | `tests/test_gate_restoration.py` | 1 | 0 | 1 |
 | `tests/test_generate_test_command_map.py` | 1 | 0 | 1 |
+| `tests/test_genesis_capture.py` | 1 | 0 | 1 |
+| `tests/test_genesis_command_surface.py` | 1 | 0 | 1 |
+| `tests/test_genesis_deployment.py` | 1 | 0 | 1 |
+| `tests/test_genesis_diagnostics.py` | 1 | 0 | 1 |
+| `tests/test_genesis_network_launch.py` | 1 | 0 | 1 |
+| `tests/test_genesis_network_session.py` | 1 | 0 | 1 |
+| `tests/test_genesis_refusal_texts.py` | 1 | 0 | 1 |
+| `tests/test_genesis_scenario.py` | 1 | 0 | 1 |
+| `tests/test_genesis_virtual_replacement.py` | 1 | 0 | 1 |
 | `tests/test_governance_review.py` | 1 | 0 | 1 |
 | `tests/test_h0_reconciliation.py` | 1 | 0 | 1 |
 | `tests/test_header_status_surface.py` | 1 | 1 | 0 |
@@ -173,7 +183,10 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_need_review.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_binding_catalog_accounting.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_legacy_token_adjudication.py` | 1 | 1 | 0 |
-| `tests/test_oaif5_conformance_corpus.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_conformance_corpus.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_data_projection.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_health_stream.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_peer_session.py` | 1 | 0 | 1 |
 | `tests/test_oaif_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
 | `tests/test_oaif_model_field_tables.py` | 1 | 0 | 1 |
@@ -184,6 +197,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_outreach_gate.py` | 1 | 1 | 0 |
 | `tests/test_overview_claims.py` | 1 | 0 | 1 |
 | `tests/test_owner_decisions.py` | 1 | 1 | 0 |
+| `tests/test_p01_interactive.py` | 1 | 0 | 1 |
 | `tests/test_package_layering.py` | 1 | 1 | 0 |
 | `tests/test_physical_sourcing_inventory.py` | 1 | 1 | 0 |
 | `tests/test_portal_claims.py` | 1 | 1 | 0 |
@@ -262,6 +276,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_wp13_extensions.py` | 1 | 0 | 1 |
 | `tests/test_wp13_gate_scoring.py` | 1 | 0 | 1 |
 | `tests/test_wp13_matrix_gate.py` | 1 | 0 | 1 |
+| `tests/test_wp13_paired_admission.py` | 1 | 0 | 1 |
 | `tests/test_wp13_review_values.py` | 1 | 0 | 1 |
 | `tests/test_wp13_semantic_cases.py` | 1 | 0 | 1 |
 | `tests/test_wp13_session_replay.py` | 1 | 0 | 1 |

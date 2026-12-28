@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The pinned OAIF 5.0.0 corpus is scored from this repository's own bytes.
+"""The pinned OAIF 6.0.0 corpus is scored from this repository's own bytes.
 
 Successor to the sibling-checkout observation in `tests/test_oaif2_conformance_corpus.py`, which
 could only run where a neighbouring OAIF clone happened to exist. These tests read the vendored
@@ -27,22 +27,22 @@ from engineering.integration.oaif.canonical import InvalidContract  # noqa: E402
 
 class VendoredCorpusTests(unittest.TestCase):
     def test_authority_matches_the_pinned_release(self) -> None:
-        """Every vendored byte still hashes to what the pin recorded for upstream `f449a242`."""
+        """Every vendored byte still hashes to what the pin recorded for upstream `8db91c4f0`."""
         self.assertEqual(C.verify_pinned_bytes(), [])
 
     def test_the_edition_axes_are_kept_distinct(self) -> None:
-        """Release 5.0.0, interface format `oaif/3.0.0`, canonicalisation profile version 4.0.0.
+        """Release 6.0.0, interface format `oaif/3.0.0`, canonicalisation profile version 4.0.0.
 
-        These three numbers are independent identities and a bulk "make it 5.0.0" edit would
+        These three numbers are independent identities and a bulk "make it 6.0.0" edit would
         falsify two of them. `specification/core.md` declares the interface format literally.
         """
         record = C.authority()
-        self.assertEqual(record["release"], "5.0.0")
+        self.assertEqual(record["release"], "6.0.0")
         self.assertEqual(record["format"], "oaif/3.0.0")
         self.assertEqual(record["profile_version"], "4.0.0")
         self.assertEqual(record["profile"], "oaif-canonical-json/1")
-        self.assertEqual(record["source_commit"], "f449a24253748631d7f4e4328a13a9897238bc16")
-        self.assertEqual(record["source_tree"], "0209f4d6e6722ae3fb5472566213f774213a2fc6")
+        self.assertEqual(record["source_commit"], "8db91c4f068f02be5e23f890462ee686e042eb05")
+        self.assertEqual(record["source_tree"], "2118c0bc6ff61712f27c89dd71e4e1429db40672")
         self.assertEqual(record["canonicalization_rules"], C.NORMALIZATION_RULES)
 
     def test_declared_ceilings_come_from_the_pinned_specification(self) -> None:

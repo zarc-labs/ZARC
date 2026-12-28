@@ -34,9 +34,10 @@ C = importlib.import_module("engineering.integration.oaif.conformance")
 
 CONTRACT = REPO / "src" / "engineering" / "integration" / "oaif" / "contract"
 R1_DIGEST = "496316193dac6dbb886ddeeb39a16c6898bb10b45c52f14c8d3ed0146c844314"
-#: Executed contract documents the strict readers accept as objects (the 3 top-level JSON arrays
-#: are case lists, censused in tests/test_oaif_canonical_core.py:108-110).
-CORPUS_DOCUMENT_COUNT = 90
+#: Executed contract documents the strict readers accept as objects (the 6 top-level JSON arrays
+#: are case lists, censused in tests/test_oaif_canonical_core.py:119-122). At 6.0.0 the three
+#: `edition6/` case corpora join the three `conformance/*-cases.json` siblings already listed.
+CORPUS_DOCUMENT_COUNT = 96
 
 # --- hand-authored equivalence fixture (WP13, license-cleared by the lane header) -------------
 # The same declaration spelled in the restricted-YAML and strict-JSON forms the pinned read
@@ -159,7 +160,7 @@ class CliFromForeignDirectoryTests(unittest.TestCase):
             self.assertIn("CONTRACT_REVIEW_CANDIDATE", text,
                           "the candidate posture must survive the command surface")
             self.assertIn("oaif/3.0.0", text, "the interface token must stay as declared")
-            self.assertIn("release      5.0.0", text)
+            self.assertIn("release      6.0.0", text)
             for marker in ("cutover      NOT_AUTHORIZED", "admission    NOT_APPROVED",
                            "rights       NOT_RECORDED"):
                 self.assertIn(marker, text, "a refusal marker vanished from the command output")

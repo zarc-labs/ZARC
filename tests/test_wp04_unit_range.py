@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """WP04 unit/range dependency pins for named scalars, properties, events and streams.
 
-`specification/core.md` (pinned 5.0.0 bytes, line 66 and the OAIF2-084-adjacent value rules)
+`specification/core.md` (pinned 6.0.0 bytes, line 66 and the OAIF2-084-adjacent value rules)
 states: a declared unit MUST be paired with an explicit inclusive range bound; a member may
 inherit both unit and range from a named scalar; a locally stated unit requires a local range and
 must match any inherited unit; a local range may narrow or equal but never widen the inherited

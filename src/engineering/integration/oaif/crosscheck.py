@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Independent recomputation over the pinned OAIF 5.0.0 contract release.
+"""Independent recomputation over the pinned OAIF 6.0.0 contract release.
 
 The release publishes schemas, examples and a conformance corpus. This module refuses to take
 any of that on trust and re-derives what it can with ZARC's own restricted reader:

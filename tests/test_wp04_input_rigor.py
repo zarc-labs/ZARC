@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
-"""WP04 input-rigor pins: the guards ZARC claims on pinned OAIF 5.0.0 contract bytes.
+"""WP04 input-rigor pins: the guards ZARC claims on pinned OAIF 6.0.0 contract bytes.
 
 The upstream conformance corpus proves the strict-JSON leg of the read dialect (OAIF-REF-001..013
-are scored by `tests/test_oaif5_conformance_corpus.py`). The restricted-YAML leg, the byte and
+are scored by `tests/test_oaif6_conformance_corpus.py`). The restricted-YAML leg, the byte and
 depth ceilings applied through `load_document`, the format-token refusal, the projection shape
 guards, the reference/cycle and pin obligations, and the mandatory-extension and opaque-extension
 behaviour had no direct assertion anywhere in `tests/`. These are that pin set. Every document
 built inline here is a labelled fixture; every pinned expectation is re-derived from the vendored
-5.0.0 bytes or the specification's declared ceilings. Each guard names the one assertion below
+6.0.0 bytes or the specification's declared ceilings. Each guard names the one assertion below
 that turns red when the guard is removed.
 
-Status posture: nothing here is an admission, approval or qualification. The 5.0.0 path stays an
+Status posture: nothing here is an admission, approval or qualification. The 6.0.0 path stays an
 explicitly selected review candidate (`CANDIDATE_INTEGRATION`).
 """
 from __future__ import annotations
@@ -122,7 +122,7 @@ class FormatTokenAndShapeTests(unittest.TestCase):
         self.assertIn("unmapped format token", str(caught.exception))  # RED guard: FORMAT_KINDS map
 
     def test_declared_interface_token_is_the_pinned_grammar_identity(self):
-        # The 5.0.0 interface grammar is `oaif/3.0.0`; a bulk rename would break this.
+        # The 6.0.0 interface grammar is still `oaif/3.0.0`; a bulk rename would break this.
         self.assertEqual(contracts.kind_of(_document()), "interface")
 
     def test_unknown_top_level_field_is_refused(self):
@@ -276,7 +276,7 @@ class ExtensionBehaviourTests(unittest.TestCase):
 class CandidateSelectionTests(unittest.TestCase):
     def test_the_pinned_path_stays_an_explicit_review_candidate(self):
         record = authority.authority()
-        self.assertEqual(record.release, "5.0.0")
+        self.assertEqual(record.release, "6.0.0")
         self.assertEqual(record.status, "CANDIDATE_INTEGRATION")
         self.assertEqual(record.authorization["release_authorization"], "NOT_GRANTED")
 

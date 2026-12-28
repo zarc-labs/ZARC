@@ -29,7 +29,7 @@ from engineering.integration.oaif.validate import (ANNOTATION_KEYWORDS, SUPPORTE
                                         schema_keywords, validate)
 
 ROOT = Path(__file__).resolve().parents[1]
-#: The schema directory of the single vendored payload (`authority.json` release 5.0.0).
+#: The schema directory of the single vendored payload (`authority.json` release 6.0.0).
 SCHEMA_DIR = authority.CONTRACT / "schemas"
 #: Measured from the tree: `ls src/engineering/integration/oaif/contract/schemas/*.schema.json`
 #: is 11 files (`baseline, binding-catalog, binding, composition, interface, profiles,
@@ -39,7 +39,7 @@ SCHEMA_DIR = authority.CONTRACT / "schemas"
 EXPECTED_SCHEMA_FILES = 11
 #: The applicator keywords whose implementation this gate exists to keep honest.
 APPLICATOR_KEYWORDS = frozenset({"allOf", "anyOf", "oneOf", "if", "then", "else", "not"})
-#: Measured with `schema_keywords` over every pinned schema of the 5.0.0 payload: these three
+#: Measured with `schema_keywords` over every pinned schema of the 6.0.0 payload: these three
 #: families are the ones that use an applicator, so they are the ones that refused to load before
 #: the applicators existed. `binding-catalog` carries the `allOf`/`if`/`then`/`else`/`not` block,
 #: `interface` the `allOf`/`if`/`then`/`oneOf` block, `value` an `oneOf`.
@@ -221,9 +221,9 @@ class PinnedSchemaGateTests(unittest.TestCase):
         # extension members the vendored bytes actually declare, and no others. An unused member
         # of `UPSTREAM_EXTENSION_KEYWORDS` fails here as loudly as an undeclared one.
         self.assertEqual(outside_subset, set(UPSTREAM_EXTENSION_KEYWORDS), sorted(outside_subset))
-        # Families that refused to load before the applicators existed. Measured on the 5.0.0
+        # Families that refused to load before the applicators existed. Measured on the 6.0.0
         # payload rather than inherited from the deleted 2.0.0 candidate tree, whose equivalent
-        # set named `qualification.schema.json` -- a schema 5.0.0 does not publish.
+        # set named `qualification.schema.json` -- a schema 6.0.0 does not publish.
         for name in APPLICATOR_FAMILIES:
             self.assertIn(name, loaded)
         self.assertEqual(applicator_families, set(APPLICATOR_FAMILIES), sorted(applicator_families))
@@ -240,8 +240,8 @@ class PinnedSchemaGateTests(unittest.TestCase):
 
     def test_the_authority_pin_still_verifies_end_to_end(self):
         # Widening the subset must not have changed a single verdict on the pinned
-        # documents: the crosscheck recomputes 90 artifact digests over the 124 paths
-        # `authority.json` pins (102 of them executed), structurally validates the 19 documents
+        # documents: the crosscheck recomputes 96 artifact digests over the 138 paths
+        # `authority.json` pins (111 of them executed), structurally validates the 19 documents
         # that are schema-bearing, and re-runs the 19 interface-semantics checks.
         payload = crosscheck()
         self.assertEqual(payload["status"], "PASS",
@@ -251,13 +251,13 @@ class PinnedSchemaGateTests(unittest.TestCase):
         self.assertEqual(payload["semantic"]["findings"], {}, payload["semantic"])
         self.assertEqual(payload["structural"]["checked"], 19, payload["structural"])
         self.assertEqual(payload["semantic"]["checked"], 19, payload["semantic"])
-        self.assertEqual(payload["digests"]["checked"], 90, payload["digests"])
+        self.assertEqual(payload["digests"]["checked"], 96, payload["digests"])
         self.assertEqual(payload["diverged"], [], payload["diverged"])
         self.assertEqual(payload["unresolved"], [], payload["unresolved"])
         artifacts = payload["artifacts"]
-        self.assertEqual(artifacts["pinned"], 124, artifacts)
+        self.assertEqual(artifacts["pinned"], 138, artifacts)
         self.assertEqual(artifacts["verified"], artifacts["pinned"], artifacts)
-        self.assertEqual(artifacts["executed"], 102, artifacts)
+        self.assertEqual(artifacts["executed"], 111, artifacts)
         self.assertEqual(artifacts["not_shipped"], 0, artifacts)
         self.assertEqual(artifacts["unresolved"], 0, artifacts)
         # The schema families this gate walks are the families the crosscheck hashed: the census

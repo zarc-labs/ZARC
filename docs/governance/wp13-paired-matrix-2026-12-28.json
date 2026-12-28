@@ -7,7 +7,7 @@
       "disposition": "DONE",
       "existing": [
         "tests/test_e01_contract_parity.py:179",
-        "tests/test_oaif_canonical_core.py:492"
+        "tests/test_oaif_canonical_core.py:508"
       ],
       "hosted_job": "python3 -m unittest -v tests.test_wp13_export_reimport, wired into the hosted smoke leg at .github/workflows/smoke-test.yml:40 beside the other six wp13 suites and this matrix gate (workflow blob f919c17beb4afde5); sibling corpus suites already run in the verify-architecture consumer-contract legs.",
       "implementing": [
@@ -19,8 +19,8 @@
       "scenario": "ZARC export -> Studio import -> unchanged re-export -> same canonical bytes, digest, member identity, exact values, semantic state",
       "test": [
         "tests/test_wp13_evolution_cases.py:119",
-        "tests/test_wp13_export_reimport.py:69",
-        "tests/test_wp13_export_reimport.py:82"
+        "tests/test_wp13_export_reimport.py:70",
+        "tests/test_wp13_export_reimport.py:83"
       ],
       "hosted_citations": [],
       "hosted_job_prior_2026_12_28": "python -m unittest -v tests.test_wp13_export_reimport (invocation to be wired by integration; sibling corpus suites already run in the verify-architecture consumer-contract legs)"
@@ -66,9 +66,9 @@
     "c": {
       "disposition": "DONE",
       "existing": [
-        "tests/test_oaif5_conformance_corpus.py:65",
-        "tests/test_oaif_canonical_core.py:599",
-        "tests/test_oaif_canonical_core.py:627"
+        "tests/test_oaif6_conformance_corpus.py:65",
+        "tests/test_oaif_canonical_core.py:615",
+        "tests/test_oaif_canonical_core.py:643"
       ],
       "hosted_job": "python -m unittest -v tests.test_wp13_export_reimport",
       "implementing": [
@@ -79,7 +79,7 @@
       "missing_evidence": [],
       "scenario": "YAML and JSON forms, non-ASCII keys, exact tokens: agreed canonical output for equivalent declarations",
       "test": [
-        "tests/test_wp13_export_reimport.py:103",
+        "tests/test_wp13_export_reimport.py:104",
         "tests/test_wp13_semantic_cases.py:137"
       ],
       "hosted_citations": []
@@ -87,9 +87,9 @@
     "d": {
       "disposition": "DONE",
       "existing": [
-        "tests/test_oaif5_conformance_corpus.py:81",
-        "tests/test_oaif_canonical_core.py:295",
-        "tests/test_oaif_canonical_core.py:366"
+        "tests/test_oaif6_conformance_corpus.py:81",
+        "tests/test_oaif_canonical_core.py:311",
+        "tests/test_oaif_canonical_core.py:382"
       ],
       "hosted_job": "python -m unittest -v tests.test_wp13_export_reimport tests.test_wp13_extensions",
       "implementing": [
@@ -100,8 +100,8 @@
       "missing_evidence": [],
       "scenario": "Duplicate/unknown/malformed/oversize/unresolved input: both refuse at the intended rule with no partial state",
       "test": [
-        "tests/test_wp13_export_reimport.py:113",
-        "tests/test_wp13_export_reimport.py:126",
+        "tests/test_wp13_export_reimport.py:114",
+        "tests/test_wp13_export_reimport.py:127",
         "tests/test_wp13_extensions.py:92",
         "tests/test_wp13_semantic_cases.py:121",
         "tests/test_wp13_session_replay.py:99"
@@ -155,7 +155,7 @@
     "g": {
       "disposition": "DONE",
       "existing": [
-        "tests/test_oaif_canonical_core.py:108"
+        "tests/test_oaif_canonical_core.py:119"
       ],
       "hosted_job": "python -m unittest -v tests.test_wp13_evolution_cases",
       "implementing": [
@@ -275,7 +275,7 @@
       ],
       "scenario": "Interrupted migration, reopen, rollback, repeat import: original restored byte-for-byte, no duplicates or silent loss",
       "test": [
-        "tests/test_wp13_export_reimport.py:69",
+        "tests/test_wp13_export_reimport.py:70",
         "tests/test_wp13_semantic_cases.py:121"
       ],
       "hosted_citations": [
@@ -303,19 +303,19 @@
         "tests/local_exchange/test_customer_builds.py:22",
         "tests/test_distribution_packaging.py:422",
         "tests/test_distribution_packaging.py:499",
-        "tests/test_oaif5_conformance_corpus.py:141"
+        "tests/test_oaif6_conformance_corpus.py:141"
       ],
       "hosted_job": "verify-distribution-packaging plus python -m unittest -v tests.test_wp13_export_reimport",
       "implementing": [
         "src/engineering/cli.py:236",
-        "src/engineering/integration/oaif/authority.py:397"
+        "src/engineering/integration/oaif/authority.py:398"
       ],
-      "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory, and the disconnected limb is decided structurally by test_no_sibling_checkout_is_read (tests/test_oaif5_conformance_corpus.py:141) rather than by a network-disabled runner. The installed-distribution limb is now hosted: the venv's top-level packages are symlinked over src/, so the step compares resolved real paths against site-packages and refuses otherwise -- module.__file__ alone would name the link and pass a broken swap. The smoke-test / smoke does_not_prove cite below is revision-scoped to 6c18769b2 and is superseded by the cd61884f4 citations, not by this file's prose.",
+      "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory, and the disconnected limb is decided structurally by test_no_sibling_checkout_is_read (tests/test_oaif6_conformance_corpus.py:141) rather than by a network-disabled runner. The installed-distribution limb is now hosted: the venv's top-level packages are symlinked over src/, so the step compares resolved real paths against site-packages and refuses otherwise -- module.__file__ alone would name the link and pass a broken swap. The smoke-test / smoke does_not_prove cite below is revision-scoped to 6c18769b2 and is superseded by the cd61884f4 citations, not by this file's prose.",
       "missing_evidence": [],
       "scenario": "Installed distributions and disconnected operation: no implicit source checkout, no undeclared runtime network dependency, no missing resources",
       "test": [
-        "tests/test_wp13_export_reimport.py:153",
-        "tests/test_wp13_export_reimport.py:167"
+        "tests/test_wp13_export_reimport.py:154",
+        "tests/test_wp13_export_reimport.py:168"
       ],
       "hosted_citations": [
         {
@@ -496,7 +496,7 @@
       "from": "PARTIAL",
       "to": "PARTIAL",
       "reason": "Gap halved, not closed. A hosted leg installing the built wheel on the declared Python floor is green at 6c18769b2 (run 52214315830), so the \"no installed-distribution leg\" premise is wrong as written. What remains is precise: the wp13 suites run from the checkout under PYTHONPATH=src, not against the installed package, and the lab-image entrypoint step was skipped in the same run. A skipped result is not a pass, so the row stays PARTIAL.",
-      "evidence": "job names of run 52214315830; smoke-test.yml runs the suites with PYTHONPATH pointing at src/, and tests/test_wp13_export_reimport.py:147 builds a subprocess environment from the checkout rather than from site-packages.",
+      "evidence": "job names of run 52214315830; smoke-test.yml runs the suites with PYTHONPATH pointing at src/, and tests/test_wp13_export_reimport.py:148 builds a subprocess environment from the checkout rather than from site-packages.",
       "prior": {
         "disposition": "PARTIAL",
         "missing_evidence": "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
@@ -666,5 +666,43 @@
     "repaired_at": "963538f5",
     "pull_request": "1726",
     "note": "Every DONE row is a statement that the scenario is DECIDED by executed tests in this repository, and each row names its invocation. It is not a claim that a hosted leg is green. Re-measured at the current merged main c4c496cfd: consolidated run 52239899612 carries these two red legs (90 jobs green at the time of reading, two still running), and both trace to ONE new cause -- the every-file review register still records .github/workflows/verify-distribution-packaging.yml as b6c437fb2defc454b9b77fe0df1f4961a60a9420 and docs/governance/automation-surface-pin-register.json as 6f47eebba5da4ad4fc7ea6f8974b14313bb127cb, while the tree has 085f8e80e6471f3bbb579408208768ab697fddde and 8765eede0d428aac7b88610ddeb7b7be02a6f7d5. The packaging lane re-published the automation-surface register but not this one; verify-architecture fails its register-currency step outright and native-review's full Python discovery executes the same module, so one stale register is two red legs. `repaired_at` 963538f5 / pull_request 1726 continue to name the revision and PR that repaired the two EARLIER causes at 6c18769b2 (a `;`-joined PYTHONPATH that resolves only on Windows, and a surface pin derived from a CRLF working copy); they are NOT a claim about this cause. The re-publish that closes it is the last commit of PR 1741, and its revision cannot be written here before it exists -- the green claim stays withheld until a consolidated run at a revision carrying it completes green and is cited here by id."
+  },
+  "hosted_verdict_re_measured_2026-12-28": {
+    "predicate": "gh api against the live remote, read 2026-12-28. The census counts job conclusions; a skipped leg is reported separately and is never counted as a pass.",
+    "zarc_main": "a2d177c93cf57cd5866887d4f11a8064a9596e71",
+    "zarc_main_tree": "3b6a3dfe95596c08a9c3c35ec2f28633e4aa31f0",
+    "consolidated_run": "52246010834",
+    "run_workflow": "Consolidated main verification",
+    "run_event": "push",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "job_census": {
+      "success": 94,
+      "skipped": 1,
+      "non_green": 0
+    },
+    "relationship_to_the_record_above": "The hosted_verdict block describes merged_main c4c496cfd and run 52239899612 with two named red legs. That revision is no longer main. This block does NOT retroactively declare those two legs green at c4c496cfd and does not edit them: it states the aggregate census at the CURRENT main only. The red-leg names are preserved above as the historical measurement they were.",
+    "what_this_does_not_change": "No row disposition in this file moves because of this block. A green aggregate verdict at main is not a paired executed leg for rows b, j or k.",
+    "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+    "review_status": "NOT_RECORDED"
+  },
+  "studio_pair_re_measured_2026-12-28": {
+    "predicate": "measured in a ZARC-Studio clone plus gh api, 2026-12-28",
+    "superseded_studio_record_revision": "a988b97a9",
+    "current_zarc_studio_pin": "f1ff007bb31354c398714768579092df163f0e46",
+    "studio_main": "f1ff007bb31354c398714768579092df163f0e46",
+    "studio_main_tree": "76c285d227af27fcbaf1ffb7b19c31052b591c42",
+    "studio_consolidated_run": "52258057743",
+    "studio_run_status": "completed/success",
+    "studio_job_census": {
+      "success": 29,
+      "skipped": 1,
+      "non_green": 0
+    },
+    "significance_for_row_b": "Studio main now carries both halves of the WP13 pair in one revision: the paired declaration author and the ZARC admission reader. ZARC's pin points at that revision, and .github/scripts/verify_studio_pin_green.py --mode enforce reports GREEN_VERIFIED with child_count=24. This is why the pair is now certifiable as a pair; it is not a closed row.",
+    "row_b_remains": "PARTIAL. No hosted leg yet runs Studio author -> admission_envelope -> Studio reader over one pair in a single run. The retained-evidence gap is carried by tools/paired_native.py in the pinned Studio revision, which emits requirement_acceptance \"NOT RUN\" at :96 and :145 of its own output. A dated correction elsewhere in this campaign withdraws an earlier claim that verify-studio-paired-native.yml asserts those literals at :51: that workflow contains zero NOT RUN literals, and the file's own citation in this register is at :82.",
+    "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+    "review_status": "NOT_RECORDED"
   }
 }

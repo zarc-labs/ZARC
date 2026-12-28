@@ -184,7 +184,7 @@ class BoundedProcessTests(unittest.TestCase):
         "tooling/verification/migration_references.py": 1,
         "tooling/verification/oaif200_reference_sweep.py": 1,
         "tooling/verification/oaif200_token_census.py": 1,
-        "tooling/verification/oaif5_vendor.py": 5,
+        "tooling/verification/oaif6_vendor.py": 5,
         "tooling/verification/source_quality.py": 1,
         "tooling/verification/verify_source_syntax.py": 1,
     }
@@ -199,6 +199,10 @@ class BoundedProcessTests(unittest.TestCase):
         "simulation/native_ecu_live.py": 1,            # terminate + wait(timeout=3), then kill
         "simulation/p01_demo.py": 1,                   # poll loop against self.timeout deadline
         "simulation/p01_project_build.py": 1,          # wait(timeout=remaining)
+        "simulation/genesis_live_provider.py": 1,      # _cleanup: terminate then wait(timeout=20),
+                                                       # TimeoutExpired raises rather than passing
+        "simulation/genesis_virtual_replacement.py": 1, # wait(timeout=20), then terminate + wait(20)
+        "simulation/p01_interactive.py": 1,            # stop: wait(timeout=30); _fail calls _cleanup
         "tooling/publication/check_terminology.py": 1,  # __exit__ calls wait() with NO timeout: measured debt
     }
 

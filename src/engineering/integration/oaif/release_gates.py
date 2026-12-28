@@ -2,7 +2,7 @@
 """Score the two published legs that the declaration path cannot reach.
 
 `contracts.validate_declaration` is the admission route for a *contract declaration*: an
-interface, value, binding, binding-catalog, composition or review-payload document. The OAIF 5.0.0
+interface, value, binding, binding-catalog, composition or review-payload document. The OAIF 6.0.0
 corpus also carries a release-gate record under the format token
 ``oaif.contract-release/1``, and its own binding scenarios turn on whether the contract a binding
 pins is the contract that was reviewed. Neither question is a declaration-kind question, so neither
@@ -64,7 +64,7 @@ def release_gate_review(document: Any, *, auth_record: auth.Authority | None = N
     gates = document.get("gates") if isinstance(document, Mapping) else None
     gates = dict(gates) if isinstance(gates, Mapping) else {}
     return {
-        "schema": "zarc.oaif5-release-gate-review/1",
+        "schema": "zarc.oaif6-release-gate-review/1",
         "format": document.get("format") if isinstance(document, Mapping) else None,
         "record_status": document.get("status") if isinstance(document, Mapping) else None,
         "design_baseline_freeze": gates.get("design_baseline_freeze"),

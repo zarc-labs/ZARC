@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Golden and negative vectors for the OAIF 5.0.0 canonical core.
+"""Golden and negative vectors for the OAIF 6.0.0 canonical core.
 
 The authority record pins upstream's own byte digests *and* its own git blob ids, so agreement
 here is evidence that ZARC reads the frozen contract the same way OAIF publishes it, not that the
@@ -10,7 +10,7 @@ That authority API is retired: `engineering.integration.oaif.authority` now reso
 `authority.json` and the digested `contract/` tree beside it, with no root, cache, sibling or
 fetch knob, so every differential leg below runs from vendored bytes alone.
 
-Posture, stated because it is the gate: nothing here asserts that 5.0.0 is authorised for
+Posture, stated because it is the gate: nothing here asserts that 6.0.0 is authorised for
 anything. `test_the_record_states_no_authorization` and `test_the_gates_are_verbatim_upstream_*`
 are the legs that would fire if the record were edited toward an approval, and
 `test_tampering_a_disposition_is_refused_as_drift` keeps that true of a *doctored* copy too.
@@ -18,7 +18,7 @@ are the legs that would fire if the record were edited toward an approval, and
 Retired with the 2.0.0 subject they measured, and where the claim now lives instead:
 
 * ``test_fetch_actually_fetches_the_pinned_revision_through_the_runner`` and
-  ``test_a_failed_fetch_is_never_an_acceptance`` -- 5.0.0 has no fetch path, so there is no runner
+  ``test_a_failed_fetch_is_never_an_acceptance`` -- 6.0.0 has no fetch path, so there is no runner
   to inject. ``authority.py`` imports no `subprocess`/`urllib`/`socket` and reads no `os.environ`,
   and `resolve`/`artifact_bytes`/`document` reject `root`/`cache`/`fetch`/`source` outright:
   `test_the_reader_offers_no_route_around_the_digests` and
@@ -26,7 +26,7 @@ Retired with the 2.0.0 subject they measured, and where the claim now lives inst
   defaulted flag could not.
 * ``test_agrees_with_the_upstream_module_on_the_same_bytes`` and
   ``test_astral_key_ordering_matches_upstream`` -- both imported upstream's `oaif` package out of a
-  sibling clone, and 5.0.0 vendors the contract payload rather than upstream's Python. The claim is
+  sibling clone, and 6.0.0 vendors the contract payload rather than upstream's Python. The claim is
   now made against upstream's *published* answer: `OAIF-CAN-013` (an escaped surrogate pair emitted
   as raw `f0 9f 98 80`) and `OAIF-CAN-004` (code-point key order across `b`, `c`, `E-acute`, `CJK`)
   in `test_escape_forms_and_astral_keys_match_the_published_vectors` and
@@ -65,26 +65,34 @@ CONTRACT = authority.CONTRACT
 
 # --- Measured at this revision; each number is a cross-check of a census, not a floor the
 # --- census is allowed to fall under. `PYTHONPATH=src python -c` recipes are in the comments.
-#: `len(authority.load().files)` -- 124 pinned paths.
-EXPECTED_PINNED_PATHS = 124
+#: `len(authority.load().files)` -- 138 pinned paths.
+EXPECTED_PINNED_PATHS = 138
 #: `len(authority.load().executed_paths)` -- the corpus under `contract/`. Equals the file count of
-#: `Path(authority.CONTRACT).rglob('*')` measured here (102 files on disk, set difference empty
+#: `Path(authority.CONTRACT).rglob('*')` measured here (111 files on disk, set difference empty
 #: both ways), which is what makes the payload-root guard below a real equality.
-EXPECTED_EXECUTED_PATHS = 102
-#: `len(authority.load().documented_paths)` -- normative prose under `docs/upstream/oaif-5.0.0/`.
-EXPECTED_DOCUMENTED_PATHS = 23
+EXPECTED_EXECUTED_PATHS = 111
+#: `len(authority.load().documented_paths)` -- normative prose under `docs/upstream/oaif-6.0.0/`.
+EXPECTED_DOCUMENTED_PATHS = 28
 #: `set(executed) & set(documented)` measured to exactly one path: `schemas/README.md` is both a
 #: shipped payload file and a cited prose document, so the two roots are not disjoint.
 SHARED_ROOT_PATHS = ("schemas/README.md",)
 #: `authority.load().release` / `.interface_format` / `.profile` / `.profile_version`.
-#: Three independent identity axes: a bulk "make it 5.0.0" edit falsifies the format and profile.
-EXPECTED_RELEASE = "5.0.0"
+#: Three independent identity axes: a bulk "make it 6.0.0" edit falsifies the format and profile.
+EXPECTED_RELEASE = "6.0.0"
 EXPECTED_FORMAT = "oaif/3.0.0"
 EXPECTED_PROFILE = "oaif-canonical-json/1"
 EXPECTED_PROFILE_VERSION = "4.0.0"
 EXPECTED_STATUS = "CANDIDATE_INTEGRATION"
-EXPECTED_SOURCE_COMMIT = "f449a24253748631d7f4e4328a13a9897238bc16"
-EXPECTED_SOURCE_TREE = "0209f4d6e6722ae3fb5472566213f774213a2fc6"
+EXPECTED_SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
+EXPECTED_SOURCE_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+#: `governance/release-gates.json` `candidate_version` -- a fourth axis, and NOT the release.
+#: Measured at `8db91c4f0`, the file upstream ships is byte-identical to the one at `f449a242`
+#: (`git diff --name-only` between the two touches no path under `governance/`), so upstream's own
+#: release-gates record still names the candidate it froze: 5.0.0. At the 5.0.0 vendoring this
+#: value coincided with the release and the guard below read it as one axis; that coincidence is
+#: what broke, not the record. Keeping it separate is what lets the same assertion refuse a real
+#: drift in either direction.
+UPSTREAM_CANDIDATE_VERSION = "5.0.0"
 #: `conformance/manifest.json` `counts`, and the round-trip census measured with
 #: `canonical_file(authority.document(rel)) == authority.artifact_bytes(rel)` over every executed
 #: `*.json`: 36 files = the manifest + its 35 vectors, i.e. exactly the published corpus.
@@ -97,18 +105,23 @@ CANONICAL_ROUND_TRIP_FILES = 36
 #: `source_octets`; all 6 resolve to `authority.json` rows and reproduce `expected.sha256`.
 TRACKED_SOURCE_VECTORS = 6
 #: Executed-census extensions, measured with `collections.Counter` over `load().executed_paths`:
-#: 79 `*.json`, 14 `*.yaml` (all under `examples/`), 6 `*.md`, plus LICENSE/NOTICE/VERSION = 102.
-JSON_PAYLOAD_FILES = 79
+#: 88 `*.json`, 14 `*.yaml` (all under `examples/`), 6 `*.md`, plus LICENSE/NOTICE/VERSION = 111.
+#: The 9 added `*.json` are the vendored `edition6/` bundle bytes.
+JSON_PAYLOAD_FILES = 88
 YAML_PAYLOAD_FILES = 14
-#: `authority.document(rel)` returning a dict, measured over the 93 executed `.json`/`.yaml` paths:
-#: 90 parse, and the 3 below are the only refusals.
-DOCUMENTS_PARSING = 90
+#: `authority.document(rel)` returning a dict, measured over the 102 executed `.json`/`.yaml`
+#: paths: 96 parse, and the 6 below are the only refusals.
+DOCUMENTS_PARSING = 96
 #: Executed `.json` documents the declared read dialect refuses because their top level is an
-#: array. Enumerated rather than ignored, so a fourth one is a diff.
+#: array. Enumerated rather than ignored, so a seventh one is a diff. The three `edition6/` case
+#: corpora join at 6.0.0 with the same shape their 5.0.0-era `conformance/*-cases.json` siblings
+#: already had, so this is a measured widening of a census, not a relaxed rule.
 ARRAY_TOP_LEVEL_DOCUMENTS = ("bindings/projections.json", "conformance/evolution-cases.json",
-                             "conformance/semantic-cases.json")
+                             "conformance/semantic-cases.json",
+                             "edition6/cases.json", "edition6/profile-cases.json",
+                             "edition6/result-cases.json")
 #: `RECORD['release_census']`, measured from the record itself.
-RELEASE_CENSUS = {"bytes": 637_250, "paths": 134}
+RELEASE_CENSUS = {"bytes": 957_768, "paths": 162}
 #: Published vectors carrying the ordering and encoding parity the 2.0.0-era file proved against
 #: an upstream Python module: code-point order across ASCII/non-ASCII keys, raw U+2028/U+2029, and
 #: a surrogate pair decoded to raw UTF-8.
@@ -124,7 +137,7 @@ def _scratch_record(mutator) -> Path:
     just as hard as a falsified tree -- while `test_a_payload_whose_bytes_moved_is_unresolved`
     covers the tree case from a private copy.
     """
-    scratch = Path(tempfile.mkdtemp(prefix="zarc-oaif5-authority-"))
+    scratch = Path(tempfile.mkdtemp(prefix="zarc-oaif6-authority-"))
     atexit.register(shutil.rmtree, scratch, ignore_errors=True)
     record = json.loads(RECORD_PATH.read_text(encoding="utf-8"))
     mutator(record)
@@ -147,7 +160,7 @@ class PayloadRootTests(unittest.TestCase):
                                              / "oaif" / "contract").resolve(), CONTRACT)
         self.assertEqual(RECORD_PATH.resolve(),
                          (CONTRACT.parent / "authority.json").resolve(), RECORD_PATH)
-        self.assertEqual(authority.DOCS_MIRROR, ROOT / "docs" / "upstream" / "oaif-5.0.0",
+        self.assertEqual(authority.DOCS_MIRROR, ROOT / "docs" / "upstream" / "oaif-6.0.0",
                          authority.DOCS_MIRROR)
         self.assertTrue(authority.DOCS_MIRROR.is_dir(),
                         f"normative prose mirror absent: {authority.DOCS_MIRROR}")
@@ -186,7 +199,7 @@ class PayloadRootTests(unittest.TestCase):
 
     def test_the_reader_imports_no_process_or_network_surface(self):
         # `test_resolver_does_not_fetch_from_the_network_unprompted` could only check a defaulted
-        # flag. In 5.0.0 there is no flag, so the claim is structural: the reader's own imports.
+        # flag. In 6.0.0 there is no flag, so the claim is structural: the reader's own imports.
         tree = ast.parse(Path(authority.__file__).read_text(encoding="utf-8"))
         imported = set()
         for node in ast.walk(tree):
@@ -219,7 +232,7 @@ class RecordShapeTests(unittest.TestCase):
         self.assertEqual(len(self.record.executed_paths), EXPECTED_EXECUTED_PATHS)
         self.assertEqual(len(self.record.documented_paths), EXPECTED_DOCUMENTED_PATHS)
         # `limits` are the ceilings `specification/core.md` section 2 declares; the 2.0.0-era
-        # numbers were different, so inheriting them would describe a ceiling 5.0.0 does not state.
+        # numbers were different, so inheriting them would describe a ceiling 6.0.0 does not state.
         self.assertEqual(self.record.limits, {"source_bytes": 1_048_576, "json_depth": 48,
                                              "json_nodes": 50_000}, self.record.limits)
         self.assertEqual(len(self.record.canonicalization_rules), 6,
@@ -269,13 +282,16 @@ class RecordShapeTests(unittest.TestCase):
         comparison = authority.gate_comparison()
         self.assertEqual(comparison["divergent"], [], comparison)
         self.assertEqual(comparison["upstream_status"], "CONTRACT_REVIEW_CANDIDATE")
-        self.assertEqual(comparison["upstream_candidate_version"], EXPECTED_RELEASE)
+        self.assertEqual(comparison["upstream_candidate_version"], UPSTREAM_CANDIDATE_VERSION,
+                         "upstream's release-gates candidate_version is its own axis; it reads "
+                         "5.0.0 at the 6.0.0 commit, and this guard refuses a vendored byte that "
+                         "says otherwise -- it is not an assertion about ZARC's release")
         self.assertEqual(comparison["upstream_format"], "oaif.contract-release/1")
         self.assertEqual(comparison["record_status"], EXPECTED_STATUS)
         self.assertTrue(comparison["non_claims_present"], comparison)
         self.assertEqual(len(comparison["non_claims"]), 3, comparison["non_claims"])
         # Measured: the two records name disjoint dispositions (upstream states what the contract
-        # release did, ZARC states what this build may act on), so "verbatim" in 5.0.0 means
+        # release did, ZARC states what this build may act on), so "verbatim" in 6.0.0 means
         # "no shared name disagrees" plus "every ZARC disposition is a refusal".
         self.assertEqual(comparison["shared"], [])
         self.assertEqual(comparison["only_upstream"], ["binding_catalog_integrity",
@@ -293,7 +309,7 @@ class RecordShapeTests(unittest.TestCase):
         self.assertEqual(sorted(comparison["upstream"]), sorted(comparison["only_upstream"]))
 
     def test_tampering_a_disposition_is_refused_as_drift(self):
-        # 2.0.0 expected `load_pin` to raise on a promoted gate. The 5.0.0 reader must still
+        # 2.0.0 expected `load_pin` to raise on a promoted gate. The 6.0.0 reader must still
         # *report* a promoted gate rather than serve it, so the refusal moves to the record's own
         # findings channel -- asserted per tamper, with the untouched record as the control.
         self.assertEqual(authority.load().findings, ())
@@ -428,7 +444,7 @@ class GoldenVectorTests(unittest.TestCase):
                 checked += 1
         self.assertEqual(checked, EXPECTED_EXECUTED_PATHS, checked)
         # The record's own release census: 134 paths / 637,250 bytes in the upstream release tree,
-        # against the 124 paths this build actually vendors. A silent narrowing of the vendored
+        # against the 138 paths this build actually vendors. A silent narrowing of the vendored
         # subset changes this line, which is the point of keeping it next to the blob census.
         self.assertEqual(RECORD["release_census"], RELEASE_CENSUS, RECORD["release_census"])
 
@@ -789,8 +805,8 @@ class RestrictedYamlTests(unittest.TestCase):
                     parse_yaml(refused)
 
     def test_pinned_documents_all_parse_through_the_declared_route(self):
-        # Was `test_pinned_examples_all_parse` over `pin.contract_digests` (13 files). The 5.0.0
-        # corpus is 124 pinned paths, of which 93 executed ones are `.json`/`.yaml` documents; the
+        # Was `test_pinned_examples_all_parse` over `pin.contract_digests` (13 files). The 6.0.0
+        # corpus is 138 pinned paths, of which 102 executed ones are `.json`/`.yaml` documents; the
         # array-topped three are refused with a named reason, so the leg counts both outcomes.
         record = authority.load()
         parsed = 0
@@ -856,7 +872,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
 
     def _corrupt_copy(self, relative: str, payload: bytes) -> Path:
         """A private copy of the payload with one named file replaced, for root-patch legs."""
-        work = Path(tempfile.mkdtemp(prefix="zarc-oaif5-corpus-"))
+        work = Path(tempfile.mkdtemp(prefix="zarc-oaif6-corpus-"))
         self.addCleanup(shutil.rmtree, work, ignore_errors=True)
         shutil.copytree(CONTRACT, work / "contract")
         (work / "contract" / relative).write_bytes(payload)
@@ -907,7 +923,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
         self.assertIn("pinned but not present", str(caught.exception), caught.exception)
 
     def test_a_payload_whose_bytes_moved_is_unresolved_not_verified(self):
-        # The 2.0.0 leg perturbed a candidate *tree*; the 5.0.0 tree is digest-gated and shared, so
+        # The 2.0.0 leg perturbed a candidate *tree*; the 6.0.0 tree is digest-gated and shared, so
         # the same claim is made against a private copy with the reader's own root pointed at it.
         victim = "conformance/vectors/OAIF-CAN-001.json"
         corrupted = self._corrupt_copy(victim, b"not the pinned bytes\n")
@@ -919,7 +935,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
             report = authority.verify_corpus()
         self.assertEqual(report["status"], authority.UNRESOLVED, report["status"])
         self.assertEqual(report["unresolved"], [victim], report["unresolved"])
-        # `counts.verified` spans both roots, so one drifted payload file is 124 - 1.
+        # `counts.verified` spans both roots, so one drifted payload file is 138 - 1.
         self.assertEqual(report["counts"]["verified"], EXPECTED_PINNED_PATHS - 1,
                          report["counts"])
         # Restored root, restored verdict: the perturbation is what failed, not the environment.
@@ -927,14 +943,14 @@ class AuthorityBoundaryTests(unittest.TestCase):
 
     def test_a_prose_mirror_that_moved_is_reported_but_does_not_gate_the_corpus(self):
         # The 2.0.0 file perturbed a candidate tree directly; here the mirror root is patched to a
-        # private copy so `docs/upstream/oaif-5.0.0` is never written to, and both drift wordings
+        # private copy so `docs/upstream/oaif-6.0.0` is never written to, and both drift wordings
         # are exercised: same-length substitution trips the sha256 branch, appended bytes trip the
         # length branch.
         prose = "specification/core.md"
         original = (authority.DOCS_MIRROR / prose).read_bytes()
-        work = Path(tempfile.mkdtemp(prefix="zarc-oaif5-prose-"))
+        work = Path(tempfile.mkdtemp(prefix="zarc-oaif6-prose-"))
         self.addCleanup(shutil.rmtree, work, ignore_errors=True)
-        tampered = work / "oaif-5.0.0"
+        tampered = work / "oaif-6.0.0"
         (tampered / "specification").mkdir(parents=True)
         target = tampered / "specification" / "core.md"
         same_length = bytearray(original)
@@ -978,7 +994,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
 
     def test_no_candidate_is_trusted_without_digest_verification(self):
         # Pre-migration, contracts.py returned whatever a sibling ../OAIF checkout happened to
-        # contain. The 5.0.0 reader has no candidate list at all, so the invariant is stated
+        # contain. The 6.0.0 reader has no candidate list at all, so the invariant is stated
         # against the only two routes bytes can enter: the record's own root, and an
         # `auth=`-supplied record -- and against an environment that names a decoy payload.
         victim = "VERSION"
@@ -1011,7 +1027,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
         # to refuse, so the leg asserts the stronger fact: an environment that points every
         # legacy knob at a decoy changes no digest and no verdict.
         victim = "conformance/manifest.json"
-        work = Path(tempfile.mkdtemp(prefix="zarc-oaif5-decoy-"))
+        work = Path(tempfile.mkdtemp(prefix="zarc-oaif6-decoy-"))
         self.addCleanup(shutil.rmtree, work, ignore_errors=True)
         (work / "conformance").mkdir(parents=True)
         (work / "conformance" / "manifest.json").write_bytes(b'{"decoy": true}\n')
@@ -1024,7 +1040,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
         self.assertEqual(resolved.path, CONTRACT / victim, resolved.path)
         self.assertEqual(report["status"], "PASS", report["unresolved"])
         self.assertNotIn(str(work), roots, roots)
-        self.assertTrue(all(str(CONTRACT) in root or "oaif-5.0.0" in root
+        self.assertTrue(all(str(CONTRACT) in root or "oaif-6.0.0" in root
                             for root in roots), roots)
 
 

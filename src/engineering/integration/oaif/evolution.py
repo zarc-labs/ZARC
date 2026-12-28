@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """OAIF2-084 evolution classification for two pinned declarations sharing one id.
 
-The pinned 5.0.0 specification (`specification/semantics.md` section 3, exercised by
+The pinned 6.0.0 specification (`specification/semantics.md` section 3, exercised by
 `conformance/evolution-cases.json`) declares a closed change vocabulary -- `version_changed`;
 `member_added`, `member_removed`, `member_changed`; the same triplet over named types, facets and
 profiles; and `other_changed` for any remaining declared difference -- and five change classes,

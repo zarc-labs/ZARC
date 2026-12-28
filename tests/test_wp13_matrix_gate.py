@@ -5,7 +5,7 @@ Pins: exactly the twelve mandated scenario rows (7(a)-7(l)) with a closed dispos
 every cited `file:line` resolving against this worktree with enough lines to contain it, and every
 `test` citation landing on an actual `def test_` line rather than merely inside a long enough file;
 no DONE row carrying missing evidence; every PARTIAL/BLOCKED row naming exactly what is missing; the
-candidate posture restated (OAIF 5.0.0 NOT the production default, conformance_claim NONE). This
+candidate posture restated (OAIF 6.0.0 NOT the production default, conformance_claim NONE). This
 is a consistency gate over a dated record -- it reviews nothing and certifies nothing.
 """
 from __future__ import annotations

@@ -13,19 +13,23 @@ consumer refuses instead of choosing one of them.
 
 | Field | Value |
 | --- | --- |
-| release | `5.0.0` |
+| release | `6.0.0` |
 | interface format | `oaif/3.0.0` |
 | canonicalisation profile | `oaif-canonical-json/1` at profile version `4.0.0` |
-| upstream source | `zarc-labs/OAIF` at `f449a2425` (full SHA, tree and per-file digests in `authority.json`) |
+| upstream candidate version | `5.0.0` (upstream's own `governance/release-gates.json`, byte-identical at both pinned revisions) |
+| upstream source | `zarc-labs/OAIF` at `8db91c4f0` (full SHA, tree and per-file digests in `authority.json`) |
 | record status | `CANDIDATE_INTEGRATION` |
-| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 134 paths and 637,250 bytes; the record itself carries 124 file entries |
-| normative-document mirror | `docs/upstream/oaif-5.0.0/`, integrity fixed by its `VENDOR-MANIFEST.json` |
+| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 162 paths and 957,768 bytes; the record itself carries 138 file entries |
+| normative-document mirror | `docs/upstream/oaif-6.0.0/`, integrity fixed by its `VENDOR-MANIFEST.json` |
 
-The three edition identities are deliberately distinct and must not be unified. `5.0.0` is the
-release, `oaif/3.0.0` is the interface format the specification declares literally, and
-`4.0.0` is the canonicalisation profile version. OAIF's most recent published Git release tag is
-`v4.0.0`; the revision ZARC pins is later than that tag and is not itself a published tag, so this
-consumption is of a pinned source revision, not of a release artefact.
+The four edition identities are deliberately distinct and must not be unified. `6.0.0` is the
+pinned release, `oaif/3.0.0` is the interface format the specification declares literally,
+`4.0.0` is the canonicalisation profile version, and the `5.0.0` in upstream's own release-gates
+record is that repository's *candidate* version, not this consumption's release. OAIF publishes a
+Git tag `v6.0.0` at `b78f38651`, which is 4 commits behind the revision ZARC pins: the pinned
+`8db91c4f0` adds the verifier-main pin and two edition-6 bundle artefacts that the candidate layer
+consumes. So this consumption is of a pinned source revision that is later than the published tag,
+not of the tag itself.
 
 The upstream record's own state is carried through unchanged: normative admission `NOT_APPROVED`,
 rights clearance `NOT_RECORDED`, release authorization `NOT_GRANTED`, independent review `NOT_RUN`,
@@ -51,7 +55,7 @@ data — neither reaches the network, a sibling checkout or another OAIF revisio
 bytes are re-hashed against the digests in the record, every vendored example is structurally
 validated against the schema that ships beside it, and the interface semantics the vendored
 `model.py` restates are re-derived. The vendored bytes themselves are re-derived from the upstream
-commit by `python -m engineering.tooling.verification.oaif5_vendor --check`, which compares the
+commit by `python -m engineering.tooling.verification.oaif6_vendor --check`, which compares the
 committed payload and record instead of writing them.
 
 Measured on this checkout at this revision — a rendering of the tree, not a standing claim:
@@ -85,3 +89,15 @@ services and platform policies remain authoritative for their admitted uses; con
 offline is not a cutover, and the [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231)
 still requires rights clearance, verified consumer compatibility and rollback before any duplicate
 authoring authority is retired.
+
+## Genesis demonstration edition (2026-12-28)
+
+The Genesis demonstration uses the exact OAIF 6.0.0 candidate from OAIF main, not an edition-five declaration or a relabelled document. Its separate upstream verifier is pinned to the corresponding OAIF-verification main revision. Both exact commit and tree identities and the Genesis declaration's Git blob are checked by `engineering.integration.oaif.edition6_candidate.CandidateEnvironment.admit_genesis`. The edition-five inventory above remains the existing historical consumer surface and does not authorize or participate in the Genesis demonstration. Formal estate-wide authority retirement remains a controlled change; the candidate manifest still has pending publication, rights and review decisions.
+
+From the ZARC checkout, with the two exact main-derived checkouts provisioned separately and the verifier dependencies installed:
+
+```sh
+PYTHONPATH=src python simulation/oaif6_genesis_main.py --specification-dir /path/to/OAIF/edition6 --verifier-dir /path/to/OAIF-verification/edition6 --interpreter /absolute/python
+```
+
+This path admits the exact six-node reference, checks all eight declared mapping boundaries, runs local typed peer and diagnostic socket exchanges, and checks host health replay. It uses synthetic caller-supplied values, not virtual ECU data or actual VSS/KUKSA/uProtocol transport. An actual hosted result is required; native Zephyr/Renode/QEMU execution and independent implementation remain separate. OAIF bundle/contract identities use the `sha256:` prefix; raw file and capture digests are hex and are not interchangeable. No release or product acceptance is inferred.

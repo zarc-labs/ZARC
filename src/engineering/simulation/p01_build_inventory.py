@@ -18,10 +18,12 @@ def build_inventory():
     }
 
 
-def verify_build_inventory(source, commit):
+def verify_build_inventory(source, commit, *, include_hpc=True):
     """Check provisioned build bytes; no compiler or simulator execution."""
     identities = {}
     for folder, expected in build_inventory().items():
+        if not include_hpc and folder == "p01-hpc-evidence":
+            continue
         directory = source / "build" / folder
         identity = directory / "source-commit.txt"
         manifest = directory / "images.sha256"

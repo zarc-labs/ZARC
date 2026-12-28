@@ -1,0 +1,56 @@
+{
+  "format": "oaif/6.0.0",
+  "publication": "blocked",
+  "decisions": {
+    "independentReview": "pending",
+    "rights": "pending",
+    "owner": "pending"
+  },
+  "dependencies": {
+    "verifier": "e3abfa19259351655c8884bd89a5faec5eea93ac",
+    "vss": "249dc03f3d75f96218c95483df0a32a2c3535964",
+    "broker": "92855fc390566f28bf60fe193b82be7a624777b2",
+    "up": "681e31b94530a3fd12cd4d690261e1ead6219a4d"
+  },
+  "sourceBaseline": "f449a24253748631d7f4e4328a13a9897238bc16",
+  "artifacts": {
+    "edition6/GOVERNANCE.md": "informative",
+    "edition6/INTEGRATION.md": "informative",
+    "edition6/LANGUAGE.md": "normative",
+    "edition6/PROFILE.md": "informative",
+    "edition6/README.md": "normative",
+    "edition6/bundle.schema.json": "normative",
+    "edition6/cases.json": "conformance",
+    "edition6/example-leaves.json": "normative",
+    "edition6/links.json": "informative",
+    "edition6/mappings.json": "informative",
+    "edition6/meanings.json": "informative",
+    "edition6/perception.json": "informative",
+    "edition6/profile-cases.json": "conformance",
+    "edition6/profile.json": "informative",
+    "edition6/profile.schema.json": "informative",
+    "edition6/release.json": "control",
+    "edition6/sessions.json": "informative",
+    "edition6/speed.json": "informative",
+    "edition6/trace.json": "informative",
+    "edition6/typed.json": "informative",
+    "edition6/vehicle.json": "informative",
+    "edition6/work.json": "informative",
+    "edition6/result.schema.json": "normative",
+    "edition6/result-cases.json": "conformance",
+    "edition6/provenance.json": "control",
+    "edition6/genesis-zonal.json": "informative",
+    "edition6/migrated-temperature.json": "informative"
+  },
+  "version": "6.0.0",
+  "proposedTag": "v6.0.0",
+  "distribution": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "VERSION",
+    "RELEASE_CHECKLIST.md",
+    "RELEASE_NOTES.md",
+    "examples/temperature.json"
+  ]
+}

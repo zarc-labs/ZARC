@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from ._utilities import require
 from .provider_session import ProviderSession
+from . import p01_interactive, genesis_live_provider
 from .native_progress import observe_progress
 from . import qemu_control
 from engineering.local_exchange.serialization import sha256_object
@@ -14,7 +15,7 @@ SCHEMA = "zarc.studio-provider-config/1"
 MAX_SESSIONS = 32
 OPERATIONS = ("start", "stop", "step", "schedule", "reset", "restart",
               "run_batch", "progress", "pause", "resume", "native_stimulus",
-              "cross_provider_sync", "physical_timing", "sample_ram")
+              "cross_provider_sync", "physical_timing", "sample_ram", "inject_fault", "restore_fault")
 
 
 def capabilities(mode):
@@ -35,6 +36,8 @@ def capabilities(mode):
         "observation_origin": "NATIVE_BATCH", "fidelity": "native peripheral case oracle",
         "device_coverage": ["GPIO", "ADC", "DAC", "PWM", "timer", "watchdog"],
         "limitations": ["pinned case and firmware", "no interactive batch control", "no physical timing"]}
+    base[p01_interactive.MODE] = p01_interactive.capabilities()
+    base[genesis_live_provider.MODE] = genesis_live_provider.capabilities()
     require(type(mode) is str and mode in base, "unsupported provider mode")
     info = base[mode]
     step, batch = info["step"], info["batch"]
@@ -62,6 +65,16 @@ def capabilities(mode):
     if mode == "renode-case-native":
         info["operations"]["native_stimulus"] = True
         info["native_stimulus_scope"] = "PINNED_GPIO_OR_ADC_CASE"
+    if mode == p01_interactive.MODE:
+        info.update(p01_interactive.capabilities())
+        info["operations"] = dict.fromkeys(OPERATIONS, False)
+        info["operations"].update(start=True, stop=True, step=True, native_stimulus=True,
+                                  inject_fault=True, restore_fault=True, restart=True, reset=True, progress=True)
+    if mode == genesis_live_provider.MODE:
+        info.update(genesis_live_provider.capabilities())
+        info["operations"] = dict.fromkeys(OPERATIONS, False)
+        info["operations"].update(start=True, stop=True, pause=True, resume=True,
+                                  native_stimulus=True, restart=True, reset=True, progress=True)
     return info
 
 
@@ -87,7 +100,11 @@ def admit(config):
         control = info["operations"]["pause"] and bool({"pause", "resume"} & set(config["required"]))
         info["operations"].update(pause=control, resume=control)
         info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "NOT ENABLED"
-    if mode == "qemu-live":
+    if mode == genesis_live_provider.MODE:
+        provider = genesis_live_provider.GenesisLiveSession(config["configuration"])
+    elif mode == p01_interactive.MODE:
+        provider = p01_interactive.P01InteractiveSession(config["configuration"])
+    elif mode == "qemu-live":
         require(info["operations"]["start"], "live QEMU requires local POSIX QMP")
         from .coordinated_ecu import LiveSession
         provider = LiveSession(config["configuration"])
@@ -151,7 +168,8 @@ class ProviderCoordinator:
             clock = info["clock"]
             value = (observation.get("tick") if clock == "LOGICAL_TICK"
                      else frame.get("logical_sequence") if clock == "LOGICAL_SEQUENCE"
-                     else None)
+                     else (observation.get("native") or {}).get("requested_grant_ms")
+                     if clock == "P01_REQUESTED_GRANT_MS" else None)
             return {"schema": "zarc.studio-provider-observation/1",
                     "identity": {"session_id": session_id, "run_id": entry["run_id"],
                                  "sequence": entry["sequence"]},
@@ -186,12 +204,36 @@ class ProviderCoordinator:
         with self._lock:
             entry = self._entry(session_id)
             live = entry["config"]["mode"] == "qemu-live"
+            managed_live = entry["config"]["mode"] in (p01_interactive.MODE, genesis_live_provider.MODE)
             if operation == "progress":
                 require(not arguments, "unexpected operation arguments")
-                if live:
-                    snapshot = entry["provider"].refresh()
+                if live or managed_live:
+                    try:
+                        snapshot = entry["provider"].refresh()
+                    except Exception:
+                        if entry["config"]["mode"] == genesis_live_provider.MODE:
+                            snapshot = entry["provider"].observe()
+                            if snapshot != entry["snapshot"]:
+                                entry["snapshot"] = snapshot
+                                entry["sequence"] += 1
+                        raise
                     if snapshot != entry["snapshot"]:
                         entry["snapshot"] = snapshot
+                        entry["sequence"] += 1
+                return self.observe(session_id)
+            if managed_live and operation not in ("restart", "reset"):
+                self._check(entry, operation)
+                provider = entry["provider"]
+                old = entry["snapshot"]
+                try:
+                    if operation == "start":
+                        require(not arguments, "unexpected operation arguments")
+                        provider.start()
+                    else:
+                        provider.operate(operation, arguments)
+                finally:
+                    entry["snapshot"] = provider.observe()
+                    if old != entry["snapshot"]:
                         entry["sequence"] += 1
                 return self.observe(session_id)
             if live and operation != "restart":
@@ -228,7 +270,7 @@ class ProviderCoordinator:
                 return self.observe(session_id)
             self._check(entry, operation)
             provider = entry["provider"]
-            if operation == "restart" or (operation == "reset" and entry["info"]["batch"]):
+            if operation == "restart" or (operation == "reset" and (entry["info"]["batch"] or managed_live)):
                 require(entry["snapshot"]["state"] not in ("RUNNING", "PAUSED"),
                         "stop active execution before restart")
                 config = deepcopy(entry["config"])
@@ -240,7 +282,7 @@ class ProviderCoordinator:
                     require(set(arguments) == {"configuration"}, "restart needs fresh configuration")
                     config["configuration"] = deepcopy(arguments["configuration"])
                 # Native outputs must not overwrite previous execution evidence.
-                if entry["info"]["batch"] or live:
+                if entry["info"]["batch"] or live or managed_live:
                     from pathlib import Path
                     key = "output_dir" if config["mode"] == "renode-native" else "output"
                     require(type(config["configuration"]) is dict and key in config["configuration"],
@@ -252,6 +294,8 @@ class ProviderCoordinator:
                     require(new != old and old not in new.parents and new not in old.parents
                             and not new.exists(), "restart requires a new native output path")
                 candidate, info = admit(config)
+                if managed_live:
+                    provider.close()
                 entry.update(provider=candidate, info=info, config=config, run_id=uuid4().hex,
                              sequence=0, error=None, stage=None, last_work_stage=None, endpoint=None,
                              vm_state=None, snapshot=candidate.observe())
@@ -329,7 +373,13 @@ class ProviderCoordinator:
                     "native batch in progress")
             errors = []
             for name, entry in self._sessions.items():
-                if entry["config"]["mode"] == "qemu-live" and entry["snapshot"]["state"] in ("RUNNING", "PAUSED"):
+                if entry["config"]["mode"] in (p01_interactive.MODE, genesis_live_provider.MODE):
+                    try:
+                        entry["snapshot"] = entry["provider"].close()
+                    except Exception as exc:
+                        entry["snapshot"] = entry["provider"].observe()
+                        errors.append(name + ": " + type(exc).__name__)
+                elif entry["config"]["mode"] == "qemu-live" and entry["snapshot"]["state"] in ("RUNNING", "PAUSED"):
                     try:
                         self.operate(name, "stop")
                     except Exception as exc:
@@ -341,6 +391,8 @@ class ProviderCoordinator:
             entry = self._entry(session_id)
             require(not entry["busy"] and entry["snapshot"]["state"] not in ("RUNNING", "PAUSED"),
                     "stop before removing provider")
+            if entry["config"]["mode"] in (p01_interactive.MODE, genesis_live_provider.MODE):
+                entry["provider"].close()
             del self._sessions[session_id]
 
 
