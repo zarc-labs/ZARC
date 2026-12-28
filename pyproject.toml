@@ -74,10 +74,13 @@ zarc = "engineering.cli:main"
 
 [project.optional-dependencies]
 # This distribution declares no required runtime dependency. Measured at this
-# revision over the installed surface (561 modules under src/engineering and
-# src/website): NO third-party library is reachable at module scope -- every one sits
+# revision over the installed surface (590 modules under src/engineering and
+# src/website, re-measured at 2d7a79825 on 2026-12-28; the live census is
+# `git ls-tree -r --name-only HEAD src/engineering src/website` filtered to .py):
+# NO third-party library is reachable at module scope -- every one sits
 # inside the function that needs it -- so `pip install zarc-engineering` pulls
-# nothing but the wheel. What those commands actually need is provisioned from the
+# nothing but the wheel. tests/test_distribution_packaging.py recomputes the import
+# census this claim rests on, so the name list cannot drift silently. What those commands actually need is provisioned from the
 # hash-pinned manifests under .github/dependencies/, and each extra below restates
 # exact pins taken from one manifest so an installed consumer can name the inputs
 # instead of guessing them: for `coverage` those are the manifest's own root pins, and

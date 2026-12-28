@@ -43,7 +43,13 @@ between independently versioned packages. The import census that gates package d
 installed-surface document from implying that `website` is a leaf the engineering root merely
 drives.
 
-That is the whole surface: 26 packages (24 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
+That is the whole surface: 22 packages (20 under `engineering`, 2 under `website`), which is
+exactly the set the table above enumerates, with Python module membership checked against the
+actual source tree. The count is a measurement, not an invariant: `tests/test_distribution_packaging.py`
+holds that set as `EXPECTED_PACKAGES`, and `test_discovery_matches_the_recorded_public_surface`
+and `test_the_census_reads_the_shipped_module_set` fail when the tree, the discovery rule or the
+built wheel disagree with it — so re-derive there rather than trusting a number quoted here.
+Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states which command classes need the checkout: the verification commands read
 controlled schemas, fixtures and repository documents that the wheel does not ship, except for the four explicitly pinned OAIF offline authority files. The wheel
@@ -115,10 +121,14 @@ pages, and the manifest of inputs is not stated twice.
 
 `zarc-engineering` declares **no required runtime dependency**: `[project]` carries no
 `dependencies` key, so installing the wheel pulls the wheel. That is a measurement, not
-an aspiration. An AST walk over the 561 tracked modules under `src/engineering` and
+an aspiration. An AST walk over the 590 tracked modules (re-measured at `2d7a79825` on
+2026-12-28; the live census is `git ls-tree -r --name-only HEAD src/engineering src/website`
+filtered to `.py`) under `src/engineering` and
 `src/website` finds 23 top-level import names outside the standard library and the two
 roots, and **no third-party library among them is reachable at module scope**: every one
-sits inside the function that needs it.
+sits inside the function that needs it. `tests/test_distribution_packaging.py` recomputes
+that import census in `test_every_import_name_is_adjudicated`, so a drifted name list fails a
+gate; the module count above is the dated measurement behind this sentence, not an invariant.
 
 That is a stronger claim than the one this paragraph carried until 2026-12-27, and it is
 stated because the revision that retired the 2.0.0-era OAIF candidate reader made it
