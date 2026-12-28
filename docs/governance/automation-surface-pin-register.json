@@ -60,7 +60,7 @@
     ".github/workflows/verify-requirement-review.yml": "97d5387ed1d4855d2e7de26febf4b8568c2abaec024f75f855d7295a7dcfa3d8",
     ".github/workflows/verify-rk3588-host-reference.yml": "057f884624e6e0964a776a934a8c8aed9fc09231fca7a0d24046aead6d26184c",
     ".github/workflows/verify-signed-records.yml": "8d5718baf9fd46856f2e15662a8dcbea18b8b08eab847178569d5a464b1d31e6",
-    ".github/workflows/verify-simulator-readiness.yml": "95a711842a23782a436af449f24f2b659006707737eb22c8c3f0bac078a17163",
+    ".github/workflows/verify-simulator-readiness.yml": "2329507602de66748ef9420d11d2594998e0d63af43e142a9b28f0fef7aed35e",
     ".github/workflows/verify-staged-migration-peer.yml": "034a4ac50c6793f222fd7ab1c1378fb25c9e28825f401afd4513a1c5cbc0690e",
     ".github/workflows/verify-studio-integration.yml": "a2f2ac95ceb084f2e081d0750211b6ef2fa74429e9623582f6216c43bd531d5b",
     ".github/workflows/verify-studio-journeys.yml": "a1b2c3e82ac62f64730d92cd517bee7df0572fa1fae4d379422d75ee32523b4a",
