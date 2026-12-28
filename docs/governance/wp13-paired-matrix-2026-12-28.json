@@ -12,7 +12,7 @@
       "hosted_job": "python3 -m unittest -v tests.test_wp13_export_reimport, wired into the hosted smoke leg at .github/workflows/smoke-test.yml:40 beside the other six wp13 suites and this matrix gate (workflow blob f919c17beb4afde5); sibling corpus suites already run in the verify-architecture consumer-contract legs.",
       "implementing": [
         "src/engineering/integration/oaif/canonical.py:112",
-        "src/engineering/integration/oaif/crosscheck.py:83"
+        "src/engineering/integration/oaif/crosscheck.py:85"
       ],
       "limitations": "The Studio-import leg inside ZARC is represented by re-parse-and-re-canonicalise plus the shared contract byte-parity gate; a live Studio application replay is the Studio-wp13 lane's row.",
       "missing_evidence": [],
