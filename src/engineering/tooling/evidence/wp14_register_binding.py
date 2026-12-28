@@ -118,7 +118,8 @@ def _lines(root: Path, rel: str) -> list[str] | None:
     if not path.is_file() or path.is_symlink():
         return None
     try:
-        return path.read_text(encoding="utf-8", newline="\n").splitlines()
+        with open(path, encoding="utf-8", newline="") as stream:
+            return stream.read().splitlines()
     except (OSError, UnicodeError):
         return None
 
