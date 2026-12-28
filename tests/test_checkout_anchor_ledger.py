@@ -59,6 +59,11 @@ CONVERTED = {
     "src/engineering/integration/e06_lifecycle_campaign.py": "checkout_root",
     "src/engineering/integration/e07_reference_host.py": "checkout_root",
     "src/engineering/integration/oaif/authority.py": "checkout_root",
+    # Joined the census with the wave-3 implementation merge (c906e4ac added the module with a
+    # `PACKAGE_ROOT.parents[3]` anchor), which is the exact regression item 1 and 2 of the record
+    # above refuse; it was routed rather than exempted, so BOOTSTRAP still holds only the two
+    # script-entry-point import bootstraps.
+    "src/engineering/integration/oaif/edition6_interop_ledger.py": "checkout_root",
     "src/engineering/local_exchange/__init__.py": "checkout_root",
     "src/engineering/local_exchange/cli.py": "checkout_root",
     "src/engineering/local_exchange/one_to_many.py": "checkout_root",
