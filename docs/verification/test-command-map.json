@@ -52,8 +52,8 @@
     },
     "tests/platform": {
       "aggregate_only": 94,
-      "specialized": 7,
-      "suites": 101
+      "specialized": 8,
+      "suites": 102
     },
     "tests/simulation": {
       "aggregate_only": 0,
@@ -880,6 +880,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_oaif_yaml_subset_dialect.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_offline_gate_selection_parity.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -1168,6 +1173,11 @@
     "tests/test_tooling_layout.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_typed_cbor_profile.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_unit_execution_record.py": {
@@ -2705,6 +2715,10 @@
     "tests/platform/test_virtual_mobility.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/platform/test_xil_native.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-xil-native.yml (module)"
+    ],
     "tests/platform/test_zonal_endpoint.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4027,6 +4041,9 @@
     "tests/test_oaif_vendor_subset.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_oaif_yaml_subset_dialect.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_offline_gate_selection_parity.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4220,6 +4237,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-distribution-packaging.yml (module)"
     ],
+    "tests/test_typed_cbor_profile.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_unit_execution_record.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/native-review.yml (module)"
@@ -4356,13 +4376,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 133,
+    "ci_source_files": 137,
     "discovery_rules": 53,
-    "suites": 695,
-    "suites_only_in_aggregate_campaign": 290,
-    "suites_under_tests": 649,
+    "suites": 698,
+    "suites_only_in_aggregate_campaign": 292,
+    "suites_under_tests": 652,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 310
+    "suites_with_one_executor": 312
   },
   "uncovered_unexempt": []
 }

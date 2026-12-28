@@ -128,11 +128,13 @@ SELECTED_TESTS: tuple[str, ...] = (
     "tests.test_interface_package_inventory",   # 35.79s here (new; slowest member)
     "tests.test_licensing_inventory",           # base 7.42s; not re-measured here
     "tests.test_migration_references",          # base 4.12s; not re-measured here
+    "tests.test_oaif_yaml_subset_dialect",      # 0.2s here (added 2026-12-29; widens the set)
     "tests.test_repository_inventory",          # base 1.75s; not re-measured here
     "tests.test_requirement_volatility",        # base 0.65s; not re-measured here
     "tests.test_structural_coverage_gate",      # base 0.40s; not re-measured here
     "tests.test_test_category_gate",            # base 0.47s; not re-measured here
     "tests.test_tooling_catalog_reachability",  # 3.57s here (new in this change)
+    "tests.test_typed_cbor_profile",            # 0.1s here (added 2026-12-29; widens the set)
     "tests.test_version_authority_reconciliation",  # 0.01s here (new in this change)
 )
 
