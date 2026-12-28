@@ -1,0 +1,1797 @@
+{
+  "schema": "zarc.oaif6-interop-capability-ledger/1",
+  "recorded": "2026-12-28",
+  "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+  "review_status": "NOT_RECORDED",
+  "status": "CANDIDATE_INTEGRATION",
+  "title": "ZARC Edition 6 interoperability and projection capability ledger",
+  "purpose": "Record, per Edition 6 interoperability target, what ZARC can actually do at the boundary against what the pinned Edition 6 corpus declares. The ledger is a capability claim capped by evidence, not a feature list: every row states the highest evidence tier the cited code can support, and the gate test refuses a row whose tier exceeds its backing. An accurate UNSUPPORTED row is the intended outcome wherever code is absent.",
+  "read_by": [
+    "tests/test_oaif6_interop_ledger.py",
+    "src/engineering/integration/oaif/edition6_interop_ledger.py"
+  ],
+  "enforced_in": "tests/test_oaif6_interop_ledger.py (re-derives the authority half from the pinned corpus and the implementation half from tracked source, and refuses tier inflation)",
+  "authority": {
+    "note": "The authority half of every row is derived from these pinned bytes and prose, never from ZARC code (WP13).",
+    "catalogue_document": "src/engineering/integration/oaif/contract/edition6/mappings.json",
+    "catalogue_git_blob": "e831faeaffb363f45c253f8ebc92268560c4136a",
+    "catalogue_sha256": "476f534f8c5457da78e62ead98c425b8a5bfa7295b75db0fab1096136a97bbb5",
+    "catalogue_bytes": 11149,
+    "catalogue_format": "oaif/6.0.0",
+    "catalogue_contract_id": "org.example.mappings",
+    "scoped_instance_document": "src/engineering/integration/oaif/contract/edition6/genesis-zonal.json",
+    "scoped_instance_git_blob": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9",
+    "case_document": "src/engineering/integration/oaif/contract/edition6/cases.json",
+    "prose": [
+      {
+        "path": "docs/upstream/oaif-6.0.0/edition6/LANGUAGE.md",
+        "git_blob": "cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e"
+      },
+      {
+        "path": "docs/upstream/oaif-6.0.0/edition6/INTEGRATION.md",
+        "git_blob": "bbda929003b3647ccbb39bfba852a7c0dfce7697"
+      },
+      {
+        "path": "docs/upstream/oaif-6.0.0/edition6/PROFILE.md",
+        "git_blob": "51e5fc2fcf8f4f438d9a322b49bf8e8f8c2b4f47"
+      },
+      {
+        "path": "docs/upstream/oaif-6.0.0/edition6/GOVERNANCE.md",
+        "git_blob": "00e76026255c28412c9abb5c6bad0c25e4b3ebe3"
+      }
+    ],
+    "governing_sentences": {
+      "LANGUAGE.md:46": "A projection must use the exact edition, member kind, full selector pattern and mandatory loss marker from the mapping table. Preserve member type, unit and meaning except for the declared float32 to float VSS/KUKSA spelling. Never silently remove a required obligation. Each target, edition and selector tuple is unique. Only an unambiguous Vehicle.Speed entry admits a reverse lookup in the supplied catalogue. All other inverse requests must refuse. Forward scope is limited to the named metadata. Mapping acceptance confers no native protocol support.",
+      "LANGUAGE.md:48": "CAN, CAN FD, DBC and LIN selectors contain decimal frame ID, starting bit and bit width. Only little-endian uint8/16/32/64 signals fit. LIN uses 0-59 and 64 bits. CAN and DBC use 0-2047 and 64 bits. CAN FD uses 0-2047 and 512 bits. Protobuf accepts field numbers 1 through 536870911 excluding 19000-19999. UDS and GraphQL are read-only. SOME/IP, gRPC, OpenAPI and AUTOSAR Adaptive operations are synchronous.",
+      "LANGUAGE.md:40": "Intersecting mandatory and lost obligations refuse admission. This edition also permits unbounded floating speed conversion between km/h and m/s with exact ratios 5/18 and 18/5. Refuse all other implicit conversions.",
+      "LANGUAGE.md:30": "Quality lists admissible states. Invalid, stale, uncertain or unavailable observations must not silently become valid. No equality follows from unit spelling alone.",
+      "README.md:19": "Reject any intersection between declared mandatory obligations and losses. Preserve unit and meaning exactly. VSS accepts only a read-only float32 property in the local Vehicle.Speed subset. Serialization and transport require separate evidence.",
+      "PROFILE.md:269": "OA-66 requires an unambiguous inverse for the supported VSS property mapping.",
+      "PROFILE.md:273": "OA-67 classifies each projection with a declared limitation and no mandatory loss.",
+      "INTEGRATION.md:45": "GEN-WP-04/05/08: native consumer implementations, broader migration and independently realized producer/consumer exchange require work in the external verifier and realization repositories.",
+      "README.md:52": "L1 requires contract evidence. L2 adds projection evidence and the exact target edition and direction. L3 adds wire evidence and distinct implementation and organization identifiers. L4 adds deployment evidence and a review of the bundle digest. No level is awarded by this draft."
+    }
+  },
+  "tier_vocabulary": {
+    "NONE": "ZARC carries no reference to the target at all: neither a pinned Edition 6 row it can name nor any code touching the family.",
+    "DECLARATION": "The pinned Edition 6 corpus carries the row and ZARC digest-pins those bytes, but no ZARC module resolves that row or emits anything target-shaped. Proven by the authority pin, not by a projector.",
+    "METADATA_PROJECTION": "A ZARC module resolves the Edition 6 tuple and emits an artifact carrying unit, meaning and the declared loss, without producing target wire bytes. Corresponds to upstream level L2 in part: edition and direction are named, fidelity is metadata only.",
+    "SYNTHETIC_EXCHANGE": "A ZARC module additionally encodes the value into the target's scalar/payload wire shape and round-trips it in-process on synthetic input. No OS transport is crossed. Must never be described as interoperating with the target.",
+    "VIRTUAL_WIRE_EVIDENCE": "Encoded bytes cross a real OS substrate inside the authorized isolated virtual lab only (kernel SocketCAN on vcan, or loopback UDP). The far end is ZARC's own socket, not an independent implementation, and the medium is virtual. Corresponds to at most upstream L3 scope, and organizational independence remains unverified."
+  },
+  "tier_ceiling_law": "No row may exceed DECLARATION on the strength of the catalogue alone: LANGUAGE.md:46 states mapping acceptance confers no native protocol support, and README.md:19 states serialization and transport require separate evidence. No row may exceed SYNTHETIC_EXCHANGE on an in-process encode alone. No row may claim target behavior at any tier: the Edition 6 draft awards no evidence level (README.md:44), and real targets are outside this mandate.",
+  "direction_vocabulary": {
+    "out": "OAIF_TO_TARGET forward projection only. LANGUAGE.md:46 limits forward scope to the named metadata.",
+    "in": "TARGET_TO_OAIF inverse lookup only.",
+    "both": "Forward projection and an admitted reverse lookup. Only an unambiguous Vehicle.Speed entry admits the reverse leg."
+  },
+  "surface_grade_vocabulary": {
+    "REAL_IMPLEMENTATION": "ZARC code resolves the Edition 6 tuple and produces an artifact or bytes for it.",
+    "DECLARATION_ONLY": "ZARC pins the row bytes and can name the tuple, but no code resolves it.",
+    "SYNTHETIC_EXCHANGE": "ZARC code encodes and round-trips the value in-process against its own reader.",
+    "FIXTURE_ONLY": "A ZARC fixture exercises the family's shape but is not keyed to any Edition 6 mapping row.",
+    "ABSENT": "No ZARC module of any kind names the family.",
+    "EXTERNAL_BLOCKED": "ZARC could in principle grade the row, but the evidence it needs lives outside this mandate: an external verifier checkout, pinned container images, real middleware, or a runner the campaign is not permitted to use. Recorded as blocked, never converted into success."
+  },
+  "defaults": {
+    "placeholder_semantics": "Catalogue rows whose member is one of the six kind-placeholders (speed, operation, stream, event, property, field) declare meaning 'sample' and unit '1'. They fix a member-kind-to-target spelling only; they carry no physical quantity, so no fidelity claim about a real signal is available from them.",
+    "placeholder_unit_convention": "Unit '1' is a dimensionless placeholder. LANGUAGE.md:30 gives no equality from unit spelling alone, so no conversion, scaling or dimensional claim follows.",
+    "catalogue_external_owner": "OAIF maintainers (specification) plus the target's own standards body; native protocol realization belongs to the external verifier and realization repositories named at INTEGRATION.md:45.",
+    "catalogue_scope_limitation": "Catalogue row is carried and digest-pinned; ZARC resolves no Edition 6 mapping row for this target, so nothing is projected, encoded, transmitted or accepted.",
+    "catalogue_implementation": {
+      "path": "src/engineering/integration/oaif/authority.json",
+      "line": 464,
+      "symbol": "edition6/mappings.json"
+    }
+  },
+  "rows": [
+    {
+      "id": "E6I-01-SOME-IP",
+      "kind": "catalogue",
+      "target": "SOME/IP",
+      "edition": "AUTOSAR R23-11",
+      "selector": "1234:0001",
+      "member": "operation",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an invoke operation projected onto a service/method selector; meaning 'sample', no physical quantity.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "deadline"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-01-edition",
+        "MAP-01-loss",
+        "MAP-01-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "Catalogue row is carried and digest-pinned; the placeholder member is not projected. ZARC's real SOME/IP work keys to a different contract (see E6I-S-SOME-IP-DIAGNOSTIC). LANGUAGE.md:48 makes the operation synchronous; nothing here enforces a deadline.",
+      "external_owner": "AUTOSAR + OAIF maintainers; vendor SOME/IP stack certification is external (INTEGRATION.md:8)."
+    },
+    {
+      "id": "E6I-02-SOME-IP-SD",
+      "kind": "catalogue",
+      "target": "SOME/IP-SD",
+      "edition": "AUTOSAR R23-11",
+      "selector": "1234:0002",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto a service/event selector; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-02-edition",
+        "MAP-02-loss",
+        "MAP-02-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "Discovery is an explicit exclusion of the only upstream-supported SOME/IP subset (INTEGRATION.md:8), and the row's declared loss is authorization. ZARC has SD-shaped fixtures but none resolves this tuple.",
+      "external_owner": "AUTOSAR + OAIF maintainers; discovery/security qualification external."
+    },
+    {
+      "id": "E6I-03-CAN-FD",
+      "kind": "catalogue",
+      "target": "CAN FD",
+      "edition": "ISO 11898-1:2015",
+      "selector": "291:0:16",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a frame/bit/width signal; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder. LANGUAGE.md:48 restricts the family to little-endian uint8/16/32/64, frame ID 0-2047, bit width within 512 for CAN FD.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "identity"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-03-edition",
+        "MAP-03-loss",
+        "MAP-03-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "The catalogue row itself is not projected. ZARC's CAN FD projection is keyed to genesis-zonal and to its own binding register; see E6I-S-CAN-FD and E6I-S-CAN-FD-ZARC-REGISTER. INTEGRATION.md:33 states the CAN selectors are illustrative unsigned signals, not an allocated bus schedule.",
+      "external_owner": "ISO 11898 + OAIF maintainers; controller/DLC behavior is external."
+    },
+    {
+      "id": "E6I-04-LIN",
+      "kind": "catalogue",
+      "target": "LIN",
+      "edition": "2.2A",
+      "selector": "17:0:16",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a frame/bit/width signal; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder. LANGUAGE.md:48 restricts LIN to frame ID 0-59 and bit width within 64, little-endian unsigned.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "schedule"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-04-edition",
+        "MAP-04-loss",
+        "MAP-04-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "The catalogue row is not projected. ZARC's LIN leg grades an allocation against its own register and states plainly that the scheduler is not represented (see E6I-S-LIN-ZARC-REGISTER); the declared loss here is exactly that schedule.",
+      "external_owner": "LIN Consortium + OAIF maintainers; electrical and timing behavior external."
+    },
+    {
+      "id": "E6I-05-DDS",
+      "kind": "catalogue",
+      "target": "DDS",
+      "edition": "OMG DDS 1.4",
+      "selector": "/vehicle/speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a stream member projected onto a topic path; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "acknowledgement"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-05-edition",
+        "MAP-05-loss",
+        "MAP-05-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "ZARC has an opt-in local DDS experiment (src/engineering/simulation/communication_dds.py) that resolves no Edition 6 mapping row, so it cannot back this tuple. Upstream supports only a serialized CDR scalar shape (INTEGRATION.md:9).",
+      "external_owner": "OMG + OAIF maintainers; RTPS conformance external."
+    },
+    {
+      "id": "E6I-06-DDS-XTYPES",
+      "kind": "catalogue",
+      "target": "DDS-XTypes",
+      "edition": "1.3",
+      "selector": "Speed",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a type name; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder, and the row's declared loss is the unit itself, so no unit survives this projection by construction.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "unit"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-06-edition",
+        "MAP-06-loss",
+        "MAP-06-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module resolves this tuple, and the projection is defined to drop the unit. Any real XTypes work must therefore re-establish unit out of band or refuse; nothing in-tree does either.",
+      "external_owner": "OMG + OAIF maintainers."
+    },
+    {
+      "id": "E6I-07-ROS-2",
+      "kind": "catalogue",
+      "target": "ROS 2",
+      "edition": "Jazzy",
+      "selector": "/vehicle/speed",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto a topic path; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "lifecycle"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-07-edition",
+        "MAP-07-loss",
+        "MAP-07-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC carries ROS 2 shaped fixtures and a generated-IDL service candidate (src/engineering/simulation/service_ros.py) but neither resolves an Edition 6 mapping row. Upstream's subset is two local Jazzy processes with sensor QoS and no timing guarantees (INTEGRATION.md:9), which needs a real ROS 2 install.",
+      "external_owner": "Open Robotics + OAIF maintainers; DDS middleware external."
+    },
+    {
+      "id": "E6I-08-UDS",
+      "kind": "catalogue",
+      "target": "UDS",
+      "edition": "ISO 14229-1:2020",
+      "selector": "1234",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a diagnostic identifier; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "session"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-08-edition",
+        "MAP-08-loss",
+        "MAP-08-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "LANGUAGE.md:48 makes UDS read-only, so an out-only forward is the maximum admissible direction; ZARC's read-only UDS candidate (src/engineering/simulation/diagnostic_uds.py) resolves no Edition 6 row. The session loss is declared, not simulated.",
+      "external_owner": "ISO 14229 + OAIF maintainers; ECU diagnostic servers external."
+    },
+    {
+      "id": "E6I-09-DOIP",
+      "kind": "catalogue",
+      "target": "DoIP",
+      "edition": "ISO 13400-2:2019",
+      "selector": "1234",
+      "member": "operation",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an invoke operation projected onto a DoIP entity; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "routing"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-09-edition",
+        "MAP-09-loss",
+        "MAP-09-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC has a bounded DoIP generic-header stream candidate (src/engineering/simulation/diagnostic_doip.py) that resolves no Edition 6 row. The declared routing loss is exactly what a real DoIP gateway would have to restore.",
+      "external_owner": "ISO 13400 + OAIF maintainers."
+    },
+    {
+      "id": "E6I-10-VSS",
+      "kind": "catalogue",
+      "target": "VSS",
+      "edition": "4.0",
+      "selector": "Vehicle.Speed",
+      "member": "speed",
+      "datatype": "float",
+      "unit": "km/h",
+      "meaning": "vehicle-ground-speed",
+      "direction": "both",
+      "semantics_claimed": "Vehicle ground speed as a read-only float32 property, unit km/h, meaning vehicle-ground-speed; the contract float32 to target float spelling is the only permitted type change.",
+      "unit_convention": "km/h. The single admissible implicit conversion in this edition is km/h to m/s and back at exactly 5/18 and 18/5 (LANGUAGE.md:40, PROFILE.md OA-68); all other implicit conversions refuse. LANGUAGE.md:46 still requires the unit itself to be preserved exactly, even though this row's mandatory list names only meaning.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-10-edition",
+        "MAP-10-loss",
+        "MAP-10-selector",
+        "E6-7",
+        "E6-8",
+        "E6-9"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "This is the catalogue row only and it caps at DECLARATION: the catalogue contract org.example.mappings has no Vehicle.Speed leaf of its own, so MAP-10-selector expects UNKNOWN_LEAF rather than a projection. ZARC's real VSS work is recorded as a scoped-subset row against genesis-zonal (E6I-S-VSS-FWD, E6I-S-VSS-INV). README.md:19 restricts VSS to a read-only float32 Vehicle.Speed leaf and notes wheel speed is distinct; the reference to COVESA VSS 4.0 is an external pinned upstream file, not vendored here.",
+      "external_owner": "COVESA (signal catalogue) + OAIF maintainers. The VSS sensor definition check runs in the upstream repository's CI against commit 249dc03f3d75f96218c95483df0a32a2c3535964."
+    },
+    {
+      "id": "E6I-11-OPC-UA",
+      "kind": "catalogue",
+      "target": "OPC UA",
+      "edition": "1.05",
+      "selector": "ns=1;i=2",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a namespace/node identifier; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "permissions"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-11-edition",
+        "MAP-11-loss",
+        "MAP-11-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module of any kind implements an OPC UA address space, and the row's permissions loss means a projection cannot carry access rights. Nothing in-tree encodes or decodes UA.",
+      "external_owner": "OPC Foundation + OAIF maintainers."
+    },
+    {
+      "id": "E6I-12-GRPC",
+      "kind": "catalogue",
+      "target": "gRPC",
+      "edition": "proto3",
+      "selector": "/vehicle/speed",
+      "member": "operation",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an invoke operation projected onto an RPC path; meaning 'sample'. LANGUAGE.md:48 makes gRPC operations synchronous.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "deadline"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-12-edition",
+        "MAP-12-loss",
+        "MAP-12-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC runs a read-only local observation exchange using upstream gRPC (src/engineering/simulation/communication_ipc.py:2) under a pinned dependency-version check, but it resolves no Edition 6 mapping row. Upstream's own gRPC evidence is a generated reader checking a CLI publication (README.md:40), which needs a running server this mandate does not start.",
+      "external_owner": "CNCF gRPC + OAIF maintainers."
+    },
+    {
+      "id": "E6I-13-ASYNC-API",
+      "kind": "catalogue",
+      "target": "AsyncAPI",
+      "edition": "3.0.0",
+      "selector": "vehicle/speed",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto a channel; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "delivery"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-13-edition",
+        "MAP-13-loss",
+        "MAP-13-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module emits or consumes an AsyncAPI document. The name occurs only inside the pinned corpus and the prior binding register's row text.",
+      "external_owner": "AsyncAPI Initiative + OAIF maintainers."
+    },
+    {
+      "id": "E6I-14-GRAPHQL",
+      "kind": "catalogue",
+      "target": "GraphQL",
+      "edition": "October 2021",
+      "selector": "Speed",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a schema field; meaning 'sample'. LANGUAGE.md:48 makes GraphQL read-only.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "freshness"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-14-edition",
+        "MAP-14-loss",
+        "MAP-14-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module builds a GraphQL schema or resolves a query. Read-only plus a declared freshness loss means the maximum admissible claim is metadata naming.",
+      "external_owner": "GraphQL Foundation + OAIF maintainers."
+    },
+    {
+      "id": "E6I-15-FMI",
+      "kind": "catalogue",
+      "target": "FMI",
+      "edition": "3.0.2",
+      "selector": "Speed",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a model variable; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "clock"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-15-edition",
+        "MAP-15-loss",
+        "MAP-15-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC can drive an optional FMI co-simulation of internally built Modelica fixtures (src/engineering/simulation/fmi_execution.py), and that module's own sibling states plainly 'no VSS, FMI, SSP, XIL or ASAM conformance'. No Edition 6 row is resolved, so the fixture cannot back this tuple. The clock loss is material here: an FMI co-simulation step is precisely a clock contract, and nothing in-tree supplies one from an Edition 6 mapping.",
+      "external_owner": "Modelica Association FMI + OAIF maintainers."
+    },
+    {
+      "id": "E6I-16-ASAM-MDF",
+      "kind": "catalogue",
+      "target": "ASAM MDF",
+      "edition": "4.20",
+      "selector": "Speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a stream member projected onto a measurement channel; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "clock"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-16-edition",
+        "MAP-16-loss",
+        "MAP-16-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC writes and independently reads an MDF 4.10 export (src/engineering/local_exchange/studio_mdf_peer.py), not the 4.20 edition this row names, and the reader is not keyed to an Edition 6 tuple. Using it for this row would conflate editions, which LANGUAGE.md:46 forbids.",
+      "external_owner": "ASAM e.V. + OAIF maintainers."
+    },
+    {
+      "id": "E6I-17-AUTOSAR-CLASSIC",
+      "kind": "catalogue",
+      "target": "AUTOSAR Classic",
+      "edition": "R23-11",
+      "selector": "/vehicle/speed",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto an SWC port path; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "schedule"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-17-edition",
+        "MAP-17-loss",
+        "MAP-17-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "ZARC names the ecosystem in a platform inventory (src/engineering/platform/interoperability.py:7) and nothing else; an ecosystem label is not a projection. AUTOSAR tool chain execution is out of mandate scope.",
+      "external_owner": "AUTOSAR + OAIF maintainers."
+    },
+    {
+      "id": "E6I-18-AUTOSAR-ADAPTIVE",
+      "kind": "catalogue",
+      "target": "AUTOSAR Adaptive",
+      "edition": "R23-11",
+      "selector": "/vehicle/speed",
+      "member": "operation",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an invoke operation projected onto an ARA service; meaning 'sample'. LANGUAGE.md:48 makes the operation synchronous.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "discovery"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-18-edition",
+        "MAP-18-loss",
+        "MAP-18-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "Same inventory naming as AUTOSAR Classic; no ARA process, manifest or machine-readable adapter exists in-tree.",
+      "external_owner": "AUTOSAR + OAIF maintainers."
+    },
+    {
+      "id": "E6I-19-AUTOMOTIVE-ETHERNET",
+      "kind": "catalogue",
+      "target": "Automotive Ethernet",
+      "edition": "IEEE 802.3-2022",
+      "selector": "88B5",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto an EtherType; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "latency"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-19-edition",
+        "MAP-19-loss",
+        "MAP-19-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC has link-level and Linux ethernet modules for its own virtual lab, none keyed to this tuple. Latency is the declared loss, so no timing claim is available even in principle from this row.",
+      "external_owner": "IEEE + OAIF maintainers."
+    },
+    {
+      "id": "E6I-20-UPROTOCOL",
+      "kind": "catalogue",
+      "target": "uProtocol",
+      "edition": "1.0",
+      "selector": "//example/1/1/8001",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto a uProtocol URI; meaning 'sample'. README.md:19 requires an identical payload type and declares the delivery loss.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "delivery"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-20-edition",
+        "MAP-20-loss",
+        "MAP-20-selector",
+        "E6-33"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "The URI subset is checked lexically only (README.md:19). ZARC's real uProtocol work keys to genesis-zonal's bool warning event, not to this uint16 placeholder, so the catalogue row gets no projection from it. No envelope and no transport exist in-tree.",
+      "external_owner": "COVESA uProtocol + OAIF maintainers; transport realization external."
+    },
+    {
+      "id": "E6I-21-SPARKPLUG",
+      "kind": "catalogue",
+      "target": "Sparkplug",
+      "edition": "3.0.0",
+      "selector": "vehicle/speed",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto a Sparkplug topic; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "session"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-21-edition",
+        "MAP-21-loss",
+        "MAP-21-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module emits an MQTT Sparkplug payload or manages a group/session state. The session loss is the substance of that protocol, not a detail.",
+      "external_owner": "Eclipse MQTT Sparkplug + OAIF maintainers."
+    },
+    {
+      "id": "E6I-22-AMQP",
+      "kind": "catalogue",
+      "target": "AMQP",
+      "edition": "1.0",
+      "selector": "vehicle/speed",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto a queue or address; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "delivery"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-22-edition",
+        "MAP-22-loss",
+        "MAP-22-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module speaks AMQP. The prior binding register has a row for it whose assessment is only PORTABLE_CASES_RECORDED, which is metadata naming, not a broker.",
+      "external_owner": "ISO/IEC AMQP + OAIF maintainers."
+    },
+    {
+      "id": "E6I-23-ASAM-OSI",
+      "kind": "catalogue",
+      "target": "ASAM OSI",
+      "edition": "3.5.0",
+      "selector": "Speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a stream member projected onto an OSI interface element; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "frame"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-23-edition",
+        "MAP-23-loss",
+        "MAP-23-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module emits an OSI ground truth or sensor record. Dropping the frame is a substantive loss for a perception interface.",
+      "external_owner": "ASAM e.V. + OAIF maintainers."
+    },
+    {
+      "id": "E6I-24-DBC",
+      "kind": "catalogue",
+      "target": "DBC",
+      "edition": "OAIF DBC subset 1",
+      "selector": "291:0:16",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a DBC message/bit field; meaning 'sample'. The edition is an OAIF-defined subset, not a Vector document version.",
+      "unit_convention": "Unit '1' placeholder. LANGUAGE.md:48 restricts DBC to little-endian uint8/16/32/64, frame ID 0-2047, width within 64 bits.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "multiplexing"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-24-edition",
+        "MAP-24-loss",
+        "MAP-24-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "ZARC names DBC in two places: the frame-selector canonicalisation at src/engineering/integration/oaif/edition6_candidate.py:582 and a bounded receive-only native decoder generated from admitted DBC inputs (src/engineering/platform/native_signal_generation.py). Neither resolves an Edition 6 mapping row, so the row stays at declaration. Multiplexing is the declared loss, so a projection here cannot represent a multiplexed message at all.",
+      "external_owner": "OAIF maintainers define the subset; Vector DBC format ownership is external."
+    },
+    {
+      "id": "E6I-25-FIBEX",
+      "kind": "catalogue",
+      "target": "FIBEX",
+      "edition": "4.1.2",
+      "selector": "Speed",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a FIBEX element; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "schedule"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-25-edition",
+        "MAP-25-loss",
+        "MAP-25-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module reads or writes FIBEX (AUTOSAR XML). Nothing in-tree can be graded higher.",
+      "external_owner": "ASAM e.V. + OAIF maintainers."
+    },
+    {
+      "id": "E6I-26-CAN",
+      "kind": "catalogue",
+      "target": "CAN",
+      "edition": "OAIF CAN subset 1",
+      "selector": "291:0:16",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a read property projected onto a classic-CAN frame/bit field; meaning 'sample'. The edition is an OAIF-defined subset.",
+      "unit_convention": "Unit '1' placeholder. LANGUAGE.md:48 restricts CAN to little-endian uint8/16/32/64, frame ID 0-2047, width within 64 bits.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "identity"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-26-edition",
+        "MAP-26-loss",
+        "MAP-26-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "The catalogue row is not projected; ZARC's CAN projection is keyed to genesis-zonal wheel-speed members (E6I-S-CAN-FWD). This row is also one of seven Edition 6 targets that the prior binding register omits entirely, so no earlier row contradicts it.",
+      "external_owner": "Bosch CAN + OAIF maintainers; controller behavior external."
+    },
+    {
+      "id": "E6I-27-OPEN-API",
+      "kind": "catalogue",
+      "target": "OpenAPI",
+      "edition": "3.1.0",
+      "selector": "/vehicle/speed",
+      "member": "operation",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an invoke operation projected onto a REST path; meaning 'sample'. LANGUAGE.md:48 makes OpenAPI operations synchronous.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-27-edition",
+        "MAP-27-loss",
+        "MAP-27-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "No ZARC module emits an OpenAPI document. Second row among the seven Edition 6 targets the prior binding register omits.",
+      "external_owner": "OpenAPI Initiative + OAIF maintainers."
+    },
+    {
+      "id": "E6I-28-MQTT",
+      "kind": "catalogue",
+      "target": "MQTT",
+      "edition": "5.0",
+      "selector": "vehicle/speed",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: an event member projected onto an MQTT topic; meaning 'sample'.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "delivery"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-28-edition",
+        "MAP-28-loss",
+        "MAP-28-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC's MQTT fixture is version 3.1.1 (src/engineering/simulation/communication_mqtt.py) while this row names 5.0, and it resolves no Edition 6 row. Using the 3.1.1 fixture to back a 5.0 tuple would be an edition conflation that LANGUAGE.md:46 forbids, so the row stays at DECLARATION.",
+      "external_owner": "OASIS MQTT + OAIF maintainers; broker qualification external."
+    },
+    {
+      "id": "E6I-29-SHM",
+      "kind": "catalogue",
+      "target": "SHM",
+      "edition": "OAIF SHM subset 1",
+      "selector": "Speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a stream member projected onto a shared-memory region; meaning 'sample'. The edition is an OAIF-defined subset.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "ownership"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-29-edition",
+        "MAP-29-loss",
+        "MAP-29-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC has a read-only local observation exchange over shared memory (src/engineering/simulation/communication_ipc.py) that is not keyed to an Edition 6 row and establishes no OAIF stream layout. The ownership loss is precisely the lending/borrowing semantics LANGUAGE.md:36 describes, which nothing in-tree enforces.",
+      "external_owner": "OAIF maintainers define the subset; OS shared-memory realization external."
+    },
+    {
+      "id": "E6I-30-TSN",
+      "kind": "catalogue",
+      "target": "TSN",
+      "edition": "OAIF TSN subset 1",
+      "selector": "Speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a stream member projected onto a TSN talker/listener stream; meaning 'sample'. The edition is an OAIF-defined subset.",
+      "unit_convention": "Unit '1' placeholder; no conversion is admissible from it.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "schedule"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-30-edition",
+        "MAP-30-loss",
+        "MAP-30-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC verifies a Linux TAPRIO schedule read-only for an already-allocated interface (src/engineering/simulation/tsn_linux.py) and never configures one; that is a platform observation, not this projection, and the declared loss is the schedule itself. Fourth row among the seven the prior register omits.",
+      "external_owner": "IEEE 802.1 TSN + OAIF maintainers; NIC/switch configuration external."
+    },
+    {
+      "id": "E6I-31-PROTOBUF",
+      "kind": "catalogue",
+      "target": "Protobuf",
+      "edition": "proto3",
+      "selector": "123",
+      "member": "field",
+      "datatype": "uint32",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "Placeholder: a plain field projected onto a proto3 field number; meaning 'sample'. This is the only catalogue row whose member kind is field and whose datatype is uint32.",
+      "unit_convention": "Unit '1' placeholder, and the row's declared loss is the unit, so no unit survives the projection by construction. LANGUAGE.md:48 permits field numbers 1 through 536870911 excluding 19000 through 19999 for bool, string, bytes, 32/64-bit integers and 32/64-bit floats.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "unit"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-31-edition",
+        "MAP-31-loss",
+        "MAP-31-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "FIXTURE_ONLY",
+      "scope_limitation": "ZARC compares its own native restricted codec against real upstream Protobuf in a runtime test (src/runtime/core/tests/test_native_observation_peer.py) and imports protobuf beside gRPC in communication_ipc.py, but it resolves no Edition 6 row and emits no .proto artifact. The declared loss is the unit, so even a faithful encode would not carry one.",
+      "external_owner": "Protocol Buffers + OAIF maintainers."
+    },
+    {
+      "id": "E6I-32-KUKSA",
+      "kind": "catalogue",
+      "target": "KUKSA",
+      "edition": "VAL v1",
+      "selector": "Vehicle.Speed",
+      "member": "speed",
+      "datatype": "float",
+      "unit": "km/h",
+      "meaning": "vehicle-ground-speed",
+      "direction": "both",
+      "semantics_claimed": "Vehicle ground speed as a read-only float32 property, unit km/h, meaning vehicle-ground-speed, spelled float on the target side.",
+      "unit_convention": "km/h, with the same single admissible km/h to m/s conversion at exactly 5/18 and 18/5 as VSS. LANGUAGE.md:46 still requires the unit itself to be preserved exactly, even though this row's mandatory list names only meaning.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "projection_law": "LANGUAGE.md:46 additionally requires preserving member type and unit, with the float32-to-float VSS/KUKSA spelling the only permitted type change.",
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-32-edition",
+        "MAP-32-loss",
+        "MAP-32-selector"
+      ],
+      "evidence_tier": "DECLARATION",
+      "binding_surface": "DECLARATION_ONLY",
+      "scope_limitation": "Catalogue row only; MAP-32-selector expects UNKNOWN_LEAF against the catalogue contract, so the catalogue supports no leaf projection here. ZARC's real KUKSA work is the scoped-subset row E6I-S-KUKSA-FWD. The upstream KUKSA result needs two container images pinned by digest on runner loopback with readback (README.md:40), which this mandate does not run. Sixth row among the seven the prior register omits.",
+      "external_owner": "eclipse-kuksa + OAIF maintainers; the KUKSA databroker itself is external software."
+    },
+    {
+      "id": "E6I-S-VSS-FWD",
+      "kind": "scoped_subset",
+      "target": "VSS",
+      "edition": "4.0",
+      "selector": "Vehicle.Speed",
+      "member": "speed",
+      "datatype": "float",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "Vehicle ground speed in km/h from a read-only float32 property, with meaning and unit carried through and the authorization loss explicitly acknowledged; the value must be exactly representable as IEEE binary32.",
+      "unit_convention": "km/h preserved verbatim; no conversion is performed, so the 5/18 rule is not exercised by this row.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "type",
+        "quality"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_data_projection.py",
+        "line": 66,
+        "symbol": "project"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "E6-7",
+        "E6-8",
+        "E6-9",
+        "E6-10"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "In-process only: the module emits a ZARC interchange artifact whose own scope field says VSS_KUKSA_VALUE_PROJECTION_NOT_RPC, with delivery NOT RUN, acceptance NOT RUN and source_authenticity NOT_ESTABLISHED. Stale, invalid or unavailable readings refuse before encoding. There is no VSS runtime, no databroker and no vehicle.",
+      "external_owner": "COVESA + OAIF maintainers for the signal definition; any real VSS consumer is external."
+    },
+    {
+      "id": "E6I-S-VSS-INV",
+      "kind": "scoped_subset",
+      "target": "VSS",
+      "edition": "4.0",
+      "selector": "Vehicle.Speed",
+      "member": "speed",
+      "datatype": "float",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "in",
+      "semantics_claimed": "Reverse metadata lookup of the unambiguous Vehicle.Speed entry: returns member, unit, meaning and the declared loss, and asserts write_authority NONE.",
+      "unit_convention": "km/h reported unchanged; no conversion performed.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "declared_loss"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_data_projection.py",
+        "line": 115,
+        "symbol": "reverse_lookup"
+      },
+      "reference_cases": [
+        "E6-9",
+        "MAP-10-selector"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Metadata lookup only. PROFILE.md OA-66 is satisfied as an unambiguous inverse of the supported property mapping, not as a write path: the returned document states write_authority NONE and acceptance NOT RUN. No target value can become a write or an authority through this row.",
+      "external_owner": "COVESA + OAIF maintainers."
+    },
+    {
+      "id": "E6I-S-KUKSA-FWD",
+      "kind": "scoped_subset",
+      "target": "KUKSA",
+      "edition": "VAL v1",
+      "selector": "Vehicle.Speed",
+      "member": "speed",
+      "datatype": "float",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "Same vehicle-ground-speed projection as VSS, keyed to the VAL v1 edition string, with the authorization loss acknowledged explicitly.",
+      "unit_convention": "km/h preserved verbatim; no conversion performed.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "type",
+        "quality"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_data_projection.py",
+        "line": 66,
+        "symbol": "project"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-32-edition",
+        "MAP-32-loss",
+        "MAP-32-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "This is NOT a KUKSA RPC, gRPC call or databroker exchange: the emitted artifact says VSS_KUKSA_VALUE_PROJECTION_NOT_RPC with delivery NOT RUN. Upstream's real KUKSA evidence runs two digest-pinned 0.6.0 images on runner loopback with readback and an organizational-independence caveat (README.md:40); this mandate executes no container and no network, so the row cannot rise to VIRTUAL_WIRE_EVIDENCE.",
+      "external_owner": "eclipse-kuksa + OAIF maintainers; the databroker and its container images are external."
+    },
+    {
+      "id": "E6I-S-KUKSA-INV",
+      "kind": "scoped_subset",
+      "target": "KUKSA",
+      "edition": "VAL v1",
+      "selector": "Vehicle.Speed",
+      "member": "speed",
+      "datatype": "float",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "in",
+      "semantics_claimed": "Reverse metadata lookup for the VAL v1 Vehicle.Speed row, with write_authority NONE.",
+      "unit_convention": "km/h reported unchanged.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "declared_loss"
+      ],
+      "permitted_loss": [
+        "authorization"
+      ],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_data_projection.py",
+        "line": 115,
+        "symbol": "reverse_lookup"
+      },
+      "reference_cases": [
+        "MAP-32-selector"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Metadata only. Note the asymmetry: LANGUAGE.md:46 admits the reverse leg for an unambiguous Vehicle.Speed entry, which both VSS and KUKSA satisfy, while PROFILE.md OA-66 names only VSS. ZARC therefore admits the inverse for both and records OA-66's narrower wording here rather than widening the profile claim. It establishes no wire encoding and no KUKSA server behaviour: the reverse lookup is a metadata read of the pinned row, never an observation of a peer.",
+      "external_owner": "eclipse-kuksa + OAIF maintainers."
+    },
+    {
+      "id": "E6I-S-UPROTOCOL-FWD",
+      "kind": "scoped_subset",
+      "target": "uProtocol",
+      "edition": "1.0",
+      "selector": "//example/1/1/8001",
+      "member": "warning",
+      "datatype": "bool",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "A bool simulated-obstacle-warning event whose payload must equal the declared contract type exactly, projected onto the pinned URI with the delivery loss acknowledged.",
+      "unit_convention": "Unit '1' dimensionless boolean; no conversion is meaningful.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "payload_type"
+      ],
+      "permitted_loss": [
+        "delivery"
+      ],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_data_projection.py",
+        "line": 66,
+        "symbol": "project",
+        "branch_line": 94
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-20-loss",
+        "E6-33",
+        "E6-34"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Selector and payload only: the artifact's own scope says UPROTOCOL_SELECTOR_AND_PAYLOAD_PROJECTION_NOT_ENVELOPE. No UMessage envelope, no up-spec schema validation, no routing and no transport. Upstream's subset is four opaque big-endian bytes against a pinned publish schema (INTEGRATION.md:10), which this row does not claim.",
+      "external_owner": "COVESA uProtocol + OAIF maintainers; transport realization external."
+    },
+    {
+      "id": "E6I-S-CAN-FWD",
+      "kind": "scoped_subset",
+      "target": "CAN",
+      "edition": "OAIF CAN subset 1",
+      "selector": "293:0:16",
+      "member": "rearLeftWheelSpeed",
+      "datatype": "uint16",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "Unsigned little-endian 16-bit wheel-speed sample packed into a standard-identifier classic CAN frame, with contract identity kept beside the frame because the frame cannot carry it.",
+      "unit_convention": "Unit '1' raw counts. README.md:19 states wheel speed is distinct from vehicle speed, so this row must never be read as a km/h signal and no km/h to m/s conversion applies.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "bit_layout"
+      ],
+      "permitted_loss": [
+        "identity"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_can_binding.py",
+        "line": 67,
+        "symbol": "project"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-26-edition",
+        "MAP-26-loss",
+        "MAP-26-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Encoding and in-process decode only until the exchange variant is used. The module says plainly it implements a ZARC binding subset, not a normative OAIF wire rule, full CAN conformance, authorization, physical timing or runtime cutover. Unused bits are explicitly zeroed; standard 11-bit identifiers only.",
+      "external_owner": "Bosch CAN + OAIF maintainers; controller and bus-off behavior external."
+    },
+    {
+      "id": "E6I-S-CAN-VIRTUAL",
+      "kind": "scoped_subset",
+      "target": "CAN",
+      "edition": "OAIF CAN subset 1",
+      "selector": "293:0:16",
+      "member": "rearLeftWheelSpeed",
+      "datatype": "uint16",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "The same projected frame crossing two local kernel sockets on the dedicated virtual CAN interface, with the received ABI record verified byte-for-byte against the packed frame.",
+      "unit_convention": "Unit '1' raw counts, unchanged across the exchange.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "bit_layout",
+        "abi_bytes"
+      ],
+      "permitted_loss": [
+        "identity"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_can_binding.py",
+        "line": 128,
+        "symbol": "exchange_virtual"
+      },
+      "reference_cases": [
+        "MAP-26-selector"
+      ],
+      "evidence_tier": "VIRTUAL_WIRE_EVIDENCE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Opt-in behind an explicit --exchange-vcan flag, and the result's own scope field reads TWO_LOCAL_KERNEL_SOCKETS_NOT_INDEPENDENT_IMPLEMENTATIONS. The interface is virtual, both endpoints are ZARC, no physical bus or vehicle network is reached, and upstream L3 additionally needs distinct implementation and organization identifiers (README.md:52), which this cannot supply. Recording this as virtual evidence is not a claim of CAN interoperability.",
+      "external_owner": "OAIF maintainers for the wire rule; SocketCAN is a Linux kernel facility; independent implementation is external (INTEGRATION.md:45 GEN-WP-04/05/08)."
+    },
+    {
+      "id": "E6I-S-CAN-FD-FWD",
+      "kind": "scoped_subset",
+      "target": "CAN FD",
+      "edition": "ISO 11898-1:2015",
+      "selector": "291:0:16",
+      "member": "frontLeftDistance",
+      "datatype": "uint16",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "Unsigned little-endian 16-bit front-left obstacle distance in millimetres packed into a CAN FD frame, with contract identity declared as lost because the frame cannot carry it.",
+      "unit_convention": "Unit mm preserved verbatim from the row and the member; this row performs no conversion, and the catalogue's unit '1' placeholder row must not be confused with it.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "bit_layout"
+      ],
+      "permitted_loss": [
+        "identity"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_can_binding.py",
+        "line": 67,
+        "symbol": "project"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-03-edition",
+        "MAP-03-loss",
+        "MAP-03-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Frame lengths are restricted to the Linux CAN FD DLC table; a payload with no DLC cannot be put on a bus and refuses. Bit numbering is ZARC's own declared convention, carried into every report, because the pinned row states no convention for the consumer to inherit.",
+      "external_owner": "ISO 11898 + OAIF maintainers; physical layer and transceiver external."
+    },
+    {
+      "id": "E6I-S-CAN-FD-VIRTUAL",
+      "kind": "scoped_subset",
+      "target": "CAN FD",
+      "edition": "ISO 11898-1:2015",
+      "selector": "291:0:16",
+      "member": "frontLeftDistance",
+      "datatype": "uint16",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "The projected CAN FD frame crossing two local kernel sockets on the virtual interface with the ABI record verified on receipt.",
+      "unit_convention": "Unit mm unchanged across the exchange.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "bit_layout",
+        "abi_bytes"
+      ],
+      "permitted_loss": [
+        "identity"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_can_binding.py",
+        "line": 128,
+        "symbol": "exchange_virtual"
+      },
+      "reference_cases": [
+        "MAP-03-selector"
+      ],
+      "evidence_tier": "VIRTUAL_WIRE_EVIDENCE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Same ceiling as E6I-S-CAN-VIRTUAL: virtual interface, both endpoints ZARC, no physical bus, no timing guarantee, and the bitrate-switch flag is a ZARC encoding choice rather than an observed negotiation. Never to be labelled target behavior.",
+      "external_owner": "OAIF maintainers; Linux SocketCAN; independent peer implementation external."
+    },
+    {
+      "id": "E6I-S-SOME-IP-DIAGNOSTIC",
+      "kind": "scoped_subset",
+      "target": "SOME/IP",
+      "edition": "AUTOSAR R23-11",
+      "selector": "1234:0001",
+      "member": "requestDiagnostics",
+      "datatype": "@DiagnosticReply",
+      "bundle_document": "genesis-zonal.json",
+      "direction": "out",
+      "semantics_claimed": "A synchronous invoke operation on service 0x1234 method 0x0001 whose result is the named type @DiagnosticReply, with the deadline loss acknowledged and the wire profile pinned to little-endian, 4-byte alignment, at most 16 bytes.",
+      "unit_convention": "Unit '1' on both the row and the member, asserted equal rather than inferred; no conversion.",
+      "required_preservation": [
+        "meaning",
+        "unit",
+        "named_result_type",
+        "call_signature"
+      ],
+      "permitted_loss": [
+        "deadline"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_someip_diagnostics.py",
+        "line": 118,
+        "symbol": "exchange_local"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-01-edition",
+        "MAP-01-loss",
+        "MAP-01-selector"
+      ],
+      "evidence_tier": "VIRTUAL_WIRE_EVIDENCE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "The exchange is an explicit caller-supplied provider over IPv4 loopback (127.0.0.1 with an ephemeral port), not a vehicle network. ZARC states an explicit payload profile rather than a normative OAIF composite layout, and implements no SOME/IP-SD, no E2E protection and no deadline enforcement; the module's own docstring denies network authority and independent peer claims. Upstream's supported subset is a single notification with discovery and vendor stack certification excluded (INTEGRATION.md:8).",
+      "external_owner": "AUTOSAR + OAIF maintainers; a vendor SOME/IP stack and its certification are external."
+    },
+    {
+      "id": "E6I-S-CAN-FD-ZARC-REGISTER",
+      "kind": "zarc_register_subset",
+      "target": "CAN FD",
+      "edition": "ISO 11898-1:2015",
+      "selector": "row-declared geometry",
+      "member": "consumer-supplied field",
+      "bundle_document": "bindings/projections.json (ZARC normative register, not an Edition 6 table)",
+      "direction": "out",
+      "semantics_claimed": "ZARC's own consumer-side enforcement of its pinned CAN FD projection row: the row's metadata_schema, required-metadata list and geometry rule are read from the pinned bytes and graded, and a candidate plan is accepted only if it survives a real pack, ABI build, decode and re-extract round trip.",
+      "unit_convention": "Declared by the row's own geometry fields; no OAIF unit is carried, which is precisely why this row cannot be presented as an Edition 6 projection.",
+      "required_preservation": [
+        "row_geometry",
+        "row_required_metadata",
+        "declared_loss_text"
+      ],
+      "permitted_loss": [
+        "the row's own loss: a frame ID omits contract identity"
+      ],
+      "implementation": {
+        "path": "src/engineering/platform/automotive_binding.py",
+        "line": 312,
+        "symbol": "project"
+      },
+      "reference_cases": [
+        "PROJECTION-003-positive",
+        "PROJECTION-003-negative",
+        "PROJECTION-003-inconsistent"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "This row is keyed to ZARC's binding register, not to mappings.json, and the module says plainly that nothing here is a stand-in for a bus. A successfully packed frame is evidence that the declared subset is representable, never that the contract was preserved, because the row's own classification is LOSSY. An unhandled schema keyword in a vendored row is a refusal rather than a silent skip.",
+      "external_owner": "ZARC owns the consumer-side grading; the Edition 6 target rule belongs to OAIF maintainers."
+    },
+    {
+      "id": "E6I-S-LIN-ZARC-REGISTER",
+      "kind": "zarc_register_subset",
+      "target": "LIN",
+      "edition": "2.2A",
+      "selector": "row-declared geometry",
+      "member": "consumer-supplied field",
+      "bundle_document": "bindings/projections.json (ZARC normative register, not an Edition 6 table)",
+      "direction": "out",
+      "semantics_claimed": "ZARC's consumer-side grading of its pinned LIN projection row: allocation geometry and required metadata are validated against the row's schema, and the report states the bit numbering convention because the row declares none.",
+      "unit_convention": "ZARC-declared little bit order carried explicitly into every report as bit_numbering; no unit is transported.",
+      "required_preservation": [
+        "row_geometry",
+        "row_required_metadata",
+        "declared_loss_text"
+      ],
+      "permitted_loss": [
+        "schedule (the row's own declared loss; the scheduler is not represented)"
+      ],
+      "implementation": {
+        "path": "src/engineering/platform/automotive_binding.py",
+        "line": 329,
+        "symbol": "compose"
+      },
+      "reference_cases": [
+        "PROJECTION-004-positive",
+        "PROJECTION-004-negative",
+        "PROJECTION-004-inconsistent"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "No LIN frame is built, because a LIN frame is not a CAN frame; the leg grades the allocation and says plainly that the scheduler is not represented. Capping this row at METADATA_PROJECTION is the honest consequence: there is no LIN wire artifact to grade.",
+      "external_owner": "ZARC owns the consumer-side grading; LIN Consortium and OAIF maintainers own the target rule."
+    },
+    {
+      "id": "E6I-S-INVERSE-REFUSAL",
+      "kind": "guard",
+      "target": "any Edition 6 target other than VSS or KUKSA Vehicle.Speed",
+      "edition": "any",
+      "selector": "any",
+      "member": "n/a",
+      "datatype": "n/a",
+      "bundle_document": "admitted Edition 6 bundle",
+      "direction": "in",
+      "semantics_claimed": "Every inverse request except an unambiguous Vehicle.Speed entry on VSS or KUKSA refuses with the token INVERSE_REFUSED naming the target and selector it got and the pair it accepts.",
+      "unit_convention": "Not reached; the refusal precedes any unit handling.",
+      "required_preservation": [
+        "refusal_reason"
+      ],
+      "permitted_loss": [],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_candidate.py",
+        "line": 450,
+        "symbol": "mapping"
+      },
+      "reference_cases": [
+        "MAP-10-selector",
+        "MAP-32-selector"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "This is the refusal half of LANGUAGE.md:46, and it is the only Edition 6 rule in this ledger that ZARC enforces generically rather than per target. It grants no transport authority: the resolver's own docstring says it yields metadata for a future binding, never transport authority.",
+      "external_owner": "OAIF maintainers own the rule; ZARC owns the enforcement."
+    },
+    {
+      "id": "E6I-S-FRAME-SELECTOR-CANONICALISATION",
+      "kind": "guard",
+      "target": "CAN, CAN FD, LIN, DBC",
+      "edition": "as declared per row",
+      "selector": "frame:bit:width",
+      "member": "n/a",
+      "datatype": "n/a",
+      "bundle_document": "admitted Edition 6 bundle",
+      "direction": "both",
+      "semantics_claimed": "Frame selectors are compared by numeric component after stripping leading zeros, so 291:0:16 and 0291:00:16 cannot become two distinct mappings of one signal.",
+      "unit_convention": "Not applicable; this is selector identity, not unit handling.",
+      "required_preservation": [
+        "selector_uniqueness"
+      ],
+      "permitted_loss": [],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_candidate.py",
+        "line": 450,
+        "symbol": "mapping"
+      },
+      "reference_cases": [
+        "RELEASE-SELECTOR",
+        "MAP-26-selector",
+        "MAP-03-selector"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Covers only the four decimal frame-selector families named by LANGUAGE.md:48, and only the three-part numeric form; a non-numeric selector refuses rather than falling through. DBC and LIN reach this path only if a bundle actually carries their rows. It establishes nothing about a bus: no frame is put on wires and no target or transceiver is involved.",
+      "external_owner": "OAIF maintainers."
+    },
+    {
+      "id": "E6I-S-UNSUPPORTED-REFUSAL",
+      "kind": "guard",
+      "target": "the 26 Edition 6 targets with no ZARC projection, plus any unmapped member",
+      "edition": "as requested",
+      "selector": "as requested",
+      "member": "n/a",
+      "datatype": "n/a",
+      "bundle_document": "pinned Edition 6 corpus",
+      "direction": "both",
+      "semantics_claimed": "A named-and-cited refusal for every Edition 6 target and member this ledger records as unsupported: the message carries the target, the pinned catalogue row that exists for it, the missing authority and the tier ceiling sentence that forbids inferring support.",
+      "unit_convention": "Not applicable; the refusal states that no unit handling exists to preserve.",
+      "required_preservation": [
+        "refusal_reason",
+        "missing_authority_name"
+      ],
+      "permitted_loss": [],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_interop_ledger.py",
+        "line": 411,
+        "symbol": "require_admitted"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-05-edition",
+        "MAP-28-edition",
+        "E6-9",
+        "E6-10"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Refusal only, never a fallback: an unsupported target must not be served by the nearest supported codec. The module reads this ledger, so a row and its refusal cannot drift apart silently.",
+      "external_owner": "OAIF maintainers own the catalogue; closing any row requires the external realization work named at INTEGRATION.md:45."
+    },
+    {
+      "id": "E6I-X-LIVE-VEHICLE-NETWORK",
+      "kind": "out_of_scope",
+      "target": "all targets",
+      "edition": "n/a",
+      "selector": "n/a",
+      "member": "n/a",
+      "datatype": "n/a",
+      "bundle_document": "n/a",
+      "direction": "both",
+      "semantics_claimed": "No claim. Operating a real vehicle network is outside this mandate.",
+      "unit_convention": "n/a",
+      "required_preservation": [],
+      "permitted_loss": [],
+      "implementation": null,
+      "reference_cases": [],
+      "evidence_tier": "NONE",
+      "binding_surface": "ABSENT",
+      "scope_limitation": "Out of mandate scope by the campaign's own boundary: virtual and synthetic evidence only, on authorized isolated virtual equipment. Referred to qualified vehicle-network and functional-safety specialists. No emulator fixture may be labelled as target behavior.",
+      "external_owner": "Vehicle OEM integration teams and qualified safety/security specialists."
+    },
+    {
+      "id": "E6I-X-UPSTREAM-BENCH",
+      "kind": "out_of_scope",
+      "target": "VSS, KUKSA, gRPC, ROS 2, DDS, uProtocol",
+      "edition": "upstream bench pin",
+      "selector": "n/a",
+      "member": "n/a",
+      "datatype": "n/a",
+      "bundle_document": "n/a",
+      "direction": "both",
+      "semantics_claimed": "No claim from ZARC. Upstream's own integration bench produces the wire and container evidence; those results are inherited citations, never ZARC executions.",
+      "unit_convention": "Upstream bench uses synthetic 42.25 km/h (README.md:40); ZARC neither observes nor reproduces it.",
+      "required_preservation": [],
+      "permitted_loss": [],
+      "implementation": null,
+      "reference_cases": [
+        "MAP-ALL"
+      ],
+      "evidence_tier": "NONE",
+      "binding_surface": "EXTERNAL_BLOCKED",
+      "scope_limitation": "EXTERNAL_BLOCKED: reproducing these rows needs the pinned external verifier checkout, two digest-pinned container images, a real ROS 2 or DDS middleware install and hosted runner loopback. This mandate runs no builds, no tests and no workflow dispatch, so every such value stays NOT RUN rather than being converted into success.",
+      "external_owner": "OAIF maintainers' bench plus the external verifier and realization repositories named at INTEGRATION.md:45 (GEN-WP-04/05/08)."
+    },
+    {
+      "id": "E6I-X-INDEPENDENT-PEER",
+      "kind": "out_of_scope",
+      "target": "all targets",
+      "edition": "n/a",
+      "selector": "n/a",
+      "member": "n/a",
+      "datatype": "n/a",
+      "bundle_document": "n/a",
+      "direction": "both",
+      "semantics_claimed": "No claim. Upstream L3 requires distinct implementation and organization identifiers and L4 requires deployment evidence with a reviewed bundle digest; neither is reachable here.",
+      "unit_convention": "n/a",
+      "required_preservation": [],
+      "permitted_loss": [],
+      "implementation": null,
+      "reference_cases": [],
+      "evidence_tier": "NONE",
+      "binding_surface": "EXTERNAL_BLOCKED",
+      "scope_limitation": "The independent implementation trial described at GOVERNANCE.md:20 needs a separate team building its own reader without importing the reference verifier, and GOVERNANCE.md states same-team codecs cannot satisfy it. ZARC's two-socket exchanges are, by construction, same-team. The Edition 6 draft awards no evidence level at all (README.md:44), so no row here may cite L1 to L4 as achieved.",
+      "external_owner": "Independent second implementation team, named organizations and their reviewers; publication of any release decision is blocked upstream."
+    }
+  ],
+  "coverage_check": {
+    "catalogue_targets_in_edition6_table": 32,
+    "catalogue_rows_ledgered": 32,
+    "targets_with_edition6_row_resolving_code": 6,
+    "targets_named_by_that_code": [
+      "CAN",
+      "CAN FD",
+      "KUKSA",
+      "SOME/IP",
+      "VSS",
+      "uProtocol"
+    ],
+    "targets_with_zarc_register_projection_only": [
+      "CAN FD",
+      "LIN"
+    ],
+    "prior_register_rows": 25,
+    "prior_register_targets_missing_from_edition6_table": [],
+    "edition6_targets_absent_from_prior_register": [
+      "CAN",
+      "KUKSA",
+      "MQTT",
+      "OpenAPI",
+      "Protobuf",
+      "SHM",
+      "TSN"
+    ],
+    "edition_strings_that_are_not_verbatim_in_the_edition6_table": {
+      "VSS": {
+        "prior_register": "COVESA 4.0",
+        "edition6": "4.0"
+      },
+      "uProtocol": {
+        "prior_register": "uProtocol 1.0",
+        "edition6": "1.0"
+      }
+    },
+    "catalogue_targets_with_no_zarc_module_naming_the_family": [
+      "AMQP",
+      "ASAM OSI",
+      "AsyncAPI",
+      "DDS-XTypes",
+      "FIBEX",
+      "GraphQL",
+      "OPC UA",
+      "OpenAPI",
+      "Sparkplug"
+    ],
+    "catalogue_targets_ledgered": 32,
+    "catalogue_rows_in_edition6_table": 32
+  },
+  "what_a_pass_does_not_claim": [
+    "That any Edition 6 target protocol is implemented, supported or interoperable: LANGUAGE.md:46 states mapping acceptance confers no native protocol support.",
+    "That a virtual exchange is target behavior: the vcan and loopback rows cross ZARC's own sockets and are labelled TWO_LOCAL_KERNEL_SOCKETS_NOT_INDEPENDENT_IMPLEMENTATIONS or caller-supplied provider.",
+    "That any evidence level L1 to L4 is achieved: the Edition 6 draft awards no level (README.md:44).",
+    "That a synthetic value was observed on hardware, or that a declared unit was verified against a physical measurement.",
+    "That a mandatory cutover, published release, consumer cutover or external qualification follows: release.json for Edition 6 is publication-blocked upstream and the fail-closed tokens remain failing.",
+    "That an agent reviewed this ledger: review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement."
+  ],
+  "summary": {
+    "rows_total": 50,
+    "catalogue_rows": 32,
+    "scoped_subset_rows": 10,
+    "guard_rows": 3,
+    "out_of_scope_rows": 3,
+    "by_evidence_tier": {
+      "DECLARATION": 32,
+      "SYNTHETIC_EXCHANGE": 6,
+      "METADATA_PROJECTION": 6,
+      "VIRTUAL_WIRE_EVIDENCE": 3,
+      "NONE": 3
+    },
+    "by_binding_surface": {
+      "DECLARATION_ONLY": 12,
+      "ABSENT": 10,
+      "FIXTURE_ONLY": 11,
+      "REAL_IMPLEMENTATION": 15,
+      "EXTERNAL_BLOCKED": 2
+    },
+    "tier_note": "Every count in this block is recomputed from `rows` by the gate test; the gate refuses the record when any figure here disagrees with the derived value, so a stale summary cannot survive a row edit.",
+    "kind_counts": {
+      "catalogue": 32,
+      "scoped_subset": 10,
+      "zarc_register_subset": 2,
+      "guard": 3,
+      "out_of_scope": 3
+    },
+    "zarc_register_subset_rows": 2,
+    "by_kind": {
+      "catalogue": 32,
+      "scoped_subset": 10,
+      "zarc_register_subset": 2,
+      "guard": 3,
+      "out_of_scope": 3
+    }
+  }
+}
