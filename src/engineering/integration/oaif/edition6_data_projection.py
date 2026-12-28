@@ -4,6 +4,12 @@
 The exported JSON is a ZARC interchange artifact, not a KUKSA RPC, VISS
 message, uProtocol envelope, provider authentication or native transport.
 Only the pinned candidate consumer owns upstream declaration admission.
+
+``identity`` is the Z-WP08 addition: every projection names its run, source, sequence, clock, epoch,
+unit, meaning, quality and provenance state, or says plainly that nobody declared one. A caller that
+supplies no identity gets ``NOT_DECLARED`` printed in the record rather than a missing key, because an
+absent field reads as "not applicable" to a consumer and an undeclared provenance is an unmet
+obligation, not an inapplicable one.
 """
 from __future__ import annotations
 
@@ -22,6 +28,30 @@ IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
 MAX_INPUT = 256 * 1024
 SPEED_TARGETS = {"VSS": "4.0", "KUKSA": "VAL v1"}
 UPROTOCOL = "//example/1/1/8001"
+
+#: The four provenance states Z-WP08 requires to stay distinct. They are **not** the contract's
+#: ``quality`` axis: a recorded frame can carry an unavailable value, and a synthetic one is not made
+#: true by ``valid``. This is deliberately a separate spelling from the peer, stream and capture routes,
+#: each of which validates its own vocabulary; ``simulation/typed_observation.py`` ORIGINS
+#: (``runtime``/``simulated``/``fixture``/``demo``) belongs to a different profile and is never accepted
+#: here, and no token of one is honored where another is named.
+PROVENANCE_STATES = ("live", "recorded", "synthetic", "unavailable")
+
+#: Printed instead of a missing key, so an unmet obligation cannot be read as a not-applicable field.
+NOT_DECLARED = "NOT_DECLARED"
+
+#: A provenance row names a layer in the repository's own dotted-module spelling, bounded so a caller
+#: cannot park a sentence in an identity field.
+LAYER = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){1,7}")
+
+#: The only value ``observed_on`` may take for a synthetic input. Naming a target at all would be the
+#: real-hardware inference Z-WP08 rules out; this token is a refusal with a name.
+NO_OBSERVED_TARGET = "NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET"
+
+#: The nine attributes Z-WP08 requires on a Studio-facing observation, spelled here so the projection
+#: can be checked against the list it is obliged to satisfy rather than against a smaller one.
+NINE = ("unit", "meaning", "quality", "source_id", "run_id", "sequence", "clock", "epoch",
+        "provenance")
 
 
 def require(condition, reason):
@@ -63,7 +93,80 @@ def exact_float32(value):
     return actual
 
 
-def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
+def observed_identity(stamp, member, *, run_id, provenance, source_layer, observed_on):
+    """Build the nine-attribute identity block a projection must carry, or refuse to build one.
+
+    ``stamp`` is the caller's already-validated source stamp and ``member`` is the admitted declaration
+    the value was just checked against, so the identity reads its source, unit and meaning out of the
+    same bytes the projection publishes instead of accepting a second, disagreeing copy. Nothing is
+    defaulted: an incomplete identity is a refusal, and the only way this returns is with all nine
+    attributes naming something.
+
+    The load-bearing rule is the synthetic one. ``provenance == "synthetic"`` means the value was
+    authored, so ``observed_on`` is *required* to be :data:`NO_OBSERVED_TARGET`: a synthetic value cannot
+    occupy an observed slot, and no good quality code can make one read as hardware. The converse branch
+    is just as load-bearing -- only a synthetic record may declare no observed target, so a caller cannot
+    duck the question by passing the refusal token alongside ``live``.
+    """
+    require(type(run_id) is str and IDENTIFIER.fullmatch(run_id) and run_id != stamp["source"],
+            f"identity.run_id {run_id!r} against the stamp source {stamp['source']!r}: invalid or"
+            " duplicated identity; a run is not a source and a record must name both separately")
+    require(type(provenance) is str and provenance in PROVENANCE_STATES,
+            f"identity.provenance {provenance!r}: unknown provenance state; expected one of"
+            f" {PROVENANCE_STATES}, never a default")
+    require(provenance != "unavailable",
+            "an unavailable reading cannot be projected: project() admits quality 'valid' only, so an"
+            " unavailable identity would be an empty slot wearing an observation's name")
+    require(type(source_layer) is str and LAYER.fullmatch(source_layer),
+            f"identity.source_layer {source_layer!r}: expected a dotted module name, not a description")
+    require(type(observed_on) is str and IDENTIFIER.fullmatch(observed_on),
+            f"identity.observed_on {observed_on!r}: invalid observed target identity")
+    if provenance == "synthetic":
+        require(observed_on == NO_OBSERVED_TARGET,
+                f"identity.observed_on {observed_on!r} on a synthetic provenance record: a value"
+                " authored in a test names no target it was observed on, and inventing one is the"
+                " real-hardware inference this mandate rules out")
+    else:
+        require(observed_on != NO_OBSERVED_TARGET,
+                f"identity.observed_on {NO_OBSERVED_TARGET!r} against provenance {provenance!r}: only a"
+                " synthetic record may declare that nothing was observed")
+    block = {"unit": member["unit"], "meaning": member["meaning"], "quality": member["quality"],
+             "source_id": stamp["source"], "run_id": run_id, "sequence": int(stamp["sequence"]),
+             "clock": stamp["clock"], "epoch": stamp["epoch"], "provenance": provenance,
+             "observed_on": observed_on, "timestamp_ns": int(stamp["timestamp_ns"])}
+    for field in NINE:
+        require(block.get(field) is not None,
+                f"identity carries no {field}: an observation that cannot say what it is does not ship")
+    return {"state": provenance,
+            "configuration_axis": "DECLARED_BY_ADMITTED_CONTRACT",
+            "observation_axis": ("SYNTHETIC_INPUT_NOT_AN_OBSERVED_TARGET_VALUE"
+                                 if provenance == "synthetic"
+                                 else "OBSERVED_EXECUTION_NOT_DECLARED_CONFIGURATION"),
+            "run_id": run_id, "source_id": stamp["source"], "sequence": int(stamp["sequence"]),
+            "clock": stamp["clock"], "epoch": stamp["epoch"], "unit": member["unit"],
+            "meaning": member["meaning"], "quality": member["quality"],
+            "provenance": provenance, "observed_on": observed_on, "source_layer": source_layer,
+            "sequence_held_as_exact_integer": True,
+            # Two different hedges, and neither is a permission. `synthetic` may never become hardware;
+            # `live`/`recorded` are not evidenced as hardware by this repository either.
+            "hardware_inference": ("NOT_PERMITTED" if provenance == "synthetic"
+                                   else "NOT_SUPPORTED_BY_THIS_EVIDENCE"),
+            "producer_authenticity": "NOT_ESTABLISHED"}
+
+
+def undeclared_identity():
+    """The fail-closed identity: a stated absence in the shape a consumer can branch on."""
+    return {"state": NOT_DECLARED,
+            "configuration_axis": "DECLARED_BY_ADMITTED_CONTRACT",
+            "observation_axis": "PROVENANCE_NOT_DECLARED_BY_CALLER",
+            "reason": "the caller supplied no identity block; this projection publishes the value it"
+                      " checked and names the gap rather than inventing a run or a source",
+            "attributes_missing": list(NINE),
+            "hardware_inference": "NOT_PERMITTED",
+            "producer_authenticity": "NOT_ESTABLISHED"}
+
+
+def project(bundle, expected_bundle_sha256, target, edition, selector, reading, *, identity=None):
     require(type(expected_bundle_sha256) is str and OAIF_DIGEST.fullmatch(expected_bundle_sha256)
             and bundle.bundle_digest == expected_bundle_sha256,
             f"expected_bundle_sha256 {expected_bundle_sha256!r} vs bundle.digest {bundle.bundle_digest}: "
@@ -103,12 +206,29 @@ def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
         wire_scope = "UPROTOCOL_SELECTOR_AND_PAYLOAD_PROJECTION_NOT_ENVELOPE"
     else:
         raise ValueError("unsupported data projection target")
+    if identity is None:
+        stamp_block = undeclared_identity()
+    else:
+        require(type(identity) is dict
+                and set(identity) == {"run_id", "provenance", "source_layer", "observed_on"},
+                f"identity keys {sorted(identity) if type(identity) is dict else type(identity).__name__}:"
+                " an observation identity names exactly run_id, provenance, source_layer and observed_on")
+        # `member["quality"]` upstream is the declared *vocabulary*, not this reading's state, so the
+        # block is handed the unit and meaning the mapping was just checked against alongside the
+        # quality the reading actually carries. Passing the member record through would put a list in an
+        # observation slot.
+        declaration = {"unit": row["unit"], "meaning": row["meaning"],
+                       "quality": reading["quality"]}
+        stamp_block = observed_identity(stamp, declaration, **identity)
+        require(stamp_block["unit"] == member["unit"] and stamp_block["meaning"] == member["meaning"],
+                "identity unit/meaning disagrees with the admitted member declaration")
     return {"schema": "zarc.oaif6-data-projection/1", "bundle_sha256": bundle.bundle_digest,
             "contract_sha256": bundle.contract_digest, "target": target, "edition": edition,
             "selector": selector, "source_member": row["member"], "unit": row["unit"],
             "meaning": row["meaning"], "quality": "valid", "source_stamp": stamp,
             "declared_loss": loss.copy(), "data": data, "source_scalar_sha256": sha(raw),
             "scope": wire_scope, "source_authenticity": "NOT_ESTABLISHED",
+            "identity": stamp_block,
             "delivery": "NOT RUN", "acceptance": "NOT RUN"}
 
 
