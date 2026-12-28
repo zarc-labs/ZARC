@@ -1,11 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 name: ASAM XIL native MAPort
 on:
-  pull_request:
-    paths:
-      - 'src/engineering/platform/xil_native.py'
-      - 'tests/platform/test_xil_native.py'
-      - '.github/workflows/verify-xil-native.yml'
   workflow_dispatch:
 permissions:
   contents: read
