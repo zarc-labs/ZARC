@@ -35,7 +35,9 @@ import json
 import pathlib
 import re
 
-REPO = pathlib.Path(__file__).resolve().parents[3]
+REPO = pathlib.Path(__file__).resolve().parents[4]
+#: The same schema in the form `authority.json` pins it and `authority.artifact_bytes` accepts.
+SCHEMA_ARTIFACT = "edition6/bundle.schema.json"
 SCHEMA_PATH = (REPO / "src" / "engineering" / "integration" / "oaif" / "contract"
                / "edition6" / "bundle.schema.json")
 
@@ -246,8 +248,23 @@ PROVIDER_DISPOSITIONS: tuple[dict, ...] = (
 
 
 def schema_sections() -> tuple[str, ...]:
-    """Every bundle section the pinned schema declares, read from the vendored bytes."""
-    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    """Every bundle section the pinned schema declares, read from the vendored bytes.
+
+    The bytes are taken from the package's one authority reader rather than by opening
+    :data:`SCHEMA_PATH`. The schema is digest-pinned upstream material: a reader that opens it directly
+    skips the re-hash, so a hand-edited vendored schema would silently change which Edition 6 concepts
+    this map calls unassigned, and `oaif6_vendor.reader_findings` (the Z-WP02.4 single-reader rule)
+    refuses a second resolver of the pinned corpus. The two spellings of the location are then required
+    to name the same file, so the path this module reports and the artifact the authority reads cannot
+    drift apart -- which is the failure mode an earlier revision of this file had, where the computed
+    root resolved to `src/src/...` and named a file that never existed.
+    """
+    from engineering.integration.oaif import authority  # noqa: PLC0415 (single reader of pinned bytes)
+
+    if SCHEMA_PATH != authority.CONTRACT / SCHEMA_ARTIFACT:
+        raise ValueError(f"{SCHEMA_PATH}: the path this map states is not the corpus artifact "
+                         f"{authority.CONTRACT / SCHEMA_ARTIFACT} the authority reads")
+    schema = json.loads(authority.artifact_bytes(SCHEMA_ARTIFACT).decode("utf-8"))
     return tuple(sorted(schema["properties"]))
 
 
@@ -353,6 +370,7 @@ def matrix() -> dict:
     }
 
 
-__all__ = ["REPO", "SCHEMA_PATH", "DISPOSITIONS", "AXES", "RULES", "RESPONSIBILITIES",
+__all__ = ["REPO", "SCHEMA_PATH", "SCHEMA_ARTIFACT", "DISPOSITIONS", "AXES", "RULES",
+           "RESPONSIBILITIES",
            "PROVIDER_DISPOSITIONS", "schema_sections", "unassigned_sections",
            "verify_citations", "resolve_anchor", "matrix"]
