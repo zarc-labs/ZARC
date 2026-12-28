@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 650 |
-| of those, under `tests/` | 604 |
+| `test_*.py` files in the tree | 652 |
+| of those, under `tests/` | 606 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 282 |
-| suites whose only command is the aggregate Python campaign | 262 |
+| suites reached by exactly one command | 284 |
+| suites whose only command is the aggregate Python campaign | 264 |
 | suites with no CI command | 1 |
 | CI source files parsed | 131 |
 
@@ -260,7 +260,9 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_wp13_evolution_cases.py` | 1 | 0 | 1 |
 | `tests/test_wp13_export_reimport.py` | 1 | 0 | 1 |
 | `tests/test_wp13_extensions.py` | 1 | 0 | 1 |
+| `tests/test_wp13_gate_scoring.py` | 1 | 0 | 1 |
 | `tests/test_wp13_matrix_gate.py` | 1 | 0 | 1 |
+| `tests/test_wp13_review_values.py` | 1 | 0 | 1 |
 | `tests/test_wp13_semantic_cases.py` | 1 | 0 | 1 |
 | `tests/test_wp13_session_replay.py` | 1 | 0 | 1 |
 | `tests/test_wp_completion_register.py` | 1 | 0 | 1 |

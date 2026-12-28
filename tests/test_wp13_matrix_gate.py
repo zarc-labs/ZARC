@@ -29,7 +29,8 @@ def _resolve(spec: str) -> bool:
     path = REPO / rel
     if not path.is_file():
         return False
-    return sum(1 for _ in path.open(encoding="utf-8")) >= int(line)
+    with path.open(encoding="utf-8") as handle:
+        return sum(1 for _ in handle) >= int(line)
 
 
 class PairedMatrixTests(unittest.TestCase):
