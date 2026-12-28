@@ -382,10 +382,16 @@ class SyntheticActuationPropertyTests(unittest.TestCase):
             gti.synthetic_member_audit(tampered)
 
     def test_a_physical_actuation_binding_is_a_refusal(self):
+        # Of the three synthetic members, the vendored contract maps only `warning`: its `mapping`
+        # array is speed x2, frontLeftDistance, frontRightDistance, rearLeftWheelSpeed,
+        # rearRightWheelSpeed, warning and requestDiagnostics -- there is no brakeRequest row, so
+        # tampering one was a no-op and the gate below had nothing to refuse. The guard assertion
+        # keeps this case from going vacuous again if the record is ever re-pinned.
         tampered = deepcopy(self.document)
-        for row in tampered["mapping"]:
-            if row["member"] == "brakeRequest":
-                row["target"] = "brake-actuator"
+        bound = [row for row in tampered["mapping"] if row["member"] == "warning"]
+        self.assertTrue(bound, "the pinned contract no longer maps a synthetic member")
+        for row in bound:
+            row["target"] = "brake-actuator"
         with self.assertRaises(gti.GenesisIdentityRefusal):
             gti.synthetic_member_audit(tampered)
 
