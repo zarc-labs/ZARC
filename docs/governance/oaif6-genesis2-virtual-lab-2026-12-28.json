@@ -151,12 +151,12 @@
   ],
   "record_only_findings": [
     {
-      "path_line": "src/engineering/simulation/virtual_lab_surface.py run_lifecycle (refusal at :327 pre-edit region)",
+      "path_line": "src/engineering/simulation/virtual_lab_surface.py:351",
       "finding": "status.upper() not in SCENARIO_RUN_STATUSES is unreachable because the preceding check restricts to SCENARIO_STATUSES, which excludes every run status",
       "disposition": "left in place; deleting it would remove a belt that costs nothing"
     },
     {
-      "path_line": "src/engineering/simulation/virtual_lab_surface.py ID.match",
+      "path_line": "src/engineering/simulation/virtual_lab_surface.py:238 and :282 (ID.match)",
       "finding": "prefix-style match on an ^...$-anchored pattern; a trailing-newline value would pass. It validates committed paths, not adversarial input.",
       "disposition": "recorded, not changed"
     }
