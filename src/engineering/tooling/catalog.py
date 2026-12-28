@@ -49,6 +49,14 @@ TOOLS = {
     # conformance claim and an upstream validator pass is never product evidence; the record says
     # which rows name a ZARC test line and which are upstream-only.
     "oaif5_corpus_census": Tool("oaif", "engineering.tooling.verification.oaif5_corpus_census", True),
+    # The GENESIS OAIF edition-6 command surface: thin forwards (engineering.tooling.module_forward)
+    # onto the underlying modules' own argparse front ends, registered here so the capability is
+    # reachable through `zarc oaif ...` instead of only by a hand-typed `python -m` path. Each command
+    # prints the underlying module's JSON verbatim, including its NOT RUN / NOT_ESTABLISHED status
+    # tokens, and refuses (exit 2) without a caller-provisioned pinned verifier environment.
+    "oaif6_candidate": Tool("oaif", "engineering.tooling.verification.oaif6_candidate", True),
+    "oaif6_can_binding": Tool("oaif", "engineering.tooling.verification.oaif6_can_binding", True),
+    "oaif6_data_projection": Tool("oaif", "engineering.tooling.verification.oaif6_data_projection", True),
     "assess_stakeholder_needs": Tool("requirements", "engineering.tooling.requirements.assess_stakeholder_needs", True),
     "check_need_review": Tool("requirements", "engineering.tooling.requirements.check_need_review", True),
     "gen_allocation_rules": Tool("requirements", "engineering.tooling.requirements.gen_allocation_rules", True),
@@ -198,6 +206,14 @@ TOOLS = {
     "verify_vhal_release": Tool("simulation", "engineering.tooling.simulation.verify_vhal_release", True),
     "vhl_completion_dashboard": Tool("simulation", "engineering.tooling.simulation.vhl_completion_dashboard", True),
     "vhl_orchestrator": Tool("simulation", "engineering.tooling.simulation.vhl_orchestrator", True),
+    # The GENESIS virtual-lab command surface: thin forwards onto the product modules' own parsers.
+    # The reports keep the underlying modules' NOT RUN / NOT_ESTABLISHED tokens verbatim; a zero exit
+    # is the module's own matching-or-consistent path, never product acceptance.
+    "genesis_capture": Tool("simulation", "engineering.tooling.simulation.genesis_capture", True),
+    "genesis_deployment": Tool("simulation", "engineering.tooling.simulation.genesis_deployment", True),
+    "genesis_diagnostics": Tool("simulation", "engineering.tooling.simulation.genesis_diagnostics", True),
+    "genesis_scenario": Tool("simulation", "engineering.tooling.simulation.genesis_scenario", True),
+    "genesis_virtual_replacement": Tool("simulation", "engineering.tooling.simulation.genesis_virtual_replacement", True),
     "generate_implementation_register": Tool("pipeline", "engineering.pipeline.implementation_register_cli", True),
     "generate_independent_review_pack": Tool("pipeline", "engineering.pipeline.generate_independent_review_pack", True),
     "reconcile_completion": Tool("pipeline", "engineering.pipeline.reconcile_completion", True),

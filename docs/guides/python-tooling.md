@@ -112,6 +112,21 @@ entry. The four product packages `src/engineering/platform/`,
 between them at `27994bcd`. The gate prints the live census; treat the numbers above as the
 measurement behind this paragraph, not as an invariant.
 
+Re-measured at `6c5da93c` on 2026-12-28 after the GENESIS command surface landed: the catalog
+holds 143 entries of which 121 are executable; `src/engineering/` holds 190 guarded modules,
+121 catalogued and 69 excluded by the register; all 141 modules under
+`src/engineering/tooling/` are registered or reachable. The eight new commands are
+`genesis-capture`, `genesis-deployment`, `genesis-diagnostics`, `genesis-scenario` and
+`genesis-virtual-replacement` under `simulation`, and `oaif6-candidate`, `oaif6-can-binding`
+and `oaif6-data-projection` under `oaif`; each is a thin forward (via
+`engineering.tooling.module_forward`) onto the underlying module's own `argparse` front end,
+so the JSON reports and their `NOT RUN` / `NOT_ESTABLISHED` tokens stay the underlying
+module's. The nine new register rows cover the guarded modules under
+`src/engineering/simulation/` and `src/engineering/integration/oaif/` that the wrappers
+forward to, plus `engineering.simulation.p01_interactive_cli`, which was landing without
+either a catalog entry or an exclusion; the rows came from the gate's own `--scaffold`
+scan, reviewed, and no older reviewed entry was rewritten.
+
 ## Developer interface
 
 From the checkout root, set `PYTHONPATH` to include `src` and the root
@@ -127,6 +142,8 @@ python -m engineering dependencies check-campaign-pins --help
 python -m engineering publication build --output build/requirements-site
 python -m engineering quality verify
 python -m engineering exchange --help
+python -m engineering simulation genesis-capture --help
+python -m engineering oaif oaif6-candidate --help
 ```
 
 A `-h`/`--help` request is answered without running anything. The dispatcher

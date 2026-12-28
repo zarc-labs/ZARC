@@ -112,7 +112,9 @@ def _limits(value: Any) -> None:
             try:
                 item.encode("utf-8", errors="strict")
             except UnicodeError as exc:
-                raise CandidateRefusal("INVALID_UNICODE") from exc
+                raise CandidateRefusal("INVALID_UNICODE",
+                                       f"a {len(item)}-character string member is not strict UTF-8;"
+                                       " expected text without an unpaired surrogate") from exc
 
 
 def _read_json(raw: bytes) -> dict[str, Any]:
@@ -122,7 +124,9 @@ def _read_json(raw: bytes) -> dict[str, Any]:
         value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs,
                            parse_int=_integer, parse_float=_float, parse_constant=_constant)
     except (UnicodeError, json.JSONDecodeError, RecursionError, OverflowError) as exc:
-        raise CandidateRefusal("INVALID_JSON") from exc
+        raise CandidateRefusal("INVALID_JSON",
+                               f"{len(raw)} bytes are not one strict JSON object ({type(exc).__name__});"
+                               " expected a single object, no NaN/Infinity, no duplicate member") from exc
     _require(isinstance(value, dict), "DOCUMENT_OBJECT",
                    f"top-level JSON value is {type(value).__name__}; expected an object")
     _limits(value)
@@ -158,7 +162,8 @@ def _check_checkout(directory: Path, commit: str, tree: str) -> None:
             text=True, timeout=10, check=True,
         ).stdout.splitlines()
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        raise CandidateRefusal("CHECKOUT_UNAVAILABLE") from exc
+        raise CandidateRefusal("CHECKOUT_UNAVAILABLE",
+                               f"inspecting {directory} failed with {type(exc).__name__}; expected a readable checkout of the pinned specification revision") from exc
     _require(len(result) == 3 and directory == Path(result[0]).resolve() / "edition6"
              and result[1:] == [commit, tree], "MAIN_REVISION_MISMATCH")
 
@@ -273,9 +278,11 @@ class CandidateEnvironment:
                     cwd=root, env=env, timeout=self.timeout_seconds, check=False,
                 )
             except subprocess.TimeoutExpired as exc:
-                raise CandidateRefusal("VERIFIER_TIMEOUT") from exc
+                raise CandidateRefusal("VERIFIER_TIMEOUT",
+                                       f"the verifier exceeded its {self.timeout_seconds}s budget; expected it to finish within the bound") from exc
             except OSError as exc:
-                raise CandidateRefusal("VERIFIER_UNAVAILABLE") from exc
+                raise CandidateRefusal("VERIFIER_UNAVAILABLE",
+                                       f"starting the verifier failed with {type(exc).__name__}; expected an executable at the pinned verifier checkout") from exc
         _require(result.returncode == 0, "VERIFIER_FAILURE",
                  f"verifier returncode is {result.returncode}; expected 0")
         _require(len(result.stdout) <= 12 * MAX_BYTES, "VERIFIER_OUTPUT_LIMIT",
@@ -295,11 +302,13 @@ class CandidateEnvironment:
             bundle_bytes = base64.b64decode(response["bundle"], validate=True)
             contract_bytes = base64.b64decode(response["contract"], validate=True)
         except (TypeError, KeyError, UnicodeError, json.JSONDecodeError) as exc:
-            raise CandidateRefusal("VERIFIER_OUTPUT") from exc
+            raise CandidateRefusal("VERIFIER_OUTPUT",
+                                   f"the verifier reply fields are not readable base64 JSON ({type(exc).__name__}); expected bundle, contract and digest members") from exc
         except ValueError as exc:
             if isinstance(exc, CandidateRefusal):
                 raise
-            raise CandidateRefusal("VERIFIER_OUTPUT") from exc
+            raise CandidateRefusal("VERIFIER_OUTPUT",
+                                   f"the verifier reply payload is not strict JSON or base64 ({type(exc).__name__}); expected finite numbers and strict base64") from exc
         _require(_read_json(bundle_bytes) == doc
                  and _read_json(contract_bytes) == doc.get("contract")
                  and _digest(bundle_bytes) == response["digest"], "CANONICAL_MISMATCH",
@@ -483,7 +492,8 @@ class CandidateBundle:
             value = ((Fraction(physical) - definition["offset"]) * definition["denominator"]
                      / definition["numerator"])
         except (ValueError, OverflowError) as exc:
-            raise CandidateRefusal("FIXED_VALUE") from exc
+            raise CandidateRefusal("FIXED_VALUE",
+                                   f"scaling this {type(physical).__name__} physical value with the {type_name!r} fixed ratio failed with {type(exc).__name__}; expected a finite value the ratio can represent") from exc
         mode = definition["rounding"]
         if mode == "reject":
             _require(value.denominator == 1, "FIXED_FRACTION",
@@ -609,7 +619,8 @@ def _validate_value(types: dict[str, Any], name: str, value: Any,
             _require(len(value.encode("utf-8")) <= MAX_BYTES, "VALUE_LIMIT",
                        f"string encodes to more than the {MAX_BYTES}-byte document bound")
         except UnicodeError as exc:
-            raise CandidateRefusal("INVALID_UNICODE") from exc
+            raise CandidateRefusal("INVALID_UNICODE",
+                                   f"a {len(value)}-character {name} value is not strict UTF-8; expected text without an unpaired surrogate") from exc
     elif name == "bytes":
         _require(type(value) is bytes and len(value) <= MAX_BYTES, "BYTES_VALUE",
                  f"bytes value is {type(value).__name__}; expected bytes up to {MAX_BYTES}")

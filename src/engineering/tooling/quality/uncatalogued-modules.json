@@ -28,6 +28,23 @@
     },
     {
       "exercised_by": [
+        "tests/test_genesis_command_surface.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.integration.oaif.edition6_candidate",
+      "reason": "Internal engineering.integration.oaif script, not a supported developer command: exercised by tests/test_genesis_command_surface.py."
+    },
+    {
+      "exercised_by": [
+        "tests/test_genesis_command_surface.py",
+        "tests/test_oaif6_data_projection.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.integration.oaif.edition6_data_projection",
+      "reason": "Internal engineering.integration.oaif script, not a supported developer command: exercised by tests/test_genesis_command_surface.py, tests/test_oaif6_data_projection.py."
+    },
+    {
+      "exercised_by": [
         "NONE"
       ],
       "invoked_by": [],
@@ -299,6 +316,51 @@
     },
     {
       "exercised_by": [
+        "tests/test_genesis_capture.py",
+        "tests/test_genesis_command_surface.py",
+        "tests/test_genesis_diagnostics.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.genesis_capture",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/test_genesis_capture.py, tests/test_genesis_command_surface.py, tests/test_genesis_diagnostics.py."
+    },
+    {
+      "exercised_by": [
+        "tests/test_genesis_command_surface.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.genesis_deployment",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/test_genesis_command_surface.py."
+    },
+    {
+      "exercised_by": [
+        "tests/test_genesis_command_surface.py",
+        "tests/test_genesis_diagnostics.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.genesis_diagnostics",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/test_genesis_command_surface.py, tests/test_genesis_diagnostics.py."
+    },
+    {
+      "exercised_by": [
+        "tests/test_genesis_command_surface.py",
+        "tests/test_genesis_scenario.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.genesis_scenario",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/test_genesis_command_surface.py, tests/test_genesis_scenario.py."
+    },
+    {
+      "exercised_by": [
+        "tests/test_genesis_command_surface.py",
+        "tests/test_genesis_virtual_replacement.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.genesis_virtual_replacement",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/test_genesis_command_surface.py, tests/test_genesis_virtual_replacement.py."
+    },
+    {
+      "exercised_by": [
         "tests/simulation/test_clock_sdk_preflight.py",
         "tests/simulation/test_lockstep_native_campaign.py",
         "tests/simulation/test_p01_project.py"
@@ -321,6 +383,15 @@
     },
     {
       "exercised_by": [
+        "tests/simulation/test_oaif6_can_binding.py",
+        "tests/test_genesis_command_surface.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.oaif6_can_binding",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/simulation/test_oaif6_can_binding.py, tests/test_genesis_command_surface.py."
+    },
+    {
+      "exercised_by": [
         "tests/simulation/test_observation_schema_export.py"
       ],
       "invoked_by": [],
@@ -338,6 +409,14 @@
       ],
       "module": "engineering.simulation.p01_demo",
       "reason": "Internal engineering.simulation script, not a supported developer command: invoked by raw module path in .github/workflows/verify-renode.yml; exercised by tests/simulation/test_p01_demo.py, tests/test_model_scope_gate.py, tests/test_vhl_orchestrator.py."
+    },
+    {
+      "exercised_by": [
+        "tests/test_p01_interactive.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.p01_interactive_cli",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/test_p01_interactive.py."
     },
     {
       "exercised_by": [

@@ -1720,38 +1720,95 @@ class ModuleClaimTests(RefusalTestCase):
 
     def test_references_under_src_are_enumerated_by_kind_tripwire(self):
         # Records every reference to this module in the shipped tree, split by KIND. An `import`
-        # statement is a caller; a sentence of prose is not. The first version of this test
-        # substring-scanned whole files and asserted zero hits, which the consolidated Genesis tree
-        # showed was an unusable predicate: it reported two "callers", one of which imports nothing
-        # and only names the module in its docstring. Splitting the reference kinds keeps the
-        # tripwire and makes the claim true.
+        # statement is a caller; a sentence of prose is not. Two earlier predicates were wrong:
+        # a whole-file substring scan called a docstring mention a caller, and the first AST
+        # version read only `ImportFrom.module`, which is empty-headed for `from pkg import name`
+        # -- so tooling/verification/oaif6_candidate.py, a caller since #1752, was filed as prose.
+        # Aliases are resolved into dotted names now, relative imports included.
         # A failure means a new reference exists: re-verify GEN-TEST-B section 5 rather than editing
         # the expected sets. The enumeration is exact on purpose -- a new importer is a scope change.
         import ast
-        importers, prose = [], []
+        target = "engineering.integration.oaif.edition6_candidate"
+        importers, prose, edges = [], [], {}
         for path in sorted((ROOT / "src").rglob("*.py")):
-            if path == MODULE_PATH:
-                continue
+            relative = path.relative_to(ROOT / "src").with_suffix("")
+            origin = ".".join(relative.parts[:-1] if path.name == "__init__.py" else relative.parts)
             text = path.read_text(encoding="utf-8", errors="ignore")
-            if "edition6_candidate" not in text:
+            package = path.parent.relative_to(ROOT / "src").parts
+            names = set()
+            for node in ast.walk(ast.parse(text)):
+                if isinstance(node, ast.Import):
+                    names.update(alias.name for alias in node.names)
+                elif isinstance(node, ast.ImportFrom):
+                    if node.level == 0:
+                        base = node.module or ""
+                    else:
+                        owners = package[:len(package) - (node.level - 1)] if node.level > 1 else package
+                        base = ".".join(list(owners)
+                                        + (node.module.split(".") if node.module else []))
+                    names.add(base)
+                    names.update(f"{base}.{alias.name}" for alias in node.names)
+            edges[origin] = {name for name in names if name.startswith("engineering.")}
+            if path == MODULE_PATH or "edition6_candidate" not in text:
                 continue
             rel = str(path.relative_to(ROOT)).replace("\\", "/")
-            tree = ast.parse(text)
-            names = [alias.name for node in ast.walk(tree)
-                     if isinstance(node, ast.Import) for alias in node.names]
-            names += [node.module or "" for node in ast.walk(tree)
-                      if isinstance(node, ast.ImportFrom)]
-            (importers if any("edition6_candidate" in n for n in names) else prose).append(rel)
-        self.assertEqual(["src/engineering/integration/oaif/edition6_data_projection.py"], importers,
+            direct = any(name == target or name.endswith(".edition6_candidate") for name in names)
+            (importers if direct else prose).append(rel)
+        self.assertEqual(["src/engineering/integration/oaif/edition6_data_projection.py",
+                          "src/engineering/tooling/verification/oaif6_can_binding.py",
+                          "src/engineering/tooling/verification/oaif6_candidate.py"], importers,
                          f"unexpected importers: {importers}")
         self.assertEqual(["src/engineering/simulation/oaif6_can_binding.py"], prose,
                          f"unexpected prose-only mentions: {prose}")
-        # Neither referent is reachable as a product entry point, so the adapter still reaches no
-        # production runtime through this tree. Measured against the CLI surface itself, not against
-        # an assumption about it.
-        cli = (ROOT / "src" / "engineering" / "cli.py").read_text(encoding="utf-8")
-        for name in ("edition6_candidate", "edition6_data_projection", "oaif6_can_binding"):
-            self.assertNotIn(name, cli, f"{name} is now named by the CLI surface")
+        # The candidate is reachable as a product command surface now, which is what the wiring was
+        # for: exactly these three catalogued commands. The claim that survives -- and which the old
+        # `cli.py` text scan never actually tested, because dispatch is by catalog row and that scan
+        # passed vacuously -- is that command reach is not production reach. The exact reference sets
+        # above only see a file that names this module, so the import graph is walked: no module in a
+        # runtime package may reach the candidate layer even transitively. The graph is built here
+        # rather than taken from the layering gate, because that gate resolves `from pkg import
+        # submodule` onto the package `__init__` and a probe edge proved it misses this case.
+        # The one edition-6 name a runtime package does reach is the pre-existing,
+        # candidate-agnostic `engineering.simulation.oaif6_can_binding`, listed as prose above and
+        # deliberately outside this layer.
+        from engineering.tooling.catalog import TOOLS
+        rows = {name: tool for name, tool in TOOLS.items() if name.startswith("oaif6_")}
+        self.assertEqual({"oaif6_candidate", "oaif6_can_binding", "oaif6_data_projection"}, set(rows),
+                         "the oaif6 command surface changed: re-verify GEN-WP-04 section 3")
+        self.assertTrue(all(tool.domain == "oaif" and tool.executable for tool in rows.values()),
+                        f"catalog rows drifted from the reviewed oaif-domain forwards: {rows}")
+        self.assertEqual({"engineering.tooling.verification.oaif6_candidate",
+                          "engineering.tooling.verification.oaif6_can_binding",
+                          "engineering.tooling.verification.oaif6_data_projection"},
+                         {tool.module for tool in rows.values()},
+                         "a forward stopped being the thin wrapper its row names")
+        layer = {"engineering.integration.oaif.edition6_candidate",
+                 "engineering.integration.oaif.edition6_data_projection",
+                 "engineering.tooling.verification.oaif6_candidate",
+                 "engineering.tooling.verification.oaif6_can_binding",
+                 "engineering.tooling.verification.oaif6_data_projection"}
+        runtime = ("engineering.services", "engineering.platform", "engineering.local_exchange",
+                   "engineering.pipeline")
+
+        def closure(start):
+            seen, queue = {start}, [start]
+            while queue:
+                for nxt in edges.get(queue.pop(), ()):
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        queue.append(nxt)
+            return seen
+
+        prefixes = tuple(name + "." for name in runtime)
+        reached = {}
+        for name in edges:
+            if name not in runtime and not name.startswith(prefixes):
+                continue
+            hit = sorted(closure(name) & layer)
+            if hit:
+                reached[name] = hit
+        self.assertEqual({}, reached,
+                         f"the candidate layer is reachable from a runtime package: {reached}")
 
 
 # ==========================================================================
