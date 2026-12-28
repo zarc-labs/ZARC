@@ -465,6 +465,25 @@ class DocumentedCommandCurrencyTests(unittest.TestCase):
     # and the register names each fixture-side dead citation in its scope note instead of skipping
     # it silently.
     VERB_RE = re.compile(r"python3? -m engineering ([a-z_]+) ([a-z][a-z0-9_-]+)")
+    # The installed console script reaches the same dispatcher (`zarc = engineering.cli:main` in
+    # pyproject.toml), yet this gate only ever looked at the `python -m` spelling. A command
+    # advertised *only* as `zarc <domain> <verb>` was therefore invisible: retiring its tool would
+    # have left an unretired dead citation on the page with every check green.
+    # Two deliberate constraints, both measured rather than assumed:
+    #   * the domain group is the live domain set, not `[a-z]+`. A permissive group harvests prose:
+    #     docs/governance/oaif-single-contract-era-purge-zarc-2026-12-27.md:14 contains the quoted
+    #     goal "make zarc and zarc studio working with latest OAIF main", in which a loose pattern
+    #     reads the two words after the second "zarc" as a domain and a verb. That is not a command
+    #     and must not become a finding, so this pattern cannot be widened to an open domain class.
+    #   * the citation must be delimited as a command: inside a Markdown code span, or at the start
+    #     of a `run:`/shell-prompt line. Every console citation in this tree today is backtick- or
+    #     run:-delimited; the prose occurrence above is the one that is not, and it is the one the
+    #     constraint exists to exclude. Command text left in ordinary prose is still unserved by
+    #     this gate and is a known limit of the register, not a pass.
+    CONSOLE_DOMAINS = "|".join(sorted({tool.domain for tool in TOOLS.values()}))
+    CONSOLE_RE = re.compile(
+        rf"(?:(?<=`)|^\s*(?:-\s+)?run:\s+|^\s*\$\s+)zarc ({CONSOLE_DOMAINS}) ([a-z][a-z0-9_-]+)",
+        re.MULTILINE)
     MODULE_RE = re.compile(r"python3? -m (engineering(?:\.[a-z_][a-z0-9_]*)+)")
     SELF_KEYS = ("generated_by", "instrument")
 
@@ -490,6 +509,12 @@ class DocumentedCommandCurrencyTests(unittest.TestCase):
                 continue  # the register must not certify itself
             for match in cls.VERB_RE.finditer(text):
                 cls.verbs.setdefault(match.group(0), set()).add(name)
+            for match in cls.CONSOLE_RE.finditer(text):
+                # Normalised to the module spelling, so resolution, the retirement key form and the
+                # register's found_in comparison keep exactly one spelling per command and a page
+                # that shows both forms does not count as two citations.
+                citation = f"python -m engineering {match.group(1)} {match.group(2)}"
+                cls.verbs.setdefault(citation, set()).add(name)
             for match in cls.MODULE_RE.finditer(text):
                 cls.modules.setdefault(match.group(1), set()).add(name)
         cls.retired = json.loads(
@@ -613,6 +638,16 @@ class DocumentedCommandCurrencyTests(unittest.TestCase):
                          "the dispatcher accepted a verb that does not exist")
         self.assertNotIn("verification no-such-verb-9f2", self.entries)
         self.assertFalse(self._resolve_module("engineering.tooling.verification.no_such_module_9f2"))
+        # The console arm gets the same proof, or widening the scan would be an untested claim.
+        # Assembled at runtime for the reason this file already states: a literal delimited command
+        # here would make this test file a dead citation that the very check below then refuses.
+        console = "`zarc " + " ".join(("verification", "no-such-verb-9f3")) + "`"
+        found = self.CONSOLE_RE.search(console)
+        self.assertIsNotNone(found, "the delimited console form is no longer recognised")
+        normalised = f"python -m engineering {found.group(1)} {found.group(2)}"
+        self.assertFalse(self._resolve_verb(normalised),
+                         "the dispatcher accepted a console-form verb that does not exist")
+        self.assertNotIn("verification no-such-verb-9f3", self.entries)
 
     def test_the_zonal_deployment_record_verb_reaches_its_tool(self):
         # The defect this change closed, named directly: the module docstring, both refusal strings
