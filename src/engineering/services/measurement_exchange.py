@@ -121,9 +121,12 @@ def _parse_line(line):
                 continue
             closed = True
             break
-        require(closed, "unterminated CSV cell", constraint="csv-profile")
+        require(closed,
+                "csv.row: unterminated CSV cell; expected a closing quote before"
+                " the row ends", constraint="csv-profile")
         require(index == length or (line[index] == "," and index + 1 < length),
-                "invalid CSV separator", constraint="csv-profile")
+                "csv.row: invalid CSV separator; expected a comma between cells,"
+                " or the row end", constraint="csv-profile")
         index += 1
         parts.append(cell)
     require(len(parts) == len(CSV_COLUMNS), "invalid CSV column count", constraint="csv-profile")
@@ -133,7 +136,8 @@ def _parse_line(line):
 def import_csv(text):
     """Parse the canonical profile and refuse anything that is not exactly canonical."""
     require(isinstance(text, str) and 0 < len(text) <= MAX_CSV and text.endswith("\n"),
-            "invalid CSV", constraint="csv-profile")
+            "csv.text: invalid CSV; expected a non-empty string of at most"
+            " MAX_CSV characters ending in a newline", constraint="csv-profile")
     lines = text[:-1].split("\n")
     require(2 <= len(lines) <= MAX_EVENTS + 2, "invalid CSV row count",
             constraint="csv-profile")
@@ -160,7 +164,9 @@ def validate_recording(record):
     require(set(keys) == {"schema", "identity", "provenance", "catalog", "capacity", "dropped",
                           "droppedSignals", "events"}, "unknown or missing recording keys",
             constraint="recording-contract")
-    require(record["schema"] == "zarc-studio.measurement-recording/1", "unsupported recording schema")
+    require(record["schema"] == "zarc-studio.measurement-recording/1",
+            "record.schema: unsupported recording schema; expected"
+            " zarc-studio.measurement-recording/1")
     require(type(record["dropped"]) is int and type(record["droppedSignals"]) is int
             and record["dropped"] >= 0 and 0 <= record["droppedSignals"] <= record["dropped"],
             "loss accounting must be monotonic: droppedSignals <= dropped",
@@ -180,14 +186,19 @@ def validate_recording(record):
                                                       "timestamp", "type", "payload"))),
                 "unknown or missing event keys", constraint="recording-contract")
         require(event["version"] == 1 and event["identity"] == record["identity"],
-                "execution session mismatch", constraint="observation-identity")
+                "event.identity: execution session mismatch; expected the"
+                " recording's own execution identity", constraint="observation-identity")
         require(event["sequence"] == seen, "stream is not gap-free", constraint="sequence-ordering")
         seen += 1
         domain = event["timestamp"]["clockDomain"]
         stamp = event["timestamp"]["timeMs"]
-        require(type(stamp) is int and stamp >= 0, "invalid event timestamp",
+        require(type(stamp) is int and stamp >= 0,
+                "event.time_ms: invalid event timestamp; expected an integer of 0"
+                " or more",
                 constraint="timestamps")
-        require(domain not in clocks or stamp >= clocks[domain], "clock moved backwards",
+        require(domain not in clocks or stamp >= clocks[domain],
+                "event.time_ms: clock moved backwards; expected a timestamp at or"
+                " after the previous one in that clock domain",
                 constraint="timestamps")
         clocks[domain] = stamp
         payload = event["payload"]
@@ -195,8 +206,12 @@ def validate_recording(record):
             require(tuple(sorted(payload)) == tuple(sorted(("schema", "signalKey", "quality",
                                                             "value"))),
                     "unknown or missing measurement payload keys", constraint="recording-contract")
-            require(payload["schema"] == "zarc-studio.measurement/1", "unsupported payload schema")
-            require(payload["quality"] in QUALITY_STATES, "unknown quality state",
+            require(payload["schema"] == "zarc-studio.measurement/1",
+                    "payload.schema: unsupported payload schema; expected"
+                    " zarc-studio.measurement/1")
+            require(payload["quality"] in QUALITY_STATES,
+                    "payload.quality: unknown quality state; expected one of"
+                    " QUALITY_STATES",
                     constraint="quality-states")
             definition = by_key.get(payload["signalKey"])
             require(definition is not None and definition["clockDomain"] == domain,
@@ -208,7 +223,9 @@ def validate_recording(record):
             require(set(payload) == set(("schema", "kind", "sourceId", "eventId", "quality",
                                          "sender", "receiver", "channel", "label")),
                     "unknown or missing observed-event keys", constraint="recording-contract")
-            require(payload["schema"] == "zarc-studio.observed-event/1", "unsupported payload schema")
+            require(payload["schema"] == "zarc-studio.observed-event/1",
+                    "payload.schema: unsupported payload schema; expected"
+                    " zarc-studio.observed-event/1")
             require(payload["kind"] in ("communication", "task", "service", "runtime"),
                     "unsupported observed event kind", constraint="event-kind")
             require(bounded_text(payload["label"]), "event label is required",
