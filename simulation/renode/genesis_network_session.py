@@ -150,9 +150,14 @@ def main():
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--duration",type=int,default=300)
     args=parser.parse_args()
+    def interrupted(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, interrupted)
     try:
         need(1<=args.duration<=3600,"session duration outside bound")
         run(args)
+    except KeyboardInterrupt:
+        return 130
     except (ValueError,OSError,subprocess.SubprocessError) as error:
         print("Genesis session refused or failed: "+str(error),file=sys.stderr)
         return 2
