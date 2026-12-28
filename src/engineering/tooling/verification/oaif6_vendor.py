@@ -604,9 +604,10 @@ def consumer_literal_findings(record: dict[str, Any], repo: Path | None = None) 
     witness = read("edition6/provenance.json").get("references", {}).get("verifier")
     declared = witness.get("revision") if isinstance(witness, dict) else witness
     bundle = read("edition6/release.json").get("dependencies", {}).get("verifier")
-    if declared != bundle or cand.get("VERIFIER") != declared:
-        found.append(f"verifier identity: provenance {declared!r} release {bundle!r} "
-                     f"literal {cand.get('VERIFIER')!r}")
+    if declared != bundle:
+        found.append(f"verifier identity: provenance {declared!r} release {bundle!r} disagree")
+    if cand.get("VERIFIER") != declared:
+        found.append(f"verifier identity: VERIFIER literal {cand.get('VERIFIER')!r} not declared")
     return found
 
 
@@ -989,8 +990,7 @@ def main(argv: list[str] | None = None) -> int:
         record = load_committed(REPO / AUTHORITY)
         if record.get("source_commit") != commit:
             fail(f"--emit-declarations describes the committed record at "
-                 f"{record.get('source_commit')}, which is not --revision {commit}; regenerate "
-                 "first")
+                 f"{record.get('source_commit')}, not --revision {commit}; regenerate first")
         print(declarations(record, derived_identity(root, commit)))
         return 0
     return write(root, args.check, args.revision)
