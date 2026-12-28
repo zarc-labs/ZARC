@@ -37,6 +37,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from engineering.output_policy import checkout_root
+
 #: Refusal type. `reason` is the machine token and `missing_authority` names what would have to
 #: exist for the request to succeed, so a caller can distinguish "ZARC has not written this" from
 #: "the pinned specification forbids this".
@@ -86,7 +88,11 @@ NON_VALID_QUALITIES = frozenset({"stale", "invalid", "unavailable", "uncertain"}
 
 FRAME_SELECTOR = re.compile(r"([0-9]{1,4}):([0-9]{1,3}):([0-9]{1,2})")
 PACKAGE_ROOT = Path(__file__).resolve().parent
-REPO_ROOT = PACKAGE_ROOT.parents[3]
+# Routed through the shared checkout anchor (Z1-006) rather than recomputed from this module's own
+# depth: the wheel ships src/, so a literal parents index asserts a layout the installed tree does
+# not have. Inside a checkout the helper answers with the same directory, and `output_policy` is a
+# root module, so the route costs the package-layering census nothing.
+REPO_ROOT = checkout_root(__file__)
 
 
 def _corpus_text(relpath: str) -> str:
