@@ -326,7 +326,13 @@ class ReplayAndComparisonTests(unittest.TestCase):
     def test_replay_bounds_narrow_without_re_deriving_anything(self):
         _, transcript = fixture_pair()
         window = gj.replay(transcript, from_step="inspect_emulator_outputs", to_step="replay")
-        self.assertEqual(window["replayed_records"], 3)
+        # Replay bounds are inclusive at both ends. genesis_journey.py:332 admits from_step == to_step
+        # (an exclusive upper bound would make that an empty window, and the check is named
+        # "replay bounds are inverted"), :329 calls the ninth step "optional here", which is only
+        # meaningful if to_step can select a stored row, and :338 filters with <= on both sides.
+        # Steps 4..7 are inspect_emulator_outputs, compare_declared_vs_observed,
+        # stop_or_reset_as_supported and replay: four rows, narrower than the eight of the open window.
+        self.assertEqual(window["replayed_records"], 4)
         self.assertEqual(window["from_step"], "inspect_emulator_outputs")
 
     def test_replay_refuses_an_incomplete_journey(self):
