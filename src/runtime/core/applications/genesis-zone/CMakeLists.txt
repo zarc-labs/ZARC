@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+cmake_minimum_required(VERSION 3.20)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(zarc_genesis_zone)
+if(NOT GENESIS_ROLE MATCHES "^[1-5]$")
+  message(FATAL_ERROR "GENESIS_ROLE must be a physical zone (1..5)")
+endif()
+target_compile_definitions(app PRIVATE GENESIS_ROLE=${GENESIS_ROLE})
+target_sources(app PRIVATE src/main.c)
+target_include_directories(app PRIVATE .)
