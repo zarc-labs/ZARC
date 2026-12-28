@@ -1753,8 +1753,8 @@ class ModuleClaimTests(RefusalTestCase):
             rel = str(path.relative_to(ROOT)).replace("\\", "/")
             direct = any(name == target or name.endswith(".edition6_candidate") for name in names)
             (importers if direct else prose).append(rel)
-        self.assertEqual(["src/engineering/integration/oaif/edition6_data_projection.py",
-                          "src/engineering/simulation/genesis_capture.py",
+        self.assertEqual(["src/engineering/integration/oaif/edition6_capture_projection.py",
+                          "src/engineering/integration/oaif/edition6_data_projection.py",
                           "src/engineering/tooling/verification/oaif6_can_binding.py",
                           "src/engineering/tooling/verification/oaif6_candidate.py"], importers,
                          f"unexpected importers: {importers}")
