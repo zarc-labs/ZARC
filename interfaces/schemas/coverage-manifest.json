@@ -313,7 +313,7 @@
         "status": "ad-hoc-pending",
         "defect": "IFC-DEF-003",
         "zarc_files": [
-          "src/engineering/simulation/diagnostic_identity.py"
+          "src/engineering/services/diagnostic_identity.py"
         ],
         "studio_files": [
           "studio/runtime-observation.mjs"

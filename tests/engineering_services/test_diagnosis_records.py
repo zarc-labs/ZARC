@@ -12,7 +12,7 @@ Contracts quoted from ZARC-Studio main ``b60e3241d``:
   "Diagnostic result bundle information class does not match the section evidence".
 
 The identity axes and the reconciliation refusal behaviour are the repository's own, from
-``src/engineering/simulation/diagnostic_identity.py:8-9,44-46`` (ZARC-SVC-008).
+``src/engineering/services/diagnostic_identity.py:8-9,44-46`` (ZARC-SVC-008).
 """
 import hashlib
 import json

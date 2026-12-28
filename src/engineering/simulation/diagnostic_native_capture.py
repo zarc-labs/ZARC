@@ -5,7 +5,7 @@ from engineering.local_exchange.serialization import canonical_bytes, sha256_obj
 from engineering.services.composition import is_valid_identifier
 from engineering.services.deployment import valid_digest
 from .diagnostic_collection import collect
-from .diagnostic_identity import SCHEMA
+from engineering.services.diagnostic_identity import SCHEMA
 from .provider import ROLES, VARIANTS, RenodeArtifactProvider
 
 

@@ -7,7 +7,7 @@ import re
 from copy import deepcopy
 
 from engineering.local_exchange.serialization import sha256_object
-from engineering.simulation.diagnostic_identity import reconcile_records
+from engineering.services.diagnostic_identity import reconcile_records
 from engineering.simulation.runtime_memory import summarize_runtime_memory
 from ._utilities import require_bounded_integer
 

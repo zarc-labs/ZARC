@@ -9,7 +9,7 @@ Field sets whose ``schema`` begins with ``zarc-studio.`` are the frontend's own 
 from ZARC-Studio main ``b60e3241dac3231c570d2de249052ef7a1b79b6f`` (``core/contracts.mjs:1120``,
 ``:1132``, ``lab/measurement.mjs:29`` provenance validator, ``diagnostics/session.mjs:19``), and
 are carried in the frontend's camelCase verbatim so the two sides can be compared field for
-field. ZARC-owned records use snake_case. ``src/engineering/simulation/diagnostic_identity.py:8``
+field. ZARC-owned records use snake_case. ``src/engineering/services/diagnostic_identity.py:8``
 is the existing seven-axis diagnostic identity; it is reused, not re-derived.
 """
 # SPDX-License-Identifier: Apache-2.0

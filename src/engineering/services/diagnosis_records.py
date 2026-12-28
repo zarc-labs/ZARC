@@ -1,7 +1,7 @@
 """Diagnosis record inspection and structured event histories for engineering data services.
 
 Two things existed before this module and neither was an inspection surface:
-``simulation/diagnostic_identity.py:12`` reconciles the seven diagnostic identity axes
+``services/diagnostic_identity.py:12`` reconciles the seven diagnostic identity axes
 (ZARC-SVC-008: source, epoch, monotonic timestamp, quality, schema version, allocated correlation
 id, build/configuration identity) and ``simulation/diagnostic_events.py:232`` persists a digest-
 pinned synthetic memory snapshot. There was no way for an engineering client to page through a
@@ -25,8 +25,8 @@ import hashlib
 import json
 
 from engineering.local_exchange.serialization import sha256_object
-from engineering.simulation.diagnostic_identity import FIELDS as IDENTITY_FIELDS, SCHEMA as IDENTITY_SCHEMA
-from engineering.simulation.diagnostic_identity import reconcile_records
+from engineering.services.diagnostic_identity import FIELDS as IDENTITY_FIELDS, SCHEMA as IDENTITY_SCHEMA
+from engineering.services.diagnostic_identity import reconcile_records
 from .composition import validate_exact_fields
 from .deployment import valid_digest
 from .measurement_evidence import (STUDIO_INFORMATION_CLASSES, admit, envelope, identifier,
