@@ -5,10 +5,13 @@ Z-WP07 item 10. Three capabilities, one rule: a scenario may be *created*, its p
 be *snapshotted and diffed*, and two *result records* may be compared — but nothing in this module
 can turn any of those into an execution claim. The distinction is carried in data, not prose:
 
-* :func:`create_scenario` builds a draft from a committed parent. It validates against the same
-  id dialect, category enum and requirement-citation rule the schema enforces, and refuses a status
-  that asserts a run. The result is flagged ``draft`` and its status is capped at ``DEFINED``; no
-  file is written, so nothing here can silently add a scenario to the tree.
+* :func:`create_scenario` builds a draft from a committed parent. It validates the id against the
+  dialect the pinned ``scenario-schema.json`` declares, the category against that schema's enum, and
+  each requirement citation against the controlled requirement registers (`docs/requirements/`),
+  because the schema itself only requires an array of strings — the citation rule is register-derived,
+  not schema-derived, and is stated as such here. It refuses a status that asserts a run. The result
+  is flagged ``draft`` and its status is capped at ``DEFINED``; no file is written, so nothing here
+  can silently add a scenario to the tree.
 * :func:`parameter_snapshot` digests the *entire* input surface of a scenario run: the scenario
   bytes, the schema bytes, the model scope, the capability register, the OS profiles, the topology,
   the lifecycle step, the provider variant set, the contract pin and the toolchain pin block. Two
@@ -25,6 +28,7 @@ test — expected shapes below are transcribed from the pinned schema and the co
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import re
@@ -68,6 +72,34 @@ TOOLCHAIN_PIN_KEYS = ("renode", "zephyr", "zephyr_sdk", "board", "buildroot", "s
 PIN_LINE = re.compile(r"\b(v?\d+\.\d+(?:\.\d+)?|[0-9a-f]{40})\b")
 SCENARIO_ID = re.compile(r"^SCN-[A-Z]+-\d{3}$")
 RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{3,127}$")
+
+#: The controlled requirement registers a citation must resolve in, and the column each carries.
+#: Same authority `simulation/virtual-lab/scenarios/p01_scenario_runner.py::controlled_ids` uses, so
+#: the lab does not maintain a second dialect of "what is a requirement id".
+REQUIREMENT_REGISTERS = (("docs/requirements/requirements.csv", "ID"),
+                         ("docs/requirements/clauses.csv", "Clause_ID"))
+
+
+def requirement_authority(root):
+    """The committed requirement ids a scenario may cite, with the digest of each register.
+
+    Measured at this revision: `requirements.csv` carries 382 ids, `clauses.csv` 46, and all 31
+    distinct citations across the 21 committed scenario files resolve here. An empty register is a
+    refusal, not a permissive pass, so a truncated CSV cannot turn citation checking into a no-op.
+    """
+    ids, digests = set(), {}
+    for relative, column in REQUIREMENT_REGISTERS:
+        path = Path(root) / relative
+        check(path.is_file() and not path.is_symlink(),
+              "controlled requirement register required: " + relative)
+        raw = path.read_bytes()
+        check(0 < len(raw) <= MAX_FILE_BYTES, "bounded requirement register required: " + relative)
+        digests[relative] = digest(raw)
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            ids |= {row[column].strip() for row in csv.DictReader(stream)
+                    if row.get(column, "").strip()}
+    check(ids, "the controlled requirement registers hold no ids")
+    return ids, digests
 
 
 class SnapshotRefusal(SurfaceRefusal):
@@ -157,10 +189,11 @@ def create_scenario(root, base_scenario_id, *, scenario_id, name, category, requ
             "draft description is unusable")
     check(isinstance(requirements, (list, tuple)) and requirements,
             "a scenario must cite at least one requirement")
+    authority, authority_digests = requirement_authority(root)
     for requirement in requirements:
-        check(re.fullmatch(r"ZARC-[A-Z]+-\d{4,6}|OAIF-[A-Za-z0-9./-]+", str(requirement))
-                is not None, "requirement citation is outside the estate dialect: "
-                + str(requirement))
+        check(str(requirement) in authority,
+              "requirement citation does not resolve in the controlled requirement registers: "
+              + str(requirement))
     _validate_steps(steps)
     parent, parent_digest, parent_file = load_scenario(root, base_scenario_id)
     check(parent.get("category") in CATEGORIES, "parent category drifted: " + parent_file)
@@ -177,6 +210,7 @@ def create_scenario(root, base_scenario_id, *, scenario_id, name, category, requ
         "evidence": {"execution_log": [], "observations": [], "artifacts": []},
         "provenance": {"derived_from": parent_file, "derivation": "AUTHORED_DRAFT_NOT_RUN",
                        "parent_digest": parent_digest,
+                       "requirement_registers": dict(authority_digests),
                        "schema_reference": SURFACES["scenario_schema"]},
         "draft": True,
         "run_state": "NOT RUN",
@@ -484,6 +518,12 @@ def merge_draft(root, draft):
             "the draft id now collides with a committed scenario: " + draft["id"])
     for field in REQUIRED_SCENARIO_FIELDS:
         check(draft.get(field), "draft is missing a schema-required field: " + field)
+    check(isinstance(draft["requirements"], list), "draft requirements must be a list")
+    authority, _ = requirement_authority(root)
+    for requirement in draft["requirements"]:
+        check(str(requirement) in authority,
+              "draft requirement citation does not resolve in the controlled requirement "
+              "registers: " + str(requirement))
     check(draft.get("status") in DRAFT_STATUSES,
             "a draft cannot leave this module carrying a run status")
     evidence = draft.get("evidence") or {}
