@@ -368,15 +368,33 @@ class StrictJsonLayerTests(RefusalTestCase):
         self.assert_refuses("INVALID_UNICODE", ed._read_json, b'{"a": "\\ud800"}')
         self.assert_accepts(ed._read_json, b'{"a": "\\ud83d\\ude00"}')
 
-    def test_float_underflow_is_not_detected_recorded_finding(self):
-        # FINDING F-1: the finite guard admits a literal that underflows to zero, so a
-        # document can lose a value's identity without any refusal. Pinned as an aliasing
-        # inequality: it must start failing if underflow is ever refused.
-        tiny = ed._read_json(b'{"a": 1e-400}')
-        zero = ed._read_json(b'{"a": 0}')
-        self.assertEqual(zero, tiny)
-        self.assertIs(float, type(tiny["a"]))
-        self.assertEqual(0.0, tiny["a"])
+    def test_nonzero_token_that_underflows_to_zero_is_refused(self):
+        # FINDING F-1 CLOSED (was: "float underflow is not detected"). The assertion below is a
+        # correction of a recorded defect, NOT a relaxed assertion. It replaces the aliasing
+        # inequality `self.assertEqual(zero, tiny)` that pinned the wrong behaviour -- that line
+        # asserted the refusal was absent, and its own comment said "it must start failing if
+        # underflow is ever refused". It does, and this is that failure, now stated as the law.
+        #
+        # Independent expectation, not read back from the implementation: `1e-400` is a nonzero
+        # exact decimal. The Edition 6 candidate schema bounds `twin[].tolerance` with
+        # `minimum: 0` and a float64 maximum only, so it cannot catch a silently-zero tolerance,
+        # and a zero tolerance converts a band comparison into an exact-equality claim. A reader
+        # that cannot represent the value must refuse it rather than substitute 0.0.
+        for token in (b"1e-400", b"-1e-400", b"1.5e-400", b"-3e-350",
+                      b"0.000000000000000000000000000001e-320"):
+            with self.subTest(token=token.decode()):
+                self.assert_refuses("UNDERFLOW", ed._read_json, b'{"a": ' + token + b"}")
+
+    def test_exact_zero_and_representable_small_floats_are_still_admitted(self):
+        # The negative control for the F-1 correction: refusal is for underflow, not for zero.
+        # `-0` and `0.0` have a zero significand and stay admissible; the smallest normal double
+        # and the smallest subnormal double are exact float64 values, so nothing was lost.
+        self.assertEqual({"a": 0.0}, ed._read_json(b'{"a": 0.0}'))
+        self.assertEqual(0.0, ed._read_json(b'{"a": -0.0}')["a"])
+        self.assertEqual(0.0, ed._read_json(b'{"a": -0}')["a"])
+        self.assert_accepts(ed._read_json, b'{"a": 2.2250738585072014e-308}')
+        self.assert_accepts(ed._read_json, b'{"a": 5e-324}')
+        self.assertNotEqual(0.0, ed._read_json(b'{"a": 5e-324}')["a"])
 
 
 # ==========================================================================
