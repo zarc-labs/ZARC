@@ -370,7 +370,7 @@ class WarningProjectionTests(unittest.TestCase):
             ({1: 0, 2: 0, 3: 0, 4: 0, 5: 0},),
         ])
         bundle = self.Bundle()
-        result = projection.project_warning(raw, sha(raw), bundle, bundle.contract_digest)
+        result = projection.project_warning(raw, sha(raw), bundle, bundle.contract_digest, gc.inspect)
         self.assertEqual([e["sequence"] for e in result["events"]], [1, 3])
         self.assertEqual([e["value"] for e in result["events"]], [True, False])
         self.assertEqual(result["refused"], [{"sequence": 2, "reason": "INCOMPLETE_ROUND"}])
@@ -382,9 +382,9 @@ class WarningProjectionTests(unittest.TestCase):
         raw = one_round()
         bundle = self.Bundle()
         with self.assertRaisesRegex(ValueError, "contract pin mismatch"):
-            projection.project_warning(raw, sha(raw), bundle, "sha256:" + "b" * 64)
+            projection.project_warning(raw, sha(raw), bundle, "sha256:" + "b" * 64, gc.inspect)
         with self.assertRaisesRegex(ValueError, "capture digest mismatch"):
-            projection.project_warning(raw, "b" * 64, bundle, bundle.contract_digest)
+            projection.project_warning(raw, "b" * 64, bundle, bundle.contract_digest, gc.inspect)
         self.assertEqual(bundle.validated, [])
 
 
