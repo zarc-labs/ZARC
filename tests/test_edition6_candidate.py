@@ -732,7 +732,7 @@ class VerifierResponseTests(RefusalTestCase):
         doc = {**self.doc, "mapping": [
             {"target": "CAN", "edition": "1", "selector": "0:005:012"},
             {"target": "CAN", "edition": "1", "selector": "0:5:12"}]}
-        self.assertRefuses("COLLISION", self.admit, self.FakeProcess(self.response(doc)),
+        self.assertRefuses("MAPPING_INVALID", self.admit, self.FakeProcess(self.response(doc)),
                            json.dumps(doc).encode("utf-8"))
 
     def test_distinct_mapping_selectors_do_not_collide(self):
@@ -749,7 +749,6 @@ class VerifierResponseTests(RefusalTestCase):
         bundle = self.admit(self.FakeProcess(self.response(doc)), json.dumps(doc).encode())
         self.assertEqual([], bundle.document()["mapping"])
 
-    @unittest.expectedFailure   # DEFECT-3, edition6_candidate.py:277
     def test_mapping_row_missing_a_key_is_refused_by_code_not_traceback(self):
         # DEFECT-3 canary: `admit` reads row["target"]/row["edition"]/row["selector"]
         # directly (edition6_candidate.py:277), so a row missing one of them surfaces as a
@@ -1199,7 +1198,6 @@ class MappingAndCompareTests(RefusalTestCase):
             {"target": "CAN", "edition": "1", "selector": "0:05:012", "role": "b"}])
         self.assertRefuses("MAPPING_UNRESOLVED", duplicated.mapping, "CAN", "1", "0:5:12")
 
-    @unittest.expectedFailure   # DEFECT-4, edition6_candidate.py:385-391
     def test_inverse_requests_never_handed_back_a_forward_row(self):
         # FINDING F-4: `inverse` is an allow/deny switch on hard-coded identifiers
         # (edition6_candidate.py:385-387); no inverse direction is resolved at all. Where an
@@ -1850,7 +1848,6 @@ class Edition6DefectTests(RefusalTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.bundle = make_bundle()
 
-    @unittest.expectedFailure   # DEFECT-1, edition6_candidate.py:390
     def test_mapping_resolves_across_target_families(self):
         # `mapping()` normalizes each row with the *queried* target instead of the row's own
         # target, so on a bundle that mixes bus rows with VSS rows any bus lookup dies with
@@ -1861,12 +1858,11 @@ class Edition6DefectTests(RefusalTestCase):
         self.assertEqual({"target": "CAN", "edition": "1", "selector": "0:5:12"},
                          mixed.mapping("CAN", "1", "0:5:12"))
 
-    @unittest.expectedFailure   # DEFECT-2, edition6_candidate.py:421 and :430-431
     def test_fixed_point_declarations_that_are_not_rational_are_refused(self):
         # The strict parser admits floats into the type table, and then the fixed-point
         # conversion either degrades to a binary float or raises AttributeError instead of
         # answering with a refusal code.
-        self.assertIsInstance(self.bundle.fixed_physical("@lossy", 5), Fraction)
+        self.assertEqual("FIXED_TYPE", refuse(self.bundle.fixed_physical, "@lossy", 5))
         code = refuse(self.bundle.fixed_raw, "@lossy", Fraction(11, 2))
         self.assertIn(code, {"FIXED_VALUE", "FIXED_TYPE"})
 
