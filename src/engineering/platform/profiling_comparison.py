@@ -5,6 +5,22 @@ import re
 METRICS = ("elapsed_ns", "cpu_ns", "ram_bytes", "flash_bytes", "collection_bytes")
 MAX_VALUE = (1 << 63) - 1
 MAX_SAMPLES = 10000
+#: Upper bound on an *accumulated* uncertainty budget, deliberately tighter than `MAX_VALUE`.
+#:
+#: Each per-event uncertainty is admitted up to `MAX_VALUE`, so the release-plus-completion sum
+#: at `profiling_trace.validate_capture` is reachable to 2**64 - 2 -- past the ceiling every
+#: operand was checked against, and far past what an Edition 6 `timing.uncertainty_ns` can carry.
+#: The candidate schema (vendored at `154a7585881b06a0e45547a9b7536eec277e62d3`) newly bounds
+#: `uncertainty_ns`, `deadline_ns`, `freshness_ns`, `age_ns` and `stages_ns[]` with
+#: `maximum: 9007199254740991` = 2**53 - 1, the largest integer a double represents exactly, so
+#: that is the widest accumulated budget ZARC may hand to any Edition 6 projection.
+#:
+#: Stated here rather than imported from `engineering.integration.oaif`: the platform layer keeps
+#: its one-directional relationship with the contract consumer, and `tests/platform/
+#: test_profiling_trace.py` pins this literal against the ceiling derived from the vendored
+#: schema, so the two cannot drift silently. The native runtime guards the same addition by
+#: refusing (`src/runtime/core/include/zarc/rt_allocation.h:87`).
+MAX_UNCERTAINTY_BUDGET_NS = 9007199254740991
 
 
 def _digest(value):

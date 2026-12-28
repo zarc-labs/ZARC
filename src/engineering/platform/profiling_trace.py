@@ -1,7 +1,25 @@
 """Validate bounded normalized profiling captures, not native trace decoding."""
 # SPDX-License-Identifier: Apache-2.0
 from hashlib import sha256
-from .profiling_comparison import _digest, _name, _quantity, MAX_SAMPLES
+from .profiling_comparison import (_digest, _name, _quantity, MAX_SAMPLES,
+                                   MAX_UNCERTAINTY_BUDGET_NS)
+
+
+def _budget(identity, accumulated_ns):
+    """Bound an accumulated uncertainty the way its two operands were bounded.
+
+    Both addends passed `_quantity` individually, so the sum was the only quantity this module
+    returned that no check ever saw: two per-event uncertainties near int64-max accumulate to
+    2**64 - 2. Refuse rather than saturate -- saturating an uncertainty budget makes the claim
+    *optimistic*, which is the wrong direction of error for a conservative measurement, and the
+    native runtime refuses on exactly this addition (`zarc/rt_allocation.h:87`). The tighter
+    Edition 6 ceiling is applied before any projected value enters a published timing field.
+    """
+    if accumulated_ns > MAX_UNCERTAINTY_BUDGET_NS:
+        raise ValueError(
+            f"accumulated uncertainty budget {accumulated_ns} ns for sample {identity} exceeds "
+            f"the {MAX_UNCERTAINTY_BUDGET_NS} ns ceiling this report may carry")
+    return _quantity(accumulated_ns)
 
 
 def validate_capture(capture, raw, *, expected, sample_ids, max_uncertainty_ns):
@@ -49,8 +67,8 @@ def validate_capture(capture, raw, *, expected, sample_ids, max_uncertainty_ns):
             pending[identity] = timestamp, uncertainty
         elif event["kind"] == "completion" and identity in pending:
             start, start_uncertainty = pending.pop(identity)
-            completed[identity] = {"id": identity, "elapsed_ns": timestamp - start,
-                                   "uncertainty_ns": start_uncertainty + uncertainty}
+            completed[identity] = {"id": identity, "elapsed_ns": _quantity(timestamp - start),
+                                   "uncertainty_ns": _budget(identity, start_uncertainty + uncertainty)}
         else:
             raise ValueError("duplicate or unmatched event")
     if pending or set(completed) != ids:

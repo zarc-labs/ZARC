@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bounded DoIP generic-header stream candidate for local synthetic fixtures."""
 import struct
-from time import monotonic_ns
+
+from .time_units import monotonic_ms
 
 HEADER = struct.Struct('!BBHI')
 VERSION = 2
@@ -69,7 +70,7 @@ class Session:
     """One explicitly allocated synthetic route; no vehicle access or external listener."""
 
     def __init__(self, tester, entity, handler, *, idle_ms=5000, lifetime_ms=15000,
-                 max_operations=32, clock=lambda: monotonic_ns() // 1000000):
+                 max_operations=32, clock=monotonic_ms):
         if (type(tester) is not int or type(entity) is not int
                 or not 1 <= tester <= 0xfffe or not 1 <= entity <= 0xfffe
                 or tester == entity or not callable(handler)):

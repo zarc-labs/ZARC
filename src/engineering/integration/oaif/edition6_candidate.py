@@ -84,10 +84,22 @@ def _integer(token: str) -> int:
     return value
 
 
+#: A decimal significand is nonzero when at least one of its digits is. `1e-400` and `-0` are
+#: told apart by this and by nothing else the module owns: both parse to a finite double, and
+#: the schema admits `0` for every bounded float, so only the token carries the identity.
+_NONZERO_DIGIT = re.compile(r"[1-9]")
+
+
 def _float(token: str) -> float:
     value = float(token)
     _require(math.isfinite(value), "NONFINITE",
                    f"JSON number token {token} is not a finite number")
+    # FINDING F-1 closed: a token with a nonzero significand that parses to exactly zero has
+    # underflowed, and admitting it would silently replace "compare within a band" with an
+    # exact-equality claim while leaving a digest over the projected value. Refuse, never saturate.
+    if value == 0.0 and _NONZERO_DIGIT.search(token):
+        raise CandidateRefusal("UNDERFLOW",
+                               f"JSON number token {token} is nonzero but underflows to 0.0")
     return value
 
 
