@@ -1723,10 +1723,22 @@ class ModuleClaimTests(RefusalTestCase):
                     verified.update(x.id for x in ast.walk(arg)
                                     if isinstance(x, ast.Name) and x.id in checked_args)
         report_lines, other = set(), set()
+        agreement_names: set[str] = set()
         check_lines = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_check_checkout":
                 check_lines.update(x.lineno for x in ast.walk(node) if hasattr(x, "lineno"))
+        # A third load-bearing kind was added by the authority-consolidation pass: the constants are
+        # also compared against `authority.json` inside `authority_pin_findings`, so the typed copy
+        # in this module cannot silently disagree with the record the package ships. That is a new
+        # use of the kind this case was written to catch, so it is enumerated by name and pinned
+        # exactly rather than absorbed -- a fourth kind still has to be re-read.
+        agreement = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                          and n.name == "authority_pin_findings"), None)
+        self.assertIsNotNone(agreement,
+                             "authority_pin_findings is gone; the record-agreement claim needs re-reading")
+        agreement_lines = (set() if agreement is None
+                           else set(range(agreement.lineno, agreement.end_lineno + 1)))
         for node in ast.walk(tree):
             if not (isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
                     and node.id in ("SPECIFICATION", "SPECIFICATION_TREE")):
@@ -1736,12 +1748,17 @@ class ModuleClaimTests(RefusalTestCase):
             line = self.source.splitlines()[node.lineno - 1]
             if re.match(r'\s*"(?:specification|specification_tree)": ', line):
                 report_lines.add(node.lineno)
+            elif node.lineno in agreement_lines:
+                agreement_names.add(node.id)
             else:
                 other.add((node.lineno, line.strip()[:60]))
         self.assertEqual({"SPECIFICATION", "SPECIFICATION_TREE", "VERIFIER", "VERIFIER_TREE"}, verified,
                          f"identity constants no longer all reach the checkout check: {sorted(verified)}")
         self.assertEqual(set(), other, f"identity constants used outside a report or the check: {sorted(other)}")
         self.assertEqual(2, len(report_lines), f"expected exactly the two report literals, got {report_lines}")
+        self.assertEqual({"SPECIFICATION", "SPECIFICATION_TREE"}, agreement_names,
+                         "authority_pin_findings no longer compares exactly the two specification "
+                         f"identity constants against the record: {sorted(agreement_names)}")
 
     def test_references_under_src_are_enumerated_by_kind_tripwire(self):
         # Records every reference to this module in the shipped tree, split by KIND. An `import`
