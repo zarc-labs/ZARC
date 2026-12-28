@@ -35,10 +35,10 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `simulation/virtual-lab` | 31 | 19 | 0 |
 | `src/engineering` | 1 | 0 | 0 |
 | `src/runtime` | 3 | 1 | 0 |
-| `tests/engineering_services` | 53 | 53 | 0 |
+| `tests/engineering_services` | 54 | 54 | 0 |
 | `tests/local_exchange` | 48 | 48 | 0 |
 | `tests/platform` | 101 | 7 | 94 |
-| `tests/simulation` | 185 | 185 | 0 |
+| `tests/simulation` | 184 | 184 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 1 | 0 |

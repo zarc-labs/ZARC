@@ -33,13 +33,12 @@ in the absolute module import graph fail the gate.
 | `platform` | `local_exchange` | 17 | `downward` |
 | `platform` | `services` | 19 | `mutual debt` |
 | `platform` | `simulation` | 5 | `mutual debt` |
-| `services` | `local_exchange` | 37 | `mutual debt` |
+| `services` | `local_exchange` | 38 | `mutual debt` |
 | `services` | `platform` | 6 | `mutual debt` |
-| `services` | `simulation` | 2 | `mutual unacknowledged` |
 | `simulation` | `integration` | 1 | `downward` |
-| `simulation` | `local_exchange` | 40 | `mutual debt` |
+| `simulation` | `local_exchange` | 39 | `mutual debt` |
 | `simulation` | `platform` | 6 | `mutual debt` |
-| `simulation` | `services` | 7 | `mutual unacknowledged` |
+| `simulation` | `services` | 8 | `downward` |
 | `tooling` | `integration` | 7 | `downward` |
 | `tooling` | `local_exchange` | 29 | `downward` |
 | `tooling` | `pipeline` | 14 | `mutual debt` |
@@ -49,15 +48,11 @@ in the absolute module import graph fail the gate.
 
 Acknowledged mutual pairs, recorded as debt rather than permission:
 
-- `local_exchange` <-> `services`: 9 measured imports `local_exchange` -> `services`, 37 measured imports `services` -> `local_exchange` (acknowledged_debt).
-- `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 40 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
+- `local_exchange` <-> `services`: 9 measured imports `local_exchange` -> `services`, 38 measured imports `services` -> `local_exchange` (acknowledged_debt).
+- `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 39 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
 - `pipeline` <-> `tooling`: 3 measured imports `pipeline` -> `tooling`, 14 measured imports `tooling` -> `pipeline` (acknowledged_debt).
 - `platform` <-> `services`: 19 measured imports `platform` -> `services`, 6 measured imports `services` -> `platform` (acknowledged_debt).
 - `platform` <-> `simulation`: 5 measured imports `platform` -> `simulation`, 6 measured imports `simulation` -> `platform` (acknowledged_debt).
-
-Measured reciprocity that no decision admits, which fails the gate until a reviewed record carries it as debt:
-
-- `services` <-> `simulation`: 2 measured imports `services` -> `simulation`, 7 measured imports `simulation` -> `services` (unacknowledged).
 <!-- package-layering:census:end -->
 
 ### 1.1 Reciprocal pair outside the measured scope: `engineering` <-> `website`

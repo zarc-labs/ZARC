@@ -46,7 +46,7 @@
       "role": "mutual_debt"
     },
     "services->local_exchange": {
-      "count": 37,
+      "count": 38,
       "note": "",
       "role": "mutual_debt"
     },
@@ -55,18 +55,13 @@
       "note": "",
       "role": "mutual_debt"
     },
-    "services->simulation": {
-      "count": 2,
-      "note": "",
-      "role": "mutual_unacknowledged"
-    },
     "simulation->integration": {
       "count": 1,
       "note": "",
       "role": "downward"
     },
     "simulation->local_exchange": {
-      "count": 40,
+      "count": 39,
       "note": "",
       "role": "mutual_debt"
     },
@@ -76,9 +71,9 @@
       "role": "mutual_debt"
     },
     "simulation->services": {
-      "count": 7,
+      "count": 8,
       "note": "",
-      "role": "mutual_unacknowledged"
+      "role": "downward"
     },
     "tooling->integration": {
       "count": 7,
@@ -111,14 +106,14 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "46ad39de",
+  "measured_at_revision": "5746c1b4",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
     {
       "counts": [
         9,
-        37
+        38
       ],
       "packages": [
         "local_exchange",
@@ -129,7 +124,7 @@
     {
       "counts": [
         34,
-        40
+        39
       ],
       "packages": [
         "local_exchange",
@@ -169,17 +164,6 @@
         "simulation"
       ],
       "status": "acknowledged_debt"
-    },
-    {
-      "counts": [
-        2,
-        7
-      ],
-      "packages": [
-        "services",
-        "simulation"
-      ],
-      "status": "unacknowledged"
     }
   ],
   "packages": [
