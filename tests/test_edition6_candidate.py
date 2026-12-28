@@ -733,7 +733,7 @@ class VerifierResponseTests(RefusalTestCase):
         doc = {**self.doc, "mapping": [
             {"target": "CAN", "edition": "1", "selector": "0:005:012"},
             {"target": "CAN", "edition": "1", "selector": "0:5:12"}]}
-        self.assertRefuses("MAPPING_INVALID", self.admit, self.FakeProcess(self.response(doc)),
+        self.assertRefuses("COLLISION", self.admit, self.FakeProcess(self.response(doc)),
                            json.dumps(doc).encode("utf-8"))
 
     def test_distinct_mapping_selectors_do_not_collide(self):
@@ -755,7 +755,7 @@ class VerifierResponseTests(RefusalTestCase):
         # directly (edition6_candidate.py:277), so a row missing one of them surfaces as a
         # raw KeyError instead of a refusal code.
         doc = {**self.doc, "mapping": [{"target": "CAN", "edition": "1"}]}
-        self.assertRefuses("COLLISION", self.admit, self.FakeProcess(self.response(doc)),
+        self.assertRefuses("MAPPING_INVALID", self.admit, self.FakeProcess(self.response(doc)),
                            json.dumps(doc).encode("utf-8"))
 
 
