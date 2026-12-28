@@ -458,5 +458,31 @@ class ConsumerPolicyTests(unittest.TestCase):
             self.r.consumer_response("a", {"AVAILABLE": "ACCEPT_VALUE"})
 
 
+class UdpObservationInteroperability(unittest.TestCase):
+    def test_connected_independent_datagram_peer(self):
+        from engineering.simulation.observation_receiver import receive_datagram
+        receiver = Receiver([Route("a", "A", "A", "json", 10, "unordered")])
+        receiver.advance(10)
+        receiver.open("a", 1, 1, clock())
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender, \
+                socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as peer:
+            sender.bind(("127.0.0.1", 0))
+            peer.bind(("127.0.0.1", 0))
+            sender.connect(peer.getsockname())
+            peer.connect(sender.getsockname())
+            payload = json.dumps(record(), sort_keys=True, separators=(",", ":")).encode("ascii")
+            sender.send(bytes([1]) + len(payload).to_bytes(2, "big") + payload)
+            self.assertEqual(receive_datagram(peer, receiver, "a", 1), "ACCEPTED")
+            self.assertEqual(receiver.view("a")["value"], 42)
+            sender.send(b"\x02\x00\x02x")
+            with self.assertRaisesRegex(ReceiverError, "UDP_FRAME"):
+                receive_datagram(peer, receiver, "a", 1)
+            self.assertEqual(receiver.view("a")["value"], 42)
+            sender.send(bytes([2]) + len(payload).to_bytes(2, "big") + payload)
+            self.assertEqual(receive_datagram(peer, receiver, "a", 1), "DUPLICATE")
+            receiver.advance(21)
+            self.assertEqual(receiver.view("a")["status"], "STALE")
+
+
 if __name__ == "__main__":
     unittest.main()

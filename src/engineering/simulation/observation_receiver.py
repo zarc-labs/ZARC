@@ -478,3 +478,42 @@ def receive_frame(sock, receiver, link, session, timeout=1.0):
                 receiver.close(link, session)
                 raise ReceiverError("STREAM_FAILURE") from exc
     return receiver.receive(link, session, "snapshot" if header[0] == 1 else "event", payload)
+
+
+def receive_datagram(sock, receiver, link, session, timeout=1.0):
+    """Read one bounded connected loopback UDP observation datagram.
+
+    This binding requires the unordered route profile. Datagram loss does not
+    imply a lost link or refresh a retained sample. The receiver's existing
+    generation, clock and freshness checks remain authoritative.
+    """
+    import socket
+
+    state = receiver._session(link, session)
+    if state.route.delivery != "unordered":
+        raise ReceiverError("UDP_REQUIRES_UNORDERED_ROUTE")
+    if type(timeout) not in (int, float) or not 0 < timeout <= 5:
+        raise ReceiverError("TIMEOUT_CONFIG")
+    try:
+        if (sock.family != socket.AF_INET or sock.type & 15 != socket.SOCK_DGRAM
+                or sock.getsockname()[0] != "127.0.0.1"
+                or sock.getpeername()[0] != "127.0.0.1"):
+            raise ReceiverError("UDP_LOOPBACK_PEER_REQUIRED")
+    except OSError as exc:
+        raise ReceiverError("UDP_CONNECTED_PEER_REQUIRED") from exc
+    previous_timeout = sock.gettimeout()
+    try:
+        sock.settimeout(timeout)
+        packet = sock.recv(wire.MAX_WIRE + 4)
+    except socket.timeout as exc:
+        raise ReceiverError("UDP_TIMEOUT") from exc
+    except OSError as exc:
+        raise ReceiverError("UDP_RECEIVE_FAILURE") from exc
+    finally:
+        sock.settimeout(previous_timeout)
+    if (len(packet) < 4 or packet[0] not in (1, 2)
+            or not 1 <= int.from_bytes(packet[1:3], "big") <= wire.MAX_WIRE
+            or int.from_bytes(packet[1:3], "big") != len(packet) - 3):
+        raise ReceiverError("UDP_FRAME")
+    return receiver.receive(link, session, "snapshot" if packet[0] == 1 else "event",
+                            packet[3:])
