@@ -58,7 +58,9 @@ def generate(source, artifacts, output, renode_tap, qemu_tap):
     need(manifest.is_file() and not manifest.is_symlink() and manifest.stat().st_size <= 4096,
          "bounded build manifest required")
     for line in manifest.read_text(encoding="ascii").splitlines():
-        match = re.fullmatch(r"([a-f0-9]{64})  ([a-z0-9./_-]+)", line)
+        # The build emits an arm64 kernel named "Image", so the manifest name
+        # class carries upper case; only REQUIRED names are admitted below.
+        match = re.fullmatch(r"([a-f0-9]{64})  ([A-Za-z0-9./_-]+)", line)
         need(match is not None, "invalid manifest line")
         sha, name = match.groups()
         need(name in REQUIRED and name not in pins, "unexpected artifact")
