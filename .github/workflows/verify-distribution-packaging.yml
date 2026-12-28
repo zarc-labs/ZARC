@@ -816,16 +816,27 @@ jobs:
           # SAME INJECTION the suites perform — not merely be importable, which would be true with or
           # without the swap. A single checkout-resolving path makes the leg meaningless, so each is
           # refused on its own.
-          for path in $(build/floor-venv/bin/python -c '
-          import importlib, sys
+          #
+          # The comparison resolves os.path.realpath() on BOTH sides, and that is a measured correction, not
+          # a relaxation: run 52236137746 printed `the swap left .../src/engineering/__init__.py resolving
+          # outside site-packages` for a swap that had worked. module.__file__ reports the path ENTRY it was
+          # found through, so while src/engineering is a symlink into site-packages it names the link, never
+          # the wheel directory. Resolving first keeps the refusal honest — with no symlink in place the
+          # realpath is the checkout and the leg still fails — while the raw path stays on the log so the
+          # link/report distinction remains visible to a reader.
+          purelib_real="$(build/floor-venv/bin/python -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$purelib")"
+          while read -r raw resolved; do
+            echo "swap check: $raw -> $resolved"
+            case "$resolved" in
+              "$purelib_real"/*) ;;
+              *) echo "the swap left $raw resolving outside site-packages ($purelib_real)" >&2; exit 1 ;;
+            esac
+          done < <(build/floor-venv/bin/python -c '
+          import importlib, os, sys
           sys.path.insert(0, "src")
           for name in sys.argv[1:]:
-              print(importlib.import_module(name).__file__)' $tops); do
-            case "$path" in
-              "$purelib"/*) echo "installed: $path" ;;
-              *) echo "the swap left $path resolving outside site-packages" >&2; exit 1 ;;
-            esac
-          done
+              path = importlib.import_module(name).__file__
+              print(path, os.path.realpath(path))' $tops)
           # The row also names disconnected operation: point every proxy at a closed loopback port so
           # an outbound fetch is refused immediately rather than silently succeeding.
           http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 \
