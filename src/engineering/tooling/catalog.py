@@ -64,6 +64,13 @@ TOOLS = {
     "requirement_volatility": Tool("requirements", "engineering.tooling.requirements.requirement_volatility", True),
     "stakeholder_evidence_register": Tool("requirements", "engineering.tooling.requirements.stakeholder_evidence_register", True),
     "gen_architecture_traceability": Tool("architecture", "engineering.tooling.architecture.gen_architecture_traceability", True),
+    # "Does the committed machine-readable zonal deployment still equal what the platform reviewers
+    # derive from automotive_stack.REFERENCE_STACK?" Regenerates docs/architecture/zonal/ and refuses
+    # byte drift, an absent record, an unexpected sibling file, and any movement of a fail-closed
+    # token (DECLARED_ONLY, NOT_QUALIFIED, NOT_AUTHORIZED, NOT RUN, evidence=declared). `--check`
+    # writes nothing; `--write` publishes. Exit 0 is byte agreement only -- never a qualification, and
+    # never a claim that a requirement's evidence has been run.
+    "export_zonal_deployment": Tool("architecture", "engineering.tooling.architecture.export_zonal_deployment", True),
     "verify_architecture": Tool("architecture", "engineering.tooling.architecture.verify_architecture", True),
     "verify_clause_review": Tool("architecture", "engineering.tooling.architecture.verify_clause_review", True),
     "verify_allocation_review": Tool("architecture", "engineering.tooling.architecture.verify_allocation_review", True),

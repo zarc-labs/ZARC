@@ -30,7 +30,13 @@ THRESHOLD = 1000
 # generator of a committed artifact; `surface` means the module is the surface itself.
 LEDGER = {
     "src/engineering/local_exchange/studio_desktop.py": (
-        1477, "surface", "the H0 desktop surface; the row calls for per-concern seams, not a move"),
+        1478, "surface", "the H0 desktop surface; the row calls for per-concern seams, not a move. "
+        "Re-measured 2026-12-28: the count rose by one at 75f2f7e7, which widened three already-existing "
+        "provider-mode membership tests with `p01-renode-live` and `genesis-network-live` so the six-node "
+        "Genesis native session is recognised rather than refused. Two mode names entered conditions that "
+        "were already there and one continuation line reflowed; no new responsibility reached the module. "
+        "The extraction this ceiling now owes is that mode-recognition predicate into claim data beside the "
+        "provider catalogue, not a split of the surface itself"),
     "src/engineering/tooling/verification/aggregate_verification.py": (
         1269, "generation", "aggregates the verification record set into the committed aggregate; "
         "the count rose by two when the retired-suite floor and its probe control were re-measured "
