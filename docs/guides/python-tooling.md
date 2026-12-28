@@ -225,6 +225,33 @@ script and that its target is installed. Executing the installed script is a
 different claim and is made by a CI step against the built wheel, because this
 repository does not build or install locally.
 
+Dated note 2026-12-28 (Edition 6 candidate, `3f922db8`): that wave added fifteen
+`src/engineering/` modules, and only one of them is a command. MEASURED, all fifteen
+names are absent from `src/engineering/tooling/catalog.py` at the tip they landed on; the
+fourteen others are libraries and none may be documented as a `zarc` verb, because
+`tests/test_tooling_catalog_reachability.py::DocumentedCommandCurrencyTests` refuses a
+documented command the catalog does not serve. The exception is the Z-WP14 register binder,
+which arrived as a guarded module sitting directly under `tooling/evidence/` — the one depth
+the exclusion register cannot cover — and was registered rather than exempted:
+
+```sh
+python -m engineering evidence wp14-register-binding
+```
+
+Registering it promises the dispatcher path and nothing else. The module reads source text,
+writes no file (measured: zero `open(` calls in `engineering/tooling/evidence/wp14_register_binding.py`),
+cannot raise a register tier, and its report keeps `measurement`, `independent_review` and
+`acceptance` at `NOT RUN` with `budget_verdict: NOT ASSESSED`. See
+[Edition 6 candidate surface](../governance/oaif6-candidate-surface-guide-2026-12-28.md) §2.5.
+
+The same wave added a script outside the installed surface entirely:
+`simulation/virtual-lab/surface_report.py` is the consumer that makes
+`engineering.simulation.scenario_snapshot` and `engineering.simulation.virtual_lab_surface`
+reachable from a command rather than only from a test, and it is checkout-only because the
+repository-root `simulation/` tree falls outside `where = ["src"]`. Run it as
+`python simulation/virtual-lab/surface_report.py --help` with `PYTHONPATH=src`; it is not a
+catalog entry, not a console script, and has no hosted invocation.
+
 ## Coverage measurement
 
 `python -m engineering quality measure-coverage`

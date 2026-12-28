@@ -57,6 +57,31 @@ mirrors the checkout layout so that `pip install` produces the same importable
 modules that `PYTHONPATH=src` provides, not a second, smaller product
 application programming interface (API).
 
+Dated note 2026-12-28 (Edition 6 candidate, `3f922db8`): fifteen modules landed under
+`src/engineering/` in that wave, and the package set above did **not** change — measured,
+`git diff --name-only a4e693ab..3f922db8` contains zero `__init__.py` paths, so all fifteen fall
+inside already-declared roots (`engineering.integration.oaif`, `engineering.local_exchange`,
+`engineering.services`, `engineering.simulation`, `engineering.tooling.evidence`) and every one of
+them is installed by the wheel. Being installed is not being runnable: four of them read repository
+files the wheel does not ship — `engineering/simulation/scenario_snapshot.py:91-92` names
+`docs/requirements/requirements.csv`, `engineering/simulation/virtual_lab_surface.py:161-162` names
+`docs/governance/master-task-register.csv`, and `engineering/integration/oaif/edition6_interop_ledger.py:63`
+names `docs/governance/oaif6-interop-capability-ledger-2026-12-28.json`. Those modules are therefore
+**installed but checkout-dependent**: `import` succeeds from an installed distribution, the call
+refuses or finds nothing without the checkout. This guide records that as a fourth category rather
+than pretending the wheel carries the capability.
+
+The other half of the split is equally measured. `src/runtime/core/` carries **387 tracked paths**
+(MEASURED at `3f922db8` with `git ls-tree -r --name-only HEAD src/runtime/core/ | wc -l`) of C,
+CMake and Zephyr sources — real, native, and excluded by name at `pyproject.toml:126`, so no wheel
+built from this tree ships a single byte of it, and no document may imply that `pip install
+zarc-engineering` provides a runtime core. Conversely the repository-root `simulation/` tree is
+outside `where = ["src"]` and is never installed: the new
+`simulation/virtual-lab/surface_report.py` is a **checkout-only script**, not an entry point. It has
+no console-script target and no catalog entry, and `tests/test_scenario_snapshot.py:29-35` loads it
+by file path with `importlib.util.spec_from_file_location` rather than importing it as a module —
+which is the proof that the installed surface does not contain it.
+
 The integration packages contain checkout-oriented draft consumers and campaign
 harnesses, not an accepted production interface. Register governance commands
 are now under the registered engineering tooling namespace and remain

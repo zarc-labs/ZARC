@@ -146,7 +146,7 @@ helper exempt, so the exclusion register cannot cover it either. Measured at `3f
 modules at that depth, `wp14_register_binding` was the **only** one with no catalog stem (positive
 control: the same comparison over `src/engineering/pipeline/` yields only
 `generate_implementation_register`, which the test exempts by name at `:30`). This lane registered it
-as `zarc evidence wp14-register-binding` (`src/engineering/tooling/catalog.py:185-187`) rather than
+as `zarc evidence wp14-register-binding` (`src/engineering/tooling/catalog.py:187`) rather than
 weakening either gate; the flag says only that the guard is real. The binder writes no file —
 MEASURED: zero `open(` calls in the module — so its output-policy footprint is stdout only, and
 `main` exits non-zero unless the verdict is `CONSISTENT_WITH_CHECKOUT` (`:561-577`).
