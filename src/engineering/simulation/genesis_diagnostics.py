@@ -42,9 +42,13 @@ DIGEST = re.compile(r"[a-f0-9]{64}")
 COMMIT = re.compile(r"[a-f0-9]{40}")
 
 
+class DiagnosticRefusal(ValueError):
+    """A fixed, safe reason for a rejected input."""
+
+
 def require(condition, reason):
     if not condition:
-        raise ValueError(reason)
+        raise DiagnosticRefusal(reason)
 
 
 def exact(value, keys, reason):
@@ -88,7 +92,7 @@ def no_duplicates(pairs):
 
 
 def refuse_constant(_value):
-    raise ValueError("nonfinite JSON value")
+    raise DiagnosticRefusal("floating-point or nonfinite JSON value is outside these record schemas")
 
 
 def encode(value):
@@ -97,7 +101,7 @@ def encode(value):
 
 def decode(raw):
     return json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicates,
-                      parse_constant=refuse_constant)
+                      parse_constant=refuse_constant, parse_float=refuse_constant)
 
 
 def read_regular(path, maximum):
@@ -166,11 +170,14 @@ def check_deployment(plan, revision):
     # Hardware check digests identify serialized objects; input_sha256 identifies
     # source file bytes. They are intentionally not compared as equivalent hashes.
     composition = plan["local_composition"]
-    require(type(composition) is dict
-            and composition.get("schema") == "zarc.distributed-topology-plan/1"
+    exact(composition, ("schema", "source_commit", "architecture", "kind", "nodes", "scope",
+                        "network_execution", "deployment", "physical_hardware", "acceptance"),
+          "composition fields")
+    require(composition.get("schema") == "zarc.distributed-topology-plan/1"
             and composition.get("source_commit") == revision
             and composition.get("architecture") == "zonal"
             and composition.get("kind") == plan["kind"]
+            and composition.get("scope") == "PER_ECU_CANDIDATE_COMPOSITION_WITHOUT_REMOTE_SERVICE_TRANSPORT"
             and all(composition.get(k) == "NOT RUN" for k in
                     ("network_execution", "deployment", "physical_hardware", "acceptance")),
             "composition identity or scope")
@@ -219,7 +226,7 @@ def check_deployment(plan, revision):
     require(set(allocations) == {node for node, enabled in nodes.items() if enabled}
             and len(allocations) == hardware["ecu_count"], "enabled hardware allocation mismatch")
 
-    bindings = {}
+    bindings, route_shapes = {}, {}
     for index, row in enumerate(bounded_rows(plan["service_bindings"], MAX_BINDINGS, "bindings")):
         require(type(row) is dict, "invalid binding record")
         is_allocated = row.get("state") == "ALLOCATED_NOT_EXECUTED"
@@ -239,12 +246,20 @@ def check_deployment(plan, revision):
             require(networks and len(gateways) == len(networks) - 1
                     and gateways <= set(allocations) and not ({source, destination} & gateways),
                     "invalid route chain")
+            route_shape = (source, destination, tuple(row["networks"]), tuple(row["gateways"]))
+            require(route_shapes.setdefault(row["route"], route_shape) == route_shape,
+                    "contradictory route allocation")
         else:
             require(row["state"] == "UNAVAILABLE_DISABLED_NODE" and row["route"] is None
                     and not (source in allocations and destination in allocations),
                     "invalid disabled-node binding")
         bindings[pair] = (index, row)
     require(set(bindings) == set(dependencies), "missing remote service binding")
+    require(len(route_shapes) <= hardware["route_count"]
+            and len({network for shape in route_shapes.values() for network in shape[2]})
+            <= hardware["network_count"]
+            and len({row["provider"] for _, row in allocations.values()}) == hardware["provider_count"],
+            "hardware inventory counts contradict allocations")
     return allocations, bindings
 
 
@@ -420,9 +435,15 @@ def main():
         # Serialize fully before publishing; never emit partial successful JSON
         # on a validation refusal.
         output = encode(report)
+    except DiagnosticRefusal as exc:
+        print(encode({"schema": "zarc.genesis-diagnostics-refusal/1", "status": "REFUSED",
+                      "reason": str(exc), "acceptance": "NOT RUN"}), file=sys.stderr)
+        return 2
     except (ValueError, KeyError, TypeError, OSError, ImportError, RecursionError, OverflowError):
-        print('{"schema":"zarc.genesis-diagnostics-refusal/1",'
-              '"status":"REFUSED","acceptance":"NOT RUN"}', file=sys.stderr)
+        # Do not expose source content, paths or arbitrary dependency exceptions.
+        print(encode({"schema": "zarc.genesis-diagnostics-refusal/1", "status": "REFUSED",
+                      "reason": "malformed input or unavailable capture reader",
+                      "acceptance": "NOT RUN"}), file=sys.stderr)
         return 2
     print(output)
     return 0
