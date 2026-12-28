@@ -124,8 +124,16 @@ representation and resource limits; they state no OAIF protocol, transport or ha
 ## Historical consumer authority boundary
 
 This package validates declarations, canonicalises documents, scores the published vector corpus and
-resolves declarative bindings. OAIF 5.0.0 places runtimes, SDKs and product qualification out of
-scope, so nothing here implements a transport, negotiates a session, executes an interaction, or
+resolves declarative bindings. The scope sentence below is not this repository's own judgement: it is
+the vendored edition-scope record `contract/governance/edition5-scope.json`, which carries
+`edition: "5.0.0"` and lists `runtime engines, middleware, drivers and deployment infrastructure`,
+`production SDKs and generated implementation packages` and `hardware, performance, safety and product
+qualification` under `out_of_scope`; the pinned release's own
+`docs/upstream/oaif-6.0.0/governance/contract-only-scope.md` repeats the same boundary under *External
+realization responsibilities* and adds that OAIF "must not infer external interoperability, native
+support or qualification from a local schema pass or reference validator run". Edition 5.0.0 is that
+record's edition identity, not this consumption's release — see the pin table above. Nothing here
+therefore implements a transport, negotiates a session, executes an interaction, or
 overrides ZARC's own platform authority. Existing ZARC requirements, architecture, engineering
 services and platform policies remain authoritative for their admitted uses; consuming a contract
 offline is not a cutover, and the [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231)

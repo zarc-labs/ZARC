@@ -269,7 +269,8 @@ def main():
             actual = list(csv.reader(stream))
         expected = [H] + [[str(value) for value in row] for row in R]
         if actual != expected:
-            parser.exit(1, "Candidate rules differ from the controlled allocation register.\\n")
+            parser.exit(1, "Candidate rules differ from the controlled allocation register: "
+                           "review the register row by row, never rewrite it from here.\n")
     else:
         output = args.output.resolve()
         if output.is_relative_to(root / "docs"):

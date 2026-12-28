@@ -56,6 +56,14 @@ class AllocationCandidateGeneratorTests(unittest.TestCase):
         result = self.invoke("--check")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("differ from the controlled allocation register", result.stderr)
+        # The refusal is a parser message, so it has to arrive as a terminated line. A
+        # doubled backslash in the source reached the reader verbatim as `register.\n`,
+        # which is the defect this assertion pins: the message ends in a real newline and
+        # carries no escape sequence of any kind.
+        self.assertTrue(result.stderr.endswith("\n"),
+                        "the mismatch refusal was printed without a terminating newline")
+        self.assertNotIn("\\", result.stderr,
+                         "the mismatch refusal carries a literal escape sequence: " + result.stderr)
         self.assertEqual(self.controlled.read_bytes(), original)
         self.controlled.write_bytes(candidate.read_bytes())
         result = self.invoke("--check")
