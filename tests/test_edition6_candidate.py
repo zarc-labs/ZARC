@@ -37,6 +37,7 @@ and refusal paths. Four `expectedFailure` canaries mark measured defects (DEFECT
 in `GEN-TEST-B.md`: see `Edition6DefectTests`, `MappingAndCompareTests` and
 `VerifierResponseTests`); they are not pass claims and the module was not modified for them.
 """
+import ast
 import base64
 import copy
 import hashlib
@@ -749,13 +750,12 @@ class VerifierResponseTests(RefusalTestCase):
         bundle = self.admit(self.FakeProcess(self.response(doc)), json.dumps(doc).encode())
         self.assertEqual([], bundle.document()["mapping"])
 
-    @unittest.expectedFailure   # DEFECT-3, edition6_candidate.py:277
     def test_mapping_row_missing_a_key_is_refused_by_code_not_traceback(self):
         # DEFECT-3 canary: `admit` reads row["target"]/row["edition"]/row["selector"]
         # directly (edition6_candidate.py:277), so a row missing one of them surfaces as a
         # raw KeyError instead of a refusal code.
         doc = {**self.doc, "mapping": [{"target": "CAN", "edition": "1"}]}
-        self.assertRefuses("COLLISION", self.admit, self.FakeProcess(self.response(doc)),
+        self.assertRefuses("MAPPING_INVALID", self.admit, self.FakeProcess(self.response(doc)),
                            json.dumps(doc).encode("utf-8"))
 
 
@@ -1199,7 +1199,6 @@ class MappingAndCompareTests(RefusalTestCase):
             {"target": "CAN", "edition": "1", "selector": "0:05:012", "role": "b"}])
         self.assertRefuses("MAPPING_UNRESOLVED", duplicated.mapping, "CAN", "1", "0:5:12")
 
-    @unittest.expectedFailure   # DEFECT-4, edition6_candidate.py:385-391
     def test_inverse_requests_never_handed_back_a_forward_row(self):
         # FINDING F-4: `inverse` is an allow/deny switch on hard-coded identifiers
         # (edition6_candidate.py:385-387); no inverse direction is resolved at all. Where an
@@ -1630,14 +1629,14 @@ class CommandLineTests(RefusalTestCase):
 class ModuleClaimTests(RefusalTestCase):
     def setUp(self):
         self.source = MODULE_PATH.read_text(encoding="utf-8")
-        self.tree = __import__("ast").parse(self.source)
+        self.tree = ast.parse(self.source)
 
     def test_no_third_party_or_network_library_is_imported(self):
         roots = set()
-        for node in __import__("ast").walk(self.tree):
-            if isinstance(node, __import__("ast").Import):
+        for node in ast.walk(self.tree):
+            if isinstance(node, ast.Import):
                 roots.update(alias.name.split(".")[0] for alias in node.names)
-            elif isinstance(node, __import__("ast").ImportFrom) and node.level == 0:
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
                 roots.add(node.module.split(".")[0])
         stdlib_only = {"__future__", "argparse", "base64", "dataclasses", "decimal",
                        "fractions", "hashlib", "json", "math", "os", "pathlib", "re",
@@ -1754,7 +1753,8 @@ class ModuleClaimTests(RefusalTestCase):
             rel = str(path.relative_to(ROOT)).replace("\\", "/")
             direct = any(name == target or name.endswith(".edition6_candidate") for name in names)
             (importers if direct else prose).append(rel)
-        self.assertEqual(["src/engineering/integration/oaif/edition6_data_projection.py",
+        self.assertEqual(["src/engineering/integration/oaif/edition6_capture_projection.py",
+                          "src/engineering/integration/oaif/edition6_data_projection.py",
                           "src/engineering/tooling/verification/oaif6_can_binding.py",
                           "src/engineering/tooling/verification/oaif6_candidate.py"], importers,
                          f"unexpected importers: {importers}")
@@ -1850,7 +1850,6 @@ class Edition6DefectTests(RefusalTestCase):
         self.addCleanup(self._tmp.cleanup)
         self.bundle = make_bundle()
 
-    @unittest.expectedFailure   # DEFECT-1, edition6_candidate.py:390
     def test_mapping_resolves_across_target_families(self):
         # `mapping()` normalizes each row with the *queried* target instead of the row's own
         # target, so on a bundle that mixes bus rows with VSS rows any bus lookup dies with
@@ -1861,12 +1860,11 @@ class Edition6DefectTests(RefusalTestCase):
         self.assertEqual({"target": "CAN", "edition": "1", "selector": "0:5:12"},
                          mixed.mapping("CAN", "1", "0:5:12"))
 
-    @unittest.expectedFailure   # DEFECT-2, edition6_candidate.py:421 and :430-431
     def test_fixed_point_declarations_that_are_not_rational_are_refused(self):
         # The strict parser admits floats into the type table, and then the fixed-point
         # conversion either degrades to a binary float or raises AttributeError instead of
         # answering with a refusal code.
-        self.assertIsInstance(self.bundle.fixed_physical("@lossy", 5), Fraction)
+        self.assertEqual("FIXED_TYPE", refuse(self.bundle.fixed_physical, "@lossy", 5))
         code = refuse(self.bundle.fixed_raw, "@lossy", Fraction(11, 2))
         self.assertIn(code, {"FIXED_VALUE", "FIXED_TYPE"})
 

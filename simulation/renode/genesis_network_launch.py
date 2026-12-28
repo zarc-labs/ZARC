@@ -39,6 +39,7 @@ def monitor_path(path):
 
 
 def generate(source, artifacts, output, renode_tap, qemu_tap):
+    need("," not in str(artifacts), "QEMU artifact path contains option separator")
     source, artifacts = source.resolve(strict=True), artifacts.resolve(strict=True)
     need(output.is_absolute() and not output.exists() and output.parent.is_dir(),
          "new absolute output directory required")
@@ -95,7 +96,6 @@ def generate(source, artifacts, output, renode_tap, qemu_tap):
             "-device", "virtio-blk-pci,drive=root",
             "-netdev", "tap,id=genesis,ifname=" + qemu_tap + ",script=no,downscript=no",
             "-device", "virtio-net-pci,netdev=genesis,mac=02:00:00:00:00:10"]
-    need("," not in str(artifacts), "QEMU artifact path contains option separator")
     output.mkdir(mode=0o700)
     (output / "genesis.resc").write_text("\n".join(lines)+"\n", encoding="ascii")
     (output / "qemu-argv.json").write_text(json.dumps(qemu, indent=2)+"\n", encoding="utf-8")
