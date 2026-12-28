@@ -224,7 +224,11 @@ class RecordedFixtureTests(unittest.TestCase):
     def test_fixture_is_pinned_labelled_recorded_and_denies_live_status(self):
         raw = JOURNEY_FIXTURE.read_bytes()
         document, transcript = gj.load_fixture(raw, pin(raw))
-        self.assertEqual(pin(raw), JOURNEY_FIXTURE_SHA256)
+        # Both sides in the spelling `pin()` produces. `load_fixture` demands the scheme-prefixed
+        # form (`PIN = sha256:[0-9a-f]{64}` in genesis_journey.py) and `pin()` returns it, while the
+        # constant is the bare measured hex in the same style as CAPTURE_FIXTURE_SHA256 two lines
+        # below it. All 64 digits remain asserted; only the comparison is now like-for-like.
+        self.assertEqual(pin(raw), "sha256:" + JOURNEY_FIXTURE_SHA256)
         self.assertIs(document["recorded"], True)
         self.assertIs(document["live_demonstration_evidence"], False)
         self.assertEqual(transcript["mode"], "recorded")
