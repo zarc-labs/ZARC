@@ -1915,5 +1915,139 @@ class Edition6DefectTests(RefusalTestCase):
         self.assertIn(code, {"FIXED_VALUE", "FIXED_TYPE"})
 
 
+# ==========================================================================
+# Group 13 - the three outcomes: parse, admission, support (Z-WP03)
+# ==========================================================================
+class OutcomeSeparationTests(RefusalTestCase):
+    """Well-formed bytes, admitted semantics and supported runtime are three separate answers.
+
+    The report surface is what a caller logs, so the test that matters is that a document can be
+    readable and refused, refused and still candidate-only-supported, and admitted and still
+    candidate-only-supported. Expected canonical bytes and digests are written from the profile
+    recipe here, never read back out of the module under test.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="zarc-outcomes-")
+        self.dir = pathlib.Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        self.checkout = Checkout(self.dir)
+        self.doc = {"format": "oaif/6.0.0",
+                    "contract": {"id": "zarc.genb", "version": "1", "members": [], "types": []},
+                    "mapping": [{"target": "CAN", "edition": "1", "selector": "0:5:12"}]}
+        self.source = json.dumps(self.doc).encode("utf-8")
+        self.foreign = json.dumps({"format": "oaif/5.0.0", "contract": {}}).encode("utf-8")
+        self.broken = b'{"format": "oaif/6.0.0", "contract": {'
+
+    @staticmethod
+    def response(document):
+        """The verifier's success shape for `document`, computed inside the test."""
+        bundle = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        contract = json.dumps(document["contract"], sort_keys=True,
+                              separators=(",", ":")).encode("utf-8")
+        return {"bundle": base64.b64encode(bundle).decode("ascii"),
+                "contract": base64.b64encode(contract).decode("ascii"),
+                "digest": sha256_digest(bundle)}
+
+    def assess(self, source, fake):
+        env = self.checkout.environment()
+        spec, verifier = self.checkout.patchers()
+        with spec, verifier, mock.patch.object(ed, "subprocess", fake):
+            return env.assess(source)
+
+    def test_the_parse_leg_is_silent_about_edition_and_about_support(self):
+        cases = {b"": "INVALID_JSON", self.broken: "INVALID_JSON",
+                 b'{"a": 1, "a": 2}': "DUPLICATE_KEY", b"[1, 2]": "DOCUMENT_OBJECT",
+                 "a string": "DOCUMENT_LIMIT",
+                 b"x" * (ed.MAX_BYTES + 1): "DOCUMENT_LIMIT"}
+        for raw, code in cases.items():
+            with self.subTest(input=repr(raw)[:40]):
+                outcome = ed.parse_well_formed(raw)
+                self.assertEqual(ed.PARSE_MALFORMED, outcome["parse"])
+                self.assertEqual(code, outcome["code"])
+                self.assertIsNone(outcome["document"])
+                self.assertNotIn("admission", outcome)
+                self.assertNotIn("runtime_support", outcome)
+        for raw in (self.source, self.foreign, b'{"format": "oaif/3.0.0"}'):
+            outcome = ed.parse_well_formed(raw)
+            with self.subTest(well_formed=repr(raw)[:40]):
+                self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+                self.assertIsNone(outcome["code"])
+                self.assertIsInstance(outcome["document"], dict)
+
+    def test_bytes_that_never_parse_are_not_reported_as_an_admission_refusal(self):
+        fake = VerifierResponseTests.FakeProcess(self.response(self.doc))
+        outcome = self.assess(self.broken, fake)
+        self.assertEqual(ed.PARSE_MALFORMED, outcome["parse"])
+        self.assertEqual("INVALID_JSON", outcome["code"])
+        self.assertEqual(ed.ADMISSION_NOT_ASSESSED, outcome["admission"])
+        self.assertEqual("INVALID_JSON", outcome["admission_code"])
+        self.assertIsNone(outcome["digest"])
+        self.assertFalse(fake.calls, "a checker ran over bytes this build cannot read")
+
+    def test_a_well_formed_foreign_edition_is_refused_before_the_verifier_runs(self):
+        fake = VerifierResponseTests.FakeProcess(self.response(self.doc))
+        outcome = self.assess(self.foreign, fake)
+        self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+        self.assertEqual(ed.ADMISSION_REFUSED, outcome["admission"])
+        self.assertEqual("EDITION_REFUSED", outcome["admission_code"])
+        self.assertIsNone(outcome["digest"])
+        self.assertFalse(fake.calls, "a foreign edition reached the Edition 6 verifier")
+
+    def test_an_admitted_bundle_reports_the_three_digests_it_claims(self):
+        outcome = self.assess(self.source, VerifierResponseTests.FakeProcess(
+            self.response(self.doc)))
+        self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+        self.assertEqual(ed.ADMISSION_ADMITTED, outcome["admission"])
+        self.assertIsNone(outcome["admission_code"])
+        bundle = json.dumps(self.doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        contract = json.dumps(self.doc["contract"], sort_keys=True,
+                              separators=(",", ":")).encode("utf-8")
+        self.assertEqual(sha256_digest(self.source), outcome["digest"])
+        self.assertEqual(sha256_digest(bundle), outcome["bundle_digest"])
+        self.assertEqual(sha256_digest(contract), outcome["contract_digest"])
+        self.assertNotEqual(outcome["digest"], outcome["bundle_digest"])
+
+    def test_an_admission_that_is_not_a_digest_still_answers_refused(self):
+        fake = VerifierResponseTests.FakeProcess({"error": "DEPENDENCY_PIN"})
+        outcome = self.assess(self.source, fake)
+        self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+        self.assertEqual(ed.ADMISSION_REFUSED, outcome["admission"])
+        self.assertEqual("DEPENDENCY_PIN", outcome["admission_code"])
+        self.assertIsNone(outcome["digest"])
+
+    def test_the_support_axis_is_a_constant_on_every_outcome(self):
+        outcomes = [self.assess(self.broken, VerifierResponseTests.FakeProcess(
+                        self.response(self.doc))),
+                    self.assess(self.foreign, VerifierResponseTests.FakeProcess(
+                        self.response(self.doc))),
+                    self.assess(self.source, VerifierResponseTests.FakeProcess(
+                        self.response(self.doc)))]
+        self.assertEqual({ed.ADMISSION_NOT_ASSESSED, ed.ADMISSION_REFUSED,
+                          ed.ADMISSION_ADMITTED}, {o["admission"] for o in outcomes})
+        for outcome in outcomes:
+            with self.subTest(admission=outcome["admission"]):
+                self.assertEqual(ed.SUPPORT_CANDIDATE_ONLY, outcome["runtime_support"])
+                self.assertNotIn("document", outcome)
+                self.assertEqual({
+                    "consumer_cutover": "NOT_AUTHORIZED",
+                    "normative_admission": "NOT_APPROVED",
+                    "rights_clearance": "NOT_RECORDED",
+                    "release_authorization": "NOT_GRANTED",
+                    "independent_review": "NOT_RUN",
+                }, outcome["authority"])
+
+    def test_the_three_axes_cannot_be_collapsed_into_one_vocabulary(self):
+        tokens = {ed.PARSE_WELL_FORMED, ed.PARSE_MALFORMED, ed.ADMISSION_ADMITTED,
+                  ed.ADMISSION_REFUSED, ed.ADMISSION_NOT_ASSESSED, ed.SUPPORT_CANDIDATE_ONLY}
+        self.assertEqual(6, len(tokens),
+                         "two axes now share a token; a reader cannot tell them apart")
+        for outcome in (self.assess(self.broken, VerifierResponseTests.FakeProcess(
+                self.response(self.doc))), self.assess(self.foreign,
+                VerifierResponseTests.FakeProcess(self.response(self.doc)))):
+            self.assertNotEqual(outcome["parse"], outcome["admission"])
+            self.assertNotEqual(outcome["admission"], outcome["runtime_support"])
+
+
 if __name__ == "__main__":
     unittest.main()

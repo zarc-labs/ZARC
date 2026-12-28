@@ -96,8 +96,41 @@ class CandidateRefusal(ValueError):
 
 
 def _require(condition: Any, code: str, detail: str = "") -> None:
+    """Turn a failed predicate into a coded refusal; the only way this module says no."""
     if not condition:
         raise CandidateRefusal(code, detail)
+
+
+#: Three outcomes that are routinely spoken of as one. A document can be well-formed and still
+#: refused on admission; a document can be admitted by upstream's own checker and still be
+#: unsupported here, because this build's authority block reads `normative_admission NOT_APPROVED`
+#: and grants no runtime, transport or product qualification. Naming them apart is what stops the
+#: first from being reported as the third.
+PARSE_WELL_FORMED = "WELL_FORMED"
+PARSE_MALFORMED = "MALFORMED"
+ADMISSION_ADMITTED = "ADMITTED"
+ADMISSION_REFUSED = "REFUSED"
+ADMISSION_NOT_ASSESSED = "NOT_ASSESSED"
+#: The only value this build may ever report on the support axis. It is a constant rather than a
+#: computation on purpose: deriving it from the parse or the admission verdict is the conflation.
+SUPPORT_CANDIDATE_ONLY = "CANDIDATE_ONLY"
+
+
+def parse_well_formed(source: bytes) -> dict[str, Any]:
+    """Outcome one, and only outcome one: are these bytes a well-formed document under the dialect?
+
+    Reads the input through the same bounded, duplicate-refusing, non-finite-refusing parser
+    :meth:`CandidateEnvironment.admit` uses, and stops there. The `format` token is deliberately NOT
+    consulted: an `oaif/5.0.0` bundle is perfectly well-formed bytes whose *admission* is refused, and
+    a reader that reports it as malformed loses the difference between "this is not JSON we can read"
+    and "this is readable and not admitted". No verifier runs, no digest is claimed, no support
+    statement is made.
+    """
+    try:
+        document = _read_json(source)
+    except CandidateRefusal as exc:
+        return {"parse": PARSE_MALFORMED, "code": exc.code, "document": None}
+    return {"parse": PARSE_WELL_FORMED, "code": None, "document": document}
 
 
 def authority_pin_findings() -> list[str]:
@@ -441,6 +474,37 @@ class CandidateEnvironment:
 
     def admit_file(self, path: Path) -> CandidateBundle:
         return self.admit(_read_file(Path(path), MAX_BYTES))
+
+    def assess(self, source: bytes) -> dict[str, Any]:
+        """Report the three outcomes separately, and refuse to let one stand for another.
+
+        `parse` is answered from the bytes. `admission` is answered by the pinned verifier over the
+        pinned artifacts, and is `NOT_ASSESSED` when the bytes never parsed — running a checker over
+        input this module cannot read would produce a verdict about the checker. `runtime_support` is
+        the constant :data:`SUPPORT_CANDIDATE_ONLY` on every path, including the admitted one, because
+        it is a fact about this build's authority rather than a conclusion about the document: the
+        record this package ships says `normative_admission NOT_APPROVED`. A caller that reads an
+        admitted bundle as a supported one has skipped the only field that says otherwise.
+        """
+        outcome = parse_well_formed(source)
+        if outcome["parse"] == PARSE_MALFORMED:
+            outcome.update({"admission": ADMISSION_NOT_ASSESSED, "admission_code": outcome["code"],
+                            "digest": None})
+        else:
+            try:
+                bundle = self.admit(source)
+            except CandidateRefusal as exc:
+                outcome.update({"admission": ADMISSION_REFUSED, "admission_code": exc.code,
+                                "digest": None})
+            else:
+                outcome.update({"admission": ADMISSION_ADMITTED, "admission_code": None,
+                                "digest": bundle.source_digest,
+                                "bundle_digest": bundle.bundle_digest,
+                                "contract_digest": bundle.contract_digest})
+        outcome["runtime_support"] = SUPPORT_CANDIDATE_ONLY
+        outcome["authority"] = dict(_AUTHORITY)
+        outcome.pop("document")
+        return outcome
 
     def admit_genesis(self) -> CandidateBundle:
         """No relabelled edition-five input or alternate Genesis artifact is admitted."""
