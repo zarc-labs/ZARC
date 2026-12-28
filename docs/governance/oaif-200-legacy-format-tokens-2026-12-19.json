@@ -48,7 +48,9 @@
         "out_of_band_distinct_tokens_recorded_2026_12_26": 79,
         "pre_2_0_0_distinct_tokens": 46,
         "out_of_band_distinct_tokens_recorded_2026_12_27": 87,
-        "out_of_band_distinct_tokens": 88,
+        "out_of_band_distinct_tokens_recorded_2026_12_28": 88,
+        "live_tracked_files_2026_12_28": 3116,
+        "out_of_band_distinct_tokens": 90,
         "live_tracked_files_2026_12_27": 3094,
         "live_tracked_files_2026_12_27_tenth_pass": 3097,
         "re_measured_2026_12_27_tenth_pass": "MEASURED CORRECTION, tenth pass, 2026-12-27, at ZARC 84176ace, actor DELEGATED_AGENT_TENTH_PASS_2026-12-27. The ninth pass above recorded 87 distinct out-of-band tokens over 3094 tracked files, and that was true of its own tree. Composing the automotive stack review added one negative-path fixture whose forged value is itself an out-of-band format token, so re-measuring with src/engineering/tooling/verification/oaif200_token_census.py gives 88 distinct out-of-band tokens over 3097 tracked files. The pre-2.0.0 count is unchanged at 46: the new token's version is above that band, so it moves the denominator and nothing else. The superseded out-of-band figure is kept as a dated sibling rather than rewritten.",
@@ -140,7 +142,8 @@
         "vendored_byte_verified": true,
         "re_measured_2026_12_21": "MEASURED CORRECTION, fourth pass, 2026-12-21T16:4xZ. The 2026-12-19 third pass recorded 41 distinct out-of-band tokens over 2874 tracked files and that was true of its own tip. The 2026-12-21 virtual-simulation hand-back record then quoted the live OAIF format identifier oaif.release-gates/3 once, in prose, as the evidence that the OAIF release gates refuse an agent actor. The census derives its population from git ls-files over every text suffix, so that single citation raised the out-of-band denominator 41 to 42 and left the 39 pre-2.0.0 tokens untouched; the token is consumer-side evidence of an upstream record, so it joins the consumer-authored 2.x list rather than the pre-2.0.0 residue list. Re-measured at this tip with the same census module: 42 distinct out-of-band tokens, 39 pre-2.0.0, 3 consumer-authored 2.x, over 2981 tracked files. Row added above in the same change, per this register's own rule that every PR writing such a string adds its row in the same PR. Register drift, not new residue.",
         "re_measured_2026_12_19d": "MEASURED CORRECTION, third pass, 2026-12-19 14:2xZ. The second pass recorded 38 pre-2.0.0 and 40 out-of-band distinct tokens over 2874 tracked files, and that was true of its own tip. PR #1562 (commit 37e70ca6) then landed a pin-validator repair whose refusal probe adds the literal token oaif.baseline/1.9.9 to tests/test_oaif200_candidate_pin.py:286, and the census population is git ls-files over every text suffix including tests, so the merge raised the population by exactly one token in each class without any production path changing. Re-measured at ec95daa5 with src/engineering/tooling/verification/oaif200_token_census.py: 41 distinct out-of-band tokens, 39 of them pre-2.0.0, the same 2 consumer-authored 2.x, over the same 2874 tracked files; 40 of the 41 were adjudicated and the one genuinely new token now carries a row above. This is register drift caused by a merge, not new residue, and it is the reason RI-13's gate exists: the census denominator is derived from the tree, so every PR that writes a legacy-format string anywhere in a tracked file must add a row in the same PR.",
-        "re_measured_2026_12_23c": "MEASURED CORRECTION, seventh pass, 2026-12-23T17:3xZ. The sixth pass above recorded 47 out-of-band tokens over 2989 tracked files and was true of that tree. The dialect-refusal lane then landed an observation of what the OAIF `main` generation publishes: a refusal table in src/engineering/tooling/verification/oaif_format_tokens.py, an upstream_dialect_observation block in docs/governance/oaif-200-format-token-coverage-2026-12-19.json, and the KNOWN_UNPINNED_DIALECTS table in src/engineering/integration/oaif_candidate/contract.py. The census population is git ls-files over every text suffix, so naming 31 real upstream identifiers raised the out-of-band denominator 47 to 78. The pre-2.0.0 denominator is UNCHANGED at 40 because none of them is shaped as a legacy version. 31 rows added above, all OBSERVED_NOT_ACCEPTED, each carrying the upstream file count measured from the object store at 06a29483 -- every one was re-verified in this change rather than carried from the report of the lane that wrote the strings. No production token site was edited and no token was accepted. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 78 distinct out-of-band tokens, 40 pre-2.0.0, 38 tokens at or above major 2 -- the field name consumer_authored_2x_tokens predates the observed 4.0.0 band and now counts it too, so read it as \"major >= 2\" rather than as a count of ZARC-authored 2.x identifiers; only 6 of the 38 carry a version string beginning \"2\" (draft.oaif.observation/2, oaif.consumer-review-pin/2, oaif/2.0, oaif/2.0.0.0, oaif/2.0.1 and oaif.oem-interface-evaluation/2026, the last two of this group being INTENTIONAL_NEGATIVE_CONTROL rows), and 31 of the 38 are the upstream 4.0.0-band identifiers this pass adds, over 2990 tracked files, 78 of 78 adjudicated and 0 unadjudicated."
+        "re_measured_2026_12_23c": "MEASURED CORRECTION, seventh pass, 2026-12-23T17:3xZ. The sixth pass above recorded 47 out-of-band tokens over 2989 tracked files and was true of that tree. The dialect-refusal lane then landed an observation of what the OAIF `main` generation publishes: a refusal table in src/engineering/tooling/verification/oaif_format_tokens.py, an upstream_dialect_observation block in docs/governance/oaif-200-format-token-coverage-2026-12-19.json, and the KNOWN_UNPINNED_DIALECTS table in src/engineering/integration/oaif_candidate/contract.py. The census population is git ls-files over every text suffix, so naming 31 real upstream identifiers raised the out-of-band denominator 47 to 78. The pre-2.0.0 denominator is UNCHANGED at 40 because none of them is shaped as a legacy version. 31 rows added above, all OBSERVED_NOT_ACCEPTED, each carrying the upstream file count measured from the object store at 06a29483 -- every one was re-verified in this change rather than carried from the report of the lane that wrote the strings. No production token site was edited and no token was accepted. Re-measured with src/engineering/tooling/verification/oaif200_token_census.py: 78 distinct out-of-band tokens, 40 pre-2.0.0, 38 tokens at or above major 2 -- the field name consumer_authored_2x_tokens predates the observed 4.0.0 band and now counts it too, so read it as \"major >= 2\" rather than as a count of ZARC-authored 2.x identifiers; only 6 of the 38 carry a version string beginning \"2\" (draft.oaif.observation/2, oaif.consumer-review-pin/2, oaif/2.0, oaif/2.0.0.0, oaif/2.0.1 and oaif.oem-interface-evaluation/2026, the last two of this group being INTENTIONAL_NEGATIVE_CONTROL rows), and 31 of the 38 are the upstream 4.0.0-band identifiers this pass adds, over 2990 tracked files, 78 of 78 adjudicated and 0 unadjudicated.",
+        "re_measured_2026_12_28": "MEASURED CORRECTION, 2026-12-28, at ZARC 6c18769b2 (actor DELEGATED_AGENT_100PCT_WAVE_2026-12-28). The tenth pass recorded 88 distinct out-of-band tokens over 3097 tracked files, and that was true of its own tree. Merging the WP13 and WP04 acceptance suites added two negative-control payloads whose spelling is itself an out-of-band token, so the census now enumerates 90 and the gate in tests/test_oaif200_legacy_token_adjudication.py went red on main for exactly those two: a control still has to be adjudicated, otherwise the register cannot tell a refusal probe from forgotten residue. Two INTENTIONAL_NEGATIVE_CONTROL rows were appended, carrying the live enumeration in sites with no earlier list to preserve. pre-2.0.0 distinct tokens are unchanged at 46, so row D-16's newest claim needed no correction, and no production token site was edited."
       },
       "zarc-labs/ZARC-Studio": {
         "tracked_files": 2837,
@@ -3276,6 +3279,42 @@
             "tests/platform/test_automotive_stack.py:668",
             "tests/platform/test_automotive_stack.py:679",
             "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3265"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif.bogus/9",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "WP13 paired-acceptance suite author (lane/impl100-zarc-gates)",
+      "reason": "Introduced 2026-12-28 by tests/test_wp13_extensions.py, where the mandate 7(d) unknown-input loop feeds it as the first of four payloads to contracts.validate_declaration and asserts REFUSED with an empty findings list -- the point of the case is that an unmapped format token produces a refusal and no half-built document. Rewriting the spelling to a live token would delete a rejection case, so it is a control, not migration residue; ZARC reads no document carrying it and Studio was not measured for it in this worktree.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3287",
+            "tests/test_wp13_extensions.py:94"
+          ]
+        }
+      }
+    },
+    {
+      "token": "oaif/9.9.9",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "WP04 input-rigour suite author (lane/impl100-zarc-gates)",
+      "reason": "Introduced 2026-12-28 by tests/test_wp04_input_rigor.py in FormatTokenAndShapeTests.test_unsupported_format_token_is_refused_not_defaulted, which asserts contracts.kind_of raises with the 'unmapped format token' diagnostic rather than defaulting an unknown revision to a known document kind. The value is a deliberately impossible future revision: no OAIF release has ever published it, so it cannot be a band claim, and correcting it would delete the guard the same file records against a bulk rename of the pinned interface token. Not residue; no production path names it.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3305",
+            "tests/test_wp04_input_rigor.py:121"
           ]
         }
       }

@@ -21,12 +21,14 @@ verdict in the corpus, and the census tests below fail loudly if a corpus edit b
 - compare: `SAME_DECLARATION` iff identity and the canonical `members` block are equal (version
   and prose are outside declaration identity, per R7-identity-positive), else `NOT_PROVEN`
   (fits 5/5 published compare cases).
-- value: structural admission via `contracts.validate_declaration` plus the exact hex-octet-pair
-  grammar for `value` (R11-negative "xyz" is structurally admitted by the product; the published
-  REFUSE is the grammar refusal -- product-side value grammar is a recorded gap, see
-  docs/governance/wp13-paired-matrix-2026-12-28.json row f).
-- gates: the product currently refuses the unmapped `oaif.contract-release/1` format token for
-  BOTH published gate cases, so the ACCEPT leg is unmeasured; that state is pinned, not passed.
+- value: structural admission via `contracts.validate_declaration`, then the review-value profile in
+  `src/engineering/integration/oaif/review_values.py` (added 2026-12-28; the hex-grammar rule this
+  file used to restate in its own body is now a product behaviour with a product diagnostic).
+- gates: `src/engineering/integration/oaif/release_gates.py` scores the published pair against the
+  const that `schemas/release-gates.schema.json` pins (added 2026-12-28). The token stays unmapped in
+  `FORMAT_KINDS` on purpose: a release-gate record is not a contract declaration.
+- binding: `model.binding_disposition` grades the member mapping, and
+  `release_gates.binding_review` adds the contract-pin leg the published pair turns on.
 """
 from __future__ import annotations
 
@@ -43,6 +45,8 @@ sys.path.insert(0, str(REPO / "src"))
 K = importlib.import_module("engineering.integration.oaif.canonical")
 M = importlib.import_module("engineering.integration.oaif.model")
 S = importlib.import_module("engineering.integration.oaif.contracts")
+RG = importlib.import_module("engineering.integration.oaif.release_gates")
+RV = importlib.import_module("engineering.integration.oaif.review_values")
 C = importlib.import_module("engineering.integration.oaif.conformance")
 
 CONTRACT = REPO / "src" / "engineering" / "integration" / "oaif" / "contract"
@@ -192,33 +196,57 @@ class SemanticCorpusTests(unittest.TestCase):
         self.assertEqual(disposition["blocked_required_members"], ["temperature"])
 
     def test_value_cases_match_their_published_verdicts(self) -> None:
-        """Both cases are structurally admitted; the published REFUSE is the hex-grammar leg."""
+        """Both cases are structurally admitted; the published REFUSE is the review-value leg.
+
+        Rewritten 2026-12-28. This method used to restate the hex-octet-pair grammar in the test
+        body because ZARC had no product-side value evaluator, and
+        `docs/governance/wp13-paired-matrix-2026-12-28.json` row f carried that as a named gap. The
+        rule now lives in `src/engineering/integration/oaif/review_values.py`, so the assertion here
+        is the weaker-looking but stronger-positioned one: the product's verdict agrees with the
+        published verdict, and the structural leg is still admitted rather than refused.
+        """
         positive = BY_ID["R11-positive"]
         negative = BY_ID["R11-negative"]
         self.assertEqual(S.validate_declaration(positive["input"])["kind"], "value")
         self.assertEqual(S.validate_declaration(negative["input"])["kind"], "value")
         self.assertTrue(K.canonical(positive["input"]) != K.canonical(negative["input"]))
-        for case, want in ((positive, True), (negative, False)):
-            text = case["input"]["value"]
-            hex_pairs = (len(text) % 2 == 0
-                         and all(ch in "0123456789abcdef" for ch in text))
-            self.assertEqual(hex_pairs, want, f"{case['id']}: hex grammar rule disagrees")
+        for case in (positive, negative):
+            review = RV.review_value_review(BASELINE, case["input"])
+            self.assertEqual({"ACCEPT": "REVIEW_VALUE_CONSISTENT",
+                              "REFUSE": "REVIEW_VALUE_REFUSED"}[case["result"]], review["status"],
+                             f"{case['id']}: the product review-value leg disagrees with the corpus")
 
-    def test_the_gates_leg_is_measured_as_unscored_not_silently_passed(self) -> None:
-        """The product refuses `oaif.contract-release/1` as an unmapped format token today.
+    def test_the_gates_leg_is_now_scored_and_stays_out_of_the_declaration_path(self) -> None:
+        """The published gate pair is scored; the governance record is still not a declaration kind.
 
-        Both published gate cases therefore land on the same product outcome, so the ACCEPT leg
-        is NOT proven by ZARC. This test pins that measured state; if a later lane admits the
-        format token, the first assertion fires and this leg must become a real scorer (matrix
-        row h/f, NEEDS-INTEGRATION), never a deleted test.
+        Rewritten 2026-12-28, as this method instructed itself to be: it pinned a measured gap and
+        said that if a later lane admitted the leg the assertion must become a real scorer rather
+        than be deleted. `release_gates.release_gate_review` is that scorer, and it deliberately does
+        NOT add `oaif.contract-release/1` to `FORMAT_KINDS` — a release-gate record is not a contract
+        declaration, so admitting it there would run declaration semantics over bytes that carry no
+        members. Both halves are asserted: the pair separates, the category holds.
         """
-        mapped = S.FORMAT_KINDS.get("oaif.contract-release/1")
-        self.assertIsNone(mapped, "release-gates is now mapped; re-score the published R12 cases "
-                          "against the real gate vocabulary instead of pinning the gap")
+        self.assertIsNone(S.FORMAT_KINDS.get("oaif.contract-release/1"))
         for case_id in ("R12-positive", "R12-negative"):
             disposition = S.validate_declaration(BY_ID[case_id]["input"])
             self.assertEqual(disposition["status"], "REFUSED")
             self.assertIn("unmapped format token", disposition["reason"])
+            review = RG.release_gate_review(BY_ID[case_id]["input"])
+            self.assertEqual({"ACCEPT": "GATE_RECORD_CONSISTENT",
+                              "REFUSE": "GATE_RECORD_REFUSED"}[BY_ID[case_id]["result"]],
+                             review["status"], f"{case_id}: the gate leg disagrees with the corpus")
+
+    def test_the_binding_pair_is_separated_by_the_pin_leg_not_by_the_mapping_leg(self) -> None:
+        """Row h's second half: `binding_disposition` alone cannot see the pin it is graded on."""
+        positive = RG.binding_review(BASELINE, BY_ID["R10-positive"]["input"],
+                                     resolved_digests=set(BY_DIGEST))
+        negative = RG.binding_review(BASELINE, BY_ID["R10-negative"]["input"],
+                                     resolved_digests=set(BY_DIGEST))
+        self.assertEqual(positive["status"], "VALID_REVIEW_RECORD")
+        self.assertEqual(negative["status"], "CONTRACT_PIN_UNRESOLVED")
+        self.assertEqual(M.binding_disposition(BASELINE, BY_ID["R10-negative"]["input"])["status"],
+                         positive["status"],
+                         "the model leg is unchanged; the pin leg is what separates the pair")
 
 
 if __name__ == "__main__":

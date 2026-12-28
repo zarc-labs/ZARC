@@ -1165,7 +1165,17 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_wp13_gate_scoring.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_wp13_matrix_gate.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp13_review_values.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -4009,7 +4019,13 @@
     "tests/test_wp13_extensions.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_wp13_gate_scoring.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_wp13_matrix_gate.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp13_review_values.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_wp13_semantic_cases.py": [
@@ -4031,11 +4047,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 650,
-    "suites_only_in_aggregate_campaign": 262,
-    "suites_under_tests": 604,
+    "suites": 652,
+    "suites_only_in_aggregate_campaign": 264,
+    "suites_under_tests": 606,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 282
+    "suites_with_one_executor": 284
   },
   "uncovered_unexempt": []
 }
