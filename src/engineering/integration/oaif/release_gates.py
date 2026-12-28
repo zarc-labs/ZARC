@@ -64,7 +64,7 @@ def release_gate_review(document: Any, *, auth_record: auth.Authority | None = N
     gates = document.get("gates") if isinstance(document, Mapping) else None
     gates = dict(gates) if isinstance(gates, Mapping) else {}
     return {
-        "schema": "zarc.oaif5-release-gate-review/1",
+        "schema": "zarc.oaif6-release-gate-review/1",
         "format": document.get("format") if isinstance(document, Mapping) else None,
         "record_status": document.get("status") if isinstance(document, Mapping) else None,
         "design_baseline_freeze": gates.get("design_baseline_freeze"),

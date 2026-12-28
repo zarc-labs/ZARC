@@ -14,7 +14,7 @@ the only statement of what is consumed -- so the classes built on them were dele
 renamed. The capability in them that was worth keeping, digest verification of the pinned bytes,
 is carried by `engineering.integration.oaif.authority.verify_corpus()` and
 `engineering.integration.oaif.conformance.verify_pinned_bytes()`, and is asserted -- with a
-tamper control -- in `tests/test_oaif5_conformance_corpus.py`. What the facade does with a
+tamper control -- in `tests/test_oaif6_conformance_corpus.py`. What the facade does with a
 verified versus an unverified authority is asserted in
 `tests/test_e02_oaif_contract_surface.py`.
 """
@@ -64,7 +64,7 @@ class CandidateComparisonTests(unittest.TestCase):
     comparison is over the edition axes a surface report states: release, interface format, profile
     version. Byte-level provenance moved to `conformance.verify_pinned_bytes()` and
     `authority.verify_corpus()`, which are pinned with a tamper control in
-    `tests/test_oaif5_conformance_corpus.py`.
+    `tests/test_oaif6_conformance_corpus.py`.
     """
 
     def surface(self, **changes):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Recount the pinned OAIF 5.0.0 reference corpus from the bytes this tree carries.
+"""Recount the pinned OAIF 6.0.0 reference corpus from the bytes this tree carries.
 
 The governing mandate states, for the pinned OAIF candidate, that "the reference corpus contains 35
 canonicalization vectors, 38 semantic cases, 7 evolution cases and 57 projection metadata cases",
@@ -17,12 +17,12 @@ Three things are deliberately not duplicated. The per-file digest register belon
 path it does not pin, instead of writing a second editable digest list. The canonicalization-vector
 *tally* belongs to the corpus manifest itself, whose ``counts`` block is re-measured against its rows.
 The per-family counts and the per-case ZARC disposition belonged to nobody; they are what
-``docs/governance/oaif5-reference-corpus-census-2026-12-28.json`` records and this tool checks.
+``docs/governance/oaif6-reference-corpus-census-2026-12-28.json`` records and this tool checks.
 
 Honesty limits, stated because a count is easy to over-read:
 
 * A count here is a statement about the vendored bytes at ``source_commit``. It is not conformance,
-  admission, approval, qualification or evidence of production readiness, and OAIF 5.0.0 remains a
+  admission, approval, qualification or evidence of production readiness, and OAIF 6.0.0 remains a
   ``CANDIDATE_INTEGRATION`` release whose ``release_authorization`` is ``NOT_GRANTED``.
 * An upstream validator pass is never product evidence. ``--check`` therefore enforces that every
   row marked ``PRODUCT-EXECUTED`` names a test file and line that exists in this tree and that the
@@ -49,11 +49,11 @@ REPO = Path(__file__).resolve().parents[4]
 #: Where the pinned bytes live, and where the register that owns their digests lives.
 CONTRACT_REL = "src/engineering/integration/oaif/contract"
 AUTHORITY_REL = "src/engineering/integration/oaif/authority.json"
-RECORD_REL = "docs/governance/oaif5-reference-corpus-census-2026-12-28.json"
+RECORD_REL = "docs/governance/oaif6-reference-corpus-census-2026-12-28.json"
 
-SCHEMA = "zarc.oaif5-reference-corpus-census/1"
-SOURCE_COMMIT = "f449a24253748631d7f4e4328a13a9897238bc16"
-RELEASE = "5.0.0"
+SCHEMA = "zarc.oaif6-reference-corpus-census/1"
+SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
+RELEASE = "6.0.0"
 FORMAT_TOKEN = "oaif/3.0.0"
 
 #: The disposition vocabulary. Anything else in the record is a finding, not a synonym.
@@ -443,7 +443,7 @@ def census(root: Path) -> dict[str, Any]:
     root = Path(root)
     authority = _authority(root)
     if authority.get("source_commit") != SOURCE_COMMIT or authority.get("release") != RELEASE:
-        raise MeasurementError("the authority record is not the pinned 5.0.0 candidate this census "
+        raise MeasurementError("the authority record is not the pinned 6.0.0 candidate this census "
                                f"describes: release={authority.get('release')!r} "
                                f"source_commit={authority.get('source_commit')!r}")
     if authority.get("format") != FORMAT_TOKEN:

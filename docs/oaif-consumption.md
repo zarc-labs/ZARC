@@ -51,7 +51,7 @@ data — neither reaches the network, a sibling checkout or another OAIF revisio
 bytes are re-hashed against the digests in the record, every vendored example is structurally
 validated against the schema that ships beside it, and the interface semantics the vendored
 `model.py` restates are re-derived. The vendored bytes themselves are re-derived from the upstream
-commit by `python -m engineering.tooling.verification.oaif5_vendor --check`, which compares the
+commit by `python -m engineering.tooling.verification.oaif6_vendor --check`, which compares the
 committed payload and record instead of writing them.
 
 Measured on this checkout at this revision — a rendering of the tree, not a standing claim:

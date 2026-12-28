@@ -735,7 +735,7 @@
       "specialized": 1,
       "suites": 1
     },
-    "tests/test_oaif5_conformance_corpus.py": {
+    "tests/test_oaif6_conformance_corpus.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -3762,7 +3762,7 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-architecture.yml (module)"
     ],
-    "tests/test_oaif5_conformance_corpus.py": [
+    "tests/test_oaif6_conformance_corpus.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif6_data_projection.py": [

@@ -501,7 +501,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -509,7 +509,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -521,7 +521,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -529,7 +529,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -541,7 +541,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -549,7 +549,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -561,7 +561,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -569,7 +569,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -581,7 +581,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -589,7 +589,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -601,7 +601,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -609,7 +609,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -621,7 +621,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -629,7 +629,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -641,7 +641,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -649,7 +649,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -661,7 +661,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -669,7 +669,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -681,7 +681,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -689,7 +689,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -701,7 +701,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -709,7 +709,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -721,7 +721,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -729,7 +729,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -741,7 +741,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -749,7 +749,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -761,7 +761,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -769,7 +769,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -781,7 +781,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -789,7 +789,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -801,7 +801,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -809,7 +809,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -821,7 +821,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -829,7 +829,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -841,7 +841,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -849,7 +849,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -861,7 +861,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -869,7 +869,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -881,7 +881,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -889,7 +889,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -901,7 +901,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -909,7 +909,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -921,7 +921,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -929,7 +929,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -941,7 +941,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -949,7 +949,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -961,7 +961,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -969,7 +969,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -981,7 +981,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -989,7 +989,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1001,7 +1001,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1009,7 +1009,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1021,7 +1021,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1029,7 +1029,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1041,7 +1041,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1049,7 +1049,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1061,7 +1061,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1069,7 +1069,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1081,7 +1081,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1089,7 +1089,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1101,7 +1101,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1109,7 +1109,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1121,7 +1121,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1129,7 +1129,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1141,7 +1141,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1149,7 +1149,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1161,7 +1161,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1169,7 +1169,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1181,7 +1181,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -1189,7 +1189,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "family": "canonicalization_vectors",
@@ -1198,6 +1198,20 @@
     },
     {
       "disposition": "PRODUCT-EXECUTED",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 142,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "family": "evolution_cases",
       "id": "EV-1",
       "locators": [
@@ -1207,24 +1221,24 @@
         }
       ],
       "reason": "ZARC product code decides this exact row: src/engineering/integration/oaif/evolution.py:142 classify_declarations returns 'IDENTICAL' with change list [], and two executed suites pin the agreement against the published expectation rather than against the implementation -- tests/test_wp04_evolution.py:45 runs the product runner evolution.run_pinned_cases(), which re-hashes conformance/evolution-cases.json against the digest authority.json pins before reading any expectation, and tests/test_wp13_evolution_cases.py:140 compares classify_declarations output to case['result'] and case['changes'] for all seven rows. What this row discriminates: an unchanged declaration yields the empty change list and IDENTICAL, so the classifier does not invent drift from canonicalisation noise. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
-      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'IDENTICAL' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 142
-        }
-      ]
+      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'IDENTICAL' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "PRODUCT-EXECUTED",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 142,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "family": "evolution_cases",
       "id": "EV-2",
       "locators": [
@@ -1234,24 +1248,24 @@
         }
       ],
       "reason": "ZARC product code decides this exact row: src/engineering/integration/oaif/evolution.py:142 classify_declarations returns 'VERSION_ONLY' with change list ['version_changed'], and two executed suites pin the agreement against the published expectation rather than against the implementation -- tests/test_wp04_evolution.py:45 runs the product runner evolution.run_pinned_cases(), which re-hashes conformance/evolution-cases.json against the digest authority.json pins before reading any expectation, and tests/test_wp13_evolution_cases.py:140 compares classify_declarations output to case['result'] and case['changes'] for all seven rows. What this row discriminates: a version bump alone yields exactly [version_changed] and VERSION_ONLY, which is the case a naive member diff would misread as identical. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
-      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'VERSION_ONLY' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 142
-        }
-      ]
+      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'VERSION_ONLY' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "PRODUCT-EXECUTED",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 142,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "family": "evolution_cases",
       "id": "EV-3",
       "locators": [
@@ -1261,24 +1275,24 @@
         }
       ],
       "reason": "ZARC product code decides this exact row: src/engineering/integration/oaif/evolution.py:142 classify_declarations returns 'ADDITIVE' with change list ['member_added'], and two executed suites pin the agreement against the published expectation rather than against the implementation -- tests/test_wp04_evolution.py:45 runs the product runner evolution.run_pinned_cases(), which re-hashes conformance/evolution-cases.json against the digest authority.json pins before reading any expectation, and tests/test_wp13_evolution_cases.py:140 compares classify_declarations output to case['result'] and case['changes'] for all seven rows. What this row discriminates: an added member yields [member_added] and ADDITIVE. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
-      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'ADDITIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 142
-        }
-      ]
+      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'ADDITIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "PRODUCT-EXECUTED",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 142,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "family": "evolution_cases",
       "id": "EV-4",
       "locators": [
@@ -1288,24 +1302,24 @@
         }
       ],
       "reason": "ZARC product code decides this exact row: src/engineering/integration/oaif/evolution.py:142 classify_declarations returns 'SUBTRACTIVE' with change list ['member_removed'], and two executed suites pin the agreement against the published expectation rather than against the implementation -- tests/test_wp04_evolution.py:45 runs the product runner evolution.run_pinned_cases(), which re-hashes conformance/evolution-cases.json against the digest authority.json pins before reading any expectation, and tests/test_wp13_evolution_cases.py:140 compares classify_declarations output to case['result'] and case['changes'] for all seven rows. What this row discriminates: a removed member yields [member_removed] and SUBTRACTIVE. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
-      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'SUBTRACTIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 142
-        }
-      ]
+      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'SUBTRACTIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "PRODUCT-EXECUTED",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 142,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "family": "evolution_cases",
       "id": "EV-5",
       "locators": [
@@ -1315,24 +1329,24 @@
         }
       ],
       "reason": "ZARC product code decides this exact row: src/engineering/integration/oaif/evolution.py:142 classify_declarations returns 'MUTATIVE' with change list ['member_changed'], and two executed suites pin the agreement against the published expectation rather than against the implementation -- tests/test_wp04_evolution.py:45 runs the product runner evolution.run_pinned_cases(), which re-hashes conformance/evolution-cases.json against the digest authority.json pins before reading any expectation, and tests/test_wp13_evolution_cases.py:140 compares classify_declarations output to case['result'] and case['changes'] for all seven rows. What this row discriminates: a member whose canonical form differs yields [member_changed] and MUTATIVE; the suite separately proves no unrelated member drifted, so the class cannot come from noise. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
-      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'MUTATIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 142
-        }
-      ]
+      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'MUTATIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "PRODUCT-EXECUTED",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 142,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "family": "evolution_cases",
       "id": "EV-6",
       "locators": [
@@ -1342,24 +1356,24 @@
         }
       ],
       "reason": "ZARC product code decides this exact row: src/engineering/integration/oaif/evolution.py:142 classify_declarations returns 'SUBTRACTIVE' with change list ['member_added', 'member_removed'], and two executed suites pin the agreement against the published expectation rather than against the implementation -- tests/test_wp04_evolution.py:45 runs the product runner evolution.run_pinned_cases(), which re-hashes conformance/evolution-cases.json against the digest authority.json pins before reading any expectation, and tests/test_wp13_evolution_cases.py:140 compares classify_declarations output to case['result'] and case['changes'] for all seven rows. What this row discriminates: an add-plus-remove pair yields both tokens and SUBTRACTIVE, which is the published precedence rule (removal dominates addition) and the case a set-union reading gets wrong. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
-      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'SUBTRACTIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 142
-        }
-      ]
+      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'SUBTRACTIVE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "PRODUCT-EXECUTED",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 142,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "family": "evolution_cases",
       "id": "EV-7",
       "locators": [
@@ -1369,21 +1383,7 @@
         }
       ],
       "reason": "ZARC product code decides this exact row: src/engineering/integration/oaif/evolution.py:142 classify_declarations returns 'REFUSE' with change list [], and two executed suites pin the agreement against the published expectation rather than against the implementation -- tests/test_wp04_evolution.py:45 runs the product runner evolution.run_pinned_cases(), which re-hashes conformance/evolution-cases.json against the digest authority.json pins before reading any expectation, and tests/test_wp13_evolution_cases.py:140 compares classify_declarations output to case['result'] and case['changes'] for all seven rows. What this row discriminates: two different ids are refused as evolution with an empty change list, because two ids are two interfaces rather than a change to one. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
-      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'REFUSE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 142
-        }
-      ]
+      "reason_superseded_2026_12_28": "ZARC carries no evolution classifier: the published result vocabulary (IDENTICAL / VERSION_ONLY / ADDITIVE / SUBTRACTIVE / MUTATIVE / REFUSE; this row publishes 'REFUSE' against clause OAIF2-084) appears nowhere under src/ outside the vendored bytes, so no consumer verdict exists to compare. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "NOT-APPLICABLE",
@@ -1467,7 +1467,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published ADMIT_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published ADMIT_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1479,7 +1479,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1491,7 +1491,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1503,7 +1503,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1515,7 +1515,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1527,7 +1527,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.derived_unit_composition.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1539,7 +1539,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published ADMIT_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published ADMIT_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1551,7 +1551,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1563,7 +1563,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1575,7 +1575,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1587,7 +1587,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1599,7 +1599,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.diagnostics_coding.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1611,7 +1611,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published ADMIT_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published ADMIT_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1623,7 +1623,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1635,7 +1635,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1647,7 +1647,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1659,7 +1659,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -1671,7 +1671,7 @@
           "path": "src/engineering/integration/oaif/contract/extensions/register.json"
         }
       ],
-      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif5_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "Nothing under src/ or tests/ parses extensions/vectors/org.zarc_labs.oaif.ext.unit_registry.json: the published REFUSE_PAYLOAD verdict is not replayed in-tree even for the ZARC-authored extension records. The bytes are mirrored by src/engineering/tooling/verification/oaif6_vendor.py and pinned by authority.json. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UNSUPPORTED",
@@ -3400,7 +3400,7 @@
       "evidence": [
         {
           "line": 66,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         },
         {
           "line": 229,
@@ -3408,7 +3408,7 @@
         },
         {
           "line": 60,
-          "path": "tests/test_oaif5_conformance_corpus.py"
+          "path": "tests/test_oaif6_conformance_corpus.py"
         }
       ],
       "granularity": "per-case",
@@ -3689,6 +3689,25 @@
       "count": 7,
       "disposition": "PRODUCT-EXECUTED",
       "disposition_reason": "What ZARC does with conformance/evolution-cases.json as a family: all 7 rows are consumed by product code and graded by executed tests. src/engineering/integration/oaif/evolution.py:128 implements the published change vocabulary and :142 the declaration-level classifier; evolution.run_pinned_cases() re-hashes the corpus bytes against the authority.json digest before it reads a single expectation, and tests/test_wp04_evolution.py:45 and tests/test_wp13_evolution_cases.py:140 both fail on any disagreement. The family moved from UNSUPPORTED to PRODUCT-EXECUTED on 2026-12-28 when that module landed; the superseded reason is kept verbatim in disposition_reason_superseded_2026_12_28 rather than deleted. Subtraction dominance is pinned separately at tests/test_wp13_evolution_cases.py:160 so the precedence rule cannot silently invert. Neither record states an interoperability verdict or a conformance claim: the product record returns interoperability NOT_ASSESSED and conformance_claim NONE, and pinning the row's bytes is a byte fact and never a verdict.",
+      "disposition_reason_superseded_2026_12_28": "The published evolution-classification vocabulary exists nowhere under src/ outside the vendored bytes, so the whole family is counted and pinned and none of it executed.",
+      "evidence": [
+        {
+          "line": 45,
+          "path": "tests/test_wp04_evolution.py"
+        },
+        {
+          "line": 147,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 167,
+          "path": "tests/test_wp13_evolution_cases.py"
+        },
+        {
+          "line": 128,
+          "path": "src/engineering/integration/oaif/evolution.py"
+        }
+      ],
       "granularity": "per-case",
       "id": "evolution_cases",
       "input_digest": "271f5869c2b31df14f8296df1df5af0a9c23f8add7f9f073c3f825ad1d09a1b9",
@@ -3717,26 +3736,7 @@
           "VERSION_ONLY": 1
         }
       },
-      "title": "Evolution / compatibility cases",
-      "disposition_reason_superseded_2026_12_28": "The published evolution-classification vocabulary exists nowhere under src/ outside the vendored bytes, so the whole family is counted and pinned and none of it executed.",
-      "evidence": [
-        {
-          "path": "tests/test_wp04_evolution.py",
-          "line": 45
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 147
-        },
-        {
-          "path": "tests/test_wp13_evolution_cases.py",
-          "line": 167
-        },
-        {
-          "path": "src/engineering/integration/oaif/evolution.py",
-          "line": 128
-        }
-      ]
+      "title": "Evolution / compatibility cases"
     },
     "extension_rule_cases": {
       "cases": [
@@ -4204,12 +4204,36 @@
   },
   "measured_from": "src/engineering/integration/oaif/contract",
   "provenance": "DELEGATED_AGENT_100PCT_WAVE_2026-12-28. Review status NOT_RECORDED; an agent review cannot satisfy a human review requirement. No release, tag, approval, sign-off or qualification was created or implied.",
-  "release": "5.0.0",
-  "schema": "zarc.oaif5-reference-corpus-census/1",
-  "source_commit": "f449a24253748631d7f4e4328a13a9897238bc16",
-  "source_tree": "0209f4d6e6722ae3fb5472566213f774213a2fc6",
+  "reclassification_2026_12_28": {
+    "from": "UNSUPPORTED",
+    "line_shift_note": "9 evidence cites in this record (7 row cites for EV-1..EV-7 and 2 in the family row) into tests/test_wp13_evolution_cases.py sit 7 lines lower than the first draft of this re-grade recorded, because the suite's superseded module docstring was rewritten the same day. The census validator refuses a blank locator line, which is how the drift was caught rather than shipped -- but only for the one cite that landed on whitespace. Measured after the repair: every one of those locators was retargeted here and in the paired matrix, and all 116 tests/ evidence cites the record's own checker walks (106 per-case, 9 family, 1 subset) again resolve inside a test method.",
+    "locator_law_2026_12_28": "An `evidence` locator must land inside a `test_` method, not merely on a non-blank line. Added with the re-grade because a blank-line rule is weak against exactly the failure this record is exposed to: the cited suites are edited to record what landed, and an edit above a cited line shifts it without deleting it. `locators` keeps the looser law on purpose -- that field names the constant or register explaining why a row is NOT product execution, including a module-level one (7 of the EV-1..EV-7 `locators` cites point at tests/test_oaif_canonical_core.py:108, a module-level tuple, and are legal there). Proof, each number with its population: the independent reading in tests/test_corpus_dispositions.py reports 0 problems over the 165 evidence cites it walks (151 per-case, 12 on PRODUCT-EXECUTED families, 2 subset), of which 116 sit under tests/ and all 116 resolve inside a test method; test_an_evidence_locator_may_not_name_a_module_level_constant keeps the limb alive by asserting the same path:line is legal under `locators` and illegal under `evidence`.",
+    "moved_by_disposition": {
+      "PRODUCT-EXECUTED": "44 -> 51",
+      "UNSUPPORTED": "102 -> 95"
+    },
+    "proof": "PYTHONPATH=src python -m engineering.tooling.verification.oaif6_corpus_census --check -> findings: 0; python -m unittest tests.test_corpus_dispositions tests.test_corpus_recount tests.test_wp04_evolution tests.test_wp13_evolution_cases.",
+    "provenance": "DELEGATED_AGENT_100PCT_WAVE_2026-12-28",
+    "review_status": "NOT_RECORDED",
+    "rows": [
+      "EV-1",
+      "EV-2",
+      "EV-3",
+      "EV-4",
+      "EV-5",
+      "EV-6",
+      "EV-7"
+    ],
+    "to": "PRODUCT-EXECUTED",
+    "what_this_does_not_claim": "Seven rows of a pinned candidate corpus executing green in this product is not conformance, admission, approval or qualification, and it is not interoperability with OAIF. OAIF 6.0.0 remains CANDIDATE and the corpus bytes stay read-only.",
+    "why_the_old_text_was_written": "The record was correct on the day it was measured. At that revision no module under src/engineering implemented the OAIF2-084 result vocabulary, so no consumer verdict was reachable in-tree and the honest label was UNSUPPORTED. Landing the classifier and the two suites made the label false, and a register that keeps saying 'ZARC carries no evolution classifier' after ZARC carries one stops being evidence and starts being a smell test that nobody runs."
+  },
+  "release": "6.0.0",
+  "schema": "zarc.oaif6-reference-corpus-census/1",
+  "source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+  "source_tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672",
   "status": "CANDIDATE_INTEGRATION",
-  "title": "ZARC recount of the pinned OAIF 5.0.0 reference corpus",
+  "title": "ZARC recount of the pinned OAIF 6.0.0 reference corpus",
   "totals": {
     "by_disposition": {
       "NOT-APPLICABLE": 6,
@@ -4225,30 +4249,6 @@
       "requirements_traceability_rows"
     ]
   },
-  "what_this_record_is": "A machine-checkable recount of the reference corpus as vendored into ZARC, with the per-case disposition toward ZARC product evidence. Recomputed by `python -m engineering.tooling.verification.oaif5_corpus_census --check`, which parses the bytes under src/engineering/integration/oaif/contract and fails on any disagreement.",
-  "what_this_record_is_not": "Not a conformance certificate, an admission, an approval, a qualification or evidence of production readiness. OAIF 5.0.0 stays CANDIDATE_INTEGRATION with release_authorization NOT_GRANTED and rights_clearance NOT_RECORDED. An upstream validator pass is never product evidence: only rows marked PRODUCT-EXECUTED name a ZARC test that executes them, and a count is never a pass.",
-  "reclassification_2026_12_28": {
-    "rows": [
-      "EV-1",
-      "EV-2",
-      "EV-3",
-      "EV-4",
-      "EV-5",
-      "EV-6",
-      "EV-7"
-    ],
-    "from": "UNSUPPORTED",
-    "to": "PRODUCT-EXECUTED",
-    "moved_by_disposition": {
-      "PRODUCT-EXECUTED": "44 -> 51",
-      "UNSUPPORTED": "102 -> 95"
-    },
-    "why_the_old_text_was_written": "The record was correct on the day it was measured. At that revision no module under src/engineering implemented the OAIF2-084 result vocabulary, so no consumer verdict was reachable in-tree and the honest label was UNSUPPORTED. Landing the classifier and the two suites made the label false, and a register that keeps saying 'ZARC carries no evolution classifier' after ZARC carries one stops being evidence and starts being a smell test that nobody runs.",
-    "proof": "PYTHONPATH=src python -m engineering.tooling.verification.oaif5_corpus_census --check -> findings: 0; python -m unittest tests.test_corpus_dispositions tests.test_corpus_recount tests.test_wp04_evolution tests.test_wp13_evolution_cases.",
-    "what_this_does_not_claim": "Seven rows of a pinned candidate corpus executing green in this product is not conformance, admission, approval or qualification, and it is not interoperability with OAIF. OAIF 5.0.0 remains CANDIDATE and the corpus bytes stay read-only.",
-    "provenance": "DELEGATED_AGENT_100PCT_WAVE_2026-12-28",
-    "review_status": "NOT_RECORDED",
-    "line_shift_note": "9 evidence cites in this record (7 row cites for EV-1..EV-7 and 2 in the family row) into tests/test_wp13_evolution_cases.py sit 7 lines lower than the first draft of this re-grade recorded, because the suite's superseded module docstring was rewritten the same day. The census validator refuses a blank locator line, which is how the drift was caught rather than shipped -- but only for the one cite that landed on whitespace. Measured after the repair: every one of those locators was retargeted here and in the paired matrix, and all 116 tests/ evidence cites the record's own checker walks (106 per-case, 9 family, 1 subset) again resolve inside a test method.",
-    "locator_law_2026_12_28": "An `evidence` locator must land inside a `test_` method, not merely on a non-blank line. Added with the re-grade because a blank-line rule is weak against exactly the failure this record is exposed to: the cited suites are edited to record what landed, and an edit above a cited line shifts it without deleting it. `locators` keeps the looser law on purpose -- that field names the constant or register explaining why a row is NOT product execution, including a module-level one (7 of the EV-1..EV-7 `locators` cites point at tests/test_oaif_canonical_core.py:108, a module-level tuple, and are legal there). Proof, each number with its population: the independent reading in tests/test_corpus_dispositions.py reports 0 problems over the 165 evidence cites it walks (151 per-case, 12 on PRODUCT-EXECUTED families, 2 subset), of which 116 sit under tests/ and all 116 resolve inside a test method; test_an_evidence_locator_may_not_name_a_module_level_constant keeps the limb alive by asserting the same path:line is legal under `locators` and illegal under `evidence`."
-  }
+  "what_this_record_is": "A machine-checkable recount of the reference corpus as vendored into ZARC, with the per-case disposition toward ZARC product evidence. Recomputed by `python -m engineering.tooling.verification.oaif6_corpus_census --check`, which parses the bytes under src/engineering/integration/oaif/contract and fails on any disagreement.",
+  "what_this_record_is_not": "Not a conformance certificate, an admission, an approval, a qualification or evidence of production readiness. OAIF 6.0.0 stays CANDIDATE_INTEGRATION with release_authorization NOT_GRANTED and rights_clearance NOT_RECORDED. An upstream validator pass is never product evidence: only rows marked PRODUCT-EXECUTED name a ZARC test that executes them, and a count is never a pass."
 }

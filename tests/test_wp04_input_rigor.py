@@ -2,7 +2,7 @@
 """WP04 input-rigor pins: the guards ZARC claims on pinned OAIF 5.0.0 contract bytes.
 
 The upstream conformance corpus proves the strict-JSON leg of the read dialect (OAIF-REF-001..013
-are scored by `tests/test_oaif5_conformance_corpus.py`). The restricted-YAML leg, the byte and
+are scored by `tests/test_oaif6_conformance_corpus.py`). The restricted-YAML leg, the byte and
 depth ceilings applied through `load_document`, the format-token refusal, the projection shape
 guards, the reference/cycle and pin obligations, and the mandatory-extension and opaque-extension
 behaviour had no direct assertion anywhere in `tests/`. These are that pin set. Every document

@@ -15,7 +15,7 @@ carries the scorer", and recorded the wiring as NEEDS-INTEGRATION with matrix ro
 `src/engineering/integration/oaif/evolution.py` now carries the closed vocabulary (:42), `classify`
 (:128), `classify_declarations` (:142) and `run_pinned_cases` (:164), it is wired into the hosted
 smoke leg, and ProductEntryPointTests below cross-checks it case by case. Row g is DONE on that
-basis, and `docs/governance/oaif5-reference-corpus-census-2026-12-28.json` re-grades EV-1..EV-7 the
+basis, and `docs/governance/oaif6-reference-corpus-census-2026-12-28.json` re-grades EV-1..EV-7 the
 same way. The test-local scorer is deliberately kept rather than deleted: a second, independent
 derivation of the same published rules is what makes the cross-check mean something.
 """

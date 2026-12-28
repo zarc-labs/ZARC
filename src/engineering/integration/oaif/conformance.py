@@ -11,7 +11,7 @@ What a pass means, and nothing more: OAIF's own manifest disclaims that "matchin
 proves byte-identical canonicalisation and nothing else". The profile is dialect-independent -- it
 pins how a document becomes bytes and a hash, not which key vocabulary a contract instance uses.
 So this module reports tallies and disagreements; it never reports conformance, admission, approval
-or qualification, and `tests.test_oaif5_conformance_corpus.test_the_runner_still_disclaims` keeps
+or qualification, and `tests.test_oaif6_conformance_corpus.test_the_runner_still_disclaims` keeps
 that law in code.
 
 Three verification legs, deliberately independent:

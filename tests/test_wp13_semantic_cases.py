@@ -3,7 +3,7 @@
 
 `contract/conformance/semantic-cases.json` ships 38 cases with published verdicts inside the
 digest-pinned OAIF 5.0.0 bytes (the pin is `authority.json` and the corpus digests enforced by
-`tests/test_oaif_canonical_core.py` and `tests/test_oaif5_conformance_corpus.py`). Before this
+`tests/test_oaif_canonical_core.py` and `tests/test_oaif6_conformance_corpus.py`). Before this
 file no ZARC test scored them: the only references in the tree were the vendor list
 (`src/engineering/tooling/verification/oaif6_vendor.py:83-85`), a crosscheck comment and an
 array-refusal census entry. Every expectation below is read from those bytes at run time;

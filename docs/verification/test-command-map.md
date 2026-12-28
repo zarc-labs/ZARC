@@ -174,7 +174,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_need_review.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_binding_catalog_accounting.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_legacy_token_adjudication.py` | 1 | 1 | 0 |
-| `tests/test_oaif5_conformance_corpus.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_conformance_corpus.py` | 1 | 0 | 1 |
 | `tests/test_oaif6_data_projection.py` | 1 | 0 | 1 |
 | `tests/test_oaif6_health_stream.py` | 1 | 0 | 1 |
 | `tests/test_oaif6_peer_session.py` | 1 | 0 | 1 |

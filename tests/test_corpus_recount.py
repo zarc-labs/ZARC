@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The WP13 recount of the pinned reference corpus, pinned a second time -- in this file.
 
-`docs/governance/oaif5-reference-corpus-census-2026-12-28.json` records how many cases the vendored
-OAIF 5.0.0 corpus actually carries and which of them ZARC executes. `oaif5_corpus_census --check`
+`docs/governance/oaif6-reference-corpus-census-2026-12-28.json` records how many cases the vendored
+OAIF 5.0.0 corpus actually carries and which of them ZARC executes. `oaif6_corpus_census --check`
 recomputes it from the bytes. These tests hold the same line from the other side: the census itself is
 checked against an independent re-derivation, so a tool bug cannot certify a record the bytes do not
 support.
@@ -29,7 +29,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from engineering.tooling.verification import oaif5_corpus_census as census  # noqa: E402
+from engineering.tooling.verification import oaif6_corpus_census as census  # noqa: E402
 
 RECORD = REPO / census.RECORD_REL
 CONTRACT = REPO / census.CONTRACT_REL
@@ -184,7 +184,7 @@ class PerturbedCorpusTests(unittest.TestCase):
     """Invert the assertion in a scratch copy: a real change must move the count and fail the check."""
 
     def test_dropping_a_semantic_case_moves_the_count_and_fails_the_check(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             path = root / census.CONTRACT_REL / "conformance" / "semantic-cases.json"
             cases = json.loads(path.read_text(encoding="utf-8"))
@@ -204,7 +204,7 @@ class PerturbedCorpusTests(unittest.TestCase):
             self.assertTrue([f for f in findings if "mandate comparison semantic_cases" in f], findings)
 
     def test_renaming_a_projection_case_fails_the_row_coverage_rule(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             path = root / census.CONTRACT_REL / "conformance" / "projection-cases.json"
             doc = json.loads(path.read_text(encoding="utf-8"))
@@ -217,7 +217,7 @@ class PerturbedCorpusTests(unittest.TestCase):
             self.assertTrue([f for f in findings if "disposition row projection_cases" in f], findings)
 
     def test_a_byte_change_moves_the_digest_without_moving_a_count(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             path = root / census.CONTRACT_REL / "conformance" / "projection-cases.json"
             path.write_bytes(path.read_bytes() + b"\n")
@@ -230,7 +230,7 @@ class PerturbedCorpusTests(unittest.TestCase):
 
     def test_editing_a_vector_document_is_a_measurement_failure_not_a_count(self) -> None:
         """The manifest self-digests are verified, so a tampered vector aborts the census outright."""
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             path = root / census.CONTRACT_REL / "conformance" / "vectors" / "OAIF-CAN-001.json"
             path.write_bytes(path.read_bytes().replace(b"\"outcome\"", b"\"outcume\"", 1))
@@ -239,7 +239,7 @@ class PerturbedCorpusTests(unittest.TestCase):
 
     def test_a_missing_pinned_file_is_a_measurement_failure(self) -> None:
         """A row that names no file is a disagreement, so the census refuses rather than counting 34."""
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             (root / census.CONTRACT_REL / "conformance" / "vectors" / "OAIF-CAN-001.json").unlink()
             with self.assertRaises(census.MeasurementError):
@@ -247,7 +247,7 @@ class PerturbedCorpusTests(unittest.TestCase):
 
     def test_an_unpinned_file_addition_changes_no_count(self) -> None:
         """Only paths `authority.json` pins are read, so a stray document cannot inflate the corpus."""
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             live = census.census(REPO)
             root = _scratch_root(Path(raw))
             stray = root / census.CONTRACT_REL / "conformance" / "vectors" / "OAIF-CAN-099.json"
@@ -259,7 +259,7 @@ class PerturbedCorpusTests(unittest.TestCase):
 
     def test_a_different_pinned_release_is_refused(self) -> None:
         """The census describes one byte-pinned release; another pin must not answer for it."""
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             authority = root / census.AUTHORITY_REL
             doc = json.loads(authority.read_text(encoding="utf-8"))
@@ -287,7 +287,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(before, _snapshot())
 
     def test_exit_one_on_a_disagreement_and_two_when_unmeasurable(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             record = root / census.RECORD_REL
             doc = json.loads(record.read_text(encoding="utf-8"))
@@ -298,7 +298,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(2, self._main(["--check", "--root", str(root), "--record", str(record)]))
 
     def test_a_missing_committed_record_is_a_disagreement_not_a_clean_run(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="oaif5-census-") as raw:
+        with tempfile.TemporaryDirectory(prefix="oaif6-census-") as raw:
             root = _scratch_root(Path(raw))
             (root / census.RECORD_REL).unlink()
             self.assertEqual(1, self._main(["--check", "--root", str(root)]))

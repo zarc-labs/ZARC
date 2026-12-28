@@ -926,7 +926,7 @@ class MutationControlTests(PinnedSource):
         # Proves the derivation reads the tree rather than a constant baked into this file. The
         # 5.0.0 reader fixes its own root, so the relocation is done by pointing the module's root
         # at a copy: the record still gates the digests, and every artifact has to re-verify there.
-        with tempfile.TemporaryDirectory(prefix="zarc-oaif5-model-") as work:
+        with tempfile.TemporaryDirectory(prefix="zarc-oaif6-model-") as work:
             mirror = Path(work) / "contract"
             shutil.copytree(CONTRACT, mirror, copy_function=shutil.copyfile)
             prose = Path(work) / "docs"
@@ -947,7 +947,7 @@ class MutationControlTests(PinnedSource):
 
     def test_a_one_byte_edit_to_a_pinned_schema_is_refused_before_any_derivation(self):
         # The fail-closed half: tampered bytes must never reach the comparison at all.
-        with tempfile.TemporaryDirectory(prefix="zarc-oaif5-model-") as work:
+        with tempfile.TemporaryDirectory(prefix="zarc-oaif6-model-") as work:
             mirror = Path(work) / "contract"
             shutil.copytree(CONTRACT, mirror, copy_function=shutil.copyfile)
             target = mirror / "schemas" / "interface.schema.json"
@@ -968,7 +968,7 @@ class MutationControlTests(PinnedSource):
     def test_a_one_byte_edit_to_a_pinned_prose_file_is_refused_before_any_derivation(self):
         # `TENSOR_ELEMENTS` and the primitive table come out of markdown, so the prose half of the
         # record is held to the same fail-closed rule as the schemas.
-        with tempfile.TemporaryDirectory(prefix="zarc-oaif5-model-") as work:
+        with tempfile.TemporaryDirectory(prefix="zarc-oaif6-model-") as work:
             prose = Path(work) / "docs"
             shutil.copytree(DOCS_MIRROR / "specification", prose / "specification",
                             copy_function=shutil.copyfile)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The pinned OAIF 5.0.0 consumer surface: what this build can see, and what it refuses to claim.
+"""The pinned OAIF 6.0.0 consumer surface: what this build can see, and what it refuses to claim.
 
 Everything here is measured from installed package data -- `authority.json` and the `contract/`
 corpus vendored beside it. No sibling checkout is scanned, no environment variable is consulted,
@@ -35,7 +35,7 @@ What was kept is the part of the old intent that survives the consolidation, and
 asserted unconditionally instead of being skipped on a layout probe: the pinned authority resolves
 and hash-verifies in a clean clone, the consumer reports an explicit `UNRESOLVED` state rather than
 a degraded skip, and the retired 0.1.x/2.0.0 layout names must not come back. Byte-level digest
-provenance with a tamper control lives in `tests/test_oaif5_conformance_corpus.py`; the in-process
+provenance with a tamper control lives in `tests/test_oaif6_conformance_corpus.py`; the in-process
 admission, sequencing, lifecycle and negotiation rules live in
 `tests/test_e02_oaif_consumer.py`.
 """
@@ -51,16 +51,18 @@ from engineering.integration.oaif import authority as auth
 from engineering.integration.oaif import conformance, contracts, negotiation
 from engineering.local_exchange.serialization import sha256_object
 
-#: Measured from `src/engineering/integration/oaif/authority.json` at this revision: 124 pinned
-#: paths, 102 of them executable corpus under `contract/`, 23 normative prose under
-#: `docs/upstream/oaif-5.0.0`, and exactly one (`schemas/README.md`) on both legs.
-PINNED_PATHS = 124
-EXECUTED_PATHS = 102
-DOCUMENTED_PATHS = 23
+#: Measured from `src/engineering/integration/oaif/authority.json` at this revision: 138 pinned
+#: paths, 111 of them executable corpus under `contract/`, 28 normative prose under
+#: `docs/upstream/oaif-6.0.0`, and exactly one (`schemas/README.md`) on both legs. The 14 added
+#: paths are the vendored `edition6/` bundle: 9 executed, 5 documented.
+PINNED_PATHS = 138
+EXECUTED_PATHS = 111
+DOCUMENTED_PATHS = 28
 #: The release census the record states for the vendored corpus, read from the same file.
-CENSUS_PATHS = 134
+CENSUS_PATHS = 162
 
-#: The era-named packages and the checkout-scanning entry points retired with OAIF 5.0.0. A rerun
+#: The era-named packages and the checkout-scanning entry points retired at the 5.0.0
+#: consolidation and still absent at 6.0.0. A rerun
 #: of the consolidation must not resurrect any of them, so their absence is asserted, not assumed.
 RETIRED_PACKAGES = ("engineering.oaif2", "engineering.integration.oaif_consumer",
                     "engineering.integration.oaif_candidate", "engineering.integration.oaif4")
@@ -95,7 +97,7 @@ class PinnedSurfaceTests(unittest.TestCase):
     def test_the_edition_axes_are_distinct_and_bound_to_the_source_identity(self):
         # Release, interface format and canonicalisation profile version are three independent
         # identities; a bulk edit that made them equal would falsify two of them.
-        self.assertEqual(self.surface["release"], "5.0.0")
+        self.assertEqual(self.surface["release"], "6.0.0")
         self.assertEqual(self.surface["interface_format"], "oaif/3.0.0")
         self.assertEqual(self.surface["profile"],
                          {"id": "oaif-canonical-json/1", "version": "4.0.0",
@@ -196,7 +198,7 @@ class ConsumerFacadeTests(unittest.TestCase):
         payload = record["payload"]
         self.assertEqual(payload["surface_status"], "AVAILABLE")
         self.assertEqual(payload["resolution_status"], "RESOLVED")
-        self.assertEqual(payload["release"], "5.0.0")
+        self.assertEqual(payload["release"], "6.0.0")
         self.assertEqual(payload["interface_format"], "oaif/3.0.0")
         self.assertEqual(payload["pinned_paths"], PINNED_PATHS)
         # The review must never state a declaration it cannot evidence: exactly one of the two is
@@ -309,7 +311,7 @@ class NoMovingDependencySurfaceTests(unittest.TestCase):
         for retired in ("specifications", "test-vectors", "registry", "candidates"):
             self.assertFalse((root / retired).exists(),
                              f"{retired}/ is a retired layout and must not reappear in the corpus")
-        # 5.0.0 prose is documented outside the executable corpus, in its own versioned mirror.
+        # 6.0.0 prose is documented outside the executable corpus, in its own versioned mirror.
         self.assertTrue((auth.DOCS_MIRROR / "specification").is_dir(),
                         f"normative prose is missing from {auth.DOCS_MIRROR}")
         self.assertTrue((root / "conformance" / "vectors").is_dir())

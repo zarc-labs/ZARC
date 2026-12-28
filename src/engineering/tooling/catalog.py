@@ -48,7 +48,7 @@ TOOLS = {
     # exits 1 on any disagreement, `--show` prints the recount to stdout. A count is not a
     # conformance claim and an upstream validator pass is never product evidence; the record says
     # which rows name a ZARC test line and which are upstream-only.
-    "oaif5_corpus_census": Tool("oaif", "engineering.tooling.verification.oaif5_corpus_census", True),
+    "oaif6_corpus_census": Tool("oaif", "engineering.tooling.verification.oaif6_corpus_census", True),
     # The GENESIS OAIF edition-6 command surface: thin forwards (engineering.tooling.module_forward)
     # onto the underlying modules' own argparse front ends, registered here so the capability is
     # reachable through `zarc oaif ...` instead of only by a hand-typed `python -m` path. Each command
