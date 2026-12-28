@@ -554,6 +554,23 @@
       },
       "reason": "The row's single named gap was a hosted leg that installs the built wheel into a clean environment and runs the WP13 suites against the installed package. That leg now exists and is green at cd61884f4, which is an ancestor of merged main c4c496cfd, so the gap is closed by measurement rather than by prose.",
       "evidence": "ZARC run 52239072244 (Verify distribution packaging boundary, workflow_dispatch at cd61884f46170b3d77de84588642fa13b37fa7d5) completed with conclusion success and all seven jobs success. Job 161545035913 step 9 is the installed-distribution suite run; its log carries the site-packages swap check and `Ran 66 tests in 0.819s` / OK. The same run's `Build the local lab image and smoke-run its entrypoint` job, which was SKIPPED in run 52214315830, executed and is asserted non-vacuously on source_commit and toolchain version. Ancestry re-measured with `git merge-base --is-ancestor cd61884f4 origin/main` after fetching main, not read from a local ref alone."
+    },
+    {
+      "row": "matrix",
+      "date": "2026-12-28",
+      "from": "hosted_verdict pinned to 6c18769b2 / run 52214315830",
+      "to": "hosted_verdict pinned to c4c496cfd / run 52239899612 with both red legs attributed",
+      "prior": {
+        "merged_main": "6c18769b2",
+        "consolidated_run": "52214315830",
+        "red_legs_at_that_revision": [
+          "smoke-test / smoke",
+          "native-review / Full Python discovery on provisioned host",
+          "verify-architecture / Requirements, traceability and architecture package"
+        ]
+      },
+      "reason": "The record cited the older merged main and its run. Promotion #1740 moved main to c4c496cfd and dispatched a consolidated run at it, so the record's own revision pin went stale -- and the new run is red, which is exactly what this field exists to disclose rather than hide.",
+      "evidence": "Run 52239899612 read on the remote: status in_progress with verify-architecture (job 161546751980) and native-review (job 161546752049) completed/failure; their failing steps are 'Assert the every-file review register describes this tree' and 'Execute full Python discovery'. Staleness measured independently of the run: `git ls-tree -r -l` blob digests at c4c496cfd against the register's 3,119 rows give 2 stale paths, and at this branch tip 4 (the same two plus the matrix record and its gate). Locally, PYTHONPATH=src python -m unittest tests.test_review_register_currency reports 6 failures at this tip. Because the run had not terminated when this note was written, it is described as in flight and is NOT used as verification for any row."
     }
   ],
   "mandate": "governing mandate section 7, WP13",
@@ -614,15 +631,14 @@
   "vocabulary_note": "missing_evidence is a list of strings in schema revision 2 (2026-12-28): the field was written as a prose string on the four PARTIAL rows and as an empty list on the eight DONE rows, so a consumer could not count gaps without branching on type. Every earlier string is preserved as a single-element list, in order, unchanged in wording.",
   "hosted_verdict": {
     "status": "NOT_YET_GREEN_AT_MERGED_MAIN",
-    "merged_main": "6c18769b2",
-    "consolidated_run": "52214315830",
+    "merged_main": "c4c496cfd",
+    "consolidated_run": "52239899612",
     "red_legs_at_that_revision": [
-      "smoke-test / smoke",
-      "native-review / Full Python discovery on provisioned host",
-      "verify-architecture / Requirements, traceability and architecture package"
+      "verify-architecture / Requirements, traceability and architecture package",
+      "native-review / Full Python discovery on provisioned host"
     ],
     "repaired_at": "963538f5",
     "pull_request": "1726",
-    "note": "Every DONE row below is a statement that the scenario is DECIDED by executed tests in this repository, and each row names its invocation. It is not a claim that a hosted leg is green: at the merged main SHA the three legs above were red, two of them from the causes this repair addresses (a `;`-joined PYTHONPATH that resolves only on Windows, and a surface pin derived from a CRLF working copy). Raising a row to a green claim off a red leg is exactly what this record forbids elsewhere, so the green claim is withheld until a run at the repaired revision completes and is cited here by id."
+    "note": "Every DONE row is a statement that the scenario is DECIDED by executed tests in this repository, and each row names its invocation. It is not a claim that a hosted leg is green. Re-measured at the current merged main c4c496cfd: consolidated run 52239899612 carries these two red legs (90 jobs green at the time of reading, two still running), and both trace to ONE new cause -- the every-file review register still records .github/workflows/verify-distribution-packaging.yml as b6c437fb2defc454b9b77fe0df1f4961a60a9420 and docs/governance/automation-surface-pin-register.json as 6f47eebba5da4ad4fc7ea6f8974b14313bb127cb, while the tree has 085f8e80e6471f3bbb579408208768ab697fddde and 8765eede0d428aac7b88610ddeb7b7be02a6f7d5. The packaging lane re-published the automation-surface register but not this one; verify-architecture fails its register-currency step outright and native-review's full Python discovery executes the same module, so one stale register is two red legs. `repaired_at` 963538f5 / pull_request 1726 continue to name the revision and PR that repaired the two EARLIER causes at 6c18769b2 (a `;`-joined PYTHONPATH that resolves only on Windows, and a surface pin derived from a CRLF working copy); they are NOT a claim about this cause. The re-publish that closes it is the last commit of PR 1741, and its revision cannot be written here before it exists -- the green claim stays withheld until a consolidated run at a revision carrying it completes green and is cited here by id."
   }
 }
