@@ -1,0 +1,133 @@
+{
+  "schema": "zarc.oaif6-studio-blob-parity/1",
+  "recorded": "2026-12-28",
+  "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+  "review_status": "NOT_RECORDED",
+  "purpose": "Prove which Edition 6 contract bytes ZARC-Studio carries against the bytes ZARC vendored. Before this record, Studio's Edition 6 workbench verified only that its embedded text hashed to its own embedded literal (studio/oaif5-zonal-lab.mjs candidateAuthority), so a ZARC re-key left Studio displaying superseded contract bytes with every Studio gate green. This file is the ZARC-side cross-repo assertion of that coupling; .github/scripts/verify-studio-edition6-parity.py re-derives every row from the two trees and refuses a row that no longer reproduces.",
+  "read_by": [
+    ".github/scripts/verify-studio-edition6-parity.py",
+    "tests/test_studio_edition6_parity.py"
+  ],
+  "enforced_in": ".github/workflows/verify-studio-paired-native.yml (job studio-native, step 'Assert Studio's Edition 6 contract bytes are the bytes ZARC vendored')",
+  "what_a_pass_does_not_claim": [
+    "It does not claim Studio's workbench was executed, only that the contract bytes it carries are the bytes ZARC vendored.",
+    "It does not admit, approve or cut over anything: authority.json stays normative_admission NOT_APPROVED, consumer_cutover NOT_AUTHORIZED, release_authorization NOT_GRANTED, rights_clearance NOT_RECORDED, independent_review NOT_RUN.",
+    "It does not certify a Studio consolidated verdict; that is a separate gate (.github/scripts/verify_studio_pin_green.py).",
+    "A PARITY row is byte identity on one file, not behavioural equivalence of the two consumers of it."
+  ],
+  "basis": {
+    "zarc_revision_measured": "2d7a7982af62de219319e38e0bc498904ef3721e",
+    "zarc_revision_note": "The Edition 6 re-key tip (OAIF 154a75858). Record the row digests against this revision; the checker compares live bytes to the rows and never to this label.",
+    "studio_revision_measured": "b60e3241dac3231c570d2de249052ef7a1b79b6f",
+    "studio_revision_class": "zarc-labs/ZARC-Studio main at measurement time",
+    "studio_pin_at_measurement": "f1ff007bb31354c398714768579092df163f0e46",
+    "pin_carries_edition6": false,
+    "pin_carries_edition6_measurement": "MEASURED 2026-12-28: git show f1ff007bb:studio/oaif5-zonal-lab.mjs is 25,801 bytes and contains 0 occurrences of the string `edition6/`, so the live Studio pin carries no Edition 6 workbench and no OAIF6_INPUTS table. The Edition 6 workbench first appears at Studio 3d9ded006 (pre-main) and is present at Studio main b60e3241d. The checker re-measures this flag against the pinned tree and fails if the tree and this field disagree, so moving the pin onto a workbench-carrying revision without re-measuring this record is a gate failure rather than a silent widening.",
+    "oaif_pin_of_the_zarc_side": "154a7585881b06a0e45547a9b7536eec277e62d3",
+    "oaif_pin_source": "docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json source_commit, re-derived by the checker and cross-checked against src/engineering/integration/oaif/authority.json source_commit",
+    "measured_with": "MSYS_NO_PATHCONV=1 git rev-parse '<rev>:<path>' on each side, plus git show HEAD:docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json read from the object store"
+  },
+  "surface_vocabulary": {
+    "workbench_inputs": "the OAIF6_INPUTS table in studio/oaif5-zonal-lab.mjs, parsed as `\"edition6/<name>\": {blob: \"<40 hex>\", source: [ ... ]`",
+    "authority_carrier": "the generated carrier studio/oaif5-authority.mjs, parsed as `\"originPath\":\"edition6/<name>\", ... \"gitBlob\":\"<40 hex>\"`"
+  },
+  "zarc_carrier_vocabulary": {
+    "vendored_payload": "a tracked ZARC file; the row's expected_zarc_blob is re-derived from `git rev-parse HEAD:<path>` AND from sha1 of the working-tree bytes, which must agree (an uncommitted edit may not flatter the gate)",
+    "vendor_manifest_row": "a row of docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json files[]; ZARC publishes the digest of this upstream path without vendoring its bytes, so the manifest row is the strongest ZARC-side authority available"
+  },
+  "relation_vocabulary": {
+    "PARITY": "expected_zarc_blob == expected_studio_blob. Enforced as live byte identity on both sides.",
+    "DIVERGENT": "expected_zarc_blob != expected_studio_blob. Recorded as the measured defect. The checker still requires BOTH recorded blobs to reproduce exactly, so a third state (either side moving without a re-measurement) fails; and once the two sides converge the row must be rewritten to PARITY, which is what makes the row a tripwire rather than an alibi. A DIVERGENT row must name resolves_on."
+  },
+  "rows": [
+    {
+      "surface": "workbench_inputs",
+      "studio_key": "edition6/genesis-zonal.json",
+      "zarc_carrier": "vendored_payload",
+      "zarc_path": "src/engineering/integration/oaif/contract/edition6/genesis-zonal.json",
+      "expected_zarc_blob": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9",
+      "expected_zarc_bytes": 25288,
+      "expected_studio_blob": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9",
+      "relation": "PARITY",
+      "note": "The six-node demo bundle is byte-unchanged across the re-key window (8db91c4f and 154a7585 give the same blob), so it survives both lanes untouched."
+    },
+    {
+      "surface": "workbench_inputs",
+      "studio_key": "edition6/release.json",
+      "zarc_carrier": "vendored_payload",
+      "zarc_path": "src/engineering/integration/oaif/contract/edition6/release.json",
+      "expected_zarc_blob": "3869a4c4eac2d2e740e708253474c2d08832a4e4",
+      "expected_zarc_bytes": 1937,
+      "expected_studio_blob": "3869a4c4eac2d2e740e708253474c2d08832a4e4",
+      "relation": "PARITY",
+      "note": "Unchanged in the re-key window; stays byte-identical. Its publication field is blocked with all three decisions pending, which this record does not alter."
+    },
+    {
+      "surface": "workbench_inputs",
+      "studio_key": "edition6/migrated-temperature.json",
+      "zarc_carrier": "vendor_manifest_row",
+      "zarc_path": "edition6/migrated-temperature.json",
+      "expected_zarc_blob": "a7e719cc3e201d8eaddcff61db14e0bb6a6a53d8",
+      "expected_zarc_bytes": 457,
+      "expected_studio_blob": "a7e719cc3e201d8eaddcff61db14e0bb6a6a53d8",
+      "relation": "PARITY",
+      "note": "ZARC vendors neither the contract nor the docs leg of this path (MEASURED 2026-12-28: `git ls-tree -r HEAD src/engineering/integration/oaif/contract/edition6/` has 9 files, none named migrated-temperature.json, and docs/upstream/oaif-6.0.0/edition6/ has 5 files, none named migrated-temperature.json). The digest ZARC does publish for it is the VENDOR-MANIFEST row, and it equals Studio's embedded literal. Closing the payload leg needs the vendor tool's EXECUTED or DOCUMENTED allowlist, which is owned by another lane: see docs/governance/oaif6-cross-repo-integrity-correction-2026-12-28.json."
+    },
+    {
+      "surface": "workbench_inputs",
+      "studio_key": "edition6/bundle.schema.json",
+      "zarc_carrier": "vendored_payload",
+      "zarc_path": "src/engineering/integration/oaif/contract/edition6/bundle.schema.json",
+      "expected_zarc_blob": "f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f",
+      "expected_zarc_bytes": 60597,
+      "expected_studio_blob": "ef62403bd5c9b2509c531766a24da4be9b446712",
+      "relation": "DIVERGENT",
+      "resolves_on": "The concurrent Studio re-key lane re-embeds the candidate bundle schema into studio/oaif5-zonal-lab.mjs at OAIF 154a75858 (blob f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f, 60,597 B), and this row is rewritten to PARITY by re-running the checker. Until then Studio's workbench validates bundles against the pre-`SAFE-OFFSET-EDGE` schema while ZARC's carrier enforces the tightened numeric law.",
+      "measured_effect": "ZARC vendored the numeric-range-tightened schema at the re-key (docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json row edition6/bundle.schema.json = f92a4d8bb, 60597 B). Studio still embeds ef62403bd (59,388 B), the 8db91c4f-era schema. The difference is load-bearing, not cosmetic: the candidate adds the finite-float64 maximum to measured[]/simulated[]/tolerance and the +/-9007199254740991 integer ceiling, and the new conformance case SAFE-OFFSET-EDGE (contract/types/2/offset = 9007199254740991, expect PASS) cannot be admitted by the embedded schema."
+    },
+    {
+      "surface": "workbench_inputs",
+      "studio_key": "edition6/LANGUAGE.md",
+      "zarc_carrier": "vendored_payload",
+      "zarc_path": "docs/upstream/oaif-6.0.0/edition6/LANGUAGE.md",
+      "expected_zarc_blob": "cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e",
+      "expected_zarc_bytes": 8965,
+      "expected_studio_blob": "dbec9c9173307b4aa1cb4181853dc3e57d5f2590",
+      "relation": "DIVERGENT",
+      "resolves_on": "The same Studio act as the bundle.schema.json row: re-embed LANGUAGE.md at 154a75858 (cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e, 8,965 B) and rewrite this row to PARITY. Note that Studio also restates the language baseline as `OAIF6_GENESIS_ORIGIN.languageBaseline`, which points at the v6.0.0 tag peel b78f38651 and is older than both pins; that literal is a separate owner decision and this record does not move it.",
+      "measured_effect": "The candidate LANGUAGE.md states the 2^53-1 integer bound explicitly, so Studio's carried text describes a grammar ZARC no longer enforces."
+    },
+    {
+      "surface": "authority_carrier",
+      "studio_key": "edition6/provenance.json",
+      "zarc_carrier": "vendored_payload",
+      "zarc_path": "src/engineering/integration/oaif/contract/edition6/provenance.json",
+      "expected_zarc_blob": "f871db39e5bc1e1a22e0d4589c5aa451fc34c496",
+      "expected_zarc_bytes": 3467,
+      "expected_studio_blob": "f871db39e5bc1e1a22e0d4589c5aa451fc34c496",
+      "relation": "PARITY",
+      "note": "Studio's generated carrier pins this digest and embeds the text. Unchanged across the re-key window."
+    },
+    {
+      "surface": "authority_carrier",
+      "studio_key": "edition6/release.json",
+      "zarc_carrier": "vendored_payload",
+      "zarc_path": "src/engineering/integration/oaif/contract/edition6/release.json",
+      "expected_zarc_blob": "3869a4c4eac2d2e740e708253474c2d08832a4e4",
+      "expected_zarc_bytes": 1937,
+      "expected_studio_blob": "3869a4c4eac2d2e740e708253474c2d08832a4e4",
+      "relation": "PARITY",
+      "note": "The same path is carried twice on the Studio side (workbench input and generated carrier); both literals are audited against the one ZARC payload, so a Studio edit that updates only one of them is a finding."
+    }
+  ],
+  "residual_divergences_after_both_lanes": {
+    "expected_when_the_studio_lane_lands_and_the_pin_moves": [
+      "none of the seven rows may stay DIVERGENT",
+      "the migrated-temperature.json payload leg stays manifest-only until the vendor allowlist carries it"
+    ],
+    "recorded_now": [
+      "edition6/bundle.schema.json: ZARC f92a4d8bb vs Studio ef62403bd",
+      "edition6/LANGUAGE.md: ZARC cc1b30f2b vs Studio dbec9c917"
+    ]
+  }
+}
