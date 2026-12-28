@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 670 |
-| of those, under `tests/` | 624 |
+| `test_*.py` files in the tree | 675 |
+| of those, under `tests/` | 629 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 293 |
-| suites whose only command is the aggregate Python campaign | 273 |
+| suites reached by exactly one command | 297 |
+| suites whose only command is the aggregate Python campaign | 277 |
 | suites with no CI command | 1 |
-| CI source files parsed | 132 |
+| CI source files parsed | 133 |
 
 ## How discovery is rooted
 
@@ -38,7 +38,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/engineering_services` | 47 | 47 | 0 |
 | `tests/local_exchange` | 47 | 47 | 0 |
 | `tests/platform` | 101 | 7 | 94 |
-| `tests/simulation` | 184 | 184 | 0 |
+| `tests/simulation` | 185 | 185 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 1 | 0 |
@@ -94,6 +94,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_change_history_migration.py` | 1 | 0 | 1 |
 | `tests/test_check_release_evidence.py` | 1 | 0 | 1 |
 | `tests/test_checkout_anchor_ledger.py` | 1 | 0 | 1 |
+| `tests/test_ci_artifact_manifest.py` | 1 | 0 | 1 |
 | `tests/test_clause_review_verifier.py` | 1 | 1 | 0 |
 | `tests/test_committee_ballot.py` | 1 | 0 | 1 |
 | `tests/test_compare_release_artifacts.py` | 1 | 1 | 0 |
@@ -135,7 +136,9 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_e04_project_identity.py` | 1 | 0 | 1 |
 | `tests/test_e06_lifecycle_campaign.py` | 1 | 0 | 1 |
 | `tests/test_e07_reference_host.py` | 1 | 0 | 1 |
+| `tests/test_edition6_boundary_vectors.py` | 1 | 0 | 1 |
 | `tests/test_edition6_candidate.py` | 1 | 1 | 0 |
+| `tests/test_edition6_timing_boundary.py` | 1 | 0 | 1 |
 | `tests/test_execution_benchmark_report.py` | 1 | 0 | 1 |
 | `tests/test_execution_evidence.py` | 1 | 0 | 1 |
 | `tests/test_experience_browser.py` | 1 | 0 | 1 |
@@ -234,6 +237,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_source_quality_screening.py` | 1 | 1 | 0 |
 | `tests/test_stakeholder_evidence_register.py` | 1 | 0 | 1 |
 | `tests/test_structural_coverage_gate.py` | 1 | 0 | 1 |
+| `tests/test_studio_edition6_parity.py` | 1 | 0 | 1 |
 | `tests/test_studio_install.py` | 1 | 0 | 1 |
 | `tests/test_studio_pin_shared_gate.py` | 1 | 0 | 1 |
 | `tests/test_studio_portable.py` | 1 | 0 | 1 |

@@ -57,8 +57,8 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 184,
-      "suites": 184
+      "specialized": 185,
+      "suites": 185
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -335,6 +335,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_ci_artifact_manifest.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_clause_review_verifier.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -540,9 +545,19 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_edition6_boundary_vectors.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_edition6_candidate.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_edition6_timing_boundary.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_execution_benchmark_report.py": {
@@ -1031,6 +1046,11 @@
       "suites": 1
     },
     "tests/test_structural_coverage_gate.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_studio_edition6_parity.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -3304,6 +3324,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_time_units.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_tls_protection.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
@@ -3553,6 +3577,9 @@
     "tests/test_checkout_anchor_ledger.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_ci_artifact_manifest.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_clause_review_verifier.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-clause-review.yml (module)"
@@ -3684,9 +3711,15 @@
     "tests/test_e07_reference_host.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_edition6_boundary_vectors.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_edition6_candidate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-priority-batch.yml (module)"
+    ],
+    "tests/test_edition6_timing_boundary.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_execution_benchmark_report.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -4019,6 +4052,9 @@
     "tests/test_structural_coverage_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_studio_edition6_parity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_studio_install.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4188,13 +4224,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 132,
+    "ci_source_files": 133,
     "discovery_rules": 53,
-    "suites": 670,
-    "suites_only_in_aggregate_campaign": 273,
-    "suites_under_tests": 624,
+    "suites": 675,
+    "suites_only_in_aggregate_campaign": 277,
+    "suites_under_tests": 629,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 293
+    "suites_with_one_executor": 297
   },
   "uncovered_unexempt": []
 }
