@@ -19,7 +19,7 @@ import sys
 from .communication_socketcan import CLASSIC, FD, FD_LENGTHS, CAN_SFF_DATA_MASK, INTERFACE, virtual_interface
 from .can_platform import probe_socket, require as can_require
 
-PIN = re.compile(r"[0-9a-f]{64}")
+PIN = re.compile(r"sha256:[0-9a-f]{64}")
 SELECTOR = re.compile(r"([0-9]{1,4}):([0-9]{1,3}):([0-9]{1,2})")
 TYPES = {8: "uint8", 16: "uint16", 32: "uint32", 64: "uint64"}
 MAX_FIELDS = 128

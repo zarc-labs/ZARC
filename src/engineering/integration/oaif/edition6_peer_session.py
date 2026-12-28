@@ -24,7 +24,7 @@ MAX_DEPTH = 24
 SAFE_INT = 2**53 - 1
 MAX_LEASE = 60 * 10**9
 IDENTITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
-PIN = re.compile(r"[0-9a-f]{64}")
+PIN = re.compile(r"sha256:[0-9a-f]{64}")
 PREFIX = Struct("!I")
 
 

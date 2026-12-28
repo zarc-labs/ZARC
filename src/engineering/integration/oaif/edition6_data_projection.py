@@ -17,6 +17,7 @@ import struct
 import sys
 
 PIN = re.compile(r"[0-9a-f]{64}")
+OAIF_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
 MAX_INPUT = 256 * 1024
 SPEED_TARGETS = {"VSS": "4.0", "KUKSA": "VAL v1"}
@@ -63,7 +64,7 @@ def exact_float32(value):
 
 
 def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
-    require(is_pin(expected_bundle_sha256) and bundle.bundle_digest == expected_bundle_sha256,
+    require(type(expected_bundle_sha256) is str and OAIF_DIGEST.fullmatch(expected_bundle_sha256) and bundle.bundle_digest == expected_bundle_sha256,
             "bundle identity mismatch")
     require(type(reading) is dict and set(reading) == {"value", "quality", "source_stamp", "acknowledged_losses"},
             "invalid observation fields")
@@ -111,7 +112,7 @@ def project(bundle, expected_bundle_sha256, target, edition, selector, reading):
 
 def reverse_lookup(bundle, expected_bundle_sha256, target, edition, selector):
     """Metadata lookup only; no external value may become a write or authority."""
-    require(is_pin(expected_bundle_sha256) and bundle.bundle_digest == expected_bundle_sha256,
+    require(type(expected_bundle_sha256) is str and OAIF_DIGEST.fullmatch(expected_bundle_sha256) and bundle.bundle_digest == expected_bundle_sha256,
             "bundle identity mismatch")
     require(target in SPEED_TARGETS and edition == SPEED_TARGETS[target] and selector == "Vehicle.Speed",
             "inverse lookup unsupported")

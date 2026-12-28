@@ -109,7 +109,12 @@ def release_json(**overrides):
         "format": "oaif/6.0.0",
         "publication": "blocked",
         "decisions": {"independentReview": "pending", "rights": "pending", "owner": "pending"},
-        "dependencies": {"verifier": "158db7b642ae22fdc9d1659512df105545f25e05"},
+        # Upstream identity, not the module's constant: read from zarc-labs/OAIF main 8db91c4f0
+        # (`git show origin/main:edition6/release.json`), whose own record still says
+        # publication "blocked". PR #1752 re-pinned the candidate to that revision, and this
+        # fixture had to move with it -- a stale dependency identity now trips the module's
+        # AUTHORITY_DRIFT gate before any VerifierResponse case reaches its own assertion.
+        "dependencies": {"verifier": "e3abfa19259351655c8884bd89a5faec5eea93ac"},
     }
     doc.update(overrides)
     return json.dumps(doc).encode("utf-8")
@@ -1645,21 +1650,36 @@ class ModuleClaimTests(RefusalTestCase):
                 for key in report:
                     self.assertIsNotNone(re.fullmatch(r"[a-z][a-z0-9_]*", key), key)
 
-    def test_specification_identity_constants_are_carried_but_never_verified(self):
-        # The module states a specification commit and tree identity (:27-28) and republishes
-        # them in every report (:314-315). Nothing in the module ever checks them: they appear
-        # only in the assignment and in the report literal. Recorded structurally so the claim
-        # is evidence, not opinion. If a future change makes them load-bearing, this fails and
-        # GEN-TEST-B section 5 must be re-read rather than deleted.
+    def test_specification_identity_constants_are_verified_at_one_named_site(self):
+        # GEN-TEST-B originally recorded these constants as CARRIED BUT NEVER VERIFIED: they appeared
+        # only in their assignment and in the report literal, so the module asserted an upstream
+        # identity it never checked. That case asserted "every use is a report line" and its comment
+        # said a future load-bearing use must make it fail and be re-read rather than deleted.
+        # PR #1752 did exactly that. admit_genesis() now compares SPECIFICATION and SPECIFICATION_TREE
+        # against the provisioned checkout's HEAD and HEAD^{tree} (edition6_candidate.py:305), so the
+        # original claim is false as of this tree and is superseded here, not quietly relaxed: the
+        # enumeration below is exact, and a third kind of use trips it.
         import ast
-        loads = [node.lineno for node in ast.walk(self.tree)
+        report_lines = {342, 343}
+        loads = {node.lineno for node in ast.walk(self.tree)
                  if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
-                 and node.id in ("SPECIFICATION", "SPECIFICATION_TREE")]
+                 and node.id in ("SPECIFICATION", "SPECIFICATION_TREE")}
         self.assertTrue(loads)
-        for line in loads:
+        self.assertEqual(report_lines | {305}, loads,
+                         f"unexpected use sites: {sorted(loads - report_lines - {305})}")
+        for line in sorted(loads & report_lines):
             self.assertIsNotNone(
                 re.match(r'\s*"(?:specification|specification_tree)": ', self.source.splitlines()[line - 1]),
-                f"SPECIFICATION identity constant is used outside the report at line {line}")
+                f"report identity literal moved off line {line}")
+        # The one verification site must stay a real comparison, not a decorative call.
+        use_line = self.source.splitlines()[304]
+        self.assertIn("_check_checkout", use_line)
+        self.assertIn("SPECIFICATION", use_line)
+        body = ast.parse(self.source)
+        checker = next(n for n in ast.walk(body)
+                       if isinstance(n, ast.FunctionDef) and n.name == "_check_checkout")
+        self.assertTrue(any(isinstance(n, ast.Compare) for n in ast.walk(checker)),
+                        "_check_checkout no longer compares anything")
 
     def test_references_under_src_are_enumerated_by_kind_tripwire(self):
         # Records every reference to this module in the shipped tree, split by KIND. An `import`

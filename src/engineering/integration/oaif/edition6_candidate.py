@@ -24,9 +24,10 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-SPECIFICATION = "b78f386513d1b143edf129ffbe020ed0db838687"
-SPECIFICATION_TREE = "beab414a6a00be74ae80045016e165e64169997e"
-VERIFIER = "158db7b642ae22fdc9d1659512df105545f25e05"
+SPECIFICATION = "8db91c4f068f02be5e23f890462ee686e042eb05"
+SPECIFICATION_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+VERIFIER = "e3abfa19259351655c8884bd89a5faec5eea93ac"
+VERIFIER_TREE = "557aec356dd1c01445624504332113847d6e7558"
 FORMAT = "oaif/6.0.0"
 MAX_BYTES = 4 * 1024 * 1024
 MAX_NODES = 100_000
@@ -37,8 +38,9 @@ SAFE_INTEGER = 2**53 - 1
 _SPEC_FILES = {
     "bundle.schema.json": ("ef62403bd5c9b2509c531766a24da4be9b446712", 59388),
     "example-leaves.json": ("d5a813ee75fc415d5b8dd8d297f649cfa0559c52", 137),
-    "release.json": ("d7adc5fb9fc2cdcadb91bd04c12352bfbcf11c05", 1830),
+    "release.json": ("3869a4c4eac2d2e740e708253474c2d08832a4e4", 1937),
 }
+GENESIS_PIN = ("83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9", 25288)
 _VERIFIER_FILES = {
     "check.py": ("ee341da60686654e388e782991b1f1e3af814121", 7880),
     "language.py": ("406588f8845ae2b6fc146d11b36bb66b90c09144", 10066),
@@ -137,6 +139,21 @@ def _pin_bytes(path: Path, pin: tuple[str, int]) -> bytes:
     actual = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
     _require(len(raw) == size and actual == oid, "PIN_MISMATCH", path.name)
     return raw
+
+
+def _check_checkout(directory: Path, commit: str, tree: str) -> None:
+    """The demonstration consumes only the pinned main-derived checkout, not a loose file set."""
+    try:
+        directory = Path(directory).resolve(strict=True)
+        result = subprocess.run(
+            ["git", "-C", str(directory), "rev-parse", "--show-toplevel", "HEAD", "HEAD^{tree}"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, timeout=10, check=True,
+        ).stdout.splitlines()
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise CandidateRefusal("CHECKOUT_UNAVAILABLE") from exc
+    _require(len(result) == 3 and directory == Path(result[0]).resolve() / "edition6"
+             and result[1:] == [commit, tree], "MAIN_REVISION_MISMATCH")
 
 
 def _digest(raw: bytes) -> str:
@@ -282,6 +299,17 @@ class CandidateEnvironment:
     def admit_file(self, path: Path) -> CandidateBundle:
         return self.admit(_read_file(Path(path), MAX_BYTES))
 
+    def admit_genesis(self) -> CandidateBundle:
+        """No relabelled edition-five input or alternate Genesis artifact is admitted."""
+        def identity():
+            _check_checkout(self.specification_dir, SPECIFICATION, SPECIFICATION_TREE)
+            _check_checkout(self.verifier_dir, VERIFIER, VERIFIER_TREE)
+        identity()
+        raw = _pin_bytes(Path(self.specification_dir) / "genesis-zonal.json", GENESIS_PIN)
+        admitted = self.admit(raw)
+        identity()
+        return admitted
+
 
 @dataclass(frozen=True)
 class CandidateBundle:
@@ -314,6 +342,7 @@ class CandidateBundle:
             "specification": SPECIFICATION,
             "specification_tree": SPECIFICATION_TREE,
             "verifier": VERIFIER,
+            "verifier_tree": VERIFIER_TREE,
             "source_digest": self.source_digest,
             "bundle_digest": self.bundle_digest,
             "contract_digest": self.contract_digest,
@@ -597,14 +626,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verifier-dir", type=Path, required=True)
     parser.add_argument("--interpreter", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=30)
-    parser.add_argument("bundle", type=Path)
+    parser.add_argument("bundle", type=Path, nargs="?")
+    parser.add_argument("--genesis", action="store_true", help="admit the exact Genesis main declaration")
     parser.add_argument("--compare", type=Path)
     args = parser.parse_args(argv)
+    if args.genesis == (args.bundle is not None) or (args.genesis and args.compare):
+        parser.error("select either --genesis or a bundle path; no comparison in Genesis mode")
     environment = CandidateEnvironment(args.specification_dir, args.verifier_dir,
                                        args.interpreter, args.timeout)
     try:
-        bundle = environment.admit_file(args.bundle)
+        bundle = environment.admit_genesis() if args.genesis else environment.admit_file(args.bundle)
         output = bundle.summary()
+        if args.genesis:
+            output["scope"] = "GENESIS_MAIN_DECLARATION_ADMISSION_ONLY"
+            output["node_ids"] = sorted(node["id"] for node in bundle.document()["node"])
         if args.compare:
             output["comparison"] = bundle.compare(environment.admit_file(args.compare))
         print(json.dumps(output, indent=2, sort_keys=True))

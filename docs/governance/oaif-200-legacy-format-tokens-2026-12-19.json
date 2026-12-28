@@ -3339,17 +3339,41 @@
       "disposition": "OBSERVED_NOT_ACCEPTED",
       "token_class": "UPSTREAM_BAND_BEYOND_THE_PINNED_CANDIDATE",
       "owner": "OAIF 6 Genesis candidate consumer lane; controlled cutover remains the responsibility of the release and consumer authority owner The parallel Genesis branch that adjudicated the same token independently named the owner as: OAIF interface review lane; the band question belongs to the consumer-cutover owner (Milestone B), not to this register -- the same boundary stated from the other side.",
-      "reason": "Named 2026-12-28 by the census after GEN-WP-06/08 landed src/engineering/integration/oaif/edition6_candidate.py, whose :30 binds FORMAT = \"oaif/6.0.0\"; that is the token's only site in this tree (1 occurrence over 1 file, measured, not remembered). The class is the same one already recorded for oaif/3.0.0 and oaif/4.0.0: a real upstream contract identifier that ZARC names without accepting. ZARC's contract authority is unchanged by it -- the module's own docstring states it does not participate in the edition 5 authority, the production runtime, provider negotiation or the release gates, and that no downloads, installs, fallback or cutover occur; it carries upstream bytes only as Git blob identities and lengths in _SPEC_FILES, not as redistributed content, because the edition 6 publication is blocked by OAIF's own edition6/release.json. Upstream verified against the OAIF object store at b78f386513d1b143edf129ffbe020ed0db838687 rather than from memory: the literal occurs in 13 file(s) there, first listed RELEASE_NOTES.md. WHAT THIS ROW DOES NOT CLAIM: that ZARC consumes, adopts, conforms to or has cut over to edition 6; that the candidate module is an acceptance; that the count movement 90 -> 91 is a coverage gain. Retiring the token is not available either, because deleting the observation would erase the only record that this band is named in this tree. GitHub Actions run 52262671807 at the Genesis integration head 0f680d931727f1da19bb6a6ba6f94395686f27ab enumerated this exact new out-of-band token on the hosted consolidated run, which is how the unadjudicated token was detected rather than volunteered.",
+      "reason": "Named 2026-12-28 by the census after GEN-WP-06/08 landed src/engineering/integration/oaif/edition6_candidate.py, whose :30 binds FORMAT = \"oaif/6.0.0\"; that is the token's only PRODUCTION site in this tree. CORRECTION 2026-12-28: this row was authored stating “1 occurrence over 1 file”, which was true when written and is now false as a whole-tree figure -- the census measures 24 occurrences over 2 files, of which 23 are this register's own adjudication text naming the token and 1 is the module binding. The production reading is the one that matters and it is unchanged at one site. The class is the same one already recorded for oaif/3.0.0 and oaif/4.0.0: a real upstream contract identifier that ZARC names without accepting. ZARC's contract authority is unchanged by it -- the module's own docstring states it does not participate in the edition 5 authority, the production runtime, provider negotiation or the release gates, and that no downloads, installs, fallback or cutover occur; it carries upstream bytes only as Git blob identities and lengths in _SPEC_FILES, not as redistributed content, because the edition 6 publication is blocked by OAIF's own edition6/release.json. Upstream verified against the OAIF object store at b78f386513d1b143edf129ffbe020ed0db838687 rather than from memory: the literal occurs in 13 file(s) there, first listed RELEASE_NOTES.md. WHAT THIS ROW DOES NOT CLAIM: that ZARC consumes, adopts, conforms to or has cut over to edition 6; that the candidate module is an acceptance; that the count movement 90 -> 91 is a coverage gain. Retiring the token is not available either, because deleting the observation would erase the only record that this band is named in this tree. GitHub Actions run 52262671807 at the Genesis integration head 0f680d931727f1da19bb6a6ba6f94395686f27ab enumerated this exact new out-of-band token on the hosted consolidated run, which is how the unadjudicated token was detected rather than volunteered.",
       "historical_marker": null,
       "repositories": {
         "zarc-labs/ZARC": {
-          "hit_count": 1,
-          "distinct_files": 1,
+          "hit_count": 24,
+          "distinct_files": 3,
           "sites": [
-            "src/engineering/integration/oaif/edition6_candidate.py:30"
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:149",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3338",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3342",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3359",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3375",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3408",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3432",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3456",
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3480",
+            "src/engineering/integration/oaif/edition6_candidate.py:31",
+            "tests/test_edition6_candidate.py:109",
+            "tests/test_edition6_candidate.py:245",
+            "tests/test_edition6_candidate.py:267",
+            "tests/test_edition6_candidate.py:445",
+            "tests/test_edition6_candidate.py:464",
+            "tests/test_edition6_candidate.py:473",
+            "tests/test_edition6_candidate.py:474",
+            "tests/test_edition6_candidate.py:483",
+            "tests/test_edition6_candidate.py:483",
+            "tests/test_edition6_candidate.py:565",
+            "tests/test_edition6_candidate.py:581",
+            "tests/test_edition6_candidate.py:1548",
+            "tests/test_edition6_candidate.py:1577",
+            "tests/test_edition6_candidate.py:1598"
           ],
           "measured_scope": "Candidate source site observed before this adjudication was published; self-reference in the living register is not a new token.",
-          "re_measured_2026_12_28": "SITES MEASURED 2026-12-28 by this change with engineering.tooling.verification.oaif200_token_census.census() at the consolidated Genesis tip; the token is new to this tree, so there is no earlier pass to preserve. No production token site was edited to obtain this row."
+          "re_measured_2026_12_28": "SITES MEASURED 2026-12-28 by this change with engineering.tooling.verification.oaif200_token_census.census() at the consolidated Genesis tip; the token is new to this tree, so there is no earlier pass to preserve. No production token site was edited to obtain this row.",
+          "re_measured_2026_12_28_after_pr1752": "SITE CORRECTED 2026-12-28 by this change. The row was authored when PR #1752 had not yet landed; #1752 inserted VERIFIER_TREE above the FORMAT binding, moving it from edition6_candidate.py:30 to :31 and adding a second file that names the literal. The superseded reading is kept beside this note rather than deleted: sites_before=[\"src/engineering/integration/oaif/edition6_candidate.py:30\"], hit_count_before=1. No disposition, class or owner changed, and nothing was accepted."
         }
       },
       "token_shape": "bare contract format dialect (the value of a document's `format` field at the contract layer), here bound as a Python constant by an isolated candidate consumer",

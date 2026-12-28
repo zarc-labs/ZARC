@@ -85,3 +85,15 @@ services and platform policies remain authoritative for their admitted uses; con
 offline is not a cutover, and the [controlled transition](https://github.com/zarc-labs/ZARC/issues/1231)
 still requires rights clearance, verified consumer compatibility and rollback before any duplicate
 authoring authority is retired.
+
+## Genesis demonstration edition (2026-12-28)
+
+The Genesis demonstration uses the exact OAIF 6.0.0 candidate from OAIF main, not an edition-five declaration or a relabelled document. Its separate upstream verifier is pinned to the corresponding OAIF-verification main revision. Both exact commit and tree identities and the Genesis declaration's Git blob are checked by `engineering.integration.oaif.edition6_candidate.CandidateEnvironment.admit_genesis`. The edition-five inventory above remains the existing historical consumer surface and does not authorize or participate in the Genesis demonstration. Formal estate-wide authority retirement remains a controlled change; the candidate manifest still has pending publication, rights and review decisions.
+
+From the ZARC checkout, with the two exact main-derived checkouts provisioned separately and the verifier dependencies installed:
+
+```sh
+PYTHONPATH=src python simulation/oaif6_genesis_main.py --specification-dir /path/to/OAIF/edition6 --verifier-dir /path/to/OAIF-verification/edition6 --interpreter /absolute/python
+```
+
+This path admits the exact six-node reference, checks all eight declared mapping boundaries, runs local typed peer and diagnostic socket exchanges, and checks host health replay. It uses synthetic caller-supplied values, not virtual ECU data or actual VSS/KUKSA/uProtocol transport. An actual hosted result is required; native Zephyr/Renode/QEMU execution and independent implementation remain separate. OAIF bundle/contract identities use the `sha256:` prefix; raw file and capture digests are hex and are not interchangeable. No release or product acceptance is inferred.

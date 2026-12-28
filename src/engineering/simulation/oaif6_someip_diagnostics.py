@@ -19,7 +19,7 @@ REQUEST, RESPONSE, ERROR = 0x00, 0x80, 0x81
 REQ = Struct("<B")
 REPLY = Struct("<BBH")
 ERR = Struct("<H")
-PIN = re.compile(r"[0-9a-f]{64}")
+PIN = re.compile(r"sha256:[0-9a-f]{64}")
 ZONES = {"central": 0, "frontLeft": 1, "frontRight": 2, "rearLeft": 3, "rearRight": 4, "cabin": 5}
 HEALTH = {"ready": 0, "degraded": 1, "unavailable": 2}
 
