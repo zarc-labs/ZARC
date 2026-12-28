@@ -62,3 +62,31 @@ class StaticSchedule:
         if type(payload) is not bytes or len(payload) != size:
             raise ValueError('payload size mismatch')
         return payload
+
+
+    def review_cycle(self, cycle, frames):
+        """Reconcile the selected scheduled channels against one cycle's records.
+        
+        No missing or invalid observation is promoted to valid data.
+        """
+        integer(cycle, 0, 63)
+        if type(frames) is not tuple or len(frames) > 256:
+            raise ValueError('bounded cycle observation inventory')
+        expected = {(channel, frame_id) for channel, frame_id, tick in self._expected
+                    if tick == cycle}
+        seen = {}
+        for frame in frames:
+            if type(frame) is not tuple or len(frame) != 4:
+                raise ValueError('invalid cycle frame')
+            channel, frame_id, payload, valid = frame
+            if type(channel) is not str or type(frame_id) is not int or type(valid) is not bool:
+                raise ValueError('invalid observation identity')
+            key = channel, frame_id
+            if key not in expected or key in seen:
+                raise ValueError('unallocated or duplicate cycle frame')
+            seen[key] = self.observe(channel, frame_id, cycle, payload, valid=valid)
+        return tuple({"channel": channel, "frame_id": frame_id,
+                      "status": ("MISSING" if (channel, frame_id) not in seen else
+                                 "INVALID" if seen[channel, frame_id] is None else "OBSERVED"),
+                      "payload": seen.get((channel, frame_id))}
+                     for channel, frame_id in sorted(expected))
