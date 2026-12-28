@@ -175,6 +175,16 @@ TOOLS = {
     "native_evidence": Tool("evidence", "engineering.tooling.evidence.native_evidence", True),
     "execution_ledger": Tool("evidence", "engineering.tooling.evidence.execution_ledger", True),
     "verdict_surface": Tool("evidence", "engineering.tooling.evidence.verdict_surface", True),
+    # The Z-WP14 register binder landed with a real `if __name__ == "__main__":` guard
+    # (wp14_register_binding.py:579-580) but no catalog entry. That depth has no exemption route:
+    # a module directly under `tooling/<domain>/` is command-shaped and must carry an entry
+    # (check_tooling_surface.py:246-249), and tests/test_tooling_layout.py:22-31 compares that
+    # glob against this catalog, so the exclusion register cannot cover it. Registered
+    # `executable=True` because the guard is real, not because the binder measures anything: it
+    # reads source text only, writes no file, and answers "does the register still describe this
+    # checkout" -- never "is the obligation met". Its verdict is `CONSISTENT_WITH_CHECKOUT` or a
+    # non-zero exit; `measurement` and `acceptance` in its own report stay `NOT RUN`.
+    "wp14_register_binding": Tool("evidence", "engineering.tooling.evidence.wp14_register_binding", True),
     "bootstrap_master_task_register": Tool("governance", "engineering.tooling.governance.bootstrap_master_task_register", True),
     "reconcile_master_task_register": Tool("governance", "engineering.tooling.governance.reconcile_master_task_register", True),
     "update_master_task_register": Tool("governance", "engineering.tooling.governance.update_master_task_register", True),

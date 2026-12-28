@@ -64,11 +64,13 @@ paths (MEASURED), so every new module falls inside a package the packaging gate 
 
 ## 2. The fifteen modules this candidate added, and what each one actually does
 
-None of the fifteen is a registered command: `src/engineering/tooling/catalog.py` holds 145 `Tool(`
-entries (MEASURED positive control) and **0** of them name any of these modules (MEASURED per-name
-grep). Documenting a `zarc`/`python -m engineering` verb for any of them would create a dead
-citation, which `tests/test_tooling_catalog_reachability.py:446` (`DocumentedCommandCurrencyTests`)
-exists to refuse. They are libraries, except where noted.
+Fourteen of the fifteen are libraries, not commands. Measured at `3f922db8`, `src/engineering/tooling/catalog.py`
+held 145 `Tool(` entries (MEASURED positive control that the grep counts entries) and **0** of them
+named any of these fifteen modules (MEASURED per-name grep). The one exception is the Z-WP14 binder,
+which arrived guarded-but-unregistered and is registered by this record's companion commit; §2.5
+explains the rule that forced the choice. Documenting a `zarc` verb for any of the other fourteen
+would create a dead citation, which `tests/test_tooling_catalog_reachability.py:446`
+(`DocumentedCommandCurrencyTests`) exists to refuse.
 
 ### 2.1 OAIF Edition 6 (`engineering.integration.oaif`) — installed
 
@@ -123,7 +125,7 @@ build, or turn a report into an execution claim" (`:19-22`) — and `tests/test_
 loads it **by file path** rather than as a package module, which is the proof that it is not part
 of the installed surface.
 
-### 2.5 Tooling (`engineering.tooling.evidence`) — installed module, no command verb
+### 2.5 Tooling (`engineering.tooling.evidence`) — installed module, guarded, registered by this lane
 
 `src/engineering/tooling/evidence/wp14_register_binding.py` (580 lines) is the fail-closed
 structural binder for the two Z-WP14 registers
@@ -135,11 +137,21 @@ the ceiling law (`TIER_CEILING`, `:75`; `TIER_FORBIDDEN_THIS_WAVE = ("LIMIT_BOUN
 "QUALIFIED")`, `:76`). An empty finding list means "the register still describes this checkout",
 never "the obligation is met" (docstring `:20-22`).
 
-Unlike most of its directory, it carries a real `if __name__ == "__main__":` guard (`:579-580`) but
-**no catalog entry**, which makes it an *internal script* in the sense of
-`docs/guides/python-tooling.md`: runnable by module path
-(`python -m engineering.tooling.evidence.wp14_register_binding`), with no promised arguments or
-output stability, and no `zarc` verb. Its report keeps the fail-closed fields failing —
+Unlike most of its directory it arrived with a real `if __name__ == "__main__":` guard
+(`:579-580`) and **no catalog entry**, which is not a state this tree allows: a module directly
+under `src/engineering/tooling/<domain>/` is command-shaped and must carry an entry
+(`src/engineering/tooling/quality/check_tooling_surface.py:246-249`), and
+`tests/test_tooling_layout.py:22-31` compares that glob against the catalog with exactly one named
+helper exempt, so the exclusion register cannot cover it either. Measured at `3f922db8`, of the 141
+modules at that depth, `wp14_register_binding` was the **only** one with no catalog stem (positive
+control: the same comparison over `src/engineering/pipeline/` yields only
+`generate_implementation_register`, which the test exempts by name at `:30`). This lane registered it
+as `zarc evidence wp14-register-binding` (`src/engineering/tooling/catalog.py:185-187`) rather than
+weakening either gate; the flag says only that the guard is real. The binder writes no file —
+MEASURED: zero `open(` calls in the module — so its output-policy footprint is stdout only, and
+`main` exits non-zero unless the verdict is `CONSISTENT_WITH_CHECKOUT` (`:561-577`).
+
+Its report keeps the fail-closed fields failing —
 `measurement: NOT RUN`, `budget_verdict: NOT ASSESSED`, `independent_review: NOT RUN`,
 `review_status: NOT_RECORDED`, `acceptance: NOT RUN`, and
 `performed: {... "sources_executed": 0, "benchmarks_run": 0, "figures_produced": 0}` (`:540-549`).
@@ -178,8 +190,8 @@ The campaign's residue list named four citation sites. Measured at `3f922db8`:
 | citation | site | verdict | evidence |
 | --- | --- | --- | --- |
 | `python -m engineering architecture zonal-deployment-record --write/--check` | `docs/architecture/zonal/README.md:3-4` | **LIVE — not a defect** | `src/engineering/tooling/catalog.py:263` maps `("architecture","zonal-deployment-record") → export_zonal_deployment`; the module is tracked; `tests/test_tooling_catalog_reachability.py:652-656` dispatches the verb through `cli.main` |
-| `python -m engineering verification oaif200-cross-repo-inventory --check/--write` + `generated_by` path | `docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json:47,189` | **DEAD, already on record** | `docs/governance/retired-tooling-citations.json` entries for the verb and for `src/engineering/tooling/verification/oaif200_cross_repo_inventory.py`, retired at `e93bdceb`; the module is absent from `git ls-files` |
-| `python -m engineering verification oaif-format-tokens` | `docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:64` | **DEAD, already on record** | same register, verb entry and path entry for `src/engineering/tooling/verification/oaif_format_tokens.py`, retired at `e93bdceb`; module absent from the tree |
+| `verification oaif200-cross-repo-inventory` (`--check`, `--write`) + its `generated_by` path | `docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json:47,189` | **DEAD, already on record** | `docs/governance/retired-tooling-citations.json` entries for the verb and for `src/engineering/tooling/verification/oaif200_cross_repo_inventory.py`, retired at `e93bdceb`; the module is absent from `git ls-files` |
+| `verification oaif-format-tokens` | `docs/governance/oaif-upstream-dialect-claim-2026-12-23.json:64` | **DEAD, already on record** | same register, verb entry and path entry for `src/engineering/tooling/verification/oaif_format_tokens.py`, retired at `e93bdceb`; module absent from the tree |
 | `oaif6-reference-corpus-census` neighbour | — | **SUPERSEDED NAME, live successor** | the register's `engineering.tooling.oaif5_corpus_census` entry points at `engineering.tooling.verification.oaif6_corpus_census`, which is tracked |
 
 The two dead governance records are **not** edited here, for two reasons. They are derived
