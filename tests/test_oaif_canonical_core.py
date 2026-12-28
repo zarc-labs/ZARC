@@ -1209,5 +1209,23 @@ class AuthorityBoundaryTests(unittest.TestCase):
                             for root in roots), roots)
 
 
+class YamlEmitTests(unittest.TestCase):
+    def test_roundtrip_independent_json_reader(self):
+        import json
+        from engineering.integration.oaif.yaml_subset import dump_yaml, parse_yaml
+        value = {"z": [True, None, -7, "hello # world"], "a": "😀\\n"}
+        output = dump_yaml(value)
+        self.assertEqual(json.loads(output), value)
+        self.assertEqual(parse_yaml(output), value)
+        self.assertEqual(dump_yaml(dict(reversed(list(value.items())))), output)
+
+    def test_outside_dialect_refused(self):
+        from engineering.integration.oaif.yaml_subset import dump_yaml, InvalidContract
+        for bad in (1.25, 2**53, {1: "not a string key"}, "\\ud800".encode().decode("unicode_escape"),
+                    "x" * 1048577):
+            with self.assertRaises(InvalidContract):
+                dump_yaml(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
