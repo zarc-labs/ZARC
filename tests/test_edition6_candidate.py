@@ -274,13 +274,13 @@ def bus_bundle(rows):
 
 
 class RefusalTestCase(unittest.TestCase):
-    def assertRefuses(self, expected_code, fn, *args, **kwargs):
+    def assert_refuses(self, expected_code, fn, *args, **kwargs):
         actual = refuse(fn, *args, **kwargs)
         self.assertEqual(expected_code, actual,
                          f"expected refusal {expected_code!r}, got {actual!r}"
                          + ("" if actual else " (the call did not refuse at all)"))
 
-    def assertAccepts(self, fn, *args, **kwargs):
+    def assert_accepts(self, fn, *args, **kwargs):
         try:
             return fn(*args, **kwargs)
         except ed.CandidateRefusal as exc:
@@ -292,10 +292,10 @@ class RefusalTestCase(unittest.TestCase):
 # ==========================================================================
 class StrictJsonLayerTests(RefusalTestCase):
     def test_duplicate_object_keys_are_refused_not_last_wins(self):
-        self.assertRefuses("DUPLICATE_KEY", ed._read_json, b'{"a": 1, "a": 2}')
-        self.assertRefuses("DUPLICATE_KEY", ed._read_json, b'{"a": {"b": 1, "b": 2}}')
-        self.assertRefuses("DUPLICATE_KEY", ed._read_json, b'{"k": {"a": 1, "a": 2}}')
-        self.assertRefuses("DUPLICATE_KEY", ed._read_json,
+        self.assert_refuses("DUPLICATE_KEY", ed._read_json, b'{"a": 1, "a": 2}')
+        self.assert_refuses("DUPLICATE_KEY", ed._read_json, b'{"a": {"b": 1, "b": 2}}')
+        self.assert_refuses("DUPLICATE_KEY", ed._read_json, b'{"k": {"a": 1, "a": 2}}')
+        self.assert_refuses("DUPLICATE_KEY", ed._read_json,
                            b'{"outer": {"inner": {"x": 1, "x": 2}}}')
 
     def test_unique_object_keys_are_parsed(self):
@@ -304,19 +304,19 @@ class StrictJsonLayerTests(RefusalTestCase):
     def test_nonfinite_float_constants_are_refused(self):
         for token in (b"NaN", b"Infinity", b"-Infinity"):
             with self.subTest(token=token.decode()):
-                self.assertRefuses("NONFINITE", ed._read_json, b'{"a": ' + token + b"}")
+                self.assert_refuses("NONFINITE", ed._read_json, b'{"a": ' + token + b"}")
 
     def test_overflowing_float_literal_is_refused(self):
         # 1e400 exceeds the largest double, so a finite-value guard must fire on it.
-        self.assertRefuses("NONFINITE", ed._read_json, b'{"a": 1e400}')
+        self.assert_refuses("NONFINITE", ed._read_json, b'{"a": 1e400}')
 
     def test_integer_beyond_the_ieee754_safe_range_is_refused(self):
         # Independent expectation: 2**53 is the first integer a double cannot represent
         # exactly, so a "safe integer" contract ends at 2**53 - 1.
-        self.assertAccepts(ed._read_json, b'{"a": %d}' % (2**53 - 1))
-        self.assertRefuses("UNSAFE_INTEGER", ed._read_json, b'{"a": %d}' % (2**53))
-        self.assertRefuses("UNSAFE_INTEGER", ed._read_json, b'{"a": -%d}' % (2**53))
-        self.assertRefuses("UNSAFE_INTEGER", ed._read_json, b'{"a": %d}' % (10**17))
+        self.assert_accepts(ed._read_json, b'{"a": %d}' % (2**53 - 1))
+        self.assert_refuses("UNSAFE_INTEGER", ed._read_json, b'{"a": %d}' % (2**53))
+        self.assert_refuses("UNSAFE_INTEGER", ed._read_json, b'{"a": -%d}' % (2**53))
+        self.assert_refuses("UNSAFE_INTEGER", ed._read_json, b'{"a": %d}' % (10**17))
 
     def test_negative_zero_integer_stays_an_integer(self):
         parsed = ed._read_json(b'{"a": -0}')
@@ -326,23 +326,23 @@ class StrictJsonLayerTests(RefusalTestCase):
     def test_top_level_non_object_documents_are_refused(self):
         for raw in (b"[]", b'[{"a": 1}]', b'"text"', b"5", b"null", b"true"):
             with self.subTest(raw=raw.decode()):
-                self.assertRefuses("DOCUMENT_OBJECT", ed._read_json, raw)
+                self.assert_refuses("DOCUMENT_OBJECT", ed._read_json, raw)
 
     def test_malformed_or_non_utf8_documents_are_refused_as_invalid_json(self):
         for raw in (b"{", b'{"a": }', b'{"a": 1}{"b": 2}', b'{"a": 1,}', b'{"a": "x}',
                     b'{"a": "\xff\xfe"}', b"", b'{"a": 01}'):
             with self.subTest(raw=raw[:16].decode("latin-1")):
-                self.assertRefuses("INVALID_JSON", ed._read_json, raw)
+                self.assert_refuses("INVALID_JSON", ed._read_json, raw)
 
     def test_oversized_document_is_refused_before_parsing(self):
         limit = 4 * 1024 * 1024          # the 4 MiB ceiling the module states in its constants
-        self.assertRefuses("DOCUMENT_LIMIT", ed._read_json,
+        self.assert_refuses("DOCUMENT_LIMIT", ed._read_json,
                            b'{"a": "' + b"x" * limit + b'"}')
         self.assertEqual({"a": ""}, ed._read_json(b'{"a": ""}'))
 
     def test_non_bytes_input_is_refused_rather_than_coerced(self):
-        self.assertRefuses("DOCUMENT_LIMIT", ed._read_json, '{"a": 1}')
-        self.assertRefuses("DOCUMENT_LIMIT", ed._read_json, None)
+        self.assert_refuses("DOCUMENT_LIMIT", ed._read_json, '{"a": 1}')
+        self.assert_refuses("DOCUMENT_LIMIT", ed._read_json, None)
 
     def test_depth_beyond_the_document_limit_is_refused(self):
         def nested(depth):
@@ -351,20 +351,20 @@ class StrictJsonLayerTests(RefusalTestCase):
                 value = [value]
             return json.dumps({"a": value}).encode("utf-8")
 
-        self.assertAccepts(ed._read_json, nested(16))
-        self.assertAccepts(ed._read_json, nested(100))
-        self.assertRefuses("DOCUMENT_LIMIT", ed._read_json, nested(150))
-        self.assertRefuses("DOCUMENT_LIMIT", ed._read_json, nested(400))
+        self.assert_accepts(ed._read_json, nested(16))
+        self.assert_accepts(ed._read_json, nested(100))
+        self.assert_refuses("DOCUMENT_LIMIT", ed._read_json, nested(150))
+        self.assert_refuses("DOCUMENT_LIMIT", ed._read_json, nested(400))
 
     def test_node_count_beyond_the_document_limit_is_refused(self):
-        self.assertAccepts(ed._read_json, json.dumps({"m": list(range(99_000))}).encode())
-        self.assertRefuses("DOCUMENT_LIMIT", ed._read_json,
+        self.assert_accepts(ed._read_json, json.dumps({"m": list(range(99_000))}).encode())
+        self.assert_refuses("DOCUMENT_LIMIT", ed._read_json,
                            json.dumps({"m": list(range(100_001))}).encode())
 
     def test_lone_surrogate_text_is_refused_as_invalid_unicode(self):
         # json.loads accepts the escape; the module's own UTF-8 interchange check must not.
-        self.assertRefuses("INVALID_UNICODE", ed._read_json, b'{"a": "\\ud800"}')
-        self.assertAccepts(ed._read_json, b'{"a": "\\ud83d\\ude00"}')
+        self.assert_refuses("INVALID_UNICODE", ed._read_json, b'{"a": "\\ud800"}')
+        self.assert_accepts(ed._read_json, b'{"a": "\\ud83d\\ude00"}')
 
     def test_float_underflow_is_not_detected_recorded_finding(self):
         # FINDING F-1: the finite guard admits a literal that underflows to zero, so a
@@ -397,11 +397,11 @@ class ArtifactPinTests(RefusalTestCase):
         payload = b"0123456789"
         path.write_bytes(payload)
         self.assertEqual(payload, ed._read_file(path, len(payload)))
-        self.assertRefuses("ARTIFACT_LIMIT", ed._read_file, path, len(payload) - 1)
+        self.assert_refuses("ARTIFACT_LIMIT", ed._read_file, path, len(payload) - 1)
 
     def test_read_file_refuses_a_missing_path_and_a_directory(self):
-        self.assertRefuses("ARTIFACT_UNAVAILABLE", ed._read_file, self.dir / "absent.json", 16)
-        self.assertRefuses("ARTIFACT_UNAVAILABLE", ed._read_file, self.dir, 16)
+        self.assert_refuses("ARTIFACT_UNAVAILABLE", ed._read_file, self.dir / "absent.json", 16)
+        self.assert_refuses("ARTIFACT_UNAVAILABLE", ed._read_file, self.dir, 16)
 
     def test_pin_accepts_only_content_matching_the_declared_blob_identity(self):
         content = b'{"publication": "blocked"}'
@@ -415,14 +415,14 @@ class ArtifactPinTests(RefusalTestCase):
         self.assertEqual(len(original), len(tampered))
         path = self.dir / "tampered.json"
         path.write_bytes(tampered)
-        self.assertRefuses("PIN_MISMATCH", ed._pin_bytes, path,
+        self.assert_refuses("PIN_MISMATCH", ed._pin_bytes, path,
                            (git_blob_id(original), len(original)))
 
     def test_pin_refuses_a_wrong_declared_length_for_correct_content(self):
         content = b"same bytes"
         path = self.dir / "sized.json"
         path.write_bytes(content)
-        self.assertRefuses("PIN_MISMATCH", ed._pin_bytes, path,
+        self.assert_refuses("PIN_MISMATCH", ed._pin_bytes, path,
                            (git_blob_id(content), len(content) + 1))
 
     def test_pin_is_not_satisfiable_by_a_content_only_hash(self):
@@ -432,7 +432,7 @@ class ArtifactPinTests(RefusalTestCase):
         path = self.dir / "short.json"
         path.write_bytes(content)
         self.assertNotEqual(git_blob_id(content), hashlib.sha1(content).hexdigest())
-        self.assertRefuses("PIN_MISMATCH", ed._pin_bytes, path,
+        self.assert_refuses("PIN_MISMATCH", ed._pin_bytes, path,
                            (hashlib.sha1(content).hexdigest(), len(content)))
 
     def test_pin_names_the_offending_file_in_the_refusal_detail(self):
@@ -474,26 +474,26 @@ class EnvironmentGateTests(RefusalTestCase):
                     b'{"format": "6.0.0"}', b'{"format": "oaif/6.0.0-beta"}',
                     b'{"format": "oaif/6.0.0 "}', b'{}'):
             with self.subTest(doc=doc.decode("latin-1")):
-                self.assertRefuses("EDITION_REFUSED", env.admit, doc)
+                self.assert_refuses("EDITION_REFUSED", env.admit, doc)
 
     def test_malformed_json_is_refused_before_the_edition_gate(self):
         env = ed.CandidateEnvironment(self.dir / "no-spec", self.dir / "no-verifier",
                                       self.dir / "no-interpreter", 30)
-        self.assertRefuses("INVALID_JSON", env.admit, b'{"format": ')
-        self.assertRefuses("DUPLICATE_KEY", env.admit,
+        self.assert_refuses("INVALID_JSON", env.admit, b'{"format": ')
+        self.assert_refuses("DUPLICATE_KEY", env.admit,
                            b'{"format": "oaif/6.0.0", "format": "oaif/6.0.0"}')
 
     def test_interpreter_must_be_an_absolute_existing_file(self):
         for bad in ("python3", self.dir / "missing-python.exe", self.dir):
             with self.subTest(interpreter=str(bad).replace(str(self.dir), "<tmp>")):
                 env = self.checkout.environment(interpreter=bad)
-                self.assertRefuses("VERIFIER_INTERPRETER", env.admit, self.ed6)
+                self.assert_refuses("VERIFIER_INTERPRETER", env.admit, self.ed6)
 
     def test_timeout_outside_the_supported_window_is_refused(self):
         for bad in (0, 121, -5, True, "30", None, 1.0):
             with self.subTest(timeout=repr(bad)):
                 env = self.checkout.environment(timeout=bad)
-                self.assertRefuses("VERIFIER_TIMEOUT_CONFIGURATION", env.admit, self.ed6)
+                self.assert_refuses("VERIFIER_TIMEOUT_CONFIGURATION", env.admit, self.ed6)
 
     def test_timeout_window_edges_pass_the_configuration_gate(self):
         # 1 and 120 are the window edges; past the gate the next failure must be the missing
@@ -506,7 +506,7 @@ class EnvironmentGateTests(RefusalTestCase):
 
     def test_admit_file_refuses_an_absent_bundle_before_anything_else(self):
         env = self.checkout.environment()
-        self.assertRefuses("ARTIFACT_UNAVAILABLE", env.admit_file, self.dir / "absent.json")
+        self.assert_refuses("ARTIFACT_UNAVAILABLE", env.admit_file, self.dir / "absent.json")
 
     def test_artifacts_gate_accepts_a_blocked_publication_declaration(self):
         first, second = self.checkout.patchers()
@@ -543,7 +543,7 @@ class EnvironmentGateTests(RefusalTestCase):
                 checkout = Checkout(self.dir, name=f"case-{label}", release=blob)
                 first, second = checkout.patchers()
                 with first, second:
-                    self.assertRefuses("AUTHORITY_DRIFT", checkout.environment()._artifacts)
+                    self.assert_refuses("AUTHORITY_DRIFT", checkout.environment()._artifacts)
 
     def test_unverifiable_artifacts_stop_admission_without_spawning_anything(self):
         # Real pin table, real `_pin_bytes`: the upstream blobs cannot be reproduced here.
@@ -553,9 +553,9 @@ class EnvironmentGateTests(RefusalTestCase):
         verifier.mkdir()
         env = ed.CandidateEnvironment(spec, verifier, pathlib.Path(sys.executable), 30)
         with mock.patch.object(subprocess, "run") as spy:
-            self.assertRefuses("ARTIFACT_UNAVAILABLE", env.admit, self.ed6)
+            self.assert_refuses("ARTIFACT_UNAVAILABLE", env.admit, self.ed6)
             spec.joinpath("bundle.schema.json").write_bytes(b'{"type": "object"}')
-            self.assertRefuses("PIN_MISMATCH", env.admit, self.ed6)
+            self.assert_refuses("PIN_MISMATCH", env.admit, self.ed6)
             self.assertFalse(spy.called, "a verifier ran without verified artifacts")
 
     def test_real_worker_refuses_when_dependency_pins_are_unmet(self):
@@ -668,19 +668,19 @@ class VerifierResponseTests(RefusalTestCase):
             self.assertNotIn(name, passed)
 
     def test_digest_that_does_not_match_the_canonical_bytes_is_refused(self):
-        self.assertRefuses("CANONICAL_MISMATCH", self.admit,
+        self.assert_refuses("CANONICAL_MISMATCH", self.admit,
                            self.FakeProcess(self.response(digest=sha256_digest(b"other"))))
 
     def test_canonical_bytes_that_change_the_document_are_refused(self):
         moved = {**self.doc, "contract": {**self.doc["contract"], "version": "2"}}
         bundle_bytes, _ = self.canonical(moved)
-        self.assertRefuses("CANONICAL_MISMATCH", self.admit,
+        self.assert_refuses("CANONICAL_MISMATCH", self.admit,
                            self.FakeProcess(self.response(moved, bundle=base64.b64encode(
                                bundle_bytes).decode("ascii"))))
 
     def test_contract_bytes_that_are_not_the_document_contract_are_refused(self):
         _, contract_bytes = self.canonical(contract={"id": "other"})
-        self.assertRefuses("CANONICAL_MISMATCH", self.admit,
+        self.assert_refuses("CANONICAL_MISMATCH", self.admit,
                            self.FakeProcess(self.response(
                                contract=base64.b64encode(contract_bytes).decode("ascii"))))
 
@@ -700,31 +700,31 @@ class VerifierResponseTests(RefusalTestCase):
         }
         for label, (fake,) in cases.items():
             with self.subTest(case=label):
-                self.assertRefuses("VERIFIER_OUTPUT", self.admit, fake)
+                self.assert_refuses("VERIFIER_OUTPUT", self.admit, fake)
 
     def test_duplicate_keys_in_the_verifier_response_are_refused(self):
-        self.assertRefuses("DUPLICATE_KEY", self.admit,
+        self.assert_refuses("DUPLICATE_KEY", self.admit,
                            self.FakeProcess(stdout=b'{"bundle": "e30=", "bundle": "e30="}'))
 
     def test_declared_worker_error_codes_are_propagated_as_refusals(self):
         for code in ("VERIFIER_DEPENDENCY_PIN", "VERIFIER_DEPENDENCY_UNAVAILABLE",
                      "SEMANTIC_REFUSAL"):
             with self.subTest(code=code):
-                self.assertRefuses(code, self.admit, self.FakeProcess({"error": code}))
+                self.assert_refuses(code, self.admit, self.FakeProcess({"error": code}))
 
     def test_nonzero_verifier_exit_is_refused_as_failure(self):
-        self.assertRefuses("VERIFIER_FAILURE", self.admit,
+        self.assert_refuses("VERIFIER_FAILURE", self.admit,
                            self.FakeProcess(self.response(), returncode=1))
 
     def test_verifier_timeout_and_launch_failure_are_distinct_codes(self):
-        self.assertRefuses("VERIFIER_TIMEOUT", self.admit,
+        self.assert_refuses("VERIFIER_TIMEOUT", self.admit,
                            self.FakeProcess(error=subprocess.TimeoutExpired("v", 1)))
-        self.assertRefuses("VERIFIER_UNAVAILABLE", self.admit,
+        self.assert_refuses("VERIFIER_UNAVAILABLE", self.admit,
                            self.FakeProcess(error=OSError("cannot exec")))
 
     def test_oversized_verifier_output_is_refused(self):
         ceiling = 12 * 4 * 1024 * 1024         # twelve document ceilings
-        self.assertRefuses("VERIFIER_OUTPUT_LIMIT", self.admit,
+        self.assert_refuses("VERIFIER_OUTPUT_LIMIT", self.admit,
                            self.FakeProcess(stdout=b"x" * (ceiling + 1)))
 
     def test_colliding_padded_mapping_selectors_are_refused(self):
@@ -733,7 +733,7 @@ class VerifierResponseTests(RefusalTestCase):
         doc = {**self.doc, "mapping": [
             {"target": "CAN", "edition": "1", "selector": "0:005:012"},
             {"target": "CAN", "edition": "1", "selector": "0:5:12"}]}
-        self.assertRefuses("COLLISION", self.admit, self.FakeProcess(self.response(doc)),
+        self.assert_refuses("COLLISION", self.admit, self.FakeProcess(self.response(doc)),
                            json.dumps(doc).encode("utf-8"))
 
     def test_distinct_mapping_selectors_do_not_collide(self):
@@ -755,7 +755,7 @@ class VerifierResponseTests(RefusalTestCase):
         # directly (edition6_candidate.py:277), so a row missing one of them surfaces as a
         # raw KeyError instead of a refusal code.
         doc = {**self.doc, "mapping": [{"target": "CAN", "edition": "1"}]}
-        self.assertRefuses("MAPPING_INVALID", self.admit, self.FakeProcess(self.response(doc)),
+        self.assert_refuses("MAPPING_INVALID", self.admit, self.FakeProcess(self.response(doc)),
                            json.dumps(doc).encode("utf-8"))
 
 
@@ -790,7 +790,7 @@ class BundleReportTests(RefusalTestCase):
         contract_raw = json.dumps(refused["contract"], sort_keys=True).encode("utf-8")
         env = ed.CandidateEnvironment(pathlib.Path("absent-spec"), pathlib.Path("absent-verifier"),
                                       pathlib.Path(sys.executable), 30)
-        self.assertRefuses("EDITION_REFUSED", env.admit, raw)
+        self.assert_refuses("EDITION_REFUSED", env.admit, raw)
         wrapped = ed.CandidateBundle(raw, contract_raw, sha256_digest(raw))
         summary = wrapped.summary()
         self.assertEqual("CANDIDATE_ADMITTED", summary["status"])
@@ -827,13 +827,13 @@ class BundleReportTests(RefusalTestCase):
         self.assertEqual(len(self.bundle.contract()["members"]), self.bundle.summary()["members"])
 
     def test_unknown_member_is_refused_by_name(self):
-        self.assertRefuses("UNKNOWN_MEMBER", self.bundle.member, "not-a-member")
+        self.assert_refuses("UNKNOWN_MEMBER", self.bundle.member, "not-a-member")
         self.assertEqual("speed", self.bundle.member("speed")["name"])
 
     def test_declared_types_are_namespaced_and_bare_names_are_refused(self):
-        self.assertRefuses("UNKNOWN_TYPE", self.bundle.validate_value, "speed", 12)
-        self.assertAccepts(self.bundle.validate_value, "@speed", 12)
-        self.assertRefuses("UNKNOWN_TYPE", self.bundle.validate_value, "@nosuch", 1)
+        self.assert_refuses("UNKNOWN_TYPE", self.bundle.validate_value, "speed", 12)
+        self.assert_accepts(self.bundle.validate_value, "@speed", 12)
+        self.assert_refuses("UNKNOWN_TYPE", self.bundle.validate_value, "@nosuch", 1)
 
     def test_reports_carry_no_adoption_or_conformance_claim(self):
         for label, report in (("summary", self.bundle.summary()),
@@ -891,11 +891,11 @@ class TypeKernelTests(RefusalTestCase):
         self.validate = self.bundle.validate_value
 
     def test_booleans_are_never_integers_and_integers_never_booleans(self):
-        self.assertRefuses("BOOL_VALUE", self.validate, "bool", 1)
-        self.assertRefuses("BOOL_VALUE", self.validate, "bool", "true")
-        self.assertAccepts(self.validate, "bool", True)
-        self.assertRefuses("INTEGER_VALUE", self.validate, "uint8", True)
-        self.assertRefuses("INTEGER_VALUE", self.validate, "int64", False)
+        self.assert_refuses("BOOL_VALUE", self.validate, "bool", 1)
+        self.assert_refuses("BOOL_VALUE", self.validate, "bool", "true")
+        self.assert_accepts(self.validate, "bool", True)
+        self.assert_refuses("INTEGER_VALUE", self.validate, "uint8", True)
+        self.assert_refuses("INTEGER_VALUE", self.validate, "int64", False)
 
     def test_integer_widths_are_enforced_from_their_own_bit_widths(self):
         edges = {
@@ -909,20 +909,20 @@ class TypeKernelTests(RefusalTestCase):
         }
         for name, (low_ok, high_ok, high_bad, low_bad) in edges.items():
             with self.subTest(type=name):
-                self.assertAccepts(self.validate, name, low_ok)
-                self.assertAccepts(self.validate, name, high_ok)
-                self.assertRefuses("INTEGER_VALUE", self.validate, name, high_bad)
-                self.assertRefuses("INTEGER_VALUE", self.validate, name, low_bad)
-                self.assertRefuses("INTEGER_VALUE", self.validate, name, "5")
+                self.assert_accepts(self.validate, name, low_ok)
+                self.assert_accepts(self.validate, name, high_ok)
+                self.assert_refuses("INTEGER_VALUE", self.validate, name, high_bad)
+                self.assert_refuses("INTEGER_VALUE", self.validate, name, low_bad)
+                self.assert_refuses("INTEGER_VALUE", self.validate, name, "5")
 
     def test_timestamp_and_duration_are_signed_64_bit(self):
         for name in ("timestamp", "duration"):
             with self.subTest(type=name):
-                self.assertAccepts(self.validate, name, -1)
-                self.assertAccepts(self.validate, name, 2**63 - 1)
-                self.assertRefuses("INTEGER_VALUE", self.validate, name, 2**63)
-                self.assertRefuses("INTEGER_VALUE", self.validate, name, -2**63 - 1)
-                self.assertRefuses("INTEGER_VALUE", self.validate, name, 1.5)
+                self.assert_accepts(self.validate, name, -1)
+                self.assert_accepts(self.validate, name, 2**63 - 1)
+                self.assert_refuses("INTEGER_VALUE", self.validate, name, 2**63)
+                self.assert_refuses("INTEGER_VALUE", self.validate, name, -2**63 - 1)
+                self.assert_refuses("INTEGER_VALUE", self.validate, name, 1.5)
 
     def test_float_types_reject_nonfinite_values_bools_and_text(self):
         for name in ("float16", "float32", "float64"):
@@ -930,112 +930,112 @@ class TypeKernelTests(RefusalTestCase):
                 for bad in (float("nan"), float("inf"), float("-inf"), Decimal("Infinity"),
                             Decimal("NaN"), Decimal("-Infinity"), True, False, "1.5", [1]):
                     with self.subTest(value=repr(bad)):
-                        self.assertRefuses("FLOAT_VALUE", self.validate, name, bad)
+                        self.assert_refuses("FLOAT_VALUE", self.validate, name, bad)
 
     def test_float_type_bound_is_the_binary_format_maximum(self):
         maxima = {"float16": 65504, "float32": Decimal("3.402823466e38"),
                   "float64": Decimal("1.7976931348623157e308")}
         for name, maximum in maxima.items():
             with self.subTest(type=name):
-                self.assertAccepts(self.validate, name, maximum)
-                self.assertRefuses("FLOAT_VALUE", self.validate, name, maximum * 10)
-                self.assertAccepts(self.validate, name, 0)
+                self.assert_accepts(self.validate, name, maximum)
+                self.assert_refuses("FLOAT_VALUE", self.validate, name, maximum * 10)
+                self.assert_accepts(self.validate, name, 0)
 
     def test_absurdly_large_integers_are_refused_before_string_conversion(self):
-        self.assertRefuses("FLOAT_VALUE", self.validate, "float64", 10**5000)
+        self.assert_refuses("FLOAT_VALUE", self.validate, "float64", 10**5000)
 
     def test_string_and_bytes_kinds_are_not_interchangeable(self):
-        self.assertAccepts(self.validate, "string", "ok")
-        self.assertRefuses("STRING_VALUE", self.validate, "string", b"ok")
-        self.assertRefuses("STRING_VALUE", self.validate, "string", 5)
-        self.assertAccepts(self.validate, "bytes", b"ok")
-        self.assertRefuses("BYTES_VALUE", self.validate, "bytes", "ok")
-        self.assertRefuses("BYTES_VALUE", self.validate, "bytes", bytearray(b"ok"))
+        self.assert_accepts(self.validate, "string", "ok")
+        self.assert_refuses("STRING_VALUE", self.validate, "string", b"ok")
+        self.assert_refuses("STRING_VALUE", self.validate, "string", 5)
+        self.assert_accepts(self.validate, "bytes", b"ok")
+        self.assert_refuses("BYTES_VALUE", self.validate, "bytes", "ok")
+        self.assert_refuses("BYTES_VALUE", self.validate, "bytes", bytearray(b"ok"))
 
     def test_void_accepts_only_none(self):
-        self.assertAccepts(self.validate, "void", None)
+        self.assert_accepts(self.validate, "void", None)
         for value in (0, "", b"", [], {}, False):
             with self.subTest(value=repr(value)):
-                self.assertRefuses("VOID_VALUE", self.validate, "void", value)
+                self.assert_refuses("VOID_VALUE", self.validate, "void", value)
 
     def test_enum_codes_must_be_declared_symbols(self):
         for code in (0, 1, 7):
-            self.assertAccepts(self.validate, "@mode", code)
+            self.assert_accepts(self.validate, "@mode", code)
         for code in (2, 6, 8, 255):            # representable, but not declared
             with self.subTest(code=code):
-                self.assertRefuses("SYMBOL_VALUE", self.validate, "@mode", code)
+                self.assert_refuses("SYMBOL_VALUE", self.validate, "@mode", code)
         for code in (-1, 256, "off", True):     # not even a uint8
             with self.subTest(code=repr(code)):
-                self.assertRefuses("INTEGER_VALUE", self.validate, "@mode", code)
+                self.assert_refuses("INTEGER_VALUE", self.validate, "@mode", code)
 
     def test_flags_admit_only_subsets_of_declared_bits(self):
         for bits in (0, 1, 2, 4, 3, 5, 6, 7):
-            self.assertAccepts(self.validate, "@flg", bits)
+            self.assert_accepts(self.validate, "@flg", bits)
         for bits in (8, 16, 8 + 1, 255):
             with self.subTest(bits=bits):
-                self.assertRefuses("SYMBOL_VALUE", self.validate, "@flg", bits)
+                self.assert_refuses("SYMBOL_VALUE", self.validate, "@flg", bits)
         for bits in (-1, 256, True, "1"):
             with self.subTest(bits=repr(bits)):
-                self.assertRefuses("INTEGER_VALUE", self.validate, "@flg", bits)
+                self.assert_refuses("INTEGER_VALUE", self.validate, "@flg", bits)
 
     def test_records_require_mandatory_fields_and_reject_extras(self):
-        self.assertAccepts(self.validate, "@rec", {"a": 1})
-        self.assertAccepts(self.validate, "@rec", {"a": 1, "b": "x"})
+        self.assert_accepts(self.validate, "@rec", {"a": 1})
+        self.assert_accepts(self.validate, "@rec", {"a": 1, "b": "x"})
         for bad, code in (({}, "RECORD_FIELDS"), ({"a": 1, "z": 2}, "RECORD_FIELDS"),
                           ({"b": "x"}, "RECORD_FIELDS"), ([["a", 1]], "RECORD_VALUE"),
                           (("a", 1), "RECORD_VALUE"), (None, "RECORD_VALUE"),
                           ({"a": 256}, "INTEGER_VALUE")):
             with self.subTest(value=repr(bad)):
-                self.assertRefuses(code, self.validate, "@rec", bad)
+                self.assert_refuses(code, self.validate, "@rec", bad)
 
     def test_variants_are_exactly_one_declared_tag(self):
-        self.assertAccepts(self.validate, "@var", {"i": -5})
-        self.assertAccepts(self.validate, "@var", {"s": "text"})
+        self.assert_accepts(self.validate, "@var", {"i": -5})
+        self.assert_accepts(self.validate, "@var", {"s": "text"})
         for bad, code in (({}, "VARIANT_VALUE"), ({"i": 1, "s": "x"}, "VARIANT_VALUE"),
                           ([("i", 1)], "VARIANT_VALUE"), ("i", "VARIANT_VALUE"),
                           ({"d": 1}, "VARIANT_TAG"), ({"i": "x"}, "INTEGER_VALUE")):
             with self.subTest(value=repr(bad)):
-                self.assertRefuses(code, self.validate, "@var", bad)
+                self.assert_refuses(code, self.validate, "@var", bad)
 
     def test_optional_accepts_none_or_exactly_one_element(self):
-        self.assertAccepts(self.validate, "@opt", None)
-        self.assertAccepts(self.validate, "@opt", 5)
-        self.assertRefuses("INTEGER_VALUE", self.validate, "@opt", 65536)
-        self.assertRefuses("INTEGER_VALUE", self.validate, "@opt", True)
+        self.assert_accepts(self.validate, "@opt", None)
+        self.assert_accepts(self.validate, "@opt", 5)
+        self.assert_refuses("INTEGER_VALUE", self.validate, "@opt", 65536)
+        self.assert_refuses("INTEGER_VALUE", self.validate, "@opt", True)
 
     def test_array_is_exact_length_and_sequence_is_bounded(self):
-        self.assertAccepts(self.validate, "@arr3", [1, 2, 3])
-        self.assertAccepts(self.validate, "@seq4", [])
-        self.assertAccepts(self.validate, "@seq4", [1, 2, 3, 4])
+        self.assert_accepts(self.validate, "@arr3", [1, 2, 3])
+        self.assert_accepts(self.validate, "@seq4", [])
+        self.assert_accepts(self.validate, "@seq4", [1, 2, 3, 4])
         for bad, code in (([1, 2], "SEQUENCE_BOUND"), ([1, 2, 3, 4], "SEQUENCE_BOUND"),
                           ((1, 2), "SEQUENCE_VALUE"), ("12", "SEQUENCE_VALUE"),
                           ([1, 2, 256], "INTEGER_VALUE"), ([1, 2, 3, 4, 5], "SEQUENCE_BOUND")):
             with self.subTest(value=repr(bad)):
-                self.assertRefuses(code, self.validate, "@arr3", bad)
+                self.assert_refuses(code, self.validate, "@arr3", bad)
 
     def test_tensor_length_is_the_product_of_the_declared_shape(self):
-        self.assertAccepts(self.validate, "@ten", [1] * 6)
+        self.assert_accepts(self.validate, "@ten", [1] * 6)
         for size in (0, 5, 7, 2 * 3 + 1):
             with self.subTest(size=size):
-                self.assertRefuses("SEQUENCE_BOUND", self.validate, "@ten", [1] * size)
-        self.assertRefuses("INTEGER_VALUE", self.validate, "@ten", [1] * 5 + [2**20])
+                self.assert_refuses("SEQUENCE_BOUND", self.validate, "@ten", [1] * size)
+        self.assert_refuses("INTEGER_VALUE", self.validate, "@ten", [1] * 5 + [2**20])
 
     def test_maps_are_bounded_and_typed_on_both_sides(self):
-        self.assertAccepts(self.validate, "@mp", {})
-        self.assertAccepts(self.validate, "@mp", {1: 2, 3: 4})
-        self.assertRefuses("MAP_BOUND", self.validate, "@mp", {1: 2, 3: 4, 5: 6})
-        self.assertRefuses("INTEGER_VALUE", self.validate, "@mp", {"a": 2})
-        self.assertRefuses("INTEGER_VALUE", self.validate, "@mp", {1: 32768})
-        self.assertRefuses("MAP_BOUND", self.validate, "@mp", [(1, 2)])
+        self.assert_accepts(self.validate, "@mp", {})
+        self.assert_accepts(self.validate, "@mp", {1: 2, 3: 4})
+        self.assert_refuses("MAP_BOUND", self.validate, "@mp", {1: 2, 3: 4, 5: 6})
+        self.assert_refuses("INTEGER_VALUE", self.validate, "@mp", {"a": 2})
+        self.assert_refuses("INTEGER_VALUE", self.validate, "@mp", {1: 32768})
+        self.assert_refuses("MAP_BOUND", self.validate, "@mp", [(1, 2)])
 
     def test_opaque_is_bytes_up_to_its_bound(self):
-        self.assertAccepts(self.validate, "@opq", b"abcd")
-        self.assertRefuses("OPAQUE_BOUND", self.validate, "@opq", b"abcde")
-        self.assertRefuses("BYTES_VALUE", self.validate, "@opq", "abcd")
+        self.assert_accepts(self.validate, "@opq", b"abcd")
+        self.assert_refuses("OPAQUE_BOUND", self.validate, "@opq", b"abcde")
+        self.assert_refuses("BYTES_VALUE", self.validate, "@opq", "abcd")
 
     def test_unknown_type_kinds_are_refused_not_assumed_scalar(self):
-        self.assertRefuses("TYPE_UNSUPPORTED", self.validate, "@weird", 1)
-        self.assertRefuses("UNKNOWN_TYPE", self.validate, "@nope", 1)
+        self.assert_refuses("TYPE_UNSUPPORTED", self.validate, "@weird", 1)
+        self.assert_refuses("UNKNOWN_TYPE", self.validate, "@nope", 1)
 
     def test_recursive_nesting_past_the_depth_ceiling_is_refused(self):
         def nest(depth):
@@ -1044,19 +1044,19 @@ class TypeKernelTests(RefusalTestCase):
                 value = {"next": value}
             return value
 
-        self.assertAccepts(self.validate, "@node", nest(8))
-        self.assertAccepts(self.validate, "@node", nest(120))
-        self.assertRefuses("VALUE_LIMIT", self.validate, "@node", nest(150))
-        self.assertRefuses("VALUE_LIMIT", self.validate, "@node", nest(300))
+        self.assert_accepts(self.validate, "@node", nest(8))
+        self.assert_accepts(self.validate, "@node", nest(120))
+        self.assert_refuses("VALUE_LIMIT", self.validate, "@node", nest(150))
+        self.assert_refuses("VALUE_LIMIT", self.validate, "@node", nest(300))
 
     def test_visit_budget_refuses_a_sequence_wider_than_the_document_limit(self):
         # "wide" declares a bound far past the module's node budget, so the budget must bite.
-        self.assertRefuses("VALUE_LIMIT", self.validate, "@wide", [1] * 200_000)
+        self.assert_refuses("VALUE_LIMIT", self.validate, "@wide", [1] * 200_000)
 
     def test_budget_is_per_call_and_not_shared_between_calls(self):
         first = refuse(self.validate, "@wide", [1] * 200_000)
         self.assertEqual("VALUE_LIMIT", first)
-        self.assertAccepts(self.validate, "@seq4", [1, 2, 3, 4])
+        self.assert_accepts(self.validate, "@seq4", [1, 2, 3, 4])
 
 
 # ==========================================================================
@@ -1067,70 +1067,70 @@ class MemberContractTests(RefusalTestCase):
         self.bundle = make_bundle()
 
     def test_read_and_write_purposes_follow_the_declared_access(self):
-        self.assertAccepts(self.bundle.validate_member_value, "speed", 12,
+        self.assert_accepts(self.bundle.validate_member_value, "speed", 12,
                            purpose="read", quality="good")
-        self.assertRefuses("MEMBER_ACCESS", self.bundle.validate_member_value, "speed", 12,
+        self.assert_refuses("MEMBER_ACCESS", self.bundle.validate_member_value, "speed", 12,
                            purpose="write", quality="good")
-        self.assertAccepts(self.bundle.validate_member_value, "temp", -40, purpose="write")
-        self.assertRefuses("MEMBER_ACCESS", self.bundle.validate_member_value, "temp", -40,
+        self.assert_accepts(self.bundle.validate_member_value, "temp", -40, purpose="write")
+        self.assert_refuses("MEMBER_ACCESS", self.bundle.validate_member_value, "temp", -40,
                            purpose="read")
         for purpose in ("read", "write"):
             with self.subTest(purpose=purpose):
-                self.assertAccepts(self.bundle.validate_member_value, "rw", 5, purpose=purpose)
+                self.assert_accepts(self.bundle.validate_member_value, "rw", 5, purpose=purpose)
 
     def test_purposes_outside_the_declared_set_are_refused(self):
         for purpose in ("publish", "call", "invoke", "", None, "READ", "Read"):
             with self.subTest(purpose=repr(purpose)):
-                self.assertRefuses("MEMBER_ACCESS", self.bundle.validate_member_value, "rw", 5,
+                self.assert_refuses("MEMBER_ACCESS", self.bundle.validate_member_value, "rw", 5,
                                    purpose=purpose)
 
     def test_payload_and_result_purposes_are_kind_specific(self):
-        self.assertAccepts(self.bundle.validate_member_value, "mode", 1, purpose="payload",
+        self.assert_accepts(self.bundle.validate_member_value, "mode", 1, purpose="payload",
                            quality="good")
-        self.assertRefuses("MEMBER_ACCESS", self.bundle.validate_member_value, "rw", 5,
+        self.assert_refuses("MEMBER_ACCESS", self.bundle.validate_member_value, "rw", 5,
                            purpose="payload")
-        self.assertAccepts(self.bundle.validate_member_value, "op", "x", purpose="result")
-        self.assertRefuses("MEMBER_ACCESS", self.bundle.validate_member_value, "rw", 5,
+        self.assert_accepts(self.bundle.validate_member_value, "op", "x", purpose="result")
+        self.assert_refuses("MEMBER_ACCESS", self.bundle.validate_member_value, "rw", 5,
                            purpose="result")
-        self.assertRefuses("MEMBER_ACCESS", self.bundle.validate_member_value, "stream1", [1],
+        self.assert_refuses("MEMBER_ACCESS", self.bundle.validate_member_value, "stream1", [1],
                            purpose="read")
 
     def test_quality_declaring_members_must_state_quality_when_read(self):
-        self.assertRefuses("QUALITY", self.bundle.validate_member_value, "mode", 1,
+        self.assert_refuses("QUALITY", self.bundle.validate_member_value, "mode", 1,
                            purpose="payload")
-        self.assertRefuses("QUALITY", self.bundle.validate_member_value, "mode", 1,
+        self.assert_refuses("QUALITY", self.bundle.validate_member_value, "mode", 1,
                            purpose="payload", quality="stale")
-        self.assertRefuses("QUALITY", self.bundle.validate_member_value, "speed", 12,
+        self.assert_refuses("QUALITY", self.bundle.validate_member_value, "speed", 12,
                            purpose="read")
-        self.assertRefuses("QUALITY", self.bundle.validate_member_value, "speed", 12,
+        self.assert_refuses("QUALITY", self.bundle.validate_member_value, "speed", 12,
                            purpose="read", quality="bogus")
 
     def test_quality_of_a_member_that_declares_none_is_still_checked_when_offered(self):
-        self.assertRefuses("QUALITY", self.bundle.validate_member_value, "flag", True,
+        self.assert_refuses("QUALITY", self.bundle.validate_member_value, "flag", True,
                            purpose="write", quality="unspecified")
-        self.assertAccepts(self.bundle.validate_member_value, "flag", True, purpose="write")
+        self.assert_accepts(self.bundle.validate_member_value, "flag", True, purpose="write")
 
     def test_ranges_are_checked_on_the_declared_scale(self):
-        self.assertAccepts(self.bundle.validate_member_value, "rw", 0, purpose="read")
-        self.assertAccepts(self.bundle.validate_member_value, "rw", 1000, purpose="read")
+        self.assert_accepts(self.bundle.validate_member_value, "rw", 0, purpose="read")
+        self.assert_accepts(self.bundle.validate_member_value, "rw", 1000, purpose="read")
         for bad in (1001, -1, 2**16 - 1):
             with self.subTest(value=bad):
                 actual = refuse(self.bundle.validate_member_value, "rw", bad, purpose="read")
                 self.assertIn(actual, {"RANGE", "INTEGER_VALUE"}, f"got {actual!r}")
-        self.assertRefuses("RANGE", self.bundle.validate_member_value, "f32", 1000.5,
+        self.assert_refuses("RANGE", self.bundle.validate_member_value, "f32", 1000.5,
                            purpose="read")
-        self.assertRefuses("RANGE", self.bundle.validate_member_value, "f32", Decimal("1000.5"),
+        self.assert_refuses("RANGE", self.bundle.validate_member_value, "f32", Decimal("1000.5"),
                            purpose="read")
-        self.assertAccepts(self.bundle.validate_member_value, "f32", Decimal("999.5"),
+        self.assert_accepts(self.bundle.validate_member_value, "f32", Decimal("999.5"),
                            purpose="read")
 
     def test_wrong_typed_values_report_the_type_code_before_the_range_code(self):
-        self.assertRefuses("INTEGER_VALUE", self.bundle.validate_member_value, "rw", "abc",
+        self.assert_refuses("INTEGER_VALUE", self.bundle.validate_member_value, "rw", "abc",
                            purpose="read")
 
     def test_operation_signature_is_exact_on_both_phases(self):
-        self.assertAccepts(self.bundle.validate_call, "op", {"a": {"a": 1}})
-        self.assertAccepts(self.bundle.validate_call, "op", {"e": 3}, phase="errors")
+        self.assert_accepts(self.bundle.validate_call, "op", {"a": {"a": 1}})
+        self.assert_accepts(self.bundle.validate_call, "op", {"e": 3}, phase="errors")
         for fields, phase, code in (
             ({"a": 1}, "inputs", "RECORD_VALUE"),
             ({"a": {"a": 1, "z": 2}}, "inputs", "RECORD_FIELDS"),
@@ -1141,18 +1141,18 @@ class MemberContractTests(RefusalTestCase):
             ("e", "errors", "RECORD_VALUE"),
         ):
             with self.subTest(fields=repr(fields), phase=phase):
-                self.assertRefuses(code, self.bundle.validate_call, "op", fields, phase=phase)
+                self.assert_refuses(code, self.bundle.validate_call, "op", fields, phase=phase)
 
     def test_non_operation_members_and_unknown_phases_are_refused(self):
-        self.assertRefuses("CALL_SIGNATURE", self.bundle.validate_call, "speed", {})
-        self.assertRefuses("CALL_SIGNATURE", self.bundle.validate_call, "op", {},
+        self.assert_refuses("CALL_SIGNATURE", self.bundle.validate_call, "speed", {})
+        self.assert_refuses("CALL_SIGNATURE", self.bundle.validate_call, "op", {},
                            phase="outputs")
-        self.assertRefuses("CALL_SIGNATURE", self.bundle.validate_call, "op", {}, phase=None)
-        self.assertRefuses("UNKNOWN_MEMBER", self.bundle.validate_call, "ghost", {})
+        self.assert_refuses("CALL_SIGNATURE", self.bundle.validate_call, "op", {}, phase=None)
+        self.assert_refuses("UNKNOWN_MEMBER", self.bundle.validate_call, "ghost", {})
 
     def test_oneway_operations_have_no_error_phase(self):
-        self.assertRefuses("ONEWAY", self.bundle.validate_call, "ping", {}, phase="errors")
-        self.assertAccepts(self.bundle.validate_call, "ping", {})
+        self.assert_refuses("ONEWAY", self.bundle.validate_call, "ping", {}, phase="errors")
+        self.assert_accepts(self.bundle.validate_call, "ping", {})
 
 
 # ==========================================================================
@@ -1177,14 +1177,20 @@ class MappingAndCompareTests(RefusalTestCase):
         for target, edition, selector in (("CAN", "3", "1:2:3"), ("CAN", "1", "9:9:9"),
                                           ("KUKSA", "1", "0:5:12")):
             with self.subTest(target=target, edition=edition):
-                self.assertRefuses("MAPPING_UNRESOLVED", self.bus.mapping, target, edition,
+                self.assert_refuses("MAPPING_UNRESOLVED", self.bus.mapping, target, edition,
                                    selector)
 
     def test_malformed_bus_selectors_are_refused(self):
         for selector in ("", "a:b:c", "1:2", "1:2:3:4", "-1:2:3", "1:2:", "1.5:2:3", " 1:2:3",
                          "0:5:0x12"):
             with self.subTest(selector=selector):
-                self.assertRefuses("SELECTOR", self.bus.mapping, "CAN", "1", selector)
+                self.assert_refuses("SELECTOR", self.bus.mapping, "CAN", "1", selector)
+
+    def test_malformed_bus_selector_describes_frame_bit_width(self):
+        with self.assertRaises(ed.CandidateRefusal) as error:
+            ed._selector("CAN", "1:2")
+        self.assertEqual(error.exception.code, "SELECTOR")
+        self.assertIn("frame:bit:width", error.exception.detail)
 
     def test_selector_normalization_applies_only_to_bus_targets(self):
         self.assertEqual("Vehicle.Speed", ed._selector("VSS", "Vehicle.Speed"))
@@ -1197,7 +1203,7 @@ class MappingAndCompareTests(RefusalTestCase):
         duplicated = bus_bundle([
             {"target": "CAN", "edition": "1", "selector": "0:5:12", "role": "a"},
             {"target": "CAN", "edition": "1", "selector": "0:05:012", "role": "b"}])
-        self.assertRefuses("MAPPING_UNRESOLVED", duplicated.mapping, "CAN", "1", "0:5:12")
+        self.assert_refuses("MAPPING_UNRESOLVED", duplicated.mapping, "CAN", "1", "0:5:12")
 
     def test_inverse_requests_never_handed_back_a_forward_row(self):
         # FINDING F-4: `inverse` is an allow/deny switch on hard-coded identifiers
@@ -1274,7 +1280,7 @@ class MappingAndCompareTests(RefusalTestCase):
 
     def test_comparison_across_contract_ids_is_refused(self):
         other = make_bundle(contract={**contract_document(), "id": "different.id"})
-        self.assertRefuses("IDENTITY", self.bundle.compare, other)
+        self.assert_refuses("IDENTITY", self.bundle.compare, other)
 
     def test_comparison_report_carries_no_affirmative_claim(self):
         assert_no_affirmative_claim(self, self.bundle.compare(make_bundle()))
@@ -1329,8 +1335,8 @@ class FixedPointTests(RefusalTestCase):
     def test_fixed_conversion_refuses_types_that_are_not_fixed(self):
         for name in ("@mode", "uint16", "@nosuch", "@rec"):
             with self.subTest(name=name):
-                self.assertRefuses("FIXED_TYPE", self.bundle.fixed_physical, name, 1)
-                self.assertRefuses("FIXED_TYPE", self.bundle.fixed_raw, name, Fraction(1))
+                self.assert_refuses("FIXED_TYPE", self.bundle.fixed_physical, name, 1)
+                self.assert_refuses("FIXED_TYPE", self.bundle.fixed_raw, name, Fraction(1))
 
     def test_negative_offset_is_applied_in_both_directions(self):
         self.assertEqual(Fraction(-40), self.bundle.fixed_physical("@temp", 0))
@@ -1345,8 +1351,8 @@ class FixedPointTests(RefusalTestCase):
         self.assertEqual(sorted(physicals), physicals)
 
     def test_rounding_reject_refuses_unrepresentable_physical_values(self):
-        self.assertRefuses("FIXED_FRACTION", self.bundle.fixed_raw, "@speed", Fraction(123, 7))
-        self.assertRefuses("FIXED_FRACTION", self.bundle.fixed_raw, "@speed", Decimal("1.05"))
+        self.assert_refuses("FIXED_FRACTION", self.bundle.fixed_raw, "@speed", Fraction(123, 7))
+        self.assert_refuses("FIXED_FRACTION", self.bundle.fixed_raw, "@speed", Decimal("1.05"))
         self.assertEqual(15, self.bundle.fixed_raw("@speed", Decimal("1.5")))
 
     def test_rounding_nearest_lands_on_the_closest_representable_raw(self):
@@ -1370,18 +1376,18 @@ class FixedPointTests(RefusalTestCase):
                                      Fraction(request))
 
     def test_storage_width_is_enforced_after_rounding(self):
-        self.assertRefuses("INTEGER_VALUE", self.bundle.fixed_raw, "@temp", Fraction(10**6))
-        self.assertRefuses("INTEGER_VALUE", self.bundle.fixed_raw, "@speed", Fraction(-10**6))
+        self.assert_refuses("INTEGER_VALUE", self.bundle.fixed_raw, "@temp", Fraction(10**6))
+        self.assert_refuses("INTEGER_VALUE", self.bundle.fixed_raw, "@speed", Fraction(-10**6))
 
     def test_non_numeric_physical_inputs_are_refused_not_coerced(self):
         for value in (True, False, "1.5", None, [], {}, b"1", Fraction, 1 + 0j, object()):
             with self.subTest(value=type(value).__name__):
-                self.assertRefuses("FIXED_VALUE", self.bundle.fixed_raw, "@speed", value)
+                self.assert_refuses("FIXED_VALUE", self.bundle.fixed_raw, "@speed", value)
 
     def test_unconvertible_rationals_are_refused_rather_than_raising(self):
         for value in (Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")):
             with self.subTest(value=str(value)):
-                self.assertRefuses("FIXED_VALUE", self.bundle.fixed_raw, "@speed", value)
+                self.assert_refuses("FIXED_VALUE", self.bundle.fixed_raw, "@speed", value)
 
 
 class WireCodecTests(RefusalTestCase):
@@ -1442,60 +1448,60 @@ class WireCodecTests(RefusalTestCase):
         self.assertFalse(self.decode("flag", b"\x00"))
         for raw in (b"\x02", b"\xff", b"\x80"):
             with self.subTest(raw=raw):
-                self.assertRefuses("WIRE_BOOL", self.bundle.decode_scalar, "flag", raw,
+                self.assert_refuses("WIRE_BOOL", self.bundle.decode_scalar, "flag", raw,
                                    purpose="read")
         for raw in (b"", b"\x01\x00"):
             with self.subTest(raw=raw):
-                self.assertRefuses("WIRE_SIZE", self.bundle.decode_scalar, "flag", raw,
+                self.assert_refuses("WIRE_SIZE", self.bundle.decode_scalar, "flag", raw,
                                    purpose="read")
 
     def test_wrong_wire_length_is_refused(self):
         for raw in (b"", b"\x01", b"\x01\x02\x03", b"\x01" * 5):
             with self.subTest(size=len(raw)):
-                self.assertRefuses("WIRE_SIZE", self.bundle.decode_scalar, "rw", raw,
+                self.assert_refuses("WIRE_SIZE", self.bundle.decode_scalar, "rw", raw,
                                    purpose="read")
 
     def test_non_bytes_wire_input_is_refused(self):
         for raw in ("ab", [1], None, bytearray(b"\x01\x00"), memoryview(b"\x01\x00")):
             with self.subTest(raw=repr(raw)):
-                self.assertRefuses("WIRE_SIZE", self.bundle.decode_scalar, "rw", raw,
+                self.assert_refuses("WIRE_SIZE", self.bundle.decode_scalar, "rw", raw,
                                    purpose="read")
 
     def test_types_without_a_scalar_codec_are_refused_not_framed(self):
-        self.assertRefuses("WIRE_UNSUPPORTED", self.bundle.encode_scalar, "text", "hi",
+        self.assert_refuses("WIRE_UNSUPPORTED", self.bundle.encode_scalar, "text", "hi",
                            purpose="read")
-        self.assertRefuses("WIRE_UNSUPPORTED", self.bundle.encode_scalar, "noWire", 1,
+        self.assert_refuses("WIRE_UNSUPPORTED", self.bundle.encode_scalar, "noWire", 1,
                            purpose="read")
-        self.assertRefuses("WIRE_UNSUPPORTED", self.bundle._scalar_codec,
+        self.assert_refuses("WIRE_UNSUPPORTED", self.bundle._scalar_codec,
                            self.bundle.member("stream1"))
-        self.assertRefuses("WIRE_UNSUPPORTED", self.bundle.decode_scalar, "text", b"abcd",
+        self.assert_refuses("WIRE_UNSUPPORTED", self.bundle.decode_scalar, "text", b"abcd",
                            purpose="read")
 
     def test_declared_max_bytes_below_the_codec_width_is_refused(self):
-        self.assertRefuses("WIRE_SIZE", self.bundle.encode_scalar, "tight", 1, purpose="read")
-        self.assertRefuses("WIRE_SIZE", self.bundle._scalar_codec,
+        self.assert_refuses("WIRE_SIZE", self.bundle.encode_scalar, "tight", 1, purpose="read")
+        self.assert_refuses("WIRE_SIZE", self.bundle._scalar_codec,
                            self.bundle.member("tight"))
 
     def test_unsupported_type_kinds_are_refused_before_packing(self):
-        self.assertRefuses("TYPE_UNSUPPORTED", self.bundle.encode_scalar, "weird", 1,
+        self.assert_refuses("TYPE_UNSUPPORTED", self.bundle.encode_scalar, "weird", 1,
                            purpose="read")
 
     def test_validation_runs_before_encoding(self):
-        self.assertRefuses("RANGE", self.bundle.encode_scalar, "rw", 1001, purpose="read")
-        self.assertRefuses("INTEGER_VALUE", self.bundle.encode_scalar, "rw", 70000,
+        self.assert_refuses("RANGE", self.bundle.encode_scalar, "rw", 1001, purpose="read")
+        self.assert_refuses("INTEGER_VALUE", self.bundle.encode_scalar, "rw", 70000,
                            purpose="read")
-        self.assertRefuses("MEMBER_ACCESS", self.bundle.encode_scalar, "temp", 0, purpose="read")
-        self.assertRefuses("QUALITY", self.bundle.encode_scalar, "speed", 1, purpose="read")
-        self.assertRefuses("UNKNOWN_MEMBER", self.bundle.encode_scalar, "ghost", 1,
+        self.assert_refuses("MEMBER_ACCESS", self.bundle.encode_scalar, "temp", 0, purpose="read")
+        self.assert_refuses("QUALITY", self.bundle.encode_scalar, "speed", 1, purpose="read")
+        self.assert_refuses("UNKNOWN_MEMBER", self.bundle.encode_scalar, "ghost", 1,
                            purpose="read")
 
     def test_post_rounding_range_is_checked(self):
         # 65490 is inside @f16's declared range, but the nearest binary16 value above it is
         # 65504, which is outside. The encoder must refuse rather than emit an out-of-range
         # encoding.
-        self.assertRefuses("RANGE", self.bundle.encode_scalar, "f16", 65490, purpose="read")
+        self.assert_refuses("RANGE", self.bundle.encode_scalar, "f16", 65490, purpose="read")
         self.assertLess(65490, 65500)
-        self.assertAccepts(self.bundle.encode_scalar, "f16", 65000, purpose="read")
+        self.assert_accepts(self.bundle.encode_scalar, "f16", 65000, purpose="read")
 
     def test_float_members_widen_integers_finding_f2(self):
         # FINDING F-2: the encoder calls float() on the value

@@ -571,7 +571,7 @@ def _selector(target: str, selector: str) -> str:
         parts = selector.split(":")
         _require(len(parts) == 3 and all(re.fullmatch(r"[0-9]+", p) for p in parts),
                  "SELECTOR",
-                 f"selector {selector!r} has {len(parts)} parts; expected bus:frame:message as 3 numeric parts")
+                 f"selector {selector!r} has {len(parts)} parts; expected frame:bit:width as 3 numeric parts")
         return ":".join(part.lstrip("0") or "0" for part in parts)
     return selector
 
