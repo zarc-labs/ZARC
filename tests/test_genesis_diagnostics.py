@@ -572,7 +572,8 @@ class RoundFindingTests(unittest.TestCase):
         self.assertEqual(out["rounds"], [{"sequence": 1, "unavailable_zones": [],
                                           "failed_ack_zones": [], "all_zones_observed": True,
                                           "reported_warning": False,
-                                          "evidence": {"artifact": "capture_report",
+                                          "evidence": {
+                                                       "artifact": "capture_report",
                                                        "pointer": "/rounds/0"}}])
 
 
