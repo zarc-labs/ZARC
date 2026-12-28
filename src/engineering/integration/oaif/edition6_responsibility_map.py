@@ -35,7 +35,7 @@ import json
 import pathlib
 import re
 
-REPO = pathlib.Path(__file__).resolve().parents[3]
+REPO = pathlib.Path(__file__).resolve().parents[4]
 SCHEMA_PATH = (REPO / "src" / "engineering" / "integration" / "oaif" / "contract"
                / "edition6" / "bundle.schema.json")
 
