@@ -29,6 +29,15 @@ def manifest_pin(directory, expected):
     need(re.fullmatch(r"[a-f0-9]{64}", expected)
          and hashlib.sha256(path.read_bytes()).hexdigest() == expected,
          "image inventory identity mismatch")
+    pins = {}
+    for line in path.read_text(encoding="ascii").splitlines():
+        match = re.fullmatch(r"([a-f0-9]{64})  ([a-z0-9./_-]+)", line)
+        need(match is not None, "invalid image inventory entry")
+        sha, name = match.groups()
+        need(name not in pins, "duplicate inventory entry")
+        pins[name] = sha
+    need(bool(pins), "empty image inventory")
+    return pins
 
 
 def read_observation(path):
@@ -133,10 +142,10 @@ def main():
              and args.session_script.stat().st_size <= 128*1024
              and hashlib.sha256(args.session_script.read_bytes()).hexdigest()==args.session_script_sha256,
              "operator-pinned session implementation required")
-        manifest_pin(args.baseline_artifacts,args.baseline_manifest_sha256)
-        manifest_pin(args.candidate_artifacts,args.candidate_manifest_sha256)
-        need(args.baseline_manifest_sha256 != args.candidate_manifest_sha256,
-             "candidate must have a different image inventory")
+        baseline = manifest_pin(args.baseline_artifacts,args.baseline_manifest_sha256)
+        candidate = manifest_pin(args.candidate_artifacts,args.candidate_manifest_sha256)
+        need(set(baseline) == set(candidate) and any(baseline[name] != candidate[name] for name in baseline),
+             "candidate must change at least one actual image digest")
         args.output.mkdir(mode=0o700)
         slots=[run_slot(args,"baseline",args.baseline_source,args.baseline_artifacts,args.output)]
         if slots[-1]["status"] != "HEALTH_OBSERVED":
