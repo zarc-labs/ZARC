@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from engineering.tooling.verification.check_release_evidence import ROLES, inspect_evidence, unique_object
+from engineering.tooling.verification import check_release_evidence
+from engineering.tooling.verification.check_release_evidence import ROLES, inspect_evidence
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
@@ -79,7 +80,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
 
     def test_duplicate_keys(self):
         with self.assertRaises(ValueError):
-            json.loads('{"schema":1,"schema":1}', object_pairs_hook=unique_object)
+            json.loads('{"schema":1,"schema":1}',
+                     object_pairs_hook=check_release_evidence.strict_object)
 
 
 if __name__ == "__main__":

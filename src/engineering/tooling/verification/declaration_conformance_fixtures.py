@@ -9,6 +9,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from engineering.tooling.verification.source_quality import strict_object
+
 # `jsonschema` is a CI verification-environment package, not a declared install
 # requirement of `zarc-engineering` (pyproject.toml declares no runtime
 # dependencies; see the same posture recorded in engineering/oaif2/validate.py).
@@ -33,15 +35,6 @@ PROFILES = {
 }
 
 
-def _pairs(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate JSON key")
-        result[key] = value
-    return result
-
-
 def _constant(value):
     raise ValueError("nonfinite JSON constant: " + value)
 
@@ -54,7 +47,7 @@ def _read_pinned(path, pin):
         raw = stream.read(LIMIT + 1)
     if not raw or len(raw) > LIMIT or hashlib.sha256(raw).hexdigest() != pin:
         raise ValueError("input length or fingerprint mismatch")
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs,
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object,
                       parse_constant=_constant)
 
 

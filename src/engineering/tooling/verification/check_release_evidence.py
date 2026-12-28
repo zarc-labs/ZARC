@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
+from engineering.tooling.verification.source_quality import strict_object
+
 ROLES = (
     "scope", "requirements_approval", "architecture_approval", "risk_dispositions",
     "build_provenance", "native_configuration", "artifact_inventory", "dependency_inventory",
@@ -30,14 +32,6 @@ SEMANTIC_REVIEW = {
 def require(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        require(key not in result, "duplicate JSON key")
-        result[key] = value
-    return result
 
 
 def artifact_digest(root, name):
@@ -111,7 +105,7 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--revision", required=True)
     args = parser.parse_args()
-    manifest = json.loads(args.manifest.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"), object_pairs_hook=strict_object)
     result = inspect_evidence(args.root, manifest, args.revision)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["inventory"] == "MATCH" else 1

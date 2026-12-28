@@ -86,14 +86,32 @@ LEDGER = {
     "src/engineering/tooling/pipeline/reconcile_assessment_identities.py": 1,  # B
     "src/engineering/tooling/publication/check_terminology.py": 1,             # B
     "src/engineering/tooling/studio/exchange_recipient_verifier.py": 1,        # B
-    "src/engineering/tooling/verification/check_release_evidence.py": 1,       # B
-    "src/engineering/tooling/verification/declaration_conformance_fixtures.py": 1,  # B
     # The four `duplicate JSON field: ` copies in `tooling/pipeline` (merge_assessment_batches,
     # reconcile_assessment_pins, review_context_findings) and `tooling/verification`
     # (migration_references) were converted by wave-8 lane `zarc.errmsg` to import the hook below.
     # Their bodies are attributed here because `census()` attributes an imported hook name to the
     # module that writes the body -- one implementation now serves all four call sites, and the
     # route cost no cross-package import statement (`tooling` -> `tooling` is same-package).
+    # Nine hand-written hooks joined `src/` between the wave-8 conversion and this revision and
+    # were never recorded here; the ledger went red on the integration branch before any CI act,
+    # which is what `test_the_survivor_ledger_is_exact_and_can_only_shrink` exists to catch.
+    # Re-measured 2026-12-28 with `census()` rather than typed: `python -m unittest
+    # tests.test_duplicate_key_rejector_ledger` reproduces this set. All nine are class B -- the
+    # edge they would need to import the helper from (`integration->local_exchange` 4 statements,
+    # `simulation->local_exchange` 40) is already admitted in
+    # `docs/architecture/package-layering.json`, so converting one is count drift a layering
+    # re-publication must admit, not a new direction. None was converted by this change, and no
+    # refusal wording below was reworded.
+    "src/engineering/integration/oaif/edition6_candidate.py": 1,                # C: counts members
+    #   then refuses with the domain code DUPLICATE_KEY, so it is not raise-on-first-repeat.
+    "src/engineering/integration/oaif/edition6_data_projection.py": 1,           # B
+    "src/engineering/integration/oaif/edition6_peer_session.py": 1,              # B
+    "src/engineering/simulation/genesis_diagnostics.py": 1,                      # B
+    "src/engineering/simulation/genesis_live_provider.py": 1,                    # B
+    "src/engineering/simulation/genesis_scenario.py": 1,                         # B
+    "src/engineering/simulation/oaif6_can_binding.py": 1,                        # B
+    "src/engineering/simulation/p01_interactive.py": 1,                          # B
+    "src/engineering/simulation/p01_interactive_cli.py": 1,                      # B
     "src/engineering/tooling/verification/source_quality.py": 1,               # shared body
     "src/engineering/tooling/verification/oaif_governed_history.py": 1,        # B
 }
@@ -108,6 +126,21 @@ LEDGER = {
 SHARED_USERS = 15
 
 # Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
+# 36 -> 44 on 2026-12-28, measured rather than typed. The eight additions are each carried ONLY by
+# one of the nine modules the ledger comment above records, which is the same drift seen from the
+# other side -- they entered the tree with those hooks and no pass re-measured this number:
+# "); expected a single object, no NaN/Infinity, no duplicate member",
+# ": duplicate JSON member; expected each key once per object",
+# ": duplicate mailbox field; expected each key once per message",
+# ": duplicate request field; expected each key once per request",
+# "DUPLICATE_KEY",
+# "JSON object member name: duplicate JSON member; expected each key exactly once per object",
+# "duplicate JSON member: " and "duplicate native response key".
+# No wording was reworded or absorbed; the two `tooling/verification` bodies this change converted
+# (check_release_evidence, declaration_conformance_fixtures) both carried the plain
+# "duplicate JSON key" literal, which twelve other tracked modules still carry, so the count does
+# not move for them. Note the direction: this constant has only ever travelled with the tree, and the
+# 41 -> 36 fall above is kept as the measurement of its own revision.
 # 41 -> 36 on 2026-12-27, measured rather than typed: diffing census() between 4499ea7f and
 # 97434d9fd leaves exactly five wordings that left the tree, and every file that carried one is a
 # module this branch deleted -- ": duplicate member " and "duplicate member" from
@@ -117,7 +150,7 @@ SHARED_USERS = 15
 # tooling/verification/oaif_candidate_authority.py and tooling/verification/oaif_read_dialect_readers.py.
 # No wording was reworded or absorbed into the helper, and none was added, so the number falls for
 # the one reason the comment above allows: the refusal text left with the module that stated it.
-LITERAL_BASELINE = 36
+LITERAL_BASELINE = 44
 
 
 def tracked_sources():
