@@ -1,5 +1,6 @@
 """WP05 coordinator contract tests (native subprocess execution is not exercised)."""
 # SPDX-License-Identifier: Apache-2.0
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -273,6 +274,78 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(one["native_execution"], "NOT RUN")
         with self.assertRaises(ValueError):
             verify_logical_replay(config("qemu-native", {}), [])
+
+
+
+@unittest.skipUnless(os.name == "posix", "native Genesis uses POSIX paths")
+class GenesisNetworkLiveTests(unittest.TestCase):
+    def test_explicit_capabilities_and_typed_gpio_admission(self):
+        from engineering.simulation.genesis_live_provider import MODE, command
+        info = negotiate(MODE, ["start", "stop", "pause", "resume", "native_stimulus"])
+        self.assertEqual(info["pause_resume_scope"], "RENODE_ONLY_DISPATCH")
+        for denied in ("step", "cross_provider_sync", "physical_timing", "inject_fault", "run_batch"):
+            with self.assertRaises(ValueError):
+                negotiate(MODE, [denied])
+        self.assertEqual(command("native_stimulus", {
+            "node_id": "front-left", "port": "button", "value": True}),
+            {"action": "set-button", "zone": "front-left", "pressed": True})
+        for arguments in (
+            {"node_id": "hpc", "port": "button", "value": True},
+            {"node_id": "front-left", "port": "button", "value": 1},
+            {"node_id": "front-left", "port": "led", "value": True},
+            {"node_id": "front-left", "port": "button", "value": True, "extra": 0},
+        ):
+            with self.assertRaises(ValueError):
+                command("native_stimulus", arguments)
+
+    def test_configuration_and_fresh_reset_without_native_execution(self):
+        from engineering.simulation.genesis_live_provider import MODE
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = dict(source_root=str(root/"source"), source_commit="a"*40,
+                         artifacts=str(root/"artifacts"), manifest_sha256="b"*64,
+                         output=str(root/"first"), renode=str(root/"renode"),
+                         renode_sha256="c"*64, qemu=str(root/"qemu"),
+                         qemu_sha256="d"*64, bridge="br0", renode_tap="tap0",
+                         qemu_tap="tap1", lifetime_seconds=60)
+            manager = ProviderCoordinator()
+            first = manager.configure("genesis", config(MODE, value, ["start"]))
+            self.assertEqual(first["state"], "CONFIGURED")
+            self.assertEqual(first["time"]["domain"], "INDEPENDENT_PROVIDER_CLOCKS")
+            self.assertIsNone(first["time"]["value"])
+            self.assertEqual(first["provider"]["provider_observation"]["node_ids"],
+                             ["hpc", "front-left", "front-right", "rear-left", "rear-right", "cabin"])
+            self.assertEqual(first["acceptance"], "NOT RUN")
+            with self.assertRaises(ValueError):
+                manager.operate("genesis", "reset", {"output": str(root/"first")})
+            second = manager.operate("genesis", "reset", {"output": str(root/"second")})
+            self.assertNotEqual(first["identity"]["run_id"], second["identity"]["run_id"])
+            self.assertEqual(second["provider"]["provider_observation"]["output"], str(root/"second"))
+            manager.close()
+            manager.remove("genesis")
+
+    def test_dispatch_does_not_invent_pause_or_observation(self):
+        from engineering.simulation.genesis_live_provider import GenesisLiveSession
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = dict(source_root=str(root/"source"), source_commit="a"*40,
+                         artifacts=str(root/"artifacts"), manifest_sha256="b"*64,
+                         output=str(root/"out"), renode=str(root/"renode"),
+                         renode_sha256="c"*64, qemu=str(root/"qemu"),
+                         qemu_sha256="d"*64, bridge="br0", renode_tap="tap0",
+                         qemu_tap="tap1", lifetime_seconds=60)
+            session = GenesisLiveSession(value)
+            session.state = "RUNNING"
+            with patch.object(session, "_send", return_value={
+                    "state": "DISPATCHED_NOT_OBSERVED", "action": "pause-renode"}) as send:
+                result = session.operate("pause", {})
+            send.assert_called_once_with({"action": "pause-renode"})
+            self.assertEqual(result["state"], "RUNNING")
+            self.assertEqual(result["provider_observation"]["observation_quality"],
+                             "DISPATCH_OR_LIVENESS_ONLY")
+            self.assertEqual(result["provider_observation"]["oaif_wire_interoperability"],
+                             "NOT ESTABLISHED")
+            self.assertIsNone(result["provider_observation"]["capture"])
 
 
 if __name__ == "__main__":
