@@ -2558,11 +2558,11 @@
       "id": "R11-negative",
       "locators": [
         {
-          "line": 433,
+          "line": 436,
           "path": "src/engineering/integration/oaif/model.py"
         }
       ],
-      "reason": "No ZARC reader parses conformance/semantic-cases.json: its top level is a JSON array the pinned read dialect refuses (tests/test_oaif_canonical_core.py:108 names the file among the array documents). The equivalent obligation (ValueDocument, src/engineering/integration/oaif/model.py:433) is implemented and tested against ZARC's own fixtures, which is not a replay of this row's published verdict REFUSE. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "No ZARC reader parses conformance/semantic-cases.json: its top level is a JSON array the pinned read dialect refuses (tests/test_oaif_canonical_core.py:108 names the file among the array documents). The equivalent obligation (ValueDocument, src/engineering/integration/oaif/model.py:436) is implemented and tested against ZARC's own fixtures, which is not a replay of this row's published verdict REFUSE. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UPSTREAM-ONLY-GOVERNANCE",
@@ -2570,11 +2570,11 @@
       "id": "R11-positive",
       "locators": [
         {
-          "line": 433,
+          "line": 436,
           "path": "src/engineering/integration/oaif/model.py"
         }
       ],
-      "reason": "No ZARC reader parses conformance/semantic-cases.json: its top level is a JSON array the pinned read dialect refuses (tests/test_oaif_canonical_core.py:108 names the file among the array documents). The equivalent obligation (ValueDocument, src/engineering/integration/oaif/model.py:433) is implemented and tested against ZARC's own fixtures, which is not a replay of this row's published verdict ACCEPT. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
+      "reason": "No ZARC reader parses conformance/semantic-cases.json: its top level is a JSON array the pinned read dialect refuses (tests/test_oaif_canonical_core.py:108 names the file among the array documents). The equivalent obligation (ValueDocument, src/engineering/integration/oaif/model.py:436) is implemented and tested against ZARC's own fixtures, which is not a replay of this row's published verdict ACCEPT. the row's bytes are digest-pinned in src/engineering/integration/oaif/authority.json and hash-verified by authority.verify_corpus (src/engineering/integration/oaif/authority.py:440), which is a byte fact and never a verdict."
     },
     {
       "disposition": "UNSUPPORTED",
