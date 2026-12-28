@@ -370,6 +370,16 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_corpus_dispositions.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_corpus_recount.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_coverage_measurement_gate.py": {
       "aggregate_only": 0,
       "specialized": 1,
@@ -1123,6 +1133,51 @@
     "tests/test_workflow_triggers.py": {
       "aggregate_only": 0,
       "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_wp04_evolution.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp04_input_rigor.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp04_unit_range.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp13_evolution_cases.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp13_export_reimport.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp13_extensions.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp13_matrix_gate.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp13_semantic_cases.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp13_session_replay.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
       "suites": 1
     },
     "tests/test_wp_completion_register.py": {
@@ -3424,6 +3479,12 @@
     "tests/test_configuration_snapshot.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_corpus_dispositions.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_corpus_recount.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_coverage_measurement_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-offline-review-gates.yml (unittest-discover)"
@@ -3930,6 +3991,33 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-distribution-packaging.yml (module)"
     ],
+    "tests/test_wp04_evolution.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp04_input_rigor.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp04_unit_range.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp13_evolution_cases.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp13_export_reimport.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp13_extensions.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp13_matrix_gate.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp13_semantic_cases.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_wp13_session_replay.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_wp_completion_register.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3943,11 +4031,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 639,
-    "suites_only_in_aggregate_campaign": 251,
-    "suites_under_tests": 593,
+    "suites": 650,
+    "suites_only_in_aggregate_campaign": 262,
+    "suites_under_tests": 604,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 271
+    "suites_with_one_executor": 282
   },
   "uncovered_unexempt": []
 }
