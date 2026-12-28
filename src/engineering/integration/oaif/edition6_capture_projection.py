@@ -133,6 +133,13 @@ def studio_observation(raw, capture_sha256, bundle, contract_sha256, inspect_cap
             and re.fullmatch(r"sha256:[0-9a-f]{64}", contract_sha256)
             and bundle.contract_digest == contract_sha256):
         raise ValueError("Genesis contract pin mismatch")
+    # The bundle pin is what makes "the unit here is the one upstream declared" checkable a month
+    # from now. Reading it with a fallback would let a stub bundle produce a Studio record that looks
+    # attributable and is not, so it is required in the same shape as the contract pin.
+    bundle_sha256 = getattr(bundle, "bundle_digest", None)
+    if not (isinstance(bundle_sha256, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", bundle_sha256)):
+        raise ValueError("the admitted bundle carries no sha256 digest pin; a Studio record that"
+                         " cannot name which bundle declared this unit and meaning is refused")
     if not (isinstance(run_id, str) and IDENTITY.fullmatch(run_id)
             and isinstance(source_id, str) and IDENTITY.fullmatch(source_id)
             and run_id != source_id):
@@ -203,6 +210,7 @@ def studio_observation(raw, capture_sha256, bundle, contract_sha256, inspect_cap
                           "led": zone.get("led"), "unit": "1", "meaning": "zone-button-state",
                            "declarative_basis": "CAPTURE_CODEC_ONLY_NOT_A_CONTRACT_MEMBER",
                            "sequence": sequence, "epoch": epoch, "clock": clock,
+                           "source_id": source_id, "run_id": run_id,
                            "provenance": provenance})
         zone_rows.extend(zones)
         if not row["all_zones_observed"]:
@@ -219,7 +227,10 @@ def studio_observation(raw, capture_sha256, bundle, contract_sha256, inspect_cap
                        "meaning": declaration["meaning"], "epoch": epoch, "clock": clock,
                        "source_id": source_id, "run_id": run_id, "provenance": provenance})
 
-    for row in events + refused:
+    # Every row that leaves this function is Studio-facing, including the per-zone rows. Sweeping only
+    # the event list would let a zone row reach a panel with no run or source on it, which is the
+    # exact incompleteness this envelope exists to remove -- so the check covers all three lists.
+    for row in events + refused + zone_rows:
         for field in _NINE:
             if row.get(field) is None:
                 raise ValueError(f"projected row at sequence {row['sequence']} carries no {field}")
@@ -231,7 +242,7 @@ def studio_observation(raw, capture_sha256, bundle, contract_sha256, inspect_cap
         "source_id": source_id,
         "configuration": {
             "axis": "DECLARED_CONFIGURATION_NOT_OBSERVED_EXECUTION",
-            "bundle_sha256": getattr(bundle, "bundle_digest", None),
+            "bundle_sha256": bundle_sha256,
             "contract_sha256": contract_sha256,
             "declaration": {"member": member, "kind": declaration["kind"],
                             "type": declaration["type"], "unit": declaration["unit"],
