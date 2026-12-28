@@ -77,5 +77,45 @@ class SocketCANTests(unittest.TestCase):
         self.assertEqual(len(result['observations']), 2)
         self.assertEqual(result['acceptance'], 'NOT RUN')
 
+class FdDataInteroperability(unittest.TestCase):
+    def test_external_abi_vectors(self):
+        from engineering.simulation.communication_socketcan import encode_fd_data, decode_fd_data
+        for size in (0, 8, 12, 16, 20, 24, 32, 48, 64):
+            payload = bytes(range(size))
+            expected = pack("=IBB2x64s", 0x80012345, size, 7, payload)
+            self.assertEqual(encode_fd_data(0x12345, payload, extended=True, brs=True, esi=True), expected)
+            self.assertEqual(decode_fd_data(expected), (0x12345, True, True, True, payload))
+        for malformed in (FD.pack(0x123, 9, 4, b""), FD.pack(0x123, 8, 8, b""),
+                          FD.pack(0x40000123, 8, 4, b"")):
+            with self.assertRaises(ValueError):
+                decode_fd_data(malformed)
+        with self.assertRaises(ValueError):
+            encode_fd_data(0x800, b"")
+        with self.assertRaises(ValueError):
+            encode_fd_data(0x123, b"123456789")
+
+    def test_independent_kernel_peer(self):
+        import socket
+        from engineering.simulation.communication_socketcan import encode_fd_data, decode_fd_data
+        try:
+            virtual_interface()
+        except RuntimeError as exc:
+            self.skipTest(str(exc))
+        with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as a, \
+                socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as b:
+            for peer in (a, b):
+                peer.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FD_FRAMES, 1)
+                peer.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
+                                pack("=II", 0x123, CAN_SFF_DATA_MASK))
+                peer.bind((INTERFACE,))
+                peer.settimeout(2)
+            payload = bytes(range(64))
+            a.send(pack("=IBB2x64s", 0x123, 64, 4, payload))
+            self.assertEqual(decode_fd_data(b.recv(72)), (0x123, False, False, False, payload))
+            b.send(encode_fd_data(0x123, payload))
+            identifier, size, flags, data = FD.unpack(a.recv(72))
+            self.assertEqual((identifier, size, flags & 3, data), (0x123, 64, 0, payload))
+
+
 if __name__ == "__main__":
     unittest.main()
