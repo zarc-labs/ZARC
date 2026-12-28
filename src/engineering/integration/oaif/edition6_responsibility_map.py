@@ -228,7 +228,9 @@ PROVIDER_DISPOSITIONS: tuple[dict, ...] = (
      "limits": "Values are authored, not observed. hardware_inference is NOT_PERMITTED."},
     {"provider": "recorded-capture", "axis": "observation",
      "disposition": "SUPPORTED_RECORDED_ONLY",
-     "limits": "A retained capture is `recorded`; a live claim on this route is refused by name."},
+     "limits": "A retained capture is `recorded`; a live claim on this route is refused by name."
+                " Bytes already closed cannot become an observation of a running target:"
+                " hardware_inference is NOT_PERMITTED."},
     {"provider": "local-socket-peer", "axis": "both-kept-separate",
      "disposition": "SUPPORTED_TYPED_LOCAL_ONLY",
      "limits": "Typed local observation, never stream replay; producer authenticity NOT_ESTABLISHED."},
@@ -289,11 +291,27 @@ def verify_citations(*, rows=RESPONSIBILITIES) -> list[dict]:
         if not declared:
             findings.append({"concept": concept,
                              "problem": f"{anchor} declares no top-level {row['symbol']}"})
-            continue
-        row["line"] = declared[0]
-        if row["line"] > len(lines):
-            findings.append({"concept": concept, "problem": f"line {row['line']} past end of file"})
     return findings
+
+
+def resolve_anchor(row: dict) -> int | None:
+    """The 1-based line where a row's symbol is actually declared, or ``None``.
+
+    Computed from the source on every call rather than stored in the table. A literal line number in the
+    map would be the exact rot this module exists to prevent: the file edits, the number drifts, and the
+    citation still reads perfectly.
+    """
+    anchor, symbol = row.get("path"), row.get("symbol")
+    if not anchor or not symbol or not ANCHOR.match(anchor):
+        return None
+    target = REPO / anchor
+    if not target.is_file():
+        return None
+    pattern = re.compile(r"^(?:class|def)\s+" + re.escape(symbol) + r"\b")
+    for index, text in enumerate(target.read_text(encoding="utf-8").splitlines(), 1):
+        if pattern.match(text):
+            return index
+    return None
 
 
 def matrix() -> dict:
@@ -305,7 +323,7 @@ def matrix() -> dict:
         "pinned_specification": "OAIF 154a75858 (edition 6.0.0 candidate)",
         "sections_declared_by_schema": list(schema_sections()),
         "sections_unassigned": list(unassigned),
-        "rows": [dict(row) for row in RESPONSIBILITIES],
+        "rows": [dict(row, line=resolve_anchor(row)) for row in RESPONSIBILITIES],
         "provider_dispositions": [dict(row) for row in PROVIDER_DISPOSITIONS],
         "counts": {
             "rows": len(RESPONSIBILITIES),
@@ -337,4 +355,4 @@ def matrix() -> dict:
 
 __all__ = ["REPO", "SCHEMA_PATH", "DISPOSITIONS", "AXES", "RULES", "RESPONSIBILITIES",
            "PROVIDER_DISPOSITIONS", "schema_sections", "unassigned_sections",
-           "verify_citations", "matrix"]
+           "verify_citations", "resolve_anchor", "matrix"]
