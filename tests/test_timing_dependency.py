@@ -110,6 +110,10 @@ TIMING_DEPENDENT = {
     "simulation/test_service_mqtt.py":
         "broker-startup back-off: the pause is the retry interval inside a condition-driven "
         "deadline loop around an external Mosquitto process",
+    "test_genesis_virtual_replacement.py":
+        "the pause is inside the generated child stub, which stands in for a live HPC session: "
+        "run_slot only polls the capture while that process is still running, and the suite drives "
+        "it synchronously, so no fake clock or in-test event can replace the session runtime",
 }
 
 

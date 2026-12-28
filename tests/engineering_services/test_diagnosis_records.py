@@ -82,10 +82,32 @@ class InspectionTests(unittest.TestCase):
         self.assertEqual(result["correlations"][0]["missing_sources"], ["ecu.hvac"])
 
     def test_the_reused_reconciler_still_refuses_a_regressing_clock(self):
-        allocation = {"corr.lamp": ["ecu.body"]}
-        records = [record(stamp=200), record(stamp=100)]
+        # The reconciler's monotonic clock is keyed by (source, epoch), not by record
+        # (diagnostic_identity.py:39,44-45), so a regression is only observable across two
+        # *distinct* allocations that share one source epoch. Two records under the same
+        # (correlation, source) are the duplicate case and are refused first at :37-38, which
+        # is why driving that shape here asserted a message the clock gate can never produce.
+        allocation = {"corr.lamp": ["ecu.body"], "corr.hvac": ["ecu.body"]}
         with self.assertRaisesRegex(ValueError, "monotonic clock regressed"):
-            inspect_records(records, allocation,
+            inspect_records([record(correlation="corr.lamp", stamp=200),
+                             record(correlation="corr.hvac", stamp=100)], allocation,
+                            expected_allocation_sha256=sha256_object(allocation),
+                            evidence_class="synthetic")
+        # The gate is a regression test, not a rejection of ordering per se: the same two
+        # allocations read forward in the shared epoch are admitted.
+        admitted = inspect_records([record(correlation="corr.lamp", stamp=100),
+                                    record(correlation="corr.hvac", stamp=200)], allocation,
+                                   expected_allocation_sha256=sha256_object(allocation),
+                                   evidence_class="synthetic")
+        self.assertEqual(admitted["record_count"], 2)
+        self.assertEqual(admitted["incomplete_correlations"], [])
+
+    def test_a_duplicate_allocation_within_one_correlation_is_refused(self):
+        # Kept separate from the clock case above so both refusal branches stay named and covered:
+        # one (correlation, source) pair may be reported once.
+        allocation = {"corr.lamp": ["ecu.body"]}
+        with self.assertRaisesRegex(ValueError, "unallocated or duplicate correlation"):
+            inspect_records([record(stamp=200), record(stamp=100)], allocation,
                             expected_allocation_sha256=sha256_object(allocation),
                             evidence_class="synthetic")
 

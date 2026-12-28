@@ -224,7 +224,11 @@ class RecordedFixtureTests(unittest.TestCase):
     def test_fixture_is_pinned_labelled_recorded_and_denies_live_status(self):
         raw = JOURNEY_FIXTURE.read_bytes()
         document, transcript = gj.load_fixture(raw, pin(raw))
-        self.assertEqual(pin(raw), JOURNEY_FIXTURE_SHA256)
+        # Both sides in the spelling `pin()` produces. `load_fixture` demands the scheme-prefixed
+        # form (`PIN = sha256:[0-9a-f]{64}` in genesis_journey.py) and `pin()` returns it, while the
+        # constant is the bare measured hex in the same style as CAPTURE_FIXTURE_SHA256 two lines
+        # below it. All 64 digits remain asserted; only the comparison is now like-for-like.
+        self.assertEqual(pin(raw), "sha256:" + JOURNEY_FIXTURE_SHA256)
         self.assertIs(document["recorded"], True)
         self.assertIs(document["live_demonstration_evidence"], False)
         self.assertEqual(transcript["mode"], "recorded")
@@ -322,7 +326,13 @@ class ReplayAndComparisonTests(unittest.TestCase):
     def test_replay_bounds_narrow_without_re_deriving_anything(self):
         _, transcript = fixture_pair()
         window = gj.replay(transcript, from_step="inspect_emulator_outputs", to_step="replay")
-        self.assertEqual(window["replayed_records"], 3)
+        # Replay bounds are inclusive at both ends. genesis_journey.py:332 admits from_step == to_step
+        # (an exclusive upper bound would make that an empty window, and the check is named
+        # "replay bounds are inverted"), :329 calls the ninth step "optional here", which is only
+        # meaningful if to_step can select a stored row, and :338 filters with <= on both sides.
+        # Steps 4..7 are inspect_emulator_outputs, compare_declared_vs_observed,
+        # stop_or_reset_as_supported and replay: four rows, narrower than the eight of the open window.
+        self.assertEqual(window["replayed_records"], 4)
         self.assertEqual(window["from_step"], "inspect_emulator_outputs")
 
     def test_replay_refuses_an_incomplete_journey(self):
