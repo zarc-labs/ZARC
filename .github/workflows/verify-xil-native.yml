@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+name: ASAM XIL native MAPort
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test fail-closed model mapping and cleanup (mock only)
+        run: PYTHONPATH=src python -m unittest tests.platform.test_xil_native
+  native:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Windows, xil-vhil]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read vendor-configured virtual testbench
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = 'src'
+          python -m engineering.platform.xil_native --assembly-root "$env:ZARC_XIL_ASSEMBLY_ROOT" --configuration "$env:ZARC_XIL_VHIL_CONFIGURATION" --variable "$env:ZARC_XIL_VARIABLE" --expected "$env:ZARC_XIL_EXPECTED"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

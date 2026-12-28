@@ -14,6 +14,16 @@ class FlexRayTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 schedule.observe(*args, valid=True)
 
+    def test_cycle_inventory_and_dual_channel_observation(self):
+        schedule = StaticSchedule((Slot(1, 'A', 0, 1, 2), Slot(1, 'B', 0, 1, 2)))
+        self.assertEqual([x['status'] for x in schedule.review_cycle(0, (('A', 1, b'OK', True),))],
+                         ['OBSERVED', 'MISSING'])
+        self.assertEqual([x['status'] for x in schedule.review_cycle(1,
+                         (('A', 1, b'OK', False), ('B', 1, b'OK', True)))],
+                         ['INVALID', 'OBSERVED'])
+        with self.assertRaises(ValueError):
+            schedule.review_cycle(0, (('A', 1, b'OK', True), ('A', 1, b'OK', True)))
+
     def test_overlap_and_bounds(self):
         with self.assertRaises(ValueError):
             StaticSchedule((Slot(1, 'A', 0, 2, 2), Slot(1, 'A', 0, 4, 2)))

@@ -37,13 +37,16 @@ class LinuxPlcaTests(unittest.TestCase):
         coordinator = Config(0, True, 2, 32, 0)
         follower = Config(1, True, None, 32, 0)
         with patch('engineering.simulation.t1s_linux.read',
-                   side_effect=[(coordinator, True), (follower, True)]):
+                   side_effect=[(coordinator, True), (follower, True), (coordinator, True)]):
             self.assertEqual(poll(allocation, to_timer=32), {0: 'AVAILABLE', 1: 'AVAILABLE'})
         with patch('engineering.simulation.t1s_linux.read',
-                   side_effect=[(coordinator, True), (follower, False)]):
+                   side_effect=[(coordinator, True), (follower, False), (coordinator, True)]):
             self.assertEqual(poll(allocation, to_timer=32), {0: 'AVAILABLE', 1: 'UNAVAILABLE'})
         with patch('engineering.simulation.t1s_linux.read',
                    side_effect=[(Config(0, True, 3, 32, 0), True), (follower, True)]):
+            self.assertEqual(poll(allocation, to_timer=32), {0: 'UNAVAILABLE', 1: 'UNAVAILABLE'})
+        with patch('engineering.simulation.t1s_linux.read',
+                   side_effect=[(coordinator, True), (follower, True), (coordinator, False)]):
             self.assertEqual(poll(allocation, to_timer=32), {0: 'UNAVAILABLE', 1: 'UNAVAILABLE'})
         with self.assertRaises(ValueError):
             poll((allocation[0], allocation[0]), to_timer=32)

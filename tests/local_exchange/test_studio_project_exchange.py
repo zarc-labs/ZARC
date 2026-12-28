@@ -551,5 +551,31 @@ class DescriptorTests(unittest.TestCase):
             exchange.validate_project(document)
 
 
+
+
+class ReqifImportTests(unittest.TestCase):
+    def test_string_object_inventory(self):
+        raw = b'''<REQ-IF xmlns="http://www.omg.org/spec/ReqIF/20110401/reqif.xsd">
+        <CORE-CONTENT><REQ-IF-CONTENT>
+        <DATATYPES><DATATYPE-DEFINITION-STRING IDENTIFIER="D" MAX-LENGTH="20"/></DATATYPES>
+        <SPEC-TYPES><SPEC-OBJECT-TYPE IDENTIFIER="T"><SPEC-ATTRIBUTES>
+        <ATTRIBUTE-DEFINITION-STRING IDENTIFIER="A"><TYPE><DATATYPE-DEFINITION-STRING-REF>D</DATATYPE-DEFINITION-STRING-REF></TYPE></ATTRIBUTE-DEFINITION-STRING>
+        </SPEC-ATTRIBUTES></SPEC-OBJECT-TYPE></SPEC-TYPES>
+        <SPEC-OBJECTS><SPEC-OBJECT IDENTIFIER="R1" LONG-NAME="Bench">
+        <VALUES><ATTRIBUTE-VALUE-STRING THE-VALUE="Read only"><DEFINITION><ATTRIBUTE-DEFINITION-STRING-REF>A</ATTRIBUTE-DEFINITION-STRING-REF></DEFINITION></ATTRIBUTE-VALUE-STRING></VALUES>
+        <TYPE><SPEC-OBJECT-TYPE-REF>T</SPEC-OBJECT-TYPE-REF></TYPE></SPEC-OBJECT>
+        </SPEC-OBJECTS></REQ-IF-CONTENT></CORE-CONTENT></REQ-IF>'''
+        def parse(data):
+            return exchange.import_reqif_strings(data, expected_sha256=hashlib.sha256(data).hexdigest())
+        report = parse(raw)
+        self.assertEqual(report['objects'], [{'id':'R1', 'type':'T', 'long_name':'Bench', 'attributes': {'A':'Read only'}}])
+        self.assertEqual(report['approval'], 'NOT IMPORTED')
+        for invalid in (raw.replace(b'>D<', b'>Z<'), raw.replace(b'MAX-LENGTH="20"', b'MAX-LENGTH="2"'),
+                        raw.replace(b'IDENTIFIER="R1"', b'IDENTIFIER="T"'),
+                        b'<!DOCTYPE REQ-IF>' + raw):
+            with self.assertRaises(ValueError):
+                parse(invalid)
+
+
 if __name__ == "__main__":
     unittest.main()

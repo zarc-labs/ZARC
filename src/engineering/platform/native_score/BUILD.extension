@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+cc_binary(
+    name = "zarc_score_probe",
+    srcs = ["zarc_score_probe.cpp", "assert_handler.cpp", "assert_handler.h"],
+    deps = [":datatype", "@score_baselibs//score/language/futurecpp", "@score_communication//score/mw/com", "@score_baselibs//score/mw/log"],
+)
