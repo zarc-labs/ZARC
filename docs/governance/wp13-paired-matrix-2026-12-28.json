@@ -9,7 +9,7 @@
         "tests/test_e01_contract_parity.py:179",
         "tests/test_oaif_canonical_core.py:492"
       ],
-      "hosted_job": "python -m unittest -v tests.test_wp13_export_reimport (invocation to be wired by integration; sibling corpus suites already run in the verify-architecture consumer-contract legs)",
+      "hosted_job": "python3 -m unittest -v tests.test_wp13_export_reimport, wired into the hosted smoke leg at .github/workflows/smoke-test.yml:40 beside the other six wp13 suites and this matrix gate (workflow blob f919c17beb4afde5); sibling corpus suites already run in the verify-architecture consumer-contract legs.",
       "implementing": [
         "src/engineering/integration/oaif/canonical.py:112",
         "src/engineering/integration/oaif/crosscheck.py:83"
@@ -21,7 +21,9 @@
         "tests/test_wp13_evolution_cases.py:112",
         "tests/test_wp13_export_reimport.py:69",
         "tests/test_wp13_export_reimport.py:82"
-      ]
+      ],
+      "hosted_citations": [],
+      "hosted_job_prior_2026_12_28": "python -m unittest -v tests.test_wp13_export_reimport (invocation to be wired by integration; sibling corpus suites already run in the verify-architecture consumer-contract legs)"
     },
     "b": {
       "disposition": "PARTIAL",
@@ -34,11 +36,31 @@
         "src/engineering/integration/oaif/contracts.py:142"
       ],
       "limitations": "Edit-minimality and refusal provenance are pinned against the published positive/negative case pairs; the literal Studio application making the edit is outside this repository.",
-      "missing_evidence": "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration).",
+      "missing_evidence": [
+        "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+      ],
       "scenario": "Studio-authored edit -> ZARC -> Studio: only intended semantic changes, stable unrelated content, correct diagnostic provenance",
       "test": [
         "tests/test_wp13_evolution_cases.py:120",
         "tests/test_wp13_semantic_cases.py:121"
+      ],
+      "hosted_citations": [
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "verify-studio-paired-native / studio-native",
+          "run_id": "52214315830",
+          "revision": "6c18769b2",
+          "verdict": "success",
+          "proves": "The two products are checked out together inside one hosted job at a digest-pinned pair (ZARC main plus .github/zarc-studio-pin.json), the Studio tree is asserted identical to the pin before any tooling runs, and the pinned revision is confirmed merged into its own main with a completed green verdict."
+        },
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "verify-studio-paired-native / studio-native",
+          "run_id": "52214315830",
+          "revision": "6c18769b2",
+          "verdict": "success",
+          "does_not_prove": "It executes `python3 -B studio/tools/paired_native.py --source ... --commit ...` (measured at studio/tools/paired_native.py:27 requirements_manifest, :73 check, :101 run), which walks the ZARC requirements manifest and scores TAP output. No declaration authored and edited in Studio is re-admitted by ZARC and returned to Studio inside it, which is exactly what this row's mandate cell requires. The green verdict is therefore NOT the missing act, and this row is not raised on it."
+        }
       ]
     },
     "c": {
@@ -59,7 +81,8 @@
       "test": [
         "tests/test_wp13_export_reimport.py:103",
         "tests/test_wp13_semantic_cases.py:137"
-      ]
+      ],
+      "hosted_citations": []
     },
     "d": {
       "disposition": "DONE",
@@ -82,7 +105,8 @@
         "tests/test_wp13_extensions.py:92",
         "tests/test_wp13_semantic_cases.py:121",
         "tests/test_wp13_session_replay.py:99"
-      ]
+      ],
+      "hosted_citations": []
     },
     "e": {
       "disposition": "DONE",
@@ -101,7 +125,8 @@
         "tests/test_wp13_extensions.py:53",
         "tests/test_wp13_extensions.py:61",
         "tests/test_wp13_extensions.py:77"
-      ]
+      ],
+      "hosted_citations": []
     },
     "f": {
       "disposition": "DONE",
@@ -124,7 +149,8 @@
         "tests/test_wp13_review_values.py:62",
         "tests/test_wp13_semantic_cases.py:107",
         "tests/test_wp13_semantic_cases.py:198"
-      ]
+      ],
+      "hosted_citations": []
     },
     "g": {
       "disposition": "DONE",
@@ -147,7 +173,8 @@
         "tests/test_wp13_evolution_cases.py:160",
         "tests/test_wp13_evolution_cases.py:83",
         "tests/test_wp13_evolution_cases.py:91"
-      ]
+      ],
+      "hosted_citations": []
     },
     "h": {
       "disposition": "DONE",
@@ -171,7 +198,8 @@
         "tests/test_wp13_gate_scoring.py:77",
         "tests/test_wp13_semantic_cases.py:182",
         "tests/test_wp13_semantic_cases.py:219"
-      ]
+      ],
+      "hosted_citations": []
     },
     "i": {
       "disposition": "DONE",
@@ -187,7 +215,8 @@
       "scenario": "Complete and incomplete composition: exact pins and declared dependencies checked, unresolved obligations visible",
       "test": [
         "tests/test_wp13_semantic_cases.py:161"
-      ]
+      ],
+      "hosted_citations": []
     },
     "j": {
       "disposition": "PARTIAL",
@@ -200,12 +229,32 @@
         "src/engineering/integration/oaif/lifecycle.py:52"
       ],
       "limitations": "Zero tolerance by construction (hand-pinned deterministic fixture). Only the ZARC product side of the replay runs here.",
-      "missing_evidence": "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane).",
+      "missing_evidence": [
+        "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane)."
+      ],
       "scenario": "Synthetic session replay across both products: same declared sequence and time basis, tolerances only where justified",
       "test": [
         "tests/test_wp13_session_replay.py:53",
         "tests/test_wp13_session_replay.py:64",
         "tests/test_wp13_session_replay.py:73"
+      ],
+      "hosted_citations": [
+        {
+          "repo": "zarc-labs/ZARC-Studio",
+          "leg": "runtime-lockstep / synchronized-campaign",
+          "run_id": "52214318932",
+          "revision": "a988b97a9",
+          "verdict": "success",
+          "does_not_prove": "Rejected as evidence for this row after reading the leg: .github/workflows/runtime-lockstep.yml provisions SIL Kit, Zephyr and Renode and executes a native synchronized ECU campaign. That is bus/tick synchronisation between a simulator and the firmware client, not the WP13 recorded-session replay across ZARC and Studio. Name match, not assertion."
+        },
+        {
+          "repo": "zarc-labs/ZARC-Studio",
+          "leg": "replay-browser / replay-browser",
+          "run_id": "52214318932",
+          "revision": "a988b97a9",
+          "verdict": "success",
+          "proves": "Studio's own replay legs run in a hosted browser job at the merged main SHA, which is the Studio half of this row (the same pair of legs the Studio matrix cites at docs/interop/wp13-paired-matrix.md:57)."
+        }
       ]
     },
     "k": {
@@ -221,11 +270,31 @@
         "src/engineering/tooling/studio/studio_portable.py:1"
       ],
       "limitations": "ZARC-side deterministic roundtrip, restore-over-existing refusal and repeat-application identity checks are real and existing; this lane added the byte-stable re-export legs only.",
-      "missing_evidence": "Studio-side interrupted-migration and repeat-import transcripts proving byte-for-byte restore (Studio-wp13 lane).",
+      "missing_evidence": [
+        "Studio-side interrupted-migration and repeat-import transcripts proving byte-for-byte restore (Studio-wp13 lane)."
+      ],
       "scenario": "Interrupted migration, reopen, rollback, repeat import: original restored byte-for-byte, no duplicates or silent loss",
       "test": [
         "tests/test_wp13_export_reimport.py:69",
         "tests/test_wp13_semantic_cases.py:121"
+      ],
+      "hosted_citations": [
+        {
+          "repo": "zarc-labs/ZARC-Studio",
+          "leg": "verify / verify",
+          "run_id": "52214318932",
+          "revision": "a988b97a9",
+          "verdict": "failure",
+          "proves": "The Studio transcripts this row was waiting on now exist on merged main and ran in this leg: tests/wp13-paired-product.test.mjs:291 (refused apply leaves the retained file byte-identical) and :305 (repeat import returns an identical contract with the caller buffer unmutated). Neither test title appears in the leg's not-ok set, which is tests/standalone-external-origins.test.mjs and tests/test-skip-disclosure.test.mjs failures plus the first-screen geometry pin."
+        },
+        {
+          "repo": "zarc-labs/ZARC-Studio",
+          "leg": "verify / verify",
+          "run_id": "52214318932",
+          "revision": "a988b97a9",
+          "verdict": "failure",
+          "does_not_prove": "The leg's verdict is failure, so this row cannot be raised to DONE on it even though its own assertions are individually green inside it. A row moves to DONE when the same suite is green inside a green leg."
+        }
       ]
     },
     "l": {
@@ -242,11 +311,31 @@
         "src/engineering/integration/oaif/authority.py:397"
       ],
       "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory; wheel-content legs are existing tests.",
-      "missing_evidence": "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job).",
+      "missing_evidence": [
+        "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
+      ],
       "scenario": "Installed distributions and disconnected operation: no implicit source checkout, no undeclared runtime network dependency, no missing resources",
       "test": [
         "tests/test_wp13_export_reimport.py:153",
         "tests/test_wp13_export_reimport.py:167"
+      ],
+      "hosted_citations": [
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "verify-distribution-packaging / Install the certified wheel on the declared Python floor",
+          "run_id": "52214315830",
+          "revision": "6c18769b2",
+          "verdict": "success",
+          "proves": "A hosted leg installs the built distribution into a clean environment at the merged main SHA, which is the first half of this row's gap and was previously described as absent."
+        },
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "smoke-test / smoke",
+          "run_id": "52214315830",
+          "revision": "6c18769b2",
+          "verdict": "failure",
+          "does_not_prove": "The wp13 suites are run from the checkout (PYTHONPATH=src), never against the installed wheel, so the installed-distribution half of the row is unproven. Additionally verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint was SKIPPED in this run, and a skipped result is not a pass."
+        }
       ]
     }
   },
@@ -350,6 +439,81 @@
       "to": "DONE",
       "reason": "Citation re-pin only. The Member.outcomes fix added three lines above these sites, so rows e, f, h and i named the line three below the construct they describe. Nothing about their evidence changed; a citation that points past its target is still a defect, so the numbers move here.",
       "proof": "git show afb0c2bd:src/engineering/integration/oaif/model.py compared line by line against the tree at this revision; each re-pinned number is the def or finding it always named."
+    },
+    {
+      "row": "b",
+      "date": "2026-12-28",
+      "from": "PARTIAL",
+      "to": "PARTIAL",
+      "reason": "Gap text held, premise measured and narrowed. The paired leg that runs both products in one job -- verify-studio-paired-native / studio-native, green at ZARC main 6c18769b2 in run 52214315830 -- does not carry this scenario: it executes studio/tools/paired_native.py, which builds a requirements manifest and scores TAP output. The missing act is specifically a Studio-authored edited declaration re-admitted by ZARC and returned, so the row stays PARTIAL and now says which leg was looked at and rejected, and why.",
+      "evidence": "gh api repos/zarc-labs/ZARC/actions/runs/52214315830/jobs; .github/workflows/verify-studio-paired-native.yml:82-88; studio/tools/paired_native.py:27,:73,:101 at the pinned Studio revision.",
+      "prior": {
+        "disposition": "PARTIAL",
+        "missing_evidence": "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+      }
+    },
+    {
+      "row": "j",
+      "date": "2026-12-28",
+      "from": "PARTIAL",
+      "to": "PARTIAL",
+      "reason": "Candidate evidence rejected after reading it. Studio's runtime-lockstep / synchronized-campaign leg is green at a988b97a9 (run 52214318932) and its name reads like a cross-product replay, but the workflow provisions SIL Kit, Zephyr and Renode and synchronises a native ECU campaign -- a different fact. The row's own requirement (one recorded session replayed by both products, same declared sequence and time basis) therefore still has no hosted act. Studio's replay-browser legs are cited as the Studio half they actually are.",
+      "evidence": ".github/workflows/runtime-lockstep.yml (Provision pinned Renode external client, Provision checksum-verified SIL Kit package, Execute selected native synchronized campaign); not-ok set of run 52214318932 excludes the wp13 titles.",
+      "prior": {
+        "disposition": "PARTIAL",
+        "missing_evidence": "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane)."
+      }
+    },
+    {
+      "row": "k",
+      "date": "2026-12-28",
+      "from": "PARTIAL",
+      "to": "PARTIAL",
+      "reason": "Premise corrected: the Studio-wp13 lane HAS landed. The transcripts this row named as missing exist on merged Studio main at tests/wp13-paired-product.test.mjs:291 and :305 and executed inside verify at run 52214318932; none of the leg's seven failures belongs to them. The row still cannot be DONE, for a different reason than the one first recorded: the leg's verdict is failure (vendor-origin pins, the skip register and the first-screen geometry assertion), and this matrix does not raise a row on a red hosted act. Assigned act: the geometry/vendor repairs on fix/oaif5-studio-main, then re-cite.",
+      "evidence": "gh api repos/zarc-labs/ZARC-Studio/actions/runs/52214318932/jobs --jq select(.conclusion==\"failure\") -> verify, lab-browser, zarc-browser-cutover; the wp13-paired titles are absent from that log's not-ok set (measured, 24107 lines).",
+      "prior": {
+        "disposition": "PARTIAL",
+        "missing_evidence": "Studio-side interrupted-migration and repeat-import transcripts proving byte-for-byte restore (Studio-wp13 lane)."
+      }
+    },
+    {
+      "row": "l",
+      "date": "2026-12-28",
+      "from": "PARTIAL",
+      "to": "PARTIAL",
+      "reason": "Gap halved, not closed. A hosted leg installing the built wheel on the declared Python floor is green at 6c18769b2 (run 52214315830), so the \"no installed-distribution leg\" premise is wrong as written. What remains is precise: the wp13 suites run from the checkout under PYTHONPATH=src, not against the installed package, and the lab-image entrypoint step was skipped in the same run. A skipped result is not a pass, so the row stays PARTIAL.",
+      "evidence": "job names of run 52214315830; smoke-test.yml runs the suites with PYTHONPATH pointing at src/, and tests/test_wp13_export_reimport.py:147 builds a subprocess environment from the checkout rather than from site-packages.",
+      "prior": {
+        "disposition": "PARTIAL",
+        "missing_evidence": "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
+      }
+    },
+    {
+      "row": "matrix",
+      "date": "2026-12-28",
+      "from": "single-product record",
+      "to": "cross-product record with an explicit predicate difference set",
+      "reason": "The Studio side published its own twelve-row matrix at docs/interop/wp13-paired-matrix.md (merged main a988b97a9) and grades b and k DONE where this record grades them PARTIAL, and e, f and h PARTIAL where this record grades them DONE. Both are true under their own definitions; the disagreement is a predicate difference, not a contradiction, and collapsing it into one verdict would destroy information in both directions. It is now recorded verbatim in cross_product, and the gate pins the five differing rows so a one-sided raise turns red.",
+      "evidence": "docs/interop/wp13-paired-matrix.md:41-44 (disposition key), :48-59 (the rows); this register's cross_product.studio_dispositions."
+    },
+    {
+      "row": "a",
+      "date": "2026-12-28",
+      "from": "DONE",
+      "to": "DONE",
+      "prior": {
+        "hosted_job": "python -m unittest -v tests.test_wp13_export_reimport (invocation to be wired by integration; sibling corpus suites already run in the verify-architecture consumer-contract legs)"
+      },
+      "reason": "Disposition unchanged; the field lied. It said the invocation was \"to be wired by integration\", which this lane then did: every wp13 suite plus this gate is now named on the hosted smoke leg. A record that describes its own verification as pending while the act exists is worse than a pending act, because the next reader stops looking.",
+      "evidence": ".github/workflows/smoke-test.yml:40 lists tests.test_wp13_semantic_cases, tests.test_wp13_gate_scoring, tests.test_wp13_review_values, tests.test_wp13_export_reimport, tests.test_wp13_evolution_cases, tests.test_wp13_session_replay, tests.test_wp13_extensions and tests.test_wp13_matrix_gate."
+    },
+    {
+      "row": "matrix",
+      "date": "2026-12-28",
+      "from": "rows cite bare unittest invocations",
+      "to": "the same invocations cited against a hosted leg",
+      "reason": "Rows c through i state their hosted act as a `python -m unittest -v ...` invocation rather than a job name. Those invocations are all carried by the smoke leg (.github/workflows/smoke-test.yml:40), which runs as verify at the merged main SHA, so the acts are real and no row was promoted by this note. Recorded once here instead of rewriting seven fields, so the original field text stays readable as written.",
+      "evidence": "ZARC run 52214315830 at 6c18769b2 lists smoke-test / smoke; that job's smoke step is the invocation above. Its verdict at that revision was failure for the two causes this lane repaired (the `;`-joined PYTHONPATH and the CRLF-poisoned surface pin), so the green claim for these rows is deferred to the repaired revision and NOT made here."
     }
   ],
   "mandate": "governing mandate section 7, WP13",
@@ -368,5 +532,56 @@
     "PARTIAL",
     "BLOCKED",
     "NOT-APPLICABLE"
-  ]
+  ],
+  "cross_product": {
+    "studio_record": {
+      "repo": "zarc-labs/ZARC-Studio",
+      "branch": "main",
+      "revision": "a988b97a9",
+      "path": "docs/interop/wp13-paired-matrix.md",
+      "anchors": "docs/interop/wp13-paired-anchors.json",
+      "anchor_sha256": "16932b128775df8dfd821324e1a0f0b3dbee5f912549c14e447c672bce6a793f",
+      "suites": [
+        "tests/wp13-paired-representation.test.mjs",
+        "tests/wp13-paired-declaration.test.mjs",
+        "tests/wp13-paired-product.test.mjs"
+      ]
+    },
+    "predicate_note": "The two records grade the same twelve scenarios under different predicates and both are correct on their own terms. The Studio record at docs/interop/wp13-paired-matrix.md:41 defines DONE as \"the scenario's acceptance assertion is carried in Studio with an independent expected value and a hosted act that runs it\" -- a statement about the Studio suite. This record states whether the SCENARIO is decided, which requires the cross-product act; its DONE rows therefore cite an executed leg inside this repository. Rows where the two answers differ are enumerated in predicate_differences so that a lane which raises one side without the other turns this gate red. Nothing here reconciles the two into one verdict, and neither record certifies the other.",
+    "studio_dispositions": {
+      "a": "DONE",
+      "b": "DONE",
+      "c": "DONE",
+      "d": "DONE",
+      "e": "PARTIAL",
+      "f": "PARTIAL",
+      "g": "DONE",
+      "h": "PARTIAL",
+      "i": "DONE",
+      "j": "PARTIAL",
+      "k": "DONE",
+      "l": "PARTIAL"
+    },
+    "predicate_differences": {
+      "b": "Studio DONE (its authored-edit leg is carried and runs under verify); ZARC PARTIAL (no hosted job feeds a Studio-edited declaration back through ZARC admission).",
+      "e": "ZARC DONE (the mandatory-extension refusal and opaque-payload survival are product behaviours with executed tests here); Studio PARTIAL (it admits a declaration whose required_extensions it cannot admit -- docs/interop/wp13-paired-matrix.md:52 -- and turns red when that refusal lands).",
+      "f": "ZARC DONE (endpoint ordering and float-grid widening are decided by the product here); Studio PARTIAL (reports type_resolution NOT_PERFORMED_IN_STUDIO -- the released grammar assigns that decision to oaif/contract.py and oaif/value.py).",
+      "h": "ZARC DONE (binding_disposition plus the contract-pin leg separate the published pair); Studio PARTIAL (canonicalises and refuses the binding dialect but resolves no binding: NOT_PERFORMED_IN_STUDIO).",
+      "k": "Studio DONE (byte-for-byte restore and repeat-import identity are asserted in tests/wp13-paired-product.test.mjs); ZARC PARTIAL (that leg's verdict at the merged main SHA is failure, so its green assertions are not a green hosted act)."
+    }
+  },
+  "vocabulary_note": "missing_evidence is a list of strings in schema revision 2 (2026-12-28): the field was written as a prose string on the four PARTIAL rows and as an empty list on the eight DONE rows, so a consumer could not count gaps without branching on type. Every earlier string is preserved as a single-element list, in order, unchanged in wording.",
+  "hosted_verdict": {
+    "status": "NOT_YET_GREEN_AT_MERGED_MAIN",
+    "merged_main": "6c18769b2",
+    "consolidated_run": "52214315830",
+    "red_legs_at_that_revision": [
+      "smoke-test / smoke",
+      "native-review / Full Python discovery on provisioned host",
+      "verify-architecture / Requirements, traceability and architecture package"
+    ],
+    "repaired_at": "963538f5",
+    "pull_request": "1726",
+    "note": "Every DONE row below is a statement that the scenario is DECIDED by executed tests in this repository, and each row names its invocation. It is not a claim that a hosted leg is green: at the merged main SHA the three legs above were red, two of them from the causes this repair addresses (a `;`-joined PYTHONPATH that resolves only on Windows, and a surface pin derived from a CRLF working copy). Raising a row to a green claim off a red leg is exactly what this record forbids elsewhere, so the green claim is withheld until a run at the repaired revision completes and is cited here by id."
+  }
 }
