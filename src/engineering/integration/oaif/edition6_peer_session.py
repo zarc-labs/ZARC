@@ -27,6 +27,16 @@ IDENTITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
 PIN = re.compile(r"sha256:[0-9a-f]{64}")
 PREFIX = Struct("!I")
 
+#: A provenance row names the layer that produced the value, in the repository's own dotted module
+#: spelling. Lowercase and bounded so a provider cannot smuggle a sentence into an identity field.
+LAYER = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){1,7}")
+#: What `epoch` counts from. `not-shared` is the honest answer for a local session and is the reason
+#: no epoch value here may be compared against another source's epoch.
+EPOCH_ORIGINS = ("host-boot", "run-start", "target-boot", "recorded-anchor", "not-shared")
+#: Emitted when the caller never declared a provenance inventory. Explicit, because a missing key
+#: reads as "not applicable" and this is not.
+NOT_DECLARED = "NOT_DECLARED"
+
 
 def require(ok, message):
     if not ok:
@@ -122,7 +132,7 @@ class PeerSession:
     """One local connection, exact contract pin, monotonic request counter."""
     def __init__(self, bundle, expected_bundle_sha256, expected_contract_sha256,
                  provider_id, client_id, allowed_members, provider, *, lease_ns=MAX_LEASE,
-                 clock=monotonic_ns):
+                 clock=monotonic_ns, provenance=None, run_id=None):
         require(pin(expected_bundle_sha256) and pin(expected_contract_sha256)
                 and bundle.bundle_digest == expected_bundle_sha256
                 and bundle.contract_digest == expected_contract_sha256, f"bundle.digest {bundle.bundle_digest} contract.digest {bundle.contract_digest}: candidate identity mismatch; expected the pinned bundle_sha256 and contract_sha256")
@@ -152,6 +162,25 @@ class PeerSession:
             elif purpose == "read":
                 require(member["access"] == "read", f"member {name!r} access={member['access']!r}: read-only property required; expected 'read'")
             members[name] = (purpose, feature)
+        # Z-WP04 §5: a value that crosses a layer must carry where it came from. `provenance` is a
+        # caller-declared, per-member inventory -- the session cannot invent an origin for a provider
+        # it does not own. A session built without one still answers, but every response says
+        # `provenance: NOT_DECLARED` rather than omitting the field, so a consumer cannot read the
+        # absence as "no provenance was needed" instead of "nobody declared any".
+        if provenance is not None:
+            require(type(provenance) is dict
+                    and set(provenance) == set(allowed_members)
+                    and all(identity(row.get("source_id")) and identity(row.get("clock"))
+                            and row.get("epoch_origin") in EPOCH_ORIGINS
+                            and type(row.get("layer")) is str and LAYER.fullmatch(row["layer"])
+                            for row in provenance.values()),
+                            "every allowed member needs a provenance row naming source_id, clock,"
+                            " epoch_origin and layer")
+            self.provenance = {name: dict(row) for name, row in provenance.items()}
+        else:
+            self.provenance = None
+        require(run_id is None or identity(run_id), f"run_id {run_id!r}: invalid run identity")
+        self.run_id = run_id if run_id is not None else NOT_DECLARED
         self.bundle = bundle
         self.bundle_sha256 = expected_bundle_sha256
         self.contract_sha256 = expected_contract_sha256
@@ -225,7 +254,41 @@ class PeerSession:
             self.bundle.validate_member_value(name, outcome["value"], purpose=purpose, quality=outcome["quality"])
         return {"schema": SCHEMA, "kind": "response", "session": self.session,
                 "sequence": sequence, "member": name, "outcome": outcome,
+                # The value crossed from the caller's provider into this host protocol and onward to
+                # a consumer. It leaves carrying the declaration it was checked against and the
+                # provenance the session was built with, so "where did this number come from" has an
+                # answer in the message instead of only in the source.
+                "provenance": (dict(self.provenance[name]) if self.provenance is not None
+                               else {"state": NOT_DECLARED}),
+                "run_id": self.run_id,
+                "declaration": self.declaration_of(name),
                 "scope": "TYPED_LOCAL_OBSERVATION_NOT_STREAM_REPLAY"}
+
+    def declaration_of(self, name):
+        """Echo the contract's own words for a member, so a consumer needs no ZARC source.
+
+        Read from the admitted bundle on every call rather than cached: the bundle is the identity the
+        session is pinned to, and a projection that restates `unit`/`meaning` from memory is a second
+        copy of the data model, which is exactly what the mandate forbids.
+
+        A bundle whose member record omits the semantic fields is reported as
+        `DECLARATION_INCOMPLETE` rather than raising. The pinned candidate contract always declares
+        them -- that is a schema requirement -- and this module is also driven by test stubs that
+        declare only what they route on; refusing a working exchange for a stub's brevity would trade
+        a real behaviour for a paper one. The authored case in
+        `tests/test_edition6_observation_identity.py` covers the complete-declaration path, which is
+        the path a Studio record is built from.
+        """
+        member = self.bundle.member(name)
+        stated = {key: member.get(key) for key in ("kind", "type", "unit", "meaning")}
+        complete = all(isinstance(value, str) and value for value in stated.values())
+        return {"bundle_sha256": self.bundle_sha256, "contract_sha256": self.contract_sha256,
+                "member": name, "access": member.get("access"),
+                "quality_vocabulary": member.get("quality"),
+                "kind": stated["kind"], "type": stated["type"], "unit": stated["unit"],
+                "meaning": stated["meaning"],
+                "basis": ("ADMITTED_CANDIDATE_DECLARATION_NOT_AN_OBSERVATION" if complete
+                          else "DECLARATION_INCOMPLETE")}
 
 
 def exchange_local(session, requests):
