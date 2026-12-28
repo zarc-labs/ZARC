@@ -24,8 +24,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-SPECIFICATION = "8db91c4f068f02be5e23f890462ee686e042eb05"
-SPECIFICATION_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+SPECIFICATION = "154a7585881b06a0e45547a9b7536eec277e62d3"
+SPECIFICATION_TREE = "6b3383249af01d112cf28739d8de2ceb5b4786de"
 VERIFIER = "e3abfa19259351655c8884bd89a5faec5eea93ac"
 VERIFIER_TREE = "557aec356dd1c01445624504332113847d6e7558"
 FORMAT = "oaif/6.0.0"
@@ -36,7 +36,7 @@ SAFE_INTEGER = 2**53 - 1
 # Exact Git blob identities and byte lengths from the pinned upstream trees.
 # Nothing from the publication-blocked specification is redistributed here.
 _SPEC_FILES = {
-    "bundle.schema.json": ("ef62403bd5c9b2509c531766a24da4be9b446712", 59388),
+    "bundle.schema.json": ("f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f", 60597),
     "example-leaves.json": ("d5a813ee75fc415d5b8dd8d297f649cfa0559c52", 137),
     "release.json": ("3869a4c4eac2d2e740e708253474c2d08832a4e4", 1937),
 }

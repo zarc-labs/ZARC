@@ -62,8 +62,10 @@ SPDX-License-Identifier = "Apache-2.0"
 # through the single contract package. ZARC asserts no authorship of these bytes; their integrity
 # is fixed by two machine records, docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json for the
 # documentation mirror and src/engineering/integration/oaif/authority.json for the contract
-# payload, both pinned to source commit 8db91c4f0 and verified by
-# engineering.tooling.verification.oaif6_vendor --check. This is a declared licence/provenance
+# payload, both pinned to source commit 154a75858. Both records are re-hashed against the shipped
+# bytes on every test run (tests/test_oaif_vendor_subset.py, tests/test_oaif_canonical_core.py);
+# engineering.tooling.verification.oaif6_vendor --check is the maintainer command that re-derives
+# them from an upstream checkout, and no hosted job runs it. This is a declared licence/provenance
 # record, not a rights-clearance decision.
 [[annotations]]
 path = [
@@ -72,11 +74,12 @@ path = [
 ]
 precedence = "override"
 # Measured, not inherited: the vendored payload carries upstream's own NOTICE, byte-identical
-# between f449a2425 and 8db91c4f0, which states "Copyright (c) ZARC Labs contributors." One of the
+# at f449a2425, 8db91c4f0 and 154a75858 (blob 0f3a670725 at all three), which states "Copyright
+# (c) ZARC Labs contributors." One of the
 # 140 vendored files declares a copyright line of its own (contract/LICENSE, the Apache text).
 # The 2.0.0 block above keeps the older wording and is left as recorded; it needs the same
 # measurement before its text changes.
-SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream NOTICE at 8db91c4f0: Copyright (c) ZARC Labs contributors)"
+SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream NOTICE at 154a75858: Copyright (c) ZARC Labs contributors)"
 SPDX-License-Identifier = "Apache-2.0"
 
 # Newly authored first-party licensing policy and its regression test.

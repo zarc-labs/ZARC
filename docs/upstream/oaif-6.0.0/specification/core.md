@@ -100,7 +100,7 @@ Every extension key is a stable namespace controlled by its publisher. It MUST N
 
 When a requirement depends on extension semantics, list that key in `required_extensions` and place its payload at the corresponding `extensions` key. The entry specifies a versioned immutable specification artifact (URI, version, SHA-256 of exact artifact bytes) and a human-readable scope. A registered extension needs a public semantic specification, machine-readable schema, validation rules, deterministic interpretation, compatibility policy, rights and provenance, negative and boundary tests, and an independent approval path. A name alone is not registration or compatibility proof. Any tool that does not recognize and admit the exact pinned specification MUST refuse validation or admission for that contract. The candidate checker admits no external mandatory extension; `inspect` can report the declaration and its digest, but returns an unsupported status and nonzero exit. Source content cannot register or download executable validators. This permits future semantic innovation without accepting an unrecognized obligation as fulfilled.
 
-New interactions that cannot be modeled by the five core kinds require a separately admitted semantic extension or a future format revision; forcing an inaccurate projection into an existing kind is forbidden. Old readers MUST refuse unsupported format dialects. See [interop review](future-interoperability.md).
+New interactions that cannot be modeled by the five core kinds require a separately admitted semantic extension or a future format revision; forcing an inaccurate projection into an existing kind is forbidden. Old readers MUST refuse unsupported format dialects.
 
 ## 7. Normative obligation register
 

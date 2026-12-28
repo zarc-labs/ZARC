@@ -11,8 +11,11 @@ and `oaif6_vendor.py --check` is the only way it changes.
 The edition identities are deliberately distinct and must not be unified: release `6.0.0`,
 interface format `oaif/3.0.0`, canonicalisation profile `oaif-canonical-json/1` at profile
 version `4.0.0`, and upstream's own release-gates `candidate_version` `5.0.0`. Only the release
-moved at `8db91c4f0`; `specification/core.md` still declares the interface format literally as
-`oaif/3.0.0`, and the `edition6/` bundle carries its own separate `oaif/6.0.0` format token.
+moved at `8db91c4f0`, and the re-key to `154a75858` moves no identity axis either -- measured, that
+window differs on 14 upstream paths, eight of which this package pins, and it leaves `conformance/`,
+`schemas/`, `grammar/`, `bindings/` and `extensions/` alone; `specification/core.md` still declares
+the interface format literally as `oaif/3.0.0`, and the `edition6/` bundle carries its own separate
+`oaif/6.0.0` format token.
 
 What this package does, in one line each:
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from typing import Any
 
 from engineering.integration.oaif.yaml_subset import (
@@ -30,8 +31,16 @@ _ESCAPES = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f", "\n": "\\n",
             "\r": "\\r", "\t": "\\t"}
 
 
-def check_tree(value: Any) -> None:
-    """Bound the parsed structure and refuse anything JSON cannot carry exactly."""
+def check_tree(value: Any, *, carrier: bool = False) -> None:
+    """Bound the parsed structure and refuse anything JSON cannot carry exactly.
+
+    ``carrier`` relaxes exactly one rule and nothing else: a JSON Schema carrier states its
+    numeric bounds as JSON numbers, and `1.7976931348623157e+308` is neither an integer nor a
+    quoted exact value, so the instance-document ban on non-integer tokens cannot be applied to
+    it without refusing upstream's own normative file. Finite floats only -- the source ceiling,
+    the node and depth ceilings, the duplicate-key refusal, the surrogate refusal and the
+    integer-range rule are untouched, and a carrier tree still refuses to canonicalise.
+    """
     pending: list[tuple[Any, int]] = [(value, 1)]
     count = 0
     while pending:
@@ -57,6 +66,9 @@ def check_tree(value: Any) -> None:
         elif isinstance(node, int):
             if abs(node) > SAFE_INT:
                 fail("source", "integer exceeds interoperable range")
+        elif carrier and isinstance(node, float):
+            if not math.isfinite(node):
+                fail("source", "carrier holds a non-finite numeric bound")
         else:
             fail("source", "unsupported structural value")
 
@@ -201,6 +213,51 @@ def read_json_source(text: str) -> Any:
     return value
 
 
+def parse_schema_json(text: str) -> Any:
+    """RFC 8259 input for a declared schema carrier.
+
+    Same structural refusals as :func:`parse_json` -- depth scan, duplicate keys, strict
+    integers, and `NaN`/`Infinity` literals still refused outright -- except numeric tokens that
+    JSON writes as floats reach :func:`check_tree` as floats instead of being rejected unreadable.
+    """
+    scan_json_depth(text)
+    return json.loads(text, object_pairs_hook=unique_dict, parse_int=strict_int,
+                      parse_float=float, parse_constant=no_number)
+
+
+def read_schema_carrier(text: str) -> Any:
+    """The carrier leg of the same `core.md` section 2 composition."""
+    bound_encoded_source(text)
+    value = parse_schema_json(text)
+    check_tree(value, carrier=True)
+    return value
+
+
+def load_schema_carrier(data: bytes, name: str) -> Any:
+    """Parse pinned bytes that are declared to be a JSON Schema carrier, not an instance document.
+
+    `edition6/bundle.schema.json` at `154a7585` bounds its float fields with the IEEE-754 limits
+    written as JSON numbers, which the instance-document rule of `specification/core.md` section 2
+    refuses by design -- that rule is about what an author may declare, and upstream applies no
+    such rule to its own schema, reading it with `Draft202012Validator` in
+    `.github/workflows/edition6.yml`. This route is the narrow place where that difference is
+    admitted: it stays byte-pinned through `authority.artifact_bytes`, keeps every ceiling, and is
+    reachable only for a path on `authority.SCHEMA_CARRIERS`.
+    """
+    if len(data) > MAX_BYTES:
+        fail("source", "file exceeds 1 MiB")
+    try:
+        text = data.decode("utf-8", errors="strict")
+    except UnicodeError as exc:
+        fail("source", f"source must be valid UTF-8: {exc}")
+    if not name.lower().endswith(".json"):
+        fail("source", "a schema carrier must be .json")
+    value = read_schema_carrier(text)
+    if not isinstance(value, dict):
+        fail("source", "top-level document must be an object")
+    return value
+
+
 def read_yaml_source(text: str) -> Any:
     """The restricted YAML subset leg of the same `core.md` section 2 composition."""
     bound_encoded_source(text)
@@ -236,5 +293,6 @@ def load_document(data: bytes, name: str) -> Any:
 
 __all__ = ["InvalidContract", "INT_RX", "MAX_BYTES", "MAX_DEPTH", "MAX_NODES", "SAFE_INT",
            "bound_encoded_source", "canonical", "canonical_file", "check_tree", "digest",
-           "load_document", "no_number", "parse_json", "parse_yaml", "read_json_source",
+           "load_document", "load_schema_carrier", "no_number", "parse_json", "parse_schema_json",
+           "parse_yaml", "read_json_source", "read_schema_carrier",
            "read_yaml_source", "scan_json_depth", "strict_int", "unique_dict"]

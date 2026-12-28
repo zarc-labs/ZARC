@@ -27,7 +27,7 @@ from engineering.integration.oaif.canonical import InvalidContract  # noqa: E402
 
 class VendoredCorpusTests(unittest.TestCase):
     def test_authority_matches_the_pinned_release(self) -> None:
-        """Every vendored byte still hashes to what the pin recorded for upstream `8db91c4f0`."""
+        """Every vendored byte still hashes to what the pin recorded for upstream `154a75858`."""
         self.assertEqual(C.verify_pinned_bytes(), [])
 
     def test_the_edition_axes_are_kept_distinct(self) -> None:
@@ -41,8 +41,8 @@ class VendoredCorpusTests(unittest.TestCase):
         self.assertEqual(record["format"], "oaif/3.0.0")
         self.assertEqual(record["profile_version"], "4.0.0")
         self.assertEqual(record["profile"], "oaif-canonical-json/1")
-        self.assertEqual(record["source_commit"], "8db91c4f068f02be5e23f890462ee686e042eb05")
-        self.assertEqual(record["source_tree"], "2118c0bc6ff61712f27c89dd71e4e1429db40672")
+        self.assertEqual(record["source_commit"], "154a7585881b06a0e45547a9b7536eec277e62d3")
+        self.assertEqual(record["source_tree"], "6b3383249af01d112cf28739d8de2ceb5b4786de")
         self.assertEqual(record["canonicalization_rules"], C.NORMALIZATION_RULES)
 
     def test_declared_ceilings_come_from_the_pinned_specification(self) -> None:

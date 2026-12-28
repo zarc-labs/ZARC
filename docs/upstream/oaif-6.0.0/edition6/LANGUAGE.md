@@ -19,7 +19,7 @@ section = mapping | service | delivery | timing | node | deployment | package
         | machine | twin | power | session | link ;
 ```
 
-Read UTF-8 once. Reject duplicate object keys before validation. Reject unknown fields and formats, nonfinite numbers and integers beyond the exact interoperable JSON range. Hash RFC 8785 bytes with SHA-256. A digest covers either the contract object or the whole bundle as specified. Lists preserve order. Example cases use field replacement on a fresh document. A validator must report refusal when any rule fails. It may report additional errors after the first.
+Read UTF-8 once. Reject duplicate object keys before validation. Reject unknown fields and formats, nonfinite numbers and integers outside −9007199254740991 through 9007199254740991. This bound applies to numeric fields including signed offsets, temperatures and counters; use decimal strings where the grammar specifies them. Hash RFC 8785 bytes with SHA-256. A digest covers either the contract object or the whole bundle as specified. Lists preserve order. Example cases use field replacement on a fresh document. A validator must report refusal when any rule fails. It may report additional errors after the first.
 
 ## Definitions and values
 

@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
-from engineering.integration.oaif.canonical import load_document
+from engineering.integration.oaif.canonical import load_document, load_schema_carrier
 from engineering.output_policy import checkout_root
 
 HOME = Path(__file__).resolve().parent
@@ -65,8 +65,8 @@ UNRESOLVED = "UNRESOLVED"
 NOT_SHIPPED = "NOT_SHIPPED"
 UNKNOWN = "UNKNOWN"
 UPSTREAM_REPOSITORY = "zarc-labs/OAIF"
-SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
-SOURCE_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+SOURCE_COMMIT = "154a7585881b06a0e45547a9b7536eec277e62d3"
+SOURCE_TREE = "6b3383249af01d112cf28739d8de2ceb5b4786de"
 
 #: Vendored artifacts read as document schemas, keyed by the `model.py` document kind.
 SCHEMA_ARTIFACTS = {
@@ -77,6 +77,7 @@ SCHEMA_ARTIFACTS = {
     "review_payload": "schemas/review-payload.schema.json",
     "binding_catalog": "schemas/binding-catalog.schema.json",
 }
+SCHEMA_SUFFIX = ".schema.json"
 PROFILES_ARTIFACT = "schemas/profiles.json"
 RELEASE_GATES_ARTIFACT = "governance/release-gates.json"
 ARTIFACT_STATUS_ARTIFACT = "governance/artifact-status.json"
@@ -391,8 +392,41 @@ def document(relative: str, *, auth: Authority | None = None) -> Any:
 
 
 def schemas(*, auth: Authority | None = None) -> dict[str, Any]:
-    """The pinned document schemas, keyed by the `model.py` document kind."""
-    return {kind: document(rel, auth=auth) for kind, rel in sorted(SCHEMA_ARTIFACTS.items())}
+    """The pinned document schemas, keyed by the `model.py` document kind.
+
+    Carriers, not instance documents: read on the carrier route so a numeric bound upstream writes
+    as a JSON number still parses. Byte integrity comes from `artifact_bytes` either way.
+    """
+    return {kind: schema_carrier(rel, auth=auth) for kind, rel in sorted(SCHEMA_ARTIFACTS.items())}
+
+
+def schema_carriers(*, auth: Authority | None = None) -> tuple[str, ...]:
+    """Every vendored path declared to be a JSON Schema carrier.
+
+    Derived from the record rather than typed here, so a schema that leaves the corpus leaves the
+    exemption with it, and one that arrives is covered without anyone editing this file.
+    """
+    record = auth or authority()
+    return tuple(sorted(p for p in record.executed_paths if p.endswith(SCHEMA_SUFFIX)))
+
+
+def schema_carrier(relative: str, *, auth: Authority | None = None) -> Any:
+    """Read a pinned JSON Schema carrier. Refuses anything that is not one.
+
+    The distinction is upstream's, not a convenience: `specification/core.md` section 2 bans
+    non-integer numeric tokens from what an author may *declare*, while `edition6/LANGUAGE.md`
+    states that same ban as a rule about payload validation, and upstream's own CI compiles the
+    bundle schema with `Draft202012Validator`. Since `154a75858` the bundle schema bounds its float
+    fields with the IEEE-754 limits, which are unwritable under the declaration rule, so the two
+    classes cannot share one reader. Every ceiling, the duplicate-key refusal and the non-finite
+    refusal still apply, and a carrier's bytes stay hash-pinned.
+    """
+    record = auth or authority()
+    if not relative.endswith(SCHEMA_SUFFIX):
+        raise AuthorityError(f"{relative}: not a schema carrier (read it as a document)")
+    if relative not in schema_carriers(auth=record):
+        raise AuthorityError(f"{relative}: not a pinned carrier in this release")
+    return load_schema_carrier(artifact_bytes(relative, auth=record), relative)
 
 
 def profiles(*, auth: Authority | None = None) -> dict[str, Any]:

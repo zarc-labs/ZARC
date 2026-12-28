@@ -30,8 +30,10 @@ pin exercises.
 The interface format token is `oaif/3.0.0` at release 6.0.0 -- `specification/core.md` declares it
 exactly, and it is deliberately not the edition number. Upstream did not move it, nor the
 `oaif-canonical-json/1` profile, its `profile_version` 4.0.0, or the `schemas/4/` `$id` namespace:
-measured, `git diff f449a242..8db91c4f` touches none of `specification/`, `conformance/`,
-`schemas/`, `grammar/`, `bindings/`, `extensions/` or `governance/`. Do not "fix" any of them.
+measured over both `f449a242..8db91c4f` and `8db91c4f..154a7585`, not one path under `conformance/`,
+`schemas/`, `grammar/`, `bindings/` or `extensions/` is touched, and the only movement under
+`specification/` and `governance/` is prose that leaves the declared token, profile and profile
+version standing. Do not "fix" any of them.
 """
 from __future__ import annotations
 
@@ -48,8 +50,8 @@ REPO = Path(__file__).resolve().parents[4]
 
 SOURCE_REPOSITORY = "zarc-labs/OAIF"
 RELEASE = "6.0.0"
-SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
-SOURCE_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+SOURCE_COMMIT = "154a7585881b06a0e45547a9b7536eec277e62d3"
+SOURCE_TREE = "6b3383249af01d112cf28739d8de2ceb5b4786de"
 
 #: `specification/core.md`, field table row `format` -- the only literal an interface
 #: declaration may carry. Unchanged by the 6.0.0 release, so unchanged here.
@@ -94,7 +96,7 @@ EXECUTED = (
     # Edition-6 bundle bytes this repository executes. `engineering.integration.oaif
     # .edition6_candidate` names its own spec files in `_SPEC_FILES` and `GENESIS_PIN`; those
     # four are what the candidate actually opens, and their blob ids and byte lengths there
-    # reproduce `git rev-parse 8db91c4f:edition6/<name>` exactly. The class each carries is
+    # reproduce `git rev-parse 154a7585:edition6/<name>` exactly. The class each carries is
     # `edition6/release.json` `artifacts`, quoted per line rather than assumed from the name:
     # `bundle.schema.json` normative, `example-leaves.json` normative, `release.json` control,
     # `genesis-zonal.json` informative -- informative on the class axis yet executed here,
@@ -235,7 +237,7 @@ def build_authority(executed: dict[str, dict[str, Any]],
             "upstream_status": "CONTRACT_REVIEW_CANDIDATE",
         },
         # `specification/core.md` section 2: 1 MiB encoded source, 48 nesting levels, 50,000 parsed
-        # nodes. Re-read at `8db91c4f0` rather than inherited: the 6.0.0 text states the same three
+        # nodes. Re-read at `154a75858` rather than inherited: that text states the same three
         # figures, so the ceiling stays honest, and a bump nobody measured would silently describe
         # a limit upstream no longer declares.
         "limits": {"json_depth": 48, "json_nodes": 50_000, "source_bytes": 1_048_576},

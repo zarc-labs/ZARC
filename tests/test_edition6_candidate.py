@@ -110,10 +110,12 @@ def release_json(**overrides):
         "format": "oaif/6.0.0",
         "publication": "blocked",
         "decisions": {"independentReview": "pending", "rights": "pending", "owner": "pending"},
-        # Upstream identity, not the module's constant: read from zarc-labs/OAIF main 8db91c4f0
+        # Upstream identity, not the module's constant: read from zarc-labs/OAIF main 154a75858
         # (`git show origin/main:edition6/release.json`), whose own record still says
-        # publication "blocked". PR #1752 re-pinned the candidate to that revision, and this
-        # fixture had to move with it -- a stale dependency identity now trips the module's
+        # publication "blocked". PR #1752 re-pinned the candidate to 8db91c4f0 and this fixture
+        # had to move with it; the 154a75858 re-key does NOT move it, because that file is
+        # byte-identical across the window (blob 3869a4c4), which is itself what the guard below
+        # would catch if upstream ever changed it. A stale dependency identity trips the module's
         # AUTHORITY_DRIFT gate before any VerifierResponse case reaches its own assertion.
         "dependencies": {"verifier": "e3abfa19259351655c8884bd89a5faec5eea93ac"},
     }

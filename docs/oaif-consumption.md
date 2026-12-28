@@ -28,19 +28,32 @@ consumer refuses instead of choosing one of them.
 | release | `6.0.0` |
 | interface format | `oaif/3.0.0` |
 | canonicalisation profile | `oaif-canonical-json/1` at profile version `4.0.0` |
-| upstream candidate version | `5.0.0` (upstream's own `governance/release-gates.json`, byte-identical at both pinned revisions) |
-| upstream source | `zarc-labs/OAIF` at `8db91c4f0` (full SHA, tree and per-file digests in `authority.json`) |
+| upstream candidate version | `5.0.0` (upstream's own `governance/release-gates.json`, blob `8bf391b8e4` at all three of `f449a242`, `8db91c4f` and `154a7585`) |
+| upstream source | `zarc-labs/OAIF` at `154a75858` (full SHA, tree and per-file digests in `authority.json`) |
 | record status | `CANDIDATE_INTEGRATION` |
-| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 162 paths and 957,768 bytes; the record itself carries 138 file entries |
+| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 162 paths and 958,898 bytes; the record itself carries 138 file entries |
 | normative-document mirror | `docs/upstream/oaif-6.0.0/`, integrity fixed by its `VENDOR-MANIFEST.json` |
 
 The four edition identities are deliberately distinct and must not be unified. `6.0.0` is the
 pinned release, `oaif/3.0.0` is the interface format the specification declares literally,
 `4.0.0` is the canonicalisation profile version, and the `5.0.0` in upstream's own release-gates
 record is that repository's *candidate* version, not this consumption's release. OAIF publishes a
-Git tag `v6.0.0` at `b78f38651`, which is 4 commits behind the revision ZARC pins: the pinned
-`8db91c4f0` adds the verifier-main pin and two edition-6 bundle artefacts that the candidate layer
-consumes. So this consumption is of a pinned source revision that is later than the published tag,
+Git tag `v6.0.0` at `b78f38651`, which is 23 commits behind the revision ZARC pins. Two pull
+requests make up that distance, and both are measured rather than summarised: #508 tightened the
+edition-6 JSON numeric bounds and operator guidance, and #509 resolved repository-review findings
+in `SECURITY.md`, `specification/core.md`, `governance/README.md`, `governance/verification.md` and
+four `.github` paths. Measured with `git diff --name-only 8db91c4f 154a7585`, 14 upstream paths
+differ across those 23 commits, and exactly eight of them are paths this repository pins:
+`edition6/bundle.schema.json`, `edition6/cases.json`, `edition6/result.schema.json`,
+`edition6/INTEGRATION.md` and `edition6/LANGUAGE.md` from #508, plus `specification/core.md`,
+`governance/README.md` and `governance/verification.md` from #509. The other six — `SECURITY.md`,
+`.github/workflows/edition6.yml` and four `.github` configuration files — are not vendored, so they
+move nothing here. `edition6/result-cases.json` was edited twice inside #508 but is byte-identical
+between the two endpoints (blob `dcee4358`), and so are `edition6/release.json` (`3869a4c4`),
+`edition6/provenance.json` (`f871db39`) and `edition6/example-leaves.json` (`d5a813ee`), so the
+publication stays `blocked` with `independentReview`, `rights` and `owner` pending and the verifier
+dependency stays `e3abfa19`.
+So this consumption is of a pinned source revision that is later than the published tag,
 not of the tag itself.
 
 The upstream record's own state is carried through unchanged: normative admission `NOT_APPROVED`,
@@ -70,16 +83,26 @@ validated against the schema that ships beside it, and the interface semantics t
 commit by `python -m engineering.tooling.verification.oaif6_vendor --check`, which compares the
 committed payload and record instead of writing them.
 
-Measured on this checkout at this revision — a rendering of the tree, not a standing claim:
+Measured on this checkout at this revision — the verbatim `oaif contract` rendering plus the
+corpus scorer's own figures, a reading of the tree, not a standing claim:
 
 ```text
 OAIF crosscheck: PASS
-  artifacts       124/124 verified
-  canonicalised   90 document(s), 0 refused, 12 non-documents
+  artifacts       138/138 verified
+  canonicalised   95 document(s), 0 refused, 15 non-documents, 1 schema carrier(s) read
   structural      19/19 valid
   semantic        19/19 clean
   conformance     35 vectors: 22 accepted, 13 refused, 0 failures
 ```
+
+The 111 executed paths split three ways: 95 canonicalise to a digest, 15 are not OAIF documents at
+all (3 extensionless licence/meta files, 6 `*.md`, 6 JSON arrays that are published case lists), and
+1 is `edition6/bundle.schema.json`. That last path is a JSON Schema carrier whose numeric bounds
+upstream's #508 wrote as IEEE-754 numbers — a token form the instance-document rule of
+`specification/core.md` section 2 forbids, and one no other carrier in the corpus uses. It is read
+through the carrier route in `authority.schema_carrier`, its parsed tree still refuses to
+canonicalise, and the report names the refusal it overrode, so the admission is a visible row rather
+than a skipped file.
 
 ## Input policy
 

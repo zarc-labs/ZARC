@@ -315,7 +315,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: zarc-labs/OAIF
-          ref: 8db91c4f068f02be5e23f890462ee686e042eb05
+          ref: 154a7585881b06a0e45547a9b7536eec277e62d3
           path: .oaif6-specification
           persist-credentials: false
       - name: Checkout exact OAIF 6 demonstration verifier

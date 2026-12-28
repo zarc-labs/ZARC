@@ -239,10 +239,13 @@ class PinnedSchemaGateTests(unittest.TestCase):
                     check_schema(schema)
 
     def test_the_authority_pin_still_verifies_end_to_end(self):
-        # Widening the subset must not have changed a single verdict on the pinned
-        # documents: the crosscheck recomputes 96 artifact digests over the 138 paths
+        # Widening the subset must not have changed a single structural or semantic verdict on the
+        # pinned documents: the crosscheck recomputes 95 artifact digests over the 138 paths
         # `authority.json` pins (111 of them executed), structurally validates the 19 documents
-        # that are schema-bearing, and re-runs the 19 interface-semantics checks.
+        # that are schema-bearing, and re-runs the 19 interface-semantics checks. At `154a75858`
+        # one of the 96 becomes a carrier rather than a digest: `edition6/bundle.schema.json`
+        # bounds its floats with IEEE-754 numbers, which have no canonical form. The classes below
+        # are pinned so that admission stays one visible row instead of a silent reduction.
         payload = crosscheck()
         self.assertEqual(payload["status"], "PASS",
                          {"structural": payload.get("structural"), "semantic": payload.get("semantic"),
@@ -251,7 +254,17 @@ class PinnedSchemaGateTests(unittest.TestCase):
         self.assertEqual(payload["semantic"]["findings"], {}, payload["semantic"])
         self.assertEqual(payload["structural"]["checked"], 19, payload["structural"])
         self.assertEqual(payload["semantic"]["checked"], 19, payload["semantic"])
-        self.assertEqual(payload["digests"]["checked"], 96, payload["digests"])
+        self.assertEqual(payload["digests"]["checked"], 95, payload["digests"])
+        self.assertEqual(payload["digests"]["refused"], {}, payload["digests"])
+        carriers = payload["digests"]["carriers"]
+        self.assertEqual(sorted(carriers), ["edition6/bundle.schema.json"], carriers)
+        self.assertIn("non-integer or non-finite numeric token",
+                      carriers["edition6/bundle.schema.json"], carriers)
+        # Nothing is quietly dropped: every executed path lands in exactly one class.
+        self.assertEqual(
+            len(payload["digests"]["computed"]) + len(carriers)
+            + len(payload["digests"]["refused"]) + len(payload["digests"]["not_documents"]),
+            payload["artifacts"]["executed"], payload["digests"])
         self.assertEqual(payload["diverged"], [], payload["diverged"])
         self.assertEqual(payload["unresolved"], [], payload["unresolved"])
         artifacts = payload["artifacts"]

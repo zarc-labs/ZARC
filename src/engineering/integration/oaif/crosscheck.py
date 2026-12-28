@@ -26,7 +26,7 @@ from typing import Any
 
 import engineering.integration.oaif.authority as auth
 import engineering.integration.oaif.contracts as surface
-from engineering.integration.oaif.canonical import digest, load_document
+from engineering.integration.oaif.canonical import digest, load_document, load_schema_carrier
 
 REPORT_SCHEMA = "zarc.oaif.crosscheck/2"
 PASS = "PASS"
@@ -87,6 +87,7 @@ def crosscheck(*, record: auth.Authority | None = None) -> dict[str, Any]:
     if base["status"] == UNRESOLVED:
         return {**base,
                 "digests": {"checked": 0, "computed": {}, "refused": {}, "not_documents": {},
+                            "carriers": {},
                             "published_expectation": "NOT_REACHED"},
                 "structural": {"checked": 0, "invalid": {}},
                 "semantic": {"checked": 0, "findings": {}, "scope": "not reached"}}
@@ -97,21 +98,41 @@ def crosscheck(*, record: auth.Authority | None = None) -> dict[str, Any]:
     # themselves instead: a README beside a corpus directory, and a published case list whose
     # top level is a JSON array (`bindings/projections.json`, `conformance/semantic-cases.json`,
     # `conformance/evolution-cases.json`), which the read dialect refuses as a document.
+    #
+    # A declared JSON Schema carrier is read by the document route first, exactly like any other
+    # path, and only a carrier that the document route actually refuses is re-read through the
+    # narrow carrier route. So the exemption is per-file and evidence-driven, never a class the
+    # report quietly spares: every carrier that canonicalises keeps its digest, and the one that
+    # states a numeric bound as a JSON number -- which an instance document may not do -- is
+    # recorded with the refusal it overrode.
     computed: dict[str, str] = {}
     refused: dict[str, str] = {}
     not_documents: dict[str, str] = {}
+    carriers: dict[str, str] = {}
+    carrier_paths = set(auth.schema_carriers(auth=loaded))
     for relative in loaded.executed_paths:
         if not relative.endswith((".json", ".yaml", ".yml")):
             not_documents[relative] = "not a document extension"
             continue
+        data: bytes | None = None
         try:
-            value = load_document(auth.artifact_bytes(relative, auth=loaded), relative)
+            data = auth.artifact_bytes(relative, auth=loaded)
+            value = load_document(data, relative)
         except Exception as exc:
             detail = f"{type(exc).__name__}: {exc}"[:200]
             if "top-level document must be an object" in detail:
                 not_documents[relative] = "JSON array at the top level; a case list, not a document"
-            else:
+                continue
+            if relative not in carrier_paths or data is None:
                 refused[relative] = detail
+                continue
+            try:
+                load_schema_carrier(data, relative)
+            except Exception as carrier_exc:
+                refused[relative] = (f"{type(carrier_exc).__name__}: {carrier_exc}"
+                                      f" (document route: {detail})")[:200]
+            else:
+                carriers[relative] = f"read as a schema carrier after: {detail}"[:200]
             continue
         computed[relative] = digest(value)
 
@@ -148,6 +169,7 @@ def crosscheck(*, record: auth.Authority | None = None) -> dict[str, Any]:
         "artifacts": base["artifacts"],
         "digests": {"checked": len(computed), "refused": refused, "computed": computed,
                     "not_documents": not_documents,
+                    "carriers": carriers,
                     # The release publishes canonical digests for the 35 conformance vectors, which
                     # `conformance.py` scores, and no per-file canonical digest map for the rest of
                     # the corpus. So these values are reported as measured, not scored against a
@@ -223,7 +245,8 @@ def render(report: dict[str, Any]) -> str:
         f"{report['artifacts'].get('pinned')} verified",
         f"  canonicalised   {len(report['digests']['computed'])} document(s), "
         f"{len(report['digests']['refused'])} refused, "
-        f"{len(report['digests'].get('not_documents') or {})} non-documents",
+        f"{len(report['digests'].get('not_documents') or {})} non-documents, "
+        f"{len(report['digests'].get('carriers') or {})} schema carrier(s) read",
         f"  structural      {report['structural']['checked'] - len(report['structural']['invalid'])}"
         f"/{report['structural']['checked']} valid",
         f"  semantic        {report['semantic']['checked'] - len(report['semantic']['findings'])}"
