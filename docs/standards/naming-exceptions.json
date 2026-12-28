@@ -372,6 +372,12 @@
       "reason": "The hyphenated .py stem is not vendor-inherited: the script is this campaign's own code (added at f14296f5), so it is admitted rather than claimed as upstream. Renaming it to the underscore form its two .github/scripts siblings use is the better end state but is not available to a lane that may not touch a workflow: the script is invoked at .github/workflows/verify-studio-paired-native.yml:116, which sits inside the automation-surface digest-pin cascade, and the path is also cited by the dated records docs/governance/oaif6-studio-blob-parity-2026-12-28.json and docs/governance/oaif6-studio-operation-matrix-2026-12-28.json. Admitted as a dated row on 2026-12-28, when the terminology leg measured it as the only tracked name breaking the .py stem rule that no vendor index retains (of 3264 tracked paths, 63 violate the rule, 62 are retained by a byte-pinned vendor index, this is the 1 uncovered); retire this row by renaming the script in the same change that retargets the workflow",
       "owner": "repository maintainers",
       "requirement": "exact"
+    },
+    {
+      "path": "src/engineering/platform/native-score/BUILD.extension",
+      "reason": "Bazel target fragment that .github/workflows/verify-score-native.yml appends to the independent upstream peer's own //src/BUILD; it is not a complete BUILD file, so naming it BUILD would misstate what it is",
+      "owner": "repository maintainers",
+      "requirement": "exact"
     }
   ],
   "directories": [
