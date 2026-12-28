@@ -1175,6 +1175,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_wp13_paired_admission.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_wp13_review_values.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -4025,6 +4030,9 @@
     "tests/test_wp13_matrix_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_wp13_paired_admission.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_wp13_review_values.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4047,11 +4055,11 @@
   "totals": {
     "ci_source_files": 131,
     "discovery_rules": 53,
-    "suites": 652,
-    "suites_only_in_aggregate_campaign": 264,
-    "suites_under_tests": 606,
+    "suites": 653,
+    "suites_only_in_aggregate_campaign": 265,
+    "suites_under_tests": 607,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 284
+    "suites_with_one_executor": 285
   },
   "uncovered_unexempt": []
 }
