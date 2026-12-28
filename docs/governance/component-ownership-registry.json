@@ -87,12 +87,12 @@
     {
       "id": "CMP-X08",
       "capability": "P01 project topology admission (Python) versus client-side construction (JavaScript)",
-      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/simulation/p01_project.py"]},
+      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/simulation/p01_project.py", "src/engineering/simulation/p01_project_build.py"]},
       "consumers": ["ZARC-Studio lab/project.mjs (client-side input validation over pinned data)"],
       "approved_exceptions": ["Studio client-side validation is retained as independent boundary checking, not duplication, pending CON-03 canonicalization"],
       "disposition": "DEFINED",
       "responsible_issues": ["ZARC #1208 CON-03"],
-      "evidence": "both files verified present at the bound revisions"
+      "evidence": "Both ZARC files resolve at the historical bound revision. On 2026-12-28 the build-side module was classified as a consumer of the canonical project admission parser, not a second topology admission authority; the Studio boundary-checking exception remains unchanged."
     },
     {
       "id": "CMP-X09",
@@ -308,5 +308,5 @@
     "defined": 24,
     "owner_decision_required": 0
   },
-  "review": "NOT RUN — no reviewer, approver or review_date recorded. Both former OWNER-DECISION-REQUIRED questions were answered by delegated owner direction on 2026-12-18 (ODR-1, ODR-R1); the remaining blocking scope is implementation, not ownership: converting the Studio-side CMP-X22 group copies to revision-pinned consumption, the CMP-X08 entry accepted as a deviation by engineering.tooling.governance.ownership_registry, and the absence of any machine reader of the per-group canonical host inside ZARC-Studio."
+  "review": "NOT RUN — no reviewer, approver or review_date recorded. Both former OWNER-DECISION-REQUIRED questions were answered by delegated owner direction on 2026-12-18 (ODR-1, ODR-R1); the remaining blocking scope is implementation, not ownership: converting the Studio-side CMP-X22 group copies to revision-pinned consumption, and the absence of any machine reader of the per-group canonical host inside ZARC-Studio."
 }
