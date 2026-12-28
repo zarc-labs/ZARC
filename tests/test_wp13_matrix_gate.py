@@ -191,8 +191,13 @@ class CrossProductRecordTests(unittest.TestCase):
         self.assertRegex(verdict["merged_main"], r"^[0-9a-f]{9}$")
         self.assertRegex(verdict["repaired_at"], r"^[0-9a-f]{7,40}$")
         self.assertTrue(verdict["consolidated_run"].isdigit())
-        self.assertTrue(verdict["red_legs_at_that_revision"],
-                        "a NOT-YET-GREEN record must enumerate the legs it is not claiming")
+        if verdict["status"] == "GREEN_AT_CITED_RUN":
+            self.assertEqual(verdict["red_legs_at_that_revision"], [],
+                             "a record claiming a green consolidated run cannot also name red legs at that "
+                             "revision; a leg that went red later belongs in a dated amendment, not here")
+        else:
+            self.assertTrue(verdict["red_legs_at_that_revision"],
+                            "a NOT-YET-GREEN record must enumerate the legs it is not claiming")
         for name in verdict["red_legs_at_that_revision"]:
             self.assertIn(" / ", name, f"unattributed leg: {name}")
 
