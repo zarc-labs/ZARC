@@ -131,3 +131,79 @@ Both rows allocate the *same* target the register already carries six times over
 3. **Retire** the candidate rows as duplicates of `R-301`'s profile allocation.
 
 Option 1 is proposed because it is the only one that reduces the register and the generator to the same set without inventing a new id policy; it also keeps the register's `R-206`/`R-301` split (adaptation boundary vs profile applicability) intact. No option is exercised here.
+
+## 5. Rule-by-rule disposition - the 35 shared rows and their 43 differing cells
+
+Measured on the same static basis as section 0 (206 ids shared between the two surfaces; 35 of them differ, in 43 cells; column census Priority 19, Subsystem 9, Any_Keyword 8, Family 6, Note 1). `R` = the controlled register value, `G` = what the generator derives.
+
+### 5.1 The family/keyword pair (R-005..R-010, 12 cells) - class C-5, and it is a semantic difference
+
+| Rule | Family R / G | Any_Keyword R / G |
+| --- | --- | --- |
+| R-005 | `ZARC-R3-GV` / `ZARC-R3` | *(empty)* / `GV` |
+| R-006 | `ZARC-R3-CO` / `ZARC-R3` | *(empty)* / `CO` |
+| R-007 | `ZARC-R3-CH` / `ZARC-R3` | *(empty)* / `CH` |
+| R-008 | `ZARC-R3-SU` / `ZARC-R3` | *(empty)* / `SU` |
+| R-009 | `ZARC-R3-EC` / `ZARC-R3` | *(empty)* / `EC` |
+| R-010 | `ZARC-R3-VE` / `ZARC-R3` | *(empty)* / `VE` |
+
+This is not a spelling difference. The consumer reads `Any_Keyword` as the literal match terms and treats an empty cell as an unconditional allocation: `gen_architecture_traceability.py:128-135` (`keywords()` then `is_blanket()` - "True when the rule carries no keyword, so it allocates every family member"), and `keyword_matches()` at :138-150 only ever tests tokens that exist. So each register row here is a *family catch-all* and each generator row is a *term-conditioned* rule; they allocate different requirement sets. `verify_allocation_review.py:232-247` then pins the review record against that choice, refusing a record whose `Allocation_Basis` is not `BLANKET_DEFAULT` or whose `Blanket_Kind` does not match the rule's family. Adopting either encoding without the other - in either direction - re-allocates those six families and invalidates the review rows that name them. The decision is therefore a single taxonomy act (C-5), not six row edits.
+
+### 5.2 Keyword-set width (R-031, R-074, 2 cells) - class C-1
+
+| Rule | Any_Keyword R | Any_Keyword G | Reading |
+| --- | --- | --- | --- |
+| R-031 | `simulat;virtual` | `simulat` | register carries two match terms, generator one |
+| R-074 | `transport;link;line capacity` | `transport` | register carries three, generator one |
+
+The generator's single token is a strict subset, so generator output under-matches: a requirement saying only "virtual" or "line capacity" is allocated by the register's rule and by no generator rule. Retain the register's wider set; the generator needs a multi-token input, not a narrower one.
+
+### 5.3 Subsystem token vocabulary (9 cells) - class C-4
+
+| Rule | Subsystem R | Subsystem G | Group |
+| --- | --- | --- | --- |
+| R-013, R-191, R-198 | `SYS-GOV` | `PROGRAMME` | non-`SYS-*` token vs governance namespace |
+| R-019, R-066, R-163, R-164, R-181 | `SYS-ENG` | `SYS-SPEC` | engineering vs specification subsystem |
+| R-065 | `SYS-EVD` | `SYS-VER` | evidence vs verification subsystem |
+
+Three namespace decisions, each of which moves several rows at once. Because the register's `R-310`/`R-311` rows (section 3) use `PROGRAMME` deliberately as a subsystem, the `PROGRAMME` question cannot be answered by renaming it to a `SYS-*` value; either `PROGRAMME` is a declared subsystem or those two band rows change too. One decision per group, applied to both surfaces in the same change.
+
+### 5.4 Priority (19 cells) - class C-3, direction is one-way
+
+| Rule | Pri R | Pri G | Delta |
+| --- | --- | --- | --- |
+| R-057, R-073, R-093, R-094 | 86 | 85 | +1 |
+| R-192 | 91 | 90 | +1 |
+| R-140, R-141, R-142, R-143, R-144 | 96 | 90 | +6 |
+| R-153, R-154 | 97 | 88 | +9 |
+| R-163, R-164, R-165, R-166, R-167, R-169 | 96 | 85 | +11 |
+| R-162 | 96 | 80 | +16 |
+
+Measured direction: the register is higher on **19 of 19** priority cells (no cell where the generator is higher), with five distinct deltas. Priority decides which rule wins a contested allocation, so this is not a formatting axis; the register's raised values are the governed record and the generator constants are the side that moves. One decision per band, not nineteen.
+
+### 5.5 Substantive qualifier (R-092, 1 cell) - class C-6, not droppable
+
+`Note` R = `Scheduler, contexts and budgets. DELEGATED TO ZEPHYR for run-time enforcement; ZARC native code provides response-time analysis and scheduling observation only.`; G = `Scheduler, contexts and budgets.`. The generator's call has no equivalent text. This sentence is the register's record that run-time scheduler enforcement is *not* ZARC's claim, which is exactly the kind of scope statement that must survive any generator conversion; the same suffix appears on three band rows (`R-324`, `R-340`, `R-357`). Proposed obligation: the sentence is carried into the generator's input and pinned by a regression case, so a future rewrite of the tool cannot silently re-assert native scheduler enforcement.
+
+## 6. Class C-7 - defects inside the tool itself (not register divergences)
+
+1. **Escaped-newline refusal message** (`gen_allocation_rules.py:272`, fixed at commit `5882d343`). The source string carried `register.\\n`, so a red run printed a literal backslash-n instead of terminating its line. `docs/verification/allocation-rules-check-disposition.json:56` records this as "incidental_defect_measured_not_fixed" - that status is now stale; see the dated addendum in section 8. Message text only: exit code, comparison and register untouched.
+2. **"Couldn't measure" collapsed into "finding"** (same `main()`). `--check` opened the controlled register unguarded, so a missing or unreadable register raised `FileNotFoundError` and the process died with Python's default exit status 1 - the *same* code the tool uses for "the rows differ". A reader (or a wrapper that only branches on 0 vs non-zero) cannot tell a red reconciliation from an absent register. Fixed at the successor commit: an unreadable/absent register now exits **2** with a `Cannot measure:` line, `--output` onto an existing path exits **2** with `Cannot write:` instead of an uncaught `FileExistsError`, and the documented three-code convention stays `0` agreement / `1` divergence found / `2` measurement or operator failure - the convention `.github/scripts/verify-studio-edition6-parity.py` implements and `tests/test_allocation_candidate_generator.py` now pins for these three routes. The divergence branch is byte-for-byte the same decision it was, so the gate remains red for the same reason and cannot be satisfied by the new codes.
+3. **Single-boolean reporting.** `--check` answers one yes/no for 273 rows. Section 1.1 explains why the id key makes that number untrustworthy; until `--check` can name *which* ids diverge, a red result cannot be triaged without reimplementing the comparison by hand, which is what this record had to do. Recorded as an owner-facing requirement on the tool, deliberately not exercised here: changing the reporting shape in the same act as an unresolved authority question would pre-empt LEAD-039.
+
+## 7. What this record does not do
+
+- It does not change `docs/architecture/traceability/allocation-rules.csv` (273 rows, unchanged bytes) and it does not change the generator's row list (208 calls, unchanged). The only code movement is in section 6 items 1-2, which touch message and exit-status handling, never the compared data.
+- It does not make `gen_allocation_rules --check` green, and it must not be cited as if it did. The check is red at this tip and identically red at `origin/main` (pre-existing; see `docs/verification/allocation-rules-check-disposition.json`, finding LEAD-039).
+- It does not decide authority between the two surfaces. Sections 3-5 propose dispositions for 67 + 2 + 35 rows; the owner's allocation change-control decides.
+- It adds no approval, review, sign-off or qualification, and records no executed result: every count in it is a static read of committed bytes.
+
+## 8. Successor pass - dated addendum (2026-12-28)
+
+Written by the successor lane on the same branch; sections 0-7 above are left exactly as their author committed them. What changed since, and what was verified:
+
+- Sections 5, 6.2 and 6.3 did not exist when this record was committed at `bd19f6e3`; the file ended at section 4 while section 0 and section 2 already pointed at "section 6". The record was therefore self-inconsistent on arrival (its class table names C-5, C-6 and C-7, and its section 2 says class C-7's proof obligation is "See section 6"). Those classes are now covered.
+- Section 0's claim that the generator is "byte-identical to the candidate tip in this change except for one refusal-message fix" is superseded by section 6.2, which adds a second, still-data-neutral change (exit statuses). Read the two sentences together: the register and the generator's *row list* remain untouched.
+- Every figure in sections 1-6 was re-derived independently on the successor's instrument (same method: `ast.parse` of the module body's `rule()` calls, replicating the parameter binding and the positional `prio` case, against `csv.reader` of the register). Reproduced identically: 208 generator rows, 206 shared ids, 67 controlled-only, generator-only `R-138`/`R-139`, 35 divergent shared rows, 43 divergent cells, column census 19/9/8/6/1, priority direction 19/19 register-higher.
+- New measurement, not present in the original: **43 of the 67 controlled-only ids are cited as `Winning_Rule_ID` by `docs/architecture/review/allocation-review.csv`**, and that set is exactly the 43 empty-`Any_Keyword` requirement-family rows of section 3. All 43 carry `Allocation_Basis: BLANKET_DEFAULT`, `Blanket_Kind: IDENTITY_DEFAULT`, `Review_Disposition: CONFIRMED_BY_SEMANTIC_REVIEW` (of 172 review rows overall: 161 confirmed, 11 deferred). Consequence for the owner's decision: overwriting the register from the generator does not turn the tree green, it moves the redness. `verify_allocation_review.py:239-241` refuses a review record whose named rule is no longer the current winner, so deleting those 43 rows breaks 43 confirmed review records and re-allocates the 43 requirements they cover. That is measured from the gate's source, not from a run - the gate was not executed, per campaign constraints.
+- `docs/oaif-consumption.md:76`'s claim that `oaif contract`/`oaif authority` "exit non-zero unless their report says PASS" was checked against both CLIs while this section was being written and holds (`check_oaif_contract.py:36`, `check_oaif_authority.py:43`: `return 0 if report["status"] == PASS else 1`). Neither tool carries the exit-2 measurement-failure axis; recorded as a WP13 finding against the authority lane's files, not edited here.
