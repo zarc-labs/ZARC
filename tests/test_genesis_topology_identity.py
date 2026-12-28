@@ -28,6 +28,10 @@ CONTRACT_PATH = (ROOT / "src" / "engineering" / "integration" / "oaif" / "contra
 # --- pinned specification literals (transcribed by hand, not derived from the module) ----------
 CONTRACT_BLOB = "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9"
 CONTRACT_SHA256 = "dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6"
+# The contract digest the vendored record itself declares, repeated on all six `deployment` rows
+# (edition6/genesis-zonal.json line 1107 onward). It is not the file digest above: an attestation has
+# to name the declared pin the identity report carries, which is what apply_attestation compares.
+DECLARED_CONTRACT_PIN = "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f"
 CONTRACT_BYTES = 25288
 DECLARED_NODES = ("central", "front-left", "front-right", "rear-left", "rear-right", "cabin")
 ZONE_SYMBOLS = {"central": 0, "frontLeft": 1, "frontRight": 2, "rearLeft": 3, "rearRight": 4,
@@ -320,11 +324,9 @@ class ClaimClassTests(unittest.TestCase):
 
 
 def attestation(observed, environment="hosted"):
-    document = contract()
-    digest = "sha256:" + sha256(contract_bytes()).hexdigest()
     return json.dumps({
         "schema": "zarc.genesis-run-attestation/1", "environment": environment,
-        "contract_path": gti.CONTRACT_RELATIVE, "contract_sha256": digest.removeprefix("sha256:"),
+        "contract_path": gti.CONTRACT_RELATIVE, "contract_sha256": DECLARED_CONTRACT_PIN,
         "source_commit": SOURCE_COMMIT,
         "tool_versions": {"renode": "captured-in-hosted-ci", "zephyr": "captured-in-hosted-ci",
                           "zephyr_sdk": "captured-in-hosted-ci"},
