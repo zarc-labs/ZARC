@@ -149,6 +149,8 @@ def run(args):
     record={"state":"STOPPED","acceptance":"NOT RUN",
             "hpc_capture_sha256":digest(launch/"hpc-uart.log"),
             "renode_monitor_sha256":digest(launch/"renode-monitor.log"),
+            "zone_uart_sha256":{role: digest(launch/(role+".uart"))
+                                 if (launch/(role+".uart")).is_file() else None for role in ROLES},
             "renode_sha256":args.renode_sha256,"qemu_sha256":args.qemu_sha256}
     (launch/"session-result.json").write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
     emit(record)
