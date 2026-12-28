@@ -157,6 +157,19 @@ engineering = ["py.typed"]
     "contract/extensions/vectors/*",
     "contract/governance/*",
     "contract/schemas/*",
+    # The edition-6 bundle bytes the candidate layer executes. Declared file by file rather than
+    # as `contract/edition6/*`, because an unlisted vendored file silently drops out of the wheel
+    # and `tests/test_distribution_packaging.py` holds the declared expansion equal to
+    # authority.json `executed_paths`. These nine are the paths that record names under `edition6/`.
+    "contract/edition6/bundle.schema.json",
+    "contract/edition6/cases.json",
+    "contract/edition6/example-leaves.json",
+    "contract/edition6/genesis-zonal.json",
+    "contract/edition6/profile-cases.json",
+    "contract/edition6/provenance.json",
+    "contract/edition6/release.json",
+    "contract/edition6/result-cases.json",
+    "contract/edition6/result.schema.json",
 ]
 website = ["py.typed"]
 

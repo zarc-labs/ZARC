@@ -62,7 +62,7 @@ AXIS_RECORD = "src/engineering/integration/oaif/authority.json"
 # Every src/ site permitted to carry the marker, and the axis field it mirrors.
 AXIS_SITES = {
     "src/engineering/integration/oaif/authority.py": "profile_version",
-    "src/engineering/tooling/verification/oaif5_vendor.py": "profile_version",
+    "src/engineering/tooling/verification/oaif6_vendor.py": "profile_version",
 }
 
 

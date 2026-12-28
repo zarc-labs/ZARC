@@ -184,7 +184,7 @@ class BoundedProcessTests(unittest.TestCase):
         "tooling/verification/migration_references.py": 1,
         "tooling/verification/oaif200_reference_sweep.py": 1,
         "tooling/verification/oaif200_token_census.py": 1,
-        "tooling/verification/oaif5_vendor.py": 5,
+        "tooling/verification/oaif6_vendor.py": 5,
         "tooling/verification/source_quality.py": 1,
         "tooling/verification/verify_source_syntax.py": 1,
     }

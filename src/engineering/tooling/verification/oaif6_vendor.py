@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Derive and verify the pinned OAIF 5.0.0 contract release inside ZARC.
+"""Derive and verify the pinned OAIF 6.0.0 contract release inside ZARC.
 
 OAIF publishes a contract, not a runner (`governance/edition-scope.json` places
 "executable tools, validator sources and test runners" out of its own scope), so a
@@ -15,12 +15,23 @@ Two homes, split by use rather than by habit:
   inputs, the JSON Schemas, the extension records and the declarative binding catalog.
   They are declared individually as package data because
   `tests/test_distribution_packaging.py` refuses wildcard data.
-* `docs/upstream/oaif-5.0.0/` holds the normative prose and the full release census. It
+* `docs/upstream/oaif-6.0.0/` holds the normative prose and the full release census. It
   is documentation, never imported, and `docs/upstream/` is an admitted path for version
   components under `tests/test_version_authority.py`.
 
-The interface format token is `oaif/3.0.0` at release 5.0.0 -- `specification/core.md:12`
-declares it exactly, and it is deliberately not the edition number. Do not "fix" it.
+Release 6.0.0 adds the `edition6/` bundle: 27 files whose role is declared by
+`edition6/release.json` `artifacts`, not by their names. ZARC vendors the files its edition-6
+candidate actually reads (`engineering.integration.oaif.edition6_candidate._SPEC_FILES` plus
+`GENESIS_PIN`) as executed bytes, and the bundle's own normative prose, conformance corpus and
+control records as documented bytes, so the demonstration is reproducible offline. Informative
+sample leaves the candidate never opens are not vendored: they would enter the wheel as data no
+pin exercises.
+
+The interface format token is `oaif/3.0.0` at release 6.0.0 -- `specification/core.md` declares it
+exactly, and it is deliberately not the edition number. Upstream did not move it, nor the
+`oaif-canonical-json/1` profile, its `profile_version` 4.0.0, or the `schemas/4/` `$id` namespace:
+measured, `git diff f449a242..8db91c4f` touches none of `specification/`, `conformance/`,
+`schemas/`, `grammar/`, `bindings/`, `extensions/` or `governance/`. Do not "fix" any of them.
 """
 from __future__ import annotations
 
@@ -36,11 +47,12 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[4]
 
 SOURCE_REPOSITORY = "zarc-labs/OAIF"
-RELEASE = "5.0.0"
-SOURCE_COMMIT = "f449a24253748631d7f4e4328a13a9897238bc16"
-SOURCE_TREE = "0209f4d6e6722ae3fb5472566213f774213a2fc6"
+RELEASE = "6.0.0"
+SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
+SOURCE_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
 
-#: `specification/core.md:12` -- the only literal an interface declaration may carry.
+#: `specification/core.md`, field table row `format` -- the only literal an interface
+#: declaration may carry. Unchanged by the 6.0.0 release, so unchanged here.
 INTERFACE_FORMAT = "oaif/3.0.0"
 #: `conformance/manifest.json` -- canonicalisation profile, whose own version is 4.0.0.
 #: That number is upstream's, on the profile axis; it repeats this repository's release
@@ -58,7 +70,7 @@ CANONICALIZATION_RULES = (
 )
 
 CONTRACT_DIR = Path("src/engineering/integration/oaif/contract")
-DOCS_DIR = Path("docs/upstream/oaif-5.0.0")
+DOCS_DIR = Path("docs/upstream/oaif-6.0.0")
 AUTHORITY = CONTRACT_DIR.parent / "authority.json"
 
 #: Paths whose bytes this repository executes. Listed, never globbed: the packaging
@@ -79,6 +91,27 @@ EXECUTED = (
     "governance/edition5-scope.json",
     "governance/enforcement.json",
     "governance/release-gates.json",
+    # Edition-6 bundle bytes this repository executes. `engineering.integration.oaif
+    # .edition6_candidate` names its own spec files in `_SPEC_FILES` and `GENESIS_PIN`; those
+    # four are what the candidate actually opens, and their blob ids and byte lengths there
+    # reproduce `git rev-parse 8db91c4f:edition6/<name>` exactly. The class each carries is
+    # `edition6/release.json` `artifacts`, quoted per line rather than assumed from the name:
+    # `bundle.schema.json` normative, `example-leaves.json` normative, `release.json` control,
+    # `genesis-zonal.json` informative -- informative on the class axis yet executed here,
+    # because the class describes upstream's intent for the file and `EXECUTED` describes ours.
+    "edition6/bundle.schema.json",    # artifacts: normative
+    "edition6/example-leaves.json",   # artifacts: normative
+    "edition6/release.json",          # artifacts: control
+    "edition6/genesis-zonal.json",    # artifacts: informative
+    # The rest of the edition-6 bundle that gates an executed bundle: the schemas and case
+    # corpora a demonstration must have on disk to validate without network. Classes again from
+    # `artifacts`: `result.schema.json` normative, `cases.json` / `profile-cases.json` /
+    # `result-cases.json` conformance, `provenance.json` control.
+    "edition6/result.schema.json",    # artifacts: normative
+    "edition6/cases.json",            # artifacts: conformance
+    "edition6/profile-cases.json",    # artifacts: conformance
+    "edition6/result-cases.json",     # artifacts: conformance
+    "edition6/provenance.json",       # artifacts: control
 )
 EXECUTED_PREFIXES = ("conformance/vectors/", "schemas/", "extensions/", "examples/")
 
@@ -107,9 +140,17 @@ DOCUMENTED = (
     "docs/examples-guide.md",
     "governance/evidence/internal-contract-audit.md",
     "governance/evidence/owner-review.json",
+    # Edition-6 prose. `LANGUAGE.md` and `README.md` are `normative` in `edition6/release.json`
+    # `artifacts`; `GOVERNANCE.md`, `INTEGRATION.md` and `PROFILE.md` are `informative`. Vendored
+    # for citation, never imported -- which is also why they sit here and not in `EXECUTED`.
+    "edition6/LANGUAGE.md",      # artifacts: normative
+    "edition6/README.md",        # artifacts: normative
+    "edition6/GOVERNANCE.md",    # artifacts: informative
+    "edition6/INTEGRATION.md",   # artifacts: informative
+    "edition6/PROFILE.md",       # artifacts: informative
 )
 
-REFUSAL = "oaif-5.0.0-vendor"
+REFUSAL = "oaif-6.0.0-vendor"
 
 
 def fail(detail: str) -> None:
@@ -177,9 +218,13 @@ def build_authority(executed: dict[str, dict[str, Any]],
         "profile_version": CANONICAL_PROFILE_VERSION,
         "canonicalization_rules": list(CANONICALIZATION_RULES),
         "scope": ("Offline contract consumption only: declaration validation, canonicalisation, "
-                  "conformance vectors and declarative bindings. OAIF 5.0.0 is a contract review "
-                  "candidate; this record grants no runtime, transport, product or release "
-                  "qualification, and no third-party rights clearance."),
+                  "conformance vectors, declarative bindings and the edition-6 candidate bundle. "
+                  "OAIF 6.0.0 publishes no admitted release: `edition6/release.json` states "
+                  "`publication: blocked` with `independentReview`, `rights` and `owner` pending, "
+                  "and `governance/release-gates.json` at this commit still carries "
+                  "`status CONTRACT_REVIEW_CANDIDATE`. Vendoring these bytes is not admission; "
+                  "this record grants no runtime, transport, product or release qualification, "
+                  "and no third-party rights clearance."),
         "status": "CANDIDATE_INTEGRATION",
         "authorization": {
             "consumer_cutover": "NOT_AUTHORIZED",
@@ -190,8 +235,9 @@ def build_authority(executed: dict[str, dict[str, Any]],
             "upstream_status": "CONTRACT_REVIEW_CANDIDATE",
         },
         # `specification/core.md` section 2: 1 MiB encoded source, 48 nesting levels, 50,000 parsed
-        # nodes. These are the 5.0.0 figures; the retired 4.0.0 record carried different ones, and
-        # inheriting them would silently describe a ceiling upstream no longer declares.
+        # nodes. Re-read at `8db91c4f0` rather than inherited: the 6.0.0 text states the same three
+        # figures, so the ceiling stays honest, and a bump nobody measured would silently describe
+        # a limit upstream no longer declares.
         "limits": {"json_depth": 48, "json_nodes": 50_000, "source_bytes": 1_048_576},
         "executed_paths": sorted(executed),
         "documented_paths": sorted(documented),
@@ -237,7 +283,7 @@ def write(oaif: Path, check: bool) -> int:
             if not home.exists() or hashlib.sha256(home.read_bytes()).hexdigest() != row["sha256"]:
                 print(f"vendored bytes drift: {home}", file=sys.stderr)
                 return 1
-        print("oaif-5.0.0 vendor is current")
+        print("oaif-6.0.0 vendor is current")
         return 0
 
     for path in executed_paths:

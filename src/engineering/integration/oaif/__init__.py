@@ -6,7 +6,7 @@ previously read the same external contract family through separate hierarchies
 (`engineering.oaif2`, `integration.oaif_consumer`, `integration.oaif_candidate` and
 `integration.oaif4`), each carrying its own revision pin. There is no compatibility shim here
 and no second pin to fall back on: `authority.json` is the only statement of what is consumed,
-and `oaif5_vendor.py --check` is the only way it changes.
+and `oaif6_vendor.py --check` is the only way it changes.
 
 The edition identities are deliberately distinct and must not be unified: release `5.0.0`,
 interface format `oaif/3.0.0`, canonicalisation profile `oaif-canonical-json/1` at profile

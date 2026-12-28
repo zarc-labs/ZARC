@@ -34,7 +34,7 @@ TOOLS = {
     # which crosschecked a 2.0.0 pin through a sibling checkout.
     "contract": Tool("oaif", "engineering.tooling.verification.check_oaif_contract", True),
     # "Which OAIF is this build against, and do the bytes agree?" -- the consumer-side counterpart
-    # to `oaif5_vendor --check`, which re-derives the record from the upstream commit.
+    # to `oaif6_vendor --check`, which re-derives the record from the upstream commit.
     "authority": Tool("oaif", "engineering.tooling.verification.check_oaif_authority", True),
     # "Does one declared automotive stack survive the contract, the binding rows, the zonal placement
     # and the ABI leg together -- and does the report claim no more than the registers carry?" The
@@ -86,7 +86,7 @@ TOOLS = {
     # Re-derives the one authority record this build reads -- `authority.json` and the vendored
     # corpus behind it -- from the pinned upstream commit. `--check` refuses drift and refuses to
     # vendor from a dirty checkout, so it is a real command rather than a generator script.
-    "oaif5_vendor": Tool("verification", "engineering.tooling.verification.oaif5_vendor", True),
+    "oaif6_vendor": Tool("verification", "engineering.tooling.verification.oaif6_vendor", True),
     # A pointer module, not a command: it carries no `__main__` guard, so the flag says False.
     # It still sits at command-shaped depth under tooling/verification/, which is where the
     # surface gate requires an entry.

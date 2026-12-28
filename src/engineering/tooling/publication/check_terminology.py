@@ -33,7 +33,7 @@ VENDOR_MANIFEST_SCHEMA = "zarc.oaif-vendor-subset/2.0.0"
 # The pinned OAIF 5.0.0 vendoring carries its own index over both surfaces it writes: the
 # executed bytes under `src/engineering/integration/oaif/contract/` and the normative prose
 # mirror under `docs/upstream/oaif-5.0.0/`. Each is emitted by
-# `engineering.tooling.verification.oaif5_vendor`, which refuses a dirty source checkout, so an
+# `engineering.tooling.verification.oaif6_vendor`, which refuses a dirty source checkout, so an
 # index is only as trustworthy as that generator and the authority record beside it.
 CANDIDATE_VENDOR_SCHEMA = "zarc.oaif-upstream-vendor-manifest/1"
 # Each index is read only under the schema it declares; an index that restates another

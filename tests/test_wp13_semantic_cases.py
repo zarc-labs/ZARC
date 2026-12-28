@@ -5,7 +5,7 @@
 digest-pinned OAIF 5.0.0 bytes (the pin is `authority.json` and the corpus digests enforced by
 `tests/test_oaif_canonical_core.py` and `tests/test_oaif5_conformance_corpus.py`). Before this
 file no ZARC test scored them: the only references in the tree were the vendor list
-(`src/engineering/tooling/verification/oaif5_vendor.py:71-73`), a crosscheck comment and an
+(`src/engineering/tooling/verification/oaif6_vendor.py:83-85`), a crosscheck comment and an
 array-refusal census entry. Every expectation below is read from those bytes at run time;
 nothing here is regenerated from the implementation under test.
 

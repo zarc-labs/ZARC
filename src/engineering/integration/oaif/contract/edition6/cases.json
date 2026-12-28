@@ -1,0 +1,2334 @@
+[
+  {
+    "id": "E6-1",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {}
+  },
+  {
+    "id": "E6-2",
+    "example": "vehicle.json",
+    "expect": "PASS",
+    "set": {}
+  },
+  {
+    "id": "E6-3",
+    "example": "perception.json",
+    "expect": "PASS",
+    "set": {}
+  },
+  {
+    "id": "E6-4",
+    "example": "vehicle.json",
+    "expect": "SCHEMA",
+    "set": {
+      "format": "oaif/3.0.0"
+    }
+  },
+  {
+    "id": "E6-5",
+    "example": "vehicle.json",
+    "expect": "SEMANTIC_DRIFT",
+    "set": {
+      "contract/members/0/meaning": "wheel-speed"
+    }
+  },
+  {
+    "id": "E6-6",
+    "example": "vehicle.json",
+    "expect": "KIND",
+    "set": {
+      "contract/members/0/kind": "stream"
+    }
+  },
+  {
+    "id": "E6-7",
+    "example": "vehicle.json",
+    "expect": "LEAF_MISMATCH",
+    "set": {
+      "mapping/0/unit": "m/s"
+    }
+  },
+  {
+    "id": "E6-8",
+    "example": "vehicle.json",
+    "expect": "UNKNOWN_LEAF",
+    "set": {
+      "mapping/0/selector": "Vehicle"
+    }
+  },
+  {
+    "id": "E6-9",
+    "example": "vehicle.json",
+    "expect": "MANDATORY_LOSS",
+    "set": {
+      "mapping/0/mandatory": [
+        "authorization"
+      ]
+    }
+  },
+  {
+    "id": "E6-10",
+    "example": "vehicle.json",
+    "expect": "UNKNOWN_MEMBER",
+    "set": {
+      "mapping/0/member": "x"
+    }
+  },
+  {
+    "id": "E6-11",
+    "example": "vehicle.json",
+    "expect": "DENIED",
+    "set": {
+      "service/0/revoked": true
+    }
+  },
+  {
+    "id": "E6-12",
+    "example": "vehicle.json",
+    "expect": "DENIED",
+    "set": {
+      "service/0/authorized": false
+    }
+  },
+  {
+    "id": "E6-13",
+    "example": "vehicle.json",
+    "expect": "CAPABILITY",
+    "set": {
+      "service/0/required": [
+        "write"
+      ]
+    }
+  },
+  {
+    "id": "E6-14",
+    "example": "vehicle.json",
+    "expect": "STALE",
+    "set": {
+      "timing/0/age_ns": 191
+    }
+  },
+  {
+    "id": "E6-15",
+    "example": "vehicle.json",
+    "expect": "DEADLINE",
+    "set": {
+      "timing/0/stages_ns": [
+        91
+      ]
+    }
+  },
+  {
+    "id": "E6-16",
+    "example": "vehicle.json",
+    "expect": "CAPACITY",
+    "set": {
+      "deployment/0/memory": 4097
+    }
+  },
+  {
+    "id": "E6-17",
+    "example": "vehicle.json",
+    "expect": "PLACEMENT",
+    "set": {
+      "deployment/0/contract": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  },
+  {
+    "id": "E6-18",
+    "example": "vehicle.json",
+    "expect": "INVENTORY",
+    "set": {
+      "inventory/0/installed": [
+        "x"
+      ]
+    }
+  },
+  {
+    "id": "E6-19",
+    "example": "vehicle.json",
+    "expect": "DEPENDENCY",
+    "set": {
+      "package/1/dependencies": [
+        "new"
+      ]
+    }
+  },
+  {
+    "id": "E6-20",
+    "example": "vehicle.json",
+    "expect": "MISSING_DEP",
+    "set": {
+      "package/1/dependencies": [
+        "old"
+      ]
+    }
+  },
+  {
+    "id": "E6-21",
+    "example": "vehicle.json",
+    "expect": "TARGET",
+    "set": {
+      "package/1/hardware": "x"
+    }
+  },
+  {
+    "id": "E6-22",
+    "example": "vehicle.json",
+    "expect": "MIXED_VERSION",
+    "set": {
+      "update/0/compatible": []
+    }
+  },
+  {
+    "id": "E6-23",
+    "example": "vehicle.json",
+    "expect": "HOLD",
+    "set": {
+      "update/0/healthy": false
+    }
+  },
+  {
+    "id": "E6-24",
+    "example": "vehicle.json",
+    "expect": "UPDATE",
+    "set": {
+      "update/0/from": "other"
+    }
+  },
+  {
+    "id": "E6-25",
+    "example": "vehicle.json",
+    "expect": "EXPORT",
+    "set": {
+      "privacy/0/export": true
+    }
+  },
+  {
+    "id": "E6-26",
+    "example": "vehicle.json",
+    "expect": "REGISTRY",
+    "set": {
+      "registry/0/namespace": "other"
+    }
+  },
+  {
+    "id": "E6-27",
+    "example": "vehicle.json",
+    "expect": "SCHEMA",
+    "set": {
+      "assurance/0/evidence": "abc"
+    }
+  },
+  {
+    "id": "E6-28",
+    "example": "perception.json",
+    "expect": "REPLAY",
+    "set": {
+      "delivery/0/sequence": 1
+    }
+  },
+  {
+    "id": "E6-29",
+    "example": "perception.json",
+    "expect": "GAP",
+    "set": {
+      "delivery/0/sequence": 3
+    }
+  },
+  {
+    "id": "E6-30",
+    "example": "perception.json",
+    "expect": "INACTIVE",
+    "set": {
+      "delivery/0/released": true
+    }
+  },
+  {
+    "id": "E6-31",
+    "example": "perception.json",
+    "expect": "FALLBACK",
+    "set": {
+      "model/0/confidence_ppm": 1
+    }
+  },
+  {
+    "id": "E6-32",
+    "example": "perception.json",
+    "expect": "MODEL",
+    "set": {
+      "model/0/threshold_ppm": 1000001
+    }
+  },
+  {
+    "id": "E6-33",
+    "example": "perception.json",
+    "expect": "EVENT_LOSS",
+    "set": {
+      "mapping/0/loss": []
+    }
+  },
+  {
+    "id": "E6-34",
+    "example": "perception.json",
+    "expect": "EVENT",
+    "set": {
+      "mapping/0/member": "frames"
+    }
+  },
+  {
+    "id": "MAP-ALL",
+    "example": "mappings.json",
+    "expect": "PASS",
+    "set": {}
+  },
+  {
+    "id": "MAP-01-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/0/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-01-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/0/loss": []
+    }
+  },
+  {
+    "id": "MAP-01-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/0/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-02-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/1/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-02-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/1/loss": []
+    }
+  },
+  {
+    "id": "MAP-02-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/1/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-03-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/2/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-03-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/2/loss": []
+    }
+  },
+  {
+    "id": "MAP-03-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/2/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-04-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/3/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-04-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/3/loss": []
+    }
+  },
+  {
+    "id": "MAP-04-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/3/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-05-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/4/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-05-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/4/loss": []
+    }
+  },
+  {
+    "id": "MAP-05-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/4/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-06-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/5/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-06-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/5/loss": []
+    }
+  },
+  {
+    "id": "MAP-06-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/5/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-07-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/6/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-07-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/6/loss": []
+    }
+  },
+  {
+    "id": "MAP-07-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/6/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-08-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/7/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-08-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/7/loss": []
+    }
+  },
+  {
+    "id": "MAP-08-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/7/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-09-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/8/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-09-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/8/loss": []
+    }
+  },
+  {
+    "id": "MAP-09-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/8/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-10-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/9/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-10-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/9/loss": []
+    }
+  },
+  {
+    "id": "MAP-10-selector",
+    "example": "mappings.json",
+    "expect": "UNKNOWN_LEAF",
+    "set": {
+      "mapping/9/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-11-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/10/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-11-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/10/loss": []
+    }
+  },
+  {
+    "id": "MAP-11-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/10/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-12-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/11/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-12-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/11/loss": []
+    }
+  },
+  {
+    "id": "MAP-12-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/11/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-13-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/12/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-13-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/12/loss": []
+    }
+  },
+  {
+    "id": "MAP-13-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/12/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-14-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/13/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-14-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/13/loss": []
+    }
+  },
+  {
+    "id": "MAP-14-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/13/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-15-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/14/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-15-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/14/loss": []
+    }
+  },
+  {
+    "id": "MAP-15-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/14/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-16-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/15/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-16-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/15/loss": []
+    }
+  },
+  {
+    "id": "MAP-16-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/15/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-17-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/16/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-17-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/16/loss": []
+    }
+  },
+  {
+    "id": "MAP-17-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/16/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-18-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/17/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-18-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/17/loss": []
+    }
+  },
+  {
+    "id": "MAP-18-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/17/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-19-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/18/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-19-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/18/loss": []
+    }
+  },
+  {
+    "id": "MAP-19-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/18/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-20-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/19/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-20-loss",
+    "example": "mappings.json",
+    "expect": "EVENT_LOSS",
+    "set": {
+      "mapping/19/loss": []
+    }
+  },
+  {
+    "id": "MAP-20-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/19/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-21-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/20/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-21-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/20/loss": []
+    }
+  },
+  {
+    "id": "MAP-21-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/20/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-22-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/21/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-22-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/21/loss": []
+    }
+  },
+  {
+    "id": "MAP-22-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/21/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-23-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/22/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-23-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/22/loss": []
+    }
+  },
+  {
+    "id": "MAP-23-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/22/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-24-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/23/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-24-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/23/loss": []
+    }
+  },
+  {
+    "id": "MAP-24-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/23/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-25-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/24/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-25-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/24/loss": []
+    }
+  },
+  {
+    "id": "MAP-25-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/24/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-26-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/25/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-26-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/25/loss": []
+    }
+  },
+  {
+    "id": "MAP-26-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/25/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-27-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/26/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-27-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/26/loss": []
+    }
+  },
+  {
+    "id": "MAP-27-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/26/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-28-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/27/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-28-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/27/loss": []
+    }
+  },
+  {
+    "id": "MAP-28-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/27/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-29-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/28/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-29-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/28/loss": []
+    }
+  },
+  {
+    "id": "MAP-29-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/28/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-30-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/29/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-30-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/29/loss": []
+    }
+  },
+  {
+    "id": "MAP-30-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/29/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-31-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/30/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-31-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/30/loss": []
+    }
+  },
+  {
+    "id": "MAP-31-selector",
+    "example": "mappings.json",
+    "expect": "SELECTOR",
+    "set": {
+      "mapping/30/selector": "?"
+    }
+  },
+  {
+    "id": "MAP-32-edition",
+    "example": "mappings.json",
+    "expect": "EDITION",
+    "set": {
+      "mapping/31/edition": "unsupported"
+    }
+  },
+  {
+    "id": "MAP-32-loss",
+    "example": "mappings.json",
+    "expect": "MISSING_LOSS",
+    "set": {
+      "mapping/31/loss": []
+    }
+  },
+  {
+    "id": "MAP-32-selector",
+    "example": "mappings.json",
+    "expect": "UNKNOWN_LEAF",
+    "set": {
+      "mapping/31/selector": "?"
+    }
+  },
+  {
+    "id": "TYPE-OK",
+    "example": "typed.json",
+    "expect": "PASS",
+    "set": {}
+  },
+  {
+    "id": "TYPE-UNRESOLVED",
+    "example": "typed.json",
+    "expect": "UNRESOLVED",
+    "set": {
+      "contract/types/8/element": "@Absent"
+    }
+  },
+  {
+    "id": "TYPE-RECURSION",
+    "example": "typed.json",
+    "expect": "RECURSION",
+    "set": {
+      "contract/types/8/element": "@Labels"
+    }
+  },
+  {
+    "id": "TYPE-SYMBOL",
+    "example": "typed.json",
+    "expect": "SYMBOL",
+    "set": {
+      "contract/types/1/symbols/0/value": 3
+    }
+  },
+  {
+    "id": "TYPE-FIXED",
+    "example": "typed.json",
+    "expect": "FIXED",
+    "set": {
+      "contract/types/2/storage": "bool"
+    }
+  },
+  {
+    "id": "TYPE-VARIANT",
+    "example": "typed.json",
+    "expect": "VARIANT",
+    "set": {
+      "contract/types/4/fields/0/optional": true
+    }
+  },
+  {
+    "id": "TYPE-MAP_KEY",
+    "example": "typed.json",
+    "expect": "MAP_KEY",
+    "set": {
+      "contract/types/9/key": "float32"
+    }
+  },
+  {
+    "id": "TYPE-TENSOR",
+    "example": "typed.json",
+    "expect": "TENSOR",
+    "set": {
+      "contract/types/5/element": "string"
+    }
+  },
+  {
+    "id": "TYPE-WIRE_SIZE",
+    "example": "typed.json",
+    "expect": "WIRE_SIZE",
+    "set": {
+      "contract/members/2/wire/maxBytes": 23
+    }
+  },
+  {
+    "id": "TYPE-RETRY",
+    "example": "typed.json",
+    "expect": "RETRY",
+    "set": {
+      "contract/members/1/call/idempotent": false
+    }
+  },
+  {
+    "id": "TYPE-RETURN",
+    "example": "typed.json",
+    "expect": "RETURN",
+    "set": {
+      "contract/members/1/call/mode": "oneway"
+    }
+  },
+  {
+    "id": "TYPE-DIRECTION",
+    "example": "typed.json",
+    "expect": "DIRECTION",
+    "set": {
+      "contract/members/1/call/mode": "duplex"
+    }
+  },
+  {
+    "id": "TYPE-LOSS",
+    "example": "typed.json",
+    "expect": "LOSS",
+    "set": {
+      "contract/members/2/flow/delivery": "at-least-once"
+    }
+  },
+  {
+    "id": "TYPE-TWIN",
+    "example": "typed.json",
+    "expect": "TWIN",
+    "set": {
+      "twin/0/tolerance": 0
+    }
+  },
+  {
+    "id": "TYPE-UNREACHABLE",
+    "example": "typed.json",
+    "expect": "UNREACHABLE",
+    "set": {
+      "machine/0/states": [
+        "idle",
+        "live",
+        "unknown"
+      ]
+    }
+  },
+  {
+    "id": "TYPE-EXTENSION",
+    "example": "typed.json",
+    "expect": "EXTENSION",
+    "set": {
+      "extensions/0/required": true
+    }
+  },
+  {
+    "id": "TYPE-SCHEMA",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "profiles": [
+        "lifecycle"
+      ]
+    }
+  },
+  {
+    "id": "ATOM-bool",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "bool"
+    }
+  },
+  {
+    "id": "ATOM-int8",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "int8"
+    }
+  },
+  {
+    "id": "ATOM-int16",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "int16"
+    }
+  },
+  {
+    "id": "ATOM-int32",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "int32"
+    }
+  },
+  {
+    "id": "ATOM-int64",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "int64"
+    }
+  },
+  {
+    "id": "ATOM-uint8",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "uint8"
+    }
+  },
+  {
+    "id": "ATOM-uint16",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "uint16"
+    }
+  },
+  {
+    "id": "ATOM-uint32",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "uint32"
+    }
+  },
+  {
+    "id": "ATOM-uint64",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "uint64"
+    }
+  },
+  {
+    "id": "ATOM-float16",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "float16"
+    }
+  },
+  {
+    "id": "ATOM-float32",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "float32"
+    }
+  },
+  {
+    "id": "ATOM-float64",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "float64"
+    }
+  },
+  {
+    "id": "ATOM-string",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "string"
+    }
+  },
+  {
+    "id": "ATOM-bytes",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "bytes"
+    }
+  },
+  {
+    "id": "ATOM-timestamp",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "timestamp"
+    }
+  },
+  {
+    "id": "ATOM-duration",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "duration"
+    }
+  },
+  {
+    "id": "CALL-oneway",
+    "example": "typed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members": [
+        {
+          "access": "read",
+          "kind": "property",
+          "meaning": "vehicle-ground-speed",
+          "name": "speed",
+          "type": "float32",
+          "unit": "km/h",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "quality": [
+            "valid",
+            "stale"
+          ],
+          "quantity": {
+            "dimension": "speed",
+            "frame": "vehicle",
+            "resolutionNumerator": 1,
+            "resolutionDenominator": 100
+          }
+        },
+        {
+          "name": "operation",
+          "kind": "operation",
+          "access": "invoke",
+          "type": "void",
+          "meaning": "sample",
+          "unit": "1",
+          "call": {
+            "mode": "oneway",
+            "inputs": [
+              {
+                "name": "query",
+                "type": "uint16",
+                "optional": false
+              }
+            ],
+            "errors": [],
+            "timeoutNs": 1000,
+            "retries": 1,
+            "idempotent": true,
+            "cancellable": false,
+            "atomicity": "none"
+          },
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          }
+        },
+        {
+          "name": "stream",
+          "kind": "stream",
+          "access": "read",
+          "type": "@Image",
+          "meaning": "sample",
+          "unit": "1",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "out",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "CALL-async",
+    "example": "typed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members": [
+        {
+          "access": "read",
+          "kind": "property",
+          "meaning": "vehicle-ground-speed",
+          "name": "speed",
+          "type": "float32",
+          "unit": "km/h",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "quality": [
+            "valid",
+            "stale"
+          ],
+          "quantity": {
+            "dimension": "speed",
+            "frame": "vehicle",
+            "resolutionNumerator": 1,
+            "resolutionDenominator": 100
+          }
+        },
+        {
+          "name": "operation",
+          "kind": "operation",
+          "access": "invoke",
+          "type": "@Choices",
+          "meaning": "sample",
+          "unit": "1",
+          "call": {
+            "mode": "async",
+            "inputs": [
+              {
+                "name": "query",
+                "type": "uint16",
+                "optional": false
+              }
+            ],
+            "errors": [
+              {
+                "name": "reason",
+                "type": "string",
+                "optional": false
+              }
+            ],
+            "timeoutNs": 1000,
+            "retries": 1,
+            "idempotent": true,
+            "cancellable": true,
+            "atomicity": "none"
+          },
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          }
+        },
+        {
+          "name": "stream",
+          "kind": "stream",
+          "access": "read",
+          "type": "@Image",
+          "meaning": "sample",
+          "unit": "1",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "out",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "CALL-client-stream",
+    "example": "typed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members": [
+        {
+          "access": "read",
+          "kind": "property",
+          "meaning": "vehicle-ground-speed",
+          "name": "speed",
+          "type": "float32",
+          "unit": "km/h",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "quality": [
+            "valid",
+            "stale"
+          ],
+          "quantity": {
+            "dimension": "speed",
+            "frame": "vehicle",
+            "resolutionNumerator": 1,
+            "resolutionDenominator": 100
+          }
+        },
+        {
+          "name": "operation",
+          "kind": "operation",
+          "access": "invoke",
+          "type": "@Choices",
+          "meaning": "sample",
+          "unit": "1",
+          "call": {
+            "mode": "client-stream",
+            "inputs": [
+              {
+                "name": "query",
+                "type": "uint16",
+                "optional": false
+              }
+            ],
+            "errors": [
+              {
+                "name": "reason",
+                "type": "string",
+                "optional": false
+              }
+            ],
+            "timeoutNs": 1000,
+            "retries": 1,
+            "idempotent": true,
+            "cancellable": true,
+            "atomicity": "none"
+          },
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "in",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        },
+        {
+          "name": "stream",
+          "kind": "stream",
+          "access": "read",
+          "type": "@Image",
+          "meaning": "sample",
+          "unit": "1",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "out",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "CALL-server-stream",
+    "example": "typed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members": [
+        {
+          "access": "read",
+          "kind": "property",
+          "meaning": "vehicle-ground-speed",
+          "name": "speed",
+          "type": "float32",
+          "unit": "km/h",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "quality": [
+            "valid",
+            "stale"
+          ],
+          "quantity": {
+            "dimension": "speed",
+            "frame": "vehicle",
+            "resolutionNumerator": 1,
+            "resolutionDenominator": 100
+          }
+        },
+        {
+          "name": "operation",
+          "kind": "operation",
+          "access": "invoke",
+          "type": "@Choices",
+          "meaning": "sample",
+          "unit": "1",
+          "call": {
+            "mode": "server-stream",
+            "inputs": [
+              {
+                "name": "query",
+                "type": "uint16",
+                "optional": false
+              }
+            ],
+            "errors": [
+              {
+                "name": "reason",
+                "type": "string",
+                "optional": false
+              }
+            ],
+            "timeoutNs": 1000,
+            "retries": 1,
+            "idempotent": true,
+            "cancellable": true,
+            "atomicity": "none"
+          },
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "out",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        },
+        {
+          "name": "stream",
+          "kind": "stream",
+          "access": "read",
+          "type": "@Image",
+          "meaning": "sample",
+          "unit": "1",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "out",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "CALL-duplex",
+    "example": "typed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members": [
+        {
+          "access": "read",
+          "kind": "property",
+          "meaning": "vehicle-ground-speed",
+          "name": "speed",
+          "type": "float32",
+          "unit": "km/h",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "quality": [
+            "valid",
+            "stale"
+          ],
+          "quantity": {
+            "dimension": "speed",
+            "frame": "vehicle",
+            "resolutionNumerator": 1,
+            "resolutionDenominator": 100
+          }
+        },
+        {
+          "name": "operation",
+          "kind": "operation",
+          "access": "invoke",
+          "type": "@Choices",
+          "meaning": "sample",
+          "unit": "1",
+          "call": {
+            "mode": "duplex",
+            "inputs": [
+              {
+                "name": "query",
+                "type": "uint16",
+                "optional": false
+              }
+            ],
+            "errors": [
+              {
+                "name": "reason",
+                "type": "string",
+                "optional": false
+              }
+            ],
+            "timeoutNs": 1000,
+            "retries": 1,
+            "idempotent": true,
+            "cancellable": true,
+            "atomicity": "none"
+          },
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "duplex",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        },
+        {
+          "name": "stream",
+          "kind": "stream",
+          "access": "read",
+          "type": "@Image",
+          "meaning": "sample",
+          "unit": "1",
+          "wire": {
+            "order": "little",
+            "alignment": 4,
+            "maxBytes": 128
+          },
+          "flow": {
+            "direction": "out",
+            "delivery": "best-effort",
+            "ordering": "source",
+            "capacity": 8,
+            "overflow": "drop-oldest",
+            "ownership": "copy",
+            "lifetimeNs": 1000
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "POWER-PASS",
+    "example": "vehicle.json",
+    "expect": "PASS",
+    "set": {
+      "profiles": [
+        "energy",
+        "realtime",
+        "automotive",
+        "lifecycle",
+        "assurance",
+        "distributed",
+        "cloud",
+        "privacy",
+        "hpc"
+      ],
+      "power": [
+        {
+          "node": "ecu",
+          "powerMw": 500,
+          "limitMw": 500,
+          "durationMs": 1000,
+          "budgetMj": 500,
+          "temperatureMc": 60000,
+          "ceilingMc": 60000
+        }
+      ]
+    }
+  },
+  {
+    "id": "POWER-FAIL",
+    "example": "vehicle.json",
+    "expect": "POWER",
+    "set": {
+      "power": [
+        {
+          "node": "ecu",
+          "powerMw": 500,
+          "limitMw": 499,
+          "durationMs": 1000,
+          "budgetMj": 500,
+          "temperatureMc": 60000,
+          "ceilingMc": 60000
+        }
+      ]
+    }
+  },
+  {
+    "id": "links-ok",
+    "example": "links.json",
+    "expect": "PASS",
+    "set": {}
+  },
+  {
+    "id": "sessions-ok",
+    "example": "sessions.json",
+    "expect": "PASS",
+    "set": {}
+  },
+  {
+    "id": "SESSION-selected",
+    "example": "sessions.json",
+    "expect": "NEGOTIATION",
+    "set": {
+      "session/0/selected": 2
+    }
+  },
+  {
+    "id": "SESSION-nowNs",
+    "example": "sessions.json",
+    "expect": "LEASE",
+    "set": {
+      "session/0/nowNs": 200
+    }
+  },
+  {
+    "id": "SESSION-trace",
+    "example": "sessions.json",
+    "expect": "SESSION_STATE",
+    "set": {
+      "session/0/trace": [
+        "created",
+        "paused"
+      ]
+    }
+  },
+  {
+    "id": "SESSION-attempt",
+    "example": "sessions.json",
+    "expect": "RETRY_BUDGET",
+    "set": {
+      "session/0/attempt": 3
+    }
+  },
+  {
+    "id": "SESSION-sequence",
+    "example": "sessions.json",
+    "expect": "RESUME",
+    "set": {
+      "session/0/sequence": 4
+    }
+  },
+  {
+    "id": "SESSION-provider",
+    "example": "sessions.json",
+    "expect": "PROVIDER",
+    "set": {
+      "session/0/provider": "absent"
+    }
+  },
+  {
+    "id": "SESSION-offered",
+    "example": "sessions.json",
+    "expect": "NEGOTIATION",
+    "set": {
+      "session/0/offered": []
+    }
+  },
+  {
+    "id": "LINK-scale",
+    "example": "links.json",
+    "expect": "CONVERSION",
+    "set": {
+      "link/0/scaleNumerator": 6
+    }
+  },
+  {
+    "id": "LINK-loss",
+    "example": "links.json",
+    "expect": "LINK_LOSS",
+    "set": {
+      "link/0/loss": [
+        "frame"
+      ]
+    }
+  },
+  {
+    "id": "LINK-meaning",
+    "example": "links.json",
+    "expect": "LINK_TYPE",
+    "set": {
+      "contract/members/3/meaning": "wheel-speed"
+    }
+  },
+  {
+    "id": "EDGE-3-0",
+    "example": "mappings.json",
+    "expect": "PASS",
+    "set": {
+      "mapping/3/selector": "59:48:16"
+    }
+  },
+  {
+    "id": "EDGE-3-1",
+    "example": "mappings.json",
+    "expect": "PACKING",
+    "set": {
+      "mapping/3/selector": "60:48:16"
+    }
+  },
+  {
+    "id": "EDGE-2-0",
+    "example": "mappings.json",
+    "expect": "PASS",
+    "set": {
+      "mapping/2/selector": "2047:496:16"
+    }
+  },
+  {
+    "id": "EDGE-2-1",
+    "example": "mappings.json",
+    "expect": "PACKING",
+    "set": {
+      "mapping/2/selector": "2047:497:16"
+    }
+  },
+  {
+    "id": "EDGE-25-0",
+    "example": "mappings.json",
+    "expect": "PASS",
+    "set": {
+      "mapping/25/selector": "2047:48:16"
+    }
+  },
+  {
+    "id": "EDGE-25-1",
+    "example": "mappings.json",
+    "expect": "PACKING",
+    "set": {
+      "mapping/25/selector": "2048:48:16"
+    }
+  },
+  {
+    "id": "EDGE-30-0",
+    "example": "mappings.json",
+    "expect": "PASS",
+    "set": {
+      "mapping/30/selector": "536870911"
+    }
+  },
+  {
+    "id": "EDGE-30-1",
+    "example": "mappings.json",
+    "expect": "PROTO",
+    "set": {
+      "mapping/30/selector": "19000"
+    }
+  },
+  {
+    "id": "SIGNED-0",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "int8",
+      "contract/members/0/range": [
+        "-128",
+        "127"
+      ]
+    }
+  },
+  {
+    "id": "SIGNED-1",
+    "example": "speed.json",
+    "expect": "RANGE",
+    "set": {
+      "contract/members/0/type": "int8",
+      "contract/members/0/range": [
+        "-128",
+        "128"
+      ]
+    }
+  },
+  {
+    "id": "UNSIGNED-0",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "uint64",
+      "contract/members/0/range": [
+        "0",
+        "18446744073709551615"
+      ]
+    }
+  },
+  {
+    "id": "UNSIGNED-1",
+    "example": "speed.json",
+    "expect": "RANGE",
+    "set": {
+      "contract/members/0/type": "uint64",
+      "contract/members/0/range": [
+        "0",
+        "18446744073709551616"
+      ]
+    }
+  },
+  {
+    "id": "FLOAT-0",
+    "example": "speed.json",
+    "expect": "PASS",
+    "set": {
+      "contract/members/0/type": "float16",
+      "contract/members/0/range": [
+        "-65504",
+        "65504"
+      ]
+    }
+  },
+  {
+    "id": "FLOAT-1",
+    "example": "speed.json",
+    "expect": "RANGE",
+    "set": {
+      "contract/members/0/type": "float16",
+      "contract/members/0/range": [
+        "-65504",
+        "65505"
+      ]
+    }
+  },
+  {
+    "id": "BAD-FIELD",
+    "example": "typed.json",
+    "expect": "DUPLICATE_ID",
+    "set": {
+      "contract/types/3/fields/1/name": "temp"
+    }
+  },
+  {
+    "id": "BAD-ARRAY",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/types/6/bound": 0
+    }
+  },
+  {
+    "id": "BAD-OPAQUE",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/types/10/bound": 0
+    }
+  },
+  {
+    "id": "BAD-QUANTITY",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/members/0/quantity/resolutionDenominator": 0
+    }
+  },
+  {
+    "id": "BAD-FLOW",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/members/2/flow/lifetimeNs": 0
+    }
+  },
+  {
+    "id": "BAD-ORDER",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/members/0/wire/order": "unspecified"
+    }
+  },
+  {
+    "id": "BAD-QUALITY",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/members/0/quality": [
+        "valid",
+        "valid"
+      ]
+    }
+  },
+  {
+    "id": "BAD-SIGNATURE",
+    "example": "typed.json",
+    "expect": "VOID",
+    "set": {
+      "contract/members/1/call/inputs/0/type": "void"
+    }
+  },
+  {
+    "id": "BAD-ERROR",
+    "example": "typed.json",
+    "expect": "UNRESOLVED",
+    "set": {
+      "contract/members/1/call/errors/0/type": "@Absent"
+    }
+  },
+  {
+    "id": "BAD-ATOMIC",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/members/1/call/atomicity": "partial"
+    }
+  },
+  {
+    "id": "BAD-TIME",
+    "example": "typed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/members/1/call/timeoutNs": 0
+    }
+  },
+  {
+    "id": "OLD-FORMAT",
+    "example": "speed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "format": "oaif/6.0.0-dev"
+    }
+  },
+  {
+    "id": "UNKNOWN-TYPE",
+    "example": "speed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "contract/members/0/type": "invalid"
+    }
+  },
+  {
+    "id": "UNKNOWN-PROFILE",
+    "example": "speed.json",
+    "expect": "SCHEMA",
+    "set": {
+      "profiles": [
+        "unknown"
+      ]
+    }
+  },
+  {
+    "id": "RELEASE-PROVIDER",
+    "example": "vehicle.json",
+    "expect": "DUPLICATE_PROVIDER",
+    "set": {
+      "service": [
+        {
+          "member": "speed",
+          "provider": "bench",
+          "discovered": true,
+          "authorized": true,
+          "revoked": false,
+          "supported": [
+            "read"
+          ],
+          "required": [
+            "read"
+          ]
+        },
+        {
+          "member": "speed",
+          "provider": "bench",
+          "discovered": true,
+          "authorized": true,
+          "revoked": false,
+          "supported": [
+            "read"
+          ],
+          "required": [
+            "read"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "RELEASE-DUPLICATE",
+    "example": "vehicle.json",
+    "expect": "DUPLICATE_INSTALL",
+    "set": {
+      "inventory/0/installed": [
+        "old",
+        "old"
+      ]
+    }
+  },
+  {
+    "id": "RELEASE-PLATFORM",
+    "example": "vehicle.json",
+    "expect": "INITIAL_PLATFORM",
+    "set": {
+      "package/0/hardware": "other"
+    }
+  },
+  {
+    "id": "RELEASE-DEPENDENCY",
+    "example": "vehicle.json",
+    "expect": "INITIAL_DEP",
+    "set": {
+      "package/0/dependencies": [
+        "new"
+      ]
+    }
+  },
+  {
+    "id": "RELEASE-CYCLE",
+    "example": "links.json",
+    "expect": "LINK_CYCLE",
+    "set": {
+      "link": [
+        {
+          "producer": "speed",
+          "consumer": "converted",
+          "scaleNumerator": 5,
+          "scaleDenominator": 18,
+          "mandatory": [
+            "meaning",
+            "frame"
+          ],
+          "loss": []
+        },
+        {
+          "producer": "converted",
+          "consumer": "speed",
+          "scaleNumerator": 18,
+          "scaleDenominator": 5,
+          "mandatory": [
+            "meaning",
+            "frame"
+          ],
+          "loss": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "RELEASE-RECONNECT",
+    "example": "sessions.json",
+    "expect": "RESUME",
+    "set": {
+      "session/0/trace": [
+        "created",
+        "open",
+        "offline",
+        "open",
+        "closed"
+      ],
+      "session/0/sequence": 7
+    }
+  },
+  {
+    "id": "RELEASE-SELECTOR",
+    "example": "mappings.json",
+    "expect": "COLLISION",
+    "set": {
+      "mapping": [
+        {
+          "target": "CAN",
+          "edition": "OAIF CAN subset 1",
+          "member": "property",
+          "selector": "291:0:16",
+          "loss": [
+            "identity"
+          ],
+          "mandatory": [
+            "meaning"
+          ],
+          "datatype": "uint16",
+          "meaning": "sample",
+          "unit": "1"
+        },
+        {
+          "target": "CAN",
+          "edition": "OAIF CAN subset 1",
+          "member": "property",
+          "selector": "0291:0:16",
+          "loss": [
+            "identity"
+          ],
+          "mandatory": [
+            "meaning"
+          ],
+          "datatype": "uint16",
+          "meaning": "sample",
+          "unit": "1"
+        }
+      ]
+    }
+  }
+]
