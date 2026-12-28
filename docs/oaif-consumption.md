@@ -21,6 +21,39 @@ is the only statement of what that edition is and which bytes belong to it;
 no fallback dialect and no compatibility shim: when the authority record and the tree disagree the
 consumer refuses instead of choosing one of them.
 
+### Correction (2026-12-28, Z-WP15)
+
+The paragraph above was written before the Edition 6 candidate layer landed. Read at this revision,
+its second clause is no longer true and its "no second pin" clause needs one qualification. Measured
+by reading the tree, not by running a check:
+
+| Reader outside `engineering.integration.oaif` | What it opens | Evidence |
+| --- | --- | --- |
+| `engineering.tooling.verification.oaif6_corpus_census` | the record and the executed corpus bytes, re-derived by reading the documents | `src/engineering/tooling/verification/oaif6_corpus_census.py:50`, `:72`, `:91`, `:457` |
+| `engineering.tooling.verification.oaif6_vendor` | the committed payload and record, to re-derive them from the pinned upstream commit; `--check` compares instead of writing | `src/engineering/tooling/verification/oaif6_vendor.py:126` |
+| `engineering.tooling.publication.check_terminology` | the record and the corpus directory, as terminology evidence | `src/engineering/tooling/publication/check_terminology.py:48`, `:49`, `:838` |
+| `engineering.simulation.virtual_lab_surface` | one Edition 6 corpus document, `contract/edition6/genesis-zonal.json`, declared as a read surface | `src/engineering/simulation/virtual_lab_surface.py:63`, `:82`, `:429` |
+| `engineering.platform.sdv_classes` | the *documented* mirror prose `docs/upstream/oaif-6.0.0/specification/core.md`, re-hashed against the record's digest before a number is taken from it | `src/engineering/platform/sdv_classes.py:273-284` |
+| `engineering.integration.oaif.edition6_candidate` | the record itself, to compare its own typed pin copies against it | `src/engineering/integration/oaif/edition6_candidate.py:136` |
+
+So the authority object and the offline consumer's verdict live in `engineering.integration.oaif`, and
+`authority.json` remains the single statement of which bytes belong to the pinned release. What is not
+true is exclusivity of access: four packages outside it read the record or the bytes it pins, and the
+candidate module `edition6_candidate.py` carries a typed second copy of the
+specification and verifier identities at `:32-35`. That copy is checkable rather than authoritative —
+`authority_pin_findings` compares every line of the table against the record and returns a finding on
+drift, and the module's own docstring states the rule: two copies of a pin are acceptable when one is
+checked against the other, not when they are free to disagree
+(`src/engineering/integration/oaif/edition6_candidate.py:146-149`). What the paragraph still holds is
+the fail-closed half: there is no fallback dialect and no compatibility shim, and where the record and
+the tree disagree the consumer refuses.
+
+The Edition 6 candidate modules this revision added — the interop ledger, the responsibility map, the
+data projection and the studio bridge on the local-exchange side — are described in the
+[candidate surface guide](governance/oaif6-candidate-surface-guide-2026-12-28.md), which also records
+that they are installed but not qualified. This file remains the statement of the pins and of the
+historical corpus, and nothing in that guide changes them.
+
 ## Historical consumer pin
 
 | Field | Value |

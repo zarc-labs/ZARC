@@ -22,6 +22,8 @@ it has been demonstrated; product acceptance remains `NOT RUN`.
 | Renode and P01 campaign | [simulation/renode/README.md](../../simulation/renode/README.md) | **Linux only** | `bash`, `git`, `ip`, `sudo`, `sha256sum`, `renode`, `renode-test`, `qemu-system-aarch64`, `python3`, SIL Kit 5.0.8, Buildroot, `west` on `PATH`, Zephyr workspace tag `v4.2.0`, Zephyr SDK 0.17.2, a clean tracked tree | `src/engineering/simulation/p01_demo.py` `TOOLS` and `preflight()`; `src/engineering/simulation/host_resources.py` returns no counters off Linux |
 | Studio native soak | `src/engineering/simulation/studio_native_soak.py` | **Linux only** | Native soak harness inputs; the module branches on `sys.platform` and reports no Linux counters elsewhere | `src/engineering/simulation/studio_native_soak.py` |
 | Container lab self-check | `docker/entrypoint.sh` | Container | Docker; writes `run/doctor.json` inside the container | `docker/entrypoint.sh` |
+| WP14 register binder | `python -m engineering evidence wp14-register-binding` | Windows, Linux, macOS | Python 3.10+ and nothing else: it reads source text and repository documents, opens no process and writes no file | `src/engineering/tooling/evidence/wp14_register_binding.py`; registered at `src/engineering/tooling/catalog.py:187` |
+| Virtual-lab claim report | `python simulation/virtual-lab/surface_report.py` with `PYTHONPATH=src` | Windows, Linux, macOS | A source checkout only — the script lives under the repository-root `simulation/` tree, which `pyproject.toml:125` does not install, so it is absent from a wheel and has no console-script or catalog entry | `simulation/virtual-lab/surface_report.py`; loaded by file path in `tests/test_scenario_snapshot.py:29-35` |
 
 ## The Linux guards, measured
 
@@ -34,6 +36,18 @@ it has been demonstrated; product acceptance remains `NOT RUN`.
 - [simulation/renode/README.md](../../simulation/renode/README.md) records that none of the
   campaign tools were present on the audit host, which is Windows, and that no local
   campaign has been executed or evidenced from this checkout.
+
+## Runnable is not measured (2026-12-28)
+
+The two surfaces added above are runnable everywhere and prove nothing about performance.
+`wp14_register_binding` answers one question — do the Z-WP14 registers still describe this
+checkout — and its own report states `sources_executed: 0`, `benchmarks_run: 0`,
+`figures_produced: 0`, `budget_verdict: NOT ASSESSED` and `measurement: NOT RUN`
+(`src/engineering/tooling/evidence/wp14_register_binding.py:540-549`). `surface_report.py` prints a
+claim map whose terminal-result, provider-health and frontend-display axes stay `NOT RUN` /
+`NOT RENDERED` because no run happened; only its own operation axis can be filled
+(`simulation/virtual-lab/surface_report.py:43-52`). No number in either output is a measurement of a
+vehicle, an emulator or a target, and neither has a hosted invocation as of this revision.
 
 ## Running a surface this host cannot reach
 

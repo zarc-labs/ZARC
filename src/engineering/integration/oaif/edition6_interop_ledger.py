@@ -9,7 +9,7 @@ plainly, because a bare failure hides whether the gap is ZARC's or the specifica
 Why the ledger and this module are separate artifacts. `docs/governance/oaif6-interop-capability-ledger-2026-12-28.json`
 is the claim; this module is the enforcement of the claim's ceiling. Neither one alone is worth
 anything: a ledger nobody checks becomes fiction, and a checker with no ledger has nothing to check.
-`tests/governance/test_oaif6_interop_ledger.py` re-derives both halves from real bytes and real
+`tests/test_oaif6_interop_ledger.py` re-derives both halves from real bytes and real
 tracked source and refuses a row whose evidence tier exceeds what its cited path can support.
 
 Where the expectations come from (WP13). Every constant and bound below is read from the pinned
