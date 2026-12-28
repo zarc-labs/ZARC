@@ -193,6 +193,17 @@ def _checked_path(value: Any, where: str) -> str:
     return value
 
 
+def checked_path(value: Any, where: str = "requested path") -> str:
+    """The record's own relative-path rule, offered to callers that take a path from a document.
+
+    Public because it is not an implementation detail of parsing `authority.json`: a corpus file that
+    names another file (a conformance vector's `input.path`, a manifest row's `path`) hands this
+    package a path from *upstream bytes*, and the only safe reading of that is the same one the
+    record's keys are held to. Callers that skip it can be talked into a path outside the corpus.
+    """
+    return _checked_path(value, where)
+
+
 def _parse_files(record: dict[str, Any]) -> dict[str, Artifact]:
     rows = record.get("files")
     if not isinstance(rows, dict) or not rows:
@@ -249,6 +260,15 @@ def validate_record(record: Any, source: str) -> Authority:
         raise RecordError(f"{source}: canonicalisation profile must be {PROFILE} at "
                           f"{PROFILE_VERSION}; the record says {record['profile']} at "
                           f"{record['profile_version']}")
+    # The two identity constants above are a *declaration by this consumer*, not a copy of the
+    # record: they are what this build believes it is against. Before this check they could disagree
+    # with the record without anything noticing, which is a second pin in all but effect. A re-key
+    # therefore has to move the record and this module together, and `oaif6_vendor
+    # --verify-committed` is the leg that prints the lines to move.
+    if record["source_commit"] != SOURCE_COMMIT or record["source_tree"] != SOURCE_TREE:
+        raise RecordError(f"{source}: this reader serves {UPSTREAM_REPOSITORY} at "
+                          f"{SOURCE_COMMIT[:9]} (tree {SOURCE_TREE[:9]}); the record names "
+                          f"{record['source_commit'][:9]} / {record['source_tree'][:9]}")
     files = _parse_files(record)
     executed = _parse_paths(record, "executed_paths", files)
     documented = _parse_paths(record, "documented_paths", files)
@@ -375,6 +395,18 @@ def artifact_bytes(relative: str, *, auth: Authority | None = None) -> bytes:
         raise DigestMismatch(f"{relative}: sha256 {actual[:16]}... is not the pinned "
                              f"{row.sha256[:16]}...")
     return data
+
+
+def git_blob_id(data: bytes) -> str:
+    """The Git blob identity of `data`, computed from the bytes and nothing else.
+
+    The record states two digests per path -- a SHA-256 and the upstream Git blob id -- and only one
+    of them is recomputable from the vendored file by an ordinary hash. A blob id is
+    ``sha1("blob <len>\\0" + bytes)``, so the pair can be checked against each other with no checkout
+    and no network. That is what makes a *partially* hand-edited row fail: update the SHA-256 and
+    leave the blob id, and :func:`verify_corpus` reports the disagreement instead of trusting it.
+    """
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
 def resolve(relative: str, *, auth: Authority | None = None) -> Resolved:
@@ -570,6 +602,15 @@ def verify_corpus(*, auth: Authority | None = None) -> dict[str, Any]:
                                "reason": f"{relative}: sha256 {actual[:16]}... is not the pinned "
                                          f"{row.sha256[:16]}..."}
             continue
+        if git_blob_id(data) != row.git_blob:
+            # The SHA-256 reproduced and the blob id did not: the row was written by two different
+            # measurements. A record is only one statement if both halves of it can be checked
+            # against the same bytes, so this is drift rather than a cosmetic mismatch.
+            paths[relative] = {"state": UNRESOLVED,
+                               "reason": f"{relative}: bytes hash to the pinned sha256 but to blob "
+                                         f"{git_blob_id(data)[:16]}..., not the pinned "
+                                         f"{row.git_blob[:16]}..."}
+            continue
         paths[relative] = {"state": RESOLVED, "sha256": actual, "size": len(data),
                            "git_blob": row.git_blob, "root": "contract" if relative in executed
                            else "docs-mirror", "executed": relative in executed,
@@ -615,5 +656,5 @@ __all__ = ["ARTIFACT_STATUS_ARTIFACT", "AUTHORIZED_WORDS", "AUTHORITY_PATH", "Ar
            "Resolved", "SCHEMA_ARTIFACTS", "UPSTREAM_REPOSITORY", "artifact_bytes", "artifact_path",
            "artifact_status", "authorization_findings", "authority", "corpus_digests",
            "document", "edition6_case_examples", "edition6_payload_document",
-           "gate_comparison", "load", "profiles", "release_gates", "resolve",
+           "gate_comparison", "git_blob_id", "load", "profiles", "release_gates", "resolve",
            "schemas", "validate_record", "verify_corpus"]

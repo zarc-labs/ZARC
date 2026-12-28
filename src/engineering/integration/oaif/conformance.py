@@ -62,10 +62,40 @@ class CorpusError(RuntimeError):
     """The pinned corpus is unreadable, inconsistent, or not the corpus this module measures."""
 
 
+def _pinned(relpath: str) -> bytes:
+    """Vendored bytes for `relpath`, read the only way this package permits.
+
+    Three things happen here that a bare `path.read_bytes()` does none of. The path is checked
+    against the record's own relative-path rule, so a `..` or an absolute path taken from inside a
+    corpus document cannot escape the corpus root. The path has to be named by the record at all, so
+    nothing outside the pinned release is readable. And the bytes are re-hashed against the record,
+    so a silent edit to a vendored vector is a refusal at the read site instead of a finding that
+    only :func:`verify_pinned_bytes` would ever have noticed. Every other reader in this module goes
+    through here, which is what makes the authority the single place pinned bytes enter Python.
+    """
+    try:
+        relative = _authority.checked_path(relpath, "conformance read")
+    except _authority.AuthorityError as exc:
+        raise CorpusError(f"{relpath}: refused by the pinned-path rule: {exc}") from exc
+    try:
+        return _authority.artifact_bytes(relative)
+    except _authority.UnknownArtifact as exc:
+        raise CorpusError(f"{relpath}: not a path the pinned record names") from exc
+    except _authority.DigestMismatch as exc:
+        raise CorpusError(f"{relpath}: {exc}") from exc
+
+
 def _load(path: Path) -> bytes:
-    if not path.is_file():
-        raise CorpusError(f"pinned corpus file missing: {path.relative_to(HOME.parent)}")
-    return path.read_bytes()
+    """Deprecated alias kept for the corpus-root re-export; resolves relative to `CONTRACT`.
+
+    A caller that hands this anything outside the corpus root gets a refusal, not bytes: the
+    function exists so the module's historical shape survives, and its whole body is a delegation.
+    """
+    try:
+        relative = path.relative_to(CONTRACT).as_posix()
+    except ValueError as exc:
+        raise CorpusError(f"{path}: outside the pinned corpus root {CONTRACT}") from exc
+    return _pinned(relative)
 
 
 def authority() -> dict[str, Any]:
@@ -78,17 +108,28 @@ def authority() -> dict[str, Any]:
 
 
 def source_text(relpath: str) -> str:
-    """Vendored upstream bytes for `relpath`, decoded strictly."""
-    return _load(CONTRACT / relpath).decode("utf-8")
+    """Vendored upstream bytes for `relpath`, hash-verified and decoded strictly."""
+    return _pinned(relpath).decode("utf-8")
 
 
 def verify_pinned_bytes() -> list[str]:
-    """Drift descriptions for any vendored file whose bytes no longer match the pin."""
+    """Drift descriptions for any vendored file whose bytes no longer match the pin.
+
+    Re-hashing is the authority's own job now, so this leg asks it rather than duplicating the
+    arithmetic: a length or SHA-256 disagreement arrives as a `CorpusError` and is reported per path,
+    which keeps this a *report* while `source_text` stays a refusal. The blob-identity check lives in
+    :func:`engineering.integration.oaif.authority.verify_corpus`, which compares the record's two
+    digests against each other; this function is the corpus-side tally the crosscheck prints.
+    """
     record = authority()
     drift: list[str] = []
     for rel in record["executed_paths"]:
         row = record["files"][rel]
-        data = _load(CONTRACT / rel)
+        try:
+            data = _pinned(rel)
+        except CorpusError as exc:
+            drift.append(str(exc))
+            continue
         if len(data) != row["bytes"]:
             drift.append(f"{rel}: {len(data)} bytes on disk, pin says {row['bytes']}")
         elif hashlib.sha256(data).hexdigest() != row["sha256"]:
