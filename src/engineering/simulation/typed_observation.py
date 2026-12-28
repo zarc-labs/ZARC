@@ -222,3 +222,19 @@ def decode(data, binding):
 
 def transcode(data, source, target):
     return encode(decode(data, source), target)
+
+
+def import_json(data):
+    """Import ordinary JSON into the closed observation contract.
+
+    Unlike canonical wire decode, accept insignificant whitespace and member
+    order from peers. Do not repair types, provenance, duplicates or unknown
+    fields. Use encode(record, "json") for the canonical representation.
+    """
+    _wire(data)
+    _flat_json(data)
+    try:
+        record = json.loads(data.decode("utf-8"), object_pairs_hook=_pairs)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ObservationError("JSON: invalid UTF-8 or JSON syntax") from exc
+    return validate(record)

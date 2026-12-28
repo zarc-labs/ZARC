@@ -160,5 +160,20 @@ class TypedObservationTests(unittest.TestCase):
         schema["properties"]["quality"]["enum"].append(99)
         self.assertNotIn(99, obs.json_schema()["properties"]["quality"]["enum"])
 
+class JsonDocumentInteroperability(unittest.TestCase):
+    def test_reference_json_and_canonical_projection(self):
+        import json
+        raw = json.dumps(VALUE, indent=2, ensure_ascii=False).encode("utf-8")
+        self.assertEqual(obs.import_json(raw), VALUE)
+        self.assertEqual(obs.encode(obs.import_json(raw), "json"), obs.encode(VALUE, "json"))
+        with self.assertRaises(obs.ObservationError):
+            obs.decode(raw, "json")
+        for bad in (b'{"version":1,"version":1}', b'{"value":NaN}',
+                    raw.replace(b'"value": -1', b'"value": -1.0'),
+                    raw.replace(b'"origin": "fixture"', b'"origin": null')):
+            with self.assertRaises(obs.ObservationError):
+                obs.import_json(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
