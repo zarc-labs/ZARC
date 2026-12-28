@@ -4,7 +4,7 @@ interface.
 
 The model is a taprio-shaped gate list: a base time, a cycle equal to the sum of the
 entry durations, and per-entry queue mask and duration. `admit` decides whether one
-frame's serialization time fits the open window remaining for its traffic class, and
+frame's serialization time fits the contiguous open window remaining for its traffic class, and
 refuses with NOT_STARTED before the base time or SYNC_UNAVAILABLE whenever clock
 synchronization is not declared. Guard bands, sendSlope, 802.1Qbu frame preemption,
 queue contention, switch behaviour and physical timing are not modelled, so this
@@ -50,11 +50,21 @@ class GateSchedule:
         if now_ns < self.base_ns:
             return 'NOT_STARTED'
         phase = (now_ns - self.base_ns) % self.cycle
-        for e in self.entries:
+        for index, e in enumerate(self.entries):
             if phase < e.duration_ns:
                 if not e.mask & (1 << tc):
                     return 'GATE_CLOSED'
                 tx_ns = (wire_bytes * 8 * 10**9 + self.rate - 1) // self.rate
-                return 'ADMITTED' if tx_ns <= e.duration_ns - phase else 'INSUFFICIENT_WINDOW'
+                remaining = e.duration_ns - phase
+                # A gate that stays open across entries (including wrap) does not
+                # introduce a closing boundary. Bound the search to one full cycle.
+                for step in range(1, len(self.entries) + 1):
+                    following = self.entries[(index + step) % len(self.entries)]
+                    if not following.mask & (1 << tc):
+                        break
+                    if step == len(self.entries):
+                        return 'ADMITTED'  # all entries open for this class
+                    remaining += following.duration_ns
+                return 'ADMITTED' if tx_ns <= remaining else 'INSUFFICIENT_WINDOW'
             phase -= e.duration_ns
         raise AssertionError('unreachable phase')

@@ -37,6 +37,8 @@ class LinuxTsnTests(unittest.TestCase):
             self.assertFalse(verify(json.dumps([dict(kind='taprio', root=True, options=options | change)]),
                                     schedule, priority, queues))
         self.assertFalse(verify('[]', schedule, priority, queues))
+        with self.assertRaises(ValueError):
+            verify(raw.replace('"tc": 2', '"tc": 1, "tc": 2'), schedule, priority, queues)
 
     def test_native_taprio_readback(self):
         if os.environ.get('ZARC_REQUIRE_TAPRIO') != '1':
