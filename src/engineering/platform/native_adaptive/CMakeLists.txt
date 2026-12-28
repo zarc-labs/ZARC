@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+cmake_minimum_required(VERSION 3.18)
+project(zarc_adaptive_native LANGUAGES CXX)
+set(ZARC_ADAPTIVE_INCLUDE_DIRS "" CACHE STRING "Installed SDK and generated service include roots")
+set(ZARC_ADAPTIVE_LIBRARIES "" CACHE STRING "Absolute SDK and generated client library paths")
+set(ZARC_NATIVE_NONCE "" CACHE STRING "Unique hexadecimal campaign challenge")
+set(ZARC_NATIVE_CAPTURE "" CACHE FILEPATH "Dedicated new capture file")
+if(NOT ZARC_ADAPTIVE_INCLUDE_DIRS OR NOT ZARC_ADAPTIVE_LIBRARIES OR NOT IS_ABSOLUTE "${ZARC_NATIVE_CAPTURE}" OR NOT ZARC_NATIVE_NONCE MATCHES "^[0-9a-f]+$")
+  message(FATAL_ERROR "SDK include/library paths, absolute capture and hex challenge required")
+endif()
+foreach(path IN LISTS ZARC_ADAPTIVE_INCLUDE_DIRS ZARC_ADAPTIVE_LIBRARIES)
+  if(NOT IS_ABSOLUTE "${path}" OR NOT EXISTS "${path}")
+    message(FATAL_ERROR "Missing absolute native SDK input: ${path}")
+  endif()
+endforeach()
+add_executable(zarc_adaptive_probe adaptive_probe.cpp)
+target_compile_features(zarc_adaptive_probe PRIVATE cxx_std_17)
+target_include_directories(zarc_adaptive_probe PRIVATE ${ZARC_ADAPTIVE_INCLUDE_DIRS})
+target_link_libraries(zarc_adaptive_probe PRIVATE ${ZARC_ADAPTIVE_LIBRARIES})
+target_compile_definitions(zarc_adaptive_probe PRIVATE
+  ZARC_NATIVE_NONCE="${ZARC_NATIVE_NONCE}"
+  ZARC_NATIVE_CAPTURE="${ZARC_NATIVE_CAPTURE}")
