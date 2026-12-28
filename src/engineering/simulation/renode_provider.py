@@ -142,7 +142,14 @@ class NativeRenodeProvider:
             capture_hashes[run]={}
             for role in NATIVE_ROLES:
                 capture=captures_dir/run/f"{role}.uart"
-                capture_hashes[run][role]=_native_file_sha256(capture)
+                digest = _native_file_sha256(capture)
+                if digest != observations[run]["nodes"][role]["sha256"]:
+                    raise ValueError(f"capture changed after observation: {run}/{role}")
+                capture_hashes[run][role]=digest
+        for role, identity in built.items():
+            elf = runner_root / identity["path"]
+            if _native_file_sha256(elf) != identity["sha256"]:
+                raise ValueError(f"firmware changed after build: {role}")
         replay=compare_replays(observations["a"],observations["b"])
         report={
             "schema":"zarc.native-provider-execution/1",
