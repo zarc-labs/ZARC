@@ -52,7 +52,7 @@
     ".github/workflows/verify-native-core.yml": "7b4f196c83910a9da6401b78337d5bb4372551d4741a8e42bd1a36d0fcbf090d",
     ".github/workflows/verify-offline-review-gates.yml": "26a10e523fc59af196a9022b5383f188ce91cb3d8dd01f59cbd315aecd133b89",
     ".github/workflows/verify-package-layering.yml": "5200c6292b92ca186e7ede5931767b9dae22a610441558f7c2130a078efb4248",
-    ".github/workflows/verify-priority-batch.yml": "4dc69edad56119dca121e44e83e8be0eb1086b5c073abace1a1dd2fb58d18cfd",
+    ".github/workflows/verify-priority-batch.yml": "510608f05d659b4f869bb1ad5b36b89667bc14a79e61427d509f36335028925b",
     ".github/workflows/verify-renode-host.yml": "177a41ae473504cf6d5557f162314a97a6ba6f9059ccee191abb7a6af0c4f5b2",
     ".github/workflows/verify-renode-peripherals.yml": "4efc1fe44312d2c64ad0af3074776ac8553e866184aa6b658523775d36ffba8a",
     ".github/workflows/verify-renode.yml": "65c167a5bc0bd303deddc49a1c7cb8eebcaf3741085ae2cf71ddaf0e30620e40",
