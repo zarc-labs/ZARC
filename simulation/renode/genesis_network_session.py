@@ -91,15 +91,27 @@ def run(args):
                   "acceptance":"NOT RUN"})
             deadline=time.monotonic()+args.duration
             with selectors.DefaultSelector() as selector:
-                selector.register(sys.stdin.buffer, selectors.EVENT_READ)
+                selector.register(sys.stdin.fileno(), selectors.EVENT_READ)
+                pending = b""
+                eof = False
                 while time.monotonic()<deadline:
                     if proc_hpc.poll() is not None or proc_renode.poll() is not None:
                         raise ValueError("virtual process exited unexpectedly")
-                    if not selector.select(timeout=min(1,max(.01,deadline-time.monotonic()))):
-                        continue
-                    raw=sys.stdin.buffer.readline(4097)
-                    if not raw:
+                    if b"\n" not in pending and not eof:
+                        if not selector.select(timeout=min(1,max(.01,deadline-time.monotonic()))):
+                            continue
+                        chunk = os.read(sys.stdin.fileno(), 4096)
+                        eof = not chunk
+                        pending += chunk
+                    if b"\n" in pending:
+                        raw, pending = pending.split(b"\n", 1)
+                        raw += b"\n"
+                    elif len(pending) > 4096 or (eof and pending):
+                        raise ValueError("unterminated or oversized command")
+                    elif eof:
                         break
+                    else:
+                        continue
                     try:
                         need(len(raw)<=4096 and raw.endswith(b"\n"), "bounded JSON line required")
                         def unique(pairs):
