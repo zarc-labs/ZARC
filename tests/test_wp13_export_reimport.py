@@ -34,13 +34,9 @@ C = importlib.import_module("engineering.integration.oaif.conformance")
 
 CONTRACT = REPO / "src" / "engineering" / "integration" / "oaif" / "contract"
 R1_DIGEST = "496316193dac6dbb886ddeeb39a16c6898bb10b45c52f14c8d3ed0146c844314"
-#: Executed contract documents the strict readers accept as objects (the 6 top-level JSON arrays
-#: are case lists, censused in tests/test_oaif_canonical_core.py:119-127). At 6.0.0 the three
-#: `edition6/` case corpora join the three `conformance/*-cases.json` siblings already listed.
-#: Measured on the executed contract tree as the number of `.json`/`.yaml` paths that
-#: `conformance.read_source` returns a document for: 109 paths on disk, 100 parse, 6 refused as
-#: array-topped, 1 carrier + 2 payload-route refusals on float tokens -- so 100 + 6 + 3 = 109.
-#: Same figure the canonical-core census pins as `DOCUMENTS_PARSING`; this is that constant's twin.
+#: Executed contract documents the strict readers accept as objects, measured 2026-12-28: of the 109
+#: contract `.json`/`.yaml` paths, 100 parse, 6 are refused as array-topped and 3 on float tokens --
+#: the same figure canonical-core pins (tests/test_oaif_canonical_core.py:119-127, moved 96->100).
 CORPUS_DOCUMENT_COUNT = 100
 
 # --- hand-authored equivalence fixture (WP13, license-cleared by the lane header) -------------
