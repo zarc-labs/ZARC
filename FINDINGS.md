@@ -154,3 +154,39 @@ Both files were restored after A/B/C and the module re-ran `OK`.
 source is not clean")` (src/engineering/simulation/lockstep_native_campaign.py:44) triggered by my
 own uncommitted diff, i.e. an artefact of running before committing; the tally after committing is
 recorded in the addendum below.
+
+### Addendum — suite tally on the clean committed tree (HEAD 9acb9d85)
+
+After committing, with `git status --porcelain` empty:
+
+- `python -m unittest tests.simulation.test_qemu_native_campaign` ->
+```
+Ran 6 tests in 0.120s
+
+OK
+```
+- `python -m unittest discover -s tests/simulation -t .` ->
+```
+Ran 1048 tests in 84.866s
+FAILED (failures=1, errors=7, skipped=96)
+```
+
+The tally is unchanged from the dirty-tree run, so my diff is not implicated, and none of the 8
+remaining tests import `engineering.simulation.qemu_native_campaign`
+(`grep -l qemu_native_campaign tests/simulation/test_{distributed,portable}_topology_build.py
+tests/simulation/test_reference_{host_campaign,live_scene,studio,twin}.py
+tests/simulation/test_staged_migration_native.py` -> no matches). They are the
+"actual native compilation" legs failing on this Windows host for want of a C toolchain /
+compiled fixture, i.e. backend unavailability, and are out of scope here:
+```
+ERROR: test_actual_per_ecu_native_host (test_distributed_topology_build)  required regular artifact missing
+ERROR: test_actual_portable_core_build (test_portable_topology_build)     required regular artifact missing
+ERROR: test_compiled_host_roles_match_reference (test_reference_host_campaign)  FileNotFoundError: ...\zarc-host-*\fixture
+ERROR: test_verified_recording_and_separate_read_routes (test_reference_live_scene) FileNotFoundError: ...\zarc-host-*\fixture
+ERROR: test_actual_compiled_run (test_reference_studio)
+ERROR: setUpClass (test_reference_twin)  FileNotFoundError: ...\zarc-host-*\fixture
+ERROR: test_native_replacement_and_fallback (test_staged_migration_native) FileNotFoundError: ...\zarc-staged-native-*\receiver
+FAIL: test_live_compiled_observation_before_final_match (test_reference_studio) AssertionError: False is not true
+```
+Converting these to skips/passes would violate "never convert backend unavailability to success",
+so they were left untouched.
