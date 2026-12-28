@@ -1,0 +1,317 @@
+{
+  "axes": {
+    "current_upstream_main": {
+      "abbreviations_in_prose": "154a75858 / 154a7585881b06a0",
+      "pinned_by": "src/engineering/integration/oaif/authority.json source_commit/source_tree",
+      "repository": "OAIF (upstream)",
+      "revision": "154a7585881b06a0e45547a9b7536eec277e62d3",
+      "tree": "6b3383249af01d112cf28739d8de2ceb5b4786de",
+      "what_it_is": "the live main revision of the specification repository and the source of every byte under src/engineering/integration/oaif/contract/ and docs/upstream/oaif-6.0.0/",
+      "what_it_is_not": "not an approval, not a release, not an admission of anything in ZARC. Upstream's own governance/release-gates.json states CONTRACT_REVIEW_CANDIDATE and edition6/release.json states publication blocked."
+    },
+    "edition6_candidate_record": {
+      "artifact": "src/engineering/integration/oaif/authority.json",
+      "consistency": {
+        "manifest_source_commit_equals_record": true,
+        "manifest_source_tree_equals_record": true,
+        "record_source_commit_equals_current_axis": true,
+        "record_source_tree_equals_current_axis": true
+      },
+      "repository": "ZARC (this package)",
+      "what_it_is": "the single statement of what ZARC vendored: source_commit 154a75858, source_tree 6b3383249, release 6.0.0, format oaif/3.0.0, profile oaif-canonical-json/1 at profile_version 4.0.0",
+      "what_it_is_not": "not an authorization. The record's own authorization block reads {\"consumer_cutover\": \"NOT_AUTHORIZED\", \"independent_review\": \"NOT_RUN\", \"normative_admission\": \"NOT_APPROVED\", \"release_authorization\": \"NOT_GRANTED\", \"rights_clearance\": \"NOT_RECORDED\", \"upstream_status\": \"CONTRACT_REVIEW_CANDIDATE\"}"
+    },
+    "historical_consumer_authority": {
+      "abbreviations_in_prose": "8db91c4f0 / 8db91c4f",
+      "repository": "OAIF (upstream)",
+      "revision": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672",
+      "what_it_is": "HISTORICAL. The revision the edition-6 candidate and the consumer authority pinned before the re-key, and still the checked-out HEAD of the read-only local OAIF working copy on the implementation host.",
+      "what_it_is_not": "not a live pin anywhere in this tree. Measured: the string 8db91c4f occurs 0 times in authority.json and 0 times in VENDOR-MANIFEST.json; under src/ and tests/ it survives as two sentences of prose (src/engineering/integration/oaif/__init__.py:14, tests/test_edition6_candidate.py:115) plus this register's own text.",
+      "why_it_must_stay_separate": "a checkout sitting at the historical revision is not evidence that the package consumes it. Reads go through `git show <rev>:<path>` and `git cat-file`, never through the working tree, so the record and the local checkout may disagree and both be correct about different things."
+    }
+  },
+  "basis": {
+    "authority_record": "src/engineering/integration/oaif/authority.json",
+    "measured_at_zarc_revision": "a4e693ab plus this lane's uncommitted edits",
+    "measured_on": "2026-12-28",
+    "upstream_bytes_source": "the OAIF object store, reads by revision only",
+    "vendor_manifest": "docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json"
+  },
+  "changed_between_axes_and_not_vendored": {
+    "count": 6,
+    "rows": [
+      {
+        "blob_at_current": "0c9a51090f5cc226f16255af36b673a5c26ea6de",
+        "blob_at_historical": "d244c0a76bbdcad57026795ceb34d5aafe3f2a78",
+        "inventoried_in_manifest": false,
+        "path": ".github/ISSUE_TEMPLATE/bug-report.yml"
+      },
+      {
+        "blob_at_current": "7ada195bbc5c7f44b1432d3d48a93ac15055b85c",
+        "blob_at_historical": "a2e065702b3fe6416b22af1bd823dacfa7d58c87",
+        "inventoried_in_manifest": false,
+        "path": ".github/ISSUE_TEMPLATE/specification-question.yml"
+      },
+      {
+        "blob_at_current": "3a626c3a7f273f265f605f38cea73e62608085e8",
+        "blob_at_historical": "58950754199da3c9580912b07c03e35c733a4e9e",
+        "inventoried_in_manifest": false,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "blob_at_current": "28ee4a48a430a1071e63d62ac0159de55b2c1507",
+        "blob_at_historical": "0d882b12a944685451fa07824510d2cc87834420",
+        "inventoried_in_manifest": false,
+        "path": ".github/workflows/edition6.yml"
+      },
+      {
+        "blob_at_current": "e4c254f057027c3dfeccfbde5aa659c59ddf55ec",
+        "blob_at_historical": "8ebb1328d7ef7e22e4bdb7020348ce757c5238a2",
+        "inventoried_in_manifest": false,
+        "path": ".github/workflows/production-readiness.yml"
+      },
+      {
+        "blob_at_current": "a55414b4bde051c96c7e5453b990c5ed69363496",
+        "blob_at_historical": "d2bf96c4f0dc3c84198cbe36fc52466799854e4f",
+        "inventoried_in_manifest": true,
+        "path": "SECURITY.md"
+      }
+    ]
+  },
+  "identity_axes_not_unified": {
+    "canonicalisation_profile": "oaif-canonical-json/1 at profile_version 4.0.0",
+    "edition6_bundle_format": "oaif/6.0.0 -- the format token the edition6/ bundle carries, a different namespace from the interface format above",
+    "note": "Five different numbers that a careless reader collapses into one. Listed apart precisely so the collapse reads as an error.",
+    "oaif_interface_format": "oaif/3.0.0 -- declared as the interface format by specification/core.md at the pinned revision; upstream did not move it to the edition number, and it is not the edition",
+    "oaif_release": "6.0.0",
+    "studio_bridge_protocol": "1.0.0 with acceptance NOT RUN",
+    "zarc_requirements_baseline": "3.0.0 (pending at this revision)",
+    "zarc_software_version": "4.0.0"
+  },
+  "legacy_specification_is_not_the_edition6_source": {
+    "check_1_no_invented_rows": "0 record rows are absent from the release census, and every one of the 145 rows resolves to a path in the pinned upstream tree",
+    "check_2_bytes_from_the_object_store": "the vendored bytes reproduce `git show 154a75858:<path>` for all 145 rows and their git blob ids recompute from the bytes on disk; see authority.git_blob_id and the third refusal branch of verify_corpus",
+    "check_3_identity_fields_are_derived": "release, interface format, profile, profile version, canonicalisation rules, the three JSON ceilings, upstream status and upstream candidate version are re-read from VERSION, conformance/manifest.json, governance/release-gates.json, specification/core.md and edition6/release.json at the pinned commit by oaif6_vendor.derived_identity. A typed constant that no longer matches the revision is a refusal, so a legacy document cannot survive as a source merely by being hand-kept.",
+    "what_this_does_not_prove": "that the legacy text is wrong, or that ZARC's historical claims about earlier editions are void. It proves only that no Edition 6 byte depends on it."
+  },
+  "manifest_vs_record": {
+    "manifest_only": [
+      "CODEOWNERS",
+      "CODE_OF_CONDUCT.md",
+      "CONTRIBUTING.md",
+      "GOVERNANCE.md",
+      "README.md",
+      "RELEASE_CHECKLIST.md",
+      "RELEASE_NOTES.md",
+      "SECURITY.md",
+      "SUPPORT.md",
+      "edition6/meanings.json",
+      "edition6/migrated-temperature.json",
+      "edition6/profile.json",
+      "edition6/profile.schema.json",
+      "edition6/trace.json",
+      "edition6/work.json",
+      "governance/change-control.md",
+      "governance/requirements-traceability.json"
+    ],
+    "manifest_only_count": 17,
+    "manifest_only_families": {
+      "edition6": [
+        "edition6/meanings.json",
+        "edition6/migrated-temperature.json",
+        "edition6/profile.json",
+        "edition6/profile.schema.json",
+        "edition6/trace.json",
+        "edition6/work.json"
+      ],
+      "governance": [
+        "governance/change-control.md",
+        "governance/requirements-traceability.json"
+      ],
+      "release root prose": [
+        "CODEOWNERS",
+        "CODE_OF_CONDUCT.md",
+        "CONTRIBUTING.md",
+        "GOVERNANCE.md",
+        "README.md",
+        "RELEASE_CHECKLIST.md",
+        "RELEASE_NOTES.md",
+        "SECURITY.md",
+        "SUPPORT.md"
+      ]
+    },
+    "reading": "The manifest is the full 162-path release census; the record pins the 145 paths this package reads or quotes. The 17-path remainder is inventoried so a re-key can see what it did NOT vendor, and is deliberately absent from the corpus. Zero record rows are absent from the manifest, which is the direction that would indicate an invented pin.",
+    "record_only": [],
+    "record_only_count": 0
+  },
+  "pinned_paths_changed_between_axes": {
+    "count": 8,
+    "rows": [
+      {
+        "blob_at_current": "bbda929003b3647ccbb39bfba852a7c0dfce7697",
+        "blob_at_historical": "bb3f75c4630cdd14c548cc98456431209cb2225a",
+        "leg": "documented",
+        "path": "edition6/INTEGRATION.md",
+        "record_bytes": 5470,
+        "record_git_blob": "bbda929003b3647ccbb39bfba852a7c0dfce7697",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      },
+      {
+        "blob_at_current": "cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e",
+        "blob_at_historical": "dbec9c9173307b4aa1cb4181853dc3e57d5f2590",
+        "leg": "documented",
+        "path": "edition6/LANGUAGE.md",
+        "record_bytes": 8965,
+        "record_git_blob": "cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      },
+      {
+        "blob_at_current": "f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f",
+        "blob_at_historical": "ef62403bd5c9b2509c531766a24da4be9b446712",
+        "leg": "executed",
+        "path": "edition6/bundle.schema.json",
+        "record_bytes": 60597,
+        "record_git_blob": "f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      },
+      {
+        "blob_at_current": "4381f0d18bc25895d26de0fdd1e1e555973bd694",
+        "blob_at_historical": "815b49e25d75e15fffae9d1c9ab6e17c2d6778c3",
+        "leg": "executed",
+        "path": "edition6/cases.json",
+        "record_bytes": 46071,
+        "record_git_blob": "4381f0d18bc25895d26de0fdd1e1e555973bd694",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      },
+      {
+        "blob_at_current": "be642faefa9175fbfda254e3a6e3d91c121fa285",
+        "blob_at_historical": "0c810421e879c33df6480c36e2f9e7000be31c74",
+        "leg": "executed",
+        "path": "edition6/result.schema.json",
+        "record_bytes": 8282,
+        "record_git_blob": "be642faefa9175fbfda254e3a6e3d91c121fa285",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      },
+      {
+        "blob_at_current": "56fe6678fc6d084a98e7cc86af28dcb3a870d453",
+        "blob_at_historical": "1fb405592e492f23515dec38faff5f6c60f41912",
+        "leg": "documented",
+        "path": "governance/README.md",
+        "record_bytes": 2088,
+        "record_git_blob": "56fe6678fc6d084a98e7cc86af28dcb3a870d453",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      },
+      {
+        "blob_at_current": "c4fb854db19d2adbf07913001df3b785c153415f",
+        "blob_at_historical": "22cb9a6a0b4aa7ec8e4cdb36b55fc4a769554f61",
+        "leg": "documented",
+        "path": "governance/verification.md",
+        "record_bytes": 1906,
+        "record_git_blob": "c4fb854db19d2adbf07913001df3b785c153415f",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      },
+      {
+        "blob_at_current": "adbef9e5b2207fd841ea85ecaf32c7b5885439d3",
+        "blob_at_historical": "7df66d63c703d241a25db43e92a8f270d0d3094b",
+        "leg": "documented",
+        "path": "specification/core.md",
+        "record_bytes": 54493,
+        "record_git_blob": "adbef9e5b2207fd841ea85ecaf32c7b5885439d3",
+        "record_matches_current": true,
+        "record_matches_historical": false
+      }
+    ]
+  },
+  "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+  "purpose": "Answer, by measurement rather than assertion, which contract authority this package consumes, and keep three separable authorities from being spoken of as one. Every row was recomputed from the committed record, the committed manifest and the OAIF object store at the recorded revisions; nothing here is copied out of a docstring.",
+  "read_by": [
+    "docs/oaif-consumption.md",
+    "tests/test_e02_oaif_authority_reproducible.py"
+  ],
+  "record_census": {
+    "documented_paths": 28,
+    "executed_paths": 118,
+    "limits": {
+      "json_depth": 48,
+      "json_nodes": 50000,
+      "source_bytes": 1048576
+    },
+    "manifest_file_count_field": 162,
+    "manifest_rows": 162,
+    "on_both_legs": [
+      "schemas/README.md"
+    ],
+    "pinned_paths": 145,
+    "release_census_bytes": 958898,
+    "release_census_paths": 162
+  },
+  "recorded": "2026-12-28",
+  "reproduce": {
+    "commands": [
+      "git -C C:/workspace/OAIF rev-parse --verify 154a75858^{commit}",
+      "git -C C:/workspace/OAIF rev-parse --verify 154a75858^{tree}",
+      "git -C C:/workspace/OAIF diff --name-only 8db91c4f0 154a75858",
+      "git -C C:/workspace/OAIF rev-parse --verify 154a75858:<path>",
+      "python -m engineering.tooling.verification.oaif6_vendor --verify-committed",
+      "python -m engineering.tooling.verification.oaif6_vendor --audit-readers"
+    ],
+    "requires": "a read-only OAIF checkout (the object store at both revisions); no network, no build",
+    "single_command_end_to_end": "python -m engineering.tooling.verification.oaif6_vendor --revision 154a7585881b06a0e45547a9b7536eec277e62d3 --write, after which --check byte-compares authority.json and VENDOR-MANIFEST.json against a fresh derivation"
+  },
+  "review_status": "NOT_RECORDED. An agent review cannot satisfy a human review requirement.",
+  "schema": "zarc.oaif6-authority-reconciliation/1",
+  "unsupported_by_this_authority": [
+    {
+      "disposition": "labelled in src/engineering/integration/oaif/edition6_candidate.py; checked for staleness only against its own provisioned checkout by _check_checkout",
+      "pin": {
+        "verifier_commit": "e3abfa19259351655c8884bd89a5faec5eea93ac",
+        "verifier_tree": "557aec356dd1c01445624504332113847d6e7558"
+      },
+      "subject": "OAIF-verification repository (check.py, language.py)",
+      "why": "a different repository. authority.json carries no row for it and cannot attest it, so cross-checking the candidate's _VERIFIER_FILES against this record would be an unfalsifiable claim dressed up as a guard."
+    },
+    {
+      "disposition": "cross-reference docs/governance/oaif6-studio-blob-parity-2026-12-28.json",
+      "subject": "ZARC-Studio's embedded Edition 6 contract bytes",
+      "why": "a separate repository whose parity is asserted by the studio-blob-parity register and the paired-native workflow, not by this record"
+    },
+    {
+      "disposition": "kept distinct in identity_axes_not_unified",
+      "subject": "the oaif/3.0.0 interface-format token",
+      "why": "it is a format identity upstream declares at release 6.0.0, not a revision pin and not the superseded consumer authority. Reading the spelling as a version makes a reviewer expect a 3.x contract where the bytes say 6.0.0."
+    },
+    {
+      "disposition": "proved not-the-source by the three checks below",
+      "subject": "this repository's root legacy specification prose",
+      "why": "ZARC's own historical narrative of earlier editions, not a vendored upstream artifact. No row of authority.json or the manifest names it and no contract byte is read from it."
+    },
+    {
+      "disposition": "recorded in the manifest so the exclusion is a decision on the record",
+      "paths": [
+        "edition6/meanings.json",
+        "edition6/migrated-temperature.json",
+        "edition6/profile.json",
+        "edition6/profile.schema.json",
+        "edition6/trace.json",
+        "edition6/work.json"
+      ],
+      "subject": "edition6 sample leaves not vendored",
+      "why": "informative examples that neither the candidate nor the conformance scorer opens; vendoring them would ship data no pin exercises"
+    }
+  ],
+  "what_a_pass_does_not_claim": [
+    "that ZARC conforms to OAIF edition 6, that the edition is admitted, or that upstream's CONTRACT_REVIEW_CANDIDATE status accepts anything in this repository",
+    "that the vendored corpus is rights-cleared or publishable: edition6/release.json says publication blocked and the record says rights_clearance NOT_RECORDED",
+    "that any hosted workflow ran; this file records a content comparison, not an execution result",
+    "that the historical 8db91c4f0 axis is dead upstream -- it is alive in the upstream history and in the local checkout, and is superseded only as a PIN in this tree",
+    "that this register is reviewed: review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement"
+  ]
+}
