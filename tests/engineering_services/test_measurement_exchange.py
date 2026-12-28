@@ -137,6 +137,11 @@ class CsvProfileTests(unittest.TestCase):
 
 
 class RecordingContractTests(unittest.TestCase):
+    def setUp(self):
+        # A fresh recording per case: ``test_unknown_payload_key_is_refused`` damages the payload in
+        # place, so a recording shared across the class would leak the damage into its successors.
+        self.recording = recorded().as_recording()
+
     def test_a_conforming_recording_is_accepted(self):
         accepted = validate_recording(self.recording)
         self.assertEqual(accepted["schema"], "zarc-studio.measurement-recording/1")
