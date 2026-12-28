@@ -63,7 +63,9 @@ def validate_scalar(parameter):
     for key in ("min", "max"):
         require(type(parameter[key]) in (int, float),
                 "calibration range bound must be a declared number: " + key, constraint="precision")
-    require(parameter["min"] <= parameter["max"], "inverted calibration range")
+    require(parameter["min"] <= parameter["max"],
+            "parameter.min/max: inverted calibration range; expected min not"
+            " greater than max")
     integer_only = (type(parameter["min"]) is int and type(parameter["max"]) is int)
     if integer_only:
         require(type(parameter["value"]) is int,
@@ -89,7 +91,9 @@ def validate_map(parameter):
     require(bounded_text(parameter["label"], 200) and bounded_text(parameter["unit"], 40),
             "calibration map label and unit are required", constraint="units")
     require(type(parameter["min"]) in (int, float) and type(parameter["max"]) in (int, float)
-            and parameter["min"] <= parameter["max"], "invalid map range")
+            and parameter["min"] <= parameter["max"],
+                    "parameter.min/max: invalid map range; expected two numbers with"
+                    " min not greater than max")
     values = parameter["values"]
     axes = parameter["axes"]
     require(isinstance(values, list) and 1 <= len(values) <= 4096
@@ -123,13 +127,18 @@ def validate_dataset(dataset):
         declared.add(entry["id"])
     for change in dataset["changes"]:
         validate_exact_fields(change, CHANGE_FIELDS, source="change record")
-        require(identifier(change["changeId"]), "invalid change identity")
+        require(identifier(change["changeId"]),
+                "change.changeId: invalid change identity; expected an identifier"
+                " of [A-Za-z0-9][A-Za-z0-9._:-], at most 96 characters")
         require(change["parameterId"] == "*" or change["parameterId"] in declared,
                 "change names an undeclared parameter", constraint="provenance")
         require(change["actor"] == "unattributed (host identity not supplied)"
-                or bounded_text(change["actor"], 80), "invalid change actor",
+                or bounded_text(change["actor"], 80),
+                        "change.actor: invalid change actor; expected the unattributed"
+                        " marker or descriptive text of at most 80 characters",
                 constraint="provenance")
-        require(change["role"] in ROLES, "unknown calibration role", constraint="provenance")
+        require(change["role"] in ROLES,
+                "change.role: unknown calibration role; expected one of ROLES", constraint="provenance")
         require(type(change["timeMs"]) is int and 0 <= change["timeMs"] <= 0xffffffff,
                 "an explicit caller-declared clock time is required", constraint="timestamps")
         require(bounded_text(change["note"], 200), "change note is required",
@@ -137,9 +146,12 @@ def validate_dataset(dataset):
     for snapshot in dataset["snapshots"]:
         validate_exact_fields(snapshot, SNAPSHOT_FIELDS, source="snapshot record")
         require(type(snapshot["version"]) is int and snapshot["version"] >= 1,
-                "invalid snapshot version")
+                "snapshot.version: invalid snapshot version; expected an integer"
+                " of 1 or more")
         require(bounded_text(snapshot["label"], 200), "snapshot label is required")
-        require(bounded_text(snapshot["actor"], 80), "invalid snapshot actor",
+        require(bounded_text(snapshot["actor"], 80),
+                "snapshot.actor: invalid snapshot actor; expected descriptive"
+                " text of at most 80 characters",
                 constraint="provenance")
         require(type(snapshot["timeMs"]) is int and 0 <= snapshot["timeMs"] <= 0xffffffff,
                 "snapshot time is required", constraint="timestamps")
@@ -185,9 +197,12 @@ def export_dataset(dataset):
 
 def snapshot_dataset(dataset, *, label, actor, role, time_ms):
     """A snapshot stores the full bounded state, so restoration is exact, never replayed."""
-    require(role in ROLES, "unknown calibration role", constraint="provenance")
+    require(role in ROLES,
+            "role: unknown calibration role; expected one of ROLES", constraint="provenance")
     next_dataset = validate_dataset(dataset)
-    require(len(next_dataset["snapshots"]) < MAX_SNAPSHOTS, "snapshot history exhausted",
+    require(len(next_dataset["snapshots"]) < MAX_SNAPSHOTS,
+            "dataset.snapshots: snapshot history exhausted; expected fewer"
+            " than MAX_SNAPSHOTS retained snapshots",
             constraint="exchange-bound")
     next_dataset["snapshots"].append({"version": next_dataset["version"], "label": label,
                                       "actor": actor, "timeMs": time_ms,
@@ -198,10 +213,13 @@ def snapshot_dataset(dataset, *, label, actor, role, time_ms):
 
 def restore_dataset(dataset, version, *, actor, role, time_ms):
     """Restoration appends a new version; history and the snapshot are never rewritten."""
-    require(role in ROLES, "unknown calibration role", constraint="provenance")
+    require(role in ROLES,
+            "role: unknown calibration role; expected one of ROLES", constraint="provenance")
     next_dataset = validate_dataset(dataset)
     snapshot = next((row for row in next_dataset["snapshots"] if row["version"] == version), None)
-    require(snapshot is not None, "unknown snapshot version", constraint="provenance")
+    require(snapshot is not None,
+            "version: unknown snapshot version; expected a version this"
+            " dataset retains", constraint="provenance")
     restored = {**next_dataset, "version": next_dataset["version"] + 1,
                 "parameters": deepcopy(snapshot["parameters"]),
                 "maps": deepcopy(snapshot["maps"])}
