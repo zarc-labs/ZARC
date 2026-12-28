@@ -64,3 +64,31 @@
 
 /* Project concept artwork; preserve the interactive architecture explorer. */
 .project-poster{margin:0 0 1.25rem;min-width:0}.project-poster img{display:block;width:100%;height:auto;border-radius:1rem;border:1px solid #2a4354}.project-poster figcaption{margin-top:.5rem;font-size:.8rem;color:var(--muted)}
+
+/* Comprehensibility lane: entry-point band, committed diagram gallery, plain-word list.
+   The diagram SVGs are authored dark-on-light, so each frame keeps a light mat. */
+.section-tight{padding-block:3.2rem}
+.start-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem;margin-top:1.4rem}
+.start-card{display:grid;grid-template-rows:auto 1fr auto;gap:.5rem;border:1px solid var(--line);background:linear-gradient(145deg,#142438,#0d1928);border-radius:11px;padding:1rem;color:var(--fg)}
+.start-card:hover{text-decoration:none;border-color:var(--cyan)}
+.start-card span{font-size:1rem;font-weight:700;color:var(--fg);letter-spacing:-.02em}
+.start-card small{font-size:.79rem;line-height:1.5;color:var(--muted)}
+.start-card em{color:var(--cyan);font-style:normal;font-size:1.1rem}
+.glance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.6rem}
+.glance-card{display:grid;gap:.6rem;border:1px solid var(--line);border-radius:12px;background:#0d1928;overflow:hidden}
+.glance-card a{display:block;background:#fbfdfc;padding:.75rem}
+.glance-card a:hover{text-decoration:none;outline:2px solid var(--cyan);outline-offset:-2px}
+.glance-card img{display:block;width:100%;height:auto}
+.glance-card figcaption{display:grid;gap:.35rem;padding:.85rem .95rem 1rem}
+.glance-card figcaption b{font-size:1.02rem;letter-spacing:-.02em}
+.glance-card figcaption span{font-size:.85rem;line-height:1.5;color:var(--muted)}
+.glance-card figcaption em{font-size:.68rem;letter-spacing:.12em;color:#6f8899;font-style:normal;text-transform:uppercase}
+.words-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;margin:1.5rem 0 0}
+.words-grid div{border-left:3px solid #3b807f;background:#0e1c2b;border-radius:0 8px 8px 0;padding:.75rem .85rem}
+.words-grid dt{font-size:.86rem;font-weight:740;color:var(--cyan);letter-spacing:-.01em}
+.words-grid dd{margin:.3rem 0 0;font-size:.82rem;line-height:1.5;color:var(--muted)}
+.oaif-note{margin-top:1.8rem;border:1px solid var(--line);border-radius:11px;padding:1.15rem;background:#0d1928}
+.oaif-note h3{margin-bottom:.5rem;font-size:1.15rem}
+.oaif-note p{font-size:.92rem;line-height:1.55;color:var(--muted)}
+@media(max-width:1000px){.start-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.words-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.start-grid,.glance-grid,.words-grid{grid-template-columns:1fr}.section-tight{padding-block:2.2rem}}
