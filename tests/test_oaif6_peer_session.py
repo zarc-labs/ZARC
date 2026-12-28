@@ -9,8 +9,8 @@ from engineering.integration.oaif.edition6_peer_session import (
 
 
 class DeclarationFixture:
-    bundle_digest = "1" * 64
-    contract_digest = "2" * 64
+    bundle_digest = "sha256:" + "1" * 64
+    contract_digest = "sha256:" + "2" * 64
 
     def document(self):
         return {"service": [{"member": "speed", "provider": "central", "discovered": True,
@@ -27,13 +27,13 @@ class DeclarationFixture:
 
 
 def build(provider=lambda name, purpose, inputs: {"value": 72, "quality": "valid"}, clock=lambda: 0):
-    return PeerSession(DeclarationFixture(), "1"*64, "2"*64, "central", "studio",
+    return PeerSession(DeclarationFixture(), "sha256:" + "1"*64, "sha256:" + "2"*64, "central", "studio",
                        ("speed",), provider, lease_ns=10, clock=clock)
 
 
 def hello():
     return {"schema": SCHEMA, "kind": "hello", "client": "studio", "provider": "central",
-            "bundle_sha256": "1"*64, "contract_sha256": "2"*64, "features": ["read"]}
+            "bundle_sha256": "sha256:" + "1"*64, "contract_sha256": "sha256:" + "2"*64, "features": ["read"]}
 
 
 def reading():
@@ -60,9 +60,14 @@ class PeerSessionTests(unittest.TestCase):
         self.assertEqual(result["acceptance"], "NOT RUN")
 
     def test_pin_mismatch_and_unoffered_feature(self):
-        for message in ({**hello(), "bundle_sha256": "3"*64}, {**hello(), "features": ["resume"]}):
+        for message in ({**hello(), "bundle_sha256": "sha256:" + "3"*64}, {**hello(), "features": ["resume"]}):
             with self.assertRaises(ValueError):
                 build().handle(message)
+
+    def test_unprefixed_identity_is_not_an_edition_six_digest(self):
+        with self.assertRaises(ValueError):
+            PeerSession(DeclarationFixture(), "1"*64, "sha256:" + "2"*64, "central", "studio",
+                        ("speed",), lambda *_: {"value": 0, "quality": "valid"})
 
     def test_replay_and_lease_expiry(self):
         tick = [0]

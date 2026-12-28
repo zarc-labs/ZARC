@@ -11,7 +11,7 @@ import re
 import secrets
 from time import monotonic_ns
 
-PIN = re.compile(r"[0-9a-f]{64}")
+PIN = re.compile(r"sha256:[0-9a-f]{64}")
 IDENTITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
 MAX_CAPACITY = 256
 MAX_NS = 60 * 10**9

@@ -5,7 +5,7 @@ from engineering.integration.oaif.edition6_health_stream import HealthStream
 
 
 class BundleFixture:
-    bundle_digest = "a"*64
+    bundle_digest = "sha256:" + "a"*64
 
     def member(self, name):
         return {"kind": "stream", "type": "@ZoneHealth", "access": "read",
@@ -30,7 +30,7 @@ def sample(seq):
 
 def build():
     tick = [0]
-    stream = HealthStream(BundleFixture(), "a"*64, "central", "studio-observer", lease_ns=40, clock=lambda: tick[0])
+    stream = HealthStream(BundleFixture(), "sha256:" + "a"*64, "central", "studio-observer", lease_ns=40, clock=lambda: tick[0])
     token = stream.open("studio-observer", ("read", "resume"))["session"]
     return stream, tick, token
 
