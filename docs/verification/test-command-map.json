@@ -541,8 +541,8 @@
       "suites": 1
     },
     "tests/test_edition6_candidate.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_execution_benchmark_report.py": {
@@ -591,8 +591,8 @@
       "suites": 1
     },
     "tests/test_genesis_capture.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_genesis_command_surface.py": {
@@ -611,8 +611,8 @@
       "suites": 1
     },
     "tests/test_genesis_network_launch.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_genesis_network_session.py": {
@@ -786,18 +786,18 @@
       "suites": 1
     },
     "tests/test_oaif6_data_projection.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif6_health_stream.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif6_peer_session.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif_canonical_core.py": {
@@ -901,8 +901,8 @@
       "suites": 1
     },
     "tests/test_python_api_compatibility.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_quality_gate_cli.py": {
@@ -3685,7 +3685,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_edition6_candidate.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_execution_benchmark_report.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3717,7 +3718,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_genesis_capture.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_genesis_command_surface.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3729,7 +3731,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_genesis_network_launch.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_genesis_network_session.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3848,13 +3851,16 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif6_data_projection.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_oaif6_health_stream.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_oaif6_peer_session.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_oaif_canonical_core.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3923,7 +3929,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_python_api_compatibility.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_quality_gate_cli.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -4184,10 +4191,10 @@
     "ci_source_files": 132,
     "discovery_rules": 53,
     "suites": 670,
-    "suites_only_in_aggregate_campaign": 280,
+    "suites_only_in_aggregate_campaign": 273,
     "suites_under_tests": 624,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 300
+    "suites_with_one_executor": 293
   },
   "uncovered_unexempt": []
 }

@@ -11,8 +11,8 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 | `test_*.py` files in the tree | 670 |
 | of those, under `tests/` | 624 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 300 |
-| suites whose only command is the aggregate Python campaign | 280 |
+| suites reached by exactly one command | 293 |
+| suites whose only command is the aggregate Python campaign | 273 |
 | suites with no CI command | 1 |
 | CI source files parsed | 132 |
 
@@ -135,7 +135,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_e04_project_identity.py` | 1 | 0 | 1 |
 | `tests/test_e06_lifecycle_campaign.py` | 1 | 0 | 1 |
 | `tests/test_e07_reference_host.py` | 1 | 0 | 1 |
-| `tests/test_edition6_candidate.py` | 1 | 0 | 1 |
+| `tests/test_edition6_candidate.py` | 1 | 1 | 0 |
 | `tests/test_execution_benchmark_report.py` | 1 | 0 | 1 |
 | `tests/test_execution_evidence.py` | 1 | 0 | 1 |
 | `tests/test_experience_browser.py` | 1 | 0 | 1 |
@@ -145,11 +145,11 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_gate_diagnostics.py` | 1 | 0 | 1 |
 | `tests/test_gate_restoration.py` | 1 | 0 | 1 |
 | `tests/test_generate_test_command_map.py` | 1 | 0 | 1 |
-| `tests/test_genesis_capture.py` | 1 | 0 | 1 |
+| `tests/test_genesis_capture.py` | 1 | 1 | 0 |
 | `tests/test_genesis_command_surface.py` | 1 | 0 | 1 |
 | `tests/test_genesis_deployment.py` | 1 | 0 | 1 |
 | `tests/test_genesis_diagnostics.py` | 1 | 0 | 1 |
-| `tests/test_genesis_network_launch.py` | 1 | 0 | 1 |
+| `tests/test_genesis_network_launch.py` | 1 | 1 | 0 |
 | `tests/test_genesis_network_session.py` | 1 | 0 | 1 |
 | `tests/test_genesis_refusal_texts.py` | 1 | 0 | 1 |
 | `tests/test_genesis_scenario.py` | 1 | 0 | 1 |
@@ -184,9 +184,9 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif200_binding_catalog_accounting.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_legacy_token_adjudication.py` | 1 | 1 | 0 |
 | `tests/test_oaif6_conformance_corpus.py` | 1 | 0 | 1 |
-| `tests/test_oaif6_data_projection.py` | 1 | 0 | 1 |
-| `tests/test_oaif6_health_stream.py` | 1 | 0 | 1 |
-| `tests/test_oaif6_peer_session.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_data_projection.py` | 1 | 1 | 0 |
+| `tests/test_oaif6_health_stream.py` | 1 | 1 | 0 |
+| `tests/test_oaif6_peer_session.py` | 1 | 1 | 0 |
 | `tests/test_oaif_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
 | `tests/test_oaif_model_field_tables.py` | 1 | 0 | 1 |
@@ -207,7 +207,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_public_comment_review.py` | 1 | 0 | 1 |
 | `tests/test_public_engineering_evidence.py` | 1 | 0 | 1 |
 | `tests/test_publication_consistency.py` | 1 | 0 | 1 |
-| `tests/test_python_api_compatibility.py` | 1 | 0 | 1 |
+| `tests/test_python_api_compatibility.py` | 1 | 1 | 0 |
 | `tests/test_quality_gate_cli.py` | 1 | 0 | 1 |
 | `tests/test_quality_measurements.py` | 1 | 0 | 1 |
 | `tests/test_raise_message_census.py` | 1 | 0 | 1 |
