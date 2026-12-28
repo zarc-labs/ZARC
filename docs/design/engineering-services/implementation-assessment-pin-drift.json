@@ -9,7 +9,7 @@
     "ZARC-ADOPT-006": 3,
     "ZARC-ADOPT-007": 3,
     "ZARC-ADOPT-008": 8,
-    "ZARC-ADOPT-009": 2,
+    "ZARC-ADOPT-009": 3,
     "ZARC-ADOPT-010": 4,
     "ZARC-ADOPT-011": 2,
     "ZARC-ADOPT-012": 4,
@@ -54,7 +54,7 @@
     "ZARC-ADOPT-045": 5,
     "ZARC-ADOPT-046": 11,
     "ZARC-ADOPT-047": 8,
-    "ZARC-ADOPT-048": 7,
+    "ZARC-ADOPT-048": 10,
     "ZARC-ADOPT-049": 6,
     "ZARC-ADOPT-050": 7,
     "ZARC-ADOPT-051": 8,
@@ -75,7 +75,7 @@
     "ZARC-ADOPT-069": 2,
     "ZARC-ADOPT-070": 7,
     "ZARC-ADOPT-074": 11,
-    "ZARC-ADOPT-077": 7,
+    "ZARC-ADOPT-077": 8,
     "ZARC-ADOPT-077.1": 9,
     "ZARC-ADOPT-080": 6,
     "ZARC-ADOPT-080.1": 8,
@@ -304,7 +304,7 @@
     "ZARC-RT-025": 3,
     "ZARC-RT-026": 1,
     "ZARC-RT-029": 8,
-    "ZARC-RT-033": 6,
+    "ZARC-RT-033": 9,
     "ZARC-RT-034": 3,
     "ZARC-SAF-001": 3,
     "ZARC-SAF-002": 3,
@@ -353,7 +353,7 @@
     "ZARC-SVC-013": 10,
     "ZARC-SVC-014": 4,
     "ZARC-SVC-015": 1,
-    "ZARC-SVC-016": 1,
+    "ZARC-SVC-016": 2,
     "ZARC-SVC-018": 3,
     "ZARC-SVC-019": 3,
     "ZARC-SVC-021": 14,
@@ -361,7 +361,7 @@
     "ZARC-SVC-025": 1,
     "ZARC-SVC-026": 1,
     "ZARC-SVC-027": 10,
-    "ZARC-SVC-028": 3,
+    "ZARC-SVC-028": 4,
     "ZARC-SVC-029": 2,
     "ZARC-SYS-001": 8,
     "ZARC-SYS-002": 9,
@@ -388,7 +388,7 @@
     "ZARC-TEC-004": 5,
     "ZARC-TEC-005": 5,
     "ZARC-TEC-006": 3,
-    "ZARC-TEC-007": 2,
+    "ZARC-TEC-007": 3,
     "ZARC-TEC-008": 8,
     "ZARC-TEC-009": 1,
     "ZARC-TEC-010": 2,
@@ -419,8 +419,8 @@
     "ZARC-VER-023": 11,
     "ZARC-VER-024": 1
   },
-  "drift_manifest_sha256": "79d0beae661fa163b5c9f2bcd24df268630715e6cd863aa249bf42748e964bb1",
-  "drifted_pins": 2377,
+  "drift_manifest_sha256": "9b48a9ded64a604df2128351c8bc46839aa434e1f60d4992532c3c0f83a84a15",
+  "drifted_pins": 2388,
   "drifted_records": 417,
   "meaning": "Assessment pins whose recorded bytes differ from this commit. This is an inventory of current content that has NOT been reviewed at these pins, not a verification result, not a pass, and not evidence of readiness.",
   "not_evidence_of": [
@@ -438,7 +438,7 @@
   "records": 428,
   "schema": "zarc.assessment-pin-drift-ledger/1",
   "states": {
-    "CONTENT_CHANGED_AT_HEAD": 1523,
-    "PATH_ABSENT_AT_HEAD": 854
+    "CONTENT_CHANGED_AT_HEAD": 1531,
+    "PATH_ABSENT_AT_HEAD": 857
   }
 }

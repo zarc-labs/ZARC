@@ -51,8 +51,15 @@ BASELINE = {"renode/zephyr-fl.bin": sha(b"image-fl"),
             "renode/zephyr-cabin.bin": sha(b"image-cabin"),
             "qemu/linux-image.bin": sha(b"image-hpc")}
 
-# TIMING-DEPENDENT: the real child process stays alive while the supervisor polls its capture;
-# this test checks the actual process/observation handoff, not virtual firmware timing.
+# TIMING-DEPENDENT: the template below IS the session process, and the pause after the capture is
+# written is the emulated lifetime of that session. `run_slot` in
+# engineering.simulation.genesis_virtual_replacement polls the capture only while the child is
+# still running (`while ... and process.poll() is None`), so a stub that exited on the spot would
+# let the supervisor race the exit and report no observation at all -- the failure this branch of
+# the health contract exists to refuse. The suite calls `run_slot` synchronously from the test
+# thread, so there is no in-test event the child could wait on; the only other channel is the
+# supervisor's stdin stop line, which is sent from its teardown path and would turn the no-capture
+# case into a full `timeout` wait. Registered in tests/test_timing_dependency.py.
 STUB_SESSION = (
     "import sys, time\n"
     "from pathlib import Path\n"
