@@ -133,3 +133,38 @@ class EvolutionCorpusTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+class ProductEntryPointTests(unittest.TestCase):
+    """Row g of the paired matrix: these corpus-derived rules are cross-checked against the
+    product OAIF2-084 entry point instead of standing alone as a test-local classifier."""
+
+    def test_the_product_classifier_agrees_on_every_published_case(self) -> None:
+        E = importlib.import_module("engineering.integration.oaif.evolution")
+        bad = []
+        for case in EV:
+            record = E.classify_declarations(case["before"], case["after"])
+            if record["result"] != case["result"]:
+                bad.append(f"{case['id']}: published {case['result']}, product {record['result']}")
+            elif case["result"] not in ("REFUSE",) and record["changes"] != case["changes"]:
+                bad.append(f"{case['id']}: published {case['changes']}, product {record['changes']}")
+        self.assertEqual(bad, [], "the product entry point and this suite disagree")
+
+    def test_the_product_record_asserts_no_interop_or_conformance_verdict(self) -> None:
+        E = importlib.import_module("engineering.integration.oaif.evolution")
+        for case in EV:
+            record = E.classify_declarations(case["before"], case["after"])
+            self.assertEqual(record["interoperability"], "NOT_ASSESSED",
+                             f"{case['id']}: the product record states an interop verdict")
+            self.assertEqual(record["conformance_claim"], "NONE",
+                             f"{case['id']}: the product record states a conformance claim")
+
+    def test_a_removal_still_dominates_through_the_product_entry_point(self) -> None:
+        # EV-6 publishes SUBTRACTIVE for an add-plus-remove pair; inverting the pair must not
+        # silently read as ADDITIVE through the product path, which is the failure this row was
+        # PARTIAL over.
+        E = importlib.import_module("engineering.integration.oaif.evolution")
+        case = next(c for c in EV if c["result"] == "SUBTRACTIVE")
+        forward = E.classify_declarations(case["before"], case["after"])["result"]
+        reverse = E.classify_declarations(case["after"], case["before"])["result"]
+        self.assertEqual(forward, "SUBTRACTIVE")
+        self.assertNotEqual(reverse, "SUBTRACTIVE",
+                            "the product classifier cannot tell an addition from a removal")
