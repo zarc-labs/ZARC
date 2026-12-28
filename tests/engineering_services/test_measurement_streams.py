@@ -29,7 +29,7 @@ FLAG = {"namespace": "zarc.virtual-environment", "schemaVersion": 1, "localId": 
         "unit": "boolean", "min": None, "max": None, "staleAfterMs": None}
 # A signal on a second, genuinely declared clock domain. ``append_signal`` refuses an *undeclared*
 # domain before it compares against the signal's own, so a cross-domain pair is the only way to reach
-# the mismatch gate at measurement_streams.py:175-176. Kept out of the default catalog so every case
+# the mismatch gate at measurement_streams.py:176-177. Kept out of the default catalog so every case
 # that assumes one clock domain is untouched.
 ALT = dict(PWM, localId="pwm.elapsed", clockDomain="dev.uptime")
 ALT_KEY = signal_key(ALT)
