@@ -1,9 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Explicit, offline OAIF edition 6 candidate consumer (GEN-WP-06/08).
 
-This module does not participate in the edition 5 authority, production runtime,
-provider negotiation or release gates. The caller must provision and trust the
-separate verifier environment. No downloads, installs, fallback or cutover occur.
+This module does not participate in the historical edition-five consumer surface, production
+runtime, provider negotiation or release gates: it takes no verdict, no conformance result and no
+authorization from that surface, and nothing here widens it. It does read the shipped authority
+record for one purpose — `authority_pin_findings` compares this module's typed pin copies against
+it and refuses the Genesis path on drift, so the package holds one answer to "which OAIF revision
+is this" rather than two that are free to disagree.
+The caller must provision and trust the separate verifier environment. No downloads, installs,
+fallback or cutover occur.
 """
 from __future__ import annotations
 
@@ -35,6 +40,15 @@ MAX_DEPTH = 128
 SAFE_INTEGER = 2**53 - 1
 # Exact Git blob identities and byte lengths from the pinned upstream trees.
 # Nothing from the publication-blocked specification is redistributed here.
+#
+# These are upstream identities read out of the pinned revision, so quoting them is permitted by
+# the rule that forbids deriving an expectation from the implementation under test. What quoting
+# does cost is a second copy of one pin, which is why `authority_pin_findings` below compares every
+# line of this table against `authority.json` and refuses on drift: the copy is checkable, not a
+# second authority. The record already pins all four spec-side paths at this very commit
+# (`edition6/bundle.schema.json`, `edition6/example-leaves.json`, `edition6/release.json`,
+# `edition6/genesis-zonal.json`), so the two statements must agree or one of them describes a file
+# the other has never seen.
 _SPEC_FILES = {
     "bundle.schema.json": ("f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f", 60597),
     "example-leaves.json": ("d5a813ee75fc415d5b8dd8d297f649cfa0559c52", 137),
@@ -45,6 +59,22 @@ _VERIFIER_FILES = {
     "check.py": ("ee341da60686654e388e782991b1f1e3af814121", 7880),
     "language.py": ("406588f8845ae2b6fc146d11b36bb66b90c09144", 10066),
 }
+#: `VERIFIER` / `VERIFIER_TREE` / `_VERIFIER_FILES` name the separate OAIF-verification repository
+#: (the conformance-checker source the caller must provision and trust), not the OAIF specification
+#: repository and not the authority record this package ships. They are deliberately NOT compared
+#: against `authority.json`: the record carries no rows for that repository, so agreement with it
+#: would be an unfalsifiable claim. Two repositories pinned in one module is a fact to name, not a
+#: second reader to consolidate.
+#:
+#: How this module's spec-side keys map onto the paths `authority.json` pins. A table rather than
+#: prefix concatenation, because the correspondence is an assertion to be reviewed: if the candidate
+#: ever reads a file the record does not carry, this mapping is what must be extended.
+_AUTHORITY_SPEC_PATHS = {
+    "bundle.schema.json": "edition6/bundle.schema.json",
+    "example-leaves.json": "edition6/example-leaves.json",
+    "release.json": "edition6/release.json",
+}
+_AUTHORITY_GENESIS_PATH = "edition6/genesis-zonal.json"
 _AUTHORITY = {
     "consumer_cutover": "NOT_AUTHORIZED",
     "normative_admission": "NOT_APPROVED",
@@ -66,6 +96,61 @@ class CandidateRefusal(ValueError):
 def _require(condition: Any, code: str, detail: str = "") -> None:
     if not condition:
         raise CandidateRefusal(code, detail)
+
+
+def authority_pin_findings() -> list[str]:
+    """Compare this module's typed pin copies against the shipped authority record.
+
+    Returns one line per disagreement, and the empty list when the two statements of the pin are
+    identical. Reads `authority.json` only; never reads corpus bytes, never asks the historical
+    consumer for a verdict, and returns no authorization of any kind. The import is deliberately
+    local: this module is import-safe with no side effects, and a test that patches `_SPEC_FILES`
+    with synthetic blobs must still be able to import it, so the comparison is invoked where an
+    upstream checkout is actually being consumed (`admit_genesis`) and by the guard test.
+
+    The record is the single authority for what the vendored corpus *is*; this table is the second
+    copy that the Genesis path needs because it verifies a live checkout rather than the corpus.
+    Two copies of a pin are acceptable when one is checked against the other; they are not
+    acceptable when they are free to disagree.
+    """
+    try:
+        from engineering.integration.oaif import authority as _record
+    except Exception as exc:  # fail closed: no record, no agreement claim
+        return [f"authority record unreadable from the candidate module: {type(exc).__name__}: {exc}"]
+    try:
+        auth = _record.authority()
+    except Exception as exc:
+        return [f"authority record invalid: {type(exc).__name__}: {exc}"]
+    findings: list[str] = []
+    if auth.commit != SPECIFICATION:
+        findings.append(f"SPECIFICATION {SPECIFICATION[:12]}... but the record pins "
+                        f"{auth.commit[:12]}...")
+    if auth.tree != SPECIFICATION_TREE:
+        findings.append(f"SPECIFICATION_TREE {SPECIFICATION_TREE[:12]}... but the record pins "
+                        f"{auth.tree[:12]}...")
+    for name, relative in _AUTHORITY_SPEC_PATHS.items():
+        pin = _SPEC_FILES.get(name)
+        if pin is None:
+            findings.append(f"{name}: no local pin to compare")
+            continue
+        findings.extend(_pin_against_row(auth, relative, pin))
+    findings.extend(_pin_against_row(auth, _AUTHORITY_GENESIS_PATH, GENESIS_PIN))
+    return findings
+
+
+def _pin_against_row(auth: Any, relative: str, pin: tuple[str, int]) -> list[str]:
+    """One `(git blob, byte length)` copy against the record's row for `relative`."""
+    try:
+        row = auth.row(relative)
+    except Exception as exc:
+        return [f"{relative}: the authority record carries no row for it "
+                f"({type(exc).__name__}); the candidate table asserts a file the record has not seen"]
+    if row.git_blob != pin[0]:
+        return [f"{relative}: local blob pin {pin[0][:12]}... but the record pins "
+                f"{row.git_blob[:12]}..."]
+    if row.size != pin[1]:
+        return [f"{relative}: local length pin {pin[1]} but the record pins {row.size}"]
+    return []
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -343,6 +428,10 @@ class CandidateEnvironment:
 
     def admit_genesis(self) -> CandidateBundle:
         """No relabelled edition-five input or alternate Genesis artifact is admitted."""
+        drift = authority_pin_findings()
+        _require(not drift, "AUTHORITY_DRIFT",
+                 "this module's typed pin table disagrees with authority.json: "
+                 + "; ".join(drift))
         def identity():
             _check_checkout(self.specification_dir, SPECIFICATION, SPECIFICATION_TREE)
             _check_checkout(self.verifier_dir, VERIFIER, VERIFIER_TREE)
