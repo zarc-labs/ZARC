@@ -20,7 +20,7 @@ Edition 6 corpus at call time, never restated from ZARC's own implementation:
 * the primitive type names are `$defs.typeName.oneOf[0].enum` in the same file, so this module cannot
   drift from the schema's own idea of what a primitive is;
 * the mapping rows are `contract/edition6/mappings.json`, whose bytes are digest-pinned in
-  `contract/authority.json`;
+  `authority.json` and reached only through it (see :func:`_corpus_text`);
 * the projection law is LANGUAGE.md:46 and the mapping admission rule is README.md:19, quoted in the
   refusal messages themselves so a reader never has to trust a paraphrase.
 
@@ -36,6 +36,8 @@ import re
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
+
+from engineering.output_policy import checkout_root
 
 #: Refusal type. `reason` is the machine token and `missing_authority` names what would have to
 #: exist for the request to succeed, so a caller can distinguish "ZARC has not written this" from
@@ -57,9 +59,11 @@ TIER_ORDER = ("NONE", "DECLARATION", "METADATA_PROJECTION", "SYNTHETIC_EXCHANGE"
 SURFACE_ORDER = ("ABSENT", "EXTERNAL_BLOCKED", "DECLARATION_ONLY", "FIXTURE_ONLY",
                  "SYNTHETIC_EXCHANGE", "REAL_IMPLEMENTATION")
 
-CATALOGUE = "edition6/mappings.json"
-SCHEMA = "edition6/bundle.schema.json"
-CASES = "edition6/cases.json"
+#: The Edition 6 subdirectory of the pinned corpus, as `authority.json` keys its paths.
+CORPUS_SUBDIR = "edition6/"
+CATALOGUE = CORPUS_SUBDIR + "mappings.json"
+SCHEMA = CORPUS_SUBDIR + "bundle.schema.json"
+CASES = CORPUS_SUBDIR + "cases.json"
 LEDGER_RELPATH = "docs/governance/oaif6-interop-capability-ledger-2026-12-28.json"
 LEDGER_SCHEMA = "zarc.oaif6-interop-capability-ledger/1"
 
@@ -86,15 +90,50 @@ NON_VALID_QUALITIES = frozenset({"stale", "invalid", "unavailable", "uncertain"}
 
 FRAME_SELECTOR = re.compile(r"([0-9]{1,4}):([0-9]{1,3}):([0-9]{1,2})")
 PACKAGE_ROOT = Path(__file__).resolve().parent
-REPO_ROOT = PACKAGE_ROOT.parents[3]
+# Routed through the shared checkout anchor (Z1-006) rather than recomputed from this module's own
+# depth: the wheel ships src/, so a literal parents index asserts a layout the installed tree does
+# not have. Inside a checkout the helper answers with the same directory, and `output_policy` is a
+# root module, so the route costs the package-layering census nothing.
+REPO_ROOT = checkout_root(__file__)
+#: The corpus root these reads belong to. Named as text, not as a directory this module opens: the
+#: bytes below are resolved by `authority.py` and this module never joins a path onto it.
+CORPUS_ROOT = "src/engineering/integration/oaif/contract"
 
 
 def _corpus_text(relpath: str) -> str:
-    path = PACKAGE_ROOT / "contract" / relpath
-    if not path.is_file():
-        raise InteropRefusal("CORPUS_MISSING", f"the pinned Edition 6 file {relpath} is not present",
-                             "the vendored OAIF 6.0.0 corpus under src/engineering/integration/oaif/contract")
-    return path.read_text(encoding="utf-8")
+    """Pinned Edition 6 bytes for `relpath`, taken through the package's one authority reader.
+
+    `relpath` is corpus-relative (`edition6/mappings.json`), which is the key form
+    `src/engineering/integration/oaif/authority.json` pins. Two properties matter and neither survives
+    a local `PACKAGE_ROOT / "contract" / relpath`:
+
+    * a second resolver of the pinned corpus skips the re-hash, so a hand-edited vendored file would
+      read as a clean answer here while every other consumer refused it.
+      `engineering.tooling.verification.oaif6_vendor.reader_findings` (the Z-WP02.4 single-reader rule)
+      exists to refuse exactly this shape;
+    * the record's own relative-path rule refuses `..`, absolute and drive-prefixed paths, so a path
+      that reaches this function from a document cannot escape the corpus.
+
+    Every failure still arrives as `InteropRefusal`: a path the record does not name, bytes that are
+    absent, and bytes whose digest moved are three distinct `AuthorityError`s from the reader, and they
+    all refuse here rather than resolving to a different answer. The refusal keeps naming the corpus
+    root so a caller can tell "this build ships no Edition 6 corpus" from "the corpus disagrees with
+    its pin".
+    """
+    from engineering.integration.oaif import authority  # noqa: PLC0415 (single reader of pinned bytes)
+
+    try:
+        raw = authority.artifact_bytes(relpath)
+    except authority.AuthorityError as exc:
+        raise InteropRefusal(
+            "CORPUS_UNREADABLE",
+            f"the single authority refuses to resolve the pinned Edition 6 file {relpath}: {exc}",
+            f"digest-pinned OAIF 6.0.0 bytes under {CORPUS_ROOT}, matching the row this record pins") from exc
+    try:
+        return raw.decode("utf-8")
+    except UnicodeError as exc:
+        raise InteropRefusal("CORPUS_NOT_UTF8", f"the pinned Edition 6 file {relpath} is not UTF-8: {exc}",
+                             "a vendored Edition 6 document that decodes as UTF-8") from exc
 
 
 def schema_target_vocabulary() -> tuple[str, ...]:
@@ -309,7 +348,7 @@ def preserve_declaration(contract: dict[str, Any], row: dict[str, Any], member: 
             raise InteropRefusal("RANGE_NOT_DECIMAL",
                                  f"{where}: member range bounds {bounds!r} are not decimal strings: {error}",
                                  "a member declaring decimal bound strings") from error
-        checked_range = f"{low.to_s()}..{high.to_s()}"
+        checked_range = f"{low}..{high}"
         if value is not None:
             if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
                 raise InteropRefusal("RANGE_VALUE_NOT_NUMERIC",
@@ -359,8 +398,16 @@ def check_frame_selector(target: str, selector: str) -> tuple[int, int, int]:
     return frame_id, start, width
 
 
-#: The Edition 6 bundles ZARC's own projectors resolve rows from, besides the catalogue.
-PROJECTED_BUNDLES = ("genesis-zonal.json",)
+#: The Edition 6 bundles ZARC's own projectors resolve rows from, besides the catalogue, as the bare
+#: document names the ledger and the corpus directory use.
+PROJECTED_BUNDLE_NAMES = ("genesis-zonal.json",)
+#: The same bundles in the corpus-relative form `authority.json` pins and `_corpus_text` accepts.
+#: The distinction is load-bearing: `contract/genesis-zonal.json` is not a path, only
+#: `contract/edition6/genesis-zonal.json` is, and asking the reader for the bare name made every
+#: bundle-backed lookup refuse with a corpus-absence token before the caller's own question -- is
+#: this tuple declared anywhere in the pinned edition? -- could be answered. Derived from the names
+#: above so the two lists cannot drift apart.
+PROJECTED_BUNDLES = tuple(f"{CORPUS_SUBDIR}{name}" for name in PROJECTED_BUNDLE_NAMES)
 
 
 def assess(target: str, edition: str, selector: str,
@@ -379,7 +426,8 @@ def assess(target: str, edition: str, selector: str,
         for relpath in PROJECTED_BUNDLES:
             found = bundle_mapping_rows(relpath).get(key)
             if found is not None:
-                authority_row, authority_source = found, f"edition6/{relpath}"
+                # `relpath` is already corpus-relative, which is the form every refusal quotes.
+                authority_row, authority_source = found, relpath
                 break
     if authority_row is None:
         near = sorted(k[2] for k in catalogue if k[0] == target)
