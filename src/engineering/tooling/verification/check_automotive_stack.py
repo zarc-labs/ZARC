@@ -2,17 +2,25 @@
 """CLI over `engineering.platform.automotive_stack`, cross-read against the controlled registers.
 
 Run:  python -m engineering oaif automotive_stack [--json] [--declaration PATH]
+      python -m engineering oaif automotive_stack --record | --check-record
 
 The review composes four legs that used to be reported apart: the pinned 6.0.0 contract documents,
 the binding catalog rows, the zonal placement and the encode/decode ABI leg. This command runs that
 review, then reads `docs/requirements/requirements.csv` and `docs/requirements/trace.csv` to show
 what the composition does and does not carry for each cited requirement.
 
+`--json` prints to stdout only, which leaves every consumer to paraphrase the review. `--record`
+publishes the same payload to the tracked path RECORD_PATH so the committed bytes -- not a re-typed
+summary -- are what a downstream reader sees, and `--check-record` re-derives that file and refuses
+any drift without writing. The payload is serialized through `canonical_record`, which normalizes
+path separators and key order so the committed bytes do not depend on the host that generated them.
+
 Exit 0 states one thing: the review is coherent (arithmetic, definite per-segment outcomes,
 actionable refusals, replay agreement) and it claims nothing the registers do not carry. It is NOT
 a qualification verdict. The stack is reported NOT_QUALIFIED, consumer cutover NOT_AUTHORIZED and
 product acceptance NOT RUN, and the command fails a report that claims otherwise. This tool reads
-the registers and never writes them; the controlled verification state stays as found.
+the registers and never writes them; `--record` writes only RECORD_PATH, and the controlled
+verification state stays as found.
 """
 from __future__ import annotations
 
@@ -35,6 +43,9 @@ from engineering.platform.automotive_stack import (CLAUSES, REFERENCE_STACK,  # 
 
 REQUIREMENTS = Path("docs/requirements/requirements.csv")
 TRACE = Path("docs/requirements/trace.csv")
+#: The tracked path the composed review is landed on. A consumer reads this file instead of
+#: re-stating the report; `--check-record` keeps the two identical.
+RECORD_PATH = Path("docs/verification/automotive-stack-review.json")
 # The tokens the review is allowed to carry while no hardware run, no signed approval and no
 # independent product acceptance exists. A report that leaves this set has gained a claim.
 NOT_RUN_TOKENS = {"stack_qualified": "NOT_QUALIFIED", "projection_qualified": "NOT_QUALIFIED",
@@ -201,32 +212,95 @@ def text_lines(registers: dict[str, object]) -> list[str]:
     return lines
 
 
+def payload(declaration: dict[str, object]) -> dict[str, object]:
+    """The one JSON object this command reports: review, register reading and coherence together."""
+    report = review(declaration)
+    registers = register_reading(report["requirement_ids"])
+    problems = incoherence(report, registers)
+    return {"report": report, "registers": registers, "coherence": {
+        "status": "COHERENT" if not problems else "INCOHERENT", "problems": problems,
+        "meaning": "the review is internally consistent and over-claims nothing; it is not a "
+                   "qualification, an approval or a product acceptance"}}
+
+
+def canonical_record(document: dict[str, object]) -> str:
+    """Host-independent bytes for RECORD_PATH: sorted keys, POSIX separators, one trailing newline.
+
+    `register_reading` stores `str(Path(...))`, which is `docs\\requirements\\...` on Windows and
+    `docs/requirements/...` on Linux. Committing that would make the record drift on the host that
+    generated it, so every path-shaped string is folded to forward slashes here. Nothing else is
+    altered: no token, count or refusal is rewritten.
+    """
+    text = json.dumps(document, indent=2, sort_keys=True, allow_nan=False)
+    return text.replace("\\\\", "/") + "\n"
+
+
+def record_drift(document: dict[str, object]) -> list[str]:
+    """Every way the committed RECORD_PATH disagrees with what this review derives now."""
+    expected = canonical_record(document)
+    target = REPO / RECORD_PATH
+    if not target.is_file():
+        return [f"{RECORD_PATH.as_posix()}: absent; expected the committed review record this "
+                f"command publishes, so run `python -m engineering oaif automotive_stack --record`"]
+    committed = target.read_text(encoding="utf-8")
+    if committed != expected:
+        return [f"{RECORD_PATH.as_posix()}: committed bytes drift from the re-derived review "
+                f"(committed {len(committed)} B, derived {len(expected)} B); expected them identical "
+                f"because the record is generated from automotive_stack.review(), never hand-typed"]
+    return []
+
+
+def write_record(document: dict[str, object]) -> Path:
+    target = REPO / RECORD_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(canonical_record(document), encoding="utf-8", newline="\n")
+    return target
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", action="store_true", help="print the report and register reading "
                         "as one JSON object")
     parser.add_argument("--declaration", type=Path, default=None,
                         help=f"a {SCHEMA} stack declaration to review instead of the reference stack")
+    parser.add_argument("--record", action="store_true",
+                        help=f"publish the --json payload to the tracked path {RECORD_PATH} "
+                             "(writes that file only; the registers stay read-only)")
+    parser.add_argument("--check-record", action="store_true",
+                        help=f"refuse any drift between {RECORD_PATH} and the re-derived payload, "
+                             "without writing")
     args = parser.parse_args(argv)
     declaration = from_file(args.declaration) if args.declaration else REFERENCE_STACK
-    report = review(declaration)
-    registers = register_reading(report["requirement_ids"])
-    problems = incoherence(report, registers)
+    document = payload(declaration)
+    report = document["report"]
+    registers = document["registers"]
+    problems = list(document["coherence"]["problems"])
+    record_problems: list[str] = []
+    if args.record:
+        write_record(document)
+        record_problems = record_drift(document)
+    elif args.check_record:
+        record_problems = record_drift(document)
     if args.json:
-        print(json.dumps({"report": report, "registers": registers, "coherence": {
-            "status": "COHERENT" if not problems else "INCOHERENT", "problems": problems,
-            "meaning": "the review is internally consistent and over-claims nothing; it is not a "
-                       "qualification, an approval or a product acceptance"}},
-            indent=2, sort_keys=True))
+        print(json.dumps(document, indent=2, sort_keys=True))
     else:
         print(render(report))
         print("\n".join(text_lines(registers)))
-        print(f"coherence: {'COHERENT' if not problems else 'INCOHERENT'}")
+        print(f"coherence: {document['coherence']['status']}")
         for problem in problems:
             print(f"  refuse: {problem}")
+        for problem in record_problems:
+            print(f"  refuse: {problem}")
+        if args.record:
+            print(f"record: wrote {RECORD_PATH.as_posix()}")
+        elif args.check_record:
+            print(f"record: {'CURRENT' if not record_problems else 'DRIFT'} at {RECORD_PATH.as_posix()}")
         print("exit 0 = coherent and over-claiming nothing; the stack stays NOT_QUALIFIED, "
               "cutover NOT_AUTHORIZED, acceptance NOT RUN")
-    return 0 if not problems else 1
+    if args.check_record and record_problems:
+        for problem in record_problems:
+            print(f"record drift: {problem}", file=sys.stderr)
+    return 0 if not problems and not record_problems else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,211 @@
+{
+  "deployment": {
+    "components": [
+      {
+        "claimed_timing_class": "hard",
+        "class": "zone_controller",
+        "dependencies": [
+          {
+            "scope": "vehicle",
+            "to": "wheel_speed_front"
+          },
+          {
+            "scope": "cloud",
+            "to": "fleet_telemetry"
+          }
+        ],
+        "inside": null,
+        "name": "zc_front",
+        "pin": "examples/embedded_speed.yaml",
+        "profiles": [
+          "embedded",
+          "realtime"
+        ],
+        "reservation": "fixed-cycle master outside zone load",
+        "substrate": "soc"
+      },
+      {
+        "claimed_timing_class": "hard",
+        "class": "zone_controller",
+        "dependencies": [
+          {
+            "scope": "vehicle",
+            "to": "wheel_speed_rear"
+          }
+        ],
+        "inside": null,
+        "name": "zc_rear",
+        "pin": "examples/embedded_speed.yaml",
+        "profiles": [
+          "embedded",
+          "realtime"
+        ],
+        "reservation": "fixed-cycle master outside zone load",
+        "substrate": "mcu"
+      },
+      {
+        "claimed_timing_class": "hard",
+        "class": "legacy_bus_node",
+        "dependencies": [
+          {
+            "scope": "vehicle",
+            "to": "wheel_speed_front"
+          }
+        ],
+        "inside": "zc_front",
+        "name": "legacy_bus_front",
+        "pin": "examples/embedded_speed.yaml",
+        "profiles": [
+          "embedded"
+        ],
+        "reservation": "fixed-cycle master outside zone load",
+        "substrate": "mcu"
+      },
+      {
+        "claimed_timing_class": "hard",
+        "class": "legacy_bus_node",
+        "dependencies": [
+          {
+            "scope": "vehicle",
+            "to": "wheel_speed_rear"
+          }
+        ],
+        "inside": "zc_rear",
+        "name": "legacy_bus_rear",
+        "pin": "examples/embedded_speed.yaml",
+        "profiles": [
+          "embedded"
+        ],
+        "reservation": "fixed-cycle master outside zone load",
+        "substrate": "mcu"
+      },
+      {
+        "claimed_timing_class": "hard",
+        "class": "heterogeneous_compute",
+        "dependencies": [
+          {
+            "scope": "vehicle",
+            "to": "zc_front"
+          },
+          {
+            "scope": "vehicle",
+            "to": "zc_rear"
+          }
+        ],
+        "inside": null,
+        "name": "compute",
+        "pin": "examples/safety_observation.yaml",
+        "profiles": [
+          "safety",
+          "accelerated"
+        ],
+        "reservation": "",
+        "substrate": "heterogeneous_soc"
+      },
+      {
+        "claimed_timing_class": "hard",
+        "class": "vehicle_state_arbiter",
+        "dependencies": [
+          {
+            "scope": "vehicle",
+            "to": "compute"
+          }
+        ],
+        "inside": "zc_front",
+        "name": "state_arbiter",
+        "pin": "examples/safety_observation.yaml",
+        "profiles": [
+          "stateful",
+          "safety"
+        ],
+        "reservation": "",
+        "substrate": "mcu"
+      },
+      {
+        "claimed_timing_class": null,
+        "class": "telemetry_exporter",
+        "dependencies": [
+          {
+            "scope": "cloud",
+            "to": "org.example.fleet_gateway"
+          }
+        ],
+        "inside": null,
+        "name": "fleet_telemetry",
+        "pin": "examples/fleet_events.yaml",
+        "profiles": [
+          "distributed",
+          "asynchronous"
+        ],
+        "reservation": "",
+        "substrate": "soc"
+      }
+    ],
+    "deployment_id": "zarc-sdv-canfd-lin-01",
+    "operator_scope": "vehicle",
+    "schema": "zarc.zonal-placement-review/1",
+    "vehicle_connected": true
+  },
+  "requirement_ids": [
+    "ZARC-SYS-014",
+    "ZARC-ADOPT-011",
+    "ZARC-ADOPT-012",
+    "ZARC-NET-004",
+    "ZARC-NET-007",
+    "ZARC-INT-003",
+    "ZARC-ENG-038",
+    "ZARC-VER-023"
+  ],
+  "schema": "zarc.automotive-stack/1",
+  "segments": [
+    {
+      "frame_id": 784,
+      "links": [
+        {
+          "bit_width": 16,
+          "component": "legacy_bus_front",
+          "signal": "speed",
+          "start_bit": 0,
+          "value": 87
+        }
+      ],
+      "payload_bytes": 8,
+      "pin": "examples/embedded_speed.yaml",
+      "segment_id": "canfd-front-wheel-speed",
+      "target": "CAN FD"
+    },
+    {
+      "frame_id": 785,
+      "links": [
+        {
+          "bit_width": 16,
+          "component": "legacy_bus_rear",
+          "signal": "speed",
+          "start_bit": 0,
+          "value": 84
+        }
+      ],
+      "payload_bytes": 8,
+      "pin": "examples/embedded_speed.yaml",
+      "segment_id": "canfd-rear-wheel-speed",
+      "target": "CAN FD"
+    },
+    {
+      "frame_id": 5,
+      "links": [
+        {
+          "bit_width": 16,
+          "component": "legacy_bus_front",
+          "signal": "temperature",
+          "start_bit": 0,
+          "value": 21
+        }
+      ],
+      "payload_bytes": 4,
+      "pin": "examples/temperature.yaml",
+      "segment_id": "lin-cabin-temperature",
+      "target": "LIN"
+    }
+  ],
+  "stack_id": "zarc-sdv-canfd-lin-01"
+}

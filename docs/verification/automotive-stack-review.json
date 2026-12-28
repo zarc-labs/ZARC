@@ -1,0 +1,716 @@
+{
+  "coherence": {
+    "meaning": "the review is internally consistent and over-claims nothing; it is not a qualification, an approval or a product acceptance",
+    "problems": [],
+    "status": "COHERENT"
+  },
+  "registers": {
+    "cited": 8,
+    "evidence_not_run": 8,
+    "register_gaps": [],
+    "reported": [
+      {
+        "evidence": "NOT RUN",
+        "gate": "G0",
+        "id": "ZARC-SYS-014",
+        "method": "Analysis and Test",
+        "scope": "LAB",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-SYS-014"
+      },
+      {
+        "evidence": "NOT RUN",
+        "gate": "G2",
+        "id": "ZARC-ADOPT-011",
+        "method": "Test and Inspection",
+        "scope": "P",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-ADOPT-011"
+      },
+      {
+        "evidence": "NOT RUN",
+        "gate": "G2",
+        "id": "ZARC-ADOPT-012",
+        "method": "Test and Inspection",
+        "scope": "P",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-ADOPT-012"
+      },
+      {
+        "evidence": "NOT RUN",
+        "gate": "G3",
+        "id": "ZARC-NET-004",
+        "method": "Test",
+        "scope": "LAB",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-NET-004"
+      },
+      {
+        "evidence": "NOT RUN",
+        "gate": "G3",
+        "id": "ZARC-NET-007",
+        "method": "Test",
+        "scope": "LAB",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-NET-007"
+      },
+      {
+        "evidence": "NOT RUN",
+        "gate": "G3",
+        "id": "ZARC-INT-003",
+        "method": "Test and HIL",
+        "scope": "P",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-INT-003"
+      },
+      {
+        "evidence": "NOT RUN",
+        "gate": "G3",
+        "id": "ZARC-ENG-038",
+        "method": "Test and Inspection",
+        "scope": "P",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-ENG-038"
+      },
+      {
+        "evidence": "NOT RUN",
+        "gate": "G2",
+        "id": "ZARC-VER-023",
+        "method": "Review and Test",
+        "scope": "LAB",
+        "status": "DRAFT",
+        "verification_id": "V-ZARC-VER-023"
+      }
+    ],
+    "requirement_rows": 382,
+    "requirements_csv": "docs/requirements/requirements.csv",
+    "trace_csv": "docs/requirements/trace.csv",
+    "trace_rows": 382,
+    "written": false
+  },
+  "report": {
+    "acceptance": "NOT RUN",
+    "architecture": {
+      "classes": 29,
+      "coverage": {
+        "admissible_states": [
+          "DECLARED_ONLY"
+        ],
+        "claim": "DECLARED_ONLY",
+        "exercised": false,
+        "limit": "A described zonal architecture. No platform is reported as supported or exercised, no deployment was performed, and no timing obligation was measured against physical hardware.",
+        "supported": false
+      },
+      "external_dependencies": [
+        {
+          "from": "fleet_telemetry",
+          "reaches": "org.example.fleet_gateway",
+          "reaches_through": [
+            "fleet_telemetry"
+          ],
+          "scope": "cloud"
+        },
+        {
+          "from": "legacy_bus_front",
+          "reaches": "wheel_speed_front",
+          "reaches_through": [
+            "legacy_bus_front",
+            "zc_front"
+          ],
+          "scope": "vehicle"
+        },
+        {
+          "from": "legacy_bus_rear",
+          "reaches": "wheel_speed_rear",
+          "reaches_through": [
+            "legacy_bus_rear",
+            "zc_rear"
+          ],
+          "scope": "vehicle"
+        },
+        {
+          "from": "zc_front",
+          "reaches": "wheel_speed_front",
+          "reaches_through": [
+            "zc_front"
+          ],
+          "scope": "vehicle"
+        },
+        {
+          "from": "zc_rear",
+          "reaches": "wheel_speed_rear",
+          "reaches_through": [
+            "zc_rear"
+          ],
+          "scope": "vehicle"
+        }
+      ],
+      "placements": [
+        {
+          "assumption": "mixed criticality coexists under a partitioned budget, host-specific",
+          "class": "heterogeneous_compute",
+          "component": "compute",
+          "inside": null,
+          "obligation": "hard",
+          "ownership": "vehicle",
+          "pin": "examples/safety_observation.yaml",
+          "substrate": "heterogeneous_soc",
+          "timing_ceiling": "soft"
+        },
+        {
+          "assumption": "export is disclosure-controlled and the backend is external",
+          "class": "telemetry_exporter",
+          "component": "fleet_telemetry",
+          "inside": null,
+          "obligation": null,
+          "ownership": "edge",
+          "pin": "examples/fleet_events.yaml",
+          "substrate": "soc",
+          "timing_ceiling": "best_effort"
+        },
+        {
+          "assumption": "legacy framing keeps legacy behaviour; adaptation is explicit and lossy",
+          "class": "legacy_bus_node",
+          "component": "legacy_bus_front",
+          "inside": "zc_front",
+          "obligation": "hard",
+          "ownership": "vehicle",
+          "pin": "examples/embedded_speed.yaml",
+          "substrate": "mcu",
+          "timing_ceiling": "firm"
+        },
+        {
+          "assumption": "legacy framing keeps legacy behaviour; adaptation is explicit and lossy",
+          "class": "legacy_bus_node",
+          "component": "legacy_bus_rear",
+          "inside": "zc_rear",
+          "obligation": "hard",
+          "ownership": "vehicle",
+          "pin": "examples/embedded_speed.yaml",
+          "substrate": "mcu",
+          "timing_ceiling": "firm"
+        },
+        {
+          "assumption": "one owner holds each mode at a time, so a concurrent claim is refused",
+          "class": "vehicle_state_arbiter",
+          "component": "state_arbiter",
+          "inside": "zc_front",
+          "obligation": "hard",
+          "ownership": "vehicle",
+          "pin": "examples/safety_observation.yaml",
+          "substrate": "mcu",
+          "timing_ceiling": "firm"
+        },
+        {
+          "assumption": "local I/O terminates here and forwarding obeys an end-to-end budget",
+          "class": "zone_controller",
+          "component": "zc_front",
+          "inside": null,
+          "obligation": "hard",
+          "ownership": "vehicle",
+          "pin": "examples/embedded_speed.yaml",
+          "substrate": "soc",
+          "timing_ceiling": "firm"
+        },
+        {
+          "assumption": "local I/O terminates here and forwarding obeys an end-to-end budget",
+          "class": "zone_controller",
+          "component": "zc_rear",
+          "inside": null,
+          "obligation": "hard",
+          "ownership": "vehicle",
+          "pin": "examples/embedded_speed.yaml",
+          "substrate": "mcu",
+          "timing_ceiling": "firm"
+        }
+      ],
+      "refusals": [
+        "compute [OAIF2-087]: a hard obligation exceeds the soft ceiling of its class with no stated reservation",
+        "legacy_bus_rear [OAIF2-086]: host substrate 'mcu' cannot hold 'mcu'",
+        "state_arbiter [OAIF2-087]: a hard obligation exceeds the firm ceiling of its class with no stated reservation"
+      ],
+      "register_defects": [],
+      "substrates": [
+        "mcu",
+        "soc",
+        "heterogeneous_soc",
+        "accelerator",
+        "host_partition",
+        "companion",
+        "fixture",
+        "offboard",
+        "simulated"
+      ]
+    },
+    "cell_occupancy": {
+      "canfd-front-wheel-speed": {
+        "0": [
+          "speed"
+        ],
+        "1": [
+          "speed"
+        ]
+      },
+      "canfd-rear-wheel-speed": {
+        "0": [
+          "speed"
+        ],
+        "1": [
+          "speed"
+        ]
+      },
+      "lin-cabin-temperature": {
+        "0": [
+          "temperature"
+        ],
+        "1": [
+          "temperature"
+        ]
+      }
+    },
+    "clause_modes": {
+      "OAIF2-025": "SEMANTIC",
+      "OAIF2-069": "MANUAL",
+      "OAIF2-085": "EXTERNAL",
+      "OAIF2-086": "EXTERNAL",
+      "OAIF2-087": "EXTERNAL",
+      "OAIF2-088": "MANUAL"
+    },
+    "consumer_cutover": "NOT_AUTHORIZED",
+    "contract": {
+      "format": "oaif/3.0.0",
+      "pinned_paths": 111,
+      "profile": "oaif-canonical-json/1/4.0.0",
+      "release": "6.0.0",
+      "source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "source_repository": "zarc-labs/OAIF",
+      "source_tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+    },
+    "coverage": {
+      "claim": "DECLARED_ONLY",
+      "exercised": false,
+      "limit": "A composed offline review of one declared automotive stack. It describes an architecture and a frame, and proves the arithmetic survives ZARC's own decoder leg; it reports no platform as supported or exercised.",
+      "supported": false,
+      "wire_verified_offline": true
+    },
+    "granting": [],
+    "limits": {
+      "catalog_slice": "The CAN-CLASSIC catalog row describes a four-byte unsigned little-endian payload slice; the admitted segments here project a 16-bit member into an eight-byte CAN FD frame. The two upstream artifacts describe different slices and are reported apart.",
+      "no_bus": "No controller was opened, no frame was transmitted, no peer fixture ran and no timing was measured on hardware.",
+      "no_scheduling": "The LIN row declares its loss as `Scheduling is external`; this module models no schedule, and a refused LIN segment stays refused.",
+      "source_kind_mapping": "ZARC-authored: the row's declared source is mapped to an OAIF member kind here; the contract states no such mapping."
+    },
+    "projection_qualified": "NOT_QUALIFIED",
+    "refusals": [
+      "lin-cabin-temperature: the LIN row applies to profiles ['core', 'embedded'] but the pinned contract examples/temperature.yaml declares [], so this release publishes no admission for this segment [zarc.automotive-stack/1]",
+      "lin-cabin-temperature: examples/temperature.yaml.members.temperature.type: 'float32' names no fixed-width OAIF integer type, so no bit width is derivable; expected one of uint8/uint16/uint32/uint64 or int8/int16/int32/int64 [zarc.automotive-stack/1]",
+      "lin-cabin-temperature: the pinned binding catalog (oaif.binding-catalog/4.0.0) carries no row named 'LIN-SCHEDULE', so no upstream binding slice is recorded for LIN; the projection row still applies [zarc.automotive-stack/1]"
+    ],
+    "requirement_ids": [
+      "ZARC-SYS-014",
+      "ZARC-ADOPT-011",
+      "ZARC-ADOPT-012",
+      "ZARC-NET-004",
+      "ZARC-NET-007",
+      "ZARC-INT-003",
+      "ZARC-ENG-038",
+      "ZARC-VER-023"
+    ],
+    "schema": "zarc.automotive-stack-review/1",
+    "segments": [
+      {
+        "admitted": true,
+        "allocation": {
+          "bit_width": 16,
+          "byte_order": "little",
+          "contract_identity": "org.example.bench_wheel_speed@1.0.0",
+          "frame_id": 784,
+          "overlap": false,
+          "payload_bytes": 8,
+          "source_selector": "bounded sample",
+          "start_bit": 0,
+          "target_edition": "ISO 11898-1:2015"
+        },
+        "binding_catalog": {
+          "evidence_basis": "HOST_BINDING_ONLY",
+          "id": "CAN-CLASSIC",
+          "layer": "vehicle_network",
+          "profile": "can_payload_u32_le",
+          "scope": "Four-byte synthetic payload, unsigned start bit 0 little-endian; no arbitration ID, frame transfer or bus test",
+          "state": "EXECUTABLE_SLICE"
+        },
+        "contract": {
+          "admitted_under": [
+            "embedded"
+          ],
+          "applicable_profiles": [
+            "core",
+            "embedded"
+          ],
+          "format": "oaif/3.0.0",
+          "identity": "org.example.bench_wheel_speed@1.0.0",
+          "profiles": [
+            "embedded",
+            "realtime",
+            "streaming"
+          ],
+          "timing_class": "hard"
+        },
+        "frame_id": 784,
+        "frame_id_form": "standard",
+        "members": [
+          {
+            "access": null,
+            "class": "legacy_bus_node",
+            "component": "legacy_bus_front",
+            "contract_identity": "org.example.bench_wheel_speed@1.0.0",
+            "declared_range": {
+              "declared": true,
+              "high": 400,
+              "low": 0,
+              "unit": "km/h"
+            },
+            "kind": "stream",
+            "leg_clean": true,
+            "signal": "speed",
+            "signed": false,
+            "type": "uint16",
+            "unit": "km/h",
+            "width_from_type": 16,
+            "zone_path": [
+              "legacy_bus_front",
+              "zc_front"
+            ]
+          }
+        ],
+        "pin": "examples/embedded_speed.yaml",
+        "projection_refusals": [],
+        "projection_row": {
+          "classification": "LOSSY",
+          "conformance_cases": [
+            "PROJECTION-003-positive",
+            "PROJECTION-003-negative",
+            "PROJECTION-003-inconsistent"
+          ],
+          "edition": "ISO 11898-1:2015",
+          "fidelity_basis": "Projecting bounded sample cannot carry all source guarantees. Frame ID omits contract identity.",
+          "loss": "Frame ID omits contract identity",
+          "projection": "Allocate signal bits by explicit offset, width and byte order in one frame",
+          "refuse": "Overlap or payload over 64 bytes",
+          "semantic_obligations": [
+            "OAIF2-025",
+            "OAIF2-069",
+            "OAIF2-007"
+          ],
+          "source": "bounded sample"
+        },
+        "refusals": [],
+        "segment_id": "canfd-front-wheel-speed",
+        "target": "CAN FD",
+        "wire": {
+          "bit_numbering": "declared by the pinned row",
+          "byte_order": "little",
+          "cell_occupancy": {
+            "0": [
+              "speed"
+            ],
+            "1": [
+              "speed"
+            ]
+          },
+          "computed_while_refused": false,
+          "fields": [
+            {
+              "bit_width": 16,
+              "byte_order": "little",
+              "bytes": [
+                0,
+                1
+              ],
+              "name": "speed",
+              "placed": true,
+              "start_bit": 0,
+              "value": 87
+            }
+          ],
+          "octets": 8,
+          "payload_hex": "5700000000000000",
+          "round_trip": {
+            "abi_struct": "canfd_frame",
+            "bitrate_switch": true,
+            "dlc": 8,
+            "fd_format_flag": true,
+            "identifier": 784,
+            "identifier_form": "standard",
+            "kind": "fd_data",
+            "length": 8,
+            "length_matches_octets": true,
+            "raw_octets": 72
+          }
+        }
+      },
+      {
+        "admitted": true,
+        "allocation": {
+          "bit_width": 16,
+          "byte_order": "little",
+          "contract_identity": "org.example.bench_wheel_speed@1.0.0",
+          "frame_id": 785,
+          "overlap": false,
+          "payload_bytes": 8,
+          "source_selector": "bounded sample",
+          "start_bit": 0,
+          "target_edition": "ISO 11898-1:2015"
+        },
+        "binding_catalog": {
+          "evidence_basis": "HOST_BINDING_ONLY",
+          "id": "CAN-CLASSIC",
+          "layer": "vehicle_network",
+          "profile": "can_payload_u32_le",
+          "scope": "Four-byte synthetic payload, unsigned start bit 0 little-endian; no arbitration ID, frame transfer or bus test",
+          "state": "EXECUTABLE_SLICE"
+        },
+        "contract": {
+          "admitted_under": [
+            "embedded"
+          ],
+          "applicable_profiles": [
+            "core",
+            "embedded"
+          ],
+          "format": "oaif/3.0.0",
+          "identity": "org.example.bench_wheel_speed@1.0.0",
+          "profiles": [
+            "embedded",
+            "realtime",
+            "streaming"
+          ],
+          "timing_class": "hard"
+        },
+        "frame_id": 785,
+        "frame_id_form": "standard",
+        "members": [
+          {
+            "access": null,
+            "class": "legacy_bus_node",
+            "component": "legacy_bus_rear",
+            "contract_identity": "org.example.bench_wheel_speed@1.0.0",
+            "declared_range": {
+              "declared": true,
+              "high": 400,
+              "low": 0,
+              "unit": "km/h"
+            },
+            "kind": "stream",
+            "leg_clean": true,
+            "signal": "speed",
+            "signed": false,
+            "type": "uint16",
+            "unit": "km/h",
+            "width_from_type": 16,
+            "zone_path": [
+              "legacy_bus_rear",
+              "zc_rear"
+            ]
+          }
+        ],
+        "pin": "examples/embedded_speed.yaml",
+        "projection_refusals": [],
+        "projection_row": {
+          "classification": "LOSSY",
+          "conformance_cases": [
+            "PROJECTION-003-positive",
+            "PROJECTION-003-negative",
+            "PROJECTION-003-inconsistent"
+          ],
+          "edition": "ISO 11898-1:2015",
+          "fidelity_basis": "Projecting bounded sample cannot carry all source guarantees. Frame ID omits contract identity.",
+          "loss": "Frame ID omits contract identity",
+          "projection": "Allocate signal bits by explicit offset, width and byte order in one frame",
+          "refuse": "Overlap or payload over 64 bytes",
+          "semantic_obligations": [
+            "OAIF2-025",
+            "OAIF2-069",
+            "OAIF2-007"
+          ],
+          "source": "bounded sample"
+        },
+        "refusals": [],
+        "segment_id": "canfd-rear-wheel-speed",
+        "target": "CAN FD",
+        "wire": {
+          "bit_numbering": "declared by the pinned row",
+          "byte_order": "little",
+          "cell_occupancy": {
+            "0": [
+              "speed"
+            ],
+            "1": [
+              "speed"
+            ]
+          },
+          "computed_while_refused": false,
+          "fields": [
+            {
+              "bit_width": 16,
+              "byte_order": "little",
+              "bytes": [
+                0,
+                1
+              ],
+              "name": "speed",
+              "placed": true,
+              "start_bit": 0,
+              "value": 84
+            }
+          ],
+          "octets": 8,
+          "payload_hex": "5400000000000000",
+          "round_trip": {
+            "abi_struct": "canfd_frame",
+            "bitrate_switch": true,
+            "dlc": 8,
+            "fd_format_flag": true,
+            "identifier": 785,
+            "identifier_form": "standard",
+            "kind": "fd_data",
+            "length": 8,
+            "length_matches_octets": true,
+            "raw_octets": 72
+          }
+        }
+      },
+      {
+        "admitted": false,
+        "allocation": {
+          "contract_identity": "org.example.cabin_temperature@1.0.0",
+          "frame_id": 5,
+          "payload_bytes": 4,
+          "publisher_count": 1,
+          "signal_offset": 0,
+          "signal_width": 16,
+          "source_selector": "property",
+          "target_edition": "2.2A"
+        },
+        "binding_catalog": null,
+        "contract": {
+          "admitted_under": [],
+          "applicable_profiles": [
+            "core",
+            "embedded"
+          ],
+          "format": "oaif/3.0.0",
+          "identity": "org.example.cabin_temperature@1.0.0",
+          "profiles": [],
+          "timing_class": null
+        },
+        "frame_id": 5,
+        "frame_id_form": "standard",
+        "members": [
+          {
+            "access": "read",
+            "class": "legacy_bus_node",
+            "component": "legacy_bus_front",
+            "contract_identity": "org.example.cabin_temperature@1.0.0",
+            "declared_range": {
+              "declared": true,
+              "high": 85,
+              "low": -40,
+              "unit": "Cel"
+            },
+            "kind": "property",
+            "leg_clean": false,
+            "signal": "temperature",
+            "signed": null,
+            "type": "float32",
+            "unit": "Cel",
+            "width_from_type": null,
+            "zone_path": [
+              "legacy_bus_front",
+              "zc_front"
+            ]
+          }
+        ],
+        "pin": "examples/temperature.yaml",
+        "projection_refusals": [],
+        "projection_row": {
+          "classification": "LOSSY",
+          "conformance_cases": [
+            "PROJECTION-004-positive",
+            "PROJECTION-004-negative",
+            "PROJECTION-004-inconsistent"
+          ],
+          "edition": "2.2A",
+          "fidelity_basis": "Projecting property cannot carry all source guarantees. Scheduling is external.",
+          "loss": "Scheduling is external",
+          "projection": "Allocate a fixed width signal in an unconditional frame",
+          "refuse": "More than eight payload bytes or multiple publishers",
+          "semantic_obligations": [
+            "OAIF2-025",
+            "OAIF2-069",
+            "OAIF2-007"
+          ],
+          "source": "property"
+        },
+        "refusals": [
+          "lin-cabin-temperature: the LIN row applies to profiles ['core', 'embedded'] but the pinned contract examples/temperature.yaml declares [], so this release publishes no admission for this segment [zarc.automotive-stack/1]",
+          "examples/temperature.yaml.members.temperature.type: 'float32' names no fixed-width OAIF integer type, so no bit width is derivable; expected one of uint8/uint16/uint32/uint64 or int8/int16/int32/int64 [zarc.automotive-stack/1]",
+          "lin-cabin-temperature: the pinned binding catalog (oaif.binding-catalog/4.0.0) carries no row named 'LIN-SCHEDULE', so no upstream binding slice is recorded for LIN; the projection row still applies [zarc.automotive-stack/1]"
+        ],
+        "segment_id": "lin-cabin-temperature",
+        "target": "LIN",
+        "wire": {
+          "bit_numbering": "ZARC convention; the pinned row declares none",
+          "byte_order": "little",
+          "cell_occupancy": {
+            "0": [
+              "temperature"
+            ],
+            "1": [
+              "temperature"
+            ]
+          },
+          "computed_while_refused": true,
+          "fields": [
+            {
+              "bit_width": 16,
+              "byte_order": "little",
+              "bytes": [
+                0,
+                1
+              ],
+              "name": "temperature",
+              "placed": true,
+              "start_bit": 0,
+              "value": 21
+            }
+          ],
+          "octets": 4,
+          "payload_hex": "15000000",
+          "round_trip": null
+        }
+      }
+    ],
+    "stack_id": "zarc-sdv-canfd-lin-01",
+    "stack_qualified": "NOT_QUALIFIED",
+    "totals": {
+      "admitted": 2,
+      "external_dependencies": 5,
+      "frames": 2,
+      "octets": 16,
+      "placed_components": 7,
+      "refused": 1,
+      "segments": 3
+    },
+    "upstream_case_replay": {
+      "CAN FD": {
+        "agreements": 3,
+        "disagreements": []
+      },
+      "LIN": {
+        "agreements": 3,
+        "disagreements": []
+      }
+    }
+  }
+}
