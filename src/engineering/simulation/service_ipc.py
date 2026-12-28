@@ -379,8 +379,13 @@ class GrpcAdapter(IncarnationClient):
     def _exchange(self, request):
         grpc, BytesValue = grpc_dependencies()
         with grpc.insecure_channel(f'127.0.0.1:{self.port}', options=(
-                ('grpc.max_receive_message_length', MAX_FRAME + 16),)) as channel:
+                ('grpc.max_receive_message_length', MAX_FRAME + 16),
+                ('grpc.max_send_message_length', MAX_FRAME + 16),
+                ('grpc.enable_http_proxy', 0))) as channel:
             call = channel.unary_unary(GRPC_METHOD,
                 request_serializer=BytesValue.SerializeToString,
                 response_deserializer=BytesValue.FromString)
-            return decode(call(BytesValue(value=encode(request)[4:]), timeout=3).value)
+            response = decode(call(BytesValue(value=encode(request)[4:]), timeout=3).value)
+            if type(response.get('ok')) is not bool:
+                raise ValueError('invalid gRPC fixture reply status')
+            return response

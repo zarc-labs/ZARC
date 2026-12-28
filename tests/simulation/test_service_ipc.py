@@ -164,6 +164,20 @@ class GrpcService(unittest.TestCase):
         try:
             self.assertTrue(ready.poll(10))
             port = ready.recv()
+            import json
+            grpc, BytesValue = grpc_dependencies()
+            with grpc.insecure_channel(f'127.0.0.1:{port}') as channel:
+                # A separately serialized peer does not call ZARC encode/decode or adapter.
+                exchange = channel.unary_unary(
+                    '/zarc.communication.v1.ServiceFixture/Exchange',
+                    request_serializer=BytesValue.SerializeToString,
+                    response_deserializer=BytesValue.FromString)
+                for wire, expected in ((2, False), (1, True)):
+                    request = {'wire': wire, 'op': 'hello', 'epoch': None,
+                               'incarnation': None}
+                    response = exchange(BytesValue(value=json.dumps(request).encode()),
+                                        timeout=3)
+                    self.assertIs(json.loads(response.value)['ok'], expected)
             producer, consumer = GrpcAdapter(port), GrpcAdapter(port)
             producer.reconnect()
             consumer.reconnect()
