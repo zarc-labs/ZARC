@@ -938,5 +938,151 @@ class BundleAttributionTests(unittest.TestCase):
         self.assertEqual(record["provenance"]["capture_integrity"], "PINNED_SHA256_VERIFIED")
 
 
+# ----------------------------------------------------------------------------------------------
+# Successor pass: Z-WP08 section 9 -- a budget and a result in one report, still two quantities.
+# ----------------------------------------------------------------------------------------------
+class ResourceTimingReportTests(unittest.TestCase):
+    """The report may state a verdict, but it may not make the two operands into one number."""
+
+    class Bundle:
+        bundle_digest = "sha256:" + "b" * 64
+
+        def document(self):
+            return contract_record()
+
+    def report(self, measured_ns, **changes):
+        arguments = {"member": "zoneHealth", "measured_ns": measured_ns,
+                     "pair": time_units.measurement_pair, "run_id": "run-77",
+                     "source_id": "central-guest", "clock": "virtual-monotonic", "epoch": 4,
+                     "sequence": 11, "quality": "valid", "basis": "virtual"}
+        arguments.update(changes)
+        return boundary.resource_timing_report(self.Bundle(), arguments.pop("member"),
+                                               arguments.pop("measured_ns"), **arguments)
+
+    def test_the_declared_budget_and_the_measured_result_stay_two_objects(self):
+        report = self.report(70_000_000)
+        self.assertFalse(report["merged_into_one_quantity"])
+        self.assertEqual(report["declared"]["deadline_ns"], report["measurement"]["declared"]["value_ns"])
+        self.assertEqual(report["measurement"]["measured"]["value_ns"], 70_000_000)
+        self.assertEqual(report["measurement"]["merge_permitted"], False)
+        # A round trip must not be the moment the two collapse into one field.
+        round_tripped = json.loads(json.dumps(report, sort_keys=True, allow_nan=False))
+        self.assertEqual(round_tripped["declared"]["stage_terms_ns"],
+                         report["declared"]["stage_terms_ns"])
+        self.assertNotIn("value_ns", round_tripped)
+
+    def test_the_deadline_is_the_pinned_records_own_number(self):
+        # WP13: read from the vendored record by a parser that shares no code with the module.
+        declared = [row for row in declared_timing_rows() if row["member"] == "zoneHealth"]
+        self.assertEqual(len(declared), 1)
+        report = self.report(1)
+        self.assertEqual(report["declared"]["deadline_ns"], declared[0]["deadline_ns"])
+        self.assertEqual(report["declared"]["stage_total_ns"], sum(declared[0]["stages_ns"]))
+
+    def test_equality_between_result_and_budget_is_within(self):
+        declared = next(row for row in declared_timing_rows() if row["member"] == "zoneHealth")
+        self.assertEqual(self.report(declared["deadline_ns"])["verdict"], "WITHIN")
+
+    def test_a_result_one_nanosecond_over_the_budget_is_over_and_relabels_nothing(self):
+        declared = next(row for row in declared_timing_rows() if row["member"] == "zoneHealth")
+        report = self.report(declared["deadline_ns"] + 1)
+        self.assertEqual(report["verdict"], "OVER")
+        self.assertEqual(report["declared"]["deadline_ns"], declared["deadline_ns"],
+                         "an over-budget result must not move the deadline to accommodate it")
+
+    def test_an_absent_measurement_is_not_comparable_and_never_a_pass(self):
+        # The fail-closed half: no measurement must not read as a met budget.
+        report = self.report(None)
+        self.assertEqual(report["verdict"], "NOT_COMPARABLE")
+        self.assertIsNone(report["measured_ns"])
+        self.assertTrue(report["measured_absent_is_not_success"])
+        self.assertIs(report["measurement"]["measured"]["absent"], True)
+        self.assertNotEqual(report["verdict"], "WITHIN")
+
+    def test_a_budget_nobody_declared_refuses_instead_of_reporting_an_empty_pass(self):
+        with self.assertRaises(ValueError) as caught:
+            self.report(1, member="noSuchMember")
+        self.assertIn("NO_DECLARED_BUDGET", str(caught.exception.code))
+
+    def test_a_result_measured_on_another_clock_domain_is_refused_not_reinterpreted(self):
+        with self.assertRaises(ValueError) as caught:
+            self.report(1, clock="guest-monotonic")
+        self.assertIn("CROSS_CLOCK_COMPARISON_NOT_DOCUMENTED", str(caught.exception.code))
+
+    def test_the_pairing_primitive_is_injected_because_this_layer_imports_no_simulation_module(self):
+        for not_callable in (None, 7, "measurement_pair"):
+            with self.subTest(pair=not_callable), self.assertRaises(ValueError) as caught:
+                self.report(1, pair=not_callable)
+            self.assertIn("PAIR_PRIMITIVE_REQUIRED", str(caught.exception.code))
+
+    def test_a_pairing_primitive_that_permits_merging_is_rejected(self):
+        def mergeable(**kwargs):
+            row = time_units.measurement_pair(**kwargs)
+            row["merge_permitted"] = True
+            return row
+
+        with self.assertRaises(ValueError) as caught:
+            self.report(1, pair=mergeable)
+        self.assertIn("PAIR_PERMITS_MERGE", str(caught.exception.code))
+
+    def test_a_foreign_or_unparsable_pairing_result_is_not_reported_as_success(self):
+        cases = {
+            "foreign schema": lambda **kwargs: {"schema": "other/1", "merge_permitted": False,
+                                                "verdict": "WITHIN"},
+            "unknown verdict": lambda **kwargs: dict(time_units.measurement_pair(**kwargs),
+                                                     verdict="PROBABLY_FINE"),
+            "not a mapping": lambda **kwargs: "WITHIN",
+        }
+        for name, pair in cases.items():
+            with self.subTest(case=name), self.assertRaises(ValueError) as caught:
+                self.report(1, pair=pair)
+            self.assertIn("PAIR_", str(caught.exception.code))
+
+    def test_the_report_states_its_own_cross_clock_limitation(self):
+        blob = " ".join(self.report(1)["limitations"])
+        self.assertIn("single declared clock", blob)
+        self.assertIn(boundary.OA31_REMAINING, blob)
+        self.assertFalse(self.report(1)["cross_clock_comparison"])
+        self.assertEqual(self.report(1)["acceptance"], "NOT RUN")
+
+    def test_no_synthetic_basis_becomes_a_hardware_claim_through_this_report(self):
+        # `fixture` and `virtual` are synthetic substrates. The report must refuse to let either be read
+        # as an observation on real hardware, and must have no token that means hardware at all.
+        self.assertNotIn("hardware", time_units.BASES)
+        for basis in ("virtual", "fixture"):
+            report = self.report(1, basis=basis)
+            self.assertEqual(report["measurement"]["hardware_inference"], "NOT_PERMITTED")
+            self.assertEqual(report["measurement"]["measured"]["basis"], basis)
+
+    def test_apply_timing_law_walks_every_row_the_admitted_bundle_declares(self):
+        # The whole-section consumer: `assert_clock` on one row is not the same claim as a report over
+        # the bundle, and it is the report a Studio resource panel would read.
+        report = boundary.apply_timing_law(self.Bundle())
+        rows = declared_timing_rows()
+        self.assertEqual(report["rows"], len(rows))
+        self.assertEqual(report["checked"], len(rows), "a row dropped silently would still report success")
+        self.assertEqual(report["status"], boundary.ROWS_PRESENT)
+        self.assertEqual(report["bounds_source"], boundary.BOUNDS_DERIVED)
+        self.assertEqual(len(report["results"]), len(rows))
+        self.assertEqual(report["clock_domains"]["declared_clocks"], ["virtual-monotonic"])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        for result in report["results"]:
+            self.assertEqual(result["verdict"], "WITHIN")
+            self.assertFalse(result["totals_merged_into_operands"])
+            self.assertEqual(result["comparison_basis"], "SINGLE_DECLARED_CLOCK")
+
+    def test_a_bundle_declaring_nothing_reports_no_rows_rather_than_compliance(self):
+        class Empty:
+            bundle_digest = "sha256:" + "e" * 64
+
+            def document(self):
+                return {"timing": []}
+
+        report = boundary.apply_timing_law(Empty())
+        self.assertEqual(report["status"], boundary.NO_ROWS)
+        self.assertEqual(report["checked"], 0)
+        self.assertEqual(report["results"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

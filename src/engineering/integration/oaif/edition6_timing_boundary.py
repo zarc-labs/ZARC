@@ -522,6 +522,105 @@ def apply_timing_law(bundle: Any, *, bounds: dict[str, tuple[int, int]] | None =
             "clock_domains": domains, "results": results, "acceptance": "NOT RUN"}
 
 
+def resource_timing_report(bundle: Any, member: str, measured_ns: Any, *, pair: Any,
+                           run_id: str, source_id: str, clock: str, epoch: int, sequence: int,
+                           quality: str, basis: str, bounds: dict[str, tuple[int, int]] | None = None,
+                           ) -> dict[str, Any]:
+    """Pair one declared Edition 6 budget with one measured result, without ever merging them.
+
+    This is the consumer Z-WP08 §9 asks a resource/timing report to have: the deadline comes out of the
+    admitted bundle through :func:`assert_clock`, the number comes out of a run, and the verdict is a
+    third thing computed by exact integer comparison. A caller cannot obtain a "met" verdict for a budget
+    that was never measured -- an absent measurement stays :kbd:`NOT_COMPARABLE`, because turning
+    unavailability into success is the specific failure this whole lane exists to prevent.
+
+    ``pair`` is a **required argument rather than an import**, which is the same isolation discipline
+    ``edition6_capture_projection`` states for the capture codec: this integration module imports nothing
+    from ``engineering.simulation``, so the caller composes the two layers and the arithmetic stays in one
+    place. Passing the host's own ``time_units.measurement_pair`` is the intended composition; a caller
+    that brings a different primitive gets a different schema id reported back and the report says so
+    rather than pretending.
+
+    The ``clock`` argument is where time-domain awareness is enforced: a measured quantity taken on a
+    clock other than the one the row declares is refused, not silently reinterpreted. The pinned edition
+    states its law for a single declared clock, and the vendored Genesis bundle declares exactly one
+    (``virtual-monotonic`` on all five rows), so cross-domain comparison has no documented basis here and
+    is not performed.
+    """
+    if not callable(pair):
+        raise TimingBoundaryRefusal(
+            "PAIR_PRIMITIVE_REQUIRED",
+            f"{_REFUSAL_PREFIX} pair is {type(pair).__name__}; the caller must inject the host's"
+            " declared/measured pairing primitive rather than let this layer invent one")
+    rows = _rows(bundle, TIMING_SECTION)
+    matches = [(index, row) for index, row in enumerate(rows)
+               if isinstance(row, dict) and row.get("member") == member]
+    if not matches:
+        raise TimingBoundaryRefusal(
+            "NO_DECLARED_BUDGET",
+            f"{_REFUSAL_PREFIX} admitted bundle /{TIMING_SECTION} declares no row for member"
+            f" {member!r}; a report cannot measure a budget nobody declared, and an empty result here is"
+            " a refusal rather than a pass")
+    if len(matches) > 1:
+        raise TimingBoundaryRefusal(
+            "AMBIGUOUS_DECLARED_BUDGET",
+            f"{_REFUSAL_PREFIX} member {member!r} matches {len(matches)} timing rows"
+            f" {([index for index, _ in matches])}; the report names one budget, not the first of several")
+    index, row = matches[0]
+    declared_side = assert_clock(row, bounds=bounds, label=f"{TIMING_SECTION}/{index}")
+    declared_clock = row.get("clock")
+    if type(clock) is not str or not clock:
+        raise TimingBoundaryRefusal("CLOCK_UNDECLARED",
+                                    f"{_REFUSAL_PREFIX} a measured value names no clock domain")
+    if clock != declared_clock:
+        raise TimingBoundaryRefusal(
+            "CROSS_CLOCK_COMPARISON_NOT_DOCUMENTED",
+            f"{_REFUSAL_PREFIX} measured on {clock!r} against a budget declared on"
+            f" {declared_clock!r}: the pinned law is stated for a single declared clock and no offset"
+            " between these domains is evidenced in the admitted bundle, so comparing them would be"
+            " arithmetic on an assumed relationship")
+    paired = pair(declared_ns=declared_side["deadline_ns"], measured_ns=measured_ns, basis=basis,
+                  member=member, source_id=source_id, run_id=run_id, clock=clock, epoch=epoch,
+                  sequence=sequence, quality=quality, limit_ns=contract_ceiling())
+    if type(paired) is not dict or paired.get("schema") != "zarc.timing-measurement/1":
+        raise TimingBoundaryRefusal(
+            "PAIR_SCHEMA_UNEXPECTED",
+            f"{_REFUSAL_PREFIX} the injected pairing primitive returned"
+            f" {paired.get('schema') if type(paired) is dict else type(paired).__name__!r}; expected"
+            " zarc.timing-measurement/1, which is the shape whose two axes cannot be merged")
+    if paired.get("merge_permitted") is not False:
+        raise TimingBoundaryRefusal("PAIR_PERMITS_MERGE",
+                                    f"{_REFUSAL_PREFIX} the pairing primitive permits merging the two"
+                                    " quantities, which this report exists to forbid")
+    verdict = paired.get("verdict")
+    if verdict not in ("WITHIN", "OVER", "NOT_COMPARABLE"):
+        raise TimingBoundaryRefusal("PAIR_VERDICT_UNKNOWN",
+                                    f"{_REFUSAL_PREFIX} pairing verdict {verdict!r} is outside the"
+                                    " closed set; an unknown verdict is not reported as a pass")
+    return {"schema": "zarc.oaif6-resource-timing/1", "member": member,
+            "bundle_digest": getattr(bundle, "bundle_digest", None),
+            "declared": declared_side, "measurement": paired,
+            "budget_axis": "DECLARED_IN_ADMITTED_BUNDLE",
+            "result_axis": "MEASURED_ON_A_RUN_NOT_DECLARED_CONFIGURATION",
+            "merged_into_one_quantity": False,
+            "deadline_ns": declared_side["deadline_ns"],
+            "measured_ns": paired["measured"]["value_ns"],
+            "verdict": verdict,
+            "measured_absent_is_not_success": measured_ns is None,
+            "comparison_clock": clock,
+            "cross_clock_comparison": False,
+            "limitations": [
+                "The declared budget and the measured result stay in separate objects; neither is"
+                " overwritten by the other and no field of this report holds both.",
+                "A NOT_COMPARABLE verdict means no measurement was supplied. It is not a failure of the"
+                " budget and it is never a pass.",
+                "Both quantities are asserted on a single declared clock, because that is the only case"
+                " the pinned edition documents; cross-domain alignment remains unevidenced (OA-31"
+                f" remaining: {OA31_REMAINING}).",
+            ],
+            "acceptance": "NOT RUN"}
+
+
 __all__ = [
     "TIMING_SECTION", "DELIVERY_SECTION", "BOUNDED_SECTIONS", "TIMING_NS_FIELDS",
     "STAGES_NS_FIELD", "DELIVERY_INT_FIELDS", "BOUND_BEARING_FIELDS",
@@ -529,5 +628,5 @@ __all__ = [
     "OA31_FIXTURE", "OA31_REMAINING",
     "TimingBoundaryRefusal", "contract_bounds", "contract_ceiling", "bound_for",
     "assert_ns", "assert_row", "declared", "epoch_instant", "project_row",
-    "assert_clock", "apply_timing_law", "clock_domains", "synchronize",
+    "assert_clock", "apply_timing_law", "clock_domains", "synchronize", "resource_timing_report",
 ]

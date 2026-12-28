@@ -113,6 +113,18 @@ class CitationIntegrityTests(unittest.TestCase):
         self.assertTrue(all(row["line"] is None for row in rmap.RESPONSIBILITIES),
                         "the static table must not carry a hand-maintained line number")
 
+    def test_resolve_anchor_names_the_declaration_and_nothing_near_it(self):
+        row = next(r for r in rmap.RESPONSIBILITIES if r["symbol"] == "apply_timing_law")
+        line = rmap.resolve_anchor(row)
+        self.assertIsInstance(line, int)
+        stated = (ROOT / row["path"]).read_text(encoding="utf-8").splitlines()[line - 1]
+        self.assertTrue(stated.startswith("def apply_timing_law("), stated)
+        # No anchor at all, and an anchor whose symbol is a plain statement rather than a declaration.
+        self.assertIsNone(rmap.resolve_anchor({"path": None, "symbol": None}))
+        self.assertIsNone(rmap.resolve_anchor({"path": "no/such.py", "symbol": "Anything"}))
+        self.assertIsNone(rmap.resolve_anchor(
+            {"path": "src/engineering/integration/oaif/observation.py", "symbol": "MAX_INTEGER"}))
+
     def test_the_map_is_data_and_not_prose(self):
         # RESPONSIBILITIES feeds the gate; if it were a docstring the suite would have nothing to do.
         self.assertTrue(rmap.RESPONSIBILITIES)
