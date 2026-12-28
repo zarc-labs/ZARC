@@ -37,7 +37,7 @@
       ],
       "limitations": "Edit-minimality and refusal provenance are pinned against the published positive/negative case pairs; the literal Studio application making the edit is outside this repository.",
       "missing_evidence": [
-        "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+        "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back. The host already exists on this side: the ZARC paired-native job checks out both products in one runner, so this row needs an executed step, not new infrastructure. Row stays PARTIAL -- no such step has run."
       ],
       "scenario": "Studio-authored edit -> ZARC -> Studio: only intended semantic changes, stable unrelated content, correct diagnostic provenance",
       "test": [
@@ -230,7 +230,7 @@
       ],
       "limitations": "Zero tolerance by construction (hand-pinned deterministic fixture). Only the ZARC product side of the replay runs here.",
       "missing_evidence": [
-        "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane)."
+        "The Studio product replaying the same declared sequence and time basis and emitting the transcript records ZARC pins (Studio-wp13 lane). Wording corrected 2026-12-28: this suite pins a transcript LIST (tests/test_wp13_session_replay.py:44-49, asserted equal at :61) and contains no digest at all, so the paired artefact is the sequence of records -- naming it a 'transcript digest' invited a Studio lane to hash something ZARC never compares."
       ],
       "scenario": "Synthetic session replay across both products: same declared sequence and time basis, tolerances only where justified",
       "test": [
@@ -571,6 +571,32 @@
       },
       "reason": "The record cited the older merged main and its run. Promotion #1740 moved main to c4c496cfd and dispatched a consolidated run at it, so the record's own revision pin went stale -- and the new run is red, which is exactly what this field exists to disclose rather than hide.",
       "evidence": "Run 52239899612 read on the remote: status in_progress with verify-architecture (job 161546751980) and native-review (job 161546752049) completed/failure; their failing steps are 'Assert the every-file review register describes this tree' and 'Execute full Python discovery'. Staleness measured independently of the run: `git ls-tree -r -l` blob digests at c4c496cfd against the register's 3,119 rows give 2 stale paths, and at this branch tip 4 (the same two plus the matrix record and its gate). Locally, PYTHONPATH=src python -m unittest tests.test_review_register_currency reports 6 failures at this tip. Because the run had not terminated when this note was written, it is described as in flight and is NOT used as verification for any row."
+    },
+    {
+      "row": "j",
+      "date": "2026-12-28",
+      "from": "missing_evidence said 'the same transcript digest'",
+      "to": "the same transcript RECORDS, with the digest wording withdrawn",
+      "prior": {
+        "missing_evidence": [
+          "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane)."
+        ]
+      },
+      "reason": "The gap was stated in terms of an artefact the cited ZARC suite does not produce. A lane told to 'emit the same transcript digest' would implement a hash and still not satisfy the paired scenario, or would declare the row closed on a comparison nobody on the ZARC side performs.",
+      "evidence": "grep for 'digest' and 'sha256' in tests/test_wp13_session_replay.py returns no match; DECLARED_READINGS is the tuple (0,50,100,150) at :44 and DECLINED_TRANSCRIPT is a hand-derived list of dicts at :45-49, compared with assertEqual at :61. Studio does digest its own transcripts (runtime/bridge.mjs :278-281), which is where the wording's shape came from."
+    },
+    {
+      "row": "b",
+      "date": "2026-12-28",
+      "from": "missing_evidence attributed the gap to 'Studio-wp13 + integration'",
+      "to": "the same gap, still open, with its host named as this repo's paired-native job",
+      "reason": "Not a promotion -- the disposition stays PARTIAL. The attribution read as though the paired run needed new Studio-side infrastructure. Measured, ZARC's verify-studio-paired-native job already holds both trees and both runtimes, so the work owed is a step in an existing leg; naming the host here stops the next implementer from building a second cross-repo checkout path or waiting on a Studio lane that cannot run this alone.",
+      "evidence": ".github/workflows/verify-studio-paired-native.yml: on [workflow_call, workflow_dispatch] at :3; job studio-native checks this repo out at path zarc with fetch-depth 0 (:14-17), reads studio_commit from zarc/.github/zarc-studio-pin.json (:25) and checks out zarc-labs/ZARC-Studio at that ref to path studio (:33-38), then sets up Node 22 (:52-54) and Python 3.12 (:77-78), and asserts the pin with .github/scripts/verify-studio-pin.sh (:58).",
+      "prior": {
+        "missing_evidence": [
+          "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+        ]
+      }
     }
   ],
   "mandate": "governing mandate section 7, WP13",
