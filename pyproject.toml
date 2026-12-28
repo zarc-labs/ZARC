@@ -157,10 +157,12 @@ engineering = ["py.typed"]
     "contract/extensions/vectors/*",
     "contract/governance/*",
     "contract/schemas/*",
-    # The edition-6 bundle bytes the candidate layer executes. Declared file by file rather than
-    # as `contract/edition6/*`, because an unlisted vendored file silently drops out of the wheel
-    # and `tests/test_distribution_packaging.py` holds the declared expansion equal to
-    # authority.json `executed_paths`. These nine are the paths that record names under `edition6/`.
+    # The edition-6 bundle bytes the candidate layer executes and the conformance-case scorer
+    # replays. Declared file by file rather than as `contract/edition6/*`, because an unlisted
+    # vendored file silently drops out of the wheel and `tests/test_distribution_packaging.py`
+    # holds the declared expansion equal to authority.json `executed_paths`. These sixteen are
+    # the paths that record names under `edition6/`: the nine bundle files plus the seven
+    # example documents every `edition6/cases.json` case names in its `example` field.
     "contract/edition6/bundle.schema.json",
     "contract/edition6/cases.json",
     "contract/edition6/example-leaves.json",
@@ -170,6 +172,13 @@ engineering = ["py.typed"]
     "contract/edition6/release.json",
     "contract/edition6/result-cases.json",
     "contract/edition6/result.schema.json",
+    "contract/edition6/links.json",
+    "contract/edition6/mappings.json",
+    "contract/edition6/perception.json",
+    "contract/edition6/sessions.json",
+    "contract/edition6/speed.json",
+    "contract/edition6/typed.json",
+    "contract/edition6/vehicle.json",
 ]
 website = ["py.typed"]
 

@@ -1,0 +1,73 @@
+{
+  "format": "oaif/6.0.0",
+  "contract": {
+    "id": "org.example.perception",
+    "version": "1.0.0",
+    "members": [
+      {
+        "name": "frames",
+        "kind": "stream",
+        "type": "uint16",
+        "unit": "1",
+        "meaning": "frame-index",
+        "access": "read"
+      },
+      {
+        "name": "result",
+        "kind": "event",
+        "type": "bool",
+        "unit": "1",
+        "meaning": "detected",
+        "access": "read"
+      }
+    ]
+  },
+  "delivery": [
+    {
+      "member": "frames",
+      "state": "open",
+      "next": 2,
+      "sequence": 2,
+      "replay": false,
+      "gap": "reject",
+      "owner": "consumer",
+      "released": false
+    }
+  ],
+  "mapping": [
+    {
+      "member": "result",
+      "target": "uProtocol",
+      "selector": "//example/1/1/8001",
+      "datatype": "bool",
+      "unit": "1",
+      "meaning": "detected",
+      "edition": "1.0",
+      "loss": [
+        "delivery"
+      ],
+      "mandatory": [
+        "meaning"
+      ]
+    }
+  ],
+  "model": [
+    {
+      "member": "result",
+      "model": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "dataset": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "runtime": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "frame": "camera",
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "precision": "fp32",
+      "confidence_ppm": 900000,
+      "threshold_ppm": 800000,
+      "fallback": "suppress"
+    }
+  ]
+}

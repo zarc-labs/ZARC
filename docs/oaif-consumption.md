@@ -31,7 +31,7 @@ consumer refuses instead of choosing one of them.
 | upstream candidate version | `5.0.0` (upstream's own `governance/release-gates.json`, blob `8bf391b8e4` at all three of `f449a242`, `8db91c4f` and `154a7585`) |
 | upstream source | `zarc-labs/OAIF` at `154a75858` (full SHA, tree and per-file digests in `authority.json`) |
 | record status | `CANDIDATE_INTEGRATION` |
-| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 162 paths and 958,898 bytes; the record itself carries 138 file entries |
+| vendored payload | `src/engineering/integration/oaif/contract/` — the release census in `authority.json` states 162 paths and 958,898 bytes; the record itself carries 145 file entries |
 | normative-document mirror | `docs/upstream/oaif-6.0.0/`, integrity fixed by its `VENDOR-MANIFEST.json` |
 
 The four edition identities are deliberately distinct and must not be unified. `6.0.0` is the
@@ -88,21 +88,28 @@ corpus scorer's own figures, a reading of the tree, not a standing claim:
 
 ```text
 OAIF crosscheck: PASS
-  artifacts       138/138 verified
-  canonicalised   95 document(s), 0 refused, 15 non-documents, 1 schema carrier(s) read
+  artifacts       145/145 verified
+  canonicalised   100 document(s), 0 refused, 15 non-documents, 1 schema carrier(s) read, 2 edition-6 payload route document(s)
   structural      19/19 valid
   semantic        19/19 clean
   conformance     35 vectors: 22 accepted, 13 refused, 0 failures
 ```
 
-The 111 executed paths split three ways: 95 canonicalise to a digest, 15 are not OAIF documents at
-all (3 extensionless licence/meta files, 6 `*.md`, 6 JSON arrays that are published case lists), and
-1 is `edition6/bundle.schema.json`. That last path is a JSON Schema carrier whose numeric bounds
-upstream's #508 wrote as IEEE-754 numbers — a token form the instance-document rule of
-`specification/core.md` section 2 forbids, and one no other carrier in the corpus uses. It is read
+The 118 executed paths split four ways: 100 canonicalise to a digest, 15 are not OAIF documents at
+all (3 extensionless licence/meta files, 6 `*.md`, 6 JSON arrays that are published case lists), 1
+is `edition6/bundle.schema.json`, and 2 are the edition-6 example payload documents
+(`edition6/typed.json`, `edition6/links.json`). The schema path is a JSON Schema carrier whose
+numeric bounds upstream's #508 wrote as IEEE-754 numbers — a token form the instance-document rule
+of `specification/core.md` section 2 forbids, and one no other carrier in the corpus uses. It is read
 through the carrier route in `authority.schema_carrier`, its parsed tree still refuses to
 canonicalise, and the report names the refusal it overrode, so the admission is a visible row rather
-than a skipped file.
+than a skipped file. The two example documents join at 6.0.0 because the vendored
+`edition6/cases.json` names them in its `example` fields; `edition6/LANGUAGE.md` states finite
+float64 as legitimate Edition 6 *payload* data (the `twin/0/{measured,simulated,tolerance}` fields
+carry `42.25` and `1.5`), which the instance-document ban likewise refuses, so they are read on the
+narrow payload route in `authority.edition6_payload_document` — reachable only for a path the case
+list names, and they hold no canonical digest either. The route set is derived from the pinned
+bytes, not typed in: `authority.edition6_case_examples` reads `edition6/cases.json`.
 
 ## Input policy
 

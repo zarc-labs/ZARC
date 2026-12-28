@@ -76,7 +76,7 @@ precedence = "override"
 # Measured, not inherited: the vendored payload carries upstream's own NOTICE, byte-identical
 # at f449a2425, 8db91c4f0 and 154a75858 (blob 0f3a670725 at all three), which states "Copyright
 # (c) ZARC Labs contributors." One of the
-# 140 vendored files declares a copyright line of its own (contract/LICENSE, the Apache text).
+# 147 vendored files declares a copyright line of its own (contract/LICENSE, the Apache text).
 # The 2.0.0 block above keeps the older wording and is left as recorded; it needs the same
 # measurement before its text changes.
 SPDX-FileCopyrightText = "zarc-labs/OAIF contributors (upstream NOTICE at 154a75858: Copyright (c) ZARC Labs contributors)"

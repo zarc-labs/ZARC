@@ -1,0 +1,154 @@
+{
+  "format": "oaif/6.0.0",
+  "contract": {
+    "id": "org.example.vehicle",
+    "members": [
+      {
+        "access": "read",
+        "kind": "property",
+        "meaning": "vehicle-ground-speed",
+        "name": "speed",
+        "type": "float32",
+        "unit": "km/h"
+      }
+    ],
+    "version": "1.0.0"
+  },
+  "mapping": [
+    {
+      "member": "speed",
+      "datatype": "float",
+      "meaning": "vehicle-ground-speed",
+      "unit": "km/h",
+      "target": "VSS",
+      "selector": "Vehicle.Speed",
+      "edition": "4.0",
+      "loss": [
+        "authorization"
+      ],
+      "mandatory": [
+        "unit"
+      ]
+    }
+  ],
+  "service": [
+    {
+      "member": "speed",
+      "provider": "bench",
+      "discovered": true,
+      "authorized": true,
+      "revoked": false,
+      "supported": [
+        "read"
+      ],
+      "required": [
+        "read"
+      ]
+    }
+  ],
+  "timing": [
+    {
+      "member": "speed",
+      "clock": "mono",
+      "uncertainty_ns": 10,
+      "deadline_ns": 100,
+      "freshness_ns": 200,
+      "stages_ns": [
+        30,
+        60
+      ],
+      "age_ns": 190,
+      "on_miss": "discard"
+    }
+  ],
+  "node": [
+    {
+      "id": "ecu",
+      "zone": "front",
+      "platform": "arm64",
+      "cpu": 1000,
+      "memory": 4096,
+      "bandwidth": 10000
+    }
+  ],
+  "deployment": [
+    {
+      "node": "ecu",
+      "contract": "sha256:02c57dd3ad2265f29ff9e22516c579df10d99da4e280801abdf83e4607a59d6c",
+      "cpu": 500,
+      "memory": 2048,
+      "bandwidth": 1000,
+      "evidence": "declared"
+    }
+  ],
+  "package": [
+    {
+      "version": "1.0.0",
+      "dependencies": [],
+      "hardware": "arm64",
+      "contract": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "id": "old",
+      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "version": "2.0.0",
+      "dependencies": [],
+      "hardware": "arm64",
+      "contract": "sha256:02c57dd3ad2265f29ff9e22516c579df10d99da4e280801abdf83e4607a59d6c",
+      "id": "new",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ],
+  "inventory": [
+    {
+      "node": "ecu",
+      "installed": [
+        "old"
+      ]
+    }
+  ],
+  "update": [
+    {
+      "node": "ecu",
+      "from": "old",
+      "to": "new",
+      "compatible": [
+        "old"
+      ],
+      "migration": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "rollback": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "consent": true,
+      "healthy": true
+    }
+  ],
+  "registry": [
+    {
+      "namespace": "org.example",
+      "publisher": "bench",
+      "contract": "sha256:02c57dd3ad2265f29ff9e22516c579df10d99da4e280801abdf83e4607a59d6c",
+      "revision": 1
+    }
+  ],
+  "privacy": [
+    {
+      "member": "speed",
+      "purpose": "bench",
+      "controller": "example",
+      "retention_days": 1,
+      "residency": "local",
+      "consent": false,
+      "export": false
+    }
+  ],
+  "assurance": [
+    {
+      "member": "speed",
+      "hazard": "stale value",
+      "safe_state": "suppress",
+      "trust_boundary": "bench",
+      "policy": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "evidence": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "reviewer": "fictional"
+    }
+  ]
+}

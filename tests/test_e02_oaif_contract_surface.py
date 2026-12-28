@@ -51,12 +51,12 @@ from engineering.integration.oaif import authority as auth
 from engineering.integration.oaif import conformance, contracts, negotiation
 from engineering.local_exchange.serialization import sha256_object
 
-#: Measured from `src/engineering/integration/oaif/authority.json` at this revision: 138 pinned
-#: paths, 111 of them executable corpus under `contract/`, 28 normative prose under
-#: `docs/upstream/oaif-6.0.0`, and exactly one (`schemas/README.md`) on both legs. The 14 added
-#: paths are the vendored `edition6/` bundle: 9 executed, 5 documented.
-PINNED_PATHS = 138
-EXECUTED_PATHS = 111
+#: Measured from `src/engineering/integration/oaif/authority.json` at this revision: 145 pinned
+#: paths, 118 of them executable corpus under `contract/`, 28 normative prose under
+#: `docs/upstream/oaif-6.0.0`, and exactly one (`schemas/README.md`) on both legs. 21 of the pinned
+#: paths are the vendored `edition6/` bundle: 16 executed, 5 documented.
+PINNED_PATHS = 145
+EXECUTED_PATHS = 118
 DOCUMENTED_PATHS = 28
 #: The release census the record states for the vendored corpus, read from the same file.
 CENSUS_PATHS = 162

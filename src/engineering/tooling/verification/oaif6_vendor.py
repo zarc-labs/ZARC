@@ -22,10 +22,12 @@ Two homes, split by use rather than by habit:
 Release 6.0.0 adds the `edition6/` bundle: 27 files whose role is declared by
 `edition6/release.json` `artifacts`, not by their names. ZARC vendors the files its edition-6
 candidate actually reads (`engineering.integration.oaif.edition6_candidate._SPEC_FILES` plus
-`GENESIS_PIN`) as executed bytes, and the bundle's own normative prose, conformance corpus and
-control records as documented bytes, so the demonstration is reproducible offline. Informative
-sample leaves the candidate never opens are not vendored: they would enter the wheel as data no
-pin exercises.
+`GENESIS_PIN`), the seven example documents its conformance-case scorer replays (every file named
+by an `example` field in the vendored `edition6/cases.json`), and the bundle's own normative prose,
+conformance corpus and control records, so the demonstration is reproducible offline. Informative
+sample leaves neither the candidate nor the scorer opens (`profile.json`, `trace.json`,
+`work.json`, `meanings.json`, `migrated-temperature.json`, `profile.schema.json`) are not vendored:
+they would enter the wheel as data no pin exercises.
 
 The interface format token is `oaif/3.0.0` at release 6.0.0 -- `specification/core.md` declares it
 exactly, and it is deliberately not the edition number. Upstream did not move it, nor the
@@ -114,6 +116,20 @@ EXECUTED = (
     "edition6/profile-cases.json",    # artifacts: conformance
     "edition6/result-cases.json",     # artifacts: conformance
     "edition6/provenance.json",       # artifacts: control
+    # The example documents the 219 `edition6/cases.json` cases replay against: every path
+    # named by an `example` field in the vendored case list (measured: exactly these seven,
+    # mapping 106 cases, typed 34, vehicle 31, speed 26, sessions 9, perception 8, links 5).
+    # Without them the corpus is an expectation register with nothing to execute, so the offline
+    # consumer reads them through `authority.artifact_bytes` and `authority.edition6_payload_document`.
+    # Each is `informative` in `edition6/release.json` `artifacts` -- informative on upstream's class
+    # axis, executed here, because `EXECUTED` states what THIS repository reads.
+    "edition6/links.json",            # artifacts: informative
+    "edition6/mappings.json",         # artifacts: informative
+    "edition6/perception.json",       # artifacts: informative
+    "edition6/sessions.json",         # artifacts: informative
+    "edition6/speed.json",            # artifacts: informative
+    "edition6/typed.json",            # artifacts: informative
+    "edition6/vehicle.json",          # artifacts: informative
 )
 EXECUTED_PREFIXES = ("conformance/vectors/", "schemas/", "extensions/", "examples/")
 
