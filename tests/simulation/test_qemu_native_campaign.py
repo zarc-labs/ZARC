@@ -116,7 +116,7 @@ class CampaignTests(unittest.TestCase):
                 record["zephyr_commit"] = "c" * 40
                 (args["output"] / "qemu-provider.json").write_text(json.dumps(record))
             return record
-        with self.assertRaisesRegex(ValueError, "invalid record identity or status"):
+        with self.assertRaisesRegex(ValueError, "Zephyr revision changed"):
             self.execute(drift)
         self.assertFalse((self.output / "campaign.json").exists())
 
