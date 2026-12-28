@@ -184,7 +184,11 @@ class BoundedProcessTests(unittest.TestCase):
         "tooling/verification/migration_references.py": 1,
         "tooling/verification/oaif200_reference_sweep.py": 1,
         "tooling/verification/oaif200_token_census.py": 1,
-        "tooling/verification/oaif6_vendor.py": 5,
+        # Measured 2026-12-28: five rows became four when the vendor tool's dirty-checkout probe
+        # gained `timeout=GIT_TIMEOUT_SECONDS` alongside the two new revision-resolution calls. The
+        # four are the read-only git plumbing (`git_show`, `object_id`, `release_paths` and the
+        # checkout-probe loop); bounding those is the tool's own migration, not this row.
+        "tooling/verification/oaif6_vendor.py": 4,
         "tooling/verification/source_quality.py": 1,
         "tooling/verification/verify_source_syntax.py": 1,
     }
