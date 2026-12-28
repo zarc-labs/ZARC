@@ -1,16 +1,50 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Synthetic declaration seam and explicit host clock; no native evidence."""
+"""Synthetic declaration seam and explicit host clock; no native evidence.
+
+The member identity a stream echoes is deliberately not authored here. `bundle.schema.json`
+`$defs/member` requires `name`, `kind`, `type`, `unit`, `meaning` and `access`, and
+`HealthStream.declaration()` reads `unit` and `meaning` fail-closed, so a fixture record that omits
+them is the fixture's defect and not the module's. The record is therefore looked up from the
+Edition 6 candidate bundle the repository vendors, read at test time by a parser that shares no code
+with the module under test -- the same convention `tests/test_edition6_observation_identity.py` uses,
+so the declared words cannot drift from the contract here either.
+"""
+import json
+import pathlib
 import unittest
+
 from engineering.integration.oaif.edition6_health_stream import HealthStream
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+GENESIS_RECORD = (ROOT / "src" / "engineering" / "integration" / "oaif" / "contract"
+                  / "edition6" / "genesis-zonal.json")
+
+
+def declared_member(name):
+    """The vendored contract's own member record, independent of the module under test."""
+    members = json.loads(GENESIS_RECORD.read_text(encoding="utf-8"))["contract"]["members"]
+    for member in members:
+        if member["name"] == name:
+            return member
+    raise AssertionError(f"the vendored candidate contract declares no member {name!r}")
+
+
+#: The shipped zoneHealth flow is capacity 32 and lifetimeNs 1_000_000_000, which no bounded test
+#: scenario can exhaust in three publishes or ten ticks. Only these two numbers are scaled down; every
+#: other flow attribute keeps the contract's declared value, and both stay inside the ceilings
+#: `HealthStream.__init__` enforces (capacity <= 256, lifetimeNs <= 60_000_000_000).
+FLOW_OVERRIDE = {"capacity": 2, "lifetimeNs": 10}
 
 
 class BundleFixture:
     bundle_digest = "sha256:" + "a"*64
 
     def member(self, name):
-        return {"kind": "stream", "type": "@ZoneHealth", "access": "read",
-                "flow": {"direction": "out", "delivery": "best-effort", "ordering": "source",
-                         "overflow": "drop-oldest", "ownership": "copy", "capacity": 2, "lifetimeNs": 10}}
+        if name != "zoneHealth":
+            raise ValueError(f"unknown fixture member {name!r}")
+        member = dict(declared_member("zoneHealth"))
+        member["flow"] = {**member["flow"], **FLOW_OVERRIDE}
+        return member
 
     def document(self):
         return {"service": [{"member": "zoneHealth", "provider": "central", "discovered": True,
@@ -43,6 +77,15 @@ class HealthStreamTests(unittest.TestCase):
         value["state"] = 2
         first = s.read_next("studio-observer", token)
         self.assertEqual(first["value"]["state"], 0)
+        # The delivered record carries the contract's own words for this member, and says out loud
+        # that they are a declaration rather than an observation of execution.
+        declared = declared_member("zoneHealth")
+        self.assertEqual((first["unit"], first["meaning"]), (declared["unit"], declared["meaning"]))
+        self.assertEqual(first["declaration"]["unit"], declared["unit"])
+        self.assertEqual(first["declaration"]["meaning"], declared["meaning"])
+        self.assertEqual(first["declaration"]["basis"],
+                         "ADMITTED_CANDIDATE_DECLARATION_NOT_AN_OBSERVATION")
+        self.assertEqual(first["declaration"]["flow"], {**declared["flow"], **FLOW_OVERRIDE})
         first["value"]["state"] = 1
         self.assertEqual(s.disconnect("studio-observer", token), 0)
         s.resume("studio-observer", token, 0)
