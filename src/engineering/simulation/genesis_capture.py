@@ -26,9 +26,9 @@ def need(condition, reason):
 
 def inspect(raw, expected_sha256):
     """Check capture integrity and round completeness, not producer authenticity."""
-    need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_CAPTURE, "capture size")
+    need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_CAPTURE, f"capture is {len(raw) if isinstance(raw, bytes) else type(raw).__name__} bytes against the {MAX_CAPTURE} bound: capture size; expected bytes of 1..{MAX_CAPTURE}")
     need(isinstance(expected_sha256, str) and re.fullmatch(r"[a-f0-9]{64}", expected_sha256)
-         and hashlib.sha256(raw).hexdigest() == expected_sha256, "capture digest mismatch")
+         and hashlib.sha256(raw).hexdigest() == expected_sha256, f"capture pin {expected_sha256!r}: capture digest mismatch; expected the 64-hex sha256 of exactly these capture bytes")
     ready = False
     samples, acknowledgements, rounds = {}, {}, []
     next_sequence = 1
@@ -64,11 +64,11 @@ def inspect(raw, expected_sha256):
             acknowledgements[zone] = {"command": command, "acknowledged": match[1] == "ACK"}
             continue
         match = ROUND.fullmatch(text)
-        need(match is not None, "unrecognized Genesis observation")
+        need(match is not None, f"capture line {line[:80]!r}: unrecognized Genesis observation; expected a READY, zone sample, acknowledgement or round-summary record the producer emits")
         sequence, complete, warning = map(int, match.groups())
-        need(sequence == next_sequence and len(samples) == 5, "incomplete round")
+        need(sequence == next_sequence and len(samples) == 5, f"round sequence {sequence} observed {len(samples)} of 5 zone samples: incomplete round; expected sequence {next_sequence} with a sample for every zone")
         need(set(acknowledgements) == {zone for zone, value in samples.items() if value is not None},
-             "missing acknowledgement disposition")
+             f"round {sequence} acknowledged zones {sorted(acknowledgements)} against the zones holding a sample: missing acknowledgement disposition; expected one LED acknowledgement per zone that reported a button value")
         actual_complete = all(value is not None for value in samples.values())
         need(complete == int(actual_complete)
              and warning == int(actual_complete and bool(samples[1] or samples[2])),
@@ -101,7 +101,7 @@ def main():
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()
     try:
-        need(args.capture.is_file() and not args.capture.is_symlink(), "regular capture required")
+        need(args.capture.is_file() and not args.capture.is_symlink(), f"capture path {args.capture}: regular capture required; expected an existing regular file that is not a symlink")
         with args.capture.open("rb") as stream:
             raw = stream.read(MAX_CAPTURE+1)
         print(json.dumps(inspect(raw, args.sha256), sort_keys=True, allow_nan=False))

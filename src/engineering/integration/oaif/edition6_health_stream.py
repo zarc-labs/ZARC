@@ -42,7 +42,7 @@ class HealthStream:
                 and callable(clock) and uint(lease_ns, MAX_NS) and lease_ns > 0, "invalid stream endpoint or lease")
         member = bundle.member("zoneHealth")
         require(member["kind"] == "stream" and member["type"] == "@ZoneHealth" and member["access"] == "read",
-                "unsupported health stream")
+                f"member zoneHealth kind {member.get('kind')!r} type {member.get('type')!r} access {member.get('access')!r}: unsupported health stream; expected a read stream member of @ZoneHealth")
         flow = member["flow"]
         require(flow["direction"] == "out" and flow["delivery"] == "best-effort" and flow["ordering"] == "source"
                 and flow["overflow"] == "drop-oldest" and flow["ownership"] == "copy"
@@ -53,7 +53,7 @@ class HealthStream:
         rows = [r for r in doc.get("service", []) if r["member"] == "zoneHealth" and r["provider"] == provider]
         require(len(rows) == 1 and rows[0]["discovered"] is True and rows[0]["authorized"] is True
                 and rows[0]["revoked"] is False and set(rows[0]["required"]) == {"read", "resume"}
-                and {"read", "resume"} <= set(rows[0]["supported"]), "stream service unavailable")
+                and {"read", "resume"} <= set(rows[0]["supported"]), f"service rows for zoneHealth on provider {provider}: stream service unavailable; expected one row that is discovered, authorized, not revoked and requires and supports read and resume")
         sessions = [r for r in doc.get("session", []) if r["member"] == "zoneHealth"
                     and r["provider"] == provider and r["consumer"] == consumer]
         require(len(sessions) == 1 and set(sessions[0]["required"]) == {"read", "resume"}
@@ -93,7 +93,7 @@ class HealthStream:
 
     def _session(self, consumer, token, state):
         require(self.state == state and consumer == self.consumer and type(token) is str
-                and token == self.token, "stream session mismatch")
+                and token == self.token, f"stream state {self.state!r} against {state!r}, consumer {consumer!r} against {self.consumer!r}, token type {type(token).__name__}: stream session mismatch; expected the named consumer to hold the open session token in state {state!r}")
         now = self._time()
         require(now < self.deadline, "host stream lease expired")
         self._prune(now)
@@ -101,9 +101,9 @@ class HealthStream:
 
     def publish(self, provider, value):
         """Copies a real caller-provided typed sample; never generates health."""
-        require(self.state != "CLOSED" and provider == self.provider, "stream producer mismatch")
+        require(self.state != "CLOSED" and provider == self.provider, f"publish provider {provider!r} while the stream state is {self.state!r}: stream producer mismatch; expected the pinned provider of a stream that is not CLOSED")
         require(type(value) is dict and uint(value.get("sequence"), MAX_SEQUENCE)
-                and value["sequence"] == self.next_sequence, "source sequence mismatch")
+                and value["sequence"] == self.next_sequence, f"value.sequence {value.get('sequence')!r}: source sequence mismatch; expected an int in 0..{MAX_SEQUENCE} equal to the next sequence {self.next_sequence}")
         self.bundle.validate_member_value("zoneHealth", value, purpose="payload")
         now = self._time()
         self._prune(now)
@@ -115,7 +115,7 @@ class HealthStream:
 
     def open(self, consumer, features):
         require(self.state == "CREATED" and consumer == self.consumer and type(features) is tuple
-                and len(features) == 2 and set(features) == {"read", "resume"}, "unsupported stream open")
+                and len(features) == 2 and set(features) == {"read", "resume"}, f"open state {self.state!r} consumer {consumer!r} features {features!r}: unsupported stream open; expected a CREATED stream, the named consumer and the pair read, resume")
         now = self._time()
         self._prune(now)
         self.token = secrets.token_hex(16)
@@ -132,7 +132,7 @@ class HealthStream:
 
     def resume(self, consumer, token, checkpoint):
         self._session(consumer, token, "OFFLINE")
-        require(type(checkpoint) is int and checkpoint == self.checkpoint, "resume checkpoint mismatch")
+        require(type(checkpoint) is int and checkpoint == self.checkpoint, f"resume checkpoint {checkpoint!r}: resume checkpoint mismatch; expected an int equal to the retained checkpoint {self.checkpoint}")
         self.state = "OPEN"
         return self.checkpoint
 
@@ -148,7 +148,7 @@ class HealthStream:
             return {"kind": "GAP", "first_missing": wanted, "last_missing": first - 1,
                     "capacity_drops": self.capacity_drops, "expiry_drops": self.expiry_drops}
         row = next((entry for entry in self.rows if entry[0] == wanted), None)
-        require(row is not None, "inconsistent stream retention")
+        require(row is not None, f"read_next wanted sequence {wanted} among retained rows from {first}: inconsistent stream retention; expected a buffered row for the next unread sequence")
         self.pending = ("SAMPLE", wanted)
         return {"kind": "SAMPLE", "sequence": wanted, "value": deepcopy(row[2]), "ownership": "COPY"}
 
@@ -162,7 +162,7 @@ class HealthStream:
 
     def close(self, consumer, token):
         self._session(consumer, token, self.state)
-        require(self.state in ("OPEN", "OFFLINE"), "invalid close")
+        require(self.state in ("OPEN", "OFFLINE"), f"close while the stream state is {self.state!r}: invalid close; expected an OPEN or OFFLINE stream")
         self.rows.clear()
         self.pending = None
         self.state = "CLOSED"

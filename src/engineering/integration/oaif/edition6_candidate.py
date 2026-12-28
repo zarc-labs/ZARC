@@ -70,20 +70,24 @@ def _require(condition: Any, code: str, detail: str = "") -> None:
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result = dict(pairs)
-    _require(len(result) == len(pairs), "DUPLICATE_KEY")
+    _require(len(result) == len(pairs), "DUPLICATE_KEY",
+                   f"{len(pairs)} member names for {len(result)} unique keys")
     return result
 
 
 def _integer(token: str) -> int:
-    _require(len(token) <= 17, "UNSAFE_INTEGER")
+    _require(len(token) <= 17, "UNSAFE_INTEGER",
+                   f"integer literal has {len(token)} digits; expected at most 17")
     value = int(token)
-    _require(abs(value) <= SAFE_INTEGER, "UNSAFE_INTEGER")
+    _require(abs(value) <= SAFE_INTEGER, "UNSAFE_INTEGER",
+                   f"integer {value} is outside the safe range +/-{SAFE_INTEGER}")
     return value
 
 
 def _float(token: str) -> float:
     value = float(token)
-    _require(math.isfinite(value), "NONFINITE")
+    _require(math.isfinite(value), "NONFINITE",
+                   f"JSON number token {token} is not a finite number")
     return value
 
 
@@ -97,7 +101,8 @@ def _limits(value: Any) -> None:
     while pending:
         item, depth = pending.pop()
         count += 1
-        _require(count <= MAX_NODES and depth <= MAX_DEPTH, "DOCUMENT_LIMIT")
+        _require(count <= MAX_NODES and depth <= MAX_DEPTH, "DOCUMENT_LIMIT",
+                       f"walk passed the {MAX_NODES}-node budget or depth {MAX_DEPTH}")
         if isinstance(item, dict):
             pending.extend((key, depth + 1) for key in item)
             pending.extend((child, depth + 1) for child in item.values())
@@ -111,13 +116,15 @@ def _limits(value: Any) -> None:
 
 
 def _read_json(raw: bytes) -> dict[str, Any]:
-    _require(isinstance(raw, bytes) and len(raw) <= MAX_BYTES, "DOCUMENT_LIMIT")
+    _require(isinstance(raw, bytes) and len(raw) <= MAX_BYTES, "DOCUMENT_LIMIT",
+                   f"input is {len(raw) if isinstance(raw, bytes) else type(raw).__name__}; expected bytes up to {MAX_BYTES}")
     try:
         value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs,
                            parse_int=_integer, parse_float=_float, parse_constant=_constant)
     except (UnicodeError, json.JSONDecodeError, RecursionError, OverflowError) as exc:
         raise CandidateRefusal("INVALID_JSON") from exc
-    _require(isinstance(value, dict), "DOCUMENT_OBJECT")
+    _require(isinstance(value, dict), "DOCUMENT_OBJECT",
+                   f"top-level JSON value is {type(value).__name__}; expected an object")
     _limits(value)
     return value
 
@@ -235,17 +242,21 @@ class CandidateEnvironment:
                  and release.get("decisions") == {
                      "independentReview": "pending", "rights": "pending", "owner": "pending"}
                  and release.get("dependencies", {}).get("verifier") == VERIFIER,
-                 "AUTHORITY_DRIFT")
+                 "AUTHORITY_DRIFT",
+                 "release.json format, publication, decisions and dependencies.verifier must equal the pinned authority")
         return artifacts
 
     def admit(self, source: bytes) -> CandidateBundle:
         """Strict JSON, pinned structural/semantic admission, canonical identities."""
         doc = _read_json(source)
-        _require(doc.get("format") == FORMAT, "EDITION_REFUSED")
+        _require(doc.get("format") == FORMAT, "EDITION_REFUSED",
+                 f"bundle.format is {doc.get('format')!r}; expected {FORMAT!r}")
         interpreter = Path(self.interpreter)
-        _require(interpreter.is_absolute() and interpreter.is_file(), "VERIFIER_INTERPRETER")
+        _require(interpreter.is_absolute() and interpreter.is_file(), "VERIFIER_INTERPRETER",
+                 f"interpreter path {interpreter} is not an absolute existing file")
         _require(type(self.timeout_seconds) is int and 1 <= self.timeout_seconds <= 120,
-                 "VERIFIER_TIMEOUT_CONFIGURATION")
+                 "VERIFIER_TIMEOUT_CONFIGURATION",
+                 f"timeout_seconds is {self.timeout_seconds!r}; expected an int in 1..120")
         artifacts = self._artifacts()
         # Copy exact verified artifacts, not arbitrary modules from either checkout.
         with tempfile.TemporaryDirectory(prefix="zarc-oaif6-") as directory:
@@ -265,17 +276,22 @@ class CandidateEnvironment:
                 raise CandidateRefusal("VERIFIER_TIMEOUT") from exc
             except OSError as exc:
                 raise CandidateRefusal("VERIFIER_UNAVAILABLE") from exc
-        _require(result.returncode == 0, "VERIFIER_FAILURE")
-        _require(len(result.stdout) <= 12 * MAX_BYTES, "VERIFIER_OUTPUT_LIMIT")
+        _require(result.returncode == 0, "VERIFIER_FAILURE",
+                 f"verifier returncode is {result.returncode}; expected 0")
+        _require(len(result.stdout) <= 12 * MAX_BYTES, "VERIFIER_OUTPUT_LIMIT",
+                 f"verifier stdout is {len(result.stdout)} bytes; expected at most {12 * MAX_BYTES}")
         try:
             response = json.loads(result.stdout, object_pairs_hook=_pairs)
-            _require(isinstance(response, dict), "VERIFIER_OUTPUT")
+            _require(isinstance(response, dict), "VERIFIER_OUTPUT",
+                 f"verifier response is {type(response).__name__}; expected a JSON object")
             if "error" in response:
                 error = response["error"]
                 _require(isinstance(error, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,80}", error),
-                         "VERIFIER_OUTPUT")
+                         "VERIFIER_OUTPUT",
+                         f"response.error is {error!r}; expected an uppercase refusal code")
                 raise CandidateRefusal(error)
-            _require(set(response) == {"bundle", "contract", "digest"}, "VERIFIER_OUTPUT")
+            _require(set(response) == {"bundle", "contract", "digest"}, "VERIFIER_OUTPUT",
+                 f"response keys are {sorted(response)}; expected bundle, contract and digest")
             bundle_bytes = base64.b64decode(response["bundle"], validate=True)
             contract_bytes = base64.b64decode(response["contract"], validate=True)
         except (TypeError, KeyError, UnicodeError, json.JSONDecodeError) as exc:
@@ -286,13 +302,15 @@ class CandidateEnvironment:
             raise CandidateRefusal("VERIFIER_OUTPUT") from exc
         _require(_read_json(bundle_bytes) == doc
                  and _read_json(contract_bytes) == doc.get("contract")
-                 and _digest(bundle_bytes) == response["digest"], "CANONICAL_MISMATCH")
+                 and _digest(bundle_bytes) == response["digest"], "CANONICAL_MISMATCH",
+                 "the verifier bundle, contract and digest must reproduce the admitted document canonically")
         # Recheck normalized mapping identity after upstream admission. In
         # particular, decimal frame selectors must not be aliases by padding.
         selectors = set()
         for row in doc.get("mapping", []):
             key = (row["target"], row["edition"], _selector(row["target"], row["selector"]))
-            _require(key not in selectors, "COLLISION")
+            _require(key not in selectors, "COLLISION",
+                       f"mapping target={row['target']} edition={row['edition']} selector={key} repeats a row")
             selectors.add(key)
         return CandidateBundle(bundle_bytes, contract_bytes, _digest(source))
 
@@ -413,19 +431,22 @@ class CandidateBundle:
         """
         if inverse:
             _require(target in ("VSS", "KUKSA") and selector == "Vehicle.Speed",
-                     "INVERSE_REFUSED")
+                     "INVERSE_REFUSED",
+                     f"inverse lookup accepts VSS/KUKSA Vehicle.Speed, got target={target!r} selector={selector!r}")
         key = _selector(target, selector)
         matches = [row for row in self.document().get("mapping", [])
                    if (row["target"], row["edition"], _selector(target, row["selector"]))
                    == (target, edition, key)]
-        _require(len(matches) == 1, "MAPPING_UNRESOLVED")
+        _require(len(matches) == 1, "MAPPING_UNRESOLVED",
+                 f"{len(matches)} rows match target={target!r} edition={edition!r} selector={key!r}; expected 1")
         return matches[0]
 
     def compare(self, successor: CandidateBundle) -> dict[str, Any]:
         """Old-consumer direction; changed side sections require reassessment."""
         old, new = self.document(), successor.document()
         a, b = old["contract"], new["contract"]
-        _require(a["id"] == b["id"], "IDENTITY")
+        _require(a["id"] == b["id"], "IDENTITY",
+                 f"successor contract.id is {b['id']!r}, predecessor is {a['id']!r}; expected the same id")
         after = {row["name"]: row for row in b["members"]}
         changed = sorted(row["name"] for row in a["members"] if after.get(row["name"]) != row)
         types_changed = a.get("types", []) != b.get("types", [])
@@ -445,16 +466,19 @@ class CandidateBundle:
 
     def fixed_physical(self, type_name: str, raw: int) -> Fraction:
         definition = self._types().get(type_name, {})
-        _require(definition.get("kind") == "fixed", "FIXED_TYPE")
+        _require(definition.get("kind") == "fixed", "FIXED_TYPE",
+                 f"type {type_name!r} has kind {definition.get('kind')!r}; expected kind 'fixed'")
         self.validate_value(type_name, raw)
         return (Fraction(raw * definition["numerator"], definition["denominator"])
                 + definition["offset"])
 
     def fixed_raw(self, type_name: str, physical: Fraction | Decimal | int) -> int:
         definition = self._types().get(type_name, {})
-        _require(definition.get("kind") == "fixed", "FIXED_TYPE")
+        _require(definition.get("kind") == "fixed", "FIXED_TYPE",
+                 f"type {type_name!r} has kind {definition.get('kind')!r}; expected kind 'fixed'")
         _require(isinstance(physical, (Fraction, Decimal, int)) and type(physical) is not bool,
-                 "FIXED_VALUE")
+                 "FIXED_VALUE",
+                 f"physical value is {type(physical).__name__}; expected int, Decimal or Fraction, not bool")
         try:
             value = ((Fraction(physical) - definition["offset"]) * definition["denominator"]
                      / definition["numerator"])
@@ -462,7 +486,8 @@ class CandidateBundle:
             raise CandidateRefusal("FIXED_VALUE") from exc
         mode = definition["rounding"]
         if mode == "reject":
-            _require(value.denominator == 1, "FIXED_FRACTION")
+            _require(value.denominator == 1, "FIXED_FRACTION",
+                       f"raw conversion has denominator {value.denominator}; rounding 'reject' expects an integer")
             raw = value.numerator
         elif mode == "floor":
             raw = math.floor(value)
@@ -528,18 +553,21 @@ def _selector(target: str, selector: str) -> str:
     if target in ("CAN", "CAN FD", "LIN", "DBC"):
         parts = selector.split(":")
         _require(len(parts) == 3 and all(re.fullmatch(r"[0-9]+", p) for p in parts),
-                 "SELECTOR")
+                 "SELECTOR",
+                 f"selector {selector!r} has {len(parts)} parts; expected bus:frame:message as 3 numeric parts")
         return ":".join(part.lstrip("0") or "0" for part in parts)
     return selector
 
 
 def _fields(types: dict[str, Any], fields: list[dict[str, Any]],
             value: Any, budget: list[int], depth: int) -> None:
-    _require(type(value) is dict, "RECORD_VALUE")
+    _require(type(value) is dict, "RECORD_VALUE",
+           f"record value is {type(value).__name__}; expected an object of declared field names")
     declared = {field["name"]: field for field in fields}
     _require(value.keys() <= declared.keys()
              and all(field["optional"] or field["name"] in value for field in fields),
-             "RECORD_FIELDS")
+             "RECORD_FIELDS",
+             f"record keys {sorted(value)} are not a subset of {sorted(declared)} with every required field")
     for name, child in value.items():
         _validate_value(types, declared[name]["type"], child, budget, depth + 1)
 
@@ -547,32 +575,44 @@ def _fields(types: dict[str, Any], fields: list[dict[str, Any]],
 def _validate_value(types: dict[str, Any], name: str, value: Any,
                     budget: list[int], depth: int) -> None:
     budget[0] -= 1
-    _require(budget[0] >= 0 and depth <= MAX_DEPTH, "VALUE_LIMIT")
+    _require(budget[0] >= 0 and depth <= MAX_DEPTH, "VALUE_LIMIT",
+           f"node budget left {budget[0]} at depth {depth}; expected budget >= 0 and depth <= {MAX_DEPTH}")
     if name == "void":
-        _require(value is None, "VOID_VALUE")
+        _require(value is None, "VOID_VALUE",
+                 f"void field holds {value!r}; expected null")
     elif name == "bool":
-        _require(type(value) is bool, "BOOL_VALUE")
+        _require(type(value) is bool, "BOOL_VALUE",
+                 f"bool field holds {type(value).__name__}; expected true or false")
     elif name in ("timestamp", "duration") or re.fullmatch(r"u?int(8|16|32|64)", name):
         bits = 64 if name in ("timestamp", "duration") else int(re.search(r"[0-9]+", name)[0])
         signed = not name.startswith("uint")
         top = 2**(bits - int(signed))
-        _require(type(value) is int and (-top if signed else 0) <= value < top, "INTEGER_VALUE")
+        _require(type(value) is int and (-top if signed else 0) <= value < top, "INTEGER_VALUE",
+                 f"{name} value is {type(value).__name__}; expected an int in {(-top if signed else 0)}..{top - 1}")
     elif name in _FLOAT_MAX:
         _require(type(value) in (float, int, Decimal) and not isinstance(value, bool),
-                 "FLOAT_VALUE")
-        _require(not isinstance(value, Decimal) or value.is_finite(), "FLOAT_VALUE")
-        _require(type(value) is not float or math.isfinite(value), "FLOAT_VALUE")
+                 "FLOAT_VALUE",
+                 f"{name} value is {type(value).__name__}; expected float, int or Decimal")
+        _require(not isinstance(value, Decimal) or value.is_finite(), "FLOAT_VALUE",
+                 f"{name} Decimal value is not finite; expected a finite Decimal")
+        _require(type(value) is not float or math.isfinite(value), "FLOAT_VALUE",
+                 f"{name} float value is not finite; expected a finite float")
         # Bound integers before string conversion (Python's integer digit limit).
-        _require(type(value) is not int or value.bit_length() <= 1024, "FLOAT_VALUE")
-        _require(abs(Decimal(str(value))) <= _FLOAT_MAX[name], "FLOAT_VALUE")
+        _require(type(value) is not int or value.bit_length() <= 1024, "FLOAT_VALUE",
+                 f"{name} integer has {value.bit_length() if type(value) is int else 0} bits; expected <= 1024")
+        _require(abs(Decimal(str(value))) <= _FLOAT_MAX[name], "FLOAT_VALUE",
+                 f"{name} magnitude exceeds +/-{_FLOAT_MAX[name]}")
     elif name == "string":
-        _require(type(value) is str and len(value) <= MAX_BYTES, "STRING_VALUE")
+        _require(type(value) is str and len(value) <= MAX_BYTES, "STRING_VALUE",
+                 f"string is {type(value).__name__} of {len(value) if isinstance(value, str) else 0} characters; expected a str up to {MAX_BYTES}")
         try:
-            _require(len(value.encode("utf-8")) <= MAX_BYTES, "VALUE_LIMIT")
+            _require(len(value.encode("utf-8")) <= MAX_BYTES, "VALUE_LIMIT",
+                       f"string encodes to more than the {MAX_BYTES}-byte document bound")
         except UnicodeError as exc:
             raise CandidateRefusal("INVALID_UNICODE") from exc
     elif name == "bytes":
-        _require(type(value) is bytes and len(value) <= MAX_BYTES, "BYTES_VALUE")
+        _require(type(value) is bytes and len(value) <= MAX_BYTES, "BYTES_VALUE",
+                 f"bytes value is {type(value).__name__}; expected bytes up to {MAX_BYTES}")
     else:
         _require(name in types, "UNKNOWN_TYPE", name)
         definition = types[name]
@@ -584,38 +624,47 @@ def _validate_value(types: dict[str, Any], name: str, value: Any,
         if kind == "record":
             _fields(types, definition["fields"], value, budget, depth)
         elif kind == "variant":
-            _require(type(value) is dict and len(value) == 1, "VARIANT_VALUE")
+            _require(type(value) is dict and len(value) == 1, "VARIANT_VALUE",
+                 f"variant value is {type(value).__name__}; expected an object with exactly one tag key")
             tag, item = next(iter(value.items()))
             fields = {field["name"]: field["type"] for field in definition["fields"]}
-            _require(tag in fields, "VARIANT_TAG")
+            _require(tag in fields, "VARIANT_TAG",
+                       f"variant tag {tag!r} is not declared for {name}; expected one of {sorted(fields)}")
             child(fields[tag], item)
         elif kind in ("enum", "flags"):
             child("uint" + str(definition["bits"]), value)
             codes = {symbol["value"] for symbol in definition["symbols"]}
             _require(value in codes if kind == "enum" else value & ~sum(codes) == 0,
-                     "SYMBOL_VALUE")
+                     "SYMBOL_VALUE",
+                     f"{kind} code {value!r} is not one of the declared symbol values")
         elif kind == "fixed":
             child(definition["storage"], value)
         elif kind == "optional":
             if value is not None:
                 child(definition["element"], value)
         elif kind in ("array", "sequence", "tensor"):
-            _require(type(value) is list, "SEQUENCE_VALUE")
+            _require(type(value) is list, "SEQUENCE_VALUE",
+                       f"sequence value is {type(value).__name__}; expected a list")
             bound = math.prod(definition["shape"]) if kind == "tensor" else definition["bound"]
             _require(len(value) <= bound if kind == "sequence" else len(value) == bound,
-                     "SEQUENCE_BOUND")
-            _require(len(value) <= budget[0], "VALUE_LIMIT")
+                     "SEQUENCE_BOUND",
+                     f"{kind} length {len(value) if isinstance(value, list) else 0} does not satisfy the bound {bound}")
+            _require(len(value) <= budget[0], "VALUE_LIMIT",
+                       f"sequence of {len(value)} items exceeds the remaining node budget {budget[0]}")
             for item in value:
                 child(definition["element"], item)
         elif kind == "map":
-            _require(type(value) is dict and len(value) <= definition["bound"], "MAP_BOUND")
-            _require(2 * len(value) <= budget[0], "VALUE_LIMIT")
+            _require(type(value) is dict and len(value) <= definition["bound"], "MAP_BOUND",
+                       f"map value is {type(value).__name__}; expected an object of at most {definition['bound']} entries")
+            _require(2 * len(value) <= budget[0], "VALUE_LIMIT",
+                       f"map of {len(value)} entries exceeds the remaining node budget {budget[0]}")
             for key, item in value.items():
                 child(definition["key"], key)
                 child(definition["value"], item)
         elif kind == "opaque":
             child("bytes", value)
-            _require(len(value) <= definition["bound"], "OPAQUE_BOUND")
+            _require(len(value) <= definition["bound"], "OPAQUE_BOUND",
+                       f"opaque value is {len(value)} bytes; expected at most {definition['bound']} bytes")
         else:
             raise CandidateRefusal("TYPE_UNSUPPORTED", kind)
 

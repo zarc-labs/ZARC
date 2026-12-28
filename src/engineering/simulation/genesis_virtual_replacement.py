@@ -34,9 +34,9 @@ def manifest_pin(directory, expected):
         match = re.fullmatch(r"([a-f0-9]{64})  ([a-z0-9./_-]+)", line)
         need(match is not None, "invalid image inventory entry")
         sha, name = match.groups()
-        need(name not in pins, "duplicate inventory entry")
+        need(name not in pins, f"images.sha256 name {name}: duplicate inventory entry; expected each image name once in the manifest")
         pins[name] = sha
-    need(bool(pins), "empty image inventory")
+    need(bool(pins), "images.sha256 manifest: empty image inventory; expected at least one 64-hex sha256 and name pair")
     return pins
 
 
@@ -45,7 +45,7 @@ def read_observation(path):
         return None
     with path.open("rb") as stream:
         raw = stream.read(MAX_CAPTURE+1)
-    need(len(raw) <= MAX_CAPTURE, "capture exceeded bound")
+    need(len(raw) <= MAX_CAPTURE, f"observation file read {len(raw)} bytes: capture exceeded bound; expected at most {MAX_CAPTURE} bytes")
     # Ignore the last concurrently incomplete write; never invent a round.
     if not raw.endswith(b"\n"):
         raw = raw[:raw.rfind(b"\n")+1]
@@ -134,7 +134,7 @@ def main():
     parser.add_argument("--timeout", type=int, default=120)
     args = parser.parse_args()
     try:
-        need(15 <= args.timeout <= 3600, "invalid session timeout")
+        need(15 <= args.timeout <= 3600, f"--timeout {args.timeout}: invalid session timeout; expected an int in 15..3600 seconds")
         need(args.output.is_absolute() and not args.output.exists() and args.output.parent.is_dir(),
              "new absolute output required")
         need(args.session_script.is_absolute() and args.session_script.is_file()

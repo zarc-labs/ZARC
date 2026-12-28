@@ -149,13 +149,13 @@ class ManifestPinTests(Fixture):
         directory = self.artifacts("baseline", {}, text)
         with self.assertRaises(ValueError) as ctx:
             vr.manifest_pin(directory, sha(text))
-        self.assertEqual(str(ctx.exception), "duplicate inventory entry")
+        self.assertEqual(str(ctx.exception), "images.sha256 name a.bin: duplicate inventory entry; expected each image name once in the manifest")
 
     def test_refuses_empty_inventory(self):
         directory = self.artifacts("baseline", {})
         with self.assertRaises(ValueError) as ctx:
             vr.manifest_pin(directory, sha(b""))
-        self.assertEqual(str(ctx.exception), "empty image inventory")
+        self.assertEqual(str(ctx.exception), "images.sha256 manifest: empty image inventory; expected at least one 64-hex sha256 and name pair")
 
     def test_refuses_unbounded_manifest(self):
         padded = dict((("img-%05d.bin" % i, sha(str(i).encode())) for i in range(200)))

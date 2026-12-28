@@ -1299,6 +1299,27 @@ class FixedPointTests(RefusalTestCase):
         self.assertEqual(Fraction(123, 10), self.bundle.fixed_physical("@speed", 123))
         self.assertEqual(Fraction(-1, 2), self.bundle.fixed_physical("@near", -1))
 
+    def test_guard_message_never_stringifies_an_operator_scale_physical(self):
+        # A guard's message is an ordinary argument, so CPython builds it even when the condition
+        # passes. Past 4,300 integer digits str() raises ValueError, which means interpolating the
+        # value into the FIXED_FRACTION message turned a *successful* reject-rounding conversion
+        # into an error -- and an error that main() does not catch, because it traps
+        # CandidateRefusal only. This is the lock for that class, not for one line: the same shape
+        # was found and fixed in the float64 Decimal guard, where
+        # test_absurdly_large_integers_are_refused_before_string_conversion reproduces it.
+        huge = 10 ** 5000
+        self.assertGreater(huge.bit_length(), 4300)  # str(huge) itself is what the limit forbids
+        for physical in (huge, Fraction(huge, 3), Decimal(huge)):
+            with self.subTest(kind=type(physical).__name__):
+                try:
+                    self.bundle.fixed_raw("@speed", physical)
+                except ed.CandidateRefusal as exc:
+                    # Refusing on the int16 storage domain is the correct outcome; the point of the
+                    # case is only that the guard's own message never becomes the failure mode.
+                    self.assertIsNotNone(TOKEN.fullmatch(exc.code), exc.code)
+                except (ValueError, OverflowError) as exc:
+                    self.fail(f"a passing guard stringified its value: {exc!r}")
+
     def test_conversion_is_strictly_monotonic_in_the_raw_domain(self):
         raws = [-4000, -1200, -3, 0, 91, 200, 12345]
         physicals = [self.bundle.fixed_physical("@speed", raw) for raw in raws]
@@ -1655,31 +1676,47 @@ class ModuleClaimTests(RefusalTestCase):
         # only in their assignment and in the report literal, so the module asserted an upstream
         # identity it never checked. That case asserted "every use is a report line" and its comment
         # said a future load-bearing use must make it fail and be re-read rather than deleted.
-        # PR #1752 did exactly that. admit_genesis() now compares SPECIFICATION and SPECIFICATION_TREE
-        # against the provisioned checkout's HEAD and HEAD^{tree} (edition6_candidate.py:305), so the
-        # original claim is false as of this tree and is superseded here, not quietly relaxed: the
-        # enumeration below is exact, and a third kind of use trips it.
+        # PR #1752 did exactly that: admit_genesis() now compares the constants against the provisioned
+        # checkout. The original claim is therefore superseded here, not quietly relaxed -- the
+        # enumeration below still refuses any third kind of use.
+        # Uses are classified from the AST, never from pinned line numbers. The refusal-text pass
+        # shifted this file by ~18 lines and would have broken a line-number form of the same claim
+        # for a reason that had nothing to do with the claim.
         import ast
-        report_lines = {342, 343}
-        loads = {node.lineno for node in ast.walk(self.tree)
-                 if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
-                 and node.id in ("SPECIFICATION", "SPECIFICATION_TREE")}
-        self.assertTrue(loads)
-        self.assertEqual(report_lines | {305}, loads,
-                         f"unexpected use sites: {sorted(loads - report_lines - {305})}")
-        for line in sorted(loads & report_lines):
-            self.assertIsNotNone(
-                re.match(r'\s*"(?:specification|specification_tree)": ', self.source.splitlines()[line - 1]),
-                f"report identity literal moved off line {line}")
-        # The one verification site must stay a real comparison, not a decorative call.
-        use_line = self.source.splitlines()[304]
-        self.assertIn("_check_checkout", use_line)
-        self.assertIn("SPECIFICATION", use_line)
-        body = ast.parse(self.source)
-        checker = next(n for n in ast.walk(body)
-                       if isinstance(n, ast.FunctionDef) and n.name == "_check_checkout")
+        checked_args = {"SPECIFICATION", "SPECIFICATION_TREE", "VERIFIER", "VERIFIER_TREE"}
+        tree = ast.parse(self.source)
+        checker = next((n for n in ast.walk(tree)
+                        if isinstance(n, ast.FunctionDef) and n.name == "_check_checkout"), None)
+        self.assertIsNotNone(checker, "_check_checkout is gone; the identity claim needs re-reading")
         self.assertTrue(any(isinstance(n, ast.Compare) for n in ast.walk(checker)),
                         "_check_checkout no longer compares anything")
+        verified = set()
+        for node in ast.walk(tree):
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == "_check_checkout"):
+                for arg in node.args[1:]:
+                    verified.update(x.id for x in ast.walk(arg)
+                                    if isinstance(x, ast.Name) and x.id in checked_args)
+        report_lines, other = set(), set()
+        check_lines = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_check_checkout":
+                check_lines.update(x.lineno for x in ast.walk(node) if hasattr(x, "lineno"))
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+                    and node.id in ("SPECIFICATION", "SPECIFICATION_TREE")):
+                continue
+            if node.lineno in check_lines:
+                continue
+            line = self.source.splitlines()[node.lineno - 1]
+            if re.match(r'\s*"(?:specification|specification_tree)": ', line):
+                report_lines.add(node.lineno)
+            else:
+                other.add((node.lineno, line.strip()[:60]))
+        self.assertEqual({"SPECIFICATION", "SPECIFICATION_TREE", "VERIFIER", "VERIFIER_TREE"}, verified,
+                         f"identity constants no longer all reach the checkout check: {sorted(verified)}")
+        self.assertEqual(set(), other, f"identity constants used outside a report or the check: {sorted(other)}")
+        self.assertEqual(2, len(report_lines), f"expected exactly the two report literals, got {report_lines}")
 
     def test_references_under_src_are_enumerated_by_kind_tripwire(self):
         # Records every reference to this module in the shipped tree, split by KIND. An `import`

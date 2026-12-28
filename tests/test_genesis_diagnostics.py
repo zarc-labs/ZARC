@@ -190,7 +190,7 @@ class JsonDisciplineTests(unittest.TestCase):
     def test_duplicate_member_refuses(self):
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.decode(b'{"a": 1, "b": 2, "a": 3}')
-        self.assertEqual(str(ctx.exception), "duplicate JSON member")
+        self.assertEqual(str(ctx.exception), "JSON object member name: duplicate JSON member; expected each key exactly once per object")
 
     def test_float_refuses(self):
         with self.assertRaises(gd.DiagnosticRefusal):
@@ -258,7 +258,7 @@ class AssociationRecordTests(unittest.TestCase):
         self.assertEqual(len(assoc["source_commit"]), 39)  # length differs, shape "looks hex"
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.association(*self._raw(assoc))
-        self.assertEqual(str(ctx.exception), "association identity")
+        self.assertEqual(str(ctx.exception), "association.schema/run_id/source_commit: association identity; expected schema zarc.genesis-diagnostic-input/1, an IDENTITY run_id and a 40-hex git source_commit")
 
     def test_refuses_uppercase_commit(self):
         assoc = dict(make_inputs()["assoc"], source_commit=COMMIT.upper())
@@ -270,7 +270,7 @@ class AssociationRecordTests(unittest.TestCase):
         self.assertEqual(len(assoc["capture_sha256"]), 63)
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.association(*self._raw(assoc))
-        self.assertEqual(str(ctx.exception), "association pins")
+        self.assertEqual(str(ctx.exception), "association.capture_sha256/capture_report_sha256/deployment_plan_sha256: association pins; expected a 64-hex sha256 digest in each field")
 
     def test_refuses_duplicate_member_end_to_end(self):
         inp = make_inputs()
@@ -280,7 +280,7 @@ class AssociationRecordTests(unittest.TestCase):
         self.assertNotEqual(injected, inp["assoc_raw"])
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.association(injected, sha(injected))
-        self.assertEqual(str(ctx.exception), "duplicate JSON member")
+        self.assertEqual(str(ctx.exception), "JSON object member name: duplicate JSON member; expected each key exactly once per object")
 
 
 class AllocationCorrespondenceTests(unittest.TestCase):
@@ -336,14 +336,14 @@ class AllocationCorrespondenceTests(unittest.TestCase):
             plan["allocations"][1]["services"] = ["svc-fr", "svc-phantom"]
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.check_deployment(self._mutated_plan(lie), COMMIT)
-        self.assertEqual(str(ctx.exception), "service allocation mismatch")
+        self.assertEqual(str(ctx.exception), "allocation.services vs composition node services: service allocation mismatch; expected the allocation to list exactly the services composed on that node")
 
     def test_refuses_missing_declared_service(self):
         def omit(plan):
             plan["allocations"][0]["services"] = []
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.check_deployment(self._mutated_plan(omit), COMMIT)
-        self.assertEqual(str(ctx.exception), "service allocation mismatch")
+        self.assertEqual(str(ctx.exception), "allocation.services vs composition node services: service allocation mismatch; expected the allocation to list exactly the services composed on that node")
 
     def test_refuses_wrong_provider_for_required_node(self):
         def swap(plan):
@@ -425,21 +425,21 @@ class BindingCorrespondenceTests(unittest.TestCase):
             plan["service_bindings"][0]["gateways"] = []  # 2 networks need exactly 1 gateway
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.check_deployment(self._mutated_plan(broken_chain), COMMIT)
-        self.assertEqual(str(ctx.exception), "invalid route chain")
+        self.assertEqual(str(ctx.exception), "service_bindings[].networks/gateways: invalid route chain; expected at least one network, one gateway fewer than the networks, gateways drawn from the allocated ECUs and neither endpoint a gateway")
 
     def test_refuses_gateway_equal_to_endpoint(self):
         def endpoint_as_gateway(plan):
             plan["service_bindings"][0]["gateways"] = ["front-left"]
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.check_deployment(self._mutated_plan(endpoint_as_gateway), COMMIT)
-        self.assertEqual(str(ctx.exception), "invalid route chain")
+        self.assertEqual(str(ctx.exception), "service_bindings[].networks/gateways: invalid route chain; expected at least one network, one gateway fewer than the networks, gateways drawn from the allocated ECUs and neither endpoint a gateway")
 
     def test_refuses_disabled_binding_with_route(self):
         def route_on_disabled(plan):
             plan["service_bindings"][1]["route"] = "r2"
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.check_deployment(self._mutated_plan(route_on_disabled), COMMIT)
-        self.assertEqual(str(ctx.exception), "invalid disabled-node binding")
+        self.assertEqual(str(ctx.exception), "service_bindings[].state/route/source/destination: invalid disabled-node binding; expected state UNAVAILABLE_DISABLED_NODE, a null route and no allocated endpoint pair")
 
     def test_refuses_route_name_reuse_with_different_shape(self):
         def collide(plan):
@@ -453,7 +453,7 @@ class BindingCorrespondenceTests(unittest.TestCase):
                  "route": "r1", "networks": ["n1", "n2"], "gateways": ["hpc"]})
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             gd.check_deployment(self._mutated_plan(collide), COMMIT)
-        self.assertEqual(str(ctx.exception), "contradictory route allocation")
+        self.assertEqual(str(ctx.exception), "service_bindings[].route reused with a different endpoint/network/gateway shape: contradictory route allocation; expected one route name to keep one network chain")
 
 
 class DiagnoseRefusalTests(unittest.TestCase):
@@ -507,7 +507,7 @@ class DiagnoseRefusalTests(unittest.TestCase):
         inp = make_inputs(report_mut=foreign)
         with self.assertRaises(gd.DiagnosticRefusal) as ctx:
             diagnose(inp)
-        self.assertEqual(str(ctx.exception), "unsupported capture schema")
+        self.assertEqual(str(ctx.exception), "capture_report.schema 'zarc.some-other-capture/1': unsupported capture schema; expected 'zarc.genesis-native-capture/1' in a JSON object")
 
     def test_refuses_stale_association_pin(self):
         inp = make_inputs()
