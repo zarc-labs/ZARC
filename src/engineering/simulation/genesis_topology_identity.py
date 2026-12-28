@@ -270,13 +270,21 @@ def identity_report(contract, snapshot):
     by_id = {row["id"]: row for row in declared}
     edges = set(studio["edges"])
     rows = []
+
+    def as_contract(studio_label):
+        return next((key for key, value in NODE_ALIASES.items()
+                     if value == studio_label), studio_label)
+
     for studio_id in studio["node_ids"]:
-        contract_id = next((key for key, value in NODE_ALIASES.items()
-                            if value == studio_id), studio_id)
+        contract_id = as_contract(studio_id)
         node = by_id.get(contract_id)
         require(node is not None, "studio node has no contract counterpart: " + studio_id)
-        zone_edges = sorted(other for other in studio["node_ids"]
-                            if (studio_id, other) in edges or (other, studio_id) in edges)
+        # The star is reproduced in the recorded Studio node order -- the order `lab/project.mjs`
+        # emits and `studio["node_ids"]` carries, not an alphabetical re-sort -- and translated into
+        # the contract vocabulary every row is keyed by, so a link list joins to `contract_id`
+        # instead of naming the central node by its Studio label alone.
+        zone_edges = [as_contract(other) for other in studio["node_ids"]
+                      if (studio_id, other) in edges or (other, studio_id) in edges]
         rows.append({
             "contract_id": contract_id,
             "studio_id": studio_id,

@@ -171,8 +171,15 @@ def append(transcript, step, evidence):
     require(step in STEPS, "unknown journey step: " + str(step))
     done = [row["step"] for row in transcript["steps"]]
     index = STEPS.index(step)
-    require(not done or index == STEPS.index(done[-1]) + 1,
-            "journey step out of order: " + step + " follows " + done[-1])
+    # Two defects in this one statement. The message argument was built eagerly, so `done[-1]`
+    # raised IndexError on an untouched transcript before `require` ever saw the condition --
+    # `append` could not accept its first step at all. And the guard admitted any first step, which
+    # lets a journey start at `inspect_emulator_outputs`; `validate_step_sequence` implements the
+    # same law as a leading prefix of STEPS from index 0, and this docstring says steps may not be
+    # skipped. Build the message only on the refusal path, and demand index 0 when nothing is stored.
+    if index != (STEPS.index(done[-1]) + 1 if done else 0):
+        raise JourneyRefusal("journey step out of order: " + step
+                             + (" follows " + done[-1] if done else " is not the journey start"))
     require(step not in done, "journey step repeated: " + step)
     require(type(evidence) is dict and evidence, "step evidence must be a non-empty object")
     claim = evidence.get("claim_class")
@@ -266,10 +273,16 @@ def guard_evidence_slot(transcript, slot):
 
 
 def slot_matrix():
-    """The whole guard as data, so a report can print it and a test can pin it."""
+    """The whole guard as data, so a report can print it and a test can pin it.
+
+    The refusal token is keyed on the slot, not on the admitted-mode list. `SLOT_ADMISSION` maps
+    `live_demonstration` to `("live",)` a few lines above, so a guard of the form "this slot does not
+    admit live" is false for it by construction and the token could never be emitted. The token names
+    the substitution the mandate forbids, which is a property of the protected slot.
+    """
     return {slot: {"admits": list(modes),
                    "refusal": ("RECORDED_IS_NOT_LIVE_EVIDENCE"
-                               if "live" not in modes and slot == "live_demonstration" else None)}
+                               if slot == "live_demonstration" else None)}
             for slot, modes in SLOT_ADMISSION.items()}
 
 
@@ -282,7 +295,7 @@ def validate_step_sequence(transcript):
     """
     require(type(transcript) is dict and transcript.get("schema") == TRANSCRIPT_SCHEMA,
             "transcript schema mismatch")
-    seen, previous = set(), -1
+    seen, previous, ordered = set(), -1, []
     for row in transcript.get("steps", []):
         require(type(row) is dict and row.get("step") in STEPS, "unknown stored journey step")
         step = row["step"]
@@ -300,7 +313,11 @@ def validate_step_sequence(transcript):
                     "stored recorded step lost its artifact pin: " + step)
         seen.add(step)
         previous = index
-    return sorted(seen)
+        ordered.append(step)
+    # Journey order, not alphabetical: this function's whole job is the ordering, and `report` builds
+    # `completed_steps` by walking STEPS for the same reason. Sorting the return value would hand the
+    # caller a list in the one order the module never uses.
+    return ordered
 
 
 def replay(transcript, *, from_step="inspect_contract", to_step="report"):
