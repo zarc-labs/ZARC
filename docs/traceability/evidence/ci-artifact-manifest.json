@@ -1,0 +1,40 @@
+{
+  "authority": {
+    "closed_by_this_record": false,
+    "closure_condition": "One hosted act publishes a digest-bound CI artifact into this tree and `--record` derives a binding row from its bytes. Until then this manifest stays empty and `requirements-to-evidence.csv` stays NONE / MISSING.",
+    "finding": "ZARC-REV-000003",
+    "quoted_acceptance": "ZARC-REV-000003 acceptance: no in-tree artifact binding exists yet. Publishing CI artifacts into the tree, or a digest manifest that a runner regenerates and checks, is still open.",
+    "record_field": "unresolved_blockers[1]",
+    "record_path": "simulation/evidence-claims.json"
+  },
+  "basis": {
+    "recorded_at": "2026-12-28T15:17:17Z",
+    "repository_commit": "26f45f7e690df981b653be8251a07ec0dbfbfae3",
+    "repository_tree": "45393277a8dfacb3ee6a957f43f683218baf7c0d"
+  },
+  "bindings": [],
+  "counts": {
+    "bindings": 0,
+    "controlled_obligations": 428,
+    "distinct_artifacts": 0,
+    "distinct_obligations": 0,
+    "executed_verdicts": 0,
+    "unbound_obligations": 428
+  },
+  "law": [
+    "A binding names a file that is present in this tree and tracked by git.",
+    "sha256, bytes and git_blob are recomputed from those bytes, never asserted.",
+    "A verdict other than NOT RUN equals the value the artifact bytes carry at verdict_field.",
+    "produced_by names an existing workflow, a digit-only run id, a URL ending in that run id and a revision that resolves inside the lineage of this checkout.",
+    "counts and status are derived from the binding rows and cannot be edited to disagree.",
+    "Zero bindings is the measured state at this revision, not a target."
+  ],
+  "limitations": [
+    "The gate cannot contact GitHub. It validates the form of a run reference and the existence of the bound revision in git; it never confirms that a CI run happened, that it succeeded, or that an artifact means the obligation is verified.",
+    "A binding is linkage between an obligation and retained bytes. It is not an acceptance, approval, qualification or certification claim, and it does not promote a requirement to verified: the RTM evidence vocabulary decides that, on the registers, not here.",
+    "trace.csv stays the authoritative record of an executed verification verdict. This manifest can carry one only when an artifact does; it cannot manufacture one."
+  ],
+  "purpose": "Digest manifest a runner regenerates and checks, so an executed CI result has an in-tree binding the master RTM can link to.",
+  "schema": "zarc.ci-artifact-manifest/1",
+  "status": "NO_BINDING_ATTESTED"
+}

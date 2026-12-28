@@ -2330,5 +2330,13 @@
         }
       ]
     }
+  },
+  {
+    "id": "SAFE-OFFSET-EDGE",
+    "example": "typed.json",
+    "set": {
+      "contract/types/2/offset": 9007199254740991
+    },
+    "expect": "PASS"
   }
 ]

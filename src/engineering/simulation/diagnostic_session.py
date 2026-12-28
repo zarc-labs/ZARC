@@ -4,10 +4,10 @@ from copy import deepcopy
 from pathlib import Path
 import re
 import secrets
-from time import monotonic_ns
 
 from engineering.local_exchange.serialization import sha256_object
 from .provider import ROLES, VARIANTS, RenodeArtifactProvider
+from .time_units import monotonic_ms
 from .topology import validate_topology
 
 SCHEMA = "zarc.fixture-diagnostics/1"
@@ -35,7 +35,7 @@ class DiagnosticSessions:
 
     def __init__(self, topology, coverage, capture, variant, expected_digests,
                  *, grants, max_sessions, idle_ms, lifetime_ms,
-                 clock=lambda: monotonic_ns() // 1_000_000, journal=None):
+                 clock=monotonic_ms, journal=None):
         require(type(max_sessions) is int and 1 <= max_sessions <= MAX_SESSIONS,
                 "INVALID_LIMIT")
         require(type(idle_ms) is int and type(lifetime_ms) is int

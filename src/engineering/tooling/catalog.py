@@ -163,11 +163,28 @@ TOOLS = {
     "configuration_snapshot": Tool("evidence", "engineering.tooling.evidence.configuration_snapshot", True),
     "gap_analysis": Tool("evidence", "engineering.tooling.evidence.gap_analysis", True),
     "master_rtm": Tool("evidence", "engineering.tooling.evidence.master_rtm", True),
+    # The producer and checker for the in-tree CI-artifact digest manifest named by audit finding
+    # ZARC-REV-000003. `master_rtm` reads its output as the only source of an evidence binding for
+    # `requirements-to-evidence.csv`, so this is the route an executed hosted result takes into the
+    # RTM. `--check` verifies the committed rows against the tracked bytes and writes nothing; a
+    # record without a runner-supplied `--source` writes the truthful zero-binding state.
+    "ci_artifact_manifest": Tool("evidence", "engineering.tooling.evidence.ci_artifact_manifest",
+                                 True),
     "execution_evidence": Tool("evidence", "engineering.tooling.evidence.execution_evidence", True),
     "quality_measurements": Tool("evidence", "engineering.tooling.evidence.quality_measurements", True),
     "native_evidence": Tool("evidence", "engineering.tooling.evidence.native_evidence", True),
     "execution_ledger": Tool("evidence", "engineering.tooling.evidence.execution_ledger", True),
     "verdict_surface": Tool("evidence", "engineering.tooling.evidence.verdict_surface", True),
+    # The Z-WP14 register binder landed with a real `if __name__ == "__main__":` guard
+    # (wp14_register_binding.py:579-580) but no catalog entry. That depth has no exemption route:
+    # a module directly under `tooling/<domain>/` is command-shaped and must carry an entry
+    # (check_tooling_surface.py:246-249), and tests/test_tooling_layout.py:22-31 compares that
+    # glob against this catalog, so the exclusion register cannot cover it. Registered
+    # `executable=True` because the guard is real, not because the binder measures anything: it
+    # reads source text only, writes no file, and answers "does the register still describe this
+    # checkout" -- never "is the obligation met". Its verdict is `CONSISTENT_WITH_CHECKOUT` or a
+    # non-zero exit; `measurement` and `acceptance` in its own report stay `NOT RUN`.
+    "wp14_register_binding": Tool("evidence", "engineering.tooling.evidence.wp14_register_binding", True),
     "bootstrap_master_task_register": Tool("governance", "engineering.tooling.governance.bootstrap_master_task_register", True),
     "reconcile_master_task_register": Tool("governance", "engineering.tooling.governance.reconcile_master_task_register", True),
     "update_master_task_register": Tool("governance", "engineering.tooling.governance.update_master_task_register", True),
@@ -250,6 +267,10 @@ ALIASES = {
     ("architecture", "trace"): "gen_architecture_traceability",
     ("architecture", "layering"): "package_layering",
     ("architecture", "runtime-includes"): "runtime_include_direction",
+    # The verb the tool prints as its own next step and the zonal README documents is not the
+    # canonical module name, so it must be aliased or `command.replace("-", "_")` resolves to a
+    # tool that was never registered.
+    ("architecture", "zonal-deployment-record"): "export_zonal_deployment",
     ("dependencies", "audit"): "dependency_review",
     ("publication", "build"): "build_requirements_site",
     ("publication", "verify"): "verify_site",

@@ -6,7 +6,7 @@ from copy import deepcopy
 from engineering.local_exchange.serialization import sha256_object, canonical_bytes
 from engineering.platform.oci_layout import json_object
 from engineering.services.composition import is_valid_identifier
-from .diagnostic_identity import reconcile_records
+from engineering.services.diagnostic_identity import reconcile_records
 
 MAX_RECORDS = 16384
 MAX_LINE = 2048

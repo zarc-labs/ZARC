@@ -33,8 +33,8 @@
     "evidence_status": {
       "values": ["MISSING", "INCOMPLETE", "OUTDATED", "INVALID", "UNREPRODUCIBLE", "VALID", "NOT_APPLICABLE"],
       "entry_criteria": {
-        "MISSING": "No formally linked evidence binding exists (all rows at this revision).",
-        "VALID": "Never used by this generator: a valid evidence binding requires a linked, reproducible record, of which none exists."
+        "MISSING": "No verified evidence binding exists for the obligation in docs/traceability/evidence/ci-artifact-manifest.json (every row at this revision).",
+        "VALID": "Recorded only for an obligation with a binding row that engineering.tooling.evidence.ci_artifact_manifest --check verifies: the artifact is tracked at HEAD, its bytes re-hash to the recorded SHA-256, and the verdict is read from a field of the artifact's own JSON. Never inferred from a plan, a URL or a candidate link. Zero rows qualify at this revision."
       }
     }
   },
@@ -75,10 +75,10 @@
     "test_symbol": "Reserved single-value field; '-' by convention.",
     "test_assertion": "Reserved single-value field; '-' by convention.",
     "expected_result": "Reserved; '-' until executed assertions are recorded.",
-    "actual_result": "'NOT RUN' for every row: no executed verification is recorded anywhere in the controlled registers.",
-    "execution_environment": "Reserved; '-' until execution records exist.",
-    "execution_timestamp": "Reserved; '-' until execution records exist.",
-    "tested_commit_sha": "Reserved; '-' until execution records exist.",
+    "actual_result": "'NOT RUN' for every row at this revision: no executed verification is recorded anywhere in the controlled registers. A row only leaves NOT RUN when a CI-artifact binding verifies, and then the cell transcribes the verdict read from that retained artifact's own bytes -- never a verdict supplied by the caller.",
+    "execution_environment": "Execution environment recorded on a verified CI-artifact binding; '-' because the manifest holds no binding at this revision.",
+    "execution_timestamp": "UTC executed_at recorded on a verified CI-artifact binding; '-' because the manifest holds no binding at this revision.",
+    "tested_commit_sha": "Full revision a verified CI-artifact binding attests the artifact was produced at; '-' because the manifest holds no binding at this revision. Candidate links are not revisions.",
     "verification_status": "Master directive verification vocabulary (see status_vocabularies). Baseline rows are NOT_EXECUTED while every trace row is NOT RUN; cross-repository rows are NOT_PLANNED.",
     "integration_status": "Master directive integration vocabulary (see status_vocabularies). Baseline rows use - because candidate links do not establish integration; cross-repository rows are NOT_INTEGRATED in ZARC.",
     "evidence_location": "Location of linked evidence; '-' because no evidence binding exists.",
@@ -103,11 +103,14 @@
     "requirements-to-source.csv": ["Obligation_ID", "Path", "Role"],
     "requirements-to-tests.csv": ["Obligation_ID", "Kind", "Value", "Workflow"],
     "requirements-to-architecture.csv": ["Obligation_ID", "Kind", "Value"],
-    "requirements-to-evidence.csv": ["Obligation_ID", "In_Tree_Binding", "Trace_Evidence", "Evidence_Status"]
+    "requirements-to-evidence.csv": ["Obligation_ID", "In_Tree_Binding", "Trace_Evidence", "Evidence_Status"],
+    "_binding_source": "docs/traceability/evidence/ci-artifact-manifest.json (schema zarc.ci-artifact-manifest/1, producer engineering.tooling.evidence.ci_artifact_manifest) is the only input that can populate an evidence edge. It is a declared generator input in docs/traceability/manifest.json."
   },
   "invariants": [
     "obligation_id is unique across all rows.",
     "No row may carry an executed actual_result, a linked evidence location or checksum, or FULLY_IMPLEMENTED / FULLY_VERIFIED status while the registers record none.",
+    "An evidence cell is populated only from a manifest binding that the checker re-verifies in this tree: git-tracked artifact, SHA-256 recomputed from the retained bytes, verdict read from a field of the artifact's own JSON. A binding records linkage to a retained artifact; it is not by itself an acceptance, approval or certification claim, and it never promotes verification_status or integration_status.",
+    "A binding whose recorded bytes cannot be reproduced from this tree makes the generator refuse rather than emit a row: the manifest is read fail-closed, so a tampered or drifted binding reads as no evidence at all.",
     "baseline rows with an UNREVIEWED blanket allocation carry review_status ALLOCATION_REVIEW_PENDING.",
     "Cross-repository rows resolve against docs/governance/master-task-register.csv and never against the ZARC requirements baseline.",
     "Every field is either a vocabulary value from this contract or the single hyphen '-'.",

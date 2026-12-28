@@ -1,0 +1,163 @@
+{
+  "schema": "zarc.genesis-journey-fixture/1",
+  "fixture_id": "zarc.genesis-six-node-recorded-offline-viewing",
+  "recorded": true,
+  "mode": "recorded",
+  "live_demonstration_evidence": false,
+  "capture_origin": "AUTHORED_DETERMINISTIC_TRANSCRIPT_NOT_EMULATOR_CAPTURE",
+  "capture_origin_meaning": "This fixture is deterministic recorded material for OFFLINE VIEWING of the guided Studio journey. No emulator, no Renode session, no QEMU guest and no firmware build produced it, and none was run by the authoring lane. The central-capture sidecar tests/fixtures/genesis/recorded-central-uart-capture.txt is the exact pinned byte sequence the recorded steps replay; its sha256 is pinned below. Because this is `recorded`, guard_evidence_slot refuses it for the `live_demonstration` slot by construction.",
+  "authored_from": {
+    "contract_path": "edition6/genesis-zonal.json",
+    "contract_sha256": "sha256:dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6",
+    "contract_git_blob": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9",
+    "contract_bytes": 25288,
+    "studio_commit": "b60e3241dac3231c570d2de249052ef7a1b79b6f",
+    "studio_source": "lab/project.mjs:91-121 (createGenesisProject)",
+    "zone_numbering": "1=front-left 2=front-right 3=rear-left 4=rear-right 5=cabin, the enumerate(ROLES, 1) order in src/engineering/simulation/genesis_capture.py:82",
+    "warning_rule": "warning = all five zones observed and (front-left or front-right button set), genesis_capture.py:60-61,74"
+  },
+  "sidecars": [
+    {
+      "path": "tests/fixtures/genesis/recorded-central-uart-capture.txt",
+      "sha256": "7f7027312505dbc2236eb53a9f6fc31615afbd303316f85b476088f918acbcf3",
+      "bytes": 1888,
+      "recorded": true
+    }
+  ],
+  "transcript": {
+    "schema": "zarc.genesis-journey-transcript/1",
+    "mode": "recorded",
+    "scenario": "zarc.genesis-six-node-virtual-boot",
+    "source_commit": "a4e693abd132edc0f1161f75acec21f623c41ba2",
+    "clock": {
+      "kind": "virtual-monotonic",
+      "declared_by": "oaif.clock/1 extension, value virtual-monotonic, required true",
+      "uncertainty_ns": 1000000,
+      "common_across_providers": false,
+      "note": "The contract extension supplies one virtual clock for the declaration. The live provider's capability record states INDEPENDENT_PROVIDER_CLOCKS, so a real bench has no common clock; this fixture therefore claims time alignment only inside the declared model."
+    },
+    "steps": [
+      {
+        "step": "inspect_contract",
+        "ordinal": 0,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6",
+          "contract_id": "org.example.genesis.zonal",
+          "contract_version": "1.0.0",
+          "format": "oaif/6.0.0",
+          "member_count": 21,
+          "observed_by": "recorded fixture; not observed by this lane"
+        }
+      },
+      {
+        "step": "view_topology_six_node",
+        "ordinal": 1,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6",
+          "node_count": 6,
+          "contract_ids": ["central", "front-left", "front-right", "rear-left", "rear-right", "cabin"],
+          "studio_ids": ["hpc", "front-left", "front-right", "rear-left", "rear-right", "cabin"],
+          "alias": {"central": "hpc"},
+          "star_edges": 5,
+          "zone_to_zone_edges": 0
+        }
+      },
+      {
+        "step": "select_authorized_synthetic_scenario",
+        "ordinal": 2,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6",
+          "scenario": "zarc.genesis-six-node-virtual-boot",
+          "synthetic_only": true,
+          "physical_actuation_connected": false,
+          "parameter_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "parameter_digest_note": "Recorded fixtures pin the contract digest, not a parameter snapshot; only `simulated` steps carry a real parameter_digest."
+        }
+      },
+      {
+        "step": "initiate_virtual_run",
+        "ordinal": 3,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:7f7027312505dbc2236eb53a9f6fc31615afbd303316f85b476088f918acbcf3",
+          "session_state": "PROCESSES_STARTED",
+          "scope": "RECORDED_TRANSCRIPT_REPLAY_NOT_PROCESS_LIVENESS",
+          "note": "The live session prints PROCESSES_STARTED with scope HOST_PROCESS_LIVENESS_ONLY. This fixture replays that shape; no process was started here."
+        }
+      },
+      {
+        "step": "inspect_emulator_outputs",
+        "ordinal": 4,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:7f7027312505dbc2236eb53a9f6fc31615afbd303316f85b476088f918acbcf3",
+          "capture_schema": "zarc.genesis-native-capture/1",
+          "completed_rounds": 4,
+          "rounds_observed_zones": [5, 5, 4, 5],
+          "producer_authenticity": "NOT_ESTABLISHED",
+          "clock_order": "SEQUENCE_ONLY",
+          "observed_scope": "CAPTURED_CENTRAL_UDP_REPORTS_NOT_INDEPENDENT_GPIO_READBACK",
+          "no_tool_version_recorded": "no emulator was executed by the authoring lane, so no version is claimed"
+        }
+      },
+      {
+        "step": "compare_declared_vs_observed",
+        "ordinal": 5,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:7f7027312505dbc2236eb53a9f6fc31615afbd303316f85b476088f918acbcf3",
+          "declared_nodes": 6,
+          "match": 5,
+          "mismatch": 0,
+          "absent_provider": 1,
+          "absent_provider_node": "rear-right",
+          "axes_blended": false
+        }
+      },
+      {
+        "step": "stop_or_reset_as_supported",
+        "ordinal": 6,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:7f7027312505dbc2236eb53a9f6fc31615afbd303316f85b476088f918acbcf3",
+          "stop_supported": true,
+          "reset_supported": false,
+          "refusal": "RESET UNSUPPORTED: the live session dispatches run-renode, pause-renode, set-button, status and stop only; no reset command exists, so the journey records the refusal rather than inventing one",
+          "state": "STOPPED"
+        }
+      },
+      {
+        "step": "replay",
+        "ordinal": 7,
+        "evidence": {
+          "claim_class": "recorded",
+          "provenance": "recorded",
+          "artifact_sha256": "sha256:7f7027312505dbc2236eb53a9f6fc31615afbd303316f85b476088f918acbcf3",
+          "replay_source": "tests/fixtures/genesis/recorded-central-uart-capture.txt",
+          "deterministic": true,
+          "replayed_rounds": 4,
+          "replay_changes_no_claim": true
+        }
+      }
+    ],
+    "records": [
+      {"kind": "MODEL_REPLAY", "ordinal": 0, "scope": "RECORDED_TRANSCRIPT", "round": 1, "zones_observed": 5, "warning": false, "health": "NOT_OBSERVED", "acceptance": "NOT RUN"},
+      {"kind": "MODEL_REPLAY", "ordinal": 1, "scope": "RECORDED_TRANSCRIPT", "round": 2, "zones_observed": 5, "warning": true, "health": "NOT_OBSERVED", "acceptance": "NOT RUN"},
+      {"kind": "MODEL_REPLAY", "ordinal": 2, "scope": "RECORDED_TRANSCRIPT", "round": 3, "zones_observed": 4, "absent_zone": "rear-right", "warning": false, "health": "NOT_OBSERVED", "reconnect_state": "awaiting-sequence-4", "acceptance": "NOT RUN"},
+      {"kind": "MODEL_REPLAY", "ordinal": 3, "scope": "RECORDED_TRANSCRIPT", "round": 4, "zones_observed": 5, "warning": false, "reconnect_state": "resynced", "health": "NOT_OBSERVED", "acceptance": "NOT RUN"},
+      {"kind": "STOPPED", "ordinal": 4, "scope": "RECORDED_TRANSCRIPT", "acceptance": "NOT RUN", "note": "recorded stop marker; no process was terminated because none existed"}
+    ],
+    "acceptance": "NOT RUN",
+    "product_acceptance": "NOT RUN"
+  }
+}

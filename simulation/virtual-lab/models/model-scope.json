@@ -19,10 +19,12 @@
       "production_importers": [
         "docker/entrypoint.sh",
         "simulation/renode/p01_feedback.py",
+        "simulation/renode/p01_interactive_driver.py",
         "simulation/renode/p01_plant.py",
         "simulation/renode/verify_p01_plant.py",
         "simulation/virtual-lab/target-boot/vehicle_campaign.py",
         "src/engineering/simulation/p01_demo.py",
+        "src/engineering/simulation/p01_interactive.py",
         "src/engineering/simulation/p01_project.py"
       ],
       "test_importers": [
@@ -47,7 +49,7 @@
         "simulation/virtual-lab/target-boot/README.md"
       ],
       "in_tree_dependents": [],
-      "note": "Reached by path only: p01_demo.py and p01_project.py use runpy.run_path on vehicle-plant/p01_thermal.py, not a package import of this model layer. Fixed logical STEP_MS, no clock."
+      "note": "Reached by path only: p01_demo.py, p01_project.py and simulation/renode/p01_interactive_driver.py each resolve vehicle-plant/p01_thermal.py and execute it with runpy.run_path, and p01_interactive.py names that path in its file inventory; none is a package import of this model layer. Fixed logical STEP_MS, no clock."
     },
     {
       "path": "peripherals",

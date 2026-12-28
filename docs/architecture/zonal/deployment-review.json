@@ -192,9 +192,9 @@
     "pinned_paths": 111,
     "profile": "oaif-canonical-json/1/4.0.0",
     "release": "6.0.0",
-    "source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+    "source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
     "source_repository": "zarc-labs/OAIF",
-    "source_tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+    "source_tree": "6b3383249af01d112cf28739d8de2ceb5b4786de"
   },
   "coverage": {
     "claim": "DECLARED_ONLY",

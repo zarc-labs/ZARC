@@ -118,11 +118,16 @@ ACCEPTED_DEVIATIONS = {
         "reason": "The registry accounts the OAIF verification modules with a prose "
                   "paths entry ('src/engineering/tooling/verification/ (12 *oaif* "
                   "modules)') instead of a path or a detection_patterns glob. The "
-                  "countable claim is TRUE at the working revision (measured: 12 "
-                  "tracked files match *oaif* in that directory), so this is a record "
-                  "grammar defect, not a false statement.",
+                  "countable claim is TRUE at the working revision (measured at the "
+                  "2026-12-18 anchor: 12 tracked files match *oaif* in that directory; "
+                  "re-measured 2026-12-28: 23, because the Edition 6 work added "
+                  "verification modules there without re-reading this prose count), so "
+                  "this is a record grammar defect and a stale countable claim, not a "
+                  "false statement about ownership.",
         "owner_action": "Replace the prose entry with the directory path and carry the "
-                        "module glob under a detection_patterns key.",
+                        "module glob under a detection_patterns key. That removes the "
+                        "count from the record entirely, so it also closes the stale "
+                        "number.",
         "review": "ZARC #1208 WP04 / ZARC #1269 item ZL-Z1",
     },
     ("IMPLEMENTATION_DRIFT", "CMP-X08"): {
@@ -133,6 +138,34 @@ ACCEPTED_DEVIATIONS = {
         "owner_action": "Either add the path to CMP-X08 authoritative_owner.paths or "
                         "split the capability into a separate component record.",
         "review": "ZARC #1208 CON-03",
+    },
+    # The CMP-X19 counterpart of the CMP-X08 item above. Same violation code, a
+    # different blocker: here the paths COULD be listed on the merits and are not
+    # listed only because the record's schema cannot name a ZARC path that postdates
+    # its historical anchor. See the reason text before extending this entry.
+    ("IMPLEMENTATION_DRIFT", "CMP-X19"): {
+        "reason": "src/engineering/simulation/oaif6_can_binding.py and "
+                  "src/engineering/simulation/oaif6_someip_diagnostics.py match the "
+                  "CMP-X19 capability glob 'src/engineering/simulation/oaif*.py' and "
+                  "belong to this component's stated capability on the merits, but "
+                  "neither can be added to authoritative_owner.paths: both are absent "
+                  "at the record's historical ZARC anchor 2eb68bfb (measured with "
+                  "git cat-file -e; they arrived later, at b648fe36 and ce17cf90), and "
+                  "the same gate then fails ZARC_PATH_MISSING_AT_BOUND_REVISION for "
+                  "them. The only claims that would pass are a repository-wide "
+                  "directory scope, which would silently absorb every future module in "
+                  "src/engineering/simulation/ and destroy this limb's detection power "
+                  "for this component, or rewriting the anchor, which the gate itself "
+                  "states it never does. Accepted as an open item so a THIRD unaccounted "
+                  "oaif* module still fails; de-listing the files or moving the anchor "
+                  "would neither be true.",
+        "owner_action": "Re-anchor bound_revisions.zarc in a reviewed commit that "
+                        "re-verifies all 23 existing ZARC paths at the new anchor, then "
+                        "list both bindings under CMP-X19 and delete this entry. Or "
+                        "widen the registry schema so a paths entry may declare the "
+                        "revision it arrived at.",
+        "review": "ZARC #1208 WP02 / found by the 2026-12-28 Edition 6 realization "
+                  "campaign while attributing main reds",
     },
 }
 

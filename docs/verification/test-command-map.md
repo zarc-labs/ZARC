@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 670 |
-| of those, under `tests/` | 624 |
+| `test_*.py` files in the tree | 695 |
+| of those, under `tests/` | 649 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 300 |
-| suites whose only command is the aggregate Python campaign | 280 |
+| suites reached by exactly one command | 310 |
+| suites whose only command is the aggregate Python campaign | 290 |
 | suites with no CI command | 1 |
-| CI source files parsed | 132 |
+| CI source files parsed | 133 |
 
 ## How discovery is rooted
 
@@ -35,8 +35,8 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `simulation/virtual-lab` | 31 | 19 | 0 |
 | `src/engineering` | 1 | 0 | 0 |
 | `src/runtime` | 3 | 1 | 0 |
-| `tests/engineering_services` | 47 | 47 | 0 |
-| `tests/local_exchange` | 47 | 47 | 0 |
+| `tests/engineering_services` | 54 | 54 | 0 |
+| `tests/local_exchange` | 48 | 48 | 0 |
 | `tests/platform` | 101 | 7 | 94 |
 | `tests/simulation` | 184 | 184 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
@@ -62,6 +62,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_automation_surface_pins.py` | 1 | 1 | 0 |
 | `tests/test_b01_runtime_core_inventory.py` | 1 | 0 | 1 |
 | `tests/test_b02_native_contract_gate.py` | 1 | 0 | 1 |
+| `tests/test_b03_composition_gate_caller.py` | 1 | 0 | 1 |
 | `tests/test_b03_distributed_composition.py` | 1 | 0 | 1 |
 | `tests/test_b03_lifecycle_transitions.py` | 1 | 0 | 1 |
 | `tests/test_b04_resource_budget.py` | 1 | 0 | 1 |
@@ -94,6 +95,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_change_history_migration.py` | 1 | 0 | 1 |
 | `tests/test_check_release_evidence.py` | 1 | 0 | 1 |
 | `tests/test_checkout_anchor_ledger.py` | 1 | 0 | 1 |
+| `tests/test_ci_artifact_manifest.py` | 1 | 0 | 1 |
 | `tests/test_clause_review_verifier.py` | 1 | 1 | 0 |
 | `tests/test_committee_ballot.py` | 1 | 0 | 1 |
 | `tests/test_compare_release_artifacts.py` | 1 | 1 | 0 |
@@ -130,12 +132,18 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_duplication_baseline_gate.py` | 1 | 0 | 1 |
 | `tests/test_duplication_review.py` | 1 | 0 | 1 |
 | `tests/test_e01_contract_parity.py` | 1 | 1 | 0 |
+| `tests/test_e02_oaif_authority_reproducible.py` | 1 | 0 | 1 |
 | `tests/test_e02_oaif_consumer.py` | 1 | 0 | 1 |
 | `tests/test_e02_oaif_contract_surface.py` | 1 | 0 | 1 |
 | `tests/test_e04_project_identity.py` | 1 | 0 | 1 |
 | `tests/test_e06_lifecycle_campaign.py` | 1 | 0 | 1 |
 | `tests/test_e07_reference_host.py` | 1 | 0 | 1 |
-| `tests/test_edition6_candidate.py` | 1 | 0 | 1 |
+| `tests/test_edition6_boundary_vectors.py` | 1 | 0 | 1 |
+| `tests/test_edition6_candidate.py` | 1 | 1 | 0 |
+| `tests/test_edition6_observation_identity.py` | 1 | 0 | 1 |
+| `tests/test_edition6_projection_identity.py` | 1 | 0 | 1 |
+| `tests/test_edition6_responsibility_map.py` | 1 | 0 | 1 |
+| `tests/test_edition6_timing_boundary.py` | 1 | 0 | 1 |
 | `tests/test_execution_benchmark_report.py` | 1 | 0 | 1 |
 | `tests/test_execution_evidence.py` | 1 | 0 | 1 |
 | `tests/test_experience_browser.py` | 1 | 0 | 1 |
@@ -145,14 +153,16 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_gate_diagnostics.py` | 1 | 0 | 1 |
 | `tests/test_gate_restoration.py` | 1 | 0 | 1 |
 | `tests/test_generate_test_command_map.py` | 1 | 0 | 1 |
-| `tests/test_genesis_capture.py` | 1 | 0 | 1 |
+| `tests/test_genesis_capture.py` | 1 | 1 | 0 |
 | `tests/test_genesis_command_surface.py` | 1 | 0 | 1 |
 | `tests/test_genesis_deployment.py` | 1 | 0 | 1 |
 | `tests/test_genesis_diagnostics.py` | 1 | 0 | 1 |
-| `tests/test_genesis_network_launch.py` | 1 | 0 | 1 |
+| `tests/test_genesis_journey.py` | 1 | 0 | 1 |
+| `tests/test_genesis_network_launch.py` | 1 | 1 | 0 |
 | `tests/test_genesis_network_session.py` | 1 | 0 | 1 |
 | `tests/test_genesis_refusal_texts.py` | 1 | 0 | 1 |
 | `tests/test_genesis_scenario.py` | 1 | 0 | 1 |
+| `tests/test_genesis_topology_identity.py` | 1 | 0 | 1 |
 | `tests/test_genesis_virtual_replacement.py` | 1 | 0 | 1 |
 | `tests/test_governance_review.py` | 1 | 0 | 1 |
 | `tests/test_h0_reconciliation.py` | 1 | 0 | 1 |
@@ -184,9 +194,10 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif200_binding_catalog_accounting.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_legacy_token_adjudication.py` | 1 | 1 | 0 |
 | `tests/test_oaif6_conformance_corpus.py` | 1 | 0 | 1 |
-| `tests/test_oaif6_data_projection.py` | 1 | 0 | 1 |
-| `tests/test_oaif6_health_stream.py` | 1 | 0 | 1 |
-| `tests/test_oaif6_peer_session.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_data_projection.py` | 1 | 1 | 0 |
+| `tests/test_oaif6_health_stream.py` | 1 | 1 | 0 |
+| `tests/test_oaif6_interop_ledger.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_peer_session.py` | 1 | 1 | 0 |
 | `tests/test_oaif_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
 | `tests/test_oaif_model_field_tables.py` | 1 | 0 | 1 |
@@ -207,10 +218,11 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_public_comment_review.py` | 1 | 0 | 1 |
 | `tests/test_public_engineering_evidence.py` | 1 | 0 | 1 |
 | `tests/test_publication_consistency.py` | 1 | 0 | 1 |
-| `tests/test_python_api_compatibility.py` | 1 | 0 | 1 |
+| `tests/test_python_api_compatibility.py` | 1 | 1 | 0 |
 | `tests/test_quality_gate_cli.py` | 1 | 0 | 1 |
 | `tests/test_quality_measurements.py` | 1 | 0 | 1 |
 | `tests/test_raise_message_census.py` | 1 | 0 | 1 |
+| `tests/test_reference_host_benchmark_record.py` | 1 | 0 | 1 |
 | `tests/test_release_version_consistency.py` | 1 | 0 | 1 |
 | `tests/test_repository_inventory.py` | 1 | 1 | 0 |
 | `tests/test_repository_naming.py` | 1 | 1 | 0 |
@@ -227,6 +239,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_review_provenance_truth.py` | 1 | 0 | 1 |
 | `tests/test_review_register_currency.py` | 1 | 1 | 0 |
 | `tests/test_runtime_include_direction.py` | 1 | 0 | 1 |
+| `tests/test_scenario_snapshot.py` | 1 | 0 | 1 |
 | `tests/test_site_verification.py` | 1 | 0 | 1 |
 | `tests/test_skip_budget.py` | 1 | 0 | 1 |
 | `tests/test_source_discovery_inventory.py` | 1 | 0 | 1 |
@@ -234,7 +247,9 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_source_quality_screening.py` | 1 | 1 | 0 |
 | `tests/test_stakeholder_evidence_register.py` | 1 | 0 | 1 |
 | `tests/test_structural_coverage_gate.py` | 1 | 0 | 1 |
+| `tests/test_studio_edition6_parity.py` | 1 | 0 | 1 |
 | `tests/test_studio_install.py` | 1 | 0 | 1 |
+| `tests/test_studio_operation_matrix.py` | 1 | 0 | 1 |
 | `tests/test_studio_pin_shared_gate.py` | 1 | 0 | 1 |
 | `tests/test_studio_portable.py` | 1 | 0 | 1 |
 | `tests/test_studio_portal_link.py` | 1 | 1 | 0 |
@@ -262,6 +277,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_vhl_orchestrator.py` | 1 | 1 | 0 |
 | `tests/test_vhl_trace.py` | 1 | 1 | 0 |
 | `tests/test_virtual_lab_campaign_verdict.py` | 1 | 0 | 1 |
+| `tests/test_virtual_lab_surface.py` | 1 | 0 | 1 |
 | `tests/test_website_i18n.py` | 1 | 0 | 1 |
 | `tests/test_workflow_actions.py` | 1 | 1 | 0 |
 | `tests/test_workflow_discovery_root.py` | 1 | 0 | 1 |
@@ -280,6 +296,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_wp13_review_values.py` | 1 | 0 | 1 |
 | `tests/test_wp13_semantic_cases.py` | 1 | 0 | 1 |
 | `tests/test_wp13_session_replay.py` | 1 | 0 | 1 |
+| `tests/test_wp14_register_binding.py` | 1 | 0 | 1 |
 | `tests/test_wp_completion_register.py` | 1 | 0 | 1 |
 | `tests/test_zero_legacy_inventory_consistency.py` | 1 | 0 | 1 |
 | `tests/test_zonal_deployment_record.py` | 1 | 0 | 1 |

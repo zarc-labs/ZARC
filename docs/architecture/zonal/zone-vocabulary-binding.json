@@ -513,7 +513,7 @@
     ]
   },
   "contract": {
-    "authority_source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+    "authority_source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
     "format": "oaif/6.0.0",
     "id": "org.example.genesis.zonal",
     "path": "edition6/genesis-zonal.json",
@@ -781,7 +781,7 @@
   },
   "zones": [
     {
-      "authority_source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "authority_source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
       "bandwidth_bps": 100000000,
       "contract_format": "oaif/6.0.0",
       "contract_id": "org.example.genesis.zonal",
@@ -799,7 +799,7 @@
       "zone": "central"
     },
     {
-      "authority_source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "authority_source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
       "bandwidth_bps": 100000000,
       "contract_format": "oaif/6.0.0",
       "contract_id": "org.example.genesis.zonal",
@@ -817,7 +817,7 @@
       "zone": "front-left"
     },
     {
-      "authority_source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "authority_source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
       "bandwidth_bps": 100000000,
       "contract_format": "oaif/6.0.0",
       "contract_id": "org.example.genesis.zonal",
@@ -835,7 +835,7 @@
       "zone": "front-right"
     },
     {
-      "authority_source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "authority_source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
       "bandwidth_bps": 100000000,
       "contract_format": "oaif/6.0.0",
       "contract_id": "org.example.genesis.zonal",
@@ -853,7 +853,7 @@
       "zone": "rear-left"
     },
     {
-      "authority_source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "authority_source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
       "bandwidth_bps": 100000000,
       "contract_format": "oaif/6.0.0",
       "contract_id": "org.example.genesis.zonal",
@@ -871,7 +871,7 @@
       "zone": "rear-right"
     },
     {
-      "authority_source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+      "authority_source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
       "bandwidth_bps": 100000000,
       "contract_format": "oaif/6.0.0",
       "contract_id": "org.example.genesis.zonal",

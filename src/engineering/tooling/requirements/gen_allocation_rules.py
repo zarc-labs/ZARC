@@ -265,19 +265,40 @@ def main():
     root = Path(__file__).resolve().parents[4]
     controlled = root / "docs/architecture/traceability/allocation-rules.csv"
     if args.check:
-        with controlled.open(encoding="utf-8", newline="") as stream:
-            actual = list(csv.reader(stream))
+        # Three exit statuses, not two: 1 answers "the register diverges, go read it row by
+        # row", 2 answers "nothing was compared". An unguarded open() let a missing register
+        # raise FileNotFoundError and die with Python's default 1 -- the same status a real
+        # divergence returns -- so a reader could not tell an absent record from a red
+        # reconciliation, and a wrapper branching on 0-vs-non-zero never could at all.
+        if not controlled.is_file():
+            parser.exit(2, f"Cannot measure: the controlled allocation register is absent at "
+                           f"{controlled.as_posix()}; no comparison was made.\n")
+        try:
+            with controlled.open(encoding="utf-8", newline="") as stream:
+                actual = list(csv.reader(stream))
+        except (OSError, UnicodeError, csv.Error) as error:
+            parser.exit(2, f"Cannot measure: the controlled allocation register at "
+                           f"{controlled.as_posix()} could not be read: {error}\n")
         expected = [H] + [[str(value) for value in row] for row in R]
         if actual != expected:
-            parser.exit(1, "Candidate rules differ from the controlled allocation register.\\n")
+            parser.exit(1, "Candidate rules differ from the controlled allocation register: "
+                           "review the register row by row, never rewrite it from here.\n")
     else:
         output = args.output.resolve()
         if output.is_relative_to(root / "docs"):
             parser.error("candidate output must not be under controlled documentation")
-        with output.open("x", encoding="utf-8", newline="") as stream:
-            writer = csv.writer(stream)
-            writer.writerow(H)
-            writer.writerows(R)
+        try:
+            with output.open("x", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(H)
+                writer.writerows(R)
+        except FileExistsError:
+            # Operator error, not a finding: the refusal mode is "x" precisely so no existing
+            # file can be overwritten, and a traceback here reported status 1 beside a real one.
+            parser.exit(2, f"Cannot write: the candidate output already exists at "
+                           f"{output.as_posix()}; nothing was overwritten.\n")
+        except OSError as error:
+            parser.exit(2, f"Cannot write: {output.as_posix()} is not writable: {error}\n")
     print("Candidate allocation rules:", len(R))
     return 0
 
