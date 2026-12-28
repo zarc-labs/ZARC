@@ -1,0 +1,250 @@
+{
+  "record": "ZARC WP13 paired interoperability acceptance matrix",
+  "date": "2026-12-28",
+  "mandate": "governing mandate section 7, WP13",
+  "base_revision": "afb0c2bdc234da9f2491cdda178494a0e7da7b52",
+  "branch": "impl/wp13-paired-matrix",
+  "provenance": "DELEGATED_AGENT_100PCT_WAVE_2026-12-28",
+  "review_status": "NOT_RECORDED",
+  "oaif_posture": {
+    "status": "CANDIDATE_INTEGRATION",
+    "release_authorization": "NOT_GRANTED",
+    "rights_clearance": "NOT_RECORDED",
+    "production_default_changed": false,
+    "conformance_claim": "NONE"
+  },
+  "expectation_provenance": "All published expectations are read at run time from the digest-pinned OAIF 5.0.0 corpus bytes under src/engineering/integration/oaif/contract (conformance/semantic-cases.json, conformance/evolution-cases.json, conformance/vectors, extensions/register.json) or from hand-authored independent vectors inside this lane's owned test files. No expectation was regenerated from the implementation under test.",
+  "dispositions": {
+    "a": {
+      "scenario": "ZARC export -> Studio import -> unchanged re-export -> same canonical bytes, digest, member identity, exact values, semantic state",
+      "disposition": "DONE",
+      "implementing": [
+        "src/engineering/integration/oaif/canonical.py:112",
+        "src/engineering/integration/oaif/crosscheck.py:83"
+      ],
+      "test": [
+        "tests/test_wp13_export_reimport.py:69",
+        "tests/test_wp13_export_reimport.py:82",
+        "tests/test_wp13_evolution_cases.py:112"
+      ],
+      "existing": [
+        "tests/test_oaif_canonical_core.py:492",
+        "tests/test_e01_contract_parity.py:179"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_export_reimport (invocation to be wired by integration; sibling corpus suites already run in the verify-architecture consumer-contract legs)",
+      "limitations": "The Studio-import leg inside ZARC is represented by re-parse-and-re-canonicalise plus the shared contract byte-parity gate; a live Studio application replay is the Studio-wp13 lane's row.",
+      "missing_evidence": []
+    },
+    "b": {
+      "scenario": "Studio-authored edit -> ZARC -> Studio: only intended semantic changes, stable unrelated content, correct diagnostic provenance",
+      "disposition": "PARTIAL",
+      "implementing": [
+        "src/engineering/integration/oaif/contracts.py:142"
+      ],
+      "test": [
+        "tests/test_wp13_semantic_cases.py:117",
+        "tests/test_wp13_evolution_cases.py:120"
+      ],
+      "existing": [
+        "tests/local_exchange/test_change_reconciliation.py:25",
+        "tests/test_e04_project_identity.py:351"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_semantic_cases tests.test_wp13_evolution_cases; tests.local_exchange discovery via verify-local-engineering",
+      "limitations": "Edit-minimality and refusal provenance are pinned against the published positive/negative case pairs; the literal Studio application making the edit is outside this repository.",
+      "missing_evidence": "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+    },
+    "c": {
+      "scenario": "YAML and JSON forms, non-ASCII keys, exact tokens: agreed canonical output for equivalent declarations",
+      "disposition": "DONE",
+      "implementing": [
+        "src/engineering/integration/oaif/canonical.py:112",
+        "src/engineering/integration/oaif/yaml_subset.py:1"
+      ],
+      "test": [
+        "tests/test_wp13_export_reimport.py:103",
+        "tests/test_wp13_semantic_cases.py:133"
+      ],
+      "existing": [
+        "tests/test_oaif_canonical_core.py:599",
+        "tests/test_oaif_canonical_core.py:627",
+        "tests/test_oaif5_conformance_corpus.py:65"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_export_reimport",
+      "limitations": "The equivalence fixture is a hand-authored independent vector (literal expected canonical text plus its sha256), not a product output.",
+      "missing_evidence": []
+    },
+    "d": {
+      "scenario": "Duplicate/unknown/malformed/oversize/unresolved input: both refuse at the intended rule with no partial state",
+      "disposition": "DONE",
+      "implementing": [
+        "src/engineering/integration/oaif/canonical.py:133",
+        "src/engineering/integration/oaif/canonical.py:174"
+      ],
+      "test": [
+        "tests/test_wp13_semantic_cases.py:117",
+        "tests/test_wp13_export_reimport.py:113",
+        "tests/test_wp13_export_reimport.py:126",
+        "tests/test_wp13_extensions.py:92",
+        "tests/test_wp13_session_replay.py:99"
+      ],
+      "existing": [
+        "tests/test_oaif5_conformance_corpus.py:81",
+        "tests/test_oaif_canonical_core.py:295",
+        "tests/test_oaif_canonical_core.py:366"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_export_reimport tests.test_wp13_extensions",
+      "limitations": "Ceilings are asserted against the numbers published in authority.json limits (source_bytes=1048576, json_depth=48).",
+      "missing_evidence": []
+    },
+    "e": {
+      "scenario": "Missing mandatory extension and unknown optional material: refuse mandatory gaps, preserve permitted opaque data",
+      "disposition": "DONE",
+      "implementing": [
+        "src/engineering/integration/oaif/model.py:845",
+        "src/engineering/integration/oaif/contract/extensions/register.json:192"
+      ],
+      "test": [
+        "tests/test_wp13_extensions.py:53",
+        "tests/test_wp13_extensions.py:61",
+        "tests/test_wp13_extensions.py:77"
+      ],
+      "existing": [
+        "tests/test_oaif_model_field_tables.py:313"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_extensions",
+      "limitations": "Disposition words (BLOCKED/PRESERVED) are read from the pinned register at run time. Related defect found (not edited, report-only): model.Member.to_document raises AttributeError ('outcomes') for R1-shaped members, so the opaque-preservation leg asserts survival through canonical transport rather than through Interface.to_document.",
+      "missing_evidence": []
+    },
+    "f": {
+      "scenario": "Named scalar and all member categories: valid inheritance accepted; missing bounds, conflict, widening refused",
+      "disposition": "DONE",
+      "implementing": [
+        "src/engineering/integration/oaif/model.py:642",
+        "src/engineering/integration/oaif/model.py:163"
+      ],
+      "test": [
+        "tests/test_wp13_semantic_cases.py:103",
+        "tests/test_wp13_semantic_cases.py:194"
+      ],
+      "existing": [
+        "tests/test_oaif_model_field_tables.py:769"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_semantic_cases",
+      "limitations": "21 published validate cases (R1-R12 families incl. R2-alias/widen/conflict/narrow/boundary) are scored through validate_declaration. The value leg's published REFUSE (R11-negative 'xyz') is currently discriminated by the suite's hex-octet-pair grammar because the product structurally admits it; recorded as a gap for the integration/oaif lane.",
+      "missing_evidence": []
+    },
+    "g": {
+      "scenario": "Evolution and mixed changes: correct change list and class; different identities refused as evolution",
+      "disposition": "PARTIAL",
+      "implementing": [
+        "tests/test_wp13_evolution_cases.py:57"
+      ],
+      "test": [
+        "tests/test_wp13_evolution_cases.py:83",
+        "tests/test_wp13_evolution_cases.py:91",
+        "tests/test_wp13_evolution_cases.py:100"
+      ],
+      "existing": [
+        "tests/test_oaif_canonical_core.py:108"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_evolution_cases",
+      "limitations": "All 7 EV classes and change lists and all 5 compare dispositions reproduce from the pinned bytes, but the OAIF2-084 classifier lives in the acceptance suite, not in src/engineering: no product module carries that vocabulary today.",
+      "missing_evidence": "A product-side OAIF2-084 entry point (integration/oaif lane) behind which this suite can run instead of carrying the classifier."
+    },
+    "h": {
+      "scenario": "Binding fidelity, missing metadata, contradictory derived facts: explicit limitations, consistent refusal",
+      "disposition": "PARTIAL",
+      "implementing": [
+        "src/engineering/integration/oaif/model.py:898",
+        "src/engineering/integration/oaif/model.py:865"
+      ],
+      "test": [
+        "tests/test_wp13_semantic_cases.py:178",
+        "tests/test_wp13_semantic_cases.py:207"
+      ],
+      "existing": [
+        "tests/platform/test_automotive_binding.py:67"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_semantic_cases tests.platform.test_automotive_binding",
+      "limitations": "Pin fidelity discriminates the published binding pair and the disposition's explicit limits (wire_equivalence NOT_ASSESSED, blocked members) are pinned. The published gates pair is NOT scoreable: the product refuses the unmapped oaif.contract-release/1 token for both cases, which the suite pins as a measured gap rather than a pass.",
+      "missing_evidence": "Release-gates format mapping plus a binding metadata-gap discriminator that separates R10-positive from R10-negative inside binding_disposition."
+    },
+    "i": {
+      "scenario": "Complete and incomplete composition: exact pins and declared dependencies checked, unresolved obligations visible",
+      "disposition": "DONE",
+      "implementing": [
+        "src/engineering/integration/oaif/model.py:914"
+      ],
+      "test": [
+        "tests/test_wp13_semantic_cases.py:157"
+      ],
+      "existing": [
+        "tests/test_b03_distributed_composition.py:128"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_semantic_cases",
+      "limitations": "RESOLVED/UNRESOLVED/REFUSE mapping is stated in the test docstring and fits all four published compose cases; contract supply is resolved strictly by digest against corpus documents.",
+      "missing_evidence": []
+    },
+    "j": {
+      "scenario": "Synthetic session replay across both products: same declared sequence and time basis, tolerances only where justified",
+      "disposition": "PARTIAL",
+      "implementing": [
+        "src/engineering/integration/oaif/lifecycle.py:52",
+        "src/engineering/integration/oaif/lifecycle.py:107"
+      ],
+      "test": [
+        "tests/test_wp13_session_replay.py:53",
+        "tests/test_wp13_session_replay.py:64",
+        "tests/test_wp13_session_replay.py:73"
+      ],
+      "existing": [
+        "tests/test_e02_oaif_consumer.py:325"
+      ],
+      "hosted_job": "python -m unittest -v tests.test_wp13_session_replay",
+      "limitations": "Zero tolerance by construction (hand-pinned deterministic fixture). Only the ZARC product side of the replay runs here.",
+      "missing_evidence": "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane)."
+    },
+    "k": {
+      "scenario": "Interrupted migration, reopen, rollback, repeat import: original restored byte-for-byte, no duplicates or silent loss",
+      "disposition": "PARTIAL",
+      "implementing": [
+        "src/engineering/tooling/studio/studio_portable.py:1"
+      ],
+      "test": [
+        "tests/test_wp13_semantic_cases.py:117",
+        "tests/test_wp13_export_reimport.py:69"
+      ],
+      "existing": [
+        "tests/local_exchange/test_archive_retrieval.py:23",
+        "tests/local_exchange/test_archive_retrieval.py:70",
+        "tests/test_studio_portable.py:31",
+        "tests/local_exchange/test_change_reconciliation.py:117"
+      ],
+      "hosted_job": "verify-local-engineering 'Run H0 test suite' (python -m unittest discover -s tests/local_exchange -t . -v) plus tests.test_studio_portable in smoke-test",
+      "limitations": "ZARC-side deterministic roundtrip, restore-over-existing refusal and repeat-application identity checks are real and existing; this lane added the byte-stable re-export legs only.",
+      "missing_evidence": "Studio-side interrupted-migration and repeat-import transcripts proving byte-for-byte restore (Studio-wp13 lane)."
+    },
+    "l": {
+      "scenario": "Installed distributions and disconnected operation: no implicit source checkout, no undeclared runtime network dependency, no missing resources",
+      "disposition": "PARTIAL",
+      "implementing": [
+        "src/engineering/cli.py:236",
+        "src/engineering/integration/oaif/authority.py:397"
+      ],
+      "test": [
+        "tests/test_wp13_export_reimport.py:153",
+        "tests/test_wp13_export_reimport.py:167"
+      ],
+      "existing": [
+        "tests/test_distribution_packaging.py:422",
+        "tests/test_distribution_packaging.py:499",
+        "tests/local_exchange/test_customer_builds.py:22",
+        "tests/test_oaif5_conformance_corpus.py:141"
+      ],
+      "hosted_job": "verify-distribution-packaging plus python -m unittest -v tests.test_wp13_export_reimport",
+      "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory; wheel-content legs are existing tests.",
+      "missing_evidence": "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
+    }
+  },
+  "vocabulary": ["DONE", "PARTIAL", "BLOCKED", "NOT-APPLICABLE"]
+}
