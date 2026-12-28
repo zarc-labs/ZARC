@@ -328,6 +328,7 @@ jobs:
       - name: Run actual Genesis candidate host admission and interoperability
         run: |
           set -euo pipefail
+          echo '11e031a0112c25f9ab1edc7bdb633df6378424891a3ee99a7f9a9345a90f5cad  .oaif6-verifier/edition6/requirements.txt' | sha256sum -c -
           python -m pip install -r .oaif6-verifier/edition6/requirements.txt
           python simulation/oaif6_genesis_main.py --specification-dir .oaif6-specification/edition6 --verifier-dir .oaif6-verifier/edition6 --interpreter "$(command -v python)" | tee "$RUNNER_TEMP/oaif6-genesis-main.json"
       - name: Retain Genesis host reference result
@@ -336,3 +337,16 @@ jobs:
           name: oaif6-genesis-main-host-reference
           path: ${{ runner.temp }}/oaif6-genesis-main.json
           if-no-files-found: error
+  oaif6-candidate-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.10'
+      - name: Run OAIF 6 candidate and launch regressions
+        run: |
+          python -m unittest -v tests.test_edition6_candidate tests.test_oaif6_data_projection tests.test_oaif6_health_stream tests.test_oaif6_peer_session tests.test_genesis_network_launch tests.test_genesis_capture tests.test_python_api_compatibility

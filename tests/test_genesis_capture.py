@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
+from engineering.integration.oaif import edition6_capture_projection as projection  # noqa: E402
 from engineering.simulation import genesis_capture as gc  # noqa: E402
 
 PREFIX = gc.PREFIX
@@ -344,6 +345,47 @@ class CliTests(unittest.TestCase):
             code, _, err = self._run_main(["--capture", str(path), "--sha256", sha(payload)])
             self.assertEqual(code, 2)
             self.assertIn("capture size", err)
+
+
+class WarningProjectionTests(unittest.TestCase):
+    class Bundle:
+        contract_digest = "sha256:" + "a" * 64
+
+        def __init__(self):
+            self.validated = []
+
+        def member(self, name):
+            return {"kind": "event", "type": "bool", "unit": "1",
+                    "meaning": "simulated-obstacle-warning"}
+
+        def validate_member_value(self, name, value, *, purpose, quality):
+            self.validated.append((name, value, purpose, quality))
+            if type(value) is not bool:
+                raise ValueError("boolean required")
+
+    def test_only_complete_rounds_become_warning_events(self):
+        raw = build_capture([
+            ({1: 1, 2: 0, 3: 0, 4: 0, 5: 0},),
+            ({1: 0, 2: 0, 3: 0, 4: 0, 5: 0}, {"unavailable": {3}}),
+            ({1: 0, 2: 0, 3: 0, 4: 0, 5: 0},),
+        ])
+        bundle = self.Bundle()
+        result = projection.project_warning(raw, sha(raw), bundle, bundle.contract_digest)
+        self.assertEqual([e["sequence"] for e in result["events"]], [1, 3])
+        self.assertEqual([e["value"] for e in result["events"]], [True, False])
+        self.assertEqual(result["refused"], [{"sequence": 2, "reason": "INCOMPLETE_ROUND"}])
+        self.assertEqual(bundle.validated, [
+            ("warning", True, "payload", "valid"), ("warning", False, "payload", "valid")])
+        self.assertEqual(result["producer_authenticity"], "NOT_ESTABLISHED")
+
+    def test_rejects_mismatched_contract_and_capture_pins(self):
+        raw = one_round()
+        bundle = self.Bundle()
+        with self.assertRaisesRegex(ValueError, "contract pin mismatch"):
+            projection.project_warning(raw, sha(raw), bundle, "sha256:" + "b" * 64)
+        with self.assertRaisesRegex(ValueError, "capture digest mismatch"):
+            projection.project_warning(raw, "b" * 64, bundle, bundle.contract_digest)
+        self.assertEqual(bundle.validated, [])
 
 
 if __name__ == "__main__":
