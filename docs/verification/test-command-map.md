@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 653 |
-| of those, under `tests/` | 607 |
+| `test_*.py` files in the tree | 659 |
+| of those, under `tests/` | 613 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 285 |
-| suites whose only command is the aggregate Python campaign | 265 |
+| suites reached by exactly one command | 289 |
+| suites whose only command is the aggregate Python campaign | 269 |
 | suites with no CI command | 1 |
-| CI source files parsed | 131 |
+| CI source files parsed | 132 |
 
 ## How discovery is rooted
 
@@ -38,7 +38,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/engineering_services` | 47 | 47 | 0 |
 | `tests/local_exchange` | 47 | 47 | 0 |
 | `tests/platform` | 101 | 7 | 94 |
-| `tests/simulation` | 182 | 182 | 0 |
+| `tests/simulation` | 184 | 184 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 1 | 0 |
@@ -144,6 +144,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_gate_diagnostics.py` | 1 | 0 | 1 |
 | `tests/test_gate_restoration.py` | 1 | 0 | 1 |
 | `tests/test_generate_test_command_map.py` | 1 | 0 | 1 |
+| `tests/test_genesis_scenario.py` | 1 | 0 | 1 |
 | `tests/test_governance_review.py` | 1 | 0 | 1 |
 | `tests/test_h0_reconciliation.py` | 1 | 0 | 1 |
 | `tests/test_header_status_surface.py` | 1 | 1 | 0 |
@@ -174,6 +175,9 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif200_binding_catalog_accounting.py` | 1 | 1 | 0 |
 | `tests/test_oaif200_legacy_token_adjudication.py` | 1 | 1 | 0 |
 | `tests/test_oaif5_conformance_corpus.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_data_projection.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_health_stream.py` | 1 | 0 | 1 |
+| `tests/test_oaif6_peer_session.py` | 1 | 0 | 1 |
 | `tests/test_oaif_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
 | `tests/test_oaif_model_field_tables.py` | 1 | 0 | 1 |
