@@ -266,7 +266,11 @@ class ZarcAnchorTests(unittest.TestCase):
         while both sides stayed green."""
         for capability in ops.INTERACTIVE:
             entry = ops.operation("run.control." + capability)
-            self.assertEqual(entry["status"], "UNSUPPORTED_EXPLICIT", capability + " is not refused")
+            # Only five of the six are *unsupported*. physical-health is refused because the mandate
+            # excludes real actuation, which is the weaker NOT_IN_SCOPE claim the matrix register
+            # records for it. Both are refusals; neither may read as a success.
+            expected = "NOT_IN_SCOPE" if capability == "physical-health" else "UNSUPPORTED_EXPLICIT"
+            self.assertEqual(entry["status"], expected, capability + " is not refused as recorded")
             self.assertIn(ops.INTERACTIVE_REFUSAL, entry["reason"],
                           capability + " does not carry Studio's literal")
             self.assertEqual(entry["capability"], capability)
