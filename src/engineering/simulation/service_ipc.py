@@ -233,8 +233,31 @@ class IncarnationEndpoint:
             return self.refuse()
 
 
+def _private_unix_path(path, *, existing):
+    """Require a private caller-owned local namespace and avoid symlink endpoints."""
+    import os
+    from pathlib import Path
+    import stat
+
+    path = Path(path)
+    if not path.is_absolute():
+        raise ValueError("Unix socket path must be absolute")
+    parent = path.parent.lstat()
+    if (not stat.S_ISDIR(parent.st_mode) or parent.st_uid != os.getuid()
+            or parent.st_mode & 0o077):
+        raise ValueError("Unix socket directory must be private and caller-owned")
+    if existing:
+        target = path.lstat()
+        if not stat.S_ISSOCK(target.st_mode) or target.st_uid != os.getuid():
+            raise ValueError("Unix socket endpoint must be a caller-owned socket")
+    elif path.exists() or path.is_symlink():
+        raise ValueError("Unix socket endpoint already exists")
+    return str(path)
+
+
 def serve(path, ready, requests):
     """Finite private Unix-socket endpoint; caller owns private directory."""
+    path = _private_unix_path(path, existing=False)
     endpoint = IncarnationEndpoint()
     with socket.socket(socket.AF_UNIX) as listener:
         listener.bind(path)
@@ -322,7 +345,7 @@ class LocalAdapter(IncarnationClient):
     def _exchange(self, request):
         with socket.socket(socket.AF_UNIX) as conn:
             conn.settimeout(3)
-            conn.connect(self.path)
+            conn.connect(_private_unix_path(self.path, existing=True))
             conn.sendall(encode(request))
             return receive(conn)
 

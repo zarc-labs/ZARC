@@ -222,5 +222,50 @@ class ClientAbstractBaseTests(unittest.TestCase):
             HalfClient()
 
 
+@unittest.skipUnless(hasattr(socket, 'AF_UNIX'), 'Unix sockets unavailable')
+class UnixNamespaceTests(unittest.TestCase):
+    def test_namespace_refusal_and_independent_peer(self):
+        import json
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'service.sock'
+            public = Path(directory) / 'public'
+            public.mkdir(mode=0o755)
+            with self.assertRaises(ValueError):
+                LocalAdapter(str(public / 'service.sock')).reconnect()
+            path.write_text('not a socket')
+            with self.assertRaises(ValueError):
+                LocalAdapter(str(path)).reconnect()
+            path.unlink()
+            with socket.socket(socket.AF_UNIX) as raw:
+                raw.bind(str(path))
+                alias = Path(directory) / 'alias.sock'
+                alias.symlink_to(path)
+                with self.assertRaises(ValueError):
+                    LocalAdapter(str(alias)).reconnect()
+            path.unlink()
+            ctx = mp.get_context('spawn')
+            ready = ctx.Event()
+            server = ctx.Process(target=serve, args=(str(path), ready, 1))
+            server.start()
+            try:
+                self.assertTrue(ready.wait(5))
+                with socket.socket(socket.AF_UNIX) as peer:
+                    peer.settimeout(3)
+                    peer.connect(str(path))
+                    payload = json.dumps({'wire': 1, 'op': 'hello', 'epoch': None,
+                                          'incarnation': None}).encode()
+                    peer.sendall(struct.pack('!I', len(payload)) + payload)
+                    with peer.makefile('rb') as reply:
+                        size, = struct.unpack('!I', reply.read(4))
+                        value = json.loads(reply.read(size))
+                    self.assertIs(value['ok'], True)
+                    self.assertEqual(value['stamp']['epoch'], 1)
+                server.join(6)
+                self.assertEqual(server.exitcode, 0)
+            finally:
+                if server.is_alive():
+                    server.terminate()
+                server.join(3)
+
 if __name__ == '__main__':
     unittest.main()
