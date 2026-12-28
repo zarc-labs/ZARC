@@ -3870,7 +3870,7 @@
       "input_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "inputs": [],
       "predicate": "would be len(rows[]) of governance/requirements-traceability.json",
-      "reason": "governance/artifact-status.json names ['governance/requirements-traceability.json'] as a governance artifact, but the pinned release carries no such path in authority.json executed_paths, so no row count can be parsed from the committed bytes. Reported uninspectable rather than guessed.",
+      "reason": "the vendored register `src/engineering/integration/oaif/contract/governance/artifact-status.json` names ['governance/requirements-traceability.json'], but the pinned release carries no such path in authority.json executed_paths, so no row count can be parsed from the committed bytes. Reported uninspectable rather than guessed.",
       "status": "UNINSPECTABLE",
       "subcounts": {},
       "title": "Requirements-traceability rows"

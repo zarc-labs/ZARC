@@ -425,9 +425,10 @@ def requirements_traceability(root: Path, authority: dict[str, Any]) -> dict[str
     carried = [p for p in authority["executed_paths"] if "requirements-traceability" in p]
     out["status"] = "UNINSPECTABLE"
     out["reason"] = (
-        "governance/artifact-status.json names "
-        f"{named or 'nothing matching requirements-traceability'} as a governance artifact, but the "
-        f"pinned release carries {carried or 'no such path'} in authority.json executed_paths, so no "
+        "the vendored register "
+        "`src/engineering/integration/oaif/contract/governance/artifact-status.json` names "
+        f"{named or 'nothing matching requirements-traceability'}, but the pinned release carries "
+        f"{carried or 'no such path'} in authority.json executed_paths, so no "
         "row count can be parsed from the committed bytes. Reported uninspectable rather than guessed.")
     return _finish(out, [], [])
 
