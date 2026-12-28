@@ -13,7 +13,6 @@ import os
 import sys
 import tempfile
 import threading
-import time
 import unittest
 from io import BufferedReader, BytesIO
 from pathlib import Path
@@ -36,6 +35,30 @@ OBS0 = {"requested_grants": 0, "requested_grant_ms": 0,
 def observation(grants=1, grant_ms=1000, connected=None):
     return {"requested_grants": grants, "requested_grant_ms": grant_ms,
             "confirmed_can_commands": connected or {"front": True, "rear": True}}
+
+
+FIXTURE_EPOCH = 100.0
+
+
+class FixtureClock:
+    """Advance only when the simulated provider performs its polling wait."""
+
+    def __init__(self):
+        self.current = FIXTURE_EPOCH
+
+    def monotonic(self):
+        return self.current
+
+    def sleep(self, seconds):
+        self.current += seconds
+
+
+def install_fixture_clock(test):
+    clock = FixtureClock()
+    patch = mock.patch.object(pi, "time", clock)
+    patch.start()
+    test.addCleanup(patch.stop)
+    return clock
 
 
 class FakeProcess:
@@ -74,7 +97,7 @@ def bare_session(output, state="PAUSED", *, sequence=0, deadline=None,
     s.latest = latest if latest is not None else dict(OBS0)
     s.selected = None
     s.retained = None
-    s.deadline = deadline if deadline is not None else time.monotonic() + 60
+    s.deadline = deadline if deadline is not None else FIXTURE_EPOCH + 60
     return s
 
 
@@ -182,6 +205,7 @@ class MailboxTests(unittest.TestCase):
 
 class SessionStateMachineTests(unittest.TestCase):
     def setUp(self):
+        self.clock = install_fixture_clock(self)
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self._tmp.name)
         self.addCleanup(self._tmp.cleanup)
@@ -251,7 +275,7 @@ class SessionStateMachineTests(unittest.TestCase):
 
     def test_reply_sequence_guard_and_failure_paths(self):
         seed_reply(self.dir, 9, "native_stimulus", obs=observation())  # reply from the future
-        s = bare_session(self.dir, deadline=time.monotonic() + 1, process=FakeProcess(poll=1))
+        s = bare_session(self.dir, deadline=FIXTURE_EPOCH + 1, process=FakeProcess(poll=1))
         with self.assertRaisesRegex(ValueError, "invalid P01 native response"):
             s.operate("native_stimulus", {"node_id": "body", "port": "button", "value": False})
         self.assertEqual(s.state, "FAILED")
@@ -269,10 +293,12 @@ class SessionStateMachineTests(unittest.TestCase):
             s.operate("native_stimulus", {"node_id": "body", "port": "button", "value": True})
         self.assertEqual(s.state, "FAILED")
 
-        s = bare_session(self.dir, deadline=time.monotonic() + 0.01)  # live but silent
+        s = bare_session(self.dir, deadline=FIXTURE_EPOCH + 0.01)  # live but silent
+        before = self.clock.current
         with self.assertRaises(TimeoutError):
             s.operate("native_stimulus", {"node_id": "body", "port": "button", "value": True})
         self.assertEqual(s.state, "FAILED")
+        self.assertGreater(self.clock.current, before)  # deadline advanced by the fixture clock
 
         # A stale reply (lower sequence) is skipped, not mistaken for fresh evidence.
         seed_reply(self.dir, 2, "native_stimulus", observation(grants=2, grant_ms=2000))
@@ -286,7 +312,7 @@ class SessionStateMachineTests(unittest.TestCase):
         self.assertEqual(s.refresh()["state"], "FAILED")
         self.assertEqual(s.failure["operation"], "progress")
 
-        s = bare_session(self.dir, deadline=time.monotonic() - 1)
+        s = bare_session(self.dir, deadline=FIXTURE_EPOCH - 1)
         s.refresh()
         self.assertEqual(s.state, "FAILED")
 
@@ -295,7 +321,7 @@ class SessionStateMachineTests(unittest.TestCase):
         self.assertEqual(s.state, "PAUSED")
 
         s = bare_session(self.dir, state="STOPPED", process=FakeProcess(poll=1),
-                         deadline=time.monotonic() - 1)
+                         deadline=FIXTURE_EPOCH - 1)
         self.assertEqual(s.refresh()["state"], "STOPPED")  # terminal states are inert
 
     def test_close_paths(self):
@@ -328,6 +354,7 @@ class StopRetentionPolicyTests(unittest.TestCase):
             (self.dir / (role + ".uart")).write_bytes(b"uart")
 
     def setUp(self):
+        install_fixture_clock(self)
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self._tmp.name)
         self.addCleanup(self._tmp.cleanup)
@@ -483,6 +510,9 @@ class BuildInventoryScopeTests(unittest.TestCase):
 
 
 class CoordinatorWiringTests(unittest.TestCase):
+    def setUp(self):
+        install_fixture_clock(self)
+
     def test_p01_mode_advertised_operations(self):
         info = pc.capabilities(pi.MODE)
         ops = info["operations"]

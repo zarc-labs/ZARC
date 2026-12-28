@@ -93,6 +93,8 @@ KERNEL_ACCOUNTING_READS = {
 
 # Relative to tests/. Each reason names what the wall clock is the subject OF.
 TIMING_DEPENDENT = {
+    "test_genesis_virtual_replacement.py":
+        "real child-process lifetime: the stub retains its capture while the supervisor polls it",
     "engineering_services/test_native_planner_boundaries.py":
         "the child-process timeout report is the subject; the sleep is the deadline fixture",
     "local_exchange/test_studio_recording_gui.py":
