@@ -384,3 +384,44 @@ class GrpcAdapter(IncarnationClient):
                 request_serializer=BytesValue.SerializeToString,
                 response_deserializer=BytesValue.FromString)
             return decode(call(BytesValue(value=encode(request)[4:]), timeout=3).value)
+
+
+def serve_tcp(ready, stop, port=0):
+    """One bounded local TCP service endpoint; no external interface binding."""
+    endpoint = IncarnationEndpoint()
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", integer(port, 0, 65535)))
+        listener.listen(4)
+        listener.settimeout(0.1)
+        ready.send(listener.getsockname()[1])
+        ready.close()
+        for _ in range(1000):
+            if stop.is_set():
+                return
+            try:
+                conn, address = listener.accept()
+            except socket.timeout:
+                continue
+            with conn:
+                if address[0] != "127.0.0.1":
+                    continue
+                try:
+                    result = endpoint.run(receive(conn))
+                except (ValueError, EOFError, UnicodeError, RecursionError, OSError):
+                    result = endpoint.refuse()
+                try:
+                    conn.sendall(encode(result))
+                except OSError:
+                    pass
+
+
+class TCPAdapter(IncarnationClient):
+    """IPv4 loopback-only, one length-prefixed request per connection."""
+    def __init__(self, port):
+        super().__init__()
+        self.port = integer(port, 1, 65535)
+
+    def _exchange(self, request):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=3) as conn:
+            conn.sendall(encode(request))
+            return receive(conn)

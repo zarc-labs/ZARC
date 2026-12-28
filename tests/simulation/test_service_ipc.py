@@ -222,5 +222,47 @@ class ClientAbstractBaseTests(unittest.TestCase):
             HalfClient()
 
 
+class TcpInteroperability(unittest.TestCase):
+    def test_raw_peer_and_service_lifecycle(self):
+        import json
+        from engineering.simulation.service_ipc import TCPAdapter, serve_tcp
+        ctx = mp.get_context("spawn")
+        ready, send = ctx.Pipe(duplex=False)
+        stop = ctx.Event()
+        process = ctx.Process(target=serve_tcp, args=(send, stop))
+        process.start()
+        send.close()
+        try:
+            self.assertTrue(ready.poll(10))
+            port = ready.recv()
+            # Independently assemble and parse the framed handshake.
+            body = b'{"wire":1,"op":"hello","epoch":null,"incarnation":null}'
+            with socket.create_connection(("127.0.0.1", port), timeout=3) as raw:
+                raw.sendall(struct.pack("!I", len(body)) + body)
+                reader = raw.makefile("rb")
+                with reader:
+                    length, = struct.unpack("!I", reader.read(4))
+                    hello = json.loads(reader.read(length))
+            self.assertTrue(hello["ok"])
+            client = TCPAdapter(port)
+            self.assertEqual(client.reconnect()["incarnation"], hello["incarnation"])
+            spec = dict(service="speed", major=1, minor=0)
+            self.assertTrue(client.request("register", **spec)["ok"])
+            self.assertEqual(client.request("call", **spec, method="echo", value=7)["value"], 7)
+            self.assertFalse(client.request("call", **{**spec, "major": 2},
+                                            method="echo", value=7)["ok"])
+            self.assertTrue(client.request("reset")["ok"])
+            self.assertFalse(client.request("discover")["ok"])
+            self.assertEqual(client.reconnect()["stamp"]["epoch"], 2)
+        finally:
+            ready.close()
+            stop.set()
+            process.join(6)
+            if process.is_alive():
+                process.terminate()
+                process.join(3)
+        self.assertEqual(process.exitcode, 0)
+
+
 if __name__ == '__main__':
     unittest.main()
