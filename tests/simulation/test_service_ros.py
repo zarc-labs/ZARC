@@ -48,6 +48,25 @@ class ROSService(unittest.TestCase):
         domain = 70 + int(uuid4().hex[:2], 16) % 30
         service = '/zarc_fixture_' + uuid4().hex
         with endpoint(domain, service):
+            # Independently serialized generated ROS 2 IDL client, outside the adapter.
+            import json
+            from engineering.simulation.service_ros import node_for
+            context, node, Exchange, executor = node_for(domain)
+            raw = node.create_client(Exchange, service)
+            try:
+                self.assertTrue(raw.wait_for_service(timeout_sec=5))
+                message = Exchange.Request()
+                message.request_json = json.dumps({'wire': 1, 'op': 'hello',
+                                                   'epoch': None, 'incarnation': None})
+                result = raw.call_async(message)
+                executor.spin_until_future_complete(result, timeout_sec=4)
+                self.assertTrue(result.done())
+                self.assertIs(json.loads(result.result().response_json)['ok'], True)
+            finally:
+                node.destroy_client(raw)
+                executor.shutdown(timeout_sec=2)
+                node.destroy_node()
+                context.shutdown()
             client = ROSAdapter(domain, service)
             try:
                 self.assertTrue(client.reconnect()['ok'])
@@ -66,6 +85,10 @@ class ROSService(unittest.TestCase):
                 self.assertEqual(client.reconnect()['stamp']['epoch'], 2)
             finally:
                 client.close()
+                client.close()
+                self.assertIsNone(client.incarnation)
+                with self.assertRaises(RuntimeError):
+                    client.reconnect()
 
     def test_provider_restart(self):
         self.dependency()
