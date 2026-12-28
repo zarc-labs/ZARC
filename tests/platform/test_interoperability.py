@@ -140,5 +140,18 @@ class InteroperabilityTests(unittest.TestCase):
             self.read_dimensions(manifest)
 
 
+class AAOSSpeedTests(unittest.TestCase):
+    def test_selected_vhal_speed(self):
+        from engineering.platform.interoperability import import_aaos_speed
+        sample = {"prop": 0x11600207, "areaId": 0, "timestamp": 12345,
+                  "status": 0, "value": {"floatValues": [12.5]}}
+        self.assertEqual(import_aaos_speed(sample)["speed_m_s"], 12.5)
+        self.assertIsNone(import_aaos_speed(dict(sample, status=1, value={"floatValues": []}))["speed_m_s"])
+        for bad in (dict(sample, areaId=1), dict(sample, prop=1), dict(sample, status=1),
+                    dict(sample, value={"floatValues": [float("nan")]})):
+            with self.assertRaises(ValueError):
+                import_aaos_speed(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
