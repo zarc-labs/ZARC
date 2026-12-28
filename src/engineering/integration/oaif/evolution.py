@@ -49,6 +49,32 @@ class EvolutionError(ValueError):
     """The inputs are not two declarations the classifier may compare at all."""
 
 
+def _references(name: str, types: Mapping[str, Any], members: Mapping[str, Any]) -> list[str]:
+    """Declarations whose reference slots select the type `name` (exact slot match)."""
+    found: list[str] = []
+    for member_name, spec in sorted(members.items()):
+        if not isinstance(spec, Mapping):
+            continue
+        slots = [spec.get(key) for key in ("type", "input", "output", "feedback")]
+        slots.extend((spec.get("errors") or {}).values() if isinstance(spec.get("errors"), Mapping)
+                     else [])
+        if name in slots:
+            found.append(f"members.{member_name}")
+    for type_name, spec in sorted(types.items()):
+        if type_name == name or not isinstance(spec, Mapping):
+            continue
+        slots = [spec.get(key) for key in ("items", "value", "element", "base")]
+        slots.extend((spec.get("variants") or {}).values() if isinstance(spec.get("variants"),
+                                                                       Mapping) else [])
+        if isinstance(spec.get("values"), str):
+            slots.append(spec["values"])
+        slots.extend(entry["type"] for entry in (spec.get("fields") or {}).values()
+                     if isinstance(entry, Mapping) and "type" in entry)
+        if name in slots:
+            found.append(f"types.{type_name}")
+    return found
+
+
 def _section_changes(before: Mapping[str, Any], after: Mapping[str, Any],
                      section: str, prefix: str) -> tuple[list[str], list[str]]:
     old = before.get(section) or {}
@@ -68,10 +94,7 @@ def _section_changes(before: Mapping[str, Any], after: Mapping[str, Any],
             # declarations that reference it, and the diff names each one". Naming lives beside
             # the vocabulary so the change list itself stays closed.
             if section == "types":
-                referenced_by.extend(f"members.{member}" for member in sorted(after.get("members") or {})
-                                     if name in str((after["members"][member] or {}).get("type", "")))
-                referenced_by.extend(f"types.{other}" for other in sorted(new)
-                                     if other != name and name in str(new[other]))
+                referenced_by.extend(_references(name, new, after.get("members") or {}))
     return changes, referenced_by
 
 
