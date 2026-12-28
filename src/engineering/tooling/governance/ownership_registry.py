@@ -115,18 +115,7 @@ DEFAULT_DETECTION_PATTERNS = {
 # is reviewed rather than silently ignored: an unlisted new violation fails, and an
 # accepted violation that has since been resolved fails too, so this map can neither
 # accrete by accident nor go stale. Removing an entry is part of closing the item.
-ACCEPTED_DEVIATIONS = {
-    ("IMPLEMENTATION_DRIFT", "CMP-X08"): {
-        "reason": "src/engineering/simulation/p01_project_build.py matches the CMP-X08 "
-                  "capability glob but is not among the registry's authoritative_owner "
-                  "paths. Whether it is a distinct build-side module or a second P01 "
-                  "project admission implementation is an ownership decision.",
-        "owner_action": "Either add the path to CMP-X08 authoritative_owner.paths or "
-                        "split the capability into a separate component record.",
-        "review": "ZARC #1208 CON-03",
-    },
-
-}
+ACCEPTED_DEVIATIONS = {}
 
 
 class RegistryError(Exception):
