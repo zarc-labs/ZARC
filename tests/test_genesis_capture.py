@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
+from engineering.integration.oaif import edition6_capture_projection as projection  # noqa: E402
 from engineering.simulation import genesis_capture as gc  # noqa: E402
 
 PREFIX = gc.PREFIX
@@ -369,7 +370,7 @@ class WarningProjectionTests(unittest.TestCase):
             ({1: 0, 2: 0, 3: 0, 4: 0, 5: 0},),
         ])
         bundle = self.Bundle()
-        result = gc.project_warning(raw, sha(raw), bundle, bundle.contract_digest)
+        result = projection.project_warning(raw, sha(raw), bundle, bundle.contract_digest)
         self.assertEqual([e["sequence"] for e in result["events"]], [1, 3])
         self.assertEqual([e["value"] for e in result["events"]], [True, False])
         self.assertEqual(result["refused"], [{"sequence": 2, "reason": "INCOMPLETE_ROUND"}])
@@ -381,9 +382,9 @@ class WarningProjectionTests(unittest.TestCase):
         raw = one_round()
         bundle = self.Bundle()
         with self.assertRaisesRegex(ValueError, "contract pin mismatch"):
-            gc.project_warning(raw, sha(raw), bundle, "sha256:" + "b" * 64)
+            projection.project_warning(raw, sha(raw), bundle, "sha256:" + "b" * 64)
         with self.assertRaisesRegex(ValueError, "capture digest mismatch"):
-            gc.project_warning(raw, "b" * 64, bundle, bundle.contract_digest)
+            projection.project_warning(raw, "b" * 64, bundle, bundle.contract_digest)
         self.assertEqual(bundle.validated, [])
 
 
