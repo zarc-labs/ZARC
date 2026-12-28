@@ -23,6 +23,7 @@ SUPPORTED_FEATURES = (
     'unique-topic-per-run',
     'finite-match-and-receive-wait',
     'loopback-only-discovery',
+    'ordered-epoch-sequence-samples',
 )
 UNSUPPORTED_FEATURES = (
     'version-mismatch-negotiation',
@@ -57,14 +58,17 @@ def validate_profile_declaration(report):
         raise ValueError('declaration names a different binding')
     if report['admitted_profile'] != ADMITTED_PROFILE:
         raise ValueError('declaration names an unadmitted profile')
+    if report['configuration_sha256'] != sha256(CONFIG.encode('utf-8')).hexdigest():
+        raise ValueError('DDS configuration identity mismatch')
     if not isinstance(report['supported_features'], list):
         raise ValueError('DDS supported feature list')
     if not isinstance(report['unsupported_features'], list):
         raise ValueError('DDS unsupported feature list')
     if set(report['supported_features']) & set(report['unsupported_features']):
         raise ValueError('feature claimed both supported and unsupported')
-    if set(report['supported_features']) - set(SUPPORTED_FEATURES):
-        raise ValueError('undeclared supported feature')
+    if (report['supported_features'] != list(SUPPORTED_FEATURES)
+            or report['unsupported_features'] != list(UNSUPPORTED_FEATURES)):
+        raise ValueError('DDS feature inventory mismatch')
     if set(report['unsupported_features']) != set(UNSUPPORTED_FEATURES):
         raise ValueError('unsupported feature boundary incomplete')
     if report['independent_peer'] != 'NOT RUN' or report['acceptance'] != 'NOT RUN':
@@ -130,15 +134,20 @@ def exchange():
         if monotonic() >= deadline:
             raise TimeoutError('DDS peer unavailable')
         sleep(.02)
-    expected = validate(1, 1, 42)
-    writer.write(Observation(*expected))
-    while monotonic() < deadline:
-        for sample in reader.take(1):
-            if type(sample) is Observation:
+    received = []
+    for expected in ((1, 1, 42), (1, 2, 43), (2, 1, 44)):
+        writer.write(Observation(*validate(*expected)))
+        while monotonic() < deadline:
+            samples = reader.take(1)
+            if samples and type(samples[0]) is Observation:
+                sample = samples[0]
                 observed = validate(sample.epoch, sample.sequence, sample.value)
                 if observed != expected:
                     raise ValueError('DDS sample mismatch')
-                return {'transport': 'CYCLONE_DDS', 'sdk': SDK,
-                        'sample': observed, 'acceptance': 'NOT RUN'}
-        sleep(.02)
-    raise TimeoutError('DDS observation unavailable')
+                received.append(observed)
+                break
+            sleep(.02)
+        else:
+            raise TimeoutError('DDS observation unavailable')
+    return {'transport': 'CYCLONE_DDS', 'sdk': SDK, 'sample': received[0],
+            'samples': received, 'acceptance': 'NOT RUN'}
