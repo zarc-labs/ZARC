@@ -197,12 +197,53 @@
     {
       "id": "CMP-X19",
       "capability": "OAIF consumer integration (DRAFT-based)",
-      "authoritative_owner": {"repository": "zarc-labs/ZARC", "paths": ["src/engineering/simulation/oaif_review.py", "src/engineering/simulation/oaif_host_review.py", "src/engineering/simulation/oaif_collection_review.py", "src/engineering/tooling/verification/ (12 *oaif* modules)", "docs/oaif-review-manifest.json", "docs/oaif-review-pin.json"]},
+      "authoritative_owner": {
+        "repository": "zarc-labs/ZARC",
+        "paths": [
+          "src/engineering/simulation/oaif_review.py",
+          "src/engineering/simulation/oaif_host_review.py",
+          "src/engineering/simulation/oaif_collection_review.py",
+          "src/engineering/tooling/verification/check_oaif_consumer_review.py",
+          "src/engineering/tooling/verification/check_oaif_governed_history.py",
+          "src/engineering/tooling/verification/check_oaif_numeric.py",
+          "src/engineering/tooling/verification/check_oaif_provider_graph.mjs",
+          "src/engineering/tooling/verification/check_oaif_provider_mapping.mjs",
+          "src/engineering/tooling/verification/oaif_compatibility_campaign.c",
+          "src/engineering/tooling/verification/oaif_governed_history.py",
+          "src/engineering/tooling/verification/oaif_provider_graph.mjs",
+          "src/engineering/tooling/verification/oaif_provider_graph_native.py",
+          "src/engineering/tooling/verification/oaif_provider_graph_probe.c",
+          "src/engineering/tooling/verification/oaif_provider_mapping.mjs",
+          "src/engineering/tooling/verification/oaif_provider_mapping_probe.c",
+          "docs/oaif-review-manifest.json",
+          "docs/oaif-review-pin.json"
+        ],
+        "revision_paths": [
+          {
+            "revision": "002a769f67c12d6c6ee95202f7f5532b8f8be0b6",
+            "paths": [
+              "src/engineering/simulation/oaif6_can_binding.py",
+              "src/engineering/simulation/oaif6_someip_diagnostics.py",
+              "src/engineering/tooling/verification/check_oaif_authority.py",
+              "src/engineering/tooling/verification/check_oaif_contract.py",
+              "src/engineering/tooling/verification/oaif200_reference_sweep.py",
+              "src/engineering/tooling/verification/oaif200_token_census.py",
+              "src/engineering/tooling/verification/oaif6_can_binding.py",
+              "src/engineering/tooling/verification/oaif6_candidate.py",
+              "src/engineering/tooling/verification/oaif6_corpus_census.py",
+              "src/engineering/tooling/verification/oaif6_data_projection.py",
+              "src/engineering/tooling/verification/oaif6_vendor.py",
+              "src/engineering/tooling/verification/oaif_revision_authority.py",
+              "src/engineering/tooling/verification/oaif_vendor.py"
+            ]
+          }
+        ]
+      },
       "consumers": ["ZARC offline review gate selection"],
       "approved_exceptions": ["normative_admission stays false until OAIF #16 and #60 land; no cutover performed"],
       "disposition": "DEFINED",
       "responsible_issues": ["ZARC #1231", "OAIF #16", "OAIF #60", "ZARC #1269 item ZL-Z1"],
-      "evidence": "module inventory verified by git ls-files at ZARC 2eb68bfb"
+      "evidence": "Historical module inventory verified by git ls-files at ZARC 2eb68bfb. On 2026-12-28 the 12 original verification files and 13 subsequently added OAIF files were individually reconciled against the GitHub trees at the historical anchor and ZARC pre-main 002a769f; revision_paths records the later inventory without changing the historical anchor. This is path evidence, not a normative admission or runtime verification."
     },
     {
       "id": "CMP-X20",
@@ -267,5 +308,5 @@
     "defined": 24,
     "owner_decision_required": 0
   },
-  "review": "NOT RUN — no reviewer, approver or review_date recorded. Both former OWNER-DECISION-REQUIRED questions were answered by delegated owner direction on 2026-12-18 (ODR-1, ODR-R1); the remaining blocking scope is implementation, not ownership: converting the Studio-side CMP-X22 group copies to revision-pinned consumption, the CMP-X08 and CMP-X19 entries accepted as deviations by engineering.tooling.governance.ownership_registry, and the absence of any machine reader of the per-group canonical host inside ZARC-Studio."
+  "review": "NOT RUN — no reviewer, approver or review_date recorded. Both former OWNER-DECISION-REQUIRED questions were answered by delegated owner direction on 2026-12-18 (ODR-1, ODR-R1); the remaining blocking scope is implementation, not ownership: converting the Studio-side CMP-X22 group copies to revision-pinned consumption, the CMP-X08 entry accepted as a deviation by engineering.tooling.governance.ownership_registry, and the absence of any machine reader of the per-group canonical host inside ZARC-Studio."
 }
