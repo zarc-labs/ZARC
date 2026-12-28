@@ -1,0 +1,808 @@
+{
+  "schema": "zarc.oaif6-performance-budget-register/1",
+  "recorded": "2026-12-28",
+  "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+  "review_status": "NOT_RECORDED",
+  "mandate_ref": "Z-WP14 — performance and numerical quality (harness half; measurements deferred to hosted CI)",
+  "lane": "perf",
+  "basis_revision": "25f245e4",
+  "purpose": "One row per Z-WP14 performance obligation, stating which harness exists for it, what class of oracle that harness uses, whether a budget instance is committed for it, and whether any hosted command runs it. cr-002-performance-budget-direction.json records the owner DIRECTION and 27 NFR allocations, all with execution NOT RUN; it does not say, per obligation, whether a harness was ever built or admitted. This register is that missing middle layer. It is a record and a gate input, not a measurement, not an approval and not a qualification.",
+  "read_by": [
+    "tests/test_wp14_register_binding.py",
+    "src/engineering/tooling/evidence/wp14_register_binding.py"
+  ],
+  "enforced_in": "pre-merge discovery of tests/test_wp14_register_binding.py; the assertion runs on every campaign with no network, no compiler, no benchmark binary and no execution",
+  "companion_record": "docs/governance/oaif6-numerical-quality-ledger-2026-12-28.json",
+  "supersedes_nothing": "cr-002-performance-budget-direction.json stays the owner direction record and is not edited by this lane.",
+  "columns": {
+    "id": "the NFR or obligation identifier as spelled in cr-002; not a new numbering scheme",
+    "source": "requirement text carrying the obligation",
+    "limit_class": "FIXED_REFERENCE (a number the specification states) | PRODUCT_PARAMETER (allocated per product/configuration; must not be invented as a global threshold) | SCOPE (a coverage obligation, not a number)",
+    "limit": "the limit exactly as the pinned specification states it, or the words PRODUCT_ALLOCATED_NOT_DECLARED when cr-002 records no number. Never a number this lane produced.",
+    "harness": "list of {path, anchor, note} for source this lane opened and verified to exist at basis_revision; empty list means no harness was found, which is a measured negative",
+    "harness_basis": "READ_AT_25f245e4 when this lane opened the cited source | PATH_VERIFIED_NOT_READ when only existence was checked | NONE when no harness exists",
+    "oracle_class": "PINNED_SPECIFICATION | INDEPENDENT_RATIONAL_VECTORS | DUAL_IMPLEMENTATION | CALLER_DECLARED_APPROVAL_REFERENCED | SELF_CONSISTENCY_ONLY | NONE — see oracle_class_definitions",
+    "budget_schema": "the machine schema a committed budget instance would use for this obligation, or ABSENT_NO_SCHEMA when no comparison structure exists at all",
+    "budget_instance": "ABSENT at basis_revision for every row (see budget_instance_probe)",
+    "hosted_command": "workflow file and line of a hosted command that runs the harness or requires its execution, or null",
+    "evidence_tier": "see tier_vocabulary; the register's own ceiling law applies",
+    "execution": "always NOT RUN in this record: this lane ran nothing",
+    "approval": "always NOT RECORDED: an agent cannot record an owner approval"
+  },
+  "tier_vocabulary": {
+    "ABSENT": "No admitted harness source covers this obligation at basis_revision.",
+    "HARNESS_BUILT": "Harness source exists and has unit coverage, but no hosted command names it; it runs only through aggregate discovery, which FACTS.md records as absent from the pre-merge subset.",
+    "HARNESS_HOSTED": "A hosted command names the harness, or a hosted scope gate requires the corresponding execution category to have run. This says the harness RAN; it does not say any limit was met.",
+    "LIMIT_BOUND": "A committed, digest-pinned budget instance for the exact scope exists. Unreachable in this wave: no budget instance exists anywhere in the repository.",
+    "MEASURED": "A hosted run recorded a figure against a bound limit, with a run identity. Unreachable in this wave.",
+    "QUALIFIED": "Human review plus owner approval plus physical or target evidence. Outside this mandate entirely."
+  },
+  "tier_ceiling_law": "No row in this register may be written above HARNESS_HOSTED by a lane. Reaching LIMIT_BOUND requires a separately reviewed budget document signed by an accountable authority; reaching MEASURED requires a hosted run identity that this repository does not yet have for these obligations; QUALIFIED requires human review that an agent cannot supply. A developer-machine figure cannot raise a tier at all, and a row whose execution field stops being NOT RUN without a hosted run identity is a defect, not progress.",
+  "oracle_class_definitions": {
+    "PINNED_SPECIFICATION": "The expected limit comes from a requirement text at a pinned revision.",
+    "INDEPENDENT_RATIONAL_VECTORS": "Expected values are computed by arbitrary-precision arithmetic written separately from the implementation under test.",
+    "DUAL_IMPLEMENTATION": "Two independent implementations must agree byte-for-byte, so neither can mask the other.",
+    "CALLER_DECLARED_APPROVAL_REFERENCED": "The limit is an input the caller supplies with an approval reference; the harness validates its shape and refuses to infer authority from it.",
+    "SELF_CONSISTENCY_ONLY": "The harness can only detect that an artifact disagrees with itself. It cannot detect that the artifact is wrong. A performance gate may not rest on this class alone.",
+    "NONE": "No oracle."
+  },
+  "budget_instance_probe": {
+    "claim": "No committed budget instance exists for any Z-WP14 performance obligation at basis_revision.",
+    "positive_control": "grep -rl '\"schema\": \"zarc\\.' --include=*.json . returns 175 files, so the pattern matches committed instances of other zarc schemas in this tree; the negative below is therefore a live-probe negative, not a broken-pattern negative.",
+    "negatives": [
+      "grep -rln 'execution-benchmark-budget' over the whole tree returns exactly src/engineering/tooling/evidence/execution_benchmark_report.py and tests/test_execution_benchmark_report.py — the schema string exists only in the validator and its test, never in data.",
+      "grep -rl '\"schema\": \"zarc\\.[a-z-]*budget' --include=*.json returns only docs/governance/cr-002-performance-budget-direction.json (schema zarc.performance-budget-direction/1, a direction record) and src/engineering/tooling/quality/skip-budget.json (unrelated domain).",
+      "grep -rln '\"schema\": \"zarc\\.[a-z-]*\\(profile-budget\\|model-resource-budget\\|execution-benchmark-budget\\)[a-z/0-9-]*\"' over docs/, src/engineering/ and tests/ returns only design prose and the Python validators themselves."
+    ],
+    "consequence": "assess_budget() is reachable in production code but has never been called with a real budget. The budget-verdict path is therefore unexercised outside its own synthetic unit fixture."
+  },
+  "measured_hosted_wiring": {
+    "method": "grep -rhoE 'tests[.](platform|simulation|engineering_services)[.]test_[a-z0-9_]+' .github/workflows/*.yml, plus a per-name grep of .github/workflows and .github/scripts for each harness module and test module at basis_revision.",
+    "discovery_root": {
+      "citation": ".github/scripts/full-python-campaign.sh:101",
+      "text": "python -m unittest discover -s tests -t ."
+    },
+    "named_in_workflows": [
+      {
+        "citation": ".github/workflows/native-review.yml:192",
+        "text": "tests.platform.test_resource_high_water",
+        "note": "step named Execute the complete resource high-water regression module"
+      },
+      {
+        "citation": ".github/workflows/native-review.yml:120",
+        "text": "tests.platform.test_response_time_conformance",
+        "note": "inside the selected host contract suites step; drives the native and engineering response-time engines against a third arbitrary-precision reference"
+      },
+      {
+        "citation": ".github/workflows/native-review.yml:119",
+        "text": "tests.platform.test_runnable_response_analysis",
+        "note": "allocation projection through response_time_analysis.analyze_runnable_manifest, which takes jitter_by_context"
+      },
+      {
+        "citation": ".github/workflows/native-review.yml:124",
+        "text": "tests.platform.test_isolation_budget",
+        "note": "corrected during this census: a first draft of this register listed isolation_budget as unhosted, and the workflow proves it is not"
+      },
+      {
+        "citation": ".github/workflows/smoke-test.yml:103",
+        "text": "check_ctest_scope",
+        "note": "the same command carries --require host_benchmark_execution"
+      },
+      {
+        "citation": "src/runtime/core/tests/CMakeLists.txt:123",
+        "text": "add_test(NAME host_benchmark_execution COMMAND benchmark_execution)",
+        "note": "TIMEOUT 30 is set on the following line 124"
+      }
+    ],
+    "not_named_anywhere": [
+      "tests.platform.test_inference_benchmark_evidence",
+      "tests.platform.test_model_quantization_equivalence",
+      "tests.platform.test_native_conversion_arithmetic",
+      "tests.platform.test_independent_timing_capture",
+      "tests.platform.test_chain_budget",
+      "tests.platform.test_model_resource_budget",
+      "tests.platform.test_drift_reporting_budget",
+      "tests.engineering_services.test_profile_budget",
+      "tests.test_execution_benchmark_report",
+      "tests.simulation.test_portable_bench",
+      "tests.simulation.test_twin_workbench",
+      "tests.test_b05_iso_tp",
+      "tests.test_b05_cyclic_exchange",
+      "tests.test_b05_lin_schedule",
+      "tests.test_b05_someip_discovery",
+      "tests.b05_native_harness",
+      "simulation/providers/lockstep/reference_host_benchmark.py"
+    ],
+    "correction_record": "A first draft of this register claimed no numerical or budget harness is named by a hosted workflow. That was an artifact of censusing by the filename pattern perf|bench|numerical|tolerance|harness, which cannot see tests/platform/test_response_time_conformance.py or test_isolation_budget.py. Re-censusing by grepping every workflow for a unittest target matching budget|response|timing|schedul|resource|latency|deadline|alloc found five hosted steps instead of two. The corrected claim is narrower."
+  },
+  "rows": [
+    {
+      "id": "NFR-001",
+      "subject": "G1 local task deadline",
+      "source": "ZARC-RT-010",
+      "limit_class": "FIXED_REFERENCE",
+      "limit": "Initially 10 ms; zero observed deadline misses in 24 h; reapproval on workload change",
+      "harness": [
+        {
+          "path": "src/engineering/platform/independent_timing_capture.py",
+          "anchor": "1",
+          "note": "streams an independent instrument's normalized edge export into timing pairs; the instrument is external, so the oracle is not the implementation under test"
+        },
+        {
+          "path": "src/engineering/platform/physical_campaign.py",
+          "anchor": "1",
+          "note": "fail-closed G1 physical evidence assessment; emits HOLD / NOT ASSESSED / PASS / REVIEW_REQUIRED"
+        },
+        {
+          "path": "src/engineering/platform/physical_approval.py",
+          "anchor": "8",
+          "note": "REQUIREMENTS tuple includes RT-010; verifies an externally trusted configuration-bound plan decision"
+        },
+        {
+          "path": "src/engineering/platform/response_time_analysis.py",
+          "anchor": "12",
+          "note": "analyze() computes the fixed-point recurrence and returns acceptance NOT RUN with assumptions_require_independent_review True"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "zarc.physical-plan-approval (caller-supplied, detached-verified)",
+      "budget_instance": "ABSENT",
+      "hosted_command": ".github/workflows/native-review.yml:120 runs tests.platform.test_response_time_conformance; the 10 ms obligation itself is a physical G1-C-LAB measurement and stays unhosted",
+      "evidence_tier": "HARNESS_HOSTED",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "The response-time ANALYSIS is hosted and differential; the response-time MEASUREMENT is not. cr-002 requires an independently timestamped physical campaign plus a separate accepted response-time analysis: this checkout hosts the second half of that sentence, not the first. Do not read native-review.yml:120 as evidence that 10 ms was met."
+    },
+    {
+      "id": "NFR-002",
+      "subject": "UART companion admission/refusal within 100 ms",
+      "source": "ZARC-RT-011",
+      "limit_class": "FIXED_REFERENCE",
+      "limit": "100 ms including measurement uncertainty, per declared UART workload",
+      "harness": [
+        {
+          "path": "src/engineering/simulation/communication_uart.py",
+          "anchor": "1",
+          "note": "named by cr-002 as an existing candidate route; existence verified at basis_revision"
+        }
+      ],
+      "harness_basis": "PATH_VERIFIED_NOT_READ",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "cr-002 remaining[] states the exact UART physical measurement route is still open; the harness is a functional model, so the 100 ms figure has no admitted measurement path yet."
+    },
+    {
+      "id": "NFR-003",
+      "subject": "Flash and RAM headroom at least 20 percent",
+      "source": "ZARC-RT-012",
+      "limit_class": "FIXED_REFERENCE",
+      "limit": "At least 20% each of flash and RAM headroom on the approved G1-C-LAB target",
+      "harness": [
+        {
+          "path": "src/engineering/platform/resource_high_water.py",
+          "anchor": "1",
+          "note": "streaming cumulative resource-peak reconciliation for a fixed campaign epoch; reconcile() takes expected_sha256 as a caller-held pin"
+        },
+        {
+          "path": "src/engineering/platform/physical_approval.py",
+          "anchor": "8",
+          "note": "REQUIREMENTS tuple includes RT-012"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "zarc.resource-high-water (reconcile signature)",
+      "budget_instance": "ABSENT",
+      "hosted_command": ".github/workflows/native-review.yml:192 (runs tests.platform.test_resource_high_water; it exercises the reconciliation logic, not a target build size)",
+      "evidence_tier": "HARNESS_HOSTED",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "The hosted step validates the calculator. No hosted step reads a linker map from an approved target build, so the 20 percent obligation itself stays unmeasured. Do not describe line 192 as measuring headroom."
+    },
+    {
+      "id": "NFR-004",
+      "subject": "Nominal queue occupancy strictly below 80 percent",
+      "source": "ZARC-RT-013",
+      "limit_class": "FIXED_REFERENCE",
+      "limit": "Strictly below 80% of usable capacity per allocated nominal queue",
+      "harness": [
+        {
+          "path": "src/runtime/core/tests/benchmark_execution.cpp",
+          "anchor": "72",
+          "note": "reports queue_high_water and asserts high_water==1 for the declared single-deep fixture; that is a workload-shape invariant, NOT an 80 percent comparison"
+        },
+        {
+          "path": "src/engineering/platform/resource_high_water.py",
+          "anchor": "1",
+          "note": "occupancy reconciliation exists"
+        },
+        {
+          "path": "src/engineering/platform/physical_approval.py",
+          "anchor": "8",
+          "note": "REQUIREMENTS tuple includes RT-013"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "zarc.execution-benchmark-budget/1",
+      "budget_instance": "ABSENT",
+      "hosted_command": ".github/workflows/smoke-test.yml:103 requires the host_benchmark_execution ctest category to have executed; src/runtime/core/tests/CMakeLists.txt:123 registers it with TIMEOUT 30",
+      "evidence_tier": "HARNESS_HOSTED",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "The only Z-WP14 obligation with a genuinely hosted execution requirement. Still no committed budget instance, so no hosted step compares an observed occupancy against 80 percent."
+    },
+    {
+      "id": "NFR-005",
+      "subject": "Startup time",
+      "source": "ZARC-PL-025, ZARC-ADOPT-053",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/profile_budget.py",
+          "anchor": "1",
+          "note": "configuration-bound profile budget admission candidate for ZARC-ADOPT-053; docstring states it does not authenticate approvers, calibrate instruments, prove provenance or authorize deployment; main() requires --plan and --plan-sha256; emits MISSING_ALLOCATION rather than inventing one"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
+      "budget_schema": "zarc.profile-budget (plan object, digest-pinned by --plan-sha256)",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "cr-002 budget_policy forbids inventing product-allocated limits; the correct honest state is MISSING_ALLOCATION until a product declares one."
+    },
+    {
+      "id": "NFR-006",
+      "subject": "End-to-end path latency",
+      "source": "ZARC-CON-013, ZARC-CON-014, ZARC-NET-007",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/chain_budget.py",
+          "anchor": "1",
+          "note": "conservative end-to-end chain budget reconciliation for software traces; MAX_NS=(1<<63)-1 bounds the arithmetic domain"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
+      "budget_schema": "zarc.chain-budget (module-local)",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-007",
+      "subject": "Jitter per periodic context",
+      "source": "ZARC-RT-008, ZARC-RT-009",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/response_time_analysis.py",
+          "anchor": "79",
+          "note": "analyze_runnable_manifest(manifest, jitter_by_context, *, expected_build_sha256, ...) carries a per-context jitter allocation into the recurrence"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "INDEPENDENT_RATIONAL_VECTORS",
+      "budget_schema": "zarc.response-time-analysis (module-local result object)",
+      "budget_instance": "ABSENT",
+      "hosted_command": ".github/workflows/native-review.yml:119 runs tests.platform.test_runnable_response_analysis",
+      "evidence_tier": "HARNESS_HOSTED",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "Measured negative of the first draft corrected: a jitter-carrying harness does exist. It allocates jitter analytically; it does not measure release/deadline delta statistics, which is what cr-002 NFR-007 names as the measurement method."
+    },
+    {
+      "id": "NFR-008",
+      "subject": "Detection-to-response time",
+      "source": "ZARC-ASR-028",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "Requires fault injection on target. Physical; outside this mandate's virtual-only scope boundary."
+    },
+    {
+      "id": "NFR-009",
+      "subject": "CPU budget per consolidated application",
+      "source": "ZARC-RT-026",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/profile_budget.py",
+          "anchor": "1",
+          "note": "admission structure exists for a declared profile budget; utilization counters themselves need a target"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
+      "budget_schema": "zarc.profile-budget",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-010",
+      "subject": "Stack and heap budget",
+      "source": "ZARC-RT-026, ZARC-RT-005",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/resource_high_water.py",
+          "anchor": "1",
+          "note": "high-water reconciliation applies to stack/pool peaks"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
+      "budget_schema": "zarc.resource-high-water",
+      "budget_instance": "ABSENT",
+      "hosted_command": ".github/workflows/native-review.yml:192",
+      "evidence_tier": "HARNESS_HOSTED",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-011",
+      "subject": "Energy per inference",
+      "source": "ZARC-ADOPT-057, ZARC-ADOPT-070",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/inference_benchmark_evidence.py",
+          "anchor": "83",
+          "note": "reports energy_per_inference_millijoules as the literal string NOT MEASURED rather than estimating it"
+        },
+        {
+          "path": "src/engineering/platform/model_resource_budget.py",
+          "anchor": "6",
+          "note": "DIMENSIONS (declared at lines 5-6) tuple includes energy_millijoules as a declared allocation"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "NONE",
+      "budget_schema": "zarc.model-resource-budget/1",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "No sensor path exists. Any numeric energy figure in this repository would be fabricated; the NOT MEASURED token is the correct terminal state until qualified instrumentation exists."
+    },
+    {
+      "id": "NFR-012",
+      "subject": "Model execution deadline",
+      "source": "ZARC-ADOPT-057",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/model_resource_budget.py",
+          "anchor": "6",
+          "note": "DIMENSIONS (declared at lines 5-6) includes execution_deadline_ms"
+        },
+        {
+          "path": "src/engineering/platform/inference_benchmark_evidence.py",
+          "anchor": "22",
+          "note": "benchmark_evidence() returns latency_ns mean/min/max/variance/samples with formal_benchmark_claim False"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "SELF_CONSISTENCY_ONLY",
+      "budget_schema": "zarc.model-resource-budget/1",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "See F-02 in the findings ledger: the accuracy field this module reports is computed by the same function it is meant to characterize, so the module cannot detect a wrong reference evaluator. Latency is a legitimate measurement; accuracy is not an oracle here."
+    },
+    {
+      "id": "NFR-013",
+      "subject": "Model working memory peak",
+      "source": "ZARC-ADOPT-057",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/inference_benchmark_evidence.py",
+          "anchor": "64",
+          "note": "tracemalloc peak, host proxy only"
+        },
+        {
+          "path": "src/engineering/platform/model_resource_budget.py",
+          "anchor": "6",
+          "note": "DIMENSIONS (declared at lines 5-6) includes peak_working_memory_bytes"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
+      "budget_schema": "zarc.model-resource-budget/1",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-014",
+      "subject": "Link capacity and queue overflow accounting",
+      "source": "ZARC-CON-013, ZARC-CON-016",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/resource_high_water.py",
+          "anchor": "1",
+          "note": "peak accounting; drop counters are a target concern"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
+      "budget_schema": "zarc.resource-high-water",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-015",
+      "subject": "Decoder resource bounds (encoded size, collection length, nesting depth)",
+      "source": "ZARC-CON-023",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "SCHEMA_MAXIMUMS_BOUND_TO_THE_PINNED_EDITION_SCHEMA",
+      "harness": [
+        {
+          "path": "src/engineering/tooling/evidence/execution_benchmark_report.py",
+          "anchor": "19",
+          "note": "the house pattern for a bounded read: reject above 1024 bytes, reject a multi-line answer, reject an unknown field, reject a duplicate field, then require the full field set"
+        },
+        {
+          "path": "src/engineering/platform/isolation_budget.py",
+          "anchor": "1",
+          "note": "IsolationBudget and METRICS bound declared resource isolation; hosted by native-review.yml:124"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "The fuzz/boundary population cr-002 calls for is owned by the conformance kit; this lane records the absence rather than inventing a decoder fuzzer."
+    },
+    {
+      "id": "NFR-016",
+      "subject": "Broker quotas with reserved capacity",
+      "source": "ZARC-HOST-003",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-017",
+      "subject": "Telemetry buffering and drop accounting",
+      "source": "ZARC-HOST-014",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/platform/resource_high_water.py",
+          "anchor": "1",
+          "note": "generic peak reconciliation; no buffer-occupancy producer is admitted"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
+      "budget_schema": "zarc.resource-high-water",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-018",
+      "subject": "Watchdog service interval",
+      "source": "ZARC-RT-016",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-019",
+      "subject": "Profiling overhead quantified before enablement",
+      "source": "ZARC-RT-033",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/tooling/evidence/execution_benchmark_report.py",
+          "anchor": "61",
+          "note": "parse_run distinguishes a profiled build from an unprofiled one and refuses a build whose trace_storage_bytes or collection_bytes are non-zero under the unprofiled header — so an A/B pair is representable"
+        },
+        {
+          "path": "src/runtime/core/tests/benchmark_execution.cpp",
+          "anchor": "77",
+          "note": "emits profile_enabled, cpu_clock_ticks, cpu_ticks_per_second, trace_storage_bytes and collection_bytes on every sample"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "SELF_CONSISTENCY_ONLY",
+      "budget_schema": "zarc.execution-benchmark-budget/1",
+      "budget_instance": "ABSENT",
+      "hosted_command": ".github/workflows/smoke-test.yml:103 (execution category only, not the A/B comparison)",
+      "evidence_tier": "HARNESS_HOSTED",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "The A/B structure exists on both sides but nothing composes two runs into an overhead ratio, and no committed budget binds one. This is the clearest single missing piece in Z-WP14 and it is a composition, not a new measurement surface."
+    },
+    {
+      "id": "NFR-020",
+      "subject": "Interrupt and critical-section hold bound",
+      "source": "ZARC-RT-003, ZARC-RT-007",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "Needs target instrumentation; physical scope."
+    },
+    {
+      "id": "NFR-021",
+      "subject": "Restart and recovery time",
+      "source": "ZARC-HOST-013, ZARC-TEC-004",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-022",
+      "subject": "Evidence verification completes inside the recipient acceptance window",
+      "source": "ZARC-EVD-001, ZARC-VER-004",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "Verifier timing is the one Z-WP14 obligation measurable purely in software on the host. It is nonetheless unadmitted: no harness records it. Candidate for the next wave, not authorable as a number now."
+    },
+    {
+      "id": "NFR-023",
+      "subject": "Developer time-to-first-verified-build within 30 minutes",
+      "source": "ZARC-DX-001",
+      "limit_class": "FIXED_REFERENCE",
+      "limit": "30 minutes on a supported host",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-024",
+      "subject": "Interoperability conformance coverage of admitted bindings",
+      "source": "ZARC-PRF-001, ZARC-INT-001",
+      "limit_class": "SCOPE",
+      "limit": "All admitted bindings exercised by the conformance kit",
+      "harness": [
+        {
+          "path": "docs/governance/oaif6-interop-capability-ledger-2026-12-28.json",
+          "anchor": "rows",
+          "note": "merged interop ledger carries 50 graded rows with evidence_tier and a tier_ceiling_law; this register points at it rather than duplicating it"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "n/a (coverage, not a numeric budget)",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-025",
+      "subject": "Data freshness validity per cyclic exchange",
+      "source": "ZARC-CON-014, ZARC-CON-030",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "tests/b05_native_harness.py",
+          "anchor": "143",
+          "note": "CyclicExchange struct exposes missed, late, outage and availability against a declared deadline_ms; consumers are tests/test_b05_cyclic_exchange.py"
+        },
+        {
+          "path": "src/runtime/core/tests/benchmark_execution.cpp",
+          "anchor": "1",
+          "note": "not applicable to freshness; listed to avoid implying native coverage here"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "DUAL_IMPLEMENTATION",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-026",
+      "subject": "Time uncertainty carried in records; correlation never implies synchronisation",
+      "source": "ZARC-CON-014, ZARC-CON-032",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "PRODUCT_ALLOCATED_NOT_DECLARED",
+      "harness": [
+        {
+          "path": "src/engineering/local_exchange/benchmark_evidence.py",
+          "anchor": "201",
+          "note": "interval() propagates active_uncertainty_seconds and direct_uncertainty_cents into exact-rational bounds instead of discarding them"
+        },
+        {
+          "path": "src/engineering/local_exchange/benchmark_compare.py",
+          "anchor": "23",
+          "note": "docstring states values are supplied measurements, not independently authenticated by arithmetic"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "zarc.evidenced-benchmark-review/1",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-027",
+      "subject": "Every published profile claim names configuration, binding edition and evidence set",
+      "source": "ZARC-VER-021, ZARC-PRF-003",
+      "limit_class": "SCOPE",
+      "limit": "Claim audit against ARC-030 and the conformance kit result",
+      "harness": [
+        {
+          "path": "src/engineering/platform/profile_budget.py",
+          "anchor": "1",
+          "note": "configuration-bound admission; a claim without a bound configuration yields MISSING_ALLOCATION"
+        }
+      ],
+      "harness_basis": "READ_AT_25f245e4",
+      "oracle_class": "PINNED_SPECIFICATION",
+      "budget_schema": "zarc.profile-budget",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "HARNESS_BUILT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "STU-PERF-001",
+      "subject": "Studio frame-rate target with published frame-time percentiles",
+      "source": "Studio requirements STU-PERF-001..003 (cr-002 studio block)",
+      "limit_class": "PRODUCT_PARAMETER",
+      "limit": "Preserve 60 FPS target on a qualified host; publish actual frame-time percentiles. The proposed 1080p and p95 interaction latency <=100 ms remain proposals, not approved universal limits.",
+      "harness": [],
+      "harness_basis": "NONE",
+      "oracle_class": "NONE",
+      "budget_schema": "ABSENT_NO_SCHEMA",
+      "budget_instance": "ABSENT",
+      "hosted_command": null,
+      "evidence_tier": "ABSENT",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED",
+      "gap_note": "cr-002 remaining[] already names this: no Studio reference host, no representative workload, no measurement protocol, no regression gate is defined. The ZARC side cannot be authored until the reference host and workload are owner decisions, so this lane records the absence instead of inventing a workload."
+    }
+  ],
+  "hosted_evidence_slots": {
+    "state": "UNAPPLIED — the workflow surface is orchestrator-owned because five gates pin workflow shape and automation_surface_pins.py refuses a dirty checkout.",
+    "proposed_steps": [
+      {
+        "target_file": ".github/workflows/native-review.yml",
+        "anchor": "immediately after the existing step at line 192",
+        "purpose": "bind the host throughput benchmark to an actual reviewed budget instead of leaving assess_budget() unexercised outside its own fixture",
+        "applied": false
+      },
+      {
+        "target_file": ".github/workflows/verify-synchronized-simulation.yml",
+        "anchor": "appended to the unittest list at line 178",
+        "purpose": "put the numerical-quality oracle suite (tests.platform.test_native_conversion_arithmetic) on a named hosted step instead of discovery-only",
+        "applied": false
+      }
+    ]
+  },
+  "what_this_register_does_not_claim": [
+    "No benchmark, campaign, compile, build or measurement was executed by the lane that wrote this file. Every execution field is NOT RUN because nothing ran, not because a run found nothing.",
+    "A harness listed against an obligation is not evidence that the obligation is met, met in part, or measurable by that harness; harness_basis distinguishes sources this lane opened from paths whose existence alone was checked.",
+    "HARNESS_HOSTED means a hosted command names the test. It never means a limit was compared, met or approved.",
+    "No budget instance exists. Therefore no performance verdict of any kind is expressible in this repository today, and none is asserted here.",
+    "Virtual or host-proxy numbers cannot satisfy a fixed reference obligation whose scope names physical laboratory equipment; cr-002 budget_policy states the same rule.",
+    "Product-allocated limits stay PRODUCT_ALLOCATED_NOT_DECLARED rather than receiving a plausible number. Inventing one would violate cr-002 budget_policy item 2.",
+    "This record is not reviewed. review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement.",
+    "Nothing here creates, implies or requires a release, tag, approval, sign-off or qualification."
+  ],
+  "summary": {
+    "rows": 28,
+    "by_tier": {
+      "ABSENT": 8,
+      "HARNESS_BUILT": 14,
+      "HARNESS_HOSTED": 6,
+      "LIMIT_BOUND": 0,
+      "MEASURED": 0,
+      "QUALIFIED": 0
+    },
+    "rows_with_a_budget_instance": 0,
+    "rows_with_any_hosted_command": 6,
+    "the_verdict": "Z-WP14 does not lack harnesses, and it does not entirely lack hosted wiring either: five steps across native-review.yml and smoke-test.yml run budget, high-water, isolation, response-time-conformance and benchmark-execution suites. What it lacks is (1) a single committed budget instance, so none of those harnesses is ever asked whether a limit was exceeded, and (2) one register stating which obligation has which of harness, independent oracle, budget instance and hosted step. Authoring another benchmark module would add nothing; these two files plus tests/test_wp14_register_binding.py are what the mandate actually needs authored now."
+  }
+}

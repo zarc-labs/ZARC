@@ -1,0 +1,217 @@
+{
+  "schema": "zarc.oaif6-numerical-quality-ledger/1",
+  "recorded": "2026-12-28",
+  "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+  "review_status": "NOT_RECORDED",
+  "mandate_ref": "Z-WP14 — numerical quality half of the harness mandate",
+  "lane": "perf",
+  "basis_revision": "25f245e4",
+  "purpose": "Z-WP14 asks for numerical quality as well as performance. This ledger is the census of every place in the repository where a numeric result is checked against an expectation, graded by whether that expectation is independent of the implementation under test. It exists because the WP13 law has two very different failure modes in a benchmark surface: a performance gate whose expected value is produced by the code being benchmarked, and a numerical cross-check whose 'reference' side is a second copy of the same arithmetic. The first is obvious once named; the second reads like rigour. This file names both and says which rows have each.",
+  "read_by": [
+    "tests/test_wp14_register_binding.py",
+    "src/engineering/tooling/evidence/wp14_register_binding.py"
+  ],
+  "enforced_in": "pre-merge discovery of tests/test_wp14_register_binding.py; structural only, no execution of any subject under test",
+  "companion_record": "docs/governance/oaif6-performance-budget-register-2026-12-28.json",
+  "the_law": "Expected values come from the pinned specification, from independently written checked vectors, or from an explicit product requirement — never regenerated from the implementation under test. tests/b05_native_harness.py states the operational form: a native regression must not be maskable by a mirrored Python implementation, and vice versa.",
+  "installed_vs_checkout_split": {
+    "fact": "pyproject.toml:125 sets include = [\"engineering*\", \"website*\"]; src/runtime/core/ carries 387 tracked native C/Zephyr paths and is not installed by the package. docs/verification/native-harness-placement.md records the same posture as deliberate: a file under src/runtime is invisible to the Python discovery roots.",
+    "consequence_for_numerical_claims": "Every DUAL_IMPLEMENTATION row below compares a checkout-only native artifact against an installed Python module. On an installed wheel the native side cannot be built from package contents at all, so a numerical-quality claim must name whether it was made from a checkout or from a wheel. No row in this ledger may be described as holding for an installed distribution.",
+    "verified": "both halves of the statement were read at basis_revision; not executed"
+  },
+  "grade_vocabulary": {
+    "A_INDEPENDENT": "Expected values are produced by arithmetic or a specification that is written separately from the implementation under test, so a bug in the implementation cannot move the expectation with it.",
+    "B_DUAL_IMPLEMENTATION": "Two independently written implementations must agree exactly. Stronger than a unit test, weaker than A when the two share a misunderstanding of the contract; the B05 harness is the model case.",
+    "C_DECLARED_INPUT": "The expectation is a caller- or owner-supplied input validated for shape and provenance but not for truth; the harness refuses to infer authority from it. Honest, and cannot by itself establish correctness.",
+    "D_SELF_CONSISTENCY": "The expectation is computed by the same function, or the same arithmetic, that produced the value under test. Detects only internal disagreement. A numerical or performance gate may not rest on this grade.",
+    "E_NONE": "No expectation exists; the surface reports a value.",
+    "UNKNOWN_NOT_PROBED": "This lane verified that the surface exists and did not open it. It is neither a grade nor a pass; it is an admission."
+  },
+  "rows": [
+    {
+      "id": "NUM-01",
+      "surface": "native affine signal conversion (zarc_native_signal_convert)",
+      "subject": "src/runtime/core/src/native_observation.c against an in-test rational model",
+      "harness": "tests/platform/test_native_conversion_arithmetic.py",
+      "harness_anchor": "46",
+      "how_the_expected_value_is_obtained": "vector() computes the expected value, expected quality and expected conversion status with Fraction: exact = Fraction(raw*gain + offset, denominator), saturation handled by comparing Fractions, rounding written as int(abs(exact)+Fraction(1,2))*sign. The docstring states the intent outright: 'Use arbitrary-precision rational arithmetic, not the production converter.'",
+      "population": "10 066 vectors: 60 hand-picked signed-boundary rows (INT32_MIN, -1001, -999, -5, -4, 0, 4, 5, 999, 1001, INT32_MAX crossed with saturate and quality) plus 10 000 seeded draws from Random(620624); the count is re-asserted inside the test so a shrinking population is visible.",
+      "grade": "A_INDEPENDENT",
+      "best_existing_row": true,
+      "weakness": "unittest.skipUnless(shutil.which('cc')) at line 64. The skip is declared and budgeted (src/engineering/tooling/quality/skip-budget.json records shutil.which('cc') at 14 sites under a ceiling that may fall and may not rise), so nothing here is an unaccounted skip. What is unaccounted is the consequence: a hosted run on a compiler-less host reports the suite green while the native contract is never touched, and no positive control distinguishes '10 066 vectors agreed' from 'no vectors were run'.",
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-02",
+      "surface": "functional longitudinal plant trajectory",
+      "subject": "Python logical run against a compiled C++ peer",
+      "harness": "src/engineering/simulation/simulation_campaign.py",
+      "harness_anchor": "29",
+      "how_the_expected_value_is_obtained": "run_campaign() builds an expected frame list from the Python logical run and requires sha256_object(expected) == sha256_object(native['record']['result']['frames']); a mismatch raises before any asset is exported. The comparison record states absolute_tolerance: 0 with scope INTEGER_FUNCTIONAL_MODEL, i.e. exact integer agreement, deliberately not a float comparison.",
+      "population": "scenario-driven; frames carry logical_time_ms and up to 32 signals each, validated in portable_bench._frames",
+      "grade": "B_DUAL_IMPLEMENTATION",
+      "weakness": "Both sides model the same integer plant, so a shared misreading of the plant contract is invisible; the record discloses this by refusing the label physical_correlation (NOT RUN) and native_firmware (NOT RUN).",
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-03",
+      "surface": "ISO-TP, cyclic exchange, LIN schedule, SOME/IP service state machines",
+      "subject": "native C protocol modules against independently written Python models",
+      "harness": "tests/b05_native_harness.py",
+      "harness_anchor": "1",
+      "how_the_expected_value_is_obtained": "the module compiles each admitted source from src/runtime/core/src with -std=c11 -Wall -Wextra -Werror -pedantic and exposes it over ctypes; four consumer suites then cross-check it against a Python model written from the specification. The header states the reason: so a native regression cannot be masked by a mirrored Python implementation and vice versa.",
+      "population": "declared per consumer suite; ABI ordering is itself pinned as part of the contract (b05_native_harness.py:27)",
+      "grade": "B_DUAL_IMPLEMENTATION",
+      "weakness": "requires a host compiler; physical-bus behaviour is explicitly NOT exercised and stays deferred (b05_native_harness.py:12-15).",
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-04",
+      "surface": "quantization round-trip equivalence",
+      "subject": "src/engineering/platform/model_quantization_equivalence.py",
+      "harness_anchor": "97",
+      "how_the_expected_value_is_obtained": "reference_predictions = _predict(model, samples) and quantized_predictions = _predict(dequantize(quantize(model)), samples). Both sides call the SAME module-private _predict, which duplicates the dot-product that virtual_mobility.evaluate_model already performs.",
+      "population": "bounded to MAX_SAMPLES = 256; samples are pinned by samples_sha256",
+      "grade": "D_SELF_CONSISTENCY",
+      "defect": {
+        "id": "F-01",
+        "path": "src/engineering/platform/model_quantization_equivalence.py:104",
+        "detail": "tradeoff = mean_absolute_error - reference['mean_absolute_error'] subtracts two quantities with different bases. mean_absolute_error at :100 is the ROUND-TRIP deviation |reference_prediction - quantized_prediction|; reference['mean_absolute_error'] is the LABELED error |prediction - sample.expected| from evaluate_model. Their difference is not an accuracy tradeoff, yet it is published under the field name accuracy_tradeoff_mean_absolute_error at :140, and tests/platform/test_model_quantization_equivalence.py:61 asserts only assertGreaterEqual(..., 0) on it — which cannot catch a base mismatch and would keep passing if the field became meaningless.",
+        "second_symptom": "the same conflation recurs at :128-132, where accelerated_error (deviation of an external runtime from the reference) is judged against tolerance['max_mean_absolute_error'], a limit defined for quantization round-trip error. One numeric budget is being spent on three different quantities.",
+        "grade_consequence": "the row cannot detect a wrong _predict, because _predict produces both sides of every comparison it reports.",
+        "disposition": "REPORTED_NOT_FIXED — this file is not in the perf lane's write set, and the correct repair is an owner call between renaming the field and re-deriving the tradeoff against independently labeled expectations. Inventing a fix under a live campaign would collide with the inference/genesis surfaces."
+      },
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-05",
+      "surface": "inference benchmark accuracy reporting",
+      "subject": "src/engineering/platform/inference_benchmark_evidence.py",
+      "harness_anchor": "55",
+      "how_the_expected_value_is_obtained": "reference = evaluate_model(model, samples) at :55, then measured = evaluate_model(model, samples) again inside the repeat loop at :62. accuracy_mean_absolute_error (:78) and reference_mean_absolute_error (:79) are therefore two reports of one function; the only external input is the caller's sample labels.",
+      "population": "repeats bounded 2..16 (:53); samples pinned by samples_sha256 and refused if the workload digest does not bind them (:56-57)",
+      "grade": "D_SELF_CONSISTENCY",
+      "defect": {
+        "id": "F-02",
+        "path": "src/engineering/platform/inference_benchmark_evidence.py:55-66",
+        "detail": "the provider identity is caller-declared (runtime, runtime_version, device at :75-77) but nothing is executed under that identity: the code path measured is virtual_mobility.evaluate_model, a pure-Python reference evaluator. A caller may declare device='accelerator-x' while the recorded latency and peak memory describe Python on the host. measurement_scope: HOST_PROXY (:84) discloses that the host stands in for the target, which is honest; it does not disclose that the named provider was never invoked.",
+        "mitigating_facts": "energy is reported as the string NOT MEASURED rather than estimated (:83); formal_benchmark_claim is False (:89); target_measurement, independent_reproduction and human_review are all NOT RUN (:90); the docstring states the workload, provider and hardware identities are caller-declared and must be independently approved.",
+        "test_status": "tests/platform/test_inference_benchmark_evidence.py:34 asserts accuracy_mean_absolute_error == 0 for a fixture whose model reproduces the labels exactly — a vacuous oracle check, and the only accuracy assertion in the suite.",
+        "disposition": "REPORTED_NOT_FIXED — same reason as F-01, plus the repair requires deciding whether a real provider adapter is meant to be under measurement here, which is a scope decision rather than a lane edit."
+      },
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-06",
+      "surface": "portable numeric range checks over a pinned observation envelope",
+      "subject": "src/engineering/simulation/portable_bench.py",
+      "harness_anchor": "52",
+      "how_the_expected_value_is_obtained": "checks are caller-supplied {sequence, id, unit, min, max} tuples; the envelope must digest-match its own record_sha256 and the schema must be zarc.closed-loop-run/1 before any check runs. A signal whose quality is not SIMULATED or SIMULATED_COMMAND, or whose value is non-finite, yields verdict UNAVAILABLE rather than a pass or a fail.",
+      "population": "1..1000 checks; frames 1..1000 with at most 32 signals each",
+      "grade": "C_DECLARED_INPUT",
+      "notable": "_finite() (:40) rejects |value| > 10**12 and non-finite values, so an inf produced by a runaway integrator is refused rather than compared; unit mismatch raises instead of silently converting.",
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-07",
+      "surface": "canonical evidence encoding of numbers",
+      "subject": "src/engineering/local_exchange/serialization.py",
+      "harness_anchor": "21",
+      "how_the_expected_value_is_obtained": "canonical_bytes() sorts keys, uses compact separators and UTF-8; the benchmark surfaces pass allow_nan=False (execution_benchmark_report.py:186, benchmark_evidence.py parse path with parse_constant=_nonfinite at :28-31) so NaN or Infinity cannot be digested into an evidence pin, and duplicate_key_rejector blocks the last-duplicate-wins shadowing that could hide one measured field behind another.",
+      "population": "structural, not sampled",
+      "grade": "A_INDEPENDENT",
+      "notable": "This is the row that makes every other digest pin in the performance surface mean something: two runs are comparable only because the encoding of the numbers they report is deterministic and total.",
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-08",
+      "surface": "integer-scaled geographic coordinate encoding",
+      "subject": "src/engineering/platform/mobility_formats.py",
+      "harness_anchor": "88",
+      "how_the_expected_value_is_obtained": "scaled = int(round(magnitude * 10**7)) — a stated fixed-point convention rather than a float comparison; the expectation is the specification's own scale factor.",
+      "population": "format-driven; exercised by tests/platform/test_mobility_formats.py",
+      "grade": "C_DECLARED_INPUT",
+      "notable": "round-half-to-even is Python's behaviour and is not restated at the call site. For a signed coordinate at a 1e-7 degree grid this is a documented convention question, not a defect; recorded here because a numerical-quality claim about coordinate round-tripping must name the rounding rule, and nothing in this checkout does.",
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-09",
+      "surface": "time-unit conversion arithmetic",
+      "subject": "src/engineering/simulation/time_units.py",
+      "harness_anchor": "file exists at basis_revision (8309 bytes)",
+      "how_the_expected_value_is_obtained": "NOT_REDERIVED — this lane did not open the file.",
+      "grade": "UNKNOWN_NOT_PROBED",
+      "forbidden_path": "src/engineering/simulation/time_units.py is owned by the runtime lane in this wave and must not be created, edited or staged by perf. Recorded rather than fixed.",
+      "hosted_command": null,
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "NUM-10",
+      "surface": "fixed-priority response-time analysis",
+      "subject": "zarc_schedule_analyze (candidate native engine) versus engineering.platform.response_time_analysis.analyze (candidate engineering engine)",
+      "harness": "tests/platform/test_response_time_conformance.py",
+      "harness_anchor": "11",
+      "how_the_expected_value_is_obtained": "the docstring states the reference used to decide domain membership is a THIRD implementation, an arbitrary-precision recurrence evaluator with no task or iteration ceiling, and that neither engine grades itself against its own output. The suite drives both engines over one machine-readable task-set corpus committed at tests/fixtures/conformance/response-time-task-sets.json and states as a tested contract exactly where they agree and how they diverge outside that region.",
+      "population": "corpus-driven from a committed fixture rather than an inline list",
+      "grade": "A_INDEPENDENT",
+      "weakness": "needs a native compiler for the candidate-engine half, where it degrades the same way NUM-01 does; and an analytic bound is not a measurement, so it can show that a schedule admits a deadline but never that a running system met one",
+      "hosted_command": ".github/workflows/native-review.yml:120",
+      "execution": "NOT RUN",
+      "acceptance": "NOT RUN"
+    }
+  ],
+  "coverage_check": {
+    "graded_rows": 10,
+    "by_grade": {
+      "A_INDEPENDENT": 3,
+      "B_DUAL_IMPLEMENTATION": 2,
+      "C_DECLARED_INPUT": 2,
+      "D_SELF_CONSISTENCY": 2,
+      "E_NONE": 0,
+      "UNKNOWN_NOT_PROBED": 1
+    },
+    "rows_that_could_justify_a_gate_today": [
+      "NUM-01",
+      "NUM-02",
+      "NUM-03",
+      "NUM-07",
+      "NUM-10"
+    ],
+    "rows_that_may_not_back_a_gate_without_repair": [
+      "NUM-04",
+      "NUM-05"
+    ],
+    "probe_note": "D_SELF_CONSISTENCY is assigned only where this lane read both the expected-value producer and the value producer and found them to be the same arithmetic. It is not assigned by absence of evidence: NUM-09 carries UNKNOWN_NOT_PROBED for exactly that reason."
+  },
+  "positive_controls": [
+    "The grep for rel_tol|abs_tol|isclose across src/engineering/ was not empty — it matched 14 files including inference_runtime.py, mobility_formats.py, native_signal_generation.py and interchange.py — so 'no tolerance-based assertion exists in the numerical core' would be false. What the census found instead is that the tolerance-bearing files are signal and format surfaces, while the two benchmark-evidence modules report errors without any tolerance comparison at all.",
+    "src/engineering/platform/native_signal_generation.py was grepped for isclose|rel_tol|abs_tol|tolerance and returned nothing, while its sibling conversion contract IS tolerance-checked — in the C harness vectors of NUM-01, not in the generator. Recorded as a shape fact, not as a defect claim, because the generator's job may legitimately be exact.",
+    "skip-budget.json exists and is enforced by src/engineering/tooling/quality/skip_budget.py:114 check(), which names every ceiling a census exceeds; the compiler-skip population is bounded there, so NUM-01's weakness is a disclosure gap and not an ungoverned skip.",
+    "The workflow-target probe grep -rhoE 'tests[.](platform|simulation|engineering_services)[.]... returns suites whose file names contain none of perf, bench, numerical, tolerance or harness, including test_response_time_conformance and test_isolation_budget. A filename-pattern census therefore understates the hosted numerical surface, which is precisely how the first draft of this ledger got it wrong."
+  ],
+  "what_a_pass_does_not_claim": [
+    "Nothing in this ledger was executed. grade describes how an expected value is OBTAINED, read from source; it does not report whether the check currently passes.",
+    "A_INDEPENDENT does not mean the independent model is correct, only that it is independent.",
+    "B_DUAL_IMPLEMENTATION does not exclude a shared misreading of the contract by both implementations.",
+    "No performance figure, tolerance value, vector count observed at runtime, compiler version, emulator output or hardware observation is stated. The vector count in NUM-01 is the count the source asserts, read from tests/platform/test_native_conversion_arithmetic.py:78, not a count this lane counted by running it.",
+    "D_SELF_CONSISTENCY rows are not accused of measurement fraud; they are marked as unable to support a gate until an independent oracle is added.",
+    "review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement. No release, tag, approval, sign-off or qualification was created or implied."
+  ]
+}
