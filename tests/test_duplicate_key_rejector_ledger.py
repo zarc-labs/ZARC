@@ -102,6 +102,17 @@ LEDGER = {
     # `docs/architecture/package-layering.json`, so converting one is count drift a layering
     # re-publication must admit, not a new direction. None was converted by this change, and no
     # refusal wording below was reworded.
+    # A tenth hook joined with the same wave -- `src/engineering/simulation/genesis_journey.py`
+    # `unique(pairs)`, added by c906e4ac -- and it is deliberately NOT a line here: the equality this
+    # test states refuses a new module, and the remedy it names is the canonical helper, which
+    # `tests/test_duplication_baseline_gate.py::IntraRepoRejectorPopulationTests` had also just begun
+    # to exceed (26 over a ceiling of 25). 2026-12-28 routed it through
+    # `duplicate_key_rejector(lambda key: "duplicate JSON member: " + key, guard=require)`, keeping
+    # both the wording and the ``JourneyRefusal`` type, so the hand-body census fell back to this
+    # ledger and the module-level population fell back to its ceiling with no ratchet moved. The
+    # route cost one `simulation->local_exchange` import statement (39 -> 40 against the count
+    # `docs/architecture/package-layering.json` admits), which only a layering re-publication may
+    # record; that regeneration is not this lane's to run.
     "src/engineering/integration/oaif/edition6_candidate.py": 1,                # C: counts members
     #   then refuses with the domain code DUPLICATE_KEY, so it is not raise-on-first-repeat.
     "src/engineering/integration/oaif/edition6_data_projection.py": 1,           # B
@@ -126,6 +137,17 @@ LEDGER = {
 SHARED_USERS = 15
 
 # Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
+# 44 -> 45 on 2026-12-28, measured with `census()` rather than typed (this module's own command:
+# `python -m unittest tests.test_duplicate_key_rejector_ledger` reproduces the set and names the
+# one wording the record was missing). The addition is "duplicate register key", carried only by
+# `src/engineering/tooling/evidence/wp14_register_binding.py:90`, which the wave-3 implementation
+# routed through the canonical helper: the module gave its register reads a refusal text of their
+# own instead of inheriting the helper's default, so a whole wording ENTERED the tree -- the same
+# drift the paragraph below describes, read from the other side. Nothing was reworded or absorbed
+# into the helper, and the `genesis_journey` body this lane converted kept its wording
+# ("duplicate JSON member: "), which `simulation/p01_interactive.py` also still carries, so the
+# conversion moved this number by nothing. Note the direction: this constant has only ever travelled
+# with the tree, and the 41 -> 36 fall below is kept as the measurement of its own revision.
 # 36 -> 44 on 2026-12-28, measured rather than typed. The eight additions are each carried ONLY by
 # one of the nine modules the ledger comment above records, which is the same drift seen from the
 # other side -- they entered the tree with those hooks and no pass re-measured this number:
@@ -150,7 +172,7 @@ SHARED_USERS = 15
 # tooling/verification/oaif_candidate_authority.py and tooling/verification/oaif_read_dialect_readers.py.
 # No wording was reworded or absorbed into the helper, and none was added, so the number falls for
 # the one reason the comment above allows: the refusal text left with the module that stated it.
-LITERAL_BASELINE = 44
+LITERAL_BASELINE = 45
 
 
 def tracked_sources():
