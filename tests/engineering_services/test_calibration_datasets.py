@@ -228,5 +228,32 @@ class FidelityAndProjectionTests(unittest.TestCase):
                            operation="calibration_download")
 
 
+
+class A2lMeasurementTests(unittest.TestCase):
+    def test_selected_measurement_and_refusals(self):
+        import hashlib
+        from engineering.services.calibration_datasets import import_a2l_measurements
+        raw = b'''ASAP2_VERSION 1 71
+/begin PROJECT Bench "Bench" 
+/begin MODULE ECU "Synthetic ECU"
+/begin MEASUREMENT Speed "Speed" UWORD NO_COMPU_METHOD 0 0 0 400
+ ECU_ADDRESS 0x1234
+/end MEASUREMENT
+/end MODULE
+/end PROJECT'''
+        def parse(data):
+            return import_a2l_measurements(data, expected_sha256=hashlib.sha256(data).hexdigest())
+        report = parse(raw)
+        self.assertEqual(report['measurements'][0]['address'], 0x1234)
+        self.assertEqual(report['measurements'][0]['upper'], 400)
+        self.assertEqual(report['target_access'], 'NOT RUN')
+        for bad in (raw.replace(b'UWORD', b'UBYTE'), raw.replace(b'NO_COMPU_METHOD', b'Other'),
+                    raw + b' unexpected', raw.replace(b'ECU_ADDRESS', b'IF_DATA')):
+            with self.assertRaises(ValueError):
+                parse(bad)
+        with self.assertRaises(ValueError):
+            import_a2l_measurements(raw, expected_sha256='0' * 64)
+
+
 if __name__ == "__main__":
     unittest.main()
