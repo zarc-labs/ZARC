@@ -83,7 +83,7 @@ class RegistersBindToTheCheckout(unittest.TestCase):
         report = verify()
         self.assertEqual(report["binding_verdict"], "CONSISTENT_WITH_CHECKOUT")
         self.assertEqual(report["registers"]["performance"]["rows"], 28)
-        self.assertEqual(report["registers"]["numerical"]["rows"], 10)
+        self.assertEqual(report["registers"]["numerical"]["rows"], 11)
         self.assertEqual(report["budget_verdict"], "NOT ASSESSED")
         self.assertEqual(report["measurement"], "NOT RUN")
         self.assertEqual(report["independent_review"], "NOT RUN")

@@ -3,7 +3,7 @@
   "recorded": "2026-12-28",
   "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
   "review_status": "NOT_RECORDED",
-  "mandate_ref": "Z-WP14 — performance and numerical quality (harness half; measurements deferred to hosted CI)",
+  "mandate_ref": "Z-WP14 \u2014 performance and numerical quality (harness half; measurements deferred to hosted CI)",
   "lane": "perf",
   "basis_revision": "25f245e4",
   "purpose": "One row per Z-WP14 performance obligation, stating which harness exists for it, what class of oracle that harness uses, whether a budget instance is committed for it, and whether any hosted command runs it. cr-002-performance-budget-direction.json records the owner DIRECTION and 27 NFR allocations, all with execution NOT RUN; it does not say, per obligation, whether a harness was ever built or admitted. This register is that missing middle layer. It is a record and a gate input, not a measurement, not an approval and not a qualification.",
@@ -21,7 +21,7 @@
     "limit": "the limit exactly as the pinned specification states it, or the words PRODUCT_ALLOCATED_NOT_DECLARED when cr-002 records no number. Never a number this lane produced.",
     "harness": "list of {path, anchor, note} for source this lane opened and verified to exist at basis_revision; empty list means no harness was found, which is a measured negative",
     "harness_basis": "READ_AT_25f245e4 when this lane opened the cited source | PATH_VERIFIED_NOT_READ when only existence was checked | NONE when no harness exists",
-    "oracle_class": "PINNED_SPECIFICATION | INDEPENDENT_RATIONAL_VECTORS | DUAL_IMPLEMENTATION | CALLER_DECLARED_APPROVAL_REFERENCED | SELF_CONSISTENCY_ONLY | NONE — see oracle_class_definitions",
+    "oracle_class": "PINNED_SPECIFICATION | INDEPENDENT_RATIONAL_VECTORS | DUAL_IMPLEMENTATION | CALLER_DECLARED_APPROVAL_REFERENCED | SELF_CONSISTENCY_ONLY | NONE \u2014 see oracle_class_definitions",
     "budget_schema": "the machine schema a committed budget instance would use for this obligation, or ABSENT_NO_SCHEMA when no comparison structure exists at all",
     "budget_instance": "ABSENT at basis_revision for every row (see budget_instance_probe)",
     "hosted_command": "workflow file and line of a hosted command that runs the harness or requires its execution, or null",
@@ -50,14 +50,14 @@
     "claim": "No committed budget instance exists for any Z-WP14 performance obligation at basis_revision.",
     "positive_control": "grep -rl '\"schema\": \"zarc\\.' --include=*.json . returns 175 files, so the pattern matches committed instances of other zarc schemas in this tree; the negative below is therefore a live-probe negative, not a broken-pattern negative.",
     "negatives": [
-      "grep -rln 'execution-benchmark-budget' over the whole tree returns exactly src/engineering/tooling/evidence/execution_benchmark_report.py and tests/test_execution_benchmark_report.py — the schema string exists only in the validator and its test, never in data.",
+      "grep -rln 'execution-benchmark-budget' over the whole tree returns exactly src/engineering/tooling/evidence/execution_benchmark_report.py and tests/test_execution_benchmark_report.py \u2014 the schema string exists only in the validator and its test, never in data.",
       "grep -rl '\"schema\": \"zarc\\.[a-z-]*budget' --include=*.json returns only docs/governance/cr-002-performance-budget-direction.json (schema zarc.performance-budget-direction/1, a direction record) and src/engineering/tooling/quality/skip-budget.json (unrelated domain).",
       "grep -rln '\"schema\": \"zarc\\.[a-z-]*\\(profile-budget\\|model-resource-budget\\|execution-benchmark-budget\\)[a-z/0-9-]*\"' over docs/, src/engineering/ and tests/ returns only design prose and the Python validators themselves."
     ],
     "consequence": "assess_budget() is reachable in production code but has never been called with a real budget. The budget-verdict path is therefore unexercised outside its own synthetic unit fixture."
   },
   "measured_hosted_wiring": {
-    "method": "grep -rhoE 'tests[.](platform|simulation|engineering_services)[.]test_[a-z0-9_]+' .github/workflows/*.yml, plus a per-name grep of .github/workflows and .github/scripts for each harness module and test module at basis_revision.",
+    "method": "grep -rhoE 'tests[.](platform|simulation|engineering_services)[.]test_[a-z0-9_]+' .github/workflows/*.yml, plus a per-name grep of .github/workflows and .github/scripts for each harness module and test module at basis_revision. The two suites this lane authored are listed here too: being unhosted is a fact about them, not an omission, and the register would be misleading if it recorded only the harnesses it found already orphaned.",
     "discovery_root": {
       "citation": ".github/scripts/full-python-campaign.sh:101",
       "text": "python -m unittest discover -s tests -t ."
@@ -111,7 +111,9 @@
       "tests.test_b05_lin_schedule",
       "tests.test_b05_someip_discovery",
       "tests.b05_native_harness",
-      "simulation/providers/lockstep/reference_host_benchmark.py"
+      "simulation/providers/lockstep/reference_host_benchmark.py",
+      "tests.test_wp14_register_binding",
+      "tests.test_reference_host_benchmark_record"
     ],
     "correction_record": "A first draft of this register claimed no numerical or budget harness is named by a hosted workflow. That was an artifact of censusing by the filename pattern perf|bench|numerical|tolerance|harness, which cannot see tests/platform/test_response_time_conformance.py or test_isolation_budget.py. Re-censusing by grepping every workflow for a unittest target matching budget|response|timing|schedul|resource|latency|deadline|alloc found five hosted steps instead of two. The corrected claim is narrower."
   },
@@ -564,7 +566,7 @@
         {
           "path": "src/engineering/tooling/evidence/execution_benchmark_report.py",
           "anchor": "61",
-          "note": "parse_run distinguishes a profiled build from an unprofiled one and refuses a build whose trace_storage_bytes or collection_bytes are non-zero under the unprofiled header — so an A/B pair is representable"
+          "note": "parse_run distinguishes a profiled build from an unprofiled one and refuses a build whose trace_storage_bytes or collection_bytes are non-zero under the unprofiled header \u2014 so an A/B pair is representable"
         },
         {
           "path": "src/runtime/core/tests/benchmark_execution.cpp",
@@ -765,7 +767,7 @@
     }
   ],
   "hosted_evidence_slots": {
-    "state": "UNAPPLIED — the workflow surface is orchestrator-owned because five gates pin workflow shape and automation_surface_pins.py refuses a dirty checkout.",
+    "state": "UNAPPLIED \u2014 the workflow surface is orchestrator-owned because five gates pin workflow shape and automation_surface_pins.py refuses a dirty checkout.",
     "proposed_steps": [
       {
         "target_file": ".github/workflows/native-review.yml",
