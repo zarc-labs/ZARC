@@ -113,3 +113,28 @@ def exchange(*, observer=None):
                           'scope': 'DEDICATED_LINUX_VCAN_FIXTURE'})
     return {'transport': 'LINUX_VCAN', 'observations': observations,
             'physical_timing': 'NOT ASSERTED', 'acceptance': 'NOT RUN'}
+
+
+def encode_classical_data(identifier, payload, *, extended=False):
+    """Selected standard/extended data-frame profile; no RTR or error frames."""
+    if type(extended) is not bool or type(identifier) is not int:
+        raise ValueError("CAN: integer identifier and boolean format required")
+    if not 0 <= identifier <= (0x1fffffff if extended else 0x7ff):
+        raise ValueError("CAN: identifier outside selected frame format")
+    if type(payload) is not bytes or len(payload) > 8:
+        raise ValueError("CAN: data payload must contain at most 8 bytes")
+    return CLASSIC.pack(identifier | (0x80000000 if extended else 0), len(payload), payload)
+
+
+def decode_classical_data(frame):
+    """Return identifier, format and payload from one Linux data frame."""
+    if type(frame) is not bytes or len(frame) != CLASSIC.size:
+        raise ValueError("CAN: expected one 16-byte SocketCAN frame")
+    identifier, size, payload = CLASSIC.unpack(frame)
+    if identifier & 0x60000000 or size > 8:
+        raise ValueError("CAN: remote, error or oversized data frame unsupported")
+    extended = bool(identifier & 0x80000000)
+    value = identifier & 0x1fffffff
+    if not extended and value > 0x7ff:
+        raise ValueError("CAN: standard identifier outside 11 bits")
+    return value, extended, payload[:size]

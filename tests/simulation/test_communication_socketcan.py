@@ -77,5 +77,50 @@ class SocketCANTests(unittest.TestCase):
         self.assertEqual(len(result['observations']), 2)
         self.assertEqual(result['acceptance'], 'NOT RUN')
 
+class ClassicalDataInteroperability(unittest.TestCase):
+    def test_external_abi_vectors(self):
+        from engineering.simulation.communication_socketcan import (
+            encode_classical_data, decode_classical_data)
+        for identifier, extended in ((0, False), (0x7ff, False), (0x1fffffff, True),
+                                     (0x123, True)):
+            for payload in (b"", b"12345678"):
+                external = pack("=IB3x8s", identifier | (0x80000000 if extended else 0),
+                                len(payload), payload)
+                self.assertEqual(encode_classical_data(identifier, payload, extended=extended),
+                                 external)
+                self.assertEqual(decode_classical_data(external), (identifier, extended, payload))
+        for bad in (pack("=IB3x8s", 0x800, 1, b"x"),
+                    pack("=IB3x8s", 0x40000123, 1, b"x"),
+                    pack("=IB3x8s", 0x20000123, 1, b"x")):
+            with self.assertRaises(ValueError):
+                decode_classical_data(bad)
+        for identifier in (True, -1, 0x800):
+            with self.assertRaises(ValueError):
+                encode_classical_data(identifier, b"x")
+
+    def test_independent_kernel_peer(self):
+        import socket
+        from engineering.simulation.communication_socketcan import (
+            encode_classical_data, decode_classical_data)
+        try:
+            virtual_interface()
+        except RuntimeError as exc:
+            self.skipTest(str(exc))
+        # Dedicated vcan only. One peer writes the native ABI directly, the
+        # other reads the selected ZARC data-frame codec, then reverse roles.
+        with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as a, \
+                socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as b:
+            for peer in (a, b):
+                peer.bind((INTERFACE,))
+                peer.settimeout(2)
+                peer.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
+                                pack("=II", 0x80000123, CAN_EFF_DATA_MASK))
+            raw = pack("=IB3x8s", 0x80000123, 2, b"ab")
+            a.send(raw)
+            self.assertEqual(decode_classical_data(b.recv(16)), (0x123, True, b"ab"))
+            b.send(encode_classical_data(0x123, b"ab", extended=True))
+            self.assertEqual(a.recv(16), raw)
+
+
 if __name__ == "__main__":
     unittest.main()
