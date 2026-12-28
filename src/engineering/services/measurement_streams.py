@@ -146,11 +146,13 @@ class SignalStream:
         if requires_value is None:
             # Missing, stale, unavailable, disconnected, unknown, invalid: the absence is the
             # observation. It is never represented as zero, and never defaulted.
-            require(value is None, "quality " + quality + " must carry an explicit null value; "
+            # ``str`` because a refusal is never allowed to crash on the shape of the value it is
+            # refusing: concatenating a non-string here raised TypeError instead of refusing.
+            require(value is None, "quality " + str(quality) + " must carry an explicit null value; "
                     "absent data is not zero", constraint="quality-states")
             return None
         require(_matches(declared_type, value), "value does not match declared signal type "
-                + declared_type + " for quality " + quality, constraint="typed-values")
+                + declared_type + " for quality " + str(quality), constraint="typed-values")
         minimum, maximum = definition["min"], definition["max"]
         if declared_type in ("number", "integer"):
             require(minimum is None or value >= minimum, "value below the declared range")
@@ -160,6 +162,11 @@ class SignalStream:
     def append_signal(self, *, signal_key_value, timestamp_clock_domain, timestamp_ms, quality,
                       value, expected_identity=None):
         """Record one observation. Integers stay integers; a float is never accepted for one."""
+        # The quality set is closed (lab/measurement.mjs:10, carried verbatim in QUALITY_STATES), so
+        # an undeclared state is refused here rather than reaching a recording that validate_recording
+        # would reject (measurement_exchange.py:199) — the writer and the contract must not disagree.
+        require(quality in QUALITY_STATES, "unknown quality state: " + str(quality)
+                + "; the frontend admits " + ", ".join(QUALITY_STATES), constraint="quality-states")
         require(timestamp_clock_domain in {row["definition"]["clockDomain"]
                                            for row in self._catalog},
                 "unknown clock domain")

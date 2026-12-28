@@ -18,7 +18,7 @@ import unittest
 from engineering.services.measurement_evidence import MeasurementRejection
 from engineering.services.measurement_metrics import (METHOD, STUDIO_METHOD, aggregate,
                                                       cadence, delta_series, require_comparable)
-from engineering.services.measurement_streams import SignalStream, signal_key
+from engineering.services.measurement_streams import QUALITY_STATES, SignalStream, signal_key
 
 IDENTITY = {"version": 1, "workspaceId": "ws.zarc-lab", "projectId": "prj.p01",
             "sessionGeneration": 0, "sessionId": "ses.virtual-1",
@@ -67,8 +67,14 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual(result["acceptance"], "NOT RUN")
 
     def test_all_eight_quality_states_are_counted(self):
-        target, key = filled([(1, 1), ("missing", None), (2, 2), ("stale", None)])
+        # ``filled`` reads a tuple as ``(quality, payload)`` (test_measurement_metrics.py:41), and the
+        # assertions below ask for two valid samples, so the valid entries state the quality they
+        # mean. The bare ``1``/``2`` first elements were values in a quality slot: they asked the
+        # stream to ingest an undeclared quality, which is now refused at ingest.
+        target, key = filled([("valid", 1), ("missing", None), ("valid", 2), ("stale", None)])
         counts = aggregate(target.series(key))["quality_counts"]
+        # The count alone would pass for any eight keys; the census is the frontend's closed set.
+        self.assertEqual(tuple(counts), QUALITY_STATES)
         self.assertEqual(len(counts), 8)
         self.assertEqual(counts["valid"], 2)
         self.assertEqual(counts["missing"], 1)

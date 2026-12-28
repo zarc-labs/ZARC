@@ -103,6 +103,26 @@ class IngestTests(unittest.TestCase):
                                          quality=quality, value=None)
             self.assertIsNone(event["payload"]["value"])
 
+    def test_an_undeclared_quality_state_is_refused_at_ingest(self):
+        # ``lab/measurement.mjs:10`` is carried verbatim as a CLOSED set, and the exchange contract
+        # refuses any state outside it (measurement_exchange.py:199). Before the ingest guard landed,
+        # ``append_signal`` admitted a made-up state and handed the caller a recording that its own
+        # ``validate_recording`` rejected, and a non-string state escaped as TypeError instead of a
+        # refusal. ``append_observed_event`` already refused it, so the gap was an omission.
+        target = stream()
+        for quality in ("measured", "QUALIFIED", "", None, 1, True):
+            with self.subTest(quality=quality):
+                with self.assertRaisesRegex(ValueError, "unknown quality state"):
+                    target.append_signal(signal_key_value=PWM_KEY,
+                                         timestamp_clock_domain="sim.elapsed", timestamp_ms=10,
+                                         quality=quality, value=None)
+        # The guard is about the state, not the value: a well-formed sample cannot smuggle one in.
+        with self.assertRaisesRegex(ValueError, "unknown quality state"):
+            target.append_signal(signal_key_value=PWM_KEY, timestamp_clock_domain="sim.elapsed",
+                                 timestamp_ms=10, quality="measured", value=1)
+        # And nothing was retained by the refusals above.
+        self.assertEqual(target.as_recording()["events"], [])
+
     def test_declared_range_is_enforced_not_clamped(self):
         with self.assertRaisesRegex(ValueError, "above the declared range"):
             stream().append_signal(signal_key_value=PWM_KEY, timestamp_clock_domain="sim.elapsed",
