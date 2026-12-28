@@ -657,7 +657,7 @@
       "harness": [
         {
           "path": "docs/governance/oaif6-interop-capability-ledger-2026-12-28.json",
-          "anchor": "rows",
+          "anchor": "87",
           "note": "merged interop ledger carries 50 graded rows with evidence_tier and a tier_ceiling_law; this register points at it rather than duplicating it"
         }
       ],

@@ -177,7 +177,7 @@ def _resolve_citation(citation: object) -> tuple[str, int] | None:
     return match.group("path"), int(match.group("line"))
 
 
-def check_citation(root: Path, citation: object, *, require_tokens: bool = False) -> str | None:
+def check_citation(root: Path, citation: object) -> str | None:
     """Check that a ``path:line`` citation recorded in a register still resolves.
 
     Only the file and the line are required to exist and carry content. The prose a row hangs off a
@@ -185,7 +185,6 @@ def check_citation(root: Path, citation: object, *, require_tokens: bool = False
     and that explanation is not a string in the workflow. The exact-command assertions live in
     ``check_step``, where the register quotes the command in its own field.
     """
-    del require_tokens  # kept in the signature so callers say what they mean
     resolved = _resolve_citation(citation)
     if resolved is None:
         return f"{citation!r} is not a path:line citation"
@@ -306,7 +305,7 @@ def bind_performance(document: object, root: Path = ROOT) -> list[str]:
                                 f"{row['evidence_tier']}")
         citation = row["hosted_command"]
         if citation is not None:
-            finding = check_citation(root, citation, require_tokens=True)
+            finding = check_citation(root, citation)
             if finding:
                 findings.append(f"{label}: {finding}")
             hosted_count += 1
@@ -323,12 +322,12 @@ def bind_performance(document: object, root: Path = ROOT) -> list[str]:
             findings.append("discovery_root must carry citation and text")
         else:
             findings += [f"discovery_root: {f}"
-                         for f in _check_step(root, root_step, "discovery_root")]
+                         for f in check_step(root, root_step, "discovery_root")]
         for step in wiring["named_in_workflows"]:
             if not isinstance(step, dict) or set(step) != {"citation", "text", "note"}:
                 findings.append("every named_in_workflows entry must carry citation, text and note")
                 continue
-            findings += [f"named_in_workflows: {f}" for f in _check_step(root, step, step["citation"])]
+            findings += [f"named_in_workflows: {f}" for f in check_step(root, step, step["citation"])]
         for name in wiring["not_named_anywhere"]:
             needle = str(name)
             hits = sorted(str(path.relative_to(root).as_posix())
@@ -444,10 +443,22 @@ def bind_numerical(document: object, root: Path = ROOT) -> list[str]:
         if row.get("harness") != "NOT_REDERIVED" and not isinstance(row.get("harness"), str):
             findings.append(f"{label}: harness must be a path string")
         anchor = row["harness_anchor"]
-        if isinstance(row.get("harness"), str) and "/" in row["harness"]:
-            finding = check_anchor(root, row["harness"], anchor)
-            if finding:
-                findings.append(f"{label}: {finding}")
+        subject = row.get("harness")
+        if not isinstance(subject, str):
+            findings.append(f"{label}: harness must be a path string")
+        elif "/" in subject:
+            if anchor == "PATH_ONLY":
+                # An explicit state, not an escape hatch: the lane confirmed the file exists and
+                # declined to read it, so it must not also assert a line it never looked at.
+                if row["grade"] != "UNKNOWN_NOT_PROBED":
+                    findings.append(f"{label}: PATH_ONLY anchors are reserved for "
+                                    "UNKNOWN_NOT_PROBED rows")
+                if not (root / subject).is_file():
+                    findings.append(f"{label}: cited path {subject} is absent")
+            else:
+                finding = check_anchor(root, subject, anchor)
+                if finding:
+                    findings.append(f"{label}: {finding}")
         if row["grade"] == "D_SELF_CONSISTENCY":
             defect = row.get("defect")
             if not isinstance(defect, dict) or "path" not in defect or "id" not in defect:
@@ -455,7 +466,7 @@ def bind_numerical(document: object, root: Path = ROOT) -> list[str]:
                                 "named defect carrying a path:line")
             else:
                 citation = defect["path"]
-                finding = check_citation(root, citation, require_tokens=False)
+                finding = check_citation(root, citation)
                 if finding:
                     findings.append(f"{label}: defect {finding}")
         counts[row["grade"]] = counts.get(row["grade"], 0) + 1
