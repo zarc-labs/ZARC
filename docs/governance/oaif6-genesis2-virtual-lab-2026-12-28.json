@@ -18,8 +18,10 @@
       "55651f07 three dedicated suites: surface map, snapshot, B03 caller (108 tests)",
       "bc48983a SURFACE_STATE coverage + physical inventory out of scope + dead regexes removed",
       "3aacf84e this record",
-      "02bfd0a0 findings re-anchored to post-edit line numbers"
+      "02bfd0a0 findings re-anchored to post-edit line numbers",
+      "6d487720 commit list and changed-path census added for merge traceability"
     ],
+    "lane_commit_range_note": "Enumerated up to 6d487720; any later commit on this branch is wording-only (this list cannot cite its own committing SHA). The authoritative census is `git log --format=%h 25f245e4..feat/e6c-genesis2-2026-12-28`.",
     "changed_files": [
       "docs/governance/oaif6-genesis2-virtual-lab-2026-12-28.json",
       "simulation/lab-suite-gating.json",
@@ -225,7 +227,7 @@
       },
       {
         "asset": "review register",
-        "obligation": "re-derive: the commits this lane lands on feat/e6c-genesis2-2026-12-28 (7 as of this record) need human review entries; review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement",
+        "obligation": "re-derive: every commit on feat/e6c-genesis2-2026-12-28 off 25f245e4 needs a human review entry (see authority.lane_commits and its range note); review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement",
         "owner": "orchestrator",
         "status": "NOT RECORDED"
       },
