@@ -1,0 +1,260 @@
+{
+  "schema": "zarc.oaif6-genesis2-virtual-lab/1",
+  "recorded": "2026-12-28",
+  "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+  "review_status": "NOT_RECORDED",
+  "status": "CANDIDATE_INTEGRATION",
+  "title": "Genesis2 lane: disposition of the virtual-lab surface map and the scenario snapshot, plus the B03 composition-gate correction",
+  "purpose": "Record what the two modules left uncommitted by the first genesis lane actually assert, which of their claims measurement supported and which it contradicted, the per-module disposition (finish / decline / partial) and its consumer, and the corrected gating state of simulation/renode/distributed-composition.robot. The record exists because 'never land dead code' is only auditable if the reachability argument and the over-claims are written down next to the code.",
+  "authority": {
+    "note": "Expected values in the two suites come from the pinned schema, the committed records, the governance benchmark register, the vendored Edition 6 contract, well-known SHA-256 vectors and the mandate's own four-class / four-axis law - never read back out of the modules under test (WP13).",
+    "mandate": "campaign file C:/workspace/zonal-lab/oaif6-complete-2026-12-28/SHARED.md (scope boundary: virtual and synthetic only; real actuation outside the mandate) and LEDGER.md residue item 3",
+    "base_commit": "25f245e4cbcd70e2e08b55cc5ce97665622c3e48",
+    "lane_branch": "feat/e6c-genesis2-2026-12-28",
+    "prior_lane_work_left_untouched": "commit c906e4ac (genesis_journey.py, genesis_topology_identity.py, three recorded fixtures, two suites) - adopted as-is; no test written here contradicted it, so it was not edited"
+  },
+  "method": {
+    "validation_ceiling": "PARSE ONLY. ast.parse on every file touched; no module imported, no test run, no generator, no --check gate, no build. This is the ceiling SHARED.md sets for the whole wave.",
+    "measured": "read from bytes or source text in this checkout at the base commit (path:line given per row)",
+    "inherited": "taken from a committed record, a workflow file, or a CI/campaign statement that this lane did not itself execute",
+    "consequence": "nothing in this record states that a test passed, that Renode ran, or that a scenario executed; those tokens remain NOT RUN on purpose"
+  },
+  "dispositions": [
+    {
+      "module": "src/engineering/simulation/virtual_lab_surface.py",
+      "disposition": "FINISH",
+      "lines_after_adoption": 653,
+      "test_blob_sha256_prefix": "ffcfb6beb5b0b2e2",
+      "consumer": "simulation/virtual-lab/surface_report.py (calls surface_record, claim_class_evidence, refusal_kinds via scenario_snapshot, refuse_hardware_claim); src/engineering/simulation/scenario_snapshot.py imports CLAIM_CLASSES, MAX_FILE_BYTES, SURFACES, SurfaceRefusal, HardwareClaimRefusal, digest, refuse_hardware_claim",
+      "test_suite": "tests/test_virtual_lab_surface.py (479 lines, 41 tests, 8 classes)",
+      "covering_module_searched": "none found; virtual_lab_campaign_verdict.py judges campaign results, model-scope.json is data, genesis_topology_identity.py covers the Genesis six-node identity surface only",
+      "declined_piece": "none for this module; dead vocabulary (PIN, HEX64) was removed rather than kept for possible future use"
+    },
+    {
+      "module": "src/engineering/simulation/scenario_snapshot.py",
+      "disposition": "FINISH WITH ONE DECLARATION DECLINED",
+      "lines_after_adoption": 577,
+      "test_blob_sha256_prefix": "e2ec65a34ab71231",
+      "consumer": "simulation/virtual-lab/surface_report.py (--scenario, --snapshot-document, --compare, --draft; its except clause uses refusal_kinds())",
+      "test_suite": "tests/test_scenario_snapshot.py (598 lines, 55 tests, 9 classes, including ConsumerReachabilityTests that loads the consumer by path and pins the wiring)",
+      "declined_piece": "the RefusalKinds class body was declined as inert scaffolding (zero referencers, no behaviour) and replaced by the callable refusal_kinds(), which the consumer's except clause actually calls. The declaration survived because the callers of its two members did; the container did not.",
+      "why_not_declined_wholesale": "Z-WP07 'compare two runs' has no other home: p01_replay.py replays one capture and cross_provider.py compares live provider sessions, not records"
+    },
+    {
+      "module": "simulation/virtual-lab/surface_report.py",
+      "disposition": "AUTHORED (new consumer; the condition of the FINISH verdicts)",
+      "lines": 155,
+      "test_blob_sha256_prefix": "6af783a8b0a1e399",
+      "hosted_invocation": "NOT WIRED - .github/** is orchestrator-owned and this lane is barred from editing it. Reported as an obligation, not silently added.",
+      "honest_reachability_statement": "production referrer = this entry point; until a workflow calls it, the modules are reachable from a real consumer but not from a hosted job"
+    }
+  ],
+  "measured_baseline": {
+    "scenario_snapshot": [
+      {
+        "claim": "33 NOT RUN tokens plus NOT_AUTHORIZED / NOT_GRANTED; nothing is executed or persisted by the module",
+        "status": "measured",
+        "evidence": "token census over the file; run_record_template sets operations_state, terminal_result, provider_health, display_state all to NOT RUN; merge_draft writes nothing"
+      },
+      {
+        "claim": "an executed claim cannot be anchored at this revision",
+        "status": "measured",
+        "evidence": "simulation/evidence-claims.json retention_summary.in_tree_artifact_bindings = 0, 2 bindings, 0 reproducible_in_tree, 0 with artifact_digests; _validate_run_record requires reproducible_in_tree is True AND artifact_digests for claim_class == executed, so that branch is unreachable-by-design"
+      },
+      {
+        "claim": "vocabulary equals the pinned scenario schema",
+        "status": "measured",
+        "evidence": "CATEGORIES == category enum, REQUIRED_SCENARIO_FIELDS == required list, SCENARIO_ID == id.pattern in simulation/virtual-lab/scenarios/scenario-schema.json"
+      }
+    ],
+    "virtual_lab_surface": [
+      {
+        "claim": "all 13 SURFACES paths exist",
+        "status": "measured",
+        "evidence": "listed with sizes; the only path these modules named that did not exist was tests/test_virtual_lab_surface.py itself (see overclaims_corrected)"
+      },
+      {
+        "claim": "21 scenario files, DEFINED x19 and IMPLEMENTED x2, all 21 with empty evidence",
+        "status": "measured",
+        "evidence": "census over simulation/virtual-lab/scenarios/*.json"
+      },
+      {
+        "claim": "zero ESTABLISHED capabilities, so capability_records emits zero modeled rows",
+        "status": "measured",
+        "evidence": "inventory/capabilities.json: 9 capabilities, statuses {CANDIDATE, NOT ESTABLISHED, PARTIAL, UNVERIFIED}"
+      },
+      {
+        "claim": "4 OS profiles, all IMPLEMENTED NOT RUN",
+        "status": "measured",
+        "evidence": "os-profiles/profiles.json"
+      },
+      {
+        "claim": "provider families cite real benchmark rows",
+        "status": "measured",
+        "evidence": "docs/governance/master-task-register.csv: 30 BEN-0 rows, ZL-ST-TASK-BEN-001 = 'Benchmark Vector CANoe.' BLOCKED/IN_PROGRESS in PHASE 3; all 11 proprietary names present"
+      },
+      {
+        "claim": "CLAIM_CLASSES is byte-identical on both halves of the lane",
+        "status": "measured",
+        "evidence": "genesis_topology_identity.py:59 vs virtual_lab_surface.py:47; now pinned by tests/test_virtual_lab_surface.py"
+      },
+      {
+        "claim": "the B03 composition leg passes on the runner",
+        "status": "inherited",
+        "evidence": "recorded in simulation/lab-suite-gating.json and the workflow; this lane never ran Renode and does not claim a result"
+      }
+    ]
+  },
+  "overclaims_corrected": [
+    {
+      "path_line": "src/engineering/simulation/virtual_lab_surface.py:44-46 and :578-579 (pre-fix :551-553)",
+      "severity": "high",
+      "finding": "the module cited tests/test_virtual_lab_surface.py as asserting the Genesis-side claim-class drift guard and as injecting a hardware sentence into a model limit; that file did not exist. Fabricated-evidence shape regardless of intent.",
+      "correction": "the suite was authored under exactly that name and does both things (VocabularyTests.test_claim_classes_do_not_drift_from_the_lane_genesis_half; HardwareClaimGuardTests surface-record injection)"
+    },
+    {
+      "path_line": "src/engineering/simulation/scenario_snapshot.py compare_runs claim-class guard (old :448)",
+      "severity": "high",
+      "finding": "before != 'executed' OR after != 'executed' is fail-open: it refused only when both runs claimed executed. The guard the mandate depends on let a one-sided unbound executed claim through.",
+      "correction": "now AND, and the shape is pinned structurally by an ast test that fails if the operator ever regresses (CompareSnapshotsTests / RunRecordTests guard pin)"
+    },
+    {
+      "path_line": "src/engineering/simulation/scenario_snapshot.py create_scenario (old :240-252)",
+      "severity": "high",
+      "finding": "required ZARC-[A-Z]+-\\d{4,6} while all 31 distinct citations across the 21 committed scenarios are 3-digit, and the pinned schema imposes no citation pattern at all. The creation path refused 100% of real estate input, i.e. it could never be used.",
+      "correction": "requirement_authority() checks membership in docs/requirements/requirements.csv (ID) and docs/requirements/clauses.csv (Clause_ID), refuses a missing/symlinked/over-large/empty register, and records the register digests in the returned provenance; merge_draft applies the same check. Module docstring corrected: the schema enforces no citation dialect."
+    },
+    {
+      "path_line": "src/engineering/simulation/virtual_lab_surface.py claim_class_evidence",
+      "severity": "medium",
+      "finding": "returned blended_with_other_classes: False and separation_enforced: True unconditionally - a claim of enforcement the function never checked.",
+      "correction": "both flags computed; blend paths listed. Measured over the real record: 0 blends, so separation_enforced reads True by observation, not by assertion."
+    },
+    {
+      "path_line": "src/engineering/simulation/virtual_lab_surface.py refuse_hardware_claim",
+      "severity": "medium",
+      "finding": "scanned dict values but not keys, so {\"runs on real hardware\": true} passed the guard.",
+      "correction": "keys are scanned too. Before strengthening, all pass-through JSON sources, module literals and dict keys were probed against the 9 patterns: 0 hits, so the stricter guard turns no truthful report into a refusal (positive control kept in HardwareClaimGuardTests)."
+    },
+    {
+      "path_line": "src/engineering/simulation/scenario_snapshot.py toolchain_pins",
+      "severity": "medium",
+      "finding": "docstring promised 'every toolchain identity this revision is willing to name' while reading one workflow; measured: only renode and board are present there, zephyr / zephyr_sdk / buildroot / silkit come back NOT FOUND, and 7 workflow files duplicate the Renode release string.",
+      "correction": "docstring states the measured coverage; single_machine_readable_pin_record is derived from the duplicate census instead of hardcoded False"
+    },
+    {
+      "path_line": "src/engineering/simulation/scenario_snapshot.py parameter_snapshot",
+      "severity": "medium",
+      "finding": "provider and variant were fixed constants inside the digest map, so a different provider was invisible to compare_snapshots - the comparison could silently cross providers while claiming parameter identity.",
+      "correction": "provider_name/variant are validated (RUN_ID.fullmatch, variant in provider.VARIANTS) and included in the digested parameters map; _validate_run_record now refuses a record whose provider or variant its own snapshot does not carry"
+    }
+  ],
+  "record_only_findings": [
+    {
+      "path_line": "src/engineering/simulation/virtual_lab_surface.py run_lifecycle (refusal at :327 pre-edit region)",
+      "finding": "status.upper() not in SCENARIO_RUN_STATUSES is unreachable because the preceding check restricts to SCENARIO_STATUSES, which excludes every run status",
+      "disposition": "left in place; deleting it would remove a belt that costs nothing"
+    },
+    {
+      "path_line": "src/engineering/simulation/virtual_lab_surface.py ID.match",
+      "finding": "prefix-style match on an ^...$-anchored pattern; a trailing-newline value would pass. It validates committed paths, not adversarial input.",
+      "disposition": "recorded, not changed"
+    }
+  ],
+  "actuation_scope": {
+    "rule": "The mandate bars real actuation. Neither module actuates; both name surfaces adjacent to physical equipment, so the boundary is stated in data rather than implied by a path list.",
+    "implementation": "virtual_lab_surface.SURFACE_STATE maps all 13 SURFACES: 8 read, 4 declared-only (ecu_instances, peripheral_models, processor_profiles, lab_gating), and hardware_inventory marked OUT OF SCOPE because physical equipment and actuation are outside the mandate and are described by no record this module produces.",
+    "published": "surface_record carries surface_coverage, an explicit hardware_claim UNAVAILABLE line, and scope 'not a platform, hardware or HIL qualification'; surface_report.py repeats the axes and scope on every output path",
+    "measured": "simulation/virtual-lab/inventory/hardware.json is a PLANNING record (status PLANNING, acceptance NOT RUN, established 0) and is not opened by surface_record - asserted by tests/test_virtual_lab_surface.py SurfaceCoverageTests",
+    "declined_to_implement": "any hardware-in-the-loop, physical-ECU, production-vehicle or real-actuation surface; the disposition is recorded here instead of code"
+  },
+  "b03_composition_gate": {
+    "residue_item": "LEDGER.md Z-WP07 residue item 3: move distributed-composition.robot from DEFERRED to GATED via a caller that emits the B03 BOARD/ELF/EXPECTED preconditions",
+    "premise_found_false": "the caller already existed at the base commit; no workflow change and no new executor were needed",
+    "caller": {
+      "path_line": "src/engineering/simulation/distributed_topology_build.py:79-99 (execute_renode spawns renode-test with --variable ELF=..., --variable BOARD=..., --variable EXPECTED=...)",
+      "status": "measured (source text)"
+    },
+    "hosted_invocation": {
+      "path_line": ".github/workflows/verify-native-core.yml:135-150 (import at :142, execute(..., renode=True) at :150), reached from main-verification.yml:73",
+      "status": "inherited (read from the workflow; this lane ran nothing)"
+    },
+    "robot_contract": "simulation/renode/distributed-composition.robot (9 lines, blob 8ead9657a0e0a2945c42e200dd0261714e381df0) references exactly ${BOARD}, ${ELF}, ${EXPECTED} - the suite file is the oracle for the caller test",
+    "record_correction": "simulation/lab-suite-gating.json: the entry's prior DEFERRED reason was contradicted by the two call sites above; flipped to GATED with gate, executor, admission Z-WP07-B03 2026-12-28 and a basis citing both path:line ranges",
+    "guard": "tests/test_b03_composition_gate_caller.py (181 lines, 12 tests): robot variables equal the caller's emitted variables with a positive control on the three --variable literals, plan-before-emulator ordering, gate file exists, gating record states GATED, the 2026-12-18 M-01 GATED count stays 11, 3 DEFERRED entries remain, every on-disk .robot is listed",
+    "count_pin_respected": "tests/simulation/test_lab_suite_gating.py:70 pins the M-01-admitted GATED count at 11; the new admission token deliberately omits M-01 so the pinned historical census is not silently widened",
+    "not_claimed": "that the leg passes, that Renode is available on the runner, or that any board image exists - verdict remains inherited"
+  },
+  "four_axis_separation": {
+    "axes": [
+      "operations",
+      "terminal_result",
+      "provider_health",
+      "frontend_display_state"
+    ],
+    "rule": "the four are never blended and never collapsed into a verdict",
+    "enforcement": "surface_report.axes() fills operations from the record and leaves terminal_result/provider_health NOT RUN and frontend_display_state NOT RENDERED; run_record_template and compare_runs carry four separate NOT RUN fields; claim_class is a fifth, independent field; surface_record publishes axes_kept_separate; tests in all three suites assert the keys stay distinct and no axis is inferred from another"
+  },
+  "derived_assets_regen_obligation": {
+    "note": "Obligation reported, generators NOT run - the wave publishes derived registers as its last act and a lane must not regenerate them mid-flight.",
+    "assets": [
+      {
+        "asset": "docs/verification/test-command-map.json",
+        "obligation": "re-derive: three new test files under tests/ (test_virtual_lab_surface.py, test_scenario_snapshot.py, test_b03_composition_gate_caller.py) and one new entry-point script (simulation/virtual-lab/surface_report.py) change the command surface",
+        "owner": "orchestrator",
+        "status": "NOT RUN"
+      },
+      {
+        "asset": "review register",
+        "obligation": "re-derive: 5 commits on feat/e6c-genesis2-2026-12-28 need human review entries; review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement",
+        "owner": "orchestrator",
+        "status": "NOT RECORDED"
+      },
+      {
+        "asset": "skip budget",
+        "obligation": "re-derive: 108 new tests, zero skips and zero expected-failures added by this lane (measured by ast census over the three suites)",
+        "owner": "orchestrator",
+        "status": "NOT RUN"
+      },
+      {
+        "asset": "docs/verification automation_surface_pins.py re-pin",
+        "obligation": "re-pin after the lane merges; the pin check refuses a dirty checkout, so it must run against the merged candidate, not this worktree",
+        "owner": "orchestrator",
+        "status": "NOT RUN"
+      },
+      {
+        "asset": ".github/workflows/* (hosted wiring of simulation/virtual-lab/surface_report.py)",
+        "obligation": "reported only; this lane is barred from editing .github/**. A future job must call the entry point or the consumer stays un-hosted and the FINISH verdict remains 'reachable from a real consumer, not from a hosted job'.",
+        "owner": "orchestrator / workflow surface owner",
+        "status": "NOT_AUTHORIZED"
+      }
+    ]
+  },
+  "not_implemented": [
+    {
+      "item": "hosted invocation of simulation/virtual-lab/surface_report.py",
+      "blocker": "SHARED.md forbids this lane from editing .github/**; the wiring is reported above instead of made"
+    },
+    {
+      "item": "executing any of the 108 new tests",
+      "blocker": "parse-only validation ceiling; correctness is by construction and by reading existing suites, CI runs them later"
+    },
+    {
+      "item": "an executed (as opposed to described) virtual-lab run",
+      "blocker": "no provider is invoked by these modules; evidence register shows zero in-tree artifact bindings at this revision"
+    },
+    {
+      "item": "hardware / HIL / physical-deployment surfaces",
+      "blocker": "outside the mandate by design; see actuation_scope"
+    }
+  ],
+  "tokens_kept_failing": [
+    "NOT RUN",
+    "NOT RECORDED",
+    "NOT_GRANTED",
+    "NOT_AUTHORIZED",
+    "OUT OF SCOPE",
+    "NOT RENDERED"
+  ],
+  "summary": "Both modules survive, as FINISH. Their claims measured almost entirely true; six over-claims were corrected in code and pinned by 108 new tests across three suites, and two unreachable-but-harmless guards were recorded instead of removed. Dead code was not landed: the inert RefusalKinds container was declined, two unreferenced regexes were deleted, and the only new module is a consumer that calls both. The B03 residue item's premise was false - the gated caller already existed and is already hosted-invoked - so the work was a truthful record correction plus a regression guard, and the leg's pass/fail verdict is explicitly inherited, not measured."
+}
