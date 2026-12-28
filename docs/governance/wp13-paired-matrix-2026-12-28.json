@@ -37,7 +37,7 @@
       ],
       "limitations": "Edit-minimality and refusal provenance are pinned against the published positive/negative case pairs; the literal Studio application making the edit is outside this repository.",
       "missing_evidence": [
-        "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+        "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back. The host already exists on this side: the ZARC paired-native job checks out both products in one runner, so this row needs an executed step, not new infrastructure. Row stays PARTIAL -- no such step has run."
       ],
       "scenario": "Studio-authored edit -> ZARC -> Studio: only intended semantic changes, stable unrelated content, correct diagnostic provenance",
       "test": [
@@ -230,7 +230,7 @@
       ],
       "limitations": "Zero tolerance by construction (hand-pinned deterministic fixture). Only the ZARC product side of the replay runs here.",
       "missing_evidence": [
-        "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane)."
+        "The Studio product replaying the same declared sequence and time basis and emitting the transcript records ZARC pins (Studio-wp13 lane). Wording corrected 2026-12-28: this suite pins a transcript LIST (tests/test_wp13_session_replay.py:44-49, asserted equal at :61) and contains no digest at all, so the paired artefact is the sequence of records -- naming it a 'transcript digest' invited a Studio lane to hash something ZARC never compares."
       ],
       "scenario": "Synthetic session replay across both products: same declared sequence and time basis, tolerances only where justified",
       "test": [
@@ -298,7 +298,7 @@
       ]
     },
     "l": {
-      "disposition": "PARTIAL",
+      "disposition": "DONE",
       "existing": [
         "tests/local_exchange/test_customer_builds.py:22",
         "tests/test_distribution_packaging.py:422",
@@ -310,10 +310,8 @@
         "src/engineering/cli.py:236",
         "src/engineering/integration/oaif/authority.py:397"
       ],
-      "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory; wheel-content legs are existing tests.",
-      "missing_evidence": [
-        "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
-      ],
+      "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory, and the disconnected limb is decided structurally by test_no_sibling_checkout_is_read (tests/test_oaif5_conformance_corpus.py:141) rather than by a network-disabled runner. The installed-distribution limb is now hosted: the venv's top-level packages are symlinked over src/, so the step compares resolved real paths against site-packages and refuses otherwise -- module.__file__ alone would name the link and pass a broken swap. The smoke-test / smoke does_not_prove cite below is revision-scoped to 6c18769b2 and is superseded by the cd61884f4 citations, not by this file's prose.",
+      "missing_evidence": [],
       "scenario": "Installed distributions and disconnected operation: no implicit source checkout, no undeclared runtime network dependency, no missing resources",
       "test": [
         "tests/test_wp13_export_reimport.py:153",
@@ -335,6 +333,22 @@
           "revision": "6c18769b2",
           "verdict": "failure",
           "does_not_prove": "The wp13 suites are run from the checkout (PYTHONPATH=src), never against the installed wheel, so the installed-distribution half of the row is unproven. Additionally verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint was SKIPPED in this run, and a skipped result is not a pass."
+        },
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "verify-distribution-packaging / Install the certified wheel on the declared Python floor",
+          "run_id": "52239072244",
+          "revision": "cd61884f4",
+          "verdict": "success",
+          "proves": "The seven WP13 paired suites run against the installed distribution rather than the checkout: the step installs the certified wheel into a clean venv (zarc-engineering 4.0.0, Requires-Python >=3.10, interpreter 3.10.22 asserted equal to the declared floor), reports engineering and website resolving under build/floor-venv/lib/python3.10/site-packages after the src/ symlink swap, and exits non-zero if any top-level module resolves outside site-packages. On that basis it prints `Ran 66 tests in 0.819s` / OK with no failure or skip line."
+        },
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint",
+          "run_id": "52239072244",
+          "revision": "cd61884f4",
+          "verdict": "success",
+          "proves": "The packaging job's image step runs and is green, which is the half of this row that a skipped result could not carry: `docker run --rm $IMAGE doctor` returns ok true, source_commit equal to `git rev-parse HEAD` in the job, and zephyr_sdk_version 0.17.2, so the image is built from the revision being certified and its entrypoint executes."
         }
       ]
     }
@@ -525,6 +539,64 @@
       },
       "reason": "The module docstring was corrected today to record that the product entry point landed (it had claimed no product module implements OAIF2-084 and that row g stayed PARTIAL). That edit added 7 lines above every cited line in the file, so nine citations in this register pointed at shifted content -- and row g's tests/test_wp13_evolution_cases.py:140 at a line that is now blank. The matrix gate only checks that the file has at least N lines, so the other eight kept their shape and lied about their target. Retargeted mechanically (nine here, nine evidence cites in the census record), and the gate now pins the target as well as the length.",
       "evidence": "All nine retargeted lines verified against the current file: the eight test-field citations land on a `def test_` line and the implementing cite is non-blank. Measured before the change: 32 of 39 test citations in this register landed on a def test_ line and 7 did not, all 7 inside this one file. Two limbs hold it now -- test_every_test_citation_lands_on_a_test_definition and test_no_other_citation_lands_on_a_blank_line -- and both were mutation-tested on this record: a cite returned to its pre-shift line, a cite moved 3 lines onto real-but-wrong content, and a cite narrowed to a bare path each turn the def limb red while the length-only resolution law reported nothing, and a locator moved onto a blank line turns the blank-line limb red; the unmutated record is green at 15 tests."
+    },
+    {
+      "row": "l",
+      "date": "2026-12-28",
+      "from": "PARTIAL",
+      "to": "DONE",
+      "prior": {
+        "disposition": "PARTIAL",
+        "missing_evidence": [
+          "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
+        ],
+        "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory; wheel-content legs are existing tests."
+      },
+      "reason": "The row's single named gap was a hosted leg that installs the built wheel into a clean environment and runs the WP13 suites against the installed package. That leg now exists and is green at cd61884f4, which is an ancestor of merged main c4c496cfd, so the gap is closed by measurement rather than by prose.",
+      "evidence": "ZARC run 52239072244 (Verify distribution packaging boundary, workflow_dispatch at cd61884f46170b3d77de84588642fa13b37fa7d5) completed with conclusion success and all seven jobs success. Job 161545035913 step 9 is the installed-distribution suite run; its log carries the site-packages swap check and `Ran 66 tests in 0.819s` / OK. The same run's `Build the local lab image and smoke-run its entrypoint` job, which was SKIPPED in run 52214315830, executed and is asserted non-vacuously on source_commit and toolchain version. Ancestry re-measured with `git merge-base --is-ancestor cd61884f4 origin/main` after fetching main, not read from a local ref alone."
+    },
+    {
+      "row": "matrix",
+      "date": "2026-12-28",
+      "from": "hosted_verdict pinned to 6c18769b2 / run 52214315830",
+      "to": "hosted_verdict pinned to c4c496cfd / run 52239899612 with both red legs attributed",
+      "prior": {
+        "merged_main": "6c18769b2",
+        "consolidated_run": "52214315830",
+        "red_legs_at_that_revision": [
+          "smoke-test / smoke",
+          "native-review / Full Python discovery on provisioned host",
+          "verify-architecture / Requirements, traceability and architecture package"
+        ]
+      },
+      "reason": "The record cited the older merged main and its run. Promotion #1740 moved main to c4c496cfd and dispatched a consolidated run at it, so the record's own revision pin went stale -- and the new run is red, which is exactly what this field exists to disclose rather than hide.",
+      "evidence": "Run 52239899612 read on the remote: status in_progress with verify-architecture (job 161546751980) and native-review (job 161546752049) completed/failure; their failing steps are 'Assert the every-file review register describes this tree' and 'Execute full Python discovery'. Staleness measured independently of the run: `git ls-tree -r -l` blob digests at c4c496cfd against the register's 3,119 rows give 2 stale paths, and at this branch tip 4 (the same two plus the matrix record and its gate). Locally, PYTHONPATH=src python -m unittest tests.test_review_register_currency reports 6 failures at this tip. Because the run had not terminated when this note was written, it is described as in flight and is NOT used as verification for any row."
+    },
+    {
+      "row": "j",
+      "date": "2026-12-28",
+      "from": "missing_evidence said 'the same transcript digest'",
+      "to": "the same transcript RECORDS, with the digest wording withdrawn",
+      "prior": {
+        "missing_evidence": [
+          "The Studio product replaying this pinned fixture and emitting the same transcript digest (Studio-wp13 lane)."
+        ]
+      },
+      "reason": "The gap was stated in terms of an artefact the cited ZARC suite does not produce. A lane told to 'emit the same transcript digest' would implement a hash and still not satisfy the paired scenario, or would declare the row closed on a comparison nobody on the ZARC side performs.",
+      "evidence": "grep for 'digest' and 'sha256' in tests/test_wp13_session_replay.py returns no match; DECLARED_READINGS is the tuple (0,50,100,150) at :44 and DECLINED_TRANSCRIPT is a hand-derived list of dicts at :45-49, compared with assertEqual at :61. Studio does digest its own transcripts (runtime/bridge.mjs :278-281), which is where the wording's shape came from."
+    },
+    {
+      "row": "b",
+      "date": "2026-12-28",
+      "from": "missing_evidence attributed the gap to 'Studio-wp13 + integration'",
+      "to": "the same gap, still open, with its host named as this repo's paired-native job",
+      "reason": "Not a promotion -- the disposition stays PARTIAL. The attribution read as though the paired run needed new Studio-side infrastructure. Measured, ZARC's verify-studio-paired-native job already holds both trees and both runtimes, so the work owed is a step in an existing leg; naming the host here stops the next implementer from building a second cross-repo checkout path or waiting on a Studio lane that cannot run this alone.",
+      "evidence": ".github/workflows/verify-studio-paired-native.yml: on [workflow_call, workflow_dispatch] at :3; job studio-native checks this repo out at path zarc with fetch-depth 0 (:14-17), reads studio_commit from zarc/.github/zarc-studio-pin.json (:25) and checks out zarc-labs/ZARC-Studio at that ref to path studio (:33-38), then sets up Node 22 (:52-54) and Python 3.12 (:77-78), and asserts the pin with .github/scripts/verify-studio-pin.sh (:58).",
+      "prior": {
+        "missing_evidence": [
+          "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+        ]
+      }
     }
   ],
   "mandate": "governing mandate section 7, WP13",
@@ -578,21 +650,21 @@
       "e": "ZARC DONE (the mandatory-extension refusal and opaque-payload survival are product behaviours with executed tests here); Studio PARTIAL (it admits a declaration whose required_extensions it cannot admit -- docs/interop/wp13-paired-matrix.md:52 -- and turns red when that refusal lands).",
       "f": "ZARC DONE (endpoint ordering and float-grid widening are decided by the product here); Studio PARTIAL (reports type_resolution NOT_PERFORMED_IN_STUDIO -- the released grammar assigns that decision to oaif/contract.py and oaif/value.py).",
       "h": "ZARC DONE (binding_disposition plus the contract-pin leg separate the published pair); Studio PARTIAL (canonicalises and refuses the binding dialect but resolves no binding: NOT_PERFORMED_IN_STUDIO).",
-      "k": "Studio DONE (byte-for-byte restore and repeat-import identity are asserted in tests/wp13-paired-product.test.mjs); ZARC PARTIAL (that leg's verdict at the merged main SHA is failure, so its green assertions are not a green hosted act)."
+      "k": "Studio DONE (byte-for-byte restore and repeat-import identity are asserted in tests/wp13-paired-product.test.mjs); ZARC PARTIAL (that leg's verdict at the merged main SHA is failure, so its green assertions are not a green hosted act).",
+      "l": "ZARC DONE (a hosted leg installed the certified wheel into a clean venv at the declared Python floor and ran the seven WP13 suites against site-packages, cited at cd61884f4 in run 52239072244); Studio PARTIAL (its own installed-distribution leg is the packaged release artefact under `release-distribution`, and it refuses to satisfy that with a Python suite -- docs/interop/wp13-paired-matrix.md row l: \"a Python suite is not admissible as a WP10 Studio leg\")."
     }
   },
   "vocabulary_note": "missing_evidence is a list of strings in schema revision 2 (2026-12-28): the field was written as a prose string on the four PARTIAL rows and as an empty list on the eight DONE rows, so a consumer could not count gaps without branching on type. Every earlier string is preserved as a single-element list, in order, unchanged in wording.",
   "hosted_verdict": {
     "status": "NOT_YET_GREEN_AT_MERGED_MAIN",
-    "merged_main": "6c18769b2",
-    "consolidated_run": "52214315830",
+    "merged_main": "c4c496cfd",
+    "consolidated_run": "52239899612",
     "red_legs_at_that_revision": [
-      "smoke-test / smoke",
-      "native-review / Full Python discovery on provisioned host",
-      "verify-architecture / Requirements, traceability and architecture package"
+      "verify-architecture / Requirements, traceability and architecture package",
+      "native-review / Full Python discovery on provisioned host"
     ],
     "repaired_at": "963538f5",
     "pull_request": "1726",
-    "note": "Every DONE row below is a statement that the scenario is DECIDED by executed tests in this repository, and each row names its invocation. It is not a claim that a hosted leg is green: at the merged main SHA the three legs above were red, two of them from the causes this repair addresses (a `;`-joined PYTHONPATH that resolves only on Windows, and a surface pin derived from a CRLF working copy). Raising a row to a green claim off a red leg is exactly what this record forbids elsewhere, so the green claim is withheld until a run at the repaired revision completes and is cited here by id."
+    "note": "Every DONE row is a statement that the scenario is DECIDED by executed tests in this repository, and each row names its invocation. It is not a claim that a hosted leg is green. Re-measured at the current merged main c4c496cfd: consolidated run 52239899612 carries these two red legs (90 jobs green at the time of reading, two still running), and both trace to ONE new cause -- the every-file review register still records .github/workflows/verify-distribution-packaging.yml as b6c437fb2defc454b9b77fe0df1f4961a60a9420 and docs/governance/automation-surface-pin-register.json as 6f47eebba5da4ad4fc7ea6f8974b14313bb127cb, while the tree has 085f8e80e6471f3bbb579408208768ab697fddde and 8765eede0d428aac7b88610ddeb7b7be02a6f7d5. The packaging lane re-published the automation-surface register but not this one; verify-architecture fails its register-currency step outright and native-review's full Python discovery executes the same module, so one stale register is two red legs. `repaired_at` 963538f5 / pull_request 1726 continue to name the revision and PR that repaired the two EARLIER causes at 6c18769b2 (a `;`-joined PYTHONPATH that resolves only on Windows, and a surface pin derived from a CRLF working copy); they are NOT a claim about this cause. The re-publish that closes it is the last commit of PR 1741, and its revision cannot be written here before it exists -- the green claim stays withheld until a consolidated run at a revision carrying it completes green and is cited here by id."
   }
 }
