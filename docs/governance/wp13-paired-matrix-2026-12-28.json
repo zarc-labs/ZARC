@@ -298,7 +298,7 @@
       ]
     },
     "l": {
-      "disposition": "PARTIAL",
+      "disposition": "DONE",
       "existing": [
         "tests/local_exchange/test_customer_builds.py:22",
         "tests/test_distribution_packaging.py:422",
@@ -310,10 +310,8 @@
         "src/engineering/cli.py:236",
         "src/engineering/integration/oaif/authority.py:397"
       ],
-      "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory; wheel-content legs are existing tests.",
-      "missing_evidence": [
-        "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
-      ],
+      "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory, and the disconnected limb is decided structurally by test_no_sibling_checkout_is_read (tests/test_oaif5_conformance_corpus.py:141) rather than by a network-disabled runner. The installed-distribution limb is now hosted: the venv's top-level packages are symlinked over src/, so the step compares resolved real paths against site-packages and refuses otherwise -- module.__file__ alone would name the link and pass a broken swap. The smoke-test / smoke does_not_prove cite below is revision-scoped to 6c18769b2 and is superseded by the cd61884f4 citations, not by this file's prose.",
+      "missing_evidence": [],
       "scenario": "Installed distributions and disconnected operation: no implicit source checkout, no undeclared runtime network dependency, no missing resources",
       "test": [
         "tests/test_wp13_export_reimport.py:153",
@@ -335,6 +333,22 @@
           "revision": "6c18769b2",
           "verdict": "failure",
           "does_not_prove": "The wp13 suites are run from the checkout (PYTHONPATH=src), never against the installed wheel, so the installed-distribution half of the row is unproven. Additionally verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint was SKIPPED in this run, and a skipped result is not a pass."
+        },
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "verify-distribution-packaging / Install the certified wheel on the declared Python floor",
+          "run_id": "52239072244",
+          "revision": "cd61884f4",
+          "verdict": "success",
+          "proves": "The seven WP13 paired suites run against the installed distribution rather than the checkout: the step installs the certified wheel into a clean venv (zarc-engineering 4.0.0, Requires-Python >=3.10, interpreter 3.10.22 asserted equal to the declared floor), reports engineering and website resolving under build/floor-venv/lib/python3.10/site-packages after the src/ symlink swap, and exits non-zero if any top-level module resolves outside site-packages. On that basis it prints `Ran 66 tests in 0.819s` / OK with no failure or skip line."
+        },
+        {
+          "repo": "zarc-labs/ZARC",
+          "leg": "verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint",
+          "run_id": "52239072244",
+          "revision": "cd61884f4",
+          "verdict": "success",
+          "proves": "The packaging job's image step runs and is green, which is the half of this row that a skipped result could not carry: `docker run --rm $IMAGE doctor` returns ok true, source_commit equal to `git rev-parse HEAD` in the job, and zephyr_sdk_version 0.17.2, so the image is built from the revision being certified and its entrypoint executes."
         }
       ]
     }
@@ -525,6 +539,21 @@
       },
       "reason": "The module docstring was corrected today to record that the product entry point landed (it had claimed no product module implements OAIF2-084 and that row g stayed PARTIAL). That edit added 7 lines above every cited line in the file, so nine citations in this register pointed at shifted content -- and row g's tests/test_wp13_evolution_cases.py:140 at a line that is now blank. The matrix gate only checks that the file has at least N lines, so the other eight kept their shape and lied about their target. Retargeted mechanically (nine here, nine evidence cites in the census record), and the gate now pins the target as well as the length.",
       "evidence": "All nine retargeted lines verified against the current file: the eight test-field citations land on a `def test_` line and the implementing cite is non-blank. Measured before the change: 32 of 39 test citations in this register landed on a def test_ line and 7 did not, all 7 inside this one file. Two limbs hold it now -- test_every_test_citation_lands_on_a_test_definition and test_no_other_citation_lands_on_a_blank_line -- and both were mutation-tested on this record: a cite returned to its pre-shift line, a cite moved 3 lines onto real-but-wrong content, and a cite narrowed to a bare path each turn the def limb red while the length-only resolution law reported nothing, and a locator moved onto a blank line turns the blank-line limb red; the unmutated record is green at 15 tests."
+    },
+    {
+      "row": "l",
+      "date": "2026-12-28",
+      "from": "PARTIAL",
+      "to": "DONE",
+      "prior": {
+        "disposition": "PARTIAL",
+        "missing_evidence": [
+          "A hosted leg installing the built wheel into a clean environment and running the wp13 suites against the installed package (integration-owned job)."
+        ],
+        "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory; wheel-content legs are existing tests."
+      },
+      "reason": "The row's single named gap was a hosted leg that installs the built wheel into a clean environment and runs the WP13 suites against the installed package. That leg now exists and is green at cd61884f4, which is an ancestor of merged main c4c496cfd, so the gap is closed by measurement rather than by prose.",
+      "evidence": "ZARC run 52239072244 (Verify distribution packaging boundary, workflow_dispatch at cd61884f46170b3d77de84588642fa13b37fa7d5) completed with conclusion success and all seven jobs success. Job 161545035913 step 9 is the installed-distribution suite run; its log carries the site-packages swap check and `Ran 66 tests in 0.819s` / OK. The same run's `Build the local lab image and smoke-run its entrypoint` job, which was SKIPPED in run 52214315830, executed and is asserted non-vacuously on source_commit and toolchain version. Ancestry re-measured with `git merge-base --is-ancestor cd61884f4 origin/main` after fetching main, not read from a local ref alone."
     }
   ],
   "mandate": "governing mandate section 7, WP13",
@@ -578,7 +607,8 @@
       "e": "ZARC DONE (the mandatory-extension refusal and opaque-payload survival are product behaviours with executed tests here); Studio PARTIAL (it admits a declaration whose required_extensions it cannot admit -- docs/interop/wp13-paired-matrix.md:52 -- and turns red when that refusal lands).",
       "f": "ZARC DONE (endpoint ordering and float-grid widening are decided by the product here); Studio PARTIAL (reports type_resolution NOT_PERFORMED_IN_STUDIO -- the released grammar assigns that decision to oaif/contract.py and oaif/value.py).",
       "h": "ZARC DONE (binding_disposition plus the contract-pin leg separate the published pair); Studio PARTIAL (canonicalises and refuses the binding dialect but resolves no binding: NOT_PERFORMED_IN_STUDIO).",
-      "k": "Studio DONE (byte-for-byte restore and repeat-import identity are asserted in tests/wp13-paired-product.test.mjs); ZARC PARTIAL (that leg's verdict at the merged main SHA is failure, so its green assertions are not a green hosted act)."
+      "k": "Studio DONE (byte-for-byte restore and repeat-import identity are asserted in tests/wp13-paired-product.test.mjs); ZARC PARTIAL (that leg's verdict at the merged main SHA is failure, so its green assertions are not a green hosted act).",
+      "l": "ZARC DONE (a hosted leg installed the certified wheel into a clean venv at the declared Python floor and ran the seven WP13 suites against site-packages, cited at cd61884f4 in run 52239072244); Studio PARTIAL (its own installed-distribution leg is the packaged release artefact under `release-distribution`, and it refuses to satisfy that with a Python suite -- docs/interop/wp13-paired-matrix.md row l: \"a Python suite is not admissible as a WP10 Studio leg\")."
     }
   },
   "vocabulary_note": "missing_evidence is a list of strings in schema revision 2 (2026-12-28): the field was written as a prose string on the four PARTIAL rows and as an empty list on the eight DONE rows, so a consumer could not count gaps without branching on type. Every earlier string is preserved as a single-element list, in order, unchanged in wording.",
