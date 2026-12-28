@@ -5,7 +5,7 @@ import select
 import struct
 from time import monotonic
 
-from .service_ipc import MAX_FRAME, decode, encode, Registry
+from .service_ipc import MAX_FRAME, decode, encode, Registry, IncarnationEndpoint, IncarnationClient
 
 TIMEOUT = 2
 
@@ -178,3 +178,64 @@ def guarded_exchange(peripheral, driver_api):
     with port:
         payload = exchange()
     return {'payload': payload, 'release': port.last_report}
+
+
+class PrivateUartAdapter(IncarnationClient):
+    """Bounded service exchange over a newly allocated private POSIX PTY.
+
+    The provider and the client use the same framing as other service
+    bindings; no physical serial port or console is opened.
+    """
+    def __init__(self):
+        super().__init__()
+        import tty
+        self._master, self._slave = os.openpty()
+        try:
+            tty.setraw(self._slave)
+            os.set_blocking(self._master, False)
+            os.set_blocking(self._slave, False)
+        except BaseException:
+            self.close()
+            raise
+        self._endpoint = IncarnationEndpoint()
+
+    def close(self):
+        for name in ("_slave", "_master"):
+            fd = getattr(self, name, None)
+            if fd is not None:
+                setattr(self, name, None)
+                os.close(fd)
+        self.epoch = self.incarnation = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def _exchange(self, request):
+        if self._master is None or self._slave is None:
+            raise RuntimeError("private UART link has been closed")
+        deadline = monotonic() + TIMEOUT
+        from concurrent.futures import ThreadPoolExecutor
+
+        def peer():
+            try:
+                result = self._endpoint.run(receive(self._slave, deadline))
+            except (ValueError, UnicodeError, RecursionError):
+                result = self._endpoint.refuse()
+            transfer(self._slave, encode(result), deadline)
+
+        try:
+            raw = encode(request)
+            # A PTY buffer may be smaller than the selected maximum frame.
+            # Read and write concurrently within the same absolute deadline.
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                future = pool.submit(peer)
+                transfer(self._master, raw, deadline)
+                result = receive(self._master, deadline)
+                future.result()
+                return result
+        except BaseException:
+            self.close()
+            raise

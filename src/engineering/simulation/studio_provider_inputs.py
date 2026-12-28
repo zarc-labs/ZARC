@@ -144,6 +144,31 @@ def decode_dbc(messages, identifier, payload):
     return values
 
 
+def encode_dbc(messages, identifier, values):
+    """Construct an offline payload from the admitted unscaled integer DBC subset.
+
+    Unallocated bits are zero; no socket, bus, actuator or transmission
+    authority is granted by this conversion.
+    """
+    if type(identifier) is not int or identifier not in messages or type(values) is not dict:
+        raise ValueError("unallocated DBC signal values")
+    message = messages[identifier]
+    if set(values) != set(message["signals"]):
+        raise ValueError("DBC signal inventory mismatch")
+    data = 0
+    for name, signal in message["signals"].items():
+        value = values[name]
+        if type(value) is not int or not signal["minimum"] <= value <= signal["maximum"]:
+            raise ValueError("DBC signal value outside allocated range")
+        bits = signal_bits(signal["start"], signal["width"],
+                           signal.get("little_endian", True), message["size"])
+        raw = value & ((1 << signal["width"]) - 1)
+        for index, bit in enumerate(bits):
+            data |= ((raw >> index) & 1) << bit
+    return data.to_bytes(message["size"], "little")
+
+
+
 def native_lin():
     import os
     import tty

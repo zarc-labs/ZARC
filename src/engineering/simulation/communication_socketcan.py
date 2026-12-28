@@ -113,3 +113,55 @@ def exchange(*, observer=None):
                           'scope': 'DEDICATED_LINUX_VCAN_FIXTURE'})
     return {'transport': 'LINUX_VCAN', 'observations': observations,
             'physical_timing': 'NOT ASSERTED', 'acceptance': 'NOT RUN'}
+
+
+def encode_fd_data(identifier, payload, *, extended=False, brs=False, esi=False):
+    """Selected CAN FD data-frame ABI with explicit BRS/ESI metadata."""
+    if (type(identifier) is not int or any(type(flag) is not bool
+            for flag in (extended, brs, esi))):
+        raise ValueError("CAN FD: invalid identifier or flag type")
+    if not 0 <= identifier <= (0x1fffffff if extended else 0x7ff):
+        raise ValueError("CAN FD: identifier outside selected format")
+    if type(payload) is not bytes or len(payload) not in FD_LENGTHS:
+        raise ValueError("CAN FD: unsupported payload length")
+    flags = 4 | int(brs) | (int(esi) << 1)
+    return FD.pack(identifier | (0x80000000 if extended else 0), len(payload), flags, payload)
+
+
+def decode_fd_data(frame):
+    """Return identifier, extended, BRS, ESI and payload; no physical claim."""
+    if type(frame) is not bytes or len(frame) != FD.size:
+        raise ValueError("CAN FD: expected one 72-byte SocketCAN frame")
+    identifier, size, flags, payload = FD.unpack(frame)
+    if identifier & 0x60000000 or size not in FD_LENGTHS or flags & ~7:
+        raise ValueError("CAN FD: unsupported identifier, length or flags")
+    extended = bool(identifier & 0x80000000)
+    value = identifier & 0x1fffffff
+    if not extended and value > 0x7ff:
+        raise ValueError("CAN FD: standard identifier outside 11 bits")
+    return value, extended, bool(flags & 1), bool(flags & 2), payload[:size]
+
+
+def encode_classical_data(identifier, payload, *, extended=False):
+    """Selected standard/extended data-frame profile; no RTR or error frames."""
+    if type(extended) is not bool or type(identifier) is not int:
+        raise ValueError("CAN: integer identifier and boolean format required")
+    if not 0 <= identifier <= (0x1fffffff if extended else 0x7ff):
+        raise ValueError("CAN: identifier outside selected frame format")
+    if type(payload) is not bytes or len(payload) > 8:
+        raise ValueError("CAN: data payload must contain at most 8 bytes")
+    return CLASSIC.pack(identifier | (0x80000000 if extended else 0), len(payload), payload)
+
+
+def decode_classical_data(frame):
+    """Return identifier, format and payload from one Linux data frame."""
+    if type(frame) is not bytes or len(frame) != CLASSIC.size:
+        raise ValueError("CAN: expected one 16-byte SocketCAN frame")
+    identifier, size, payload = CLASSIC.unpack(frame)
+    if identifier & 0x60000000 or size > 8:
+        raise ValueError("CAN: remote, error or oversized data frame unsupported")
+    extended = bool(identifier & 0x80000000)
+    value = identifier & 0x1fffffff
+    if not extended and value > 0x7ff:
+        raise ValueError("CAN: standard identifier outside 11 bits")
+    return value, extended, payload[:size]

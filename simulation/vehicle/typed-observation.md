@@ -93,3 +93,17 @@ Local optional runtime versions: protobuf 7.37.1 and jsonschema 4.26.0. No new
 mandatory dependency or dependency admission decision. No independent product
 conformance, transport integration, physical tests or acceptance is claimed.
 The generated descriptor is a host binding, not protoc-generated native code.
+
+## CSV host table exchange
+
+The selected host observation table uses the existing eight fields in contract
+order, one header, 1–256 data rows, ASCII within UTF-8, and a 64 KiB limit.
+`typed_observation.export_csv` emits CRLF-separated records; 
+`typed_observation.import_csv` reads conventional CSV quoting and exact field
+names, validates every row against the existing typed observation contract, and
+rejects missing provenance, invalid numbers, unsupported fields and oversized
+tables. This is a read-only host exchange projection, not a native transport,
+an actuation authority, or a full CSV dialect claim. The typed observation test
+suite exercises exchange through Python's CSV reader and writer, independent
+of the ZARC projection logic. Independent organization and physical acceptance
+remain NOT RUN.

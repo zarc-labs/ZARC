@@ -31,6 +31,7 @@ always a string. No third-party imports.
 from __future__ import annotations
 
 import re
+import json
 
 MAX_BYTES = 1_048_576
 MAX_DEPTH = 48
@@ -522,3 +523,62 @@ def load_yaml(data: bytes | str) -> dict[str, object]:
     if not isinstance(value, dict):
         fail("source", "top-level document must be an object")
     return value
+
+
+def dump_yaml(value: object) -> bytes:
+    """Emit deterministic JSON-compatible YAML for the admitted scalar/tree subset."""
+    tokens: list[bytes] = []
+    size = 0
+    cursor = _Cursor()
+
+    def emit(token: str) -> None:
+        nonlocal size
+        try:
+            raw = token.encode("utf-8", errors="strict")
+        except UnicodeError:
+            fail("source", "invalid Unicode surrogate")
+        size += len(raw)
+        if size > MAX_BYTES:
+            fail("source", "file exceeds 1 MiB")
+        tokens.append(raw)
+
+    def visit(item: object, depth: int) -> None:
+        cursor.counted(depth)
+        if item is None or type(item) is bool:
+            emit(json.dumps(item))
+        elif type(item) is int:
+            if abs(item) > SAFE_INT:
+                fail("source", "integer token exceeds interoperable range")
+            emit(str(item))
+        elif type(item) is str:
+            if len(item) > MAX_BYTES:
+                fail("source", "file exceeds 1 MiB")
+            emit(json.dumps(item, ensure_ascii=False))
+        elif type(item) is list:
+            emit("[")
+            for index, child in enumerate(item):
+                if index:
+                    emit(",")
+                visit(child, depth + 1)
+            emit("]")
+        elif type(item) is dict:
+            if any(type(key) is not str for key in item):
+                fail("source", "mapping keys must be strings")
+            emit("{")
+            for index, key in enumerate(sorted(item)):
+                if index:
+                    emit(",")
+                visit(key, depth + 1)
+                emit(": ")
+                visit(item[key], depth + 1)
+            emit("}")
+        else:
+            fail("source", "unsupported YAML value")
+
+    visit(value, 1)
+    emit("\n")
+    raw = b"".join(tokens)
+    # The reader is the final authority for the admitted dialect.
+    if parse_yaml(raw) != value:
+        fail("source", "YAML round trip changed the value")
+    return raw

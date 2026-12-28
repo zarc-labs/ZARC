@@ -3,12 +3,20 @@
 import importlib.util
 import shutil
 import unittest
-from engineering.simulation.fmi_execution import run_fmi_fixture, run_ssp_fixture
+from engineering.simulation.fmi_execution import run_fmi_fixture, run_ssp_fixture, review_fmi_samples
 
 AVAILABLE = bool(shutil.which("omc") and importlib.util.find_spec("fmpy"))
 
 
 class FmiExecutionTests(unittest.TestCase):
+    def test_all_communication_points(self):
+        points = [{"time": i / 10, "y": i / 5} for i in range(11)]
+        self.assertEqual(review_fmi_samples(points)["sample_count"], 11)
+        for bad in (points[:-1], [*points[:4], {"time": .4, "y": 123}, *points[5:]],
+                    [*points[:4], {"time": .4, "y": float("nan")}, *points[5:]]):
+            with self.assertRaises(ValueError):
+                review_fmi_samples(bad)
+
     def test_version_refusal(self):
         with self.assertRaises(ValueError):
             run_fmi_fixture("1.0")

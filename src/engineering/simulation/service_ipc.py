@@ -233,8 +233,31 @@ class IncarnationEndpoint:
             return self.refuse()
 
 
+def _private_unix_path(path, *, existing):
+    """Require a private caller-owned local namespace and avoid symlink endpoints."""
+    import os
+    from pathlib import Path
+    import stat
+
+    path = Path(path)
+    if not path.is_absolute():
+        raise ValueError("Unix socket path must be absolute")
+    parent = path.parent.lstat()
+    if (not stat.S_ISDIR(parent.st_mode) or parent.st_uid != os.getuid()
+            or parent.st_mode & 0o077):
+        raise ValueError("Unix socket directory must be private and caller-owned")
+    if existing:
+        target = path.lstat()
+        if not stat.S_ISSOCK(target.st_mode) or target.st_uid != os.getuid():
+            raise ValueError("Unix socket endpoint must be a caller-owned socket")
+    elif path.exists() or path.is_symlink():
+        raise ValueError("Unix socket endpoint already exists")
+    return str(path)
+
+
 def serve(path, ready, requests):
     """Finite private Unix-socket endpoint; caller owns private directory."""
+    path = _private_unix_path(path, existing=False)
     endpoint = IncarnationEndpoint()
     with socket.socket(socket.AF_UNIX) as listener:
         listener.bind(path)
@@ -322,7 +345,7 @@ class LocalAdapter(IncarnationClient):
     def _exchange(self, request):
         with socket.socket(socket.AF_UNIX) as conn:
             conn.settimeout(3)
-            conn.connect(self.path)
+            conn.connect(_private_unix_path(self.path, existing=True))
             conn.sendall(encode(request))
             return receive(conn)
 
@@ -379,8 +402,123 @@ class GrpcAdapter(IncarnationClient):
     def _exchange(self, request):
         grpc, BytesValue = grpc_dependencies()
         with grpc.insecure_channel(f'127.0.0.1:{self.port}', options=(
-                ('grpc.max_receive_message_length', MAX_FRAME + 16),)) as channel:
+                ('grpc.max_receive_message_length', MAX_FRAME + 16),
+                ('grpc.max_send_message_length', MAX_FRAME + 16),
+                ('grpc.enable_http_proxy', 0))) as channel:
             call = channel.unary_unary(GRPC_METHOD,
                 request_serializer=BytesValue.SerializeToString,
                 response_deserializer=BytesValue.FromString)
-            return decode(call(BytesValue(value=encode(request)[4:]), timeout=3).value)
+            response = decode(call(BytesValue(value=encode(request)[4:]), timeout=3).value)
+            if type(response.get('ok')) is not bool:
+                raise ValueError('invalid gRPC fixture reply status')
+            return response
+
+
+def serve_tcp(ready, stop, port=0):
+    """One bounded local TCP service endpoint; no external interface binding."""
+    endpoint = IncarnationEndpoint()
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", integer(port, 0, 65535)))
+        listener.listen(4)
+        listener.settimeout(0.1)
+        ready.send(listener.getsockname()[1])
+        ready.close()
+        for _ in range(1000):
+            if stop.is_set():
+                return
+            try:
+                conn, address = listener.accept()
+            except socket.timeout:
+                continue
+            with conn:
+                if address[0] != "127.0.0.1":
+                    continue
+                try:
+                    result = endpoint.run(receive(conn))
+                except (ValueError, EOFError, UnicodeError, RecursionError, OSError):
+                    result = endpoint.refuse()
+                try:
+                    conn.sendall(encode(result))
+                except OSError:
+                    pass
+
+
+class TCPAdapter(IncarnationClient):
+    """IPv4 loopback-only, one length-prefixed request per connection."""
+    def __init__(self, port):
+        super().__init__()
+        self.port = integer(port, 1, 65535)
+
+    def _exchange(self, request):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=3) as conn:
+            conn.sendall(encode(request))
+            return receive(conn)
+
+
+def zmq_dependencies():
+    """Only the explicitly provisioned ZeroMQ peer version is admitted."""
+    if version('pyzmq') != '27.1.0':
+        raise RuntimeError('unverified optional ZeroMQ dependency version')
+    import zmq
+    return zmq
+
+
+def _zmq_socket(context, zmq, kind, timeout_ms):
+    peer = context.socket(kind)
+    peer.setsockopt(zmq.LINGER, 0)
+    peer.setsockopt(zmq.SNDTIMEO, 3000)
+    peer.setsockopt(zmq.RCVTIMEO, timeout_ms)
+    peer.setsockopt(zmq.SNDHWM, 8)
+    peer.setsockopt(zmq.RCVHWM, 8)
+    peer.setsockopt(zmq.MAXMSGSIZE, MAX_FRAME)
+    return peer
+
+
+def serve_zmq(ready, stop):
+    """Finite private-loopback REQ/REP service using one JSON object per message."""
+    zmq = zmq_dependencies()
+    endpoint = IncarnationEndpoint()
+    with zmq.Context() as context:
+        with _zmq_socket(context, zmq, zmq.REP, 200) as peer:
+            port = peer.bind_to_random_port('tcp://127.0.0.1')
+            ready.send(port)
+            ready.close()
+            deadline = monotonic() + 30
+            for _ in range(1000):
+                if stop.is_set() or monotonic() >= deadline:
+                    break
+                try:
+                    raw = peer.recv()
+                except zmq.Again:
+                    continue
+                # A multipart envelope is outside the profile; stop without mutation
+                # rather than draining an unbounded sequence of frames.
+                if peer.getsockopt(zmq.RCVMORE):
+                    break
+                try:
+                    result = endpoint.run(decode(raw))
+                except (ValueError, UnicodeError, RecursionError):
+                    result = endpoint.refuse()
+                peer.send(encode(result)[4:])
+
+
+class ZmqAdapter(IncarnationClient):
+    """Explicit loopback ZeroMQ REQ/REP; no implicit retry or remote trust."""
+    def __init__(self, port):
+        super().__init__()
+        self.port = integer(port, 1, 65535)
+
+    def _exchange(self, request):
+        zmq = zmq_dependencies()
+        with zmq.Context() as context:
+            with _zmq_socket(context, zmq, zmq.REQ, 3000) as peer:
+                peer.setsockopt(zmq.IMMEDIATE, 1)
+                peer.connect(f'tcp://127.0.0.1:{self.port}')
+                peer.send(encode(request)[4:])
+                reply = peer.recv()
+                if peer.getsockopt(zmq.RCVMORE):
+                    raise ValueError('multipart reply outside ZeroMQ fixture profile')
+                value = decode(reply)
+                if type(value.get('ok')) is not bool:
+                    raise ValueError('invalid ZeroMQ fixture status')
+                return value

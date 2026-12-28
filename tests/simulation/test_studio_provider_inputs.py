@@ -48,5 +48,25 @@ class ProviderInputsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_virtual_graph(report, frames)
 
+class DbcOfflineInteroperability(unittest.TestCase):
+    def test_independent_big_endian_graph_payload(self):
+        import struct
+        from engineering.simulation.studio_provider_inputs import encode_dbc
+        source = b'VERSION ""\nBU_: Fixture Observer\nBO_ 801 Graph: 8 Fixture\n SG_ sequence : 7|16@0+ (1,0) [0|65535] "" Observer\n SG_ connection_id : 23|16@0+ (1,0) [0|65535] "" Observer\n SG_ value : 39|32@0- (1,0) [-2147483648|2147483647] "" Observer\n'
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "fixture.dbc"
+            path.write_bytes(source)
+            database = dbc_database(path, hashlib.sha256(source).hexdigest())
+            for value in (-2147483648, -1, 0, 2147483647):
+                fields = dict(sequence=65535, connection_id=17, value=value)
+                raw = struct.pack("!HHi", 65535, 17, value)
+                self.assertEqual(encode_dbc(database, 801, fields), raw)
+                self.assertEqual(decode_dbc(database, 801, raw), fields)
+            with self.assertRaises(ValueError):
+                encode_dbc(database, 801, dict(sequence=1, connection_id=2, value=True))
+            with self.assertRaises(ValueError):
+                encode_dbc(database, 801, dict(sequence=1, connection_id=2))
+
+
 if __name__ == "__main__":
     unittest.main()

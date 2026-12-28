@@ -114,7 +114,18 @@ class DDSAdapter(IncarnationClient):
 
 
 # Zenoh direct TCP peer/queryable; no public scouting or router required.
+def zenoh_key(key):
+    prefix = "zarc/service/"
+    if (type(key) is not str or not key.startswith(prefix) or len(key) != len(prefix) + 32
+            or any(c not in "0123456789abcdef" for c in key[len(prefix):])):
+        raise ValueError("Zenoh: exact allocated fixture key required")
+    return key
+
+
 def zenoh_config(port, provider):
+    port = integer(port, 1, 65535)
+    if type(provider) is not bool:
+        raise ValueError("Zenoh: provider flag must be boolean")
     require('eclipse-zenoh')
     import zenoh
     config = zenoh.Config()
@@ -127,6 +138,7 @@ def zenoh_config(port, provider):
 
 
 def serve_zenoh(port, key, ready, stop):
+    key = zenoh_key(key)
     zenoh, config = zenoh_config(port, True)
     registry = IncarnationEndpoint()
     guard = Lock()
@@ -151,19 +163,25 @@ def serve_zenoh(port, key, ready, stop):
 class ZenohAdapter(IncarnationClient):
     def __init__(self, port, key):
         super().__init__()
+        self.key = zenoh_key(key)
         self.zenoh, config = zenoh_config(port, False)
         self.session = self.zenoh.open(config)
-        self.key = key
 
     def close(self):
-        self.session.close()
+        session, self.session = self.session, None
+        self.epoch = self.incarnation = None
+        if session is not None:
+            session.close()
 
     def _exchange(self, request):
+        if self.session is None:
+            raise RuntimeError('Zenoh session closed')
         replies = self.session.get(self.key, payload=encode(request)[4:], timeout=3.0)
         result = None
         for reply in replies:
             sample = reply.result
-            if not isinstance(sample, self.zenoh.Sample) or result is not None:
+            if (not isinstance(sample, self.zenoh.Sample) or result is not None
+                    or str(sample.key_expr) != self.key):
                 raise RuntimeError('ambiguous or failed Zenoh query')
             result = decode(sample.payload.to_bytes())
         if result is None:
