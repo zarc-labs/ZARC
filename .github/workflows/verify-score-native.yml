@@ -22,9 +22,9 @@ jobs:
           set -euo pipefail
           git init "$RUNNER_TEMP/score-peer"
           git -C "$RUNNER_TEMP/score-peer" remote add origin https://github.com/eclipse-score/scrample.git
-          git -C "$RUNNER_TEMP/score-peer" fetch --depth 1 origin 64a030cdceac120534d8ef3eed79109ca19aa27c
+          git -C "$RUNNER_TEMP/score-peer" fetch --depth 1 origin 09bad40e9337ce04bee7bcb5753cd6def6f03964
           git -C "$RUNNER_TEMP/score-peer" checkout --detach FETCH_HEAD
-          test "$(git -C "$RUNNER_TEMP/score-peer" rev-parse HEAD)" = 64a030cdceac120534d8ef3eed79109ca19aa27c
+          test "$(git -C "$RUNNER_TEMP/score-peer" rev-parse HEAD)" = 09bad40e9337ce04bee7bcb5753cd6def6f03964
           cp src/engineering/platform/native_score/score_probe.cpp "$RUNNER_TEMP/score-peer/src/zarc_score_probe.cpp"
           cat src/engineering/platform/native_score/BUILD.extension >> "$RUNNER_TEMP/score-peer/src/BUILD"
       - name: Build native LoLa probe and independent peer
@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/score-peer"
-          bazel build --config=host //src:zarc_score_probe //src:scrample
+          USE_BAZEL_VERSION=8.6.0 bazel build --config=host //src:zarc_score_probe //src:scrample
       - name: Observe two directions across native processes
         shell: bash
         run: |

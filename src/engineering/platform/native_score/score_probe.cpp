@@ -52,7 +52,7 @@ static int receive(const mw::InstanceSpecifier& instance) {
         auto& handles = found.value();
         if (handles.size() > 1) return 6;
         if (handles.empty()) { std::this_thread::sleep_for(50ms); continue; }
-        auto made = mw::IpcBridgeProxy::Create(handles.front());
+        auto made = mw::IpcBridgeProxy::Create(std::move(handles.front()));
         if (!made.has_value()) return 7;
         auto& event = made.value().map_api_lanes_stamped_;
         event.Subscribe(4U);
