@@ -41,6 +41,8 @@ import hashlib
 import json
 import re
 
+from engineering.local_exchange.serialization import duplicate_key_rejector
+
 JOURNEY_SCHEMA = "zarc.genesis-studio-journey/1"
 TRANSCRIPT_SCHEMA = "zarc.genesis-journey-transcript/1"
 FIXTURE_SCHEMA = "zarc.genesis-journey-fixture/1"
@@ -114,12 +116,12 @@ def digest(raw):
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
-def unique(pairs):
-    result = {}
-    for key, value in pairs:
-        require(key not in result, "duplicate JSON member: " + key)
-        result[key] = value
-    return result
+# The fixture reader's duplicate-member contract, routed through the shared rejector [PRD-189]:
+# one implementation for the whole estate instead of a hand-written body here. The guard argument
+# keeps the refusal a ``JourneyRefusal`` and the callable keeps the wording byte-identical to the
+# text the recorded fixtures are read under, so the conversion changes no observable refusal for any
+# caller; a second hand-written hook is what the duplication ratchet refuses.
+_unique_pairs = duplicate_key_rejector(lambda key: "duplicate JSON member: " + key, guard=require)
 
 
 def nonfinite(value):
@@ -228,7 +230,7 @@ def load_fixture(raw, expected_sha256):
     require(type(expected_sha256) is str and PIN.fullmatch(expected_sha256)
             and digest(raw) == expected_sha256, "fixture digest pin mismatch")
     try:
-        document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+        document = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
                               parse_constant=nonfinite)
     except (UnicodeError, RecursionError) as error:
         raise JourneyRefusal("fixture is not bounded UTF-8 JSON") from error
