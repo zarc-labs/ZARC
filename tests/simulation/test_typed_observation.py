@@ -1,5 +1,7 @@
 """Cross-binding, actual library peer and refusal tests for the fixture."""
 # SPDX-License-Identifier: Apache-2.0
+import csv
+from io import StringIO
 import importlib.util
 from pathlib import Path
 import unittest
@@ -159,6 +161,77 @@ class TypedObservationTests(unittest.TestCase):
         self.assertIn("origin", obs.json_schema()["required"])
         schema["properties"]["quality"]["enum"].append(99)
         self.assertNotIn(99, obs.json_schema()["properties"]["quality"]["enum"])
+
+HEADER = "version,producer,epoch,generation,tick,value,quality,origin"
+ROW = "1,ECU_A,1,0,9,-2147483648,2,fixture"
+RECORD = dict(version=1, producer="ECU_A", epoch=1, generation=0, tick=9,
+              value=-2147483648, quality=2, origin="fixture")
+
+
+class CsvInteroperability(unittest.TestCase):
+    def test_external_reader_and_writer(self):
+        expected = (HEADER + "\r\n" + ROW + "\r\n").encode("ascii")
+        self.assertEqual(obs.export_csv([RECORD]), expected)
+        rows = list(csv.DictReader(StringIO(expected.decode("ascii"))))
+        self.assertEqual(rows[0]["value"], "-2147483648")
+        self.assertEqual(rows[0]["origin"], "fixture")
+        stream = StringIO(newline="")
+        writer = csv.writer(stream, quoting=csv.QUOTE_ALL, lineterminator="\n")
+        writer.writerow(HEADER.split(","))
+        writer.writerow(ROW.split(","))
+        self.assertEqual(obs.import_csv(stream.getvalue().encode("ascii")), (RECORD,))
+        self.assertEqual(obs.import_csv(obs.export_csv([RECORD, RECORD])), (RECORD, RECORD))
+
+    def test_refusals(self):
+        cases = (HEADER + "\n", HEADER + "\n" + ROW + ",extra\n",
+                 HEADER.replace("origin", "quality") + "\n" + ROW + "\n",
+                 HEADER + "\n" + ROW.replace("-2147483648", "-2147483649") + "\n",
+                 HEADER + "\n" + ROW.replace(",9,", ",09,") + "\n",
+                 HEADER + "\n" + ROW.replace("fixture", "") + "\n",
+                 HEADER + "\n" + ROW.replace("ECU_A", "=formula") + "\n",
+                 HEADER + "\n" + (ROW + "\n") * 257)
+        for value in cases:
+            with self.subTest(value=value[:100]), self.assertRaises(obs.ObservationError):
+                obs.import_csv(value.encode("ascii"))
+        for value in (b"", b"\xff", b"x" * 65537):
+            with self.assertRaises(obs.ObservationError):
+                obs.import_csv(value)
+        with self.assertRaises(obs.ObservationError):
+            obs.export_csv([{**RECORD, "value": True}])
+
+
+class JsonDocumentInteroperability(unittest.TestCase):
+    def test_reference_json_and_canonical_projection(self):
+        import json
+        raw = json.dumps(VALUE, indent=2, ensure_ascii=False).encode("utf-8")
+        self.assertEqual(obs.import_json(raw), VALUE)
+        self.assertEqual(obs.encode(obs.import_json(raw), "json"), obs.encode(VALUE, "json"))
+        with self.assertRaises(obs.ObservationError):
+            obs.decode(raw, "json")
+        for bad in (b'{"version":1,"version":1}', b'{"value":NaN}',
+                    raw.replace(b'"value": -1', b'"value": -1.0'),
+                    raw.replace(b'"origin": "fixture"', b'"origin": null')):
+            with self.assertRaises(obs.ObservationError):
+                obs.import_json(bad)
+
+
+@unittest.skipUnless(HAS_PROTO, "protobuf runtime absent")
+class ProtobufDocumentInteroperability(unittest.TestCase):
+    def test_reference_noncanonical_field_order(self):
+        # Independent wire pieces in descending order, using the existing
+        # proto2 field numbers and canonical scalar encodings.
+        pieces = ("420766697874757265", "3802", "3001", "2800", "2000",
+                  "1801", "12054543555f41", "0801")
+        raw = bytes.fromhex("".join(pieces))
+        self.assertEqual(obs.import_protobuf(raw), VALUE)
+        self.assertEqual(obs.protobuf_class().FromString(raw).producer, "ECU_A")
+        with self.assertRaises(obs.ObservationError):
+            obs.decode(raw, "protobuf")
+        for bad in (raw[:-2], raw + bytes.fromhex("0801"), raw + bytes.fromhex("4801"),
+                    raw[:-2] + bytes.fromhex("088100")):
+            with self.assertRaises(obs.ObservationError):
+                obs.import_protobuf(bad)
+
 
 if __name__ == "__main__":
     unittest.main()

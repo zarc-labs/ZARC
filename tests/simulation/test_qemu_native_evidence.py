@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from engineering.simulation.qemu_native_evidence import BOARDS, verify
+from engineering.simulation.qemu_provider import ZEPHYR_COMMIT
 from engineering.simulation.cross_provider import qemu_observations
 
 
@@ -30,7 +31,7 @@ class EvidenceTests(unittest.TestCase):
         self.uart.write_bytes(raw)
         self.commit = "a" * 40
         self.metadata = dict(schema="zarc.qemu-native-provider/1", source_commit=self.commit,
-                             zephyr_commit="b" * 40, sdk_version="0.17.2", qemu_version="fixture",
+                             zephyr_commit=ZEPHYR_COMMIT, sdk_version="0.17.2", qemu_version="fixture",
                              qemu_sha256=digest(self.binary.read_bytes()), uart_sha256=digest(raw),
                              observations=qemu_observations(raw), native_result="PASS",
                              acceptance="NOT RUN", limitations=["synthetic test only"])
@@ -58,6 +59,11 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(result["binary_digest"], "MATCH")
             self.assertEqual(result["execution_authenticity"], "NOT ASSERTED")
             self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_resealed_unpinned_zephyr_refused(self):
+        self.metadata["zephyr_commit"] = "b" * 40
+        with self.assertRaisesRegex(ValueError, "identity or status"):
+            verify(self.root, self.commit, self.seal())
 
     def test_external_identity(self):
         seal = self.seal()

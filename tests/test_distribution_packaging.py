@@ -927,6 +927,7 @@ CHECKOUT_ONLY_IMPORTS = frozenset({"simulation", "vehicle_observations",
 # here would resurrect the claim that the installed surface reaches it.
 PINNED_BUT_UNDECLARED = {
     "google": ("native-verification-requirements.txt", "protobuf"),
+    "zmq": ("zeromq-verification-requirements.txt", "pyzmq"),
     "torch": ("inference-verification-requirements.txt", "torch"),
     "mdfreader": ("studio-mdf-verification-requirements.txt", "mdfreader"),
 }

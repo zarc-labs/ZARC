@@ -108,5 +108,23 @@ class VssMappingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             admit_schema((earlier,), (changed,))
 
+class VssFlatCatalogInteroperability(unittest.TestCase):
+    def test_selected_flat_catalog_and_projection(self):
+        from engineering.simulation.vss import project_flat_catalog, verify_flat_catalog_mapping
+        mapping = VSS_5_MAPPING
+        catalog = {SIGNAL: {"type": "actuator", "datatype": "boolean"}}
+        self.assertEqual(verify_flat_catalog_mapping(mapping, catalog), SIGNAL)
+        event = {"role": "body", "button": True, "device_uptime_ms": 42}
+        result, = project_flat_catalog(event, (mapping,), catalog,
+                                      catalog_version="5.0", mapping_version="1")
+        self.assertIs(result["value"], True)
+        self.assertFalse(result["reverse_authority"])
+        for bad in ({}, {SIGNAL: {"type": "sensor", "datatype": "boolean"}},
+                    {SIGNAL: {"type": "actuator", "datatype": "uint8"}}):
+            with self.assertRaises(ValueError):
+                project_flat_catalog(event, (mapping,), bad,
+                                     catalog_version="5.0", mapping_version="1")
+
+
 if __name__ == "__main__":
     unittest.main()

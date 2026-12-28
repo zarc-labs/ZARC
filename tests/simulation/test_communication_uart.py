@@ -161,5 +161,29 @@ class UARTTests(unittest.TestCase):
                 os.close(slave)
                 os.close(master)
 
+@unittest.skipUnless(hasattr(os, "openpty"), "POSIX PTY required")
+class UartServiceInteroperability(unittest.TestCase):
+    def test_service_lifecycle_and_refusal(self):
+        from engineering.simulation.communication_uart import PrivateUartAdapter
+        with PrivateUartAdapter() as client:
+            hello = client.reconnect()
+            self.assertEqual(hello["stamp"]["epoch"], 1)
+            service = dict(service="speed", major=1, minor=0)
+            self.assertTrue(client.request("register", **service)["ok"])
+            self.assertEqual(client.request("discover")["services"], [service])
+            self.assertEqual(client.request("call", **service, method="echo", value=42)["value"], 42)
+            self.assertFalse(client.request("call", **{**service, "major": 2},
+                                            method="echo", value=42)["ok"])
+            sub = client.request("subscribe", **service, ttl=4)["subscription"]
+            self.assertTrue(client.request("publish", **service, value=9)["ok"])
+            self.assertEqual(client.request("poll", subscription=sub)["events"][0]["value"], 9)
+            self.assertTrue(client.request("reset")["ok"])
+            self.assertFalse(client.request("discover")["ok"])
+            self.assertEqual(client.reconnect()["stamp"]["epoch"], 2)
+            self.assertEqual(client.request("discover")["services"], [])
+        with self.assertRaises(RuntimeError):
+            client.reconnect()
+
+
 if __name__ == "__main__":
     unittest.main()

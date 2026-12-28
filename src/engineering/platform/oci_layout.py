@@ -100,13 +100,44 @@ def inspect_layout(root):
         platform = descriptor.get("platform", {"architecture": architecture, "os": os_name})
         if not isinstance(platform, dict) or (platform.get("architecture"), platform.get("os")) != (architecture, os_name):
             raise ValueError("platform mismatch")
+        configured_variant, declared_variant = config.get("variant"), platform.get("variant")
+        for value in (configured_variant, declared_variant):
+            if value is not None and (not isinstance(value, str)
+                                      or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value)):
+                raise ValueError("invalid platform variant")
+        if configured_variant is not None and declared_variant is not None and configured_variant != declared_variant:
+            raise ValueError("platform variant mismatch")
+        variant = declared_variant if declared_variant is not None else configured_variant
         layers = manifest.get("layers")
         if not isinstance(layers, list) or len(layers) > MAX_ITEMS:
             raise ValueError("unsupported layer count")
         for layer in layers:
             blob(layer, LAYERS)
         images.append({"manifest_digest": descriptor["digest"], "architecture": architecture,
-                       "os": os_name, "layer_count": len(layers)})
+                       "os": os_name, "variant": variant, "layer_count": len(layers)})
     return {"format": "OCI image layout 1.0.0", "index_sha256": hashlib.sha256(index_raw).hexdigest(),
             "images": images, "verified_blob_count": len(checked), "content_integrity": "PASS",
             "runtime": "NOT RUN", "authenticity": "NOT RUN", "acceptance": "NOT RUN"}
+
+
+def select_image(root, *, architecture, os_name, expected_index_sha256, variant=None):
+    """Select exactly one verified OCI descriptor; no runtime or trust claim."""
+    for token in (architecture, os_name):
+        if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", token):
+            raise ValueError("invalid requested platform")
+    if variant is not None and (not isinstance(variant, str)
+                                or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", variant)):
+        raise ValueError("invalid requested variant")
+    if not isinstance(expected_index_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_index_sha256):
+        raise ValueError("invalid expected index digest")
+    report = inspect_layout(root)
+    if report["index_sha256"] != expected_index_sha256:
+        raise ValueError("OCI index digest mismatch")
+    matches = [image for image in report["images"]
+               if (image["architecture"], image["os"], image["variant"])
+               == (architecture, os_name, variant)]
+    if len(matches) != 1:
+        raise ValueError("OCI platform match must be unique")
+    return {"image": matches[0], "index_sha256": report["index_sha256"],
+            "content_integrity": report["content_integrity"], "runtime": "NOT RUN",
+            "authenticity": "NOT RUN", "acceptance": "NOT RUN"}

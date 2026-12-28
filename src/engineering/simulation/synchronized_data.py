@@ -14,6 +14,17 @@ GRANTS = 10
 MAX_CAPTURE = 2 * 1024 * 1024
 
 
+def verify_grant_trace(trace):
+    """Check all twelve common one-millisecond SIL Kit fixture grants."""
+    require(isinstance(trace, str) and len(trace) <= MAX_CAPTURE, "invalid grant trace")
+    rows = [line for line in trace.splitlines() if line.startswith("ZARC-TIME")]
+    expected = [f"ZARC-TIME {i} {i} {i}" for i in range(12)]
+    expected.append("ZARC-TIME COORDINATED GRANTS PASS")
+    require(rows == expected, "SIL Kit coordinated grant trace mismatch")
+    return {"grant_count": 12, "step_ns": 1000000, "logical_grants": "PASS",
+            "physical_timing": "NOT RUN", "acceptance": "NOT RUN"}
+
+
 def verify_capture(trace, uart):
     """Check exact grant and payload observations, not just a success marker."""
     require(isinstance(trace, str) and isinstance(uart, str), "text captures required")

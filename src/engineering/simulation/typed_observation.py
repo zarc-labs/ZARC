@@ -222,3 +222,114 @@ def decode(data, binding):
 
 def transcode(data, source, target):
     return encode(decode(data, source), target)
+
+
+def export_csv(records):
+    """Export a bounded read-only observation table, with explicit provenance.
+
+    This is a host exchange projection, not a native wire binding. The header
+    is the field table in contract order; UTF-8 ASCII subset and CRLF records
+    make the output directly consumable by conventional CSV readers.
+    """
+    import csv
+    from io import StringIO
+
+    if type(records) not in (list, tuple) or not 1 <= len(records) <= 256:
+        raise ObservationError("CSV: expected 1 to 256 observation records")
+    names = [name for name, *_ in FIELDS]
+    stream = StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=names, lineterminator="\r\n")
+    writer.writeheader()
+    for record in records:
+        writer.writerow(validate(record))
+    raw = stream.getvalue().encode("ascii")
+    if len(raw) > 65536:
+        raise ObservationError("CSV: table exceeds 65536 bytes")
+    return raw
+
+
+def import_csv(data):
+    """Read the selected CSV table without guessing types or dropping fields."""
+    import csv
+    from io import StringIO
+
+    if type(data) is not bytes or not 0 < len(data) <= 65536:
+        raise ObservationError("CSV: expected 1 to 65536 bytes")
+    names = [name for name, *_ in FIELDS]
+    records = []
+    try:
+        reader = csv.reader(StringIO(data.decode("ascii"), newline=""), strict=True)
+        if next(reader, None) != names:
+            raise ObservationError("CSV: exact contract header required")
+        for row in reader:
+            if len(records) == 256 or len(row) != len(names):
+                raise ObservationError("CSV: row count or column count exceeds profile")
+            record = {}
+            for (name, _, kind, _), value in zip(FIELDS, row):
+                if kind != "string":
+                    if len(value) > 11 or re.fullmatch(r"0|-?[1-9][0-9]*", value) is None:
+                        raise ObservationError("CSV: canonical decimal required for " + name)
+                    value = int(value)
+                record[name] = value
+            records.append(validate(record))
+    except (UnicodeError, csv.Error) as exc:
+        raise ObservationError("CSV: invalid text or quoting") from exc
+    if not records:
+        raise ObservationError("CSV: at least one observation required")
+    return tuple(records)
+
+
+def import_json(data):
+    """Import ordinary JSON into the closed observation contract.
+
+    Unlike canonical wire decode, accept insignificant whitespace and member
+    order from peers. Do not repair types, provenance, duplicates or unknown
+    fields. Use encode(record, "json") for the canonical representation.
+    """
+    _wire(data)
+    _flat_json(data)
+    try:
+        record = json.loads(data.decode("utf-8"), object_pairs_hook=_pairs)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ObservationError("JSON: invalid UTF-8 or JSON syntax") from exc
+    return validate(record)
+
+
+def import_protobuf(data):
+    """Import known unique scalar fields in any wire order; no unknown fields.
+
+    Protobuf peers need not serialize fields in numerical order. Preserve the
+    strict native profile by reordering complete field bytes, then using its
+    existing width, minimal encoding, required-field and semantic checks.
+    """
+    _wire(data)
+    by_tag = {(number << 3) | (2 if kind == "string" else 0): kind
+              for _, number, kind, _ in FIELDS}
+    fields = {}
+    pos = 0
+    while pos < len(data):
+        start = pos
+        tag = data[pos]
+        pos += 1
+        if tag not in by_tag or tag in fields:
+            raise ObservationError("PROTO_FIELD")
+        if by_tag[tag] == "string":
+            if pos >= len(data) or not 1 <= data[pos] <= 32:
+                raise ObservationError("PROTO_LENGTH")
+            pos += 1 + data[pos]
+        else:
+            for _ in range(5):
+                if pos >= len(data):
+                    raise ObservationError("PROTO_TRUNCATED")
+                byte = data[pos]
+                pos += 1
+                if byte < 128:
+                    break
+            else:
+                raise ObservationError("PROTO_WIDTH")
+        if pos > len(data):
+            raise ObservationError("PROTO_TRUNCATED")
+        fields[tag] = data[start:pos]
+    if set(fields) != set(by_tag):
+        raise ObservationError("PROTO_REQUIRED")
+    return decode(b"".join(fields[tag] for tag in sorted(fields)), "protobuf")

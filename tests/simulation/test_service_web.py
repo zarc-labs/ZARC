@@ -105,5 +105,67 @@ class ServiceWeb(unittest.TestCase):
         self.restart(serve_ws, WebSocketAdapter)
 
 
+class HttpResponseInteroperability(unittest.TestCase):
+    def test_refuses_inconsistent_reference_peer(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from threading import Thread
+
+        body = b'{"ok":true,"incarnation":"0123456789abcdef0123456789abcdef","stamp":{"epoch":1}}'
+
+        class Peer(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                self.send_response(self.server.code)
+                self.send_header("Content-Type", self.server.media)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        for code, media in ((500, "application/json"), (400, "application/json"),
+                            (200, "text/plain")):
+            with self.subTest(code=code, media=media), HTTPServer(("127.0.0.1", 0), Peer) as server:
+                server.code, server.media = code, media
+                server.timeout = 3
+                worker = Thread(target=server.handle_request)
+                worker.start()
+                try:
+                    client = HTTPAdapter(server.server_port)
+                    with self.assertRaises(ValueError):
+                        client.reconnect()
+                    self.assertIsNone(client.incarnation)
+                finally:
+                    worker.join(4)
+                self.assertFalse(worker.is_alive())
+
+
+def serve_versioned_ws(ready, stop, port):
+    serve_ws(ready, stop, port, versioned=True)
+
+
+class VersionedWebSocketInteroperability(unittest.TestCase):
+    def test_reference_peer_and_version_refusal(self):
+        from engineering.simulation.service_web import WS_SUBPROTOCOL
+        try:
+            _, connect = ws_dependencies()
+        except (ImportError, PackageNotFoundError, RuntimeError) as exc:
+            self.skipTest(str(exc))
+        from websockets.exceptions import InvalidHandshake
+        with endpoint(serve_versioned_ws) as port:
+            url = f"ws://127.0.0.1:{port}"
+            with connect(url, subprotocols=[WS_SUBPROTOCOL], proxy=None, open_timeout=2) as raw:
+                self.assertEqual(raw.subprotocol, WS_SUBPROTOCOL)
+                raw.send('{"wire":1,"op":"hello","epoch":null,"incarnation":null}')
+                hello = json.loads(raw.recv(timeout=2))
+                self.assertTrue(hello["ok"])
+            with self.assertRaises(InvalidHandshake):
+                with connect(url, subprotocols=["other.fixture.v2"], proxy=None, open_timeout=2):
+                    self.fail("unsupported protocol accepted")
+            client = WebSocketAdapter(port, versioned=True)
+            self.assertEqual(client.reconnect()["incarnation"], hello["incarnation"])
+            self.assertEqual(client.request("discover")["services"], [])
+
+
 if __name__ == '__main__':
     unittest.main()

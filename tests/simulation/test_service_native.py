@@ -125,5 +125,33 @@ class NativeService(unittest.TestCase):
         self.assertFalse(apply(registry, b'x' * 8193)['ok'])
 
 
+class ZenohProfileInteroperability(unittest.TestCase):
+    def test_allocated_identity_is_exact(self):
+        from engineering.simulation.service_native import zenoh_key
+        expected = "zarc/service/" + "a" * 32
+        self.assertEqual(zenoh_key(expected), expected)
+        for key in (None, "", "zarc/service/**", "zarc/service/" + "A" * 32,
+                    expected + "/other"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                ZenohAdapter(7447, key)
+
+    def test_ambiguous_and_misdirected_replies_refused(self):
+        from types import SimpleNamespace
+        from engineering.simulation.service_native import ZenohAdapter
+        class Sample:
+            def __init__(self, key):
+                self.key_expr = key
+                self.payload = SimpleNamespace(to_bytes=lambda: b'{"ok":true}')
+        adapter = object.__new__(ZenohAdapter)
+        adapter.key = "zarc/service/" + "a" * 32
+        adapter.zenoh = SimpleNamespace(Sample=Sample)
+        for samples in ([Sample("zarc/service/" + "b" * 32)],
+                        [Sample(adapter.key), Sample(adapter.key)]):
+            adapter.session = SimpleNamespace(get=lambda *args, **kwargs:
+                                              [SimpleNamespace(result=x) for x in samples])
+            with self.assertRaises(RuntimeError):
+                adapter._exchange({"op": "hello"})
+
+
 if __name__ == '__main__':
     unittest.main()

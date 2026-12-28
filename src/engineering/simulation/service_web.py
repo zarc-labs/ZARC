@@ -164,7 +164,21 @@ class HTTPAdapter(IncarnationClient):
         try:
             conn.request(method, path, body=encode(fields)[4:] if method == 'POST' else None, headers=headers)
             response = conn.getresponse()
-            return decode(response.read(MAX_FRAME + 1))
+            lengths = response.headers.get_all("Content-Length", [])
+            if (response.status not in (200, 400, 404)
+                    or response.headers.get_all("Content-Type") != ["application/json"]
+                    or response.headers.get_all("Transfer-Encoding")
+                    or len(lengths) != 1 or not lengths[0].isascii()
+                    or not lengths[0].isdigit() or len(lengths[0]) > 4):
+                raise ValueError("HTTP: response framing, status or media type outside profile")
+            length = integer(int(lengths[0]), 1, MAX_FRAME)
+            raw = response.read(length)
+            if len(raw) != length:
+                raise ValueError("HTTP: truncated response")
+            result = decode(raw)
+            if type(result.get("ok")) is not bool or result["ok"] != (response.status == 200):
+                raise ValueError("HTTP: application verdict disagrees with status")
+            return result
         finally:
             conn.close()
 
@@ -177,7 +191,12 @@ def ws_dependencies():
     return serve, connect
 
 
-def serve_ws(ready, stop, port=0):
+WS_SUBPROTOCOL = 'zarc.service.fixture.v1'
+
+
+def serve_ws(ready, stop, port=0, *, versioned=False):
+    if type(versioned) is not bool:
+        raise ValueError('WebSocket: versioned profile flag must be boolean')
     serve, _ = ws_dependencies()
     endpoint = IncarnationEndpoint()
     async def main():
@@ -200,7 +219,8 @@ def serve_ws(ready, stop, port=0):
             finally:
                 active -= 1
         async with serve(handler, '127.0.0.1', port, max_size=MAX_FRAME, max_queue=1,
-                         compression=None, open_timeout=2, close_timeout=1, ping_interval=None) as server:
+                         compression=None, open_timeout=2, close_timeout=1, ping_interval=None,
+                         subprotocols=[WS_SUBPROTOCOL] if versioned else None) as server:
             ready.send(server.sockets[0].getsockname()[1])
             ready.close()
             for _ in range(600):
@@ -211,14 +231,20 @@ def serve_ws(ready, stop, port=0):
 
 
 class WebSocketAdapter(IncarnationClient):
-    def __init__(self, port):
+    def __init__(self, port, *, versioned=False):
         super().__init__()
         self.port = integer(port, 1, 65535)
+        if type(versioned) is not bool:
+            raise ValueError('WebSocket: versioned profile flag must be boolean')
+        self.versioned = versioned
 
     def _exchange(self, request):
         _, connect = ws_dependencies()
         with connect(f'ws://127.0.0.1:{self.port}', max_size=MAX_FRAME, max_queue=1,
-                     compression=None, open_timeout=2, close_timeout=1, proxy=None) as ws:
+                     compression=None, open_timeout=2, close_timeout=1, proxy=None,
+                     subprotocols=[WS_SUBPROTOCOL] if self.versioned else None) as ws:
+            if self.versioned and ws.subprotocol != WS_SUBPROTOCOL:
+                raise ValueError('WebSocket: selected subprotocol not negotiated')
             ws.send(encode(request)[4:].decode())
             result = ws.recv(timeout=2)
             if not isinstance(result, str):
