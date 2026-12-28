@@ -1657,6 +1657,24 @@ class ModuleClaimTests(RefusalTestCase):
         self.source = MODULE_PATH.read_text(encoding="utf-8")
         self.tree = ast.parse(self.source)
 
+    def _in_repo_targets(self):
+        """Every repository module the candidate binds, as a dotted target.
+
+        Spelling is not the rule: `from pkg import name` reaches `pkg.name`, and that is what a
+        surface claim has to be measured against. A relative import is refused rather than resolved
+        here -- the candidate states no in-package side channel, so one appearing is itself the
+        finding.
+        """
+        reached = set()
+        for node in ast.walk(self.tree):
+            if isinstance(node, ast.Import):
+                reached.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                self.assertEqual(0, node.level, "the candidate gained a relative import; its "
+                                                "documented surface states absolute targets only")
+                reached.update(f"{node.module}.{alias.name}" for alias in node.names)
+        return {name for name in reached if name.startswith("engineering")}
+
     def test_no_third_party_or_network_library_is_imported(self):
         roots = set()
         for node in ast.walk(self.tree):
@@ -1667,14 +1685,37 @@ class ModuleClaimTests(RefusalTestCase):
         stdlib_only = {"__future__", "argparse", "base64", "dataclasses", "decimal",
                        "fractions", "hashlib", "json", "math", "os", "pathlib", "re",
                        "struct", "subprocess", "sys", "tempfile", "typing"}
-        self.assertEqual(set(), roots - stdlib_only, "an import outside the documented set")
+        # One in-repo read exists: `authority_pin_findings` imports the shipped authority record so
+        # the module's typed pin copy is checked against it instead of being free to disagree
+        # (commit f2ea14d5; `admit_genesis` refuses AUTHORITY_DRIFT from it). Adding "engineering"
+        # to `stdlib_only` would have erased this rule, so the allowance is the exact dotted target
+        # asserted below: any second in-repo module, or any non-stdlib third-party root, still fails.
+        self.assertEqual(set(), roots - stdlib_only - {"engineering"},
+                         "an import outside the documented set")
+        self.assertEqual({"engineering.integration.oaif.authority"}, self._in_repo_targets(),
+                         "the candidate's in-repo dependency surface changed; it may read exactly "
+                         "the shipped authority record and nothing else")
         for forbidden in ("requests", "urllib", "http", "socket", "ssl", "pip", "git"):
             self.assertNotIn(forbidden, roots)
 
     def test_the_module_does_not_reference_the_edition_5_authority_surface(self):
-        for marker in ("from engineering", "import engineering", "release_gates",
-                       "docs/upstream", "oaif-6.0.0"):
+        # "from engineering" and "import engineering" were spelling proxies for "reaches the
+        # repository tree at all". f2ea14d5 ended that premise: the candidate now reads the shipped
+        # authority record for one stated purpose -- pin identity agreement through
+        # `authority_pin_findings`, which takes no verdict, conformance result or authorization --
+        # and 1b07bd65 already pinned that third load-bearing use of the identity constants inside
+        # this same class. The rule's substance is kept as identity rather than syntax: the
+        # historical surface is still named and refused anywhere in the file, and every repository
+        # target the module binds is enumerated exactly, so a fourth-era read fails here too.
+        for marker in ("release_gates", "docs/upstream", "oaif-6.0.0",
+                       "engineering.integration.oaif.consumer",
+                       "engineering.integration.oaif.conformance",
+                       "engineering.integration.oaif.negotiation",
+                       "engineering.integration.oaif.crosscheck"):
             self.assertNotIn(marker, self.source)
+        self.assertEqual({"engineering.integration.oaif.authority"}, self._in_repo_targets(),
+                         "the candidate reaches an edition-6-surface module other than the shipped "
+                         "authority record")
 
     def test_the_module_ships_no_redistributed_upstream_bytes(self):
         # The comment at edition6_candidate.py:35-36 promises nothing from the blocked
