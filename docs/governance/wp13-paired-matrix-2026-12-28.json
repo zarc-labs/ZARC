@@ -666,5 +666,43 @@
     "repaired_at": "963538f5",
     "pull_request": "1726",
     "note": "Every DONE row is a statement that the scenario is DECIDED by executed tests in this repository, and each row names its invocation. It is not a claim that a hosted leg is green. Re-measured at the current merged main c4c496cfd: consolidated run 52239899612 carries these two red legs (90 jobs green at the time of reading, two still running), and both trace to ONE new cause -- the every-file review register still records .github/workflows/verify-distribution-packaging.yml as b6c437fb2defc454b9b77fe0df1f4961a60a9420 and docs/governance/automation-surface-pin-register.json as 6f47eebba5da4ad4fc7ea6f8974b14313bb127cb, while the tree has 085f8e80e6471f3bbb579408208768ab697fddde and 8765eede0d428aac7b88610ddeb7b7be02a6f7d5. The packaging lane re-published the automation-surface register but not this one; verify-architecture fails its register-currency step outright and native-review's full Python discovery executes the same module, so one stale register is two red legs. `repaired_at` 963538f5 / pull_request 1726 continue to name the revision and PR that repaired the two EARLIER causes at 6c18769b2 (a `;`-joined PYTHONPATH that resolves only on Windows, and a surface pin derived from a CRLF working copy); they are NOT a claim about this cause. The re-publish that closes it is the last commit of PR 1741, and its revision cannot be written here before it exists -- the green claim stays withheld until a consolidated run at a revision carrying it completes green and is cited here by id."
+  },
+  "hosted_verdict_re_measured_2026-12-28": {
+    "predicate": "gh api against the live remote, read 2026-12-28. The census counts job conclusions; a skipped leg is reported separately and is never counted as a pass.",
+    "zarc_main": "a2d177c93cf57cd5866887d4f11a8064a9596e71",
+    "zarc_main_tree": "3b6a3dfe95596c08a9c3c35ec2f28633e4aa31f0",
+    "consolidated_run": "52246010834",
+    "run_workflow": "Consolidated main verification",
+    "run_event": "push",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "job_census": {
+      "success": 94,
+      "skipped": 1,
+      "non_green": 0
+    },
+    "relationship_to_the_record_above": "The hosted_verdict block describes merged_main c4c496cfd and run 52239899612 with two named red legs. That revision is no longer main. This block does NOT retroactively declare those two legs green at c4c496cfd and does not edit them: it states the aggregate census at the CURRENT main only. The red-leg names are preserved above as the historical measurement they were.",
+    "what_this_does_not_change": "No row disposition in this file moves because of this block. A green aggregate verdict at main is not a paired executed leg for rows b, j or k.",
+    "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+    "review_status": "NOT_RECORDED"
+  },
+  "studio_pair_re_measured_2026-12-28": {
+    "predicate": "measured in a ZARC-Studio clone plus gh api, 2026-12-28",
+    "superseded_studio_record_revision": "a988b97a9",
+    "current_zarc_studio_pin": "f1ff007bb31354c398714768579092df163f0e46",
+    "studio_main": "f1ff007bb31354c398714768579092df163f0e46",
+    "studio_main_tree": "76c285d227af27fcbaf1ffb7b19c31052b591c42",
+    "studio_consolidated_run": "52258057743",
+    "studio_run_status": "completed/success",
+    "studio_job_census": {
+      "success": 29,
+      "skipped": 1,
+      "non_green": 0
+    },
+    "significance_for_row_b": "Studio main now carries both halves of the WP13 pair in one revision: the paired declaration author and the ZARC admission reader. ZARC's pin points at that revision, and .github/scripts/verify_studio_pin_green.py --mode enforce reports GREEN_VERIFIED with child_count=24. This is why the pair is now certifiable as a pair; it is not a closed row.",
+    "row_b_remains": "PARTIAL. No hosted leg yet runs Studio author -> admission_envelope -> Studio reader over one pair in a single run. The retained-evidence gap is carried by tools/paired_native.py in the pinned Studio revision, which emits requirement_acceptance \"NOT RUN\" at :96 and :145 of its own output. A dated correction elsewhere in this campaign withdraws an earlier claim that verify-studio-paired-native.yml asserts those literals at :51: that workflow contains zero NOT RUN literals, and the file's own citation in this register is at :82.",
+    "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+    "review_status": "NOT_RECORDED"
   }
 }
