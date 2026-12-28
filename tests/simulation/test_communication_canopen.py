@@ -16,6 +16,21 @@ class CANopenTests(unittest.TestCase):
         self.assertEqual(monitor.observe(0x701, b'\x00', 103).generation, 2)
         self.assertEqual(monitor.observe(0x701, b'\x7f', 104).state, 'PRE_OPERATIONAL')
 
+    def test_tpdo_state_and_generation(self):
+        from engineering.simulation.communication_canopen import observe_tpdo1, PdoSample
+        m = Monitor({1: 10})
+        m.observe(0x701, b'\x00', 1)
+        with self.assertRaises(ValueError):
+            observe_tpdo1(m, 0x181, b'\x34\x12', 2)
+        m.observe(0x701, b'\x05', 3)
+        self.assertEqual(observe_tpdo1(m, 0x181, b'\x34\x12', 4),
+                         PdoSample(1, 1, 4, 0x1234))
+        with self.assertRaises(ValueError):
+            observe_tpdo1(m, 0x181, b'\x34\x12', 13)
+        m.observe(0x701, b'\x00', 14)
+        m.observe(0x701, b'\x05', 15)
+        self.assertEqual(observe_tpdo1(m, 0x181, b'\x00\x80', 16).generation, 2)
+
     def test_invalid_and_stale(self):
         for identifier, payload in ((0x700, b'\x05'), (0x780, b'\x05'),
                                      (0x701, b'\x85'), (0x701, b'xx')):

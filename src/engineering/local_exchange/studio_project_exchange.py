@@ -691,3 +691,119 @@ def exchange_descriptor():
             "allowed_units": sorted(ALLOWED_UNITS),
             "deployment_posture": dict(DEPLOYMENT_POSTURE),
             "acceptance": "NOT RUN"}
+
+
+def import_reqif_strings(raw, *, expected_sha256):
+    """Digest-pinned, read-only ReqIF string attribute and object inventory.
+
+    Only plain string values with explicit definitions and no relations or
+    specification hierarchy are admitted. No requirement approval is imported.
+    """
+    import xml.etree.ElementTree as ET
+    if (type(raw) is not bytes or not 1 <= len(raw) <= MAX_DOCUMENT_BYTES
+            or hashlib.sha256(raw).hexdigest() != expected_sha256):
+        raise ValueError('ReqIF source identity or size mismatch')
+    ns = '{http://www.omg.org/spec/ReqIF/20110401/reqif.xsd}'
+    try:
+        text = raw.decode('utf-8-sig')
+        if re.search(r'<!\s*(DOCTYPE|ENTITY)', text, re.IGNORECASE):
+            raise ValueError('ReqIF external declarations refused')
+        root = ET.fromstring(text)
+    except (UnicodeError, ET.ParseError) as exc:
+        raise ValueError('invalid ReqIF XML') from exc
+    if root.tag != ns + 'REQ-IF' or sum(1 for _ in root.iter()) > 8192:
+        raise ValueError('unsupported ReqIF namespace or element budget')
+
+    def one(parent, tag):
+        found = parent.findall(ns + tag)
+        if len(found) != 1:
+            raise ValueError('ReqIF required single element: ' + tag)
+        return found[0]
+
+    def identity(value):
+        if type(value) is not str or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}', value):
+            raise ValueError('invalid ReqIF identifier')
+        return value
+
+    def children(parent, allowed):
+        if any(node.tag not in {ns + tag for tag in allowed} for node in parent):
+            raise ValueError('unsupported ReqIF feature')
+
+    def reference(parent, container, tag):
+        node = one(parent, container)
+        children(node, (tag,))
+        ref = one(node, tag)
+        if len(ref):
+            raise ValueError('invalid ReqIF reference')
+        return identity(ref.text)
+
+    children(root, ('THE-HEADER', 'CORE-CONTENT'))
+    core = one(one(root, 'CORE-CONTENT'), 'REQ-IF-CONTENT')
+    children(core, ('DATATYPES', 'SPEC-TYPES', 'SPEC-OBJECTS', 'SPEC-RELATIONS',
+                    'SPECIFICATIONS', 'SPEC-RELATION-GROUPS'))
+    for tag in ('SPEC-RELATIONS', 'SPECIFICATIONS', 'SPEC-RELATION-GROUPS'):
+        for node in core.findall(ns + tag):
+            if len(node):
+                raise ValueError('ReqIF hierarchy or relations outside selected subset')
+    seen = set()
+
+    def register(node):
+        ident = identity(node.get('IDENTIFIER'))
+        if ident in seen:
+            raise ValueError('duplicate ReqIF identity')
+        seen.add(ident)
+        return ident
+
+    dtypes = {}
+    datatypes = one(core, 'DATATYPES')
+    children(datatypes, ('DATATYPE-DEFINITION-STRING',))
+    for node in datatypes:
+        ident = register(node)
+        children(node, ())
+        size = node.get('MAX-LENGTH', '')
+        if not re.fullmatch(r'[0-9]{1,6}', size) or not 1 <= int(size) <= 65536:
+            raise ValueError('unsupported ReqIF string limit')
+        dtypes[ident] = int(size)
+    types = {}
+    inventory = one(core, 'SPEC-TYPES')
+    children(inventory, ('SPEC-OBJECT-TYPE',))
+    for node in inventory:
+        ident = register(node)
+        children(node, ('SPEC-ATTRIBUTES',))
+        attrs = one(node, 'SPEC-ATTRIBUTES')
+        children(attrs, ('ATTRIBUTE-DEFINITION-STRING',))
+        definitions = {}
+        for attr in attrs:
+            aid = register(attr)
+            children(attr, ('TYPE',))
+            datatype = reference(attr, 'TYPE', 'DATATYPE-DEFINITION-STRING-REF')
+            if datatype not in dtypes:
+                raise ValueError('unresolved ReqIF datatype')
+            definitions[aid] = dtypes[datatype]
+        types[ident] = definitions
+
+    items = {}
+    objects = one(core, 'SPEC-OBJECTS')
+    children(objects, ('SPEC-OBJECT',))
+    for node in objects:
+        ident = register(node)
+        children(node, ('TYPE', 'VALUES'))
+        typ = reference(node, 'TYPE', 'SPEC-OBJECT-TYPE-REF')
+        if typ not in types:
+            raise ValueError('unresolved ReqIF object type')
+        values = one(node, 'VALUES')
+        children(values, ('ATTRIBUTE-VALUE-STRING',))
+        fields = {}
+        for value in values:
+            children(value, ('DEFINITION',))
+            definition = reference(value, 'DEFINITION', 'ATTRIBUTE-DEFINITION-STRING-REF')
+            data = value.get('THE-VALUE')
+            if (definition not in types[typ] or definition in fields or type(data) is not str
+                    or len(data) > types[typ][definition]):
+                raise ValueError('invalid ReqIF attribute value or reference')
+            fields[definition] = data
+        items[ident] = {'id': ident, 'type': typ, 'long_name': node.get('LONG-NAME'),
+                        'attributes': fields}
+    return {'format': 'ReqIF selected string-object inventory', 'source_sha256': expected_sha256,
+            'objects': [items[key] for key in sorted(items)], 'schema_conformance': 'NOT RUN',
+            'approval': 'NOT IMPORTED', 'acceptance': 'NOT RUN'}

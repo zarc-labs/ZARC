@@ -376,3 +376,38 @@ def release_gate(matrix_report, decisions, *, policy=None, expected_decisions_sh
         "acceptance": "NOT RUN",
         "independent_peer": "NOT RUN",
     }
+
+
+AAOS_PERF_VEHICLE_SPEED = 0x11600207
+
+
+def import_aaos_speed(value):
+    """Selected AIDL VHAL VehiclePropValue for global PERF_VEHICLE_SPEED (m/s)."""
+    fields = {"prop", "areaId", "timestamp", "status", "value"}
+    if type(value) is not dict or set(value) != fields:
+        raise ValueError("invalid VehiclePropValue fields")
+    if type(value["prop"]) is not int or value["prop"] != AAOS_PERF_VEHICLE_SPEED:
+        raise ValueError("unsupported vehicle property")
+    if type(value["areaId"]) is not int or value["areaId"] != 0:
+        raise ValueError("global property requires areaId zero")
+    if type(value["timestamp"]) is not int or not 0 <= value["timestamp"] <= (1 << 63) - 1:
+        raise ValueError("invalid VHAL elapsed-realtime nanoseconds")
+    status = value["status"]
+    if type(status) is not int or status not in (0, 1, 2):
+        raise ValueError("unsupported VHAL status")
+    raw = value["value"]
+    if type(raw) is not dict or set(raw) != {"floatValues"} or type(raw["floatValues"]) is not list:
+        raise ValueError("unsupported VHAL raw value")
+    samples = raw["floatValues"]
+    if status == 0:
+        if len(samples) != 1 or type(samples[0]) not in (int, float) or not -3.402823466e38 <= samples[0] <= 3.402823466e38:
+            raise ValueError("invalid VHAL float sample")
+        speed = float(samples[0])
+    else:
+        if samples:
+            raise ValueError("unavailable VHAL property cannot supply a selected sample")
+        speed = None
+    return {"schema": "zarc.aaos-speed/1", "property": AAOS_PERF_VEHICLE_SPEED,
+            "area_id": 0, "timestamp_ns": value["timestamp"], "clock": "ELAPSED_REALTIME",
+            "status": ("AVAILABLE", "UNAVAILABLE", "ERROR")[status], "speed_m_s": speed,
+            "source_sha256": _digest(value), "native_vhal": "NOT RUN", "acceptance": "NOT RUN"}

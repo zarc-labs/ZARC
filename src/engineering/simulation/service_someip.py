@@ -28,6 +28,23 @@ def parse(data):
     return service, member, client, session, major, kind, code, data[HEADER.size:]
 
 
+def correlate_response(request, response):
+    """Match one selected four-byte echo reply to its exact SOME/IP request."""
+    svc, method, client, session, major, kind, code, payload = parse(request)
+    if (svc, method, kind, code) != (SERVICE, METHOD, 0, 0):
+        raise ValueError('not selected request')
+    rsvc, rmethod, rclient, rsession, rmajor, rkind, rcode, rpayload = parse(response)
+    if (rsvc, rmethod, rclient, rsession) != (svc, method, client, session) or rmajor != MAJOR:
+        raise ValueError('SOME/IP response correlation mismatch')
+    if rkind == 0x80 and rcode == 0 and major == MAJOR and len(payload) == 4 and rpayload == payload:
+        return {'ok': True, 'payload': rpayload}
+    if rkind == 0x81 and (rcode, rpayload) == (8, b'') and major != MAJOR:
+        return {'ok': False, 'error': 'WRONG_INTERFACE_VERSION'}
+    if rkind == 0x81 and (rcode, rpayload) == (9, b'') and major == MAJOR and len(payload) != 4:
+        return {'ok': False, 'error': 'MALFORMED_MESSAGE'}
+    raise ValueError('reply outside selected SOME/IP echo profile')
+
+
 def sd_entry(kind, ttl, last, endpoint=False, major=MAJOR, instance=INSTANCE):
     if not 0 <= ttl <= 0xffffff:
         raise ValueError('TTL')

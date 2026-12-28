@@ -2,12 +2,15 @@
 """Reconcile actual physical campaign supporting artifact bytes and timing analysis."""
 import hashlib
 import json
+import os
+import stat
 from .physical_records import digest, exact, identity, require
 from .response_time_analysis import analyze
 
 PLAN_ARTIFACTS = ("workload", "configuration", "response_time_analysis")
 EVIDENCE_ITEMS = ("instrument_calibration", "linker_map", "separate_saturation_report")
 MAX_ANALYSIS_BYTES = 2 * 1024 * 1024
+MAX_SUPPORTING_BYTES = 2 * 1024 * 1024 * 1024
 
 
 def unique_object(pairs):
@@ -18,16 +21,35 @@ def unique_object(pairs):
     return result
 
 
-def file_digest(path):
+def _identity_of_file(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _read_artifact(path, limit, retain=False):
     require(not path.is_symlink() and path.is_file(), "missing regular artifact")
+    before = path.lstat()
+    require(stat.S_ISREG(before.st_mode) and 0 < before.st_size <= limit, "invalid artifact size")
     sha = hashlib.sha256()
     count = 0
+    data = bytearray() if retain else None
     with path.open("rb") as stream:
+        require(_identity_of_file(os.fstat(stream.fileno())) == _identity_of_file(before),
+                "artifact replaced before read")
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            sha.update(chunk)
             count += len(chunk)
-    require(count > 0, "empty artifact")
-    return sha.hexdigest()
+            require(count <= limit, "artifact exceeds size bound")
+            sha.update(chunk)
+            if retain:
+                data.extend(chunk)
+        require(_identity_of_file(os.fstat(stream.fileno())) == _identity_of_file(before),
+                "artifact changed during read")
+    require(not path.is_symlink() and _identity_of_file(path.lstat()) == _identity_of_file(before)
+            and count == before.st_size, "artifact changed during verification")
+    return sha.hexdigest(), bytes(data) if retain else None
+
+
+def file_digest(path):
+    return _read_artifact(path, MAX_SUPPORTING_BYTES)[0]
 
 
 def verify_supporting_items(plan, evidence_items, supporting_paths):
@@ -45,12 +67,7 @@ def verify_supporting_items(plan, evidence_items, supporting_paths):
         require(digest(expected), "invalid supporting item digest")
         if name == "response_time_analysis":
             path = supporting_paths[name]
-            require(not path.is_symlink() and path.is_file()
-                    and path.stat().st_size <= MAX_ANALYSIS_BYTES, "invalid analysis artifact")
-            with path.open("rb") as stream:
-                raw = stream.read(MAX_ANALYSIS_BYTES + 1)
-            require(0 < len(raw) <= MAX_ANALYSIS_BYTES, "invalid analysis artifact size")
-            actual = hashlib.sha256(raw).hexdigest()
+            actual, raw = _read_artifact(path, MAX_ANALYSIS_BYTES, retain=True)
         else:
             actual = file_digest(supporting_paths[name])
         require(actual == expected, "supporting artifact mismatch: " + name)

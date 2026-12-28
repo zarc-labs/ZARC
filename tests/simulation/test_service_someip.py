@@ -54,6 +54,8 @@ class SomeIP(unittest.TestCase):
                 self.assertEqual({addr for _, addr in frames}, {service})
                 by_type = {p[14]: p for p, _ in frames}
                 self.assertEqual(by_type[128], request[:14] + b'\x80\0' + request[16:])
+                from engineering.simulation.service_someip import correlate_response
+                self.assertEqual(correlate_response(request, by_type[128]), {'ok': True, 'payload': request[16:]})
                 self.assertEqual(by_type[2][:4], bytes.fromhex('12348001'))
                 self.assertEqual(by_type[2][16:], request[16:])
                 peer.sendto(wire(0x1234, 1, 5, 2, 0, b'\0'*4, 77), service)
@@ -91,6 +93,21 @@ class SomeIP(unittest.TestCase):
                 proc.terminate()
                 proc.join(3)
         self.assertEqual(proc.exitcode, 0)
+
+    def test_response_identity_and_error_vectors(self):
+        from engineering.simulation.service_someip import correlate_response
+        q = wire(0x1234, 1, 4, 1, 0, b'1234', 77)
+        good = wire(0x1234, 1, 4, 1, 128, b'1234', 77)
+        self.assertTrue(correlate_response(q, good)['ok'])
+        for bad in (wire(0x1234, 1, 5, 1, 128, b'1234', 77),
+                    wire(0x1234, 1, 4, 1, 128, b'5678', 77),
+                    wire(0x1234, 1, 4, 1, 128, b'1234', 78)):
+            with self.assertRaises(ValueError):
+                correlate_response(q, bad)
+        wrong = wire(0x1234, 1, 4, 2, 0, b'1234', 77)
+        error = wire(0x1234, 1, 4, 1, 129, b'', 77)
+        error = error[:15] + bytes([8])
+        self.assertEqual(correlate_response(wrong, error)['error'], 'WRONG_INTERFACE_VERSION')
 
     def test_decoder_refuses_invalid_size_and_options(self):
         for data in (b'', b'x' * (MAX_PACKET + 1), wire(1, 1, 0, 1, 0, b'')):

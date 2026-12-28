@@ -138,5 +138,13 @@ class RecordingTests(unittest.TestCase):
         self.assertFalse(page["truncated"])
 
 
+class MDFPeerIntegrityTests(unittest.TestCase):
+    def test_duplicate_manifest_keys_refused(self):
+        import json
+        from engineering.local_exchange.studio_mdf_peer import _unique_pairs
+        with self.assertRaises(ValueError):
+            json.loads('{"channel":{"unit":"s","unit":"ms"}}', object_pairs_hook=_unique_pairs)
+
+
 if __name__ == "__main__":
     unittest.main()

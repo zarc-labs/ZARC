@@ -28,6 +28,28 @@ def decode(identifier, data):
     return Observation(priority, pgn, source, destination, data)
 
 
+def encode(observation):
+    """Round-trip the admitted 29-bit PDU1/PDU2 identifier and octets."""
+    if type(observation) is not Observation:
+        raise ValueError('observation required')
+    priority, pgn, source, destination, data = (observation.priority, observation.pgn,
+        observation.source, observation.destination, observation.data)
+    for value, high in ((priority, 7), (pgn, 0x3ffff), (source, 255)):
+        if type(value) is not int or not 0 <= value <= high:
+            raise ValueError('J1939 identifier field')
+    if type(data) is not bytes or not 1 <= len(data) <= 8:
+        raise ValueError('classical single-frame payload required')
+    if (pgn >> 8) & 255 < 240:
+        if pgn & 255 or type(destination) is not int or not 0 <= destination <= 255:
+            raise ValueError('PDU1 requires canonical PGN and destination')
+        wire_pgn = pgn | destination
+    else:
+        if destination is not None:
+            raise ValueError('PDU2 has no destination field')
+        wire_pgn = pgn
+    return (priority << 26) | (wire_pgn << 8) | source, data
+
+
 def match(observation, *, pgn, source):
     if type(observation) is not Observation:
         raise ValueError('observation required')

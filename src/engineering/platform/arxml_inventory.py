@@ -37,6 +37,29 @@ def inspect_arxml(raw):
             raise ValueError("duplicate package or element path")
         identities.add(path)
 
+    def selected_children(element, kind, path):
+        containers = {
+            "APPLICATION-SW-COMPONENT-TYPE": ("PORTS", {"P-PORT-PROTOTYPE", "R-PORT-PROTOTYPE", "PR-PORT-PROTOTYPE"}),
+            "COMPOSITION-SW-COMPONENT-TYPE": ("PORTS", {"P-PORT-PROTOTYPE", "R-PORT-PROTOTYPE", "PR-PORT-PROTOTYPE"}),
+            "SENDER-RECEIVER-INTERFACE": ("DATA-ELEMENTS", {"VARIABLE-DATA-PROTOTYPE"}),
+            "CLIENT-SERVER-INTERFACE": ("OPERATIONS", {"CLIENT-SERVER-OPERATION"}),
+        }
+        if kind not in containers:
+            return
+        container_name, kinds = containers[kind]
+        found = element.findall(NS + container_name)
+        if len(found) > 1:
+            raise ValueError("duplicate selected element container")
+        for container in found:
+            for child in container:
+                if not child.tag.startswith(NS):
+                    raise ValueError("unsupported nested element namespace")
+                child_kind = child.tag[len(NS):]
+                child_path = path + "/" + name(child)
+                add(child_path)
+                selected = records if child_kind in kinds else unsupported
+                selected.append({"path": child_path, "kind": child_kind})
+
     def packages(container, prefix, depth):
         if depth > 16:
             raise ValueError("package nesting limit exceeded")
@@ -55,6 +78,7 @@ def inspect_arxml(raw):
                     add(element_path)
                     if kind in SELECTED:
                         records.append({"path": element_path, "kind": kind})
+                        selected_children(element, kind, element_path)
                     else:
                         unsupported.append({"path": element_path, "kind": kind})
             for nested in package.findall(NS + "AR-PACKAGES"):
@@ -66,5 +90,5 @@ def inspect_arxml(raw):
     packages(top[0], "", 1)
     return {"format": "AUTOSAR r4.0 XML namespace subset", "source_sha256": hashlib.sha256(raw).hexdigest(),
             "records": sorted(records, key=lambda x: x["path"]), "unsupported_elements": sorted(unsupported, key=lambda x: x["path"]),
-            "scope": "package and selected element names only; properties and references not assessed",
+            "scope": "package and selected nested element names only; properties and references not assessed",
             "schema_conformance": "NOT RUN", "native_interoperability": "NOT RUN", "acceptance": "NOT RUN"}

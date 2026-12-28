@@ -128,4 +128,13 @@ def poll(allocations, *, to_timer):
     # A missing/mismatched coordinator invalidates the segment allocation.
     if not any(a.id == 0 and a.enabled and a.beacon_detected for a in actual):
         return {i: 'UNAVAILABLE' for i in range(n)}
+    # Bracket the multi-PHY observation with a second coordinator sample.
+    # This still proves local readback only, not simultaneous physical timing.
+    coordinator = next(a for a in allocations if a.node_id == 0)
+    try:
+        cfg, beacon = read(coordinator.interface)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        return {i: 'UNAVAILABLE' for i in range(n)}
+    if cfg != Config(0, True, n, to_timer, 0) or not beacon:
+        return {i: 'UNAVAILABLE' for i in range(n)}
     return quality(expected, tuple(actual))

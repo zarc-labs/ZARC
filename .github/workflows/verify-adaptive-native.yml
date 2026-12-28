@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+name: AUTOSAR Adaptive native CAPI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-capi:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, capi-virtual]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build original native client against installed SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ZARC_ADAPTIVE_INCLUDE_DIRS:?installed generated headers and SDK required}"
+          : "${ZARC_ADAPTIVE_LIBRARIES:?installed SDK libraries required}"
+          : "${ZARC_ADAPTIVE_RUNTIME_ROOT:?isolated virtual runtime required}"
+          : "${ZARC_ADAPTIVE_CLIENT_BIN:?isolated installed clientd path required}"
+          test -f "$ZARC_ADAPTIVE_RUNTIME_ROOT/run.sh"
+          test -f "$ZARC_ADAPTIVE_CLIENT_BIN"
+          case "$(realpath "$ZARC_ADAPTIVE_CLIENT_BIN")" in "$(realpath "$ZARC_ADAPTIVE_RUNTIME_ROOT")"/*) ;; *) exit 1 ;; esac
+          campaign="$(mktemp -d "$RUNNER_TEMP/capi-zarc-XXXXXXXX")"
+          chmod 755 "$campaign"
+          nonce="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
+          capture="$campaign/result.txt"
+          : "${ZARC_ADAPTIVE_CLIENT_UID:?dedicated runtime client UID required}"
+          [[ "$ZARC_ADAPTIVE_CLIENT_UID" =~ ^[0-9]+$ ]]
+          # Only the configured runtime client can write the new capture.
+          touch "$capture"
+          chmod 0644 "$capture"
+          sudo -n chown "$ZARC_ADAPTIVE_CLIENT_UID" "$capture"
+          cmake -S src/engineering/platform/native_adaptive -B "$campaign/build" -DCMAKE_BUILD_TYPE=Release "-DZARC_ADAPTIVE_INCLUDE_DIRS=$ZARC_ADAPTIVE_INCLUDE_DIRS" "-DZARC_ADAPTIVE_LIBRARIES=$ZARC_ADAPTIVE_LIBRARIES" "-DZARC_NATIVE_CAPTURE=$capture" "-DZARC_NATIVE_NONCE=$nonce"
+          cmake --build "$campaign/build" --parallel 2
+          cp -p "$ZARC_ADAPTIVE_CLIENT_BIN" "$campaign/original"
+          trap 'sudo -n "$ZARC_ADAPTIVE_RUNTIME_ROOT/run.sh" -s || true; cp -p "$campaign/original" "$ZARC_ADAPTIVE_CLIENT_BIN"' EXIT
+          cp "$campaign/build/zarc_adaptive_probe" "$ZARC_ADAPTIVE_CLIENT_BIN"
+          sudo -n "$ZARC_ADAPTIVE_RUNTIME_ROOT/run.sh" -R
+          sudo -n "$ZARC_ADAPTIVE_RUNTIME_ROOT/run.sh" -c HelloWorldGroup.Driving
+          for i in $(seq 1 60); do
+            if test -f "$capture" && grep -q '^ZARC_ADAPTIVE_COMPLETE$' "$capture"; then break; fi
+            sleep 1
+          done
+          python3 src/engineering/platform/native_adaptive/verify_capture.py "$capture" "$nonce"

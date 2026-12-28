@@ -35,7 +35,14 @@ def verify(raw, schedule, priority_map, queues):
         if ids & queue_ids:
             raise ValueError('overlapping queue ranges')
         queue_ids |= ids
-    records = json.loads(raw)
+    def unique(pairs):
+        record = {}
+        for key, value in pairs:
+            if key in record:
+                raise ValueError('duplicate TAPRIO JSON field')
+            record[key] = value
+        return record
+    records = json.loads(raw, object_pairs_hook=unique)
     if type(records) is not list or len(records) > 256 or any(type(x) is not dict for x in records):
         raise ValueError('qdisc inventory')
     roots = [x for x in records if x.get('root') is True]
@@ -45,7 +52,7 @@ def verify(raw, schedule, priority_map, queues):
     if type(options) is not dict or 'admin' in options:
         return False
     expected_queues = [{'offset': offset, 'count': count} for offset, count in queues]
-    if (options.get('tc') != schedule.classes or options.get('map') != list(priority_map)
+    if (type(options.get('tc')) is not int or options.get('tc') != schedule.classes or options.get('map') != list(priority_map)
             or options.get('queues') != expected_queues
             or options.get('clockid') not in ('TAI', 'CLOCK_TAI')
             or number(options.get('flags', 0)) != 0

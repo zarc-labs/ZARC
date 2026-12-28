@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 HEADER = struct.Struct('=IBBHI')
 XLF = 0x80
+VCID_SHIFT = 16
+VCID_MASK = 0xff << VCID_SHIFT
 MAX_DATA = 2048
 
 
@@ -14,18 +16,19 @@ class Frame:
     sdt: int
     acceptance: int
     data: bytes
+    vcid: int = 0
 
 
 def encode(frame):
     if type(frame) is not Frame:
         raise ValueError('frame type')
     for value, maximum in ((frame.priority, 0x7ff), (frame.sdt, 255),
-                           (frame.acceptance, 0xffffffff)):
+                           (frame.acceptance, 0xffffffff), (frame.vcid, 255)):
         if type(value) is not int or not 0 <= value <= maximum:
             raise ValueError('field range')
     if type(frame.data) is not bytes or not 1 <= len(frame.data) <= MAX_DATA:
         raise ValueError('payload size')
-    return HEADER.pack(frame.priority, XLF, frame.sdt, len(frame.data),
+    return HEADER.pack(frame.priority | (frame.vcid << VCID_SHIFT), XLF, frame.sdt, len(frame.data),
                        frame.acceptance) + frame.data
 
 
@@ -33,9 +36,10 @@ def decode(raw):
     if type(raw) is not bytes or not HEADER.size + 1 <= len(raw) <= HEADER.size + MAX_DATA:
         raise ValueError('record size')
     priority, flags, sdt, size, acceptance = HEADER.unpack_from(raw)
-    if flags != XLF or priority > 0x7ff or size != len(raw) - HEADER.size:
+    if flags != XLF or priority & ~(0x7ff | VCID_MASK) or size != len(raw) - HEADER.size:
         raise ValueError('unsupported flags, priority or length')
-    return Frame(priority, sdt, acceptance, raw[HEADER.size:])
+    return Frame(priority & 0x7ff, sdt, acceptance, raw[HEADER.size:],
+                 (priority & VCID_MASK) >> VCID_SHIFT)
 
 # Selected Linux 6.12 UAPI option (linux/can/raw.h).
 CAN_RAW_XL_FRAMES = 7

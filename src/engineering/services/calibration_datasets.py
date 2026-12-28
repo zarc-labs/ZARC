@@ -322,3 +322,112 @@ def to_zarc_record(dataset, *, identity, schema_version, revision, policy_sha256
     return {"record": record, "record_sha256": sha256_object(record), "refused": refused,
             "units": {parameter["id"]: parameter["unit"] for parameter in dataset["parameters"]},
             "physical_authority": False, "activation": "NOT_PERFORMED", "acceptance": "NOT RUN"}
+
+
+def import_a2l_measurements(raw, *, expected_sha256):
+    """Import the selected ASAP2 1.71 integer MEASUREMENT metadata profile.
+
+    No conversion table, IF_DATA, address extension, include, target read/write,
+    or calibration activation is admitted. Unknown grammar is refused.
+    """
+    import hashlib
+    import re
+    from decimal import Decimal
+    if (type(raw) is not bytes or not 1 <= len(raw) <= 1024 * 1024
+            or hashlib.sha256(raw).hexdigest() != expected_sha256):
+        raise ValueError('A2L source identity or size mismatch')
+    try:
+        text = raw.decode('ascii')
+    except UnicodeError as exc:
+        raise ValueError('unsupported A2L encoding') from exc
+    pattern = re.compile(r'\s+|/\*[\s\S]*?\*/|"[^"\\\r\n]*"|/begin|/end|0[xX][0-9a-fA-F]+|[A-Za-z_][A-Za-z0-9_.]*|[+-]?[0-9]+(?:\.[0-9]+)?')
+    tokens, pos = [], 0
+    while pos < len(text):
+        match = pattern.match(text, pos)
+        if not match:
+            raise ValueError('unsupported A2L token')
+        token = match.group()
+        pos = match.end()
+        if not token.isspace() and not token.startswith('/*'):
+            if len(token) > 1024 or len(tokens) >= 16384:
+                raise ValueError('A2L token budget exceeded')
+            tokens.append(token)
+    cursor = 0
+
+    def take(expected=None):
+        nonlocal cursor
+        if cursor >= len(tokens) or (expected is not None and tokens[cursor] != expected):
+            raise ValueError('unsupported A2L structure')
+        result = tokens[cursor]
+        cursor += 1
+        return result
+
+    def name():
+        value = take()
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,127}', value):
+            raise ValueError('invalid A2L identifier')
+        return value
+
+    def description():
+        value = take()
+        if not value.startswith('"'):
+            raise ValueError('A2L description required')
+        return value[1:-1]
+
+    def integer_value(maximum):
+        value = take()
+        if not re.fullmatch(r'(?:0[xX][0-9a-fA-F]{1,8}|[0-9]{1,10})', value):
+            raise ValueError('invalid A2L integer')
+        result = int(value, 16 if value.lower().startswith('0x') else 10)
+        if result > maximum:
+            raise ValueError('A2L integer outside selected profile')
+        return result
+
+    def decimal_value():
+        value = take()
+        if not re.fullmatch(r'[+-]?[0-9]{1,12}(?:\.[0-9]{1,9})?', value):
+            raise ValueError('invalid A2L decimal')
+        return Decimal(value)
+
+    types = {'UBYTE': (0, 255), 'SBYTE': (-128, 127),
+             'UWORD': (0, 65535), 'SWORD': (-32768, 32767),
+             'ULONG': (0, 4294967295), 'SLONG': (-2147483648, 2147483647)}
+    for token in ('ASAP2_VERSION', '1', '71', '/begin', 'PROJECT'):
+        take(token)
+    project = name()
+    description()
+    take('/begin')
+    take('MODULE')
+    module = name()
+    description()
+    measurements = {}
+    while cursor < len(tokens) and tokens[cursor] == '/begin':
+        take('/begin')
+        take('MEASUREMENT')
+        ident = name()
+        desc = description()
+        dtype = take()
+        if dtype not in types or ident in measurements or len(measurements) >= 256:
+            raise ValueError('unsupported or duplicate measurement type')
+        take('NO_COMPU_METHOD')
+        resolution = integer_value(65535)
+        accuracy = decimal_value()
+        lower, upper = decimal_value(), decimal_value()
+        low, high = types[dtype]
+        if accuracy < 0 or lower != lower.to_integral_value() or upper != upper.to_integral_value() or not low <= lower <= upper <= high:
+            raise ValueError('invalid A2L measurement limits')
+        take('ECU_ADDRESS')
+        address = integer_value(0xffffffff)
+        take('/end')
+        take('MEASUREMENT')
+        measurements[ident] = {'id': ident, 'description': desc, 'data_type': dtype,
+                               'resolution': resolution, 'accuracy': str(accuracy),
+                               'lower': int(lower), 'upper': int(upper), 'address': address}
+    for token in ('/end', 'MODULE', '/end', 'PROJECT'):
+        take(token)
+    if cursor != len(tokens) or not measurements:
+        raise ValueError('A2L inventory missing or trailing data')
+    return {'format': 'ASAP2 1.71 selected measurement metadata', 'source_sha256': expected_sha256,
+            'project': project, 'module': module,
+            'measurements': [measurements[key] for key in sorted(measurements)],
+            'target_access': 'NOT RUN', 'acceptance': 'NOT RUN'}
