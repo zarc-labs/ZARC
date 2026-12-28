@@ -560,6 +560,25 @@ reproduces exactly the two `ACCEPTED_DEVIATIONS` entries (`PATH_GRAMMAR_INVALID`
 CMP-X19, `IMPLEMENTATION_DRIFT` CMP-X08), which is what
 `test_accepted_deviation_ledger_is_exact` asserts.
 
+**Dated amendment, 2026-12-28.** The paragraph above was true at its own measurement and is
+superseded on three counts, so it is corrected here rather than rewritten in place. Re-measured
+during the Edition 6 realization campaign: the ledger holds **three** entries, not two, because
+`("IMPLEMENTATION_DRIFT", "CMP-X19")` was added for two Edition 6 interop bindings
+(`src/engineering/simulation/oaif6_can_binding.py`, `src/engineering/simulation/oaif6_someip_diagnostics.py`)
+that match CMP-X19's capability glob and belong to it, yet cannot be listed in
+`authoritative_owner.paths` -- both are absent at this record's own historical anchor `2eb68bfb`, and the
+gate fails `ZARC_PATH_MISSING_AT_BOUND_REVISION` for any post-anchor path. The gate is unchanged; the
+entry is reviewed, must reproduce, and self-fails as `ACCEPTED_DEVIATION_STALE` the moment it is closed
+(proven: listing the two paths anyway yields `ACCEPTED_DEVIATION_STALE` plus
+`ZARC_PATH_MISSING_AT_BOUND_REVISION` and `FAIL`). The `PATH_GRAMMAR_INVALID` CMP-X19 entry's countable
+claim also went stale here: its "measured: 12" for `*oaif*` files under
+`src/engineering/tooling/verification/` is 23 at the 2026-12-28 tree, which is why the reason text now
+carries both numbers with their dates. And the finding count moved from 22 to 24. Re-measured command,
+run from the repository root with `PYTHONPATH=src`:
+`python -B -c "from pathlib import Path; from engineering.tooling.governance import ownership_registry as g; r=g.validate(g.load_json(Path('docs/governance/component-ownership-registry.json')), Path('.'), strict=True); print(r['result'], len(r['violations']), len(r['accepted_deviations']), len(r['findings']))"`.
+No reviewer, approver or review date is recorded by this amendment either; the anchor decision it needs is
+still open.
+
 **What is NOT done.** Converting the Studio-side copies from independently editable
 files to revision-pinned consumption is open work in `zarc-labs/ZARC-Studio`; nothing
 in that repository was touched. Consequently the `review` field still reads `NOT RUN`:
