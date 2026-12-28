@@ -49,6 +49,22 @@ def _fmpy():
     return fmpy
 
 
+def review_fmi_samples(values):
+    """Validate every communication point of the fixed analytic fixture."""
+    if len(values) != 11:
+        raise ValueError("FMI fixture sample count mismatch")
+    errors = []
+    for index, row in enumerate(values):
+        time, y = float(row["time"]), float(row["y"])
+        if (not math.isclose(time, index / 10, rel_tol=0, abs_tol=1e-8)
+                or not math.isclose(y, index / 5, rel_tol=0, abs_tol=1e-5)):
+            raise ValueError("FMI analytic fixture mismatch at communication point")
+        errors.append(abs(y - index / 5))
+    return {"sample_count": len(values), "max_absolute_error": max(errors),
+            "final_time_s": float(values[-1]["time"]), "final_y": float(values[-1]["y"]),
+            "absolute_tolerance": 1e-5}
+
+
 def run_fmi_fixture(fmi_version="2.0"):
     if fmi_version not in ("2.0", "3.0"):
         raise ValueError("unsupported FMI co-simulation version")
@@ -62,14 +78,10 @@ def run_fmi_fixture(fmi_version="2.0"):
         values = fmpy.simulate_fmu(str(fmu), fmi_type="CoSimulation", start_time=0.0,
                                    stop_time=1.0, output_interval=0.1, step_size=0.1,
                                    start_values={"u": 2.0}, output=["y"])
-        final_time, final_y = float(values[-1]["time"]), float(values[-1]["y"])
-        if (not math.isclose(final_time, 1, abs_tol=1e-8)
-                or not math.isclose(final_y, 2, abs_tol=1e-5)):
-            raise ValueError("FMI analytic fixture mismatch")
+        samples = review_fmi_samples(values)
         return _report("FMI " + fmi_version + " co-simulation", tool_version, sources,
                        {"importer_version": package_version("FMPy"),
-                        "fmu_sha256": _hash(fmu.read_bytes()), "final_time_s": final_time,
-                        "final_y": final_y, "absolute_tolerance": 1e-5})
+                        "fmu_sha256": _hash(fmu.read_bytes()), **samples})
 
 
 def run_ssp_fixture():
