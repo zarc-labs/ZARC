@@ -104,8 +104,16 @@ def load_document(path: Path, *, expected_sha256: str | None = None) -> dict[str
     if expected_sha256 is not None:
         if not is_digest(expected_sha256):
             raise ValueError("expected register digest malformed")
-        if hashlib.sha256(raw).hexdigest() != expected_sha256:
-            raise ValueError("register digest mismatch")
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != expected_sha256:
+            # The three-word refusal this replaces named neither the document nor the two digests
+            # that disagreed, which is the shape [Z2-004] retires: an engineer meeting it had to open
+            # the source to learn what to re-pin. The words are kept, and the location, both values
+            # and the condition that was expected are added, so the message is actionable and no
+            # caller's substring match is lost.
+            raise ValueError(f"register digest mismatch at {path}: the caller pins {expected_sha256} "
+                             f"and the bytes hash to {actual}; expected the register bytes the pin "
+                             "was taken from, so re-read or re-pin that file")
     document = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
                           parse_constant=_reject_constant)
     if not isinstance(document, dict):
