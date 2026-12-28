@@ -2,15 +2,22 @@
 """WP13 paired-acceptance leg two: the pinned OAIF2-084 evolution cases, executed.
 
 `contract/conformance/evolution-cases.json` publishes seven before/after pairs with expected
-change lists and change classes (clause OAIF2-084), inside the digest-pinned 5.0.0 bytes. No
+change lists and change classes (clause OAIF2-084), inside the digest-pinned 5.0.0 bytes. The
+expected values below are read from those pinned bytes, never recomputed from the implementation
+being graded. The corpus-derived rules in this module fit 7/7 cases (EV-6 shows removal dominates
+an addition, EV-7 shows a different identity is refused as evolution), and the census tests fail if
+the corpus changes shape.
+
+Superseded 2026-12-28, when the product entry point landed: this module's first draft said "no
 product module implements the OAIF2-084 vocabulary -- grep over `src/engineering` finds no
-`SAME_DECLARATION`/`NOT_PROVEN`/`VERSION_ONLY`/`ADDITIVE` string -- so the acceptance suite
-itself carries the scorer (that is WP13's deliverable), driven over the real product primitives
-(`model.Interface.from_document`, `canonical.canonical`/`digest`). The classification rules below
-were DERIVED ONLY from the published corpus (they fit 7/7 cases; EV-6 shows removal dominates an
-addition, EV-7 shows a different identity is refused as evolution), and the census tests fail if
-the corpus changes shape. Wiring a product-side entry point for this classifier is recorded in
-NEEDS-INTEGRATION; until then matrix row g is PARTIAL, never DONE.
+`SAME_DECLARATION`/`NOT_PROVEN`/`VERSION_ONLY`/`ADDITIVE` string -- so the acceptance suite itself
+carries the scorer", and recorded the wiring as NEEDS-INTEGRATION with matrix row g held at PARTIAL.
+`src/engineering/integration/oaif/evolution.py` now carries the closed vocabulary (:42), `classify`
+(:128), `classify_declarations` (:142) and `run_pinned_cases` (:164), it is wired into the hosted
+smoke leg, and ProductEntryPointTests below cross-checks it case by case. Row g is DONE on that
+basis, and `docs/governance/oaif5-reference-corpus-census-2026-12-28.json` re-grades EV-1..EV-7 the
+same way. The test-local scorer is deliberately kept rather than deleted: a second, independent
+derivation of the same published rules is what makes the cross-check mean something.
 """
 from __future__ import annotations
 

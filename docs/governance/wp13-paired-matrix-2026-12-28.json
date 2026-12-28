@@ -18,7 +18,7 @@
       "missing_evidence": [],
       "scenario": "ZARC export -> Studio import -> unchanged re-export -> same canonical bytes, digest, member identity, exact values, semantic state",
       "test": [
-        "tests/test_wp13_evolution_cases.py:112",
+        "tests/test_wp13_evolution_cases.py:119",
         "tests/test_wp13_export_reimport.py:69",
         "tests/test_wp13_export_reimport.py:82"
       ],
@@ -41,7 +41,7 @@
       ],
       "scenario": "Studio-authored edit -> ZARC -> Studio: only intended semantic changes, stable unrelated content, correct diagnostic provenance",
       "test": [
-        "tests/test_wp13_evolution_cases.py:120",
+        "tests/test_wp13_evolution_cases.py:127",
         "tests/test_wp13_semantic_cases.py:121"
       ],
       "hosted_citations": [
@@ -161,18 +161,18 @@
       "implementing": [
         "src/engineering/integration/oaif/evolution.py:128",
         "src/engineering/integration/oaif/evolution.py:142",
-        "tests/test_wp13_evolution_cases.py:57"
+        "tests/test_wp13_evolution_cases.py:64"
       ],
       "limitations": "All 7 EV classes, change lists and the compare dispositions reproduce from the digest-pinned bytes through BOTH classifiers, which are then required to agree. Neither record states an interoperability verdict or a conformance claim.",
       "missing_evidence": [],
       "scenario": "Evolution and mixed changes: correct change list and class; different identities refused as evolution",
       "test": [
-        "tests/test_wp13_evolution_cases.py:100",
-        "tests/test_wp13_evolution_cases.py:140",
-        "tests/test_wp13_evolution_cases.py:151",
-        "tests/test_wp13_evolution_cases.py:160",
-        "tests/test_wp13_evolution_cases.py:83",
-        "tests/test_wp13_evolution_cases.py:91"
+        "tests/test_wp13_evolution_cases.py:107",
+        "tests/test_wp13_evolution_cases.py:147",
+        "tests/test_wp13_evolution_cases.py:158",
+        "tests/test_wp13_evolution_cases.py:167",
+        "tests/test_wp13_evolution_cases.py:90",
+        "tests/test_wp13_evolution_cases.py:98"
       ],
       "hosted_citations": []
     },
@@ -514,6 +514,17 @@
       "to": "the same invocations cited against a hosted leg",
       "reason": "Rows c through i state their hosted act as a `python -m unittest -v ...` invocation rather than a job name. Those invocations are all carried by the smoke leg (.github/workflows/smoke-test.yml:40), which runs as verify at the merged main SHA, so the acts are real and no row was promoted by this note. Recorded once here instead of rewriting seven fields, so the original field text stays readable as written.",
       "evidence": "ZARC run 52214315830 at 6c18769b2 lists smoke-test / smoke; that job's smoke step is the invocation above. Its verdict at that revision was failure for the two causes this lane repaired (the `;`-joined PYTHONPATH and the CRLF-poisoned surface pin), so the green claim for these rows is deferred to the repaired revision and NOT made here."
+    },
+    {
+      "row": "g",
+      "date": "2026-12-28",
+      "from": "citation line numbers in tests/test_wp13_evolution_cases.py",
+      "to": "the same citations at +7 lines",
+      "prior": {
+        "note": "Superseded citation set for row g: tests/test_wp13_evolution_cases.py:83, :91, :100, :140, :151, :160. Rows a and b cited :112 and :120."
+      },
+      "reason": "The module docstring was corrected today to record that the product entry point landed (it had claimed no product module implements OAIF2-084 and that row g stayed PARTIAL). That edit added 7 lines above every cited line in the file, so nine citations in this register pointed at shifted content -- and row g's tests/test_wp13_evolution_cases.py:140 at a line that is now blank. The matrix gate only checks that the file has at least N lines, so the other eight kept their shape and lied about their target. Retargeted mechanically (nine here, nine evidence cites in the census record), and the gate now pins the target as well as the length.",
+      "evidence": "All nine retargeted lines verified against the current file: the eight test-field citations land on a `def test_` line and the implementing cite is non-blank. Measured before the change: 32 of 39 test citations in this register landed on a def test_ line and 7 did not, all 7 inside this one file. Two limbs hold it now -- test_every_test_citation_lands_on_a_test_definition and test_no_other_citation_lands_on_a_blank_line -- and both were mutation-tested on this record: a cite returned to its pre-shift line, a cite moved 3 lines onto real-but-wrong content, and a cite narrowed to a bare path each turn the def limb red while the length-only resolution law reported nothing, and a locator moved onto a blank line turns the blank-line limb red; the unmutated record is green at 15 tests."
     }
   ],
   "mandate": "governing mandate section 7, WP13",
