@@ -19,7 +19,8 @@ possible and this file closes both:
   CLOUDEVENTS, COAP, HTTP-OPENAPI, MODBUS, MSGPACK, RFC-8949, WEBSOCKET, XML-1-0) and AMQP entered
   only because the vendored 4.0.0 contract generation now sits under `src/engineering/integration/
   oaif/contract/` and a scanned .json file enumerates them; IFEX and YANG fell silent when the era
-  packages carrying their conformance vectors were deleted. Neither direction is a coverage claim.
+  packages carrying their conformance vectors were deleted. Neither direction is a coverage claim. On 2026-12-28 GitHub CI for the Genesis integration
+  measured 51 named ids: UPROTOCOL and VISS joined the planned residue, not the executable set.
 
 The counts are asserted as explicit lists rather than as magic integers so that a change names the
 bindings it moves. The third class of assertion is arithmetic on the dated delta observation in
@@ -46,7 +47,7 @@ KINDS = ("WIRE", "MODEL", "NATIVE")
 #: for exact id matches. The 2026-12-23 pass measured 40 here; the tree moved (era packages deleted,
 #: the vendored 4.0.0 contract generation added under src/engineering/integration/oaif/contract/),
 #: not the predicate — see the dated passes in docs/governance/oaif-binding-catalog-delta-2026-12-23.json.
-NAMED_IN_CODE = 49
+NAMED_IN_CODE = 51
 EXECUTABLE_NAMED_IN_CODE = 30
 #: The residue, named so a later reader can see which slices ZARC does not mention at all.
 EXECUTABLE_UNNAMED = ("ASYNCAPI", "AUTOMOTIVE-ETH", "C-ABI", "CAN-XL", "CAPNP", "DLPACK",
@@ -59,7 +60,7 @@ EXECUTABLE_UNNAMED = ("ASYNCAPI", "AUTOMOTIVE-ETH", "C-ABI", "CAN-XL", "CAPNP", 
 #: (projections and conformance cases), not by ZARC-authored code.
 PLANNED_NAMED_IN_CODE = ("A2L", "AGL", "AIDL", "AMQP", "BLE", "CUDA", "FLEXRAY", "ISOBUS",
                          "J1939", "LIN", "ODX", "OSI", "OTX", "PTP", "SCORE", "SOAFEE", "SOVD",
-                         "TSN", "XCP")
+                         "TSN", "UPROTOCOL", "VISS", "XCP")
 SELF_REL = "tests/test_oaif200_binding_catalog_accounting.py"
 
 _CATALOG: dict = {}
@@ -149,8 +150,8 @@ class ZarcMentionAccountingTests(unittest.TestCase):
         self.assertTrue(any(path.startswith(("src/", "tests/")) for path in found), sorted(found))
 
     def test_naming_a_planned_binding_does_not_make_it_a_slice(self):
-        # The trap this guard is for: the 19 planned ids in PLANNED_NAMED_IN_CODE appear in ZARC
-        # trees (measured 2026-12-27; 18 before the contract package landed), and a reader who
+        # The trap this guard is for: the 21 planned ids in PLANNED_NAMED_IN_CODE appear in ZARC
+        # trees (measured 2026-12-28; 19 on 2026-12-27, 18 before the contract package landed), and a reader who
         # counts mentions instead of states would report them as covered bindings.
         states = {row["id"]: row["state"] for row in rows()}
         for binding in PLANNED_NAMED_IN_CODE:
@@ -226,8 +227,8 @@ class DeltaRecordTests(unittest.TestCase):
         self.assertIsNone(carried["REGIONAL-OEM"].get("exercise_kind"))
         self.assertEqual(self.record["delta"]["removed_ids"], ["REGIONAL-OEM"])
         self.assertNotIn("REGIONAL-OEM", mentions(),
-                         "REGIONAL-OEM is named outside this test file; the count of 49 named "
-                         "bindings (measured 2026-12-27) is no longer measured with this module "
+                         "REGIONAL-OEM is named outside this test file; the count of 51 named "
+                         "bindings (measured 2026-12-28) is no longer measured with this module "
                          "excluded")
 
     def test_the_growth_statement_names_the_exercise_class_that_grew(self):

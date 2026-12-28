@@ -165,7 +165,7 @@ def unique(pairs):
     return result
 
 
-def main():
+def main(environment_factory):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("specification-dir", "verifier-dir", "interpreter", "bundle", "readings"):
         parser.add_argument("--" + name, type=Path, required=True)
@@ -176,10 +176,9 @@ def main():
     parser.add_argument("--exchange-vcan", action="store_true", help="explicit local virtual-bus exercise")
     args = parser.parse_args()
     try:
-        # The integration dependency is intentionally explicit, with no edition
-        # 5 fallback or direct unverified JSON contract path.
-        from engineering.integration.oaif.edition6_candidate import CandidateEnvironment
-        bundle = CandidateEnvironment(args.specification_dir, args.verifier_dir, args.interpreter).admit_file(args.bundle)
+        # The composition root supplies the exact candidate admission service.
+        # No edition 5 fallback or unverified JSON contract path is offered.
+        bundle = environment_factory(args.specification_dir, args.verifier_dir, args.interpreter).admit_file(args.bundle)
         require(args.readings.is_file() and not args.readings.is_symlink(), "regular readings file required")
         with args.readings.open("rb") as stream:
             raw = stream.read(MAX_INPUT + 1)
@@ -195,4 +194,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use PYTHONPATH=src python simulation/oaif6_can_binding_cli.py")
