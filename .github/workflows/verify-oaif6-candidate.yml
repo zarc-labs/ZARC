@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+name: OAIF 6 candidate regression
+on:
+  pull_request:
+    branches: [main, pre-main]
+  push:
+    branches: [fix/oaif6-full-closure-20261228]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8dfc9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run candidate and launch regressions
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m unittest -v tests.test_edition6_candidate tests.test_oaif6_data_projection tests.test_oaif6_health_stream tests.test_oaif6_peer_session tests.test_genesis_network_launch tests.test_python_api_compatibility
