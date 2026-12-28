@@ -69,18 +69,18 @@ def generate(source, artifacts, output, renode_tap, qemu_tap):
     board = source / "simulation/renode/nucleo_h743zi.repl"
     model_hash = digest(board)
     lines = [
-        'emulation CreateSwitch "genesis-switch"',
+        'emulation CreateSwitch "genesisSwitch"',
         'emulation SetGlobalQuantum "0.000025"',
         'emulation SetGlobalSerialExecution True',
-        'emulation CreateTap "' + renode_tap + '" "genesis-tap" true',
-        'connector Connect host.genesis-tap genesis-switch',
+        'emulation CreateTap "' + renode_tap + '" "genesisTap" true',
+        'connector Connect host.genesisTap genesisSwitch',
     ]
     for role in ROLES:
         lines.extend([
             'mach create "' + role + '"',
             "machine LoadPlatformDescription " + monitor_path(board),
             "sysbus LoadELF " + monitor_path(artifacts / role / "zephyr/zephyr.elf"),
-            "connector Connect sysbus.ethernet genesis-switch",
+            "connector Connect sysbus.ethernet genesisSwitch",
         ])
     # The script intentionally leaves machines paused for operator inspection.
     qemu = ["qemu-system-aarch64", "-machine", "virt", "-cpu", "cortex-a53",
