@@ -86,7 +86,10 @@ def capture_bytes(rounds):
                 continue
             led = warning if zone == 5 else (buttons[zone] if complete else 0)
             lines.append(f"{genesis_capture.PREFIX}ACK seq={sequence} zone={zone} led={led}")
-        lines.append(f"{genesis_capture.PREFIX}ROUND seq={sequence} complete={complete}"
+        # `complete` is the wire digit the producer prints (main.c formats a bool with "%u"),
+        # not a Python repr; the grammar in simulation/genesis_capture.py and the vendored
+        # recorded capture fixture both carry 0/1.
+        lines.append(f"{genesis_capture.PREFIX}ROUND seq={sequence} complete={int(complete)}"
                      f" warning={warning}")
     return ("\n".join(lines) + "\n").encode("ascii")
 
